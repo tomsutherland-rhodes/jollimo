@@ -1,0 +1,54 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+
+// Five places you go every week. Everything else under More. The place you are on is marked.
+
+const MAIN: { href: string; label: string }[] = [
+  { href: "", label: "Home" },
+  { href: "steps", label: "To do" },
+  { href: "money", label: "Money" },
+  { href: "guests", label: "Guests" },
+  { href: "day", label: "The day" },
+];
+
+const MORE: { href: string; label: string }[] = [
+  { href: "seats", label: "Seats" },
+  { href: "suppliers", label: "Suppliers" },
+  { href: "meetings", label: "Meetings" },
+  { href: "shopping", label: "Shopping" },
+  { href: "running-order", label: "Running order" },
+  { href: "report", label: "Report" },
+  { href: "messages", label: "Messages" },
+  { href: "settings", label: "Settings" },
+];
+
+export function EventNav({ base }: { base: string }) {
+  const path = usePathname();
+  const current = path === base ? "" : path.startsWith(base + "/") ? path.slice(base.length + 1).split("/")[0] : "";
+  const inMore = MORE.some((p) => p.href === current);
+  const [open, setOpen] = useState(inMore);
+  const item = (p: { href: string; label: string }) => (
+    <Link
+      key={p.href}
+      href={`${base}${p.href ? "/" + p.href : ""}`}
+      className={`px-3.5 py-2 my-2 rounded-full no-underline whitespace-nowrap transition-colors ${current === p.href ? "bg-accent text-white" : "text-ink-soft hover:bg-shade hover:text-ink"}`}
+      aria-current={current === p.href ? "page" : undefined}
+    >
+      {p.label}
+    </Link>
+  );
+  return (
+    <nav className="px-5 md:px-12 text-sm font-medium">
+      <div className="flex gap-1 overflow-x-auto -mx-1 px-1">
+        {MAIN.map(item)}
+        <button type="button" onClick={() => setOpen((o) => !o)} className={`px-3.5 py-2 my-2 rounded-full whitespace-nowrap transition-colors cursor-pointer ${inMore && !open ? "bg-shade text-ink" : "text-ink-soft hover:bg-shade hover:text-ink"}`} aria-expanded={open}>
+          {open ? "Less" : "More"}
+        </button>
+      </div>
+      {open ? <div className="flex gap-1 overflow-x-auto border-t border-rule -mx-1 px-1">{MORE.map(item)}</div> : null}
+    </nav>
+  );
+}

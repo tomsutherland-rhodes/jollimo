@@ -1,0 +1,151 @@
+import Link from "next/link";
+import { loadEvent } from "@/lib/events";
+import { SEATS } from "@/lib/knowledge";
+import { fmt, totals, verdict } from "@/lib/money";
+import type { Currency, MoneyDirection, MoneyLine, SeatKey } from "@/lib/types";
+import { PageTitle, Note, Why } from "@/components/ui";
+import { approveBudget, removeMoneyLine, saveMoneyLine } from "../actions";
+import { AutoSaveForm } from "@/components/AutoSaveForm";
+
+// A line is its own component at module level, so React keeps the boxes you are typing in when another line saves.
+function Heads({ direction }: { direction: MoneyDirection }) {
+  return (
+    <div className="hidden sm:grid grid-cols-[1fr_110px_110px_110px_auto] gap-2 items-end pb-2 text-xs text-muted">
+      <span>Item</span>
+      <span>Budget</span>
+      <span>{direction === "out" ? "Agreed" : "Promised"}</span>
+      <span>{direction === "out" ? "Spent" : "Received"}</span>
+      <span className="w-[38px]" />
+    </div>
+  );
+}
+
+function Line({ l, id, seats, readOnly, currency }: { l: MoneyLine; id: string; seats: { key: SeatKey }[]; readOnly: boolean; currency: Currency }) {
+  const ro = l.isFee || readOnly;
+  const n = (v: number) => (v ? v : "");
+  if (l.isFee) {
+    // Jollimo's line. Plain text, no boxes, nothing to try and change.
+    return (
+      <div className="grid grid-cols-3 sm:grid-cols-[1fr_110px_110px_110px_auto] gap-2 items-center py-3 border-b border-rule text-muted">
+        <div className="col-span-3 sm:col-span-1 flex flex-col gap-1">
+          <span>{l.title}</span>
+          <span className="text-xs">{SEATS[l.seatKey].name} · set by Jollimo</span>
+        </div>
+        <span className="flex flex-col text-xs"><span className="sm:hidden">Budget</span><span className="num text-base text-ink">{fmt(l.budget, currency)}</span></span>
+        <span className="flex flex-col text-xs"><span className="sm:hidden">Agreed</span><span className="num text-base text-ink">{fmt(l.promised, currency)}</span></span>
+        <span className="flex flex-col text-xs"><span className="sm:hidden">Spent</span><span className="num text-base text-ink">{fmt(l.spent, currency)}</span></span>
+        <span />
+      </div>
+    );
+  }
+  return (
+    <AutoSaveForm action={saveMoneyLine.bind(null, id)} className="grid grid-cols-3 sm:grid-cols-[1fr_110px_110px_110px_auto] gap-2 items-center py-3 border-b border-rule">
+      <input type="hidden" name="id" value={l.id} />
+      <div className="col-span-3 sm:col-span-1 flex items-center gap-2">
+        <input name="title" className="field min-h-[44px] flex-1" defaultValue={l.title} readOnly={ro} />
+        <select name="seat" className="seat-pill" defaultValue={l.seatKey} disabled={ro} aria-label="Seat">
+          {seats.map((s) => (
+            <option key={s.key} value={s.key}>{SEATS[s.key].name}</option>
+          ))}
+        </select>
+        {!l.isFee && !readOnly ? <button className="btn btn-sm sm:!hidden" formAction={removeMoneyLine.bind(null, id, l.id)} type="submit" aria-label="Remove">×</button> : null}
+      </div>
+      <label className="flex flex-col text-xs text-muted"><span className="sm:hidden">Budget</span><input name="budget" className="field min-h-[44px] num" defaultValue={n(l.budget)} placeholder="0" readOnly={ro} inputMode="decimal" /></label>
+      <label className="flex flex-col text-xs text-muted"><span className="sm:hidden">{l.direction === "out" ? "Agreed" : "Promised"}</span><input name="promised" className="field min-h-[44px] num" defaultValue={n(l.promised)} placeholder="0" readOnly={ro} inputMode="decimal" /></label>
+      {l.direction === "out" ? (
+        <label className="flex flex-col text-xs text-muted"><span className="sm:hidden">Spent</span><input name="spent" className="field min-h-[44px] num" defaultValue={n(l.spent)} placeholder="0" readOnly={ro} inputMode="decimal" /></label>
+      ) : (
+        <label className="flex flex-col text-xs text-muted"><span className="sm:hidden">Received</span><input name="received" className="field min-h-[44px] num" defaultValue={n(l.received)} placeholder="0" readOnly={readOnly} inputMode="decimal" /></label>
+      )}
+      <div className="hidden sm:flex gap-2 justify-end w-[38px]">
+        {!l.isFee && !readOnly ? <button className="btn btn-sm" formAction={removeMoneyLine.bind(null, id, l.id)} type="submit" aria-label="Remove">×</button> : null}
+      </div>
+    </AutoSaveForm>
+  );
+}
+
+export default async function Money({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const b = await loadEvent(id);
+  const base = `/e/${id}`;
+  const t = totals(b.money);
+  const out = b.money.filter((l) => l.direction === "out");
+  const inn = b.money.filter((l) => l.direction === "in");
+  const approved = b.steps.find((s) => s.title === "Approve the budget")?.done ?? false;
+  const cur = b.event.currency;
+
+  return (
+    <div className="flex flex-col gap-10">
+      <PageTitle
+        eyebrow="Treasurer"
+        title="Money"
+        right={
+          <>
+            <Link href={`${base}/report`} className="btn">Read the report</Link>
+            {!approved && !b.readOnly ? (
+              <form action={approveBudget.bind(null, id)}>
+                <button className="btn btn-accent" type="submit">Approve this budget</button>
+              </form>
+            ) : null}
+          </>
+        }
+      />
+
+      <div className="grid sm:grid-cols-4 gap-4">
+        <div className="card flex flex-col gap-1"><span className="eyebrow">Planned to spend</span><span className="display-md text-3xl num">{fmt(t.budgetOut, cur)}</span></div>
+        <div className="card flex flex-col gap-1"><span className="eyebrow">Spent</span><span className="display-md text-3xl num">{fmt(t.spent, cur)}</span></div>
+        <div className="card flex flex-col gap-1"><span className="eyebrow">Agreed, not paid</span><span className="display-md text-3xl num">{fmt(t.promisedOut, cur)}</span></div>
+        <div className="card flex flex-col gap-1"><span className="eyebrow">{t.budgetIn > 0 ? "Coming in" : "Still to spend"}</span><span className="display-md text-3xl num">{t.budgetIn > 0 ? `${fmt(t.received, cur)} of ${fmt(t.budgetIn, cur)}` : fmt(t.stillToPay, cur)}</span></div>
+      </div>
+
+      <Note lead={verdict(t, cur, b.toGo < 0, b.event.target)[0]}>
+        {verdict(t, cur, b.toGo < 0, b.event.target).slice(1).join(" ")} {approved ? "The budget is approved." : "The budget is not approved yet. Go through the lines, then press the button."}
+      </Note>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="display-md text-3xl">Going out</h2>
+        <Why label="What the columns mean">Budget is the plan. Agreed is what you have said yes to paying. Spent is what has left your pocket. Type a number and it saves when you move on. Every line can change except the fee.</Why>
+        <Heads direction="out" />
+        <div className="rule-top">
+          {out.map((l) => <Line key={l.id} l={l} id={id} seats={b.seats.filter((s) => s.enabled)} readOnly={b.readOnly} currency={cur} />)}
+        </div>
+        {!b.readOnly ? (
+          <form action={saveMoneyLine.bind(null, id)} className="flex flex-col sm:flex-row gap-2 mt-2">
+            <input type="hidden" name="direction" value="out" />
+            <input name="title" className="field" placeholder="Add something going out" required />
+            <select name="seat" className="field sm:w-44" defaultValue="treasurer">
+              {b.seats.filter((s) => s.enabled).map((s) => (
+                <option key={s.key} value={s.key}>{SEATS[s.key].name}</option>
+              ))}
+            </select>
+            <input name="budget" className="field sm:w-32 num" placeholder="Budget" inputMode="decimal" />
+            <button className="btn btn-solid" type="submit">Add</button>
+          </form>
+        ) : null}
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="display-md text-3xl">Coming in</h2>
+        <Why label="What the columns mean">Tickets, contributions, sponsorship, the raffle. Promised is what people have said they will give. Received is what is in the tin. It saves as you go.</Why>
+        {inn.length > 0 ? <Heads direction="in" /> : null}
+        <div className="rule-top">
+          {inn.length === 0 ? <p className="py-4 text-muted text-sm">Nothing coming in. This event is paid for out of pocket. Add a line if that changes.</p> : null}
+          {inn.map((l) => <Line key={l.id} l={l} id={id} seats={b.seats.filter((s) => s.enabled)} readOnly={b.readOnly} currency={cur} />)}
+        </div>
+        {!b.readOnly ? (
+          <form action={saveMoneyLine.bind(null, id)} className="flex flex-col sm:flex-row gap-2 mt-2">
+            <input type="hidden" name="direction" value="in" />
+            <input name="title" className="field" placeholder="Add something coming in" required />
+            <select name="seat" className="field sm:w-44" defaultValue="treasurer">
+              {b.seats.filter((s) => s.enabled).map((s) => (
+                <option key={s.key} value={s.key}>{SEATS[s.key].name}</option>
+              ))}
+            </select>
+            <input name="budget" className="field sm:w-32 num" placeholder="Expected" inputMode="decimal" />
+            <button className="btn btn-solid" type="submit">Add</button>
+          </form>
+        ) : null}
+      </section>
+    </div>
+  );
+}

@@ -1,0 +1,72 @@
+import type { EventTypeKey, MoneyDirection, Phase, SeatKey, Stage } from "@/lib/types";
+
+// Jollimo's knowledge, written once. It stamps an event when Joe starts one.
+
+export interface StepTemplate {
+  seat: SeatKey;
+  stage: Stage;
+  title: string;
+  note: string; // what Jollimo says about it
+  dueDay: number; // days before the event
+  link?: string; // a page on the site that does this step, relative to the event
+}
+
+export interface BudgetTemplate {
+  seat: SeatKey;
+  title: string;
+  direction: MoneyDirection;
+  perHead?: number; // in SGD-ish units, scaled by currency
+  fixed?: number;
+  isSpare?: boolean;
+}
+
+export interface QuantityRule {
+  seat: SeatKey;
+  item: string;
+  unit: string;
+  perHead: number;
+  hotFactor?: number; // multiply when it is hot
+  margin: number; // 0.15 means add 15 percent
+  isSpare?: boolean;
+  minimum?: number;
+}
+
+export interface WrongTemplate {
+  seat: SeatKey;
+  problem: string;
+  spare: string;
+  planB: string;
+}
+
+export interface RunningOrderTemplate {
+  phase: Phase;
+  offsetMinutes: number; // from the start time
+  what: string;
+  who: SeatKey;
+}
+
+export interface EventTypeKnowledge {
+  key: EventTypeKey;
+  name: string;
+  blurb: string;
+  example: string;
+  icon: string; // the emoji this kind of event starts with
+  extraSeats: SeatKey[]; // beyond the eight core seats
+  firstSeats: SeatKey[]; // the two or three to hand over first
+  omitBase?: string[]; // base running order lines this type replaces, matched by how they start
+  hasTarget?: boolean; // ask for a money target when starting
+  steps: StepTemplate[];
+  budget: BudgetTemplate[];
+  quantities: QuantityRule[];
+  wrong: WrongTemplate[];
+  runningOrder: RunningOrderTemplate[];
+  startTime: string; // HH:MM
+}
+
+export interface SeatDescription {
+  key: SeatKey;
+  name: string;
+  short: string;
+  job: string; // in plain words, what Joe is asking of someone
+  onTheDay: string;
+}

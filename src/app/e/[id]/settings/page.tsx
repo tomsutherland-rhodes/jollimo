@@ -1,0 +1,78 @@
+import { loadEvent } from "@/lib/events";
+import { EVENT_TYPES, FEE_TIERS } from "@/lib/knowledge";
+import { PageTitle, Note } from "@/components/ui";
+import { deleteEvent, saveEvent, sendWeeklyNow } from "../actions";
+
+export default async function Settings({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ sure?: string }> }) {
+  const { id } = await params;
+  const { sure } = await searchParams;
+  const b = await loadEvent(id);
+  return (
+    <div className="flex flex-col gap-10 max-w-2xl">
+      <PageTitle eyebrow="The event" title="Change the basics" />
+      <Note lead="Change the date and every due date moves with it.">
+        The sentence on what it is for is the most important box on this page. It goes on the public page, the poster and the report, and if you cannot say it in a sentence nobody will come or give. Change the date and every due date moves with it. Change the headcount and redo the shopping list from the Shopping page. The kind of event and the fee tier stay as they were when you started.
+      </Note>
+      <form action={saveEvent.bind(null, id)} className="flex flex-col gap-5">
+        <div>
+          <label className="label" htmlFor="name">Name</label>
+          <input id="name" name="name" className="field" defaultValue={b.event.name} required />
+        </div>
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label className="label" htmlFor="date">Date</label>
+            <input id="date" name="date" type="date" className="field" defaultValue={b.event.date} required />
+          </div>
+          <div>
+            <label className="label" htmlFor="headcount">Roughly how many</label>
+            <input id="headcount" name="headcount" type="number" min={1} className="field" defaultValue={b.event.headcount} />
+          </div>
+        </div>
+        <div>
+          <label className="label" htmlFor="place">Where</label>
+          <input id="place" name="place" className="field" defaultValue={b.event.place} />
+        </div>
+        <div>
+          <label className="label" htmlFor="purpose">What it is for, in one sentence</label>
+          <input id="purpose" name="purpose" className="field" defaultValue={b.event.purpose} maxLength={300} placeholder="Say it plainly. This goes on the public page, the poster and the report." />
+        </div>
+        <div>
+          <label className="label" htmlFor="target">Money target, if there is one</label>
+          <input id="target" name="target" className="field num sm:w-60" inputMode="decimal" defaultValue={b.event.target ?? ""} placeholder={b.event.currency} />
+          <p className="help mt-2">The report will say how close you got. Leave it blank for a party.</p>
+        </div>
+        <label className="flex items-center gap-3 cursor-pointer">
+          <input type="checkbox" name="hot" className="w-5 h-5" defaultChecked={b.event.hotWeather} />
+          <span>It will probably be hot</span>
+        </label>
+        <div className="text-sm text-muted">
+          {EVENT_TYPES[b.event.type].name}. {FEE_TIERS[b.event.feeTier].label}, S${FEE_TIERS[b.event.feeTier].amountSGD}. Money in {b.event.currency}.
+        </div>
+        {!b.readOnly ? <button className="btn btn-solid self-start" type="submit">Save</button> : null}
+      </form>
+      <section className="flex flex-col gap-3 pt-6 border-t border-rule">
+        <span className="eyebrow">The Monday email</span>
+        <p className="text-ink-soft">Every Monday morning everyone on this event gets one email. One sentence on how it is going, and their things for the week, each with a link. Nobody has to remember to come and look.</p>
+        <form action={sendWeeklyNow.bind(null, id)}>
+          <button className="btn" type="submit">Send me this week&apos;s email now</button>
+        </form>
+      </section>
+      {b.isOwner ? (
+        <section className="flex flex-col gap-3 pt-6 border-t border-rule">
+          <span className="eyebrow">Delete this event</span>
+          {sure ? (
+            <form action={deleteEvent.bind(null, id)} className="flex flex-wrap items-center gap-3">
+              <input type="hidden" name="sure" value="yes" />
+              <p className="text-late">Everything on it goes, the guests, the money, the lot. There is no getting it back.</p>
+              <button className="btn" type="submit" style={{ borderColor: "var(--color-late)", color: "var(--color-late)" }}>Yes, delete {b.event.name}</button>
+            </form>
+          ) : (
+            <form action={deleteEvent.bind(null, id)}>
+              <button className="btn" type="submit">Delete this event</button>
+            </form>
+          )}
+        </section>
+      ) : null}
+    </div>
+  );
+}

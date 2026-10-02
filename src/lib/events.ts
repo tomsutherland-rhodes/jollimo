@@ -1,0 +1,148 @@
+import { cache } from "react";
+import { notFound, redirect } from "next/navigation";
+import type { Event, Fee, Guest, Meeting, Message, MoneyLine, Person, PlanB, RunningOrderItem, Seat, SeatKey, ShoppingLine, Stage, Step, Supplier } from "@/lib/types";
+import { STAGES } from "@/lib/types";
+import { getStore } from "@/lib/store";
+import { getSession, type Session } from "@/lib/auth";
+import { daysToGo } from "@/lib/dates";
+
+export interface Bundle {
+  session: Session;
+  event: Event;
+  seats: Seat[];
+  people: Person[];
+  steps: Step[];
+  money: MoneyLine[];
+  meetings: Meeting[];
+  guests: Guest[];
+  suppliers: Supplier[];
+  runningOrder: RunningOrderItem[];
+  shopping: ShoppingLine[];
+  planB: PlanB[];
+  messages: Message[];
+  fee: Fee | null;
+  toGo: number;
+  stage: Stage;
+  readOnly: boolean;
+  mySeats: SeatKey[];
+  isOwner: boolean;
+}
+
+// Who may open an event. The account that owns it, or a person with a login who holds a seat in it.
+export async function accessTo(eventId: string, session: Session): Promise<{ event: Event; isOwner: boolean; person: Person | null } | null> {
+  const store = await getStore();
+  const event = await store.get("events", eventId);
+  if (!event) return null;
+  if (event.accountId === session.account.id) return { event, isOwner: true, person: null };
+  const person = await store.findOne("people", { eventId, userId: session.userId });
+  if (person) return { event, isOwner: false, person };
+  // Put in a seat after they had already signed in. Match by email and attach the login now.
+  const byEmail = await store.findOne("people", { eventId, email: session.email.toLowerCase(), role: "seat" });
+  if (byEmail) {
+    await store.update("people", byEmail.id, { userId: session.userId });
+    return { event, isOwner: false, person: { ...byEmail, userId: session.userId } };
+  }
+  return null;
+}
+
+export const loadEvent = cache(loadEventUncached);
+
+async function loadEventUncached(eventId: string): Promise<Bundle> {
+  const session = await getSession();
+  if (!session) redirect("/login");
+  const access = await accessTo(eventId, session);
+  if (!access) notFound();
+  const { event, isOwner, person } = access;
+  const store = await getStore();
+  const w = { eventId };
+  const [seats, people, steps, money, meetings, guests, suppliers, runningOrder, shopping, planB, messages, fee] = await Promise.all([
+    store.list("seats", w),
+    store.list("people", w),
+    store.list("steps", w),
+    store.list("money_lines", w),
+    store.list("meetings", w),
+    store.list("guests", w),
+    store.list("suppliers", w),
+    store.list("running_order", w),
+    store.list("shopping_lines", w),
+    store.list("plan_b", w),
+    store.list("messages", w),
+    store.findOne("fees", w),
+  ]);
+  const toGo = daysToGo(event.date);
+  const mySeats = isOwner
+    ? seats.filter((s) => s.enabled).map((s) => s.key)
+    : seats.filter((s) => person && s.personIds.includes(person.id)).map((s) => s.key);
+  return {
+    session,
+    event,
+    seats: seats.sort((a, b) => seatOrder(a.key) - seatOrder(b.key)),
+    people,
+    steps: steps.sort((a, b) => b.dueDay - a.dueDay),
+    money,
+    meetings: meetings.sort((a, b) => a.date.localeCompare(b.date)),
+    guests: guests.sort((a, b) => surname(a.name).localeCompare(surname(b.name))),
+    suppliers,
+    runningOrder: runningOrder.sort((a, b) => a.time.localeCompare(b.time) || a.sortKey - b.sortKey),
+    shopping,
+    planB,
+    messages: messages.sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+    fee: fee ?? null,
+    toGo,
+    stage: stageFor(event, steps, toGo),
+    readOnly: event.trialState === "read_only" || event.closedAt !== null,
+    mySeats,
+    isOwner,
+  };
+}
+
+function seatOrder(k: SeatKey): number {
+  const order: SeatKey[] = ["chair", "secretary", "treasurer", "safety", "ops", "comms", "catering", "programme", "sponsorship", "volunteers"];
+  return order.indexOf(k);
+}
+
+export function surname(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  return parts.length > 1 ? parts[parts.length - 1] + " " + parts.slice(0, -1).join(" ") : name;
+}
+
+// Where Joe is on the path. The first stage with something still to do, or the day, or after.
+export function stageFor(event: Event, steps: Step[], toGo: number): Stage {
+  if (event.closedAt) return "after";
+  if (toGo < 0) return "after";
+  if (toGo === 0) return "day";
+  for (const s of STAGES) {
+    if (s === "day" || s === "after") continue;
+    const open = steps.filter((x) => x.stage === s && !x.done && x.dueDay > 0);
+    if (open.length) return s;
+  }
+  return toGo <= 1 ? "day" : "invite";
+}
+
+export const STAGE_LABEL: Record<Stage, { name: string; when: string }> = {
+  start: { name: "Start", when: "Day 1" },
+  plan: { name: "Plan", when: "Weeks out" },
+  money: { name: "Money", when: "Weeks out" },
+  people: { name: "People", when: "Day 30" },
+  invite: { name: "Invite", when: "Day 21" },
+  day: { name: "The day", when: "Day 0" },
+  after: { name: "After", when: "Day +7" },
+};
+
+// The three things to do this week. Overdue first, then what is due soonest.
+export function thisWeek(steps: Step[], toGo: number, seats?: SeatKey[]): Step[] {
+  let open = steps.filter((s) => !s.done);
+  if (seats && seats.length) open = open.filter((s) => seats.includes(s.seatKey));
+  const before = open.filter((s) => s.dueDay >= 0 && toGo >= 0);
+  const after = open.filter((s) => s.dueDay < 0 || toGo < 0);
+  const pool = toGo >= 0 ? before : after;
+  return pool
+    .map((s) => ({ s, gap: toGo - s.dueDay })) // positive means still time, negative means overdue
+    .sort((a, b) => a.gap - b.gap)
+    .slice(0, 3)
+    .map((x) => x.s);
+}
+
+export function personName(people: Person[], id: string): string {
+  return people.find((p) => p.id === id)?.name ?? "Someone";
+}

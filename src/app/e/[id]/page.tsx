@@ -1,0 +1,193 @@
+import Link from "next/link";
+import { loadEvent, STAGE_LABEL, personName } from "@/lib/events";
+import { statusFor } from "@/lib/status";
+import { EVENT_TYPES, SEATS } from "@/lib/knowledge";
+import { fmt, totals } from "@/lib/money";
+import { longDate, dueLabel, shortDate } from "@/lib/dates";
+import { PathStrip, Note, SeatTag, Why } from "@/components/ui";
+import { headerStyle, iconFor } from "@/lib/look";
+import { goLive, toggleStep } from "./actions";
+
+export default async function EventHome({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const b = await loadEvent(id);
+  const base = `/e/${id}`;
+  const st = statusFor(b.event, b.steps, b.seats, b.money, b.guests, b.toGo, b.isOwner ? undefined : b.mySeats);
+  const three = st.three;
+  const t = totals(b.money);
+  const openSeats = b.seats.filter((s) => s.enabled && s.personIds.length === 0);
+  const invited = b.guests.filter((g) => g.invitedAt).length;
+  const coming = b.guests.filter((g) => g.coming).reduce((a, g) => a + g.partySize, 0);
+  const nextMeeting = b.meetings.find((m) => m.date >= new Date().toISOString().slice(0, 10));
+  const lastMeeting = [...b.meetings].reverse().find((m) => m.minutes);
+
+  const hs = headerStyle(b.event);
+  return (
+    <div className="flex flex-col gap-12">
+      <Link href={`${base}/look`} className="block h-28 md:h-44 -mt-2 relative no-underline group rounded-3xl overflow-hidden shadow-card" style={{ background: hs.background }} aria-label="Change the look">
+        <span className="absolute left-5 bottom-4 text-5xl md:text-6xl drop-shadow">{iconFor(b.event)}</span>
+        <span className="absolute right-4 bottom-3 text-xs font-semibold px-3 py-1.5 rounded-full bg-paper/90 text-ink opacity-0 group-hover:opacity-100 transition">Change the look</span>
+      </Link>
+      <div className="grid md:grid-cols-12 gap-6 items-end -mt-6">
+        <div className="md:col-span-8 flex flex-col gap-4">
+          <div className="eyebrow text-accent">{EVENT_TYPES[b.event.type].name}</div>
+          <h1 className="display text-5xl md:text-7xl lg:text-8xl">{b.event.name}</h1>
+          <p className="text-lg md:text-xl text-ink-soft">
+            {longDate(b.event.date)}. About {b.event.headcount} people.{b.event.place ? ` ${b.event.place}.` : ""}{" "}
+            <Link href={`${base}/settings`} className="text-sm">Change</Link>
+          </p>
+          <p className={`text-xl md:text-2xl leading-snug max-w-2xl ${st.tone === "late" ? "text-late" : st.tone === "fine" ? "text-accent" : "text-ink"}`}>{st.line}</p>
+          <div className="flex gap-3 items-center flex-wrap">
+            {b.event.isLive ? (
+              <span className="eyebrow text-accent">Live</span>
+            ) : !b.readOnly ? (
+              <form action={goLive.bind(null, id)}>
+                <button className="btn btn-sm btn-accent" type="submit">Go live</button>
+              </form>
+            ) : null}
+            {!b.event.isLive && !b.readOnly ? <Why label="What going live does">It publishes the public page so guests can see it and reply.{b.event.comped ? " The fee is waived for this event, so nothing is charged." : " It charges the fee. Until then, plan for free."}</Why> : null}
+          </div>
+        </div>
+        <div className="md:col-span-4 flex md:flex-col md:items-end items-baseline gap-2">
+          <span className="display text-7xl md:text-9xl leading-none">{b.event.closedAt ? "—" : Math.abs(b.toGo)}</span>
+          <span className="eyebrow">{b.event.closedAt ? "closed" : b.toGo >= 0 ? "days to go" : "days ago"}</span>
+        </div>
+      </div>
+
+      <PathStrip stage={b.stage} base={base} />
+
+      <div className="grid md:grid-cols-12 gap-10">
+        <div className="md:col-span-7 flex flex-col gap-6">
+          <h2 className="display-md text-3xl md:text-4xl">
+            {three.length === 0 ? "Nothing pressing this week" : three.length === 1 ? "Do this one thing this week" : `Do these ${three.length === 3 ? "three" : "two"} things this week`}
+          </h2>
+          {three.length === 0 ? (
+            <Note>Everything on the path is ticked off, or it is not due yet. Have a look at <Link href={`${base}/steps`}>the full list</Link> if you want to get ahead.</Note>
+          ) : (
+            <div className="rule-top">
+              {three.map((s, i) => {
+                const overdue = b.toGo >= 0 && s.dueDay > b.toGo;
+                return (
+                  <div key={s.id} className="grid grid-cols-[48px_1fr] sm:grid-cols-[48px_1fr_auto] gap-x-4 gap-y-3 items-center py-5 border-b border-rule">
+                    <span className="display text-4xl text-accent">{i + 1}</span>
+                    <div className="flex flex-col gap-1.5">
+                      <span className="text-lg font-medium">{s.title}</span>
+                      {s.note ? <Why>{s.note}</Why> : null}
+                      {s.decision ? <span className="text-sm"><span className="text-muted">Decided.</span> {s.decision}</span> : null}
+                      <span className="text-sm text-muted">
+                        <SeatTag seat={s.seatKey} /> · {overdue ? <span className="text-late font-medium">Was due {dueLabel(s.dueDay, b.event.date)}</span> : `By ${dueLabel(s.dueDay, b.event.date)}`}
+                      </span>
+                    </div>
+                    <div className="flex gap-2 col-start-2 sm:col-start-3">
+                      {s.link ? <Link href={`${base}/${s.link}`} className="btn btn-sm btn-solid">Open</Link> : null}
+                      {!b.readOnly ? (
+                        <form action={toggleStep.bind(null, id, s.id)}>
+                          <button className="btn btn-sm" type="submit">Done</button>
+                        </form>
+                      ) : null}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          <Link href={`${base}/steps`} className="text-sm font-medium underline underline-offset-4">See everything still to do</Link>
+
+          {openSeats.length > 0 && !b.event.closedAt ? (
+            <Note lead={(() => {
+              const first = EVENT_TYPES[b.event.type].firstSeats.filter((k) => openSeats.some((s) => s.key === k));
+              const names = first.map((k) => SEATS[k].name.toLowerCase());
+              const firstText = names.length === 0 ? "" : names.length === 1 ? names[0] : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
+              return (
+                <>
+                  {first.length === 0 ? "The seats that matter are handed over." : `Hand over ${firstText} first.`} <Link href={`${base}/seats`}>Fill the seats</Link>.
+                </>
+              );
+            })()}>
+              {openSeats.length === b.seats.filter((s) => s.enabled).length ? "You are holding every seat yourself, which is normal on day one." : `You are still holding ${openSeats.length} seats yourself.`} The rest can wait.{b.toGo <= 30 ? " It is thirty days out or less, so anything you do not hand over now, you are doing on the day." : ""}
+            </Note>
+          ) : null}
+        </div>
+
+        <div className="md:col-span-5 flex flex-col gap-10">
+          <Link href={`${base}/money`} className="card flex flex-col gap-4 no-underline hover:bg-shade">
+            <span className="eyebrow">Money so far</span>
+            <div className="flex justify-between items-baseline">
+              <span className="display-md text-4xl num">{fmt(t.budgetOut, b.event.currency)}</span>
+              <span className="text-sm text-muted">planned to spend</span>
+            </div>
+            <div className="rule-top">
+              {[...b.money.filter((l) => l.direction === "out" && !l.isFee)]
+                .sort((x, y) => y.budget - x.budget)
+                .slice(0, 4)
+                .concat(b.money.filter((l) => l.isFee))
+                .map((l) => (
+                  <div key={l.id} className={`row text-sm ${l.isFee ? "text-muted" : ""}`}>
+                    <span>{l.title}</span>
+                    <span className="font-medium num">{fmt(l.budget, b.event.currency)}</span>
+                  </div>
+                ))}
+            </div>
+            <span className="text-sm text-muted">
+              Spent so far {fmt(t.spent, b.event.currency)}.{t.budgetIn > 0 ? ` Coming in ${fmt(t.received, b.event.currency)} of ${fmt(t.budgetIn, b.event.currency)}.` : ""} The report writes itself from this.
+            </span>
+          </Link>
+
+          <div className="flex flex-col gap-4">
+            <span className="eyebrow">Meetings</span>
+            <div className="rule-top">
+              {nextMeeting ? (
+                <Link href={`${base}/meetings`} className="row no-underline">
+                  <span>{nextMeeting.title}, {shortDate(nextMeeting.date)}</span>
+                  <span className="font-medium">Agenda</span>
+                </Link>
+              ) : null}
+              {lastMeeting ? (
+                <Link href={`${base}/meetings`} className="row no-underline text-muted">
+                  <span>{lastMeeting.title}, {shortDate(lastMeeting.date)}</span>
+                  <span className="font-medium">Minutes</span>
+                </Link>
+              ) : null}
+              {!nextMeeting && !lastMeeting ? (
+                <Link href={`${base}/meetings`} className="row no-underline">
+                  <span className="text-muted">No meetings yet</span>
+                  <span className="font-medium">Set one up</span>
+                </Link>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-4">
+            <span className="eyebrow">People</span>
+            <div className="rule-top">
+              <Link href={`${base}/guests`} className="row no-underline">
+                <span>Guests</span>
+                <span className="font-medium num">{invited === 0 ? `0 of about ${b.event.headcount} invited` : `${coming} coming, ${invited} invited`}</span>
+              </Link>
+              <Link href={`${base}/seats`} className="row no-underline">
+                <span>Seats</span>
+                <span className="font-medium">
+                  {b.seats.filter((s) => s.enabled && s.personIds.length > 0).length === 0
+                    ? "All yours for now"
+                    : b.seats
+                        .filter((s) => s.enabled && s.personIds.length > 0)
+                        .slice(0, 2)
+                        .map((s) => `${personName(b.people, s.personIds[0]).split(" ")[0]}, ${SEATS[s.key].name.toLowerCase()}`)
+                        .join(". ")}
+                </span>
+              </Link>
+              <Link href={`${base}/suppliers`} className="row no-underline">
+                <span>Suppliers</span>
+                <span className="font-medium">{b.suppliers.length === 0 ? "None yet" : `${b.suppliers.filter((s) => s.repliedAt).length} of ${b.suppliers.length} replied`}</span>
+              </Link>
+            </div>
+          </div>
+
+          <div className="text-sm text-muted">
+            You are at <span className="text-ink font-medium">{STAGE_LABEL[b.stage].name}</span> on the path.
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

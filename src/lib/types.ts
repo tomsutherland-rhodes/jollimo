@@ -1,0 +1,281 @@
+// The things Jollimo stores. One event, what belongs to it, and what sits around it.
+
+export const SEAT_KEYS = [
+  "chair",
+  "secretary",
+  "treasurer",
+  "safety",
+  "ops",
+  "comms",
+  "catering",
+  "programme",
+  "sponsorship",
+  "volunteers",
+] as const;
+export type SeatKey = (typeof SEAT_KEYS)[number];
+
+export const CORE_SEATS: SeatKey[] = [
+  "chair",
+  "secretary",
+  "treasurer",
+  "safety",
+  "ops",
+  "comms",
+  "catering",
+  "programme",
+];
+
+export const STAGES = ["start", "plan", "money", "people", "invite", "day", "after"] as const;
+export type Stage = (typeof STAGES)[number];
+
+export const EVENT_TYPE_KEYS = [
+  "birthday",
+  "braai",
+  "fundraiser",
+  "reunion",
+  "wedding",
+  "competition",
+  "trip",
+  "conference",
+  "show",
+] as const;
+export type EventTypeKey = (typeof EVENT_TYPE_KEYS)[number];
+
+export const CURRENCIES = ["SGD", "ZAR", "CNY", "USD", "GBP", "EUR", "AUD"] as const;
+export type Currency = (typeof CURRENCIES)[number];
+
+export type FeeTier = "small" | "medium" | "large";
+export type TrialState = "trial" | "paid" | "read_only";
+
+export interface Account {
+  id: string;
+  email: string;
+  name: string;
+  stripeCustomerId: string | null;
+  stripePaymentMethodId: string | null;
+  createdAt: string;
+}
+
+export interface Event {
+  id: string;
+  accountId: string;
+  name: string;
+  type: EventTypeKey;
+  date: string; // YYYY-MM-DD
+  place: string;
+  headcount: number;
+  purpose: string; // what it is for, in one sentence. Goes on the public page and the report
+  target: number | null; // money to raise, if there is a target
+  currency: Currency;
+  hotWeather: boolean;
+  feeTier: FeeTier;
+  comped: boolean; // the fee is waived for this event, by a code Tom gave out
+  icon: string; // one emoji, picked by Joe, or the type's own
+  header: string; // "preset:<key>" for a ready-made header, or the URL of a photo
+  trialState: TrialState;
+  isLive: boolean;
+  closedAt: string | null;
+  publicToken: string;
+  createdAt: string;
+}
+
+export interface Seat {
+  id: string;
+  eventId: string;
+  key: SeatKey;
+  personIds: string[];
+  enabled: boolean;
+  createdAt: string;
+}
+
+export type PersonRole = "seat" | "supplier" | "helper";
+
+export interface Person {
+  id: string;
+  eventId: string;
+  name: string;
+  email: string;
+  role: PersonRole;
+  userId: string | null;
+  token: string;
+  createdAt: string;
+}
+
+export type StepSource = "template" | "meeting" | "hand";
+
+export interface Step {
+  id: string;
+  eventId: string;
+  seatKey: SeatKey;
+  stage: Stage;
+  title: string;
+  note: string;
+  dueDay: number; // days before the event. 0 is the day. Negative is after.
+  done: boolean;
+  doneAt: string | null;
+  source: StepSource;
+  link: string | null; // a page on the site that does this step
+  decision: string; // for steps that are decisions, what was decided
+  createdAt: string;
+}
+
+export type MoneyDirection = "out" | "in";
+
+export interface MoneyLine {
+  id: string;
+  eventId: string;
+  seatKey: SeatKey;
+  title: string;
+  direction: MoneyDirection;
+  budget: number;
+  promised: number;
+  spent: number;
+  received: number;
+  isFee: boolean;
+  isSpare: boolean;
+  createdAt: string;
+}
+
+export interface Promise_ {
+  who: string;
+  what: string;
+  stepId: string | null;
+}
+
+export interface Meeting {
+  id: string;
+  eventId: string;
+  date: string;
+  title: string;
+  agenda: string[];
+  minutes: string;
+  promises: Promise_[];
+  createdAt: string;
+}
+
+export interface Guest {
+  id: string;
+  eventId: string;
+  name: string;
+  email: string;
+  partySize: number;
+  invitedAt: string | null;
+  repliedAt: string | null;
+  coming: boolean | null;
+  note: string;
+  paid: boolean;
+  arrivedAt: string | null;
+  token: string;
+  createdAt: string;
+}
+
+export type SupplierKind = "supplier" | "sponsor";
+
+export interface Supplier {
+  id: string;
+  eventId: string;
+  seatKey: SeatKey;
+  kind: SupplierKind;
+  name: string;
+  email: string;
+  forWhat: string;
+  briefText: string;
+  briefSentAt: string | null;
+  replyText: string;
+  repliedAt: string | null;
+  quote: number | null;
+  chosen: boolean;
+  token: string;
+  createdAt: string;
+}
+
+export type Phase = "setup" | "main" | "packdown";
+
+export interface RunningOrderItem {
+  id: string;
+  eventId: string;
+  time: string; // HH:MM
+  what: string;
+  who: string;
+  phase: Phase;
+  sortKey: number;
+  createdAt: string;
+}
+
+export type ShoppingSource = "rule" | "hand";
+
+export interface ShoppingLine {
+  id: string;
+  eventId: string;
+  seatKey: SeatKey;
+  item: string;
+  quantity: number;
+  unit: string;
+  source: ShoppingSource;
+  bought: boolean;
+  isSpare: boolean;
+  createdAt: string;
+}
+
+export interface PlanB {
+  id: string;
+  eventId: string;
+  seatKey: SeatKey;
+  problem: string;
+  spare: string;
+  planB: string;
+  ready: boolean;
+  createdAt: string;
+}
+
+export type MessageKind = "invite" | "brief" | "reminder" | "thankyou" | "reply" | "seat" | "other";
+export type MessageStatus = "logged" | "sent" | "failed";
+
+export interface Message {
+  id: string;
+  eventId: string;
+  kind: MessageKind;
+  direction: "out" | "in";
+  toName: string;
+  toEmail: string;
+  subject: string;
+  body: string;
+  link: string | null;
+  status: MessageStatus;
+  createdAt: string;
+}
+
+export type FeeStatus = "agreed" | "charged" | "failed" | "waived";
+
+export interface Fee {
+  id: string;
+  eventId: string;
+  tier: FeeTier;
+  amount: number; // in the fee currency
+  currency: "SGD";
+  agreedAt: string;
+  chargedAt: string | null;
+  status: FeeStatus;
+  stripePaymentIntentId: string | null;
+  failure: string | null;
+  createdAt: string;
+}
+
+export interface Tables {
+  accounts: Account;
+  events: Event;
+  seats: Seat;
+  people: Person;
+  steps: Step;
+  money_lines: MoneyLine;
+  meetings: Meeting;
+  guests: Guest;
+  suppliers: Supplier;
+  running_order: RunningOrderItem;
+  shopping_lines: ShoppingLine;
+  plan_b: PlanB;
+  messages: Message;
+  fees: Fee;
+}
+
+export type TableName = keyof Tables;

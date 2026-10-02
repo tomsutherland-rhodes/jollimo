@@ -1,0 +1,78 @@
+import { cookies } from "next/headers";
+import { createServerClient } from "@supabase/ssr";
+import type { Account } from "@/lib/types";
+import { getStore, mode, newId, now } from "@/lib/store";
+
+// Who is here. On your own machine it is always Joe. With Supabase it is whoever signed in by email link.
+
+const LOCAL_ACCOUNT_ID = "00000000-0000-4000-8000-000000000001";
+
+export interface Session {
+  userId: string;
+  email: string;
+  account: Account;
+}
+
+export async function supabaseServer() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL;
+  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !anon) throw new Error("NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY are needed");
+  const jar = await cookies();
+  return createServerClient(url, anon, {
+    cookies: {
+      getAll: () => jar.getAll(),
+      setAll: (list) => {
+        try {
+          for (const { name, value, options } of list) jar.set(name, value, options);
+        } catch {
+          // Called from a server component. Middleware refreshes the session instead.
+        }
+      },
+    },
+  });
+}
+
+async function accountFor(userId: string, email: string, name: string): Promise<Account> {
+  const store = await getStore();
+  const existing = await store.findOne("accounts", { id: userId });
+  if (existing) return existing;
+  const byEmail = await store.findOne("accounts", { email });
+  if (byEmail) return byEmail;
+  return store.insert("accounts", {
+    id: userId,
+    email,
+    name,
+    stripeCustomerId: null,
+    stripePaymentMethodId: null,
+    createdAt: now(),
+  });
+}
+
+export async function getSession(): Promise<Session | null> {
+  if (mode() === "local") {
+    const account = await accountFor(LOCAL_ACCOUNT_ID, "joe@jollimo.local", "Joe");
+    return { userId: account.id, email: account.email, account };
+  }
+  const sb = await supabaseServer();
+  const { data } = await sb.auth.getUser();
+  const user = data.user;
+  if (!user || !user.email) return null;
+  const name = (user.user_metadata?.name as string | undefined) ?? user.email.split("@")[0];
+  const account = await accountFor(user.id, user.email, name);
+  return { userId: user.id, email: user.email, account };
+}
+
+export async function requireSession(): Promise<Session> {
+  const s = await getSession();
+  if (!s) {
+    const { redirect } = await import("next/navigation");
+    redirect("/login");
+  }
+  return s as Session;
+}
+
+export function isLocal(): boolean {
+  return mode() === "local";
+}
+
+export { newId };
