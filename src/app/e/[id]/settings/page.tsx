@@ -1,5 +1,5 @@
 import { loadEvent } from "@/lib/events";
-import { EVENT_TYPES, FEE_TIERS } from "@/lib/knowledge";
+import { EVENT_TYPES, FEE_FLAT_SGD } from "@/lib/knowledge";
 import { PageTitle, Note } from "@/components/ui";
 import { deleteEvent, saveEvent, sendWeeklyNow } from "../actions";
 
@@ -46,7 +46,7 @@ export default async function Settings({ params, searchParams }: { params: Promi
           <span>It will probably be hot</span>
         </label>
         <div className="text-sm text-muted">
-          {EVENT_TYPES[b.event.type].name}. {FEE_TIERS[b.event.feeTier].label}, S${FEE_TIERS[b.event.feeTier].amountSGD}. Money in {b.event.currency}.
+          {EVENT_TYPES[b.event.type].name}. {FEE_FLAT_SGD ? `S$${FEE_FLAT_SGD}` : null}. Money in {b.event.currency}.
         </div>
         {!b.readOnly ? <button className="btn btn-solid self-start" type="submit">Save</button> : null}
       </form>

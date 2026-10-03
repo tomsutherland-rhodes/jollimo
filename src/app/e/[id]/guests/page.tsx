@@ -1,6 +1,6 @@
 import { loadEvent } from "@/lib/events";
 import { appUrl, mailConfigured } from "@/lib/mail";
-import { FEE_TIERS } from "@/lib/knowledge";
+import { FEE_FLAT_SGD } from "@/lib/knowledge";
 import { PageTitle, Note, Notice, Why } from "@/components/ui";
 import { addGuests, goLive, guestPatch, removeGuest, retryFeeAction, sendInvitations } from "../actions";
 
@@ -37,8 +37,8 @@ export default async function Guests({ params, searchParams }: { params: Promise
               <button className="btn btn-accent" type="submit">Go live</button>
             </form>
           ) : null}
-          <Note lead={b.event.comped ? "Not live yet. Nothing is charged, the fee is waived." : `Not live yet. Going live charges the fee, S$${FEE_TIERS[b.event.feeTier].amountSGD}.`}>
-            Until the event is live, the public page shows a holding note. Going live publishes the page{b.event.comped ? "" : ` and charges the fee. ${FEE_TIERS[b.event.feeTier].label}, S$${FEE_TIERS[b.event.feeTier].amountSGD}`}. Sending the first invitations goes live for you. For a fair or a fundraiser with no list, press Go live and share the page.
+<Note lead={b.event.comped ? "Not live yet. Nothing is charged, the fee is waived." : `Not live yet. Going live charges the fee, S$${FEE_FLAT_SGD}.`}>
+              Until the event is live, the public page shows a holding note. Going live publishes the page{b.event.comped ? "" : ` and charges the fee. S$${FEE_FLAT_SGD}`}. Sending the first invitations goes live for you. For a fair or a fundraiser with no list, press Go live and share the page.
           </Note>
         </div>
       ) : null}

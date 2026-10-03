@@ -3,7 +3,7 @@ import { Logo } from "@/components/Logo";
 import { redirect } from "next/navigation";
 import { requireSession } from "@/lib/auth";
 import { CURRENCIES, EVENT_TYPE_KEYS, type Currency, type EventTypeKey } from "@/lib/types";
-import { EVENT_TYPE_LIST, FEE_TIERS } from "@/lib/knowledge";
+import { EVENT_TYPE_LIST, FEE_FLAT_SGD } from "@/lib/knowledge";
 import { stampEvent } from "@/lib/stamp";
 import { cardSetupUrl, hasCard, isCompCode, stripeConfigured } from "@/lib/fee";
 import { addDays, todayISO } from "@/lib/dates";
@@ -120,10 +120,10 @@ export default async function Start({ searchParams }: { searchParams: Promise<{ 
           <div className="card flex flex-col gap-3">
             <label className="flex items-start gap-3 cursor-pointer">
               <input type="checkbox" name="agree" className="w-5 h-5 mt-0.5" required />
-              <span>One fee for this event, charged when it goes live. {(Object.keys(FEE_TIERS) as (keyof typeof FEE_TIERS)[]).map((k) => `S$${FEE_TIERS[k].amountSGD}`).join(", ")} by size.</span>
+              <span>One fee for this event, S$${FEE_FLAT_SGD}, charged when it goes live.</span>
             </label>
             <Why label="About the fee">
-              {(Object.keys(FEE_TIERS) as (keyof typeof FEE_TIERS)[]).map((k) => `${FEE_TIERS[k].label}, S$${FEE_TIERS[k].amountSGD}`).join(". ")}.
+              S${FEE_FLAT_SGD}.
               Nothing is charged until the event goes live, which is when you publish its public page or send the first invitations. Until then you can plan, budget and brief suppliers for free. If the card fails on the day, the event goes read-only until it is fixed. A code from Jollimo waives the fee for one event, and no card is needed. The fee still shows on your budget, marked waived.
               {needsCard ? " You will put a card on file with Stripe on the next screen." : ""}
             </Why>
