@@ -289,6 +289,46 @@ export interface WeeklyChoice {
   createdAt: string;
 }
 
+export type TicketOrderStatus = "pending" | "paid" | "refunded" | "cancelled";
+
+export interface TicketTier {
+  id: string;
+  eventId: string;
+  name: string;
+  description: string;
+  price: number;
+  quantity: number; // 0 = unlimited
+  perPersonLimit: number; // 0 = no limit
+  sortOrder: number;
+  createdAt: string;
+}
+
+export interface TicketOrder {
+  id: string;
+  eventId: string;
+  guestId: string | null;
+  email: string;
+  total: number;
+  status: TicketOrderStatus;
+  stripePaymentIntentId: string | null;
+  paidAt: string | null;
+  createdAt: string;
+}
+
+export interface Ticket {
+  id: string;
+  eventId: string;
+  orderId: string;
+  tierId: string;
+  guestId: string | null;
+  name: string;
+  email: string;
+  qrToken: string;
+  checkedIn: boolean;
+  checkedInAt: string | null;
+  createdAt: string;
+}
+
 export interface Tables {
   accounts: Account;
   events: Event;
@@ -305,6 +345,9 @@ export interface Tables {
   messages: Message;
   fees: Fee;
   weekly_choices: WeeklyChoice;
+  ticket_tiers: TicketTier;
+  ticket_orders: TicketOrder;
+  tickets: Ticket;
 }
 
 export type TableName = keyof Tables;

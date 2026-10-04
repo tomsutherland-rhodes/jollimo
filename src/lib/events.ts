@@ -75,7 +75,7 @@ async function loadEventUncached(eventId: string): Promise<Bundle> {
   const { event, isOwner, person } = access;
   const store = await getStore();
   const w = { eventId };
-  const [seats, people, steps, money, meetings, guests, suppliers, runningOrder, shopping, planB, messages, fee, choices] = await Promise.all([
+  const [seats, people, steps, money, meetings, guests, suppliers, runningOrder, shopping, planB, messages, fee, choices, ticketTiers] = await Promise.all([
     store.list("seats", w),
     store.list("people", w),
     store.list("steps", w),
@@ -89,6 +89,7 @@ async function loadEventUncached(eventId: string): Promise<Bundle> {
     store.list("messages", w),
     store.findOne("fees", w),
     store.list("weekly_choices", { eventId, userId: session.account.id }),
+    store.list("ticket_tiers", w),
   ]);
   const toGo = daysToGo(event.date);
   const mySeats = isOwner
@@ -111,6 +112,7 @@ async function loadEventUncached(eventId: string): Promise<Bundle> {
     messages: messages.sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
     choices: choices.sort((a, b) => a.position - b.position),
     fee: fee ?? null,
+    ticketTiers,
     toGo,
     stage: stageFor(event, steps, toGo),
     readOnly: event.trialState === "read_only" || event.closedAt !== null,

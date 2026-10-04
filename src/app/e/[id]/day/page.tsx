@@ -4,7 +4,8 @@ import { SEATS } from "@/lib/knowledge";
 import { SEAT_KEYS, type SeatKey } from "@/lib/types";
 import { longDate } from "@/lib/dates";
 import { Note, SeatTag } from "@/components/ui";
-import { addPlanB, guestPatch, removePlanB, togglePlanB } from "../actions";
+import { addPlanB, checkInTicket, guestPatch, removePlanB, togglePlanB } from "../actions";
+import { ticketsForEvent } from "@/lib/ticketing";
 
 export default async function Day({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -15,6 +16,8 @@ export default async function Day({ params }: { params: Promise<{ id: string }> 
   const expected = b.guests.filter((g) => g.coming).reduce((a, g) => a + g.partySize, 0);
   const notReady = b.planB.filter((p) => !p.ready);
   const holders = b.seats.filter((s) => s.mode !== "off").map((s) => ({ seat: s.key, names: s.personIds.map((p) => personName(b.people, p)) }));
+  const ticketList = await ticketsForEvent(id);
+  const ticketChecked = ticketList.filter((t) => t.checkedIn).length;
 
   return (
     <div className="flex flex-col gap-10 max-w-2xl">
@@ -109,6 +112,26 @@ export default async function Day({ params }: { params: Promise<{ id: string }> 
           ))}
         </div>
       </section>
+
+      {ticketList.length > 0 ? (
+          <section className="flex flex-col gap-3">
+            <div className="flex justify-between items-baseline">
+              <h2 className="display-md text-3xl">Ticket check-in</h2>
+              <span className="num text-sm font-medium">{ticketChecked} of {ticketList.length}</span>
+            </div>
+            <div className="rule-top">
+              {ticketList.map((t) => (
+                <div key={t.id} className="flex gap-3 py-3 border-b border-rule items-center">
+                  <form action={checkInTicket.bind(null, id, t.id)}>
+                    <button className="tick" data-done={String(t.checkedIn)} type="submit" aria-label="Check in">{t.checkedIn ? "✓" : ""}</button>
+                  </form>
+                  <span className="flex-1 text-lg">{t.name}</span>
+                  <span className="text-sm text-muted">{t.tierName}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
       <section className="flex flex-col gap-3">
         <h2 className="display-md text-3xl">Who is on what</h2>

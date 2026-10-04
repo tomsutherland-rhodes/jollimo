@@ -156,7 +156,7 @@ export default async function Work({ searchParams }: { searchParams: Promise<{ e
                             <span className="line-through">{s.title}</span>
                             <Byline worker={g.worker} at={s.doneAt} />
                             <span className="text-sm text-muted">was due {dueLabel(s.dueDay, d.event.date)}</span>
-</main>
+                          </div>
                         ))}
                     </div>
                   </div>
@@ -178,6 +178,6 @@ export default async function Work({ searchParams }: { searchParams: Promise<{ e
           </p>
         );
       })()}
-    </div>
+    </main>
   );
 }

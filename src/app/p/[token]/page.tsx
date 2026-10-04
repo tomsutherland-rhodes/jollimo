@@ -81,6 +81,7 @@ export default async function PublicEvent({ params, searchParams }: { params: Pr
             <div className="h-2 bg-shade"><div className="h-2 bg-accent" style={{ width: `${Math.min(100, Math.round((raised / event.target) * 100))}%` }} /></div>
           </div>
         ) : null}
+        <a href={`/p/${token}/tickets`} className="btn btn-accent">Get tickets</a>
       </section>
 
       <section className="px-6 md:px-20 pb-16 grid md:grid-cols-12 gap-10">

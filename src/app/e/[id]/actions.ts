@@ -741,3 +741,52 @@ export async function reopenEvent(eventId: string) {
   await store.update("events", eventId, { closedAt: null });
   done(eventId, "");
 }
+
+// ─── Ticketing ──────────────────────────────────────────────────
+
+export async function saveTier(eventId: string, fd: FormData) {
+  const { store } = await open(eventId);
+  const id = str(fd, "id");
+  const name = str(fd, "name");
+  if (!name) return;
+  const price = Math.max(0, num(fd, "price"));
+  const quantity = Math.max(0, Math.round(num(fd, "quantity")));
+  const perPersonLimit = Math.max(0, Math.round(num(fd, "perPersonLimit")));
+  const description = str(fd, "description").slice(0, 500);
+  const sortOrder = Math.round(num(fd, "sortOrder"));
+
+  if (id) {
+    const existing = await store.get("ticket_tiers", id);
+    if (!existing || existing.eventId !== eventId) return;
+    await store.update("ticket_tiers", id, { name, description, price, quantity, perPersonLimit, sortOrder });
+  } else {
+    await store.insert("ticket_tiers", {
+      id: newId(), eventId, name, description, price, quantity, perPersonLimit, sortOrder, createdAt: now(),
+    });
+  }
+  done(eventId, "ticketing", "Saved");
+}
+
+export async function removeTier(eventId: string, tierId: string) {
+  const { store } = await open(eventId);
+  const t = await store.get("ticket_tiers", tierId);
+  if (!t || t.eventId !== eventId) return;
+  const sold = await store.list("tickets", { tierId });
+  if (sold.length > 0) return;
+  await store.remove("ticket_tiers", tierId);
+  done(eventId, "ticketing", "Removed");
+}
+
+export async function checkInTicket(eventId: string, ticketId: string) {
+  const { store } = await open(eventId, true);
+  const t = await store.get("tickets", ticketId);
+  if (!t || t.eventId !== eventId) return;
+  await store.update("tickets", ticketId, { checkedIn: !t.checkedIn, checkedInAt: t.checkedIn ? null : now() });
+  if (t.guestId) {
+    const guest = await store.get("guests", t.guestId);
+    if (guest && !guest.arrivedAt) {
+      await store.update("guests", t.guestId, { arrivedAt: t.checkedIn ? null : now() });
+    }
+  }
+  done(eventId, "day", t.checkedIn ? "Undone" : "Checked in");
+}
