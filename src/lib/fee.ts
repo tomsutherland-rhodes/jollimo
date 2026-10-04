@@ -1,6 +1,7 @@
 import type { Account, Event } from "@/lib/types";
 import { getStore, now } from "@/lib/store";
 import { appUrl } from "@/lib/mail";
+import { FEE_FLAT_SGD } from "@/lib/knowledge";
 
 // The fee. Card on file before the trial starts. Charged at the milestone. Read-only if it fails.
 
@@ -72,8 +73,12 @@ export async function chargeFee(event: Event): Promise<{ ok: boolean; reason?: s
   const account = await store.get("accounts", event.accountId);
   if (!account) return { ok: false, reason: "No account" };
 
+  // Charge today's price, not whatever the row was stamped with when the event was created.
+  // Once charged the row is a record of what was agreed, so it gets written back to match.
+  const amount = FEE_FLAT_SGD;
+
   if (!stripeConfigured()) {
-    await store.update("fees", fee.id, { status: "charged", chargedAt: now(), failure: null });
+    await store.update("fees", fee.id, { amount, status: "charged", chargedAt: now(), failure: null });
     await store.update("events", event.id, { trialState: "paid" });
     await markFeeLine(event.id);
     return { ok: true };
@@ -88,7 +93,7 @@ export async function chargeFee(event: Event): Promise<{ ok: boolean; reason?: s
   try {
     const s = await stripe();
     const pi = await s.paymentIntents.create({
-      amount: Math.round(fee.amount * 100),
+      amount: Math.round(amount * 100),
       currency: "sgd",
       customer: account.stripeCustomerId,
       payment_method: account.stripePaymentMethodId,
@@ -97,8 +102,8 @@ export async function chargeFee(event: Event): Promise<{ ok: boolean; reason?: s
       description: `Jollimo event fee, ${event.name}`,
       metadata: { eventId: event.id, feeId: fee.id },
     });
-    if (pi.status === "succeeded") {
-      await store.update("fees", fee.id, { status: "charged", chargedAt: now(), stripePaymentIntentId: pi.id, failure: null });
+if (pi.status === "succeeded") {
+        await store.update("fees", fee.id, { amount, status: "charged", chargedAt: now(), stripePaymentIntentId: pi.id, failure: null });
       await store.update("events", event.id, { trialState: "paid" });
       await markFeeLine(event.id);
       return { ok: true };
