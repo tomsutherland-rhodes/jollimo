@@ -3,14 +3,13 @@ import { getStore, now } from "@/lib/store";
 import { EVENT_TYPES } from "@/lib/knowledge";
 import { longDate, clockTime } from "@/lib/dates";
 import { logReply } from "@/lib/mail";
-import { SEAT_KEYS, type SeatKey } from "@/lib/types";
-import { SEATS } from "@/lib/knowledge";
-import { fmt, totals } from "@/lib/money";
 import { headerStyle, iconFor } from "@/lib/look";
 
 export const dynamic = "force-dynamic";
 
 // The public event page. Anyone with the link sees it. A guest with their own link answers on it.
+// Only what a guest needs: what, when, where, who's hosting, and how to reply.
+// Everything else (budget, running order, committee) is for the organiser's pages only.
 
 async function rsvp(token: string, formData: FormData) {
   "use server";
@@ -46,17 +45,8 @@ export default async function PublicEvent({ params, searchParams }: { params: Pr
     );
   }
   const guest = g ? await store.findOne("guests", { token: g }) : null;
-  const money = await store.list("money_lines", { eventId: event.id });
-  const t = totals(money);
-  const raised = Math.max(0, t.received + t.owedToUs - t.spent - t.promisedOut);
-  const ro = (await store.list("running_order", { eventId: event.id })).filter((r) => r.phase === "main").sort((a, b) => a.time.localeCompare(b.time));
-  const seats = await store.list("seats", { eventId: event.id });
-  const people = await store.list("people", { eventId: event.id });
-  const chairSeat = seats.find((s) => s.key === "chair");
-  const host = chairSeat?.personIds.length ? people.find((p) => p.id === chairSeat.personIds[0])?.name : null;
   const guests = await store.list("guests", { eventId: event.id });
   const coming = guests.filter((x) => x.coming).reduce((a, x) => a + x.partySize, 0);
-  const rsvpSeats: SeatKey[] = SEAT_KEYS.filter((k) => seats.find((s) => s.key === k)?.personIds.length);
   const action = rsvp.bind(null, token);
 
   return (
@@ -74,37 +64,18 @@ export default async function PublicEvent({ params, searchParams }: { params: Pr
         </div>
         <h1 className="display text-6xl md:text-8xl">{event.name}</h1>
         {event.purpose ? <p className="text-xl md:text-2xl leading-relaxed text-ink-soft max-w-2xl">{event.purpose}</p> : null}
-        <p className="text-lg text-ink-soft max-w-2xl">{EVENT_TYPES[event.type].name}{host ? `, hosted by ${host}` : ""}.{coming > 0 ? ` ${coming} people are coming so far.` : ""}</p>
-        {event.target ? (
-          <div className="flex flex-col gap-2 max-w-md">
-            <div className="flex justify-between text-sm"><span className="font-semibold">{fmt(raised, event.currency)} raised</span><span className="text-muted">of {fmt(event.target, event.currency)}</span></div>
-            <div className="h-2 bg-shade"><div className="h-2 bg-accent" style={{ width: `${Math.min(100, Math.round((raised / event.target) * 100))}%` }} /></div>
-          </div>
-        ) : null}
+        <p className="text-lg text-ink-soft max-w-2xl">{EVENT_TYPES[event.type].name}.{coming > 0 ? ` ${coming} people are coming so far.` : ""}</p>
         <a href={`/p/${token}/tickets`} className="btn btn-accent">Get tickets</a>
       </section>
 
       <section className="px-6 md:px-20 pb-16 grid md:grid-cols-12 gap-10">
         <div className="md:col-span-7 flex flex-col gap-8">
-          {ro.length > 0 ? (
-            <div className="flex flex-col gap-3">
-              <h2 className="display-md text-3xl">The day</h2>
-              <div className="rule-top">
-                {ro.map((r) => (
-                  <div key={r.id} className="grid grid-cols-[80px_1fr] gap-4 py-3 border-b border-rule">
-                    <span className="font-semibold text-accent num">{r.time}</span>
-                    <span>{r.what}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : null}
           <div className="flex flex-col gap-3">
             <h2 className="display-md text-3xl">Good to know</h2>
             <div className="grid sm:grid-cols-2 gap-6 text-ink-soft leading-relaxed">
               <div><span className="font-semibold text-ink block">Where</span>{event.place || "Details to follow"}</div>
               <div><span className="font-semibold text-ink block">When</span>{longDate(event.date)}{event.startTime ? `, from ${clockTime(event.startTime)}` : ""}</div>
-              <div><span className="font-semibold text-ink block">Questions</span>{event.type === "fundraiser" || event.type === "competition" ? "Ask anyone on the committee below." : "Reply to your invitation email and it reaches the organiser."}</div>
+              <div><span className="font-semibold text-ink block">Questions</span>Reply to your invitation email and it reaches the organiser.</div>
             </div>
           </div>
         </div>
@@ -142,22 +113,9 @@ export default async function PublicEvent({ params, searchParams }: { params: Pr
           ) : (
             <div className="card flex flex-col gap-3">
               <span className="eyebrow">Coming?</span>
-              {event.type === "fundraiser" || event.type === "competition" ? (
-                <p className="text-ink-soft">Just come. Bring the family and tell the neighbours. Share this page with anyone who should know.</p>
-              ) : (
-                <p className="text-ink-soft">{done === "unknown" ? "That link did not match anyone on the list. " : ""}Your invitation email has your own link. Use that one to reply, so the organiser knows it is you.</p>
-              )}
+              <p className="text-ink-soft">{done === "unknown" ? "That link did not match anyone on the list. " : ""}Your invitation email has your own link. Use that one to reply, so the organiser knows it is you.</p>
             </div>
           )}
-          {rsvpSeats.length > 0 ? (
-            <div className="mt-6 text-sm text-muted">
-              <span className="eyebrow block mb-2">The committee</span>
-              {rsvpSeats.map((k) => {
-                const s = seats.find((x) => x.key === k)!;
-                return <div key={k}>{SEATS[k].name}. {s.personIds.map((p) => people.find((x) => x.id === p)?.name).filter(Boolean).join(", ")}</div>;
-              })}
-            </div>
-          ) : null}
         </div>
       </section>
 
