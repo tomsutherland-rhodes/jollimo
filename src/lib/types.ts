@@ -41,6 +41,15 @@ export const EVENT_TYPE_KEYS = [
   "trip",
   "conference",
   "show",
+  "corporate",
+  "festival",
+  "market",
+  "gala",
+  "funrun",
+  "retreat",
+  "openday",
+  "anniversary",
+  "babyshower",
 ] as const;
 export type EventTypeKey = (typeof EVENT_TYPE_KEYS)[number];
 

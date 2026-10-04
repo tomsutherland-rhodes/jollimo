@@ -10,7 +10,7 @@ import { iconFor } from "@/lib/look";
 
 export const dynamic = "force-dynamic";
 
-const TILE = ["#e3b65a", "#faf7f1", "#b5542a", "#faf7f1", "#1a1a18", "#faf7f1", "#b5542a", "#faf7f1", "#e3b65a"];
+const TILE = ["#e3b65a", "#faf7f1", "#b5542a", "#faf7f1", "#1a1a18", "#faf7f1", "#b5542a", "#faf7f1", "#e3b65a", "#faf7f1", "#b5542a", "#faf7f1", "#1a1a18", "#faf7f1", "#e3b65a", "#faf7f1", "#b5542a", "#faf7f1"];
 
 export default async function Home() {
   const session = await getSession();
