@@ -56,6 +56,17 @@ export default async function PublicEvent({ params, searchParams }: { params: Pr
   const ro = (await store.list("running_order", { eventId: event.id }))
     .filter((r) => r.phase === "main")
     .sort((a, b) => a.time.localeCompare(b.time));
+  // Contact — the comms seat is the public face of the event
+  const seats = await store.list("seats", { eventId: event.id });
+  const people = await store.list("people", { eventId: event.id });
+  const commsSeat = seats.find((s) => s.key === "comms" && s.mode !== "off");
+  const commsPeople: { name: string; email: string }[] = [];
+  if (commsSeat) {
+    for (const pid of commsSeat.personIds) {
+      const p = people.find((x) => x.id === pid);
+      if (p) commsPeople.push({ name: p.name, email: p.email });
+    }
+  }
   const action = rsvp.bind(null, token);
 
   return (
@@ -103,7 +114,7 @@ export default async function PublicEvent({ params, searchParams }: { params: Pr
             <div className="grid sm:grid-cols-2 gap-6 text-ink-soft leading-relaxed">
               <div><span className="font-semibold text-ink block">Where</span>{event.place || "Details to follow"}</div>
               <div><span className="font-semibold text-ink block">When</span>{longDate(event.date)}{event.startTime ? `, from ${clockTime(event.startTime)}` : ""}</div>
-              <div><span className="font-semibold text-ink block">Questions</span>Reply to your invitation email and it reaches the organiser.</div>
+              <div><span className="font-semibold text-ink block">Questions</span>Reply to your invitation email and it reaches the organiser.{commsPeople.length > 0 ? ` Or contact ${commsPeople.map((p) => p.name + (p.email ? ` (${p.email})` : "")).join(", ")}.` : ""}</div>
             </div>
           </div>
         </div>
