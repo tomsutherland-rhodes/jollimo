@@ -45,7 +45,7 @@ export default async function Work({ searchParams }: { searchParams: Promise<{ e
   const totalOpen = live.reduce((n, d) => n + d.steps.filter((s) => !s.done).length, 0);
 
   return (
-    <div className="flex flex-col gap-10 mx-auto max-w-6xl w-full px-6 md:px-20 py-8 md:py-12 overflow-hidden">
+    <main className="min-h-screen flex flex-col gap-10 mx-auto max-w-6xl w-full px-6 md:px-20 py-8 md:py-12 overflow-hidden">
       <PageTitle
         eyebrow="Across everything you can see"
         title="Who is doing what"
@@ -156,7 +156,7 @@ export default async function Work({ searchParams }: { searchParams: Promise<{ e
                             <span className="line-through">{s.title}</span>
                             <Byline worker={g.worker} at={s.doneAt} />
                             <span className="text-sm text-muted">was due {dueLabel(s.dueDay, d.event.date)}</span>
-                          </div>
+</main>
                         ))}
                     </div>
                   </div>
