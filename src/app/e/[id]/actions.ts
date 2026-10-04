@@ -690,6 +690,18 @@ export async function saveLook(eventId: string, fd: FormData) {
   redirect(`/e/${eventId}`);
 }
 
+export async function adjustHeaderFocus(eventId: string, fd: FormData) {
+  const { store, event } = await open(eventId);
+  const dir = str(fd, "dir");
+  const current = event.headerFocus ?? 50;
+  const step = 10;
+  const next = dir === "up" ? Math.min(100, current + step) : dir === "down" ? Math.max(0, current - step) : current;
+  if (next !== current) {
+    await store.update("events", eventId, { headerFocus: next });
+  }
+  done(eventId, "", `${next}%`);
+}
+
 // Gone for good. Owner only. The database drops everything that belongs to it.
 export async function deleteEvent(eventId: string, fd: FormData) {
   const { store, isOwner } = await open(eventId, true);

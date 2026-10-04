@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
-import type { Event, Fee, Guest, Meeting, Message, MoneyLine, Person, PlanB, RunningOrderItem, Seat, SeatKey, ShoppingLine, Stage, Step, Supplier, WeeklyChoice } from "@/lib/types";
+import type { Event, Fee, Guest, Meeting, Message, MoneyLine, Person, PlanB, RunningOrderItem, Seat, SeatKey, ShoppingLine, Stage, Step, Supplier, TicketTier, WeeklyChoice } from "@/lib/types";
 import { STAGES } from "@/lib/types";
 import { getStore } from "@/lib/store";
 import { getSession, type Session } from "@/lib/auth";
@@ -25,6 +25,7 @@ export interface Bundle {
   /** This viewer's own says in and says out for the week. Nobody else's. */
   choices: WeeklyChoice[];
   fee: Fee | null;
+  ticketTiers: TicketTier[];
   toGo: number;
   stage: Stage;
   readOnly: boolean;

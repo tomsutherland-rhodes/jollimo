@@ -46,6 +46,7 @@ export async function stampEvent(input: StartInput): Promise<Event> {
     comped: Boolean(input.comped),
     icon: k.icon,
     header: "",
+    headerFocus: 50,
     trialState: input.comped ? "paid" : "trial",
     isLive: false,
     closedAt: null,

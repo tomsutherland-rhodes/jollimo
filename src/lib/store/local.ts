@@ -24,6 +24,9 @@ const EMPTY: Db = {
   messages: [],
   fees: [],
   weekly_choices: [],
+  ticket_tiers: [],
+  ticket_orders: [],
+  tickets: [],
 };
 
 const FILE = path.join(process.cwd(), ".data", "jollimo.json");
