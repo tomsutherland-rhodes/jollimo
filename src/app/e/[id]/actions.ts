@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { Event, MoneyDirection, Phase, SeatKey, Step, Supplier } from "@/lib/types";
-import { SEAT_KEYS, STAGES, type Stage } from "@/lib/types";
+import { SEAT_KEYS, STAGES, EVENT_TYPE_KEYS, type Stage } from "@/lib/types";
 import { getStore, newId, newToken, now } from "@/lib/store";
 import { requireSession } from "@/lib/auth";
 import { accessTo } from "@/lib/events";
@@ -702,8 +702,14 @@ export async function deleteEvent(eventId: string, fd: FormData) {
 
 export async function saveEvent(eventId: string, fd: FormData) {
   const { store, event, session } = await open(eventId);
+  // The kind of event used to be fixed at creation, which quietly left a wedding
+  // reception running on the birthday template forever. Changing it now re-labels the
+  // event and changes which rules a rebuild uses. It does not rewrite steps or money,
+  // because those were generated once and may have been worked on since.
+  const wantedType = str(fd, "type") as Event["type"];
   await store.update("events", eventId, {
     name: str(fd, "name") || event.name,
+    type: EVENT_TYPE_KEYS.includes(wantedType) ? wantedType : event.type,
     date: str(fd, "date") || event.date,
     place: str(fd, "place"),
     headcount: Math.max(1, Math.round(num(fd, "headcount")) || event.headcount),

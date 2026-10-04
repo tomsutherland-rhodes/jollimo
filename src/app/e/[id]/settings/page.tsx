@@ -1,5 +1,5 @@
 import { loadEvent } from "@/lib/events";
-import { EVENT_TYPES, FEE_FLAT_SGD } from "@/lib/knowledge";
+import { EVENT_TYPES, EVENT_TYPE_LIST, FEE_FLAT_SGD } from "@/lib/knowledge";
 import { PageTitle, Note } from "@/components/ui";
 import { deleteEvent, saveEvent, sendWeeklyNow } from "../actions";
 
@@ -11,12 +11,21 @@ export default async function Settings({ params, searchParams }: { params: Promi
     <div className="flex flex-col gap-10 max-w-2xl">
       <PageTitle eyebrow="The event" title="Change the basics" />
       <Note lead="Change the date and every due date moves with it.">
-        The sentence on what it is for is the most important box on this page. It goes on the public page, the poster and the report, and if you cannot say it in a sentence nobody will come or give. Change the date and every due date moves with it. Change the headcount and redo the shopping list from the Shopping page. The kind of event and the fee tier stay as they were when you started.
+        The sentence on what it is for is the most important box on this page. It goes on the public page, the poster and the report, and if you cannot say it in a sentence nobody will come or give. Change the date and every due date moves with it. Change the headcount and redo the shopping list from the Shopping page. The fee stays as it was when you started.
       </Note>
       <form action={saveEvent.bind(null, id)} className="flex flex-col gap-5">
         <div>
           <label className="label" htmlFor="name">Name</label>
           <input id="name" name="name" className="field" defaultValue={b.event.name} required />
+        </div>
+        <div>
+          <label className="label" htmlFor="type">Kind of event</label>
+          <select id="type" name="type" className="field text-lg" defaultValue={b.event.type}>
+            {EVENT_TYPE_LIST.map((t) => (
+              <option key={t.key} value={t.key}>{t.name}</option>
+            ))}
+          </select>
+          <p className="help mt-2">Changes how the event describes itself and which rules a rebuilt shopping list uses. It does not rewrite the steps you already have.</p>
         </div>
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
