@@ -15,3 +15,8 @@ create table if not exists weekly_choices (
   );
 
 create index if not exists weekly_choices_event_user on weekly_choices(event_id, user_id);
+
+-- Same as every other table. No policies: the service role bypasses RLS and the server
+-- decides who may see which event, so anon and authenticated get nothing. Without this,
+-- the public anon key could read everyone's picks and user ids straight off PostgREST.
+alter table weekly_choices enable row level security;
