@@ -675,7 +675,8 @@ export async function saveLook(eventId: string, fd: FormData) {
   const preset = str(fd, "preset");
   if (preset) patch.header = `preset:${preset.replace(/[^a-z]/g, "")}`;
   const focusRaw = str(fd, "focus");
-  if (focusRaw) patch.headerFocus = Math.min(100, Math.max(0, parseInt(focusRaw, 10) || 50));
+  const focusParsed = parseInt(focusRaw, 10);
+  if (!Number.isNaN(focusParsed)) patch.headerFocus = Math.min(100, Math.max(0, focusParsed));
   const photo = fd.get("photo");
   if (photo instanceof File && photo.size > 0) {
     if (photo.size > 25 * 1024 * 1024) redirect(`/e/${eventId}/look?err=big`);
