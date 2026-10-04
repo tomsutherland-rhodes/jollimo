@@ -38,6 +38,9 @@ export async function stampEvent(input: StartInput): Promise<Event> {
     purpose: input.purpose.trim(),
     target: input.target,
     currency: input.currency,
+    // Both are the organiser's to publish later, from Change the basics.
+    rsvpBy: null,
+    startTime: null,
     hotWeather: input.hotWeather,
     feeTier: tier,
     comped: Boolean(input.comped),

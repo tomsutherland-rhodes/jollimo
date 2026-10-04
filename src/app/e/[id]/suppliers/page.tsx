@@ -7,13 +7,23 @@ import { longDate, shortDate } from "@/lib/dates";
 import { PageTitle, Note, Notice, SeatTag } from "@/components/ui";
 import { addSupplier, removeSupplier, saveSupplier, sendBrief } from "../actions";
 
-export default async function Suppliers({ params }: { params: Promise<{ id: string }> }) {
+export default async function Suppliers({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ err?: string }> }) {
   const { id } = await params;
+  const { err } = await searchParams;
   const b = await loadEvent(id);
   const cur = b.event.currency;
   const sponsorshipOn = b.seats.some((s) => s.key === "sponsorship" && s.enabled);
   const suppliers = b.suppliers.filter((s) => s.kind !== "sponsor");
   const sponsors = b.suppliers.filter((s) => s.kind === "sponsor");
+
+  // What actually happened to the last brief we tried to send them. briefSentAt only
+  // records success, so on its own a failed attempt looks identical to no attempt.
+  const lastBriefStatus = (email: string): string | null => {
+    const mine = b.messages
+      .filter((m) => m.kind === "brief" && m.toEmail === email.toLowerCase())
+      .sort((a, z) => a.createdAt.localeCompare(z.createdAt));
+    return mine.length ? mine[mine.length - 1].status : null;
+  };
 
   return (
     <div className="flex flex-col gap-10">
@@ -21,6 +31,12 @@ export default async function Suppliers({ params }: { params: Promise<{ id: stri
       <Note lead="Add them. I send the brief. They reply here.">
         Two quotes for anything that costs real money. The brief is written for you, you add their email, and they reply on a link that lands here. Nothing lives in your inbox. When you pick one, tick chosen, and their quote is what you have agreed on the money page.
       </Note>
+
+      {err === "send" ? (
+        <Notice>That brief did not send, so it is not marked as sent. Check the address, then try again.</Notice>
+      ) : err === "nomail" ? (
+        <Notice>Email is not connected on this server, so the brief was written and logged under Messages but not sent. Copy the reply link to them yourself for now.</Notice>
+      ) : null}
 
       <div className="grid md:grid-cols-12 gap-10">
         <div className="md:col-span-8 flex flex-col gap-6">
@@ -39,7 +55,14 @@ export default async function Suppliers({ params }: { params: Promise<{ id: stri
                   <span className="text-sm text-muted">{s.forWhat || "no note"} · <SeatTag seat={s.seatKey} /></span>
                 </span>
                 <span className="text-sm font-medium">
-                  {s.repliedAt ? `Replied ${shortDate(s.repliedAt.slice(0, 10))}${s.quote != null ? `, ${fmt(s.quote, cur)}` : ""}` : s.briefSentAt ? `Brief sent ${shortDate(s.briefSentAt.slice(0, 10))}, waiting` : "Brief not sent"}
+                  {(() => {
+                    const st = lastBriefStatus(s.email);
+                    const failed = st === "failed" || st === "bounced";
+                    if (s.repliedAt) return `Replied ${shortDate(s.repliedAt.slice(0, 10))}${s.quote != null ? `, ${fmt(s.quote, cur)}` : ""}`;
+                    if (failed) return <span className="text-accent">Brief did not send</span>;
+                    if (s.briefSentAt) return `Brief sent ${shortDate(s.briefSentAt.slice(0, 10))}, waiting`;
+                    return "Brief not sent";
+                  })()}
                 </span>
               </summary>
               <div className="mt-5 flex flex-col gap-5">

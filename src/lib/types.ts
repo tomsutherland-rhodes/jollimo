@@ -68,6 +68,8 @@ export interface Event {
   purpose: string; // what it is for, in one sentence. Goes on the public page and the report
   target: number | null; // money to raise, if there is a target
   currency: Currency;
+  rsvpBy: string | null; // YYYY-MM-DD. The date guests are asked to reply by. Not every event sets one.
+  startTime: string | null; // "18:30". When the day actually starts, which is not always midnight.
   hotWeather: boolean;
   feeTier: FeeTier;
   comped: boolean; // the fee is waived for this event, by a code Tom gave out
@@ -234,7 +236,7 @@ export interface PlanB {
 }
 
 export type MessageKind = "invite" | "brief" | "reminder" | "thankyou" | "reply" | "seat" | "other";
-export type MessageStatus = "logged" | "sent" | "failed";
+export type MessageStatus = "logged" | "sent" | "failed" | "bounced";
 
 export interface Message {
   id: string;
@@ -247,6 +249,7 @@ export interface Message {
   body: string;
   link: string | null;
   status: MessageStatus;
+  providerId: string | null; // the id Resend gave us, so a bounce webhook can find this row
   createdAt: string;
 }
 

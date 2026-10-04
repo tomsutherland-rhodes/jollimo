@@ -32,6 +32,18 @@ export default async function Settings({ params, searchParams }: { params: Promi
           <label className="label" htmlFor="place">Where</label>
           <input id="place" name="place" className="field" defaultValue={b.event.place} />
         </div>
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label className="label" htmlFor="startTime">Starts at</label>
+            <input id="startTime" name="startTime" type="time" className="field" defaultValue={b.event.startTime ?? ""} />
+            <p className="help mt-2">Goes on the invitation and the public page. Leave it blank if the day has no set start.</p>
+          </div>
+          <div>
+            <label className="label" htmlFor="rsvpBy">Reply by</label>
+            <input id="rsvpBy" name="rsvpBy" type="date" className="field" defaultValue={b.event.rsvpBy ?? ""} />
+            <p className="help mt-2">The date guests are asked to answer by. The caterer wants a number, so publish it.</p>
+          </div>
+        </div>
         <div>
           <label className="label" htmlFor="purpose">What it is for, in one sentence</label>
           <input id="purpose" name="purpose" className="field" defaultValue={b.event.purpose} maxLength={300} placeholder="Say it plainly. This goes on the public page, the poster and the report." />

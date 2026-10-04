@@ -25,18 +25,21 @@ export interface SendInput {
 export async function sendMessage(input: SendInput): Promise<Message> {
   const store = await getStore();
   let status: Message["status"] = "logged";
+  let providerId: string | null = null;
   if (mailConfigured() && input.toEmail) {
     try {
       const { Resend } = await import("resend");
       const resend = new Resend(process.env.RESEND_API_KEY);
       const text = input.link ? `${input.body}\n\n${input.link}\n` : input.body;
-      const { error } = await resend.emails.send({
+      const { data, error } = await resend.emails.send({
         from: process.env.MAIL_FROM as string,
         to: input.toEmail,
         subject: input.subject,
         text,
       });
       status = error ? "failed" : "sent";
+      // Keep the id so a later bounce webhook can find this exact row.
+      if (!error && data?.id) providerId = data.id;
     } catch {
       status = "failed";
     }
@@ -52,6 +55,7 @@ export async function sendMessage(input: SendInput): Promise<Message> {
     body: input.body,
     link: input.link ?? null,
     status,
+    providerId,
     createdAt: now(),
   };
   return store.insert("messages", msg);
@@ -70,6 +74,7 @@ export async function logReply(eventId: string, fromName: string, fromEmail: str
     body,
     link: null,
     status: "logged",
+    providerId: null,
     createdAt: now(),
   });
 }

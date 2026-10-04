@@ -473,7 +473,7 @@ async function seedOne(ex: Example, accountId: string) {
 }
 
 function msg(event: Event, kind: Message["kind"], toName: string, toEmail: string, subject: string, body: string, link: string | null, createdAt: string): Message {
-  return { id: newId(), eventId: event.id, kind, direction: "out", toName, toEmail, subject, body, link, status: "logged", createdAt };
+  return { id: newId(), eventId: event.id, kind, direction: "out", toName, toEmail, subject, body, link, status: "logged", providerId: null, createdAt };
 }
 
 // Six example events must never land in a live database by accident.

@@ -31,6 +31,19 @@ export function shortDate(iso: string): string {
   return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 }
 
+/** "18:30" to "6.30pm". Anything unparseable comes back as it went in, rather than as "midnight". */
+export function clockTime(hhmm: string | null | undefined): string {
+  if (!hhmm) return "";
+  const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm.trim());
+  if (!m) return hhmm.trim();
+  const h = Number(m[1]);
+  const min = m[2];
+  if (h < 0 || h > 23) return hhmm.trim();
+  const suffix = h < 12 ? "am" : "pm";
+  const twelve = h % 12 === 0 ? 12 : h % 12;
+  return `${twelve}.${min}${suffix}`;
+}
+
 export function dayLabel(days: number): string {
   if (days === 0) return "Today";
   if (days === 1) return "Tomorrow";

@@ -11,7 +11,7 @@ import { knowledgeFor, SEATS } from "@/lib/knowledge";
 import { shoppingFromRules } from "@/lib/quantities";
 import { appUrl, sendMessage } from "@/lib/mail";
 import { chargeFee, retryFee, cardSetupUrl, stripeConfigured, hasCard } from "@/lib/fee";
-import { longDate } from "@/lib/dates";
+import { longDate, clockTime } from "@/lib/dates";
 import { defaultBrief, sponsorBrief } from "@/lib/briefs";
 
 // Every change to an event comes through here. Each one checks who is asking and whether the event is read-only.
@@ -37,6 +37,22 @@ function str(fd: FormData, k: string): string {
 function num(fd: FormData, k: string): number {
   const n = parseFloat(String(fd.get(k) ?? "0").replace(/[^0-9.\-]/g, ""));
   return Number.isFinite(n) ? n : 0;
+}
+
+/** A date input that was left blank means "none", not today. Anything not YYYY-MM-DD is refused. */
+function isoDate(fd: FormData, k: string): string | null {
+  const v = str(fd, k);
+  if (!v) return null;
+  return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
+}
+
+/** "18:30", or null. Guards the stored value because it is printed to guests as-is. */
+function clock(fd: FormData, k: string): string | null {
+  const v = str(fd, k);
+  const m = /^(\d{1,2}):(\d{2})$/.exec(v);
+  if (!m) return null;
+  const h = Number(m[1]);
+  return h >= 0 && h <= 23 ? `${String(h).padStart(2, "0")}:${m[2]}` : null;
 }
 function seat(fd: FormData, k = "seat"): SeatKey {
   const v = str(fd, k) as SeatKey;
@@ -393,13 +409,15 @@ export async function sendInvitations(eventId: string, fd: FormData) {
         link: page,
       });
     } else {
+      const when = event.startTime ? ` on ${longDate(event.date)} at ${clockTime(event.startTime)}` : ` on ${longDate(event.date)}`;
+      const replyBy = event.rsvpBy ? ` Please answer by ${longDate(event.rsvpBy)}. After that we have to give numbers to the caterer.` : "";
       await sendMessage({
         eventId,
         kind: "invite",
         toName: g.name,
         toEmail: g.email,
         subject: `You are invited. ${event.name}`,
-        body: `Hello ${first},\n\nYou are invited to ${event.name} on ${longDate(event.date)}${event.place ? ` at ${event.place}` : ""}.\n\nEverything you need to know is on the event page, and you can say yes or no there in one click.\n\nJollimo`,
+        body: `Hello ${first},\n\nYou are invited to ${event.name}${when}${event.place ? ` at ${event.place}` : ""}.${replyBy}\n\nEverything you need to know is on the event page, and you can say yes or no there in one click.\n\nJollimo`,
         link,
       });
       await store.update("guests", g.id, { invitedAt: now() });
@@ -489,7 +507,7 @@ export async function sendBrief(eventId: string, supplierId: string) {
   const s = await store.get("suppliers", supplierId);
   if (!s || s.eventId !== eventId) return;
   const link = `${appUrl()}/r/${s.token}`;
-  await sendMessage({
+  const msg = await sendMessage({
     eventId,
     kind: "brief",
     toName: s.name,
@@ -498,8 +516,17 @@ export async function sendBrief(eventId: string, supplierId: string) {
     body: `Hello ${s.name},\n\n${s.briefText}\n\nReply on the link below. It takes a minute and it lands straight with the organiser.\n\nJollimo, for the ${event.name} committee`,
     link,
   });
-  await store.update("suppliers", supplierId, { briefSentAt: now() });
-  done(eventId);
+  // Only say "sent" when it was. Resend accepting the request is not the same as the
+  // mail arriving, and stamping briefSentAt on a failure left the page claiming a brief
+  // was sent that never left the building, with the wording locked and no way to retry.
+  if (msg.status === "sent") {
+    await store.update("suppliers", supplierId, { briefSentAt: now() });
+    done(eventId);
+    redirect(`/e/${eventId}/suppliers`);
+  }
+  // Only a failure earns the error flag. Falling through here on success would tell
+  // the organiser the brief had not gone out, seconds after it had.
+  redirect(`/e/${eventId}/suppliers?err=${msg.status === "logged" ? "nomail" : "send"}`);
 }
 
 export async function saveSupplier(eventId: string, fd: FormData) {
@@ -683,6 +710,8 @@ export async function saveEvent(eventId: string, fd: FormData) {
     hotWeather: fd.get("hot") === "on",
     purpose: str(fd, "purpose").slice(0, 300),
     target: str(fd, "target") ? num(fd, "target") : null,
+    rsvpBy: isoDate(fd, "rsvpBy"),
+    startTime: clock(fd, "startTime"),
   });
   const steps = await store.list("steps", { eventId });
   const ps = steps.find((x) => x.title.startsWith("Write down what the money is for") && !x.done);

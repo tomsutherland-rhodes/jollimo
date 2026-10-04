@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { getStore, now } from "@/lib/store";
 import { EVENT_TYPES } from "@/lib/knowledge";
-import { longDate } from "@/lib/dates";
+import { longDate, clockTime } from "@/lib/dates";
 import { logReply } from "@/lib/mail";
 import { SEAT_KEYS, type SeatKey } from "@/lib/types";
 import { SEATS } from "@/lib/knowledge";
@@ -66,8 +66,9 @@ export default async function PublicEvent({ params, searchParams }: { params: Pr
       </div>
 
       <section className="px-6 md:px-20 pt-10 pb-12 flex flex-col gap-6 max-w-5xl">
-        <div className="flex items-center gap-4 eyebrow">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 eyebrow">
           <span className="text-accent">{longDate(event.date)}</span>
+          {event.startTime ? <><span className="w-10 h-px bg-ink" /><span className="text-accent">from {clockTime(event.startTime)}</span></> : null}
           <span className="w-10 h-px bg-ink" />
           <span>{event.place || EVENT_TYPES[event.type].name}</span>
         </div>
@@ -101,6 +102,7 @@ export default async function PublicEvent({ params, searchParams }: { params: Pr
             <h2 className="display-md text-3xl">Good to know</h2>
             <div className="grid sm:grid-cols-2 gap-6 text-ink-soft leading-relaxed">
               <div><span className="font-semibold text-ink block">Where</span>{event.place || "Details to follow"}</div>
+              <div><span className="font-semibold text-ink block">When</span>{longDate(event.date)}{event.startTime ? `, from ${clockTime(event.startTime)}` : ""}</div>
               <div><span className="font-semibold text-ink block">Questions</span>{event.type === "fundraiser" || event.type === "competition" ? "Ask anyone on the committee below." : "Reply to your invitation email and it reaches the organiser."}</div>
             </div>
           </div>
@@ -110,6 +112,11 @@ export default async function PublicEvent({ params, searchParams }: { params: Pr
           {guest ? (
             <div className="card flex flex-col gap-4">
               <span className="eyebrow">Hello {guest.name.split(" ")[0]}</span>
+              {event.rsvpBy ? (
+                <p className="text-sm text-muted">
+                  Please answer by <span className="font-semibold text-ink">{longDate(event.rsvpBy)}</span>. After that the numbers go to the kitchen.
+                </p>
+              ) : null}
               {done === "yes" ? (
                 <p className="text-lg">Lovely. You are down as coming{guest.partySize > 1 ? `, ${guest.partySize} of you` : ""}. See you on the day.</p>
               ) : done === "no" ? (
