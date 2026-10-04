@@ -52,6 +52,10 @@ export default async function PublicEvent({ params, searchParams }: { params: Pr
   const money = event.target ? await store.list("money_lines", { eventId: event.id }) : [];
   const t = totals(money);
   const raised = Math.max(0, t.received + t.owedToUs - t.spent - t.promisedOut);
+  // Running order — only guest-facing items (phase "main", not setup/packdown)
+  const ro = (await store.list("running_order", { eventId: event.id }))
+    .filter((r) => r.phase === "main")
+    .sort((a, b) => a.time.localeCompare(b.time));
   const action = rsvp.bind(null, token);
 
   return (
@@ -81,6 +85,19 @@ export default async function PublicEvent({ params, searchParams }: { params: Pr
 
       <section className="px-6 md:px-20 pb-16 grid md:grid-cols-12 gap-10">
         <div className="md:col-span-7 flex flex-col gap-8">
+          {ro.length > 0 ? (
+            <div className="flex flex-col gap-3">
+              <h2 className="display-md text-3xl">The day</h2>
+              <div className="rule-top">
+                {ro.map((r) => (
+                  <div key={r.id} className="grid grid-cols-[80px_1fr] gap-4 py-3 border-b border-rule">
+                    <span className="font-semibold text-accent num">{r.time}</span>
+                    <span>{r.what}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
           <div className="flex flex-col gap-3">
             <h2 className="display-md text-3xl">Good to know</h2>
             <div className="grid sm:grid-cols-2 gap-6 text-ink-soft leading-relaxed">
