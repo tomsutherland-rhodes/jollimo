@@ -687,6 +687,10 @@ export async function saveLook(eventId: string, fd: FormData) {
   }
   if (Object.keys(patch).length) await store.update("events", eventId, patch);
   revalidatePath(`/e/${eventId}`, "layout");
+  // After uploading a photo, stay on the look page so Joe can adjust the focus
+  if (photo instanceof File && photo.size > 0) {
+    redirect(`/e/${eventId}/look`);
+  }
   redirect(`/e/${eventId}`);
 }
 
