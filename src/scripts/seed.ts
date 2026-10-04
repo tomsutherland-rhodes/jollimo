@@ -24,6 +24,7 @@ async function account() {
     id: email === "joe@jollimo.local" ? LOCAL_ACCOUNT_ID : newId(),
     email,
     name: email === "joe@jollimo.local" ? "Joe" : email.split("@")[0],
+    isAdmin: email === "joe@jollimo.local",
     stripeCustomerId: null,
     stripePaymentMethodId: null,
     createdAt: now(),

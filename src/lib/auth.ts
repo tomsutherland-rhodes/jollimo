@@ -35,7 +35,7 @@ export async function supabaseServer() {
 // Our canonical person id. The Supabase auth uid (user.id) is NOT the same thing: an account
 // row may have been created with a different uuid, and people.user_id / events.account_id /
 // done_by_user_id are all account ids. Always store session.account.id, never session.userId.
-export async function accountFor(userId: string, email: string, name: string): Promise<Account> {
+export async function accountFor(userId: string, email: string, name: string, isAdmin = false): Promise<Account> {
   const store = await getStore();
   const existing = await store.findOne("accounts", { id: userId });
   if (existing) return existing;
@@ -45,6 +45,7 @@ export async function accountFor(userId: string, email: string, name: string): P
     id: userId,
     email,
     name,
+    isAdmin,
     stripeCustomerId: null,
     stripePaymentMethodId: null,
     createdAt: now(),
@@ -53,7 +54,8 @@ export async function accountFor(userId: string, email: string, name: string): P
 
 export async function getSession(): Promise<Session | null> {
   if (mode() === "local") {
-    const account = await accountFor(LOCAL_ACCOUNT_ID, "joe@jollimo.local", "Joe");
+    // On one machine you are the site owner, so you can see /admin.
+    const account = await accountFor(LOCAL_ACCOUNT_ID, "joe@jollimo.local", "Joe", true);
     return { userId: account.id, email: account.email, account };
   }
   const sb = await supabaseServer();

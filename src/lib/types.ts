@@ -51,6 +51,7 @@ export interface Account {
   id: string;
   email: string;
   name: string;
+  isAdmin: boolean; // may open /admin. Sees metadata about every event, never their content.
   stripeCustomerId: string | null;
   stripePaymentMethodId: string | null;
   createdAt: string;

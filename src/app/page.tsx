@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { getSession } from "@/lib/auth";
+import { isAdmin } from "@/lib/admin";
 import { getStore } from "@/lib/store";
 import { EVENT_TYPE_LIST, FEE_FLAT_SGD } from "@/lib/knowledge";
 import { dayLabel, daysToGo, longDate } from "@/lib/dates";
@@ -33,6 +34,7 @@ export default async function Home() {
         <Logo href={null} />
         <nav className="flex gap-6 text-sm font-medium">
           {session && events.length > 0 ? <Link href="/work" className="no-underline">Who is doing what</Link> : null}
+          {session && isAdmin(session) ? <Link href="/admin" className="no-underline">All events</Link> : null}
           {session ? <Link href="/start" className="text-accent no-underline">Start an event</Link> : <Link href="/login" className="no-underline">Sign in</Link>}
         </nav>
       </header>
