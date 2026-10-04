@@ -1,6 +1,6 @@
 import type { Currency, Event, EventTypeKey, Fee, MoneyLine, PlanB, RunningOrderItem, Seat, SeatKey, Step } from "@/lib/types";
 import { CORE_SEATS, SEAT_KEYS } from "@/lib/types";
-import { CURRENCY_FACTOR, feeAmountSgd, knowledgeFor, roundMoney, tierFor } from "@/lib/knowledge";
+import { CURRENCY_FACTOR, FEE_FLAT_SGD, knowledgeFor, roundMoney, tierFor } from "@/lib/knowledge";
 import { addMinutes, daysToGo } from "@/lib/dates";
 import { getStore, newId, newToken, now } from "@/lib/store";
 import { shoppingFromRules } from "@/lib/quantities";
@@ -95,8 +95,7 @@ export async function stampEvent(input: StartInput): Promise<Event> {
 
   // Money. Templates are in Singapore dollar sized numbers. Scaled to Joe's currency.
   const factor = CURRENCY_FACTOR[event.currency];
-  // The fee is set by the tier this headcount fell into when the event was stamped.
-  const feeSGD = feeAmountSgd(tier);
+  const feeSGD = FEE_FLAT_SGD;
   const lines: MoneyLine[] = k.budget
     .filter((b) => on.has(b.seat))
     .map((b) => {

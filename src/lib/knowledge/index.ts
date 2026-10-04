@@ -41,54 +41,13 @@ export const CURRENCY_SYMBOL: Record<Currency, string> = {
   ZAR: "R",
 };
 
-// The fee. One amount per event, charged in Singapore dollars, set by how many people are coming.
-// The tier is decided once, when the event is stamped, and never moves. Changing the headcount
-// later redoes the shopping list but leaves the fee alone.
-export interface FeeTierCopy {
-  tier: FeeTier;
-  name: string; // "Medium"
-  upTo: number | null; // people. null means no ceiling
-  blurb: string; // "up to 100 people"
-  amountSGD: number; // what Stripe charges
-}
-
-export const FEE_TIERS: readonly FeeTierCopy[] = [
-  { tier: "small", name: "Small", upTo: 30, blurb: "up to 30 people", amountSGD: 29 },
-  { tier: "medium", name: "Medium", upTo: 100, blurb: "up to 100 people", amountSGD: 79 },
-  { tier: "large", name: "Large", upTo: null, blurb: "over 100 people", amountSGD: 149 },
-];
-
-/** The tier a headcount falls into. Smallest tier that fits wins. */
-export function tierFor(headcount: number): FeeTier {
-  const n = Math.max(1, Math.round(headcount) || 1);
-  for (const t of FEE_TIERS) {
-    if (t.upTo === null || n <= t.upTo) return t.tier;
+// The fee. One amount per event, charged in Singapore dollars.
+  export const FEE_FLAT_SGD = 50;
+  
+  /** Every event is the same price now, whatever the headcount. */
+  export function tierFor(_headcount: number): FeeTier {
+    return "small";
   }
-  return "large";
-}
-
-export function tierCopy(tier: FeeTier): FeeTierCopy {
-  return FEE_TIERS.find((t) => t.tier === tier) ?? FEE_TIERS[0];
-}
-
-/** What this headcount costs, and what to call it. */
-export function feeFor(headcount: number): FeeTierCopy {
-  return tierCopy(tierFor(headcount));
-}
-
-/** What this tier costs in Singapore dollars. */
-export function feeAmountSgd(tier: FeeTier): number {
-  return tierCopy(tier).amountSGD;
-}
-
-/** "S$29, S$79, S$149" — every price, for the copy that has to name them all. */
-export const FEE_LIST_SGD = FEE_TIERS.map((t) => `S$${t.amountSGD}`).join(", ");
-
-/** "Medium, up to 100 people, S$79" — the one line that says what this event costs. */
-export function feeLabel(tier: FeeTier): string {
-  const t = tierCopy(tier);
-  return `${t.name}, ${t.blurb}, S$${t.amountSGD}`;
-}
 
 export function roundMoney(n: number): number {
   if (n >= 1000) return Math.round(n / 50) * 50;
