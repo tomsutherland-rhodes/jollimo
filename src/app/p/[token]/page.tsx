@@ -3,6 +3,7 @@ import { getStore, now } from "@/lib/store";
 import { EVENT_TYPES } from "@/lib/knowledge";
 import { longDate, clockTime } from "@/lib/dates";
 import { logReply } from "@/lib/mail";
+import { fmt, totals } from "@/lib/money";
 import { headerStyle, iconFor } from "@/lib/look";
 
 export const dynamic = "force-dynamic";
@@ -47,6 +48,10 @@ export default async function PublicEvent({ params, searchParams }: { params: Pr
   const guest = g ? await store.findOne("guests", { token: g }) : null;
   const guests = await store.list("guests", { eventId: event.id });
   const coming = guests.filter((x) => x.coming).reduce((a, x) => a + x.partySize, 0);
+  // Fundraising progress — only shown when the organiser set a target
+  const money = event.target ? await store.list("money_lines", { eventId: event.id }) : [];
+  const t = totals(money);
+  const raised = Math.max(0, t.received + t.owedToUs - t.spent - t.promisedOut);
   const action = rsvp.bind(null, token);
 
   return (
@@ -65,6 +70,12 @@ export default async function PublicEvent({ params, searchParams }: { params: Pr
         <h1 className="display text-6xl md:text-8xl">{event.name}</h1>
         {event.purpose ? <p className="text-xl md:text-2xl leading-relaxed text-ink-soft max-w-2xl">{event.purpose}</p> : null}
         <p className="text-lg text-ink-soft max-w-2xl">{EVENT_TYPES[event.type].name}.{coming > 0 ? ` ${coming} people are coming so far.` : ""}</p>
+        {event.target ? (
+          <div className="flex flex-col gap-2 max-w-md">
+            <div className="flex justify-between text-sm"><span className="font-semibold">{fmt(raised, event.currency)} raised</span><span className="text-muted">of {fmt(event.target, event.currency)}</span></div>
+            <div className="h-2 bg-shade"><div className="h-2 bg-accent" style={{ width: `${Math.min(100, Math.round((raised / event.target) * 100))}%` }} /></div>
+          </div>
+        ) : null}
         <a href={`/p/${token}/tickets`} className="btn btn-accent">Get tickets</a>
       </section>
 
