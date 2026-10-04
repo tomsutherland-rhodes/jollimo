@@ -32,7 +32,8 @@ export function EventNav({ base }: { base: string }) {
   const params = useSearchParams();
   const { say } = useToast();
   const msg = params.get("msg");
-  if (msg) setTimeout(() => say(msg), 100);
+  const [said, setSaid] = useState(false);
+  if (msg && !said) { setSaid(true); setTimeout(() => say(msg), 100); }
   const current = path === base ? "" : path.startsWith(base + "/") ? path.slice(base.length + 1).split("/")[0] : "";
   const inMore = MORE.some((p) => p.href === current);
   const [open, setOpen] = useState(inMore);
