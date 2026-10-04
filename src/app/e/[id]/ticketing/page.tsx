@@ -1,5 +1,5 @@
 import { loadEvent } from "@/lib/events";
-import { PageTitle, Note, Why } from "@/components/ui";
+import { PageTitle, Note } from "@/components/ui";
 import { saveTier, removeTier } from "../actions";
 import { ticketsForEvent } from "@/lib/ticketing";
 import { fmt } from "@/lib/money";
@@ -15,7 +15,7 @@ export default async function Ticketing({ params }: { params: Promise<{ id: stri
     <div className="flex flex-col gap-10 max-w-2xl">
       <PageTitle eyebrow="Ticketing" title="Ticket types" />
       <Note lead={tiers.length === 0 ? "No ticket types yet. Add one below." : `${tiers.length} ticket type${tiers.length === 1 ? "" : "s"}, ${sold} sold.`}>
-        Ticket types are what guests can buy. Name, price, and how many are available. Once a ticket type has sales, it cannot be deleted — only the organiser can see this page. The public shop is at the event's public page.
+        Ticket types are what guests can buy. Name, price, and how many are available. Once a ticket type has sales, it cannot be deleted &mdash; only the organiser can see this page. The public shop is at the event&apos;s public page.
       </Note>
 
       {tiers.length > 0 ? (
