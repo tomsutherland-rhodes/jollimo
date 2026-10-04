@@ -706,6 +706,16 @@ export async function adjustHeaderFocus(eventId: string, fd: FormData) {
   done(eventId, "", `${next}%`);
 }
 
+/** Set an absolute focus value (0–100). Called by the draggable banner. */
+export async function setHeaderFocus(eventId: string, fd: FormData) {
+  const { store } = await open(eventId);
+  const raw = parseInt(str(fd, "focus"), 10);
+  if (!Number.isNaN(raw)) {
+    await store.update("events", eventId, { headerFocus: Math.min(100, Math.max(0, raw)) });
+  }
+  done(eventId);
+}
+
 // Gone for good. Owner only. The database drops everything that belongs to it.
 export async function deleteEvent(eventId: string, fd: FormData) {
   const { store, isOwner } = await open(eventId, true);

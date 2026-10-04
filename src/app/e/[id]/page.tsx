@@ -7,7 +7,8 @@ import { longDate, dueLabel, shortDate } from "@/lib/dates";
 import { PathStrip, Note, SeatTag, Why } from "@/components/ui";
 import { headerStyle, iconFor } from "@/lib/look";
 import { AutoSaveForm } from "@/components/AutoSaveForm";
-import { goLive, toggleStep, chooseThisWeek, resetMyWeek, saveStepText, adjustHeaderFocus } from "./actions";
+import { goLive, toggleStep, chooseThisWeek, resetMyWeek, saveStepText } from "./actions";
+import { DraggableBanner } from "@/components/DraggableBanner";
 import type { Step } from "@/lib/types";
 
 // Where the three things this week actually gets chosen. Left alone, Jollimo keeps
@@ -78,24 +79,14 @@ export default async function EventHome({ params }: { params: Promise<{ id: stri
   const hs = headerStyle(b.event);
   return (
     <div className="flex flex-col gap-12">
-      <div className="relative h-28 md:h-44 -mt-2 rounded-3xl overflow-hidden shadow-card" style={{ background: hs.background }}>
-        <Link href={`${base}/look`} className="absolute inset-0 no-underline group" aria-label="Change the look">
+      {hs.isPhoto ? (
+        <DraggableBanner eventId={id} headerUrl={b.event.header} currentFocus={b.event.headerFocus ?? 50} icon={iconFor(b.event)} />
+      ) : (
+        <Link href={`${base}/look`} className="block h-28 md:h-44 -mt-2 relative no-underline group rounded-3xl overflow-hidden shadow-card" style={{ background: hs.background }} aria-label="Change the look">
           <span className="absolute left-5 bottom-4 text-5xl md:text-6xl drop-shadow">{iconFor(b.event)}</span>
           <span className="absolute right-4 bottom-3 text-xs font-semibold px-3 py-1.5 rounded-full bg-paper/90 text-ink opacity-0 group-hover:opacity-100 transition">Change the look</span>
         </Link>
-        {hs.isPhoto && !b.readOnly ? (
-          <div className="absolute right-2 top-2 flex flex-col gap-1 opacity-60 hover:opacity-100 transition-opacity">
-            <form action={adjustHeaderFocus.bind(null, id)}>
-              <input type="hidden" name="dir" value="up" />
-              <button className="btn btn-sm px-2 py-1" type="submit" title="Move photo up">▲</button>
-            </form>
-            <form action={adjustHeaderFocus.bind(null, id)}>
-              <input type="hidden" name="dir" value="down" />
-              <button className="btn btn-sm px-2 py-1" type="submit" title="Move photo down">▼</button>
-            </form>
-          </div>
-        ) : null}
-      </div>
+      )}
       <div className="grid md:grid-cols-12 gap-6 items-end -mt-6">
         <div className="md:col-span-8 flex flex-col gap-4">
           <div className="eyebrow text-accent">{EVENT_TYPES[b.event.type].name}</div>
