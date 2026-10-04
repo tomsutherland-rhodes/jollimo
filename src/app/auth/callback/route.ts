@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
-import { supabaseServer } from "@/lib/auth";
+import { supabaseServer, accountFor } from "@/lib/auth";
 import { getStore } from "@/lib/store";
 
 // Back from the email link. Trade the code for a session, then attach this login to any seat it was invited to.
@@ -17,8 +17,10 @@ export async function GET(req: NextRequest) {
     const user = data.user;
     if (user?.email) {
       const store = await getStore();
+      // Attach the account id, not the auth uid: people.user_id lives in the accounts id space.
+      const account = await accountFor(user.id, user.email, user.email.split("@")[0]);
       const people = await store.list("people", { email: user.email.toLowerCase(), role: "seat" });
-      for (const p of people) if (!p.userId) await store.update("people", p.id, { userId: user.id });
+      for (const p of people) if (!p.userId) await store.update("people", p.id, { userId: account.id });
     }
   }
   return NextResponse.redirect(new URL(next, url.origin));

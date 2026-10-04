@@ -38,13 +38,13 @@ export async function accessTo(eventId: string, session: Session): Promise<{ eve
   const event = await store.get("events", eventId);
   if (!event) return null;
   if (event.accountId === session.account.id) return { event, isOwner: true, person: null };
-  const person = await store.findOne("people", { eventId, userId: session.userId });
+  const person = await store.findOne("people", { eventId, userId: session.account.id });
   if (person) return { event, isOwner: false, person };
   // Put in a seat after they had already signed in. Match by email and attach the login now.
   const byEmail = await store.findOne("people", { eventId, email: session.email.toLowerCase(), role: "seat" });
   if (byEmail) {
-    await store.update("people", byEmail.id, { userId: session.userId });
-    return { event, isOwner: false, person: { ...byEmail, userId: session.userId } };
+    await store.update("people", byEmail.id, { userId: session.account.id });
+    return { event, isOwner: false, person: { ...byEmail, userId: session.account.id } };
   }
   return null;
 }
@@ -56,7 +56,7 @@ export async function accessibleEvents(session: Session): Promise<Event[]> {
   const store = await getStore();
   const owned = await store.list("events", { accountId: session.account.id });
   const seen = new Map<string, Event>(owned.map((e) => [e.id, e]));
-  const links = await store.list("people", { userId: session.userId });
+  const links = await store.list("people", { userId: session.account.id });
   for (const p of links) {
     if (seen.has(p.eventId)) continue;
     const e = await store.get("events", p.eventId);
@@ -88,7 +88,7 @@ async function loadEventUncached(eventId: string): Promise<Bundle> {
     store.list("plan_b", w),
     store.list("messages", w),
     store.findOne("fees", w),
-    store.list("weekly_choices", { eventId, userId: session.userId }),
+    store.list("weekly_choices", { eventId, userId: session.account.id }),
   ]);
   const toGo = daysToGo(event.date);
   const mySeats = isOwner

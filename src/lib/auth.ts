@@ -32,7 +32,10 @@ export async function supabaseServer() {
   });
 }
 
-async function accountFor(userId: string, email: string, name: string): Promise<Account> {
+// Our canonical person id. The Supabase auth uid (user.id) is NOT the same thing: an account
+// row may have been created with a different uuid, and people.user_id / events.account_id /
+// done_by_user_id are all account ids. Always store session.account.id, never session.userId.
+export async function accountFor(userId: string, email: string, name: string): Promise<Account> {
   const store = await getStore();
   const existing = await store.findOne("accounts", { id: userId });
   if (existing) return existing;

@@ -1,4 +1,4 @@
-"use server";
+﻿"use server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -53,7 +53,7 @@ export async function toggleStep(eventId: string, stepId: string) {
   await store.update("steps", stepId, {
     done: !s.done,
     doneAt: s.done ? null : now(),
-    doneByUserId: s.done ? null : session.userId,
+    doneByUserId: s.done ? null : session.account.id,
   });
   done(eventId);
 }
@@ -67,13 +67,13 @@ export async function chooseThisWeek(eventId: string, stepId: string, fd: FormDa
   if (!s || s.eventId !== eventId) return;
   const picked = str(fd, "picked") === "yes";
 
-  const existing = await store.findOne("weekly_choices", { eventId, stepId, userId: session.userId });
+  const existing = await store.findOne("weekly_choices", { eventId, stepId, userId: session.account.id });
   if (picked) {
     // Next free slot, so the order they put them in is the order they see.
-    const mine = await store.list("weekly_choices", { eventId, userId: session.userId });
+    const mine = await store.list("weekly_choices", { eventId, userId: session.account.id });
     const position = existing ? existing.position : mine.filter((c) => c.picked).length;
     if (existing) await store.update("weekly_choices", existing.id, { picked: true, position });
-    else await store.insert("weekly_choices", { id: newId(), eventId, stepId, userId: session.userId, picked: true, position, createdAt: now() });
+    else await store.insert("weekly_choices", { id: newId(), eventId, stepId, userId: session.account.id, picked: true, position, createdAt: now() });
   } else if (existing) {
     await store.update("weekly_choices", existing.id, { picked: false });
   }
@@ -84,7 +84,7 @@ export async function chooseThisWeek(eventId: string, stepId: string, fd: FormDa
 // "no" that is remembered forever can quietly hide something you actually need.
 export async function resetMyWeek(eventId: string) {
   const { store, session } = await open(eventId);
-  for (const c of await store.list("weekly_choices", { eventId, userId: session.userId })) {
+  for (const c of await store.list("weekly_choices", { eventId, userId: session.account.id })) {
     await store.remove("weekly_choices", c.id);
   }
   done(eventId);
@@ -226,7 +226,7 @@ export async function approveBudget(eventId: string) {
   const { store, session } = await open(eventId);
   const steps = await store.list("steps", { eventId });
   const s = steps.find((x) => x.title === "Approve the budget");
-  if (s && !s.done) await store.update("steps", s.id, { done: true, doneAt: now(), doneByUserId: session.userId });
+  if (s && !s.done) await store.update("steps", s.id, { done: true, doneAt: now(), doneByUserId: session.account.id });
   done(eventId, "money");
 }
 
@@ -408,7 +408,7 @@ export async function sendInvitations(eventId: string, fd: FormData) {
   const steps = await store.list("steps", { eventId });
   const stepTitle = which === "reminders" ? "Send a reminder" : which === "thankyous" ? "Send the thank-yous" : "Send the invitations";
   const s = steps.find((x) => x.title.startsWith(stepTitle) && !x.done);
-if (s) await store.update("steps", s.id, { done: true, doneAt: now(), doneByUserId: session.userId });
+if (s) await store.update("steps", s.id, { done: true, doneAt: now(), doneByUserId: session.account.id });
     done(eventId, "guests");
 }
 
@@ -430,7 +430,7 @@ async function goLiveInner(eventId: string, backTo: string) {
   await store.update("events", eventId, { isLive: true });
   const steps = await store.list("steps", { eventId });
 const s = steps.find((x) => x.title === "Say when it goes live" && !x.done);
-    if (s) await store.update("steps", s.id, { done: true, doneAt: now(), doneByUserId: session.userId });
+    if (s) await store.update("steps", s.id, { done: true, doneAt: now(), doneByUserId: session.account.id });
 }
 
 export async function goLive(eventId: string) {
@@ -686,7 +686,7 @@ export async function saveEvent(eventId: string, fd: FormData) {
   });
   const steps = await store.list("steps", { eventId });
   const ps = steps.find((x) => x.title.startsWith("Write down what the money is for") && !x.done);
-  if (ps && str(fd, "purpose")) await store.update("steps", ps.id, { done: true, doneAt: now(), doneByUserId: session.userId });
+  if (ps && str(fd, "purpose")) await store.update("steps", ps.id, { done: true, doneAt: now(), doneByUserId: session.account.id });
   done(eventId, "");
 }
 
@@ -695,7 +695,7 @@ export async function closeEvent(eventId: string) {
   await store.update("events", eventId, { closedAt: now() });
   const steps = await store.list("steps", { eventId });
   const s = steps.find((x) => x.title === "Close the event");
-  if (s) await store.update("steps", s.id, { done: true, doneAt: now(), doneByUserId: session.userId });
+  if (s) await store.update("steps", s.id, { done: true, doneAt: now(), doneByUserId: session.account.id });
   done(eventId, "report");
 }
 

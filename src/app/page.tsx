@@ -17,7 +17,7 @@ export default async function Home() {
   let events = session ? await store.list("events", { accountId: session.account.id }) : [];
   if (session) {
     // Events where this person holds a seat, found by login or by the email the organiser typed.
-    const mine = [...(await store.list("people", { role: "seat", userId: session.userId })), ...(await store.list("people", { role: "seat", email: session.email.toLowerCase() }))];
+    const mine = [...(await store.list("people", { role: "seat", userId: session.account.id })), ...(await store.list("people", { role: "seat", email: session.email.toLowerCase() }))];
     const ids = new Set(events.map((e) => e.id));
     for (const p of mine) {
       if (ids.has(p.eventId)) continue;
