@@ -32,9 +32,12 @@ export function iconFor(e: Pick<Event, "icon" | "type">): string {
 }
 
 // What to paint across the top. A photo URL, a preset's gradient, or the type's default preset.
-export function headerStyle(e: Pick<Event, "header" | "type">): { background: string; isPhoto: boolean } {
+export function headerStyle(e: Pick<Event, "header" | "type" | "headerFocus">): { background: string; isPhoto: boolean } {
   const h = e.header ?? ""; // an event from before the column existed has none
-  if (h.startsWith("http") || h.startsWith("/")) return { background: `center / cover no-repeat url("${h}")`, isPhoto: true };
+  if (h.startsWith("http") || h.startsWith("/")) {
+    const focus = Math.min(100, Math.max(0, e.headerFocus ?? 50));
+    return { background: `url("${h}") center ${focus}% / cover no-repeat`, isPhoto: true };
+  }
   const key = h.startsWith("preset:") ? h.slice(7) : DEFAULT_PRESET[e.type] ?? "linen";
   const p = PRESETS.find((x) => x.key === key) ?? PRESETS[PRESETS.length - 1];
   return { background: p.css, isPhoto: false };

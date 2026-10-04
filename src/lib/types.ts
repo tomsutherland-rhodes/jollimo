@@ -87,6 +87,7 @@ export interface Event {
   comped: boolean; // the fee is waived for this event, by a code Tom gave out
   icon: string; // one emoji, picked by Joe, or the type's own
   header: string; // "preset:<key>" for a ready-made header, or the URL of a photo
+  headerFocus: number; // 0-100, vertical focus point for the photo crop. 50 = center.
   trialState: TrialState;
   isLive: boolean;
   closedAt: string | null;

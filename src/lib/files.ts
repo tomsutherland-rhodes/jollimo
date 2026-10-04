@@ -25,8 +25,19 @@ export async function putFile(name: string, bytes: Buffer, contentType: string):
   return sb.storage.from(BUCKET).getPublicUrl(name).data.publicUrl;
 }
 
-// A phone photo is big. Shrink it to a header, sideways, and make it a jpeg.
+// A phone photo is big. Shrink it to a header width, keeping the full height so the
+// crop can be adjusted later. The CSS background-position does the final crop.
 export async function shrinkToHeader(bytes: Buffer): Promise<Buffer> {
   const sharp = (await import("sharp")).default;
-  return sharp(bytes).rotate().resize({ width: 1800, height: 900, fit: "cover", withoutEnlargement: true }).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
+  const meta = await sharp(bytes).metadata();
+  const autoRotate = meta.orientation && meta.orientation >= 5; // 5-8 = rotated
+  const w = autoRotate ? meta.height : meta.width;
+  const h = autoRotate ? meta.width : meta.height;
+  // Resize to 1800px wide, maintain aspect ratio, never enlarge
+  const factor = Math.min(1800 / (w ?? 1800), 1);
+  return sharp(bytes)
+    .rotate() // auto-rotate based on EXIF
+    .resize({ width: Math.round((w ?? 1800) * factor), height: Math.round((h ?? 900) * factor), fit: "fill", withoutEnlargement: true })
+    .jpeg({ quality: 82, mozjpeg: true })
+    .toBuffer();
 }

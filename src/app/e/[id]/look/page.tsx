@@ -15,6 +15,7 @@ export default async function Look({ params, searchParams }: { params: Promise<{
   const current = iconFor(b.event);
   const hs = headerStyle(b.event);
   const action = saveLook.bind(null, id);
+  const focus = b.event.headerFocus ?? 50;
 
   return (
     <div className="flex flex-col gap-10">
@@ -23,6 +24,17 @@ export default async function Look({ params, searchParams }: { params: Promise<{
       <div className="h-40 md:h-56 rounded-3xl shadow-card flex items-end p-5" style={{ background: hs.background }}>
         <span className="text-6xl md:text-7xl drop-shadow">{current}</span>
       </div>
+
+      {hs.isPhoto ? (
+        <form action={action} className="flex flex-wrap items-center gap-3">
+          <span className="text-sm text-muted">Adjust photo:</span>
+          <button name="focus" value="0" type="submit" className={`btn btn-sm ${focus <= 10 ? "btn-solid" : ""}`}>Top</button>
+          <button name="focus" value="25" type="submit" className={`btn btn-sm ${focus > 10 && focus <= 35 ? "btn-solid" : ""}`}>Up</button>
+          <button name="focus" value="50" type="submit" className={`btn btn-sm ${focus > 35 && focus <= 65 ? "btn-solid" : ""}`}>Centre</button>
+          <button name="focus" value="75" type="submit" className={`btn btn-sm ${focus > 65 && focus <= 90 ? "btn-solid" : ""}`}>Down</button>
+          <button name="focus" value="100" type="submit" className={`btn btn-sm ${focus >= 90 ? "btn-solid" : ""}`}>Bottom</button>
+        </form>
+      ) : null}
 
       <section className="flex flex-col gap-3">
         <span className="eyebrow">Icon</span>
@@ -47,7 +59,7 @@ export default async function Look({ params, searchParams }: { params: Promise<{
         {!b.readOnly ? (
           <form action={action} className="flex flex-wrap items-center gap-3 pt-2">
             <PhotoPicker label="Or add a photo" />
-            <Why label="What happens to the photo">It is shrunk to fit across the top of the page, so a big phone photo is fine. It shows on your home page and the public page. Pick a ready-made header above to take it off again.</Why>
+            <Why label="What happens to the photo">It is shrunk to fit across the top of the page, so a big phone photo is fine. Use the adjust buttons above to move the crop up or down. Pick a ready-made header to take the photo off again.</Why>
           </form>
         ) : null}
         {err === "big" ? <p className="text-late">That photo is too big. Anything under 25 MB is fine.</p> : null}

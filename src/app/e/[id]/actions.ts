@@ -674,12 +674,15 @@ export async function saveLook(eventId: string, fd: FormData) {
   if (icon) patch.icon = icon.slice(0, 8);
   const preset = str(fd, "preset");
   if (preset) patch.header = `preset:${preset.replace(/[^a-z]/g, "")}`;
+  const focusRaw = str(fd, "focus");
+  if (focusRaw) patch.headerFocus = Math.min(100, Math.max(0, parseInt(focusRaw, 10) || 50));
   const photo = fd.get("photo");
   if (photo instanceof File && photo.size > 0) {
     if (photo.size > 25 * 1024 * 1024) redirect(`/e/${eventId}/look?err=big`);
     const { putFile, shrinkToHeader } = await import("@/lib/files");
     const small = await shrinkToHeader(Buffer.from(await photo.arrayBuffer()));
     patch.header = await putFile(`${eventId}-${Date.now()}.jpg`, small, "image/jpeg");
+    patch.headerFocus = 50; // reset focus to center on new photo
   }
   if (Object.keys(patch).length) await store.update("events", eventId, patch);
   revalidatePath(`/e/${eventId}`, "layout");
