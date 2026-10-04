@@ -40,7 +40,7 @@ export default async function RunningOrder({ params }: { params: Promise<{ id: s
                       <input name="time" type="time" className="field min-h-[44px] num" defaultValue={r.time} readOnly={b.readOnly} />
                       <input name="what" className="field min-h-[44px]" defaultValue={r.what} readOnly={b.readOnly} />
                       <select name="who" className="field min-h-[44px]" defaultValue={r.who} disabled={b.readOnly}>
-                        {b.seats.filter((x) => x.enabled).map((x) => (
+                        {b.seats.filter((x) => x.mode !== "off").map((x) => (
                           <option key={x.key} value={x.key}>{SEATS[x.key].name}</option>
                         ))}
                         {!SEAT_KEYS.includes(r.who as SeatKey) && r.who ? <option value={r.who}>{r.who}</option> : null}
@@ -64,7 +64,7 @@ export default async function RunningOrder({ params }: { params: Promise<{ id: s
               <input name="time" type="time" className="field" defaultValue="12:00" />
               <input name="what" className="field" placeholder="What happens" required />
               <select name="who" className="field" defaultValue="programme">
-                {b.seats.filter((x) => x.enabled).map((x) => (
+                {b.seats.filter((x) => x.mode !== "off").map((x) => (
                   <option key={x.key} value={x.key}>{SEATS[x.key].name}</option>
                 ))}
               </select>

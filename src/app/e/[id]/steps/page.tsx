@@ -32,7 +32,7 @@ export default async function Steps({ params, searchParams }: { params: Promise<
       <details className="why -mt-6">
         <summary>By role</summary>
         <div className="flex flex-wrap gap-2 text-sm pt-3">
-        {b.seats.filter((s) => s.enabled).map((s) => (
+        {b.seats.filter((s) => s.mode !== "off").map((s) => (
           <Link key={s.key} href={`${base}/steps?seat=${s.key}${stageFilter ? `&stage=${stageFilter}` : ""}`} className={`btn btn-sm ${seatFilter === s.key ? "btn-solid" : ""}`}>{SEATS[s.key].name}</Link>
         ))}
         </div>
@@ -109,7 +109,7 @@ export default async function Steps({ params, searchParams }: { params: Promise<
               <input name="note" className="field" placeholder="A note, if it helps" />
               <div className="grid grid-cols-2 gap-3">
                 <select name="seat" className="field" defaultValue="chair">
-                  {b.seats.filter((s) => s.enabled).map((s) => (
+                  {b.seats.filter((s) => s.mode !== "off").map((s) => (
                     <option key={s.key} value={s.key}>{SEATS[s.key].name}</option>
                   ))}
                 </select>

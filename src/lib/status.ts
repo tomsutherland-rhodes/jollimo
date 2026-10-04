@@ -29,7 +29,7 @@ export function statusFor(event: Event, steps: Step[], seats: Seat[], money: Mon
   const late = open.filter((s) => s.dueDay > toGo);
   const t = totals(money);
   const over = t.budgetOut > 0 && t.spent + t.promisedOut > t.budgetOut * 1.05;
-  const openSeats = seats.filter((s) => s.enabled && s.personIds.length === 0);
+  const openSeats = seats.filter((s) => s.mode !== "off" && s.personIds.length === 0);
   const firstOpen = EVENT_TYPES[event.type].firstSeats.filter((k) => openSeats.some((s) => s.key === k));
   const invited = guests.some((g) => g.invitedAt);
 

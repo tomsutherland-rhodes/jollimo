@@ -14,6 +14,9 @@ export const SEAT_KEYS = [
 ] as const;
 export type SeatKey = (typeof SEAT_KEYS)[number];
 
+export const SEAT_MODES = ["in_house", "outsourced", "off"] as const;
+export type SeatMode = (typeof SEAT_MODES)[number];
+
 export const CORE_SEATS: SeatKey[] = [
   "chair",
   "secretary",
@@ -87,7 +90,8 @@ export interface Seat {
   eventId: string;
   key: SeatKey;
   personIds: string[];
-  enabled: boolean;
+  mode: SeatMode;
+  name: string | null; // per-event seat name override; null means use the global name
   createdAt: string;
 }
 

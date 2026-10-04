@@ -12,7 +12,7 @@ export default async function Suppliers({ params, searchParams }: { params: Prom
   const { err } = await searchParams;
   const b = await loadEvent(id);
   const cur = b.event.currency;
-  const sponsorshipOn = b.seats.some((s) => s.key === "sponsorship" && s.enabled);
+  const sponsorshipOn = b.seats.some((s) => s.key === "sponsorship" && s.mode !== "off");
   const suppliers = b.suppliers.filter((s) => s.kind !== "sponsor");
   const sponsors = b.suppliers.filter((s) => s.kind === "sponsor");
 
@@ -78,7 +78,7 @@ export default async function Suppliers({ params, searchParams }: { params: Prom
                     <input name="email" type="email" className="field" defaultValue={s.email} placeholder="Email" readOnly={b.readOnly} />
                     <input name="forWhat" className="field" defaultValue={s.forWhat} placeholder="For what" readOnly={b.readOnly} />
                     <select name="seat" className="field" defaultValue={s.seatKey} disabled={b.readOnly}>
-                      {b.seats.filter((x) => x.enabled).map((x) => (
+                      {b.seats.filter((x) => x.mode !== "off").map((x) => (
                         <option key={x.key} value={x.key}>{SEATS[x.key].name}</option>
                       ))}
                     </select>
@@ -117,7 +117,7 @@ export default async function Suppliers({ params, searchParams }: { params: Prom
               <input name="email" type="email" className="field" placeholder="Email" />
               <input name="forWhat" className="field" placeholder={sponsorshipOn ? "For what. Catering for 40, or a raffle prize" : "For what. Catering for 40, say"} />
               <select name="seat" className="field" defaultValue="ops">
-                {b.seats.filter((x) => x.enabled).map((x) => (
+                {b.seats.filter((x) => x.mode !== "off").map((x) => (
                   <option key={x.key} value={x.key}>{SEATS[x.key].name}</option>
                 ))}
               </select>

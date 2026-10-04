@@ -62,7 +62,7 @@ export default async function Shopping({ params }: { params: Promise<{ id: strin
                   <input name="unit" className="field" placeholder="Unit" />
                 </div>
                 <select name="seat" className="field" defaultValue="catering">
-                  {b.seats.filter((x) => x.enabled).map((x) => (
+                  {b.seats.filter((x) => x.mode !== "off").map((x) => (
                     <option key={x.key} value={x.key}>{SEATS[x.key].name}</option>
                   ))}
                 </select>

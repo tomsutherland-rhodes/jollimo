@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import type { Event, MoneyDirection, Phase, SeatKey, Step, Supplier } from "@/lib/types";
-import { SEAT_KEYS, STAGES, EVENT_TYPE_KEYS, type Stage } from "@/lib/types";
+import type { Currency, Event, MoneyDirection, Phase, SeatKey, SeatMode, Step, Supplier } from "@/lib/types";
+import { CURRENCIES, SEAT_KEYS, SEAT_MODES, STAGES, EVENT_TYPE_KEYS, type Stage } from "@/lib/types";
 import { getStore, newId, newToken, now } from "@/lib/store";
 import { requireSession } from "@/lib/auth";
 import { accessTo } from "@/lib/events";
@@ -196,11 +196,12 @@ export async function leaveSeat(eventId: string, seatKey: SeatKey, personId: str
   done(eventId);
 }
 
-export async function toggleSeatEnabled(eventId: string, seatKey: SeatKey) {
+export async function setSeatMode(eventId: string, seatKey: SeatKey, fd: FormData) {
   const { store } = await open(eventId);
   const s = await store.findOne("seats", { eventId, key: seatKey });
   if (!s) return;
-  await store.update("seats", s.id, { enabled: !s.enabled });
+  const wanted = str(fd, "mode") as SeatMode;
+  await store.update("seats", s.id, { mode: SEAT_MODES.includes(wanted) ? wanted : "in_house", name: str(fd, "name") || null });
   done(eventId);
 }
 
@@ -567,7 +568,7 @@ export async function redoQuantities(eventId: string, fd: FormData) {
   }
   const k = knowledgeFor(event.type);
   const seats = await store.list("seats", { eventId });
-  const on = new Set(seats.filter((s) => s.enabled).map((s) => s.key));
+  const on = new Set(seats.filter((s) => s.mode === "in_house").map((s) => s.key));
   const existing = await store.list("shopping_lines", { eventId });
   for (const line of existing) if (line.source === "rule") await store.remove("shopping_lines", line.id);
   await store.insertMany("shopping_lines", shoppingFromRules(event, k.quantities.filter((q) => on.has(q.seat)), headcount));
@@ -718,6 +719,7 @@ export async function saveEvent(eventId: string, fd: FormData) {
     target: str(fd, "target") ? num(fd, "target") : null,
     rsvpBy: isoDate(fd, "rsvpBy"),
     startTime: clock(fd, "startTime"),
+    currency: CURRENCIES.includes(str(fd, "currency") as Currency) ? (str(fd, "currency") as Currency) : event.currency,
   });
   const steps = await store.list("steps", { eventId });
   const ps = steps.find((x) => x.title.startsWith("Write down what the money is for") && !x.done);

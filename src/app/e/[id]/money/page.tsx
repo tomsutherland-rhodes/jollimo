@@ -107,14 +107,14 @@ export default async function Money({ params }: { params: Promise<{ id: string }
         <Why label="What the columns mean">Budget is the plan. Agreed is what you have said yes to paying. Spent is what has left your pocket. Type a number and it saves when you move on. Every line can change except the fee.</Why>
         <Heads direction="out" />
         <div className="rule-top">
-          {out.map((l) => <Line key={l.id} l={l} id={id} seats={b.seats.filter((s) => s.enabled)} readOnly={b.readOnly} currency={cur} />)}
+          {out.map((l) => <Line key={l.id} l={l} id={id} seats={b.seats.filter((s) => s.mode !== "off")} readOnly={b.readOnly} currency={cur} />)}
         </div>
         {!b.readOnly ? (
           <form action={saveMoneyLine.bind(null, id)} className="flex flex-col sm:flex-row gap-2 mt-2">
             <input type="hidden" name="direction" value="out" />
             <input name="title" className="field" placeholder="Add something going out" required />
             <select name="seat" className="field sm:w-44" defaultValue="treasurer">
-              {b.seats.filter((s) => s.enabled).map((s) => (
+              {b.seats.filter((s) => s.mode !== "off").map((s) => (
                 <option key={s.key} value={s.key}>{SEATS[s.key].name}</option>
               ))}
             </select>
@@ -130,14 +130,14 @@ export default async function Money({ params }: { params: Promise<{ id: string }
         {inn.length > 0 ? <Heads direction="in" /> : null}
         <div className="rule-top">
           {inn.length === 0 ? <p className="py-4 text-muted text-sm">Nothing coming in. This event is paid for out of pocket. Add a line if that changes.</p> : null}
-          {inn.map((l) => <Line key={l.id} l={l} id={id} seats={b.seats.filter((s) => s.enabled)} readOnly={b.readOnly} currency={cur} />)}
+          {inn.map((l) => <Line key={l.id} l={l} id={id} seats={b.seats.filter((s) => s.mode !== "off")} readOnly={b.readOnly} currency={cur} />)}
         </div>
         {!b.readOnly ? (
           <form action={saveMoneyLine.bind(null, id)} className="flex flex-col sm:flex-row gap-2 mt-2">
             <input type="hidden" name="direction" value="in" />
             <input name="title" className="field" placeholder="Add something coming in" required />
             <select name="seat" className="field sm:w-44" defaultValue="treasurer">
-              {b.seats.filter((s) => s.enabled).map((s) => (
+              {b.seats.filter((s) => s.mode !== "off").map((s) => (
                 <option key={s.key} value={s.key}>{SEATS[s.key].name}</option>
               ))}
             </select>

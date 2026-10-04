@@ -1,5 +1,6 @@
 import { loadEvent } from "@/lib/events";
 import { EVENT_TYPES, EVENT_TYPE_LIST, FEE_FLAT_SGD } from "@/lib/knowledge";
+import { CURRENCIES } from "@/lib/types";
 import { PageTitle, Note } from "@/components/ui";
 import { deleteEvent, saveEvent, sendWeeklyNow } from "../actions";
 
@@ -61,6 +62,15 @@ export default async function Settings({ params, searchParams }: { params: Promi
           <label className="label" htmlFor="target">Money target, if there is one</label>
           <input id="target" name="target" className="field num sm:w-60" inputMode="decimal" defaultValue={b.event.target ?? ""} placeholder={b.event.currency} />
           <p className="help mt-2">The report will say how close you got. Leave it blank for a party.</p>
+        </div>
+        <div>
+          <label className="label" htmlFor="currency">Currency</label>
+          <select id="currency" name="currency" className="field" defaultValue={b.event.currency}>
+            {CURRENCIES.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+          <p className="help mt-2">Changes the unit for new money lines. Existing lines keep their original amounts.</p>
         </div>
         <label className="flex items-center gap-3 cursor-pointer">
           <input type="checkbox" name="hot" className="w-5 h-5" defaultChecked={b.event.hotWeather} />

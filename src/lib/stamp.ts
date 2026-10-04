@@ -61,7 +61,8 @@ export async function stampEvent(input: StartInput): Promise<Event> {
     eventId: event.id,
     key,
     personIds: [],
-    enabled: on.has(key),
+    mode: on.has(key) ? "in_house" : "off",
+    name: null,
     createdAt: t,
   }));
   await store.insertMany("seats", seats);

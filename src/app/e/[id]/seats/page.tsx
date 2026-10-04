@@ -1,38 +1,49 @@
 import { loadEvent, personName } from "@/lib/events";
 import { SEATS } from "@/lib/knowledge";
+import { SEAT_MODES } from "@/lib/types";
 import { PageTitle, Note, Why } from "@/components/ui";
-import { fillSeat, leaveSeat, toggleSeatEnabled } from "../actions";
+import { fillSeat, leaveSeat, setSeatMode } from "../actions";
 
 export default async function Seats({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const b = await loadEvent(id);
-  const held = b.seats.filter((s) => s.enabled && s.personIds.length > 0).length;
-  const total = b.seats.filter((s) => s.enabled).length;
+  const held = b.seats.filter((s) => s.mode === "in_house" && s.personIds.length > 0).length;
+  const total = b.seats.filter((s) => s.mode !== "off").length;
 
   return (
     <div className="flex flex-col gap-10">
       <PageTitle eyebrow="The committee" title="Roles" />
       <Note lead={held === 0 ? "You are in every seat. Hand some over." : `You have handed over ${held} of ${total}.`}>
-        Every event has the same seats, whether it is a party for twelve or a fair for five hundred. Until you hand one over, you are sitting in it. That is fine for a small do. For anything bigger, {held === 0 ? "start handing them over" : `you have handed over ${held} of ${total}`}. A seat can have more than one person in it. Two people on catering at a braai is normal.
+        Every event has the same seats, whether it is a party for twelve or a fair for five hundred. Until you hand one over, you are sitting in it. That is fine for a small do. For anything bigger, {held === 0 ? "start handing them over" : `you have handed over ${held} of ${total}`}. A seat can have more than one person in it. Two people on catering at a braai is normal. If someone else is handling a seat entirely, set it to Outsourced — the steps for that seat will not appear on the work page.
       </Note>
 
       <div className="grid md:grid-cols-2 gap-6">
         {b.seats.map((s) => {
           const d = SEATS[s.key];
+          const seatName = s.name ?? d.name;
           const holders = s.personIds.map((pid) => ({ id: pid, name: personName(b.people, pid), email: b.people.find((p) => p.id === pid)?.email ?? "" }));
+          const faded = s.mode === "off" ? "opacity-60" : s.mode === "outsourced" ? "opacity-70" : "";
           return (
-            <div key={s.key} className={`card flex flex-col gap-4 ${!s.enabled ? "opacity-60" : ""}`}>
+            <div key={s.key} className={`card flex flex-col gap-4 ${faded}`}>
               <div className="flex justify-between items-start gap-3">
                 <div className="flex flex-col gap-1">
-                  <span className="display-md text-2xl">{d.name}</span>
+                  <span className="display-md text-2xl">{seatName}</span>
                   <span className="text-sm text-muted">{d.short}</span>
                 </div>
-                {!b.readOnly && (s.key === "sponsorship" || s.key === "volunteers") ? (
-                  <form action={toggleSeatEnabled.bind(null, id, s.key)}>
-                    <button className="btn btn-sm" type="submit">{s.enabled ? "Switch off" : "Switch on"}</button>
+                {!b.readOnly ? (
+                  <form action={setSeatMode.bind(null, id, s.key)} className="flex items-center gap-2">
+                    <select name="mode" className="field text-sm" defaultValue={s.mode}>
+                      {SEAT_MODES.map((m) => (
+                        <option key={m} value={m}>{m === "in_house" ? "In-house" : m === "outsourced" ? "Outsourced" : "Off"}</option>
+                      ))}
+                    </select>
+                    <button className="btn btn-sm" type="submit">Set</button>
                   </form>
                 ) : null}
               </div>
+              {s.mode === "outsourced" ? (
+                <div className="text-sm text-muted italic">Outsourced — steps for this seat are hidden from the work page.</div>
+              ) : null}
               <Why label="The job">{d.job}</Why>
               <div className="rule-top">
                 {holders.length === 0 ? (
@@ -50,7 +61,7 @@ export default async function Seats({ params }: { params: Promise<{ id: string }
                   ))
                 )}
               </div>
-              {!b.readOnly && s.enabled ? (
+              {!b.readOnly && s.mode === "in_house" ? (
                 <form action={fillSeat.bind(null, id)} className="flex flex-col sm:flex-row gap-2">
                   <input type="hidden" name="seat" value={s.key} />
                   <input name="name" className="field" placeholder="Name" required />

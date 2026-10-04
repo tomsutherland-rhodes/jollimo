@@ -92,7 +92,7 @@ async function loadEventUncached(eventId: string): Promise<Bundle> {
   ]);
   const toGo = daysToGo(event.date);
   const mySeats = isOwner
-    ? seats.filter((s) => s.enabled).map((s) => s.key)
+    ? seats.filter((s) => s.mode !== "off").map((s) => s.key)
     : seats.filter((s) => person && s.personIds.includes(person.id)).map((s) => s.key);
   return {
     session,

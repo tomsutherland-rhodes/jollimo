@@ -332,7 +332,7 @@ async function seedOne(ex: Example, accountId: string) {
     const person = await store.insert("people", { id: newId(), eventId: event.id, name: p.name, email: p.email, role: "seat", userId: null, token: newToken(), createdAt: stamp });
     const seat = seats.find((s) => s.key === p.seat);
     if (seat) {
-      await store.update("seats", seat.id, { personIds: [...seat.personIds, person.id], enabled: true });
+      await store.update("seats", seat.id, { personIds: [...seat.personIds, person.id], mode: "in_house" });
       seat.personIds.push(person.id);
       await store.insert("messages", msg(event, "seat", p.name, p.email, `${event.name}. You are ${SEATS[seat.key].name.toLowerCase()}.`, `Hello ${p.name.split(" ")[0]},\n\nJoe has put you in the ${SEATS[seat.key].name.toLowerCase()} seat for ${event.name} on ${longDate(event.date)}.\n\nHere is the job in plain words. ${SEATS[seat.key].job}\n\nSign in with this email and the event is yours to see. No password.\n\nJollimo`, `${appUrl()}/login`, ago(50)));
     }

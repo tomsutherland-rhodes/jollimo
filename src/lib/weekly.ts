@@ -36,7 +36,7 @@ export async function weeklyForEvent(eventId: string, onlyEmail?: string): Promi
   const recipients: { name: string; email: string; seats?: SeatKey[]; userId: string }[] = [];
   if (account?.email) recipients.push({ name: account.name || "there", email: account.email.toLowerCase(), userId: account.id });
   for (const p of people.filter((p: Person) => p.role === "seat" && p.email)) {
-    const mine = seats.filter((s) => s.enabled && s.personIds.includes(p.id)).map((s) => s.key);
+    const mine = seats.filter((s) => s.mode !== "off" && s.personIds.includes(p.id)).map((s) => s.key);
     if (mine.length === 0) continue;
     if (recipients.some((r) => r.email === p.email.toLowerCase())) continue;
     recipients.push({ name: p.name, email: p.email.toLowerCase(), seats: mine, userId: p.userId ?? "" });

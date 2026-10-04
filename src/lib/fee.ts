@@ -78,10 +78,7 @@ export async function chargeFee(event: Event): Promise<{ ok: boolean; reason?: s
   const amount = FEE_FLAT_SGD;
 
   if (!stripeConfigured()) {
-    await store.update("fees", fee.id, { amount, status: "charged", chargedAt: now(), failure: null });
-    await store.update("events", event.id, { trialState: "paid" });
-    await markFeeLine(event.id);
-    return { ok: true };
+    return { ok: false, reason: "Stripe not configured" };
   }
 
   if (!account.stripeCustomerId || !account.stripePaymentMethodId) {

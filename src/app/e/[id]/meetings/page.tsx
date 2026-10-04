@@ -69,7 +69,7 @@ export default async function Meetings({ params }: { params: Promise<{ id: strin
                   <input name="who" className="field" placeholder="Who" required />
                   <input name="what" className="field" placeholder="Said they would do what" required />
                   <select name="seat" className="field" defaultValue="chair">
-                    {b.seats.filter((x) => x.enabled).map((x) => (
+                    {b.seats.filter((x) => x.mode !== "off").map((x) => (
                       <option key={x.key} value={x.key}>{SEATS[x.key].name}</option>
                     ))}
                   </select>

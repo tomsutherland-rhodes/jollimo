@@ -69,7 +69,7 @@ export default async function EventHome({ params }: { params: Promise<{ id: stri
     .sort((a, z) => a.dueDay - z.dueDay)
     .slice(0, 15);
   const t = totals(b.money);
-  const openSeats = b.seats.filter((s) => s.enabled && s.personIds.length === 0);
+  const openSeats = b.seats.filter((s) => s.mode !== "off" && s.personIds.length === 0);
   const invited = b.guests.filter((g) => g.invitedAt).length;
   const coming = b.guests.filter((g) => g.coming).reduce((a, g) => a + g.partySize, 0);
   const nextMeeting = b.meetings.find((m) => m.date >= new Date().toISOString().slice(0, 10));
@@ -187,7 +187,7 @@ export default async function EventHome({ params }: { params: Promise<{ id: stri
                 </>
               );
             })()}>
-              {openSeats.length === b.seats.filter((s) => s.enabled).length ? "You are holding every seat yourself, which is normal on day one." : `You are still holding ${openSeats.length} seats yourself.`} The rest can wait.{b.toGo <= 30 ? " It is thirty days out or less, so anything you do not hand over now, you are doing on the day." : ""}
+              {openSeats.length === b.seats.filter((s) => s.mode !== "off").length ? "You are holding every seat yourself, which is normal on day one." : `You are still holding ${openSeats.length} seats yourself.`} The rest can wait.{b.toGo <= 30 ? " It is thirty days out or less, so anything you do not hand over now, you are doing on the day." : ""}
             </Note>
           ) : null}
         </div>
@@ -250,10 +250,10 @@ export default async function EventHome({ params }: { params: Promise<{ id: stri
               <Link href={`${base}/seats`} className="row no-underline">
                 <span>Roles</span>
                 <span className="font-medium">
-                  {b.seats.filter((s) => s.enabled && s.personIds.length > 0).length === 0
+                  {b.seats.filter((s) => s.mode !== "off" && s.personIds.length > 0).length === 0
                     ? "All yours for now"
                     : b.seats
-                        .filter((s) => s.enabled && s.personIds.length > 0)
+                        .filter((s) => s.mode !== "off" && s.personIds.length > 0)
                         .slice(0, 2)
                         .map((s) => `${personName(b.people, s.personIds[0]).split(" ")[0]}, ${SEATS[s.key].name.toLowerCase()}`)
                         .join(". ")}

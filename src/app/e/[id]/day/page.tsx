@@ -14,7 +14,7 @@ export default async function Day({ params }: { params: Promise<{ id: string }> 
   const arrived = b.guests.filter((g) => g.arrivedAt).reduce((a, g) => a + g.partySize, 0);
   const expected = b.guests.filter((g) => g.coming).reduce((a, g) => a + g.partySize, 0);
   const notReady = b.planB.filter((p) => !p.ready);
-  const holders = b.seats.filter((s) => s.enabled).map((s) => ({ seat: s.key, names: s.personIds.map((p) => personName(b.people, p)) }));
+  const holders = b.seats.filter((s) => s.mode !== "off").map((s) => ({ seat: s.key, names: s.personIds.map((p) => personName(b.people, p)) }));
 
   return (
     <div className="flex flex-col gap-10 max-w-2xl">
@@ -78,7 +78,7 @@ export default async function Day({ params }: { params: Promise<{ id: string }> 
               <input name="spare" className="field" placeholder="The spare, bought before the day" />
               <input name="planB" className="field" placeholder="What we do if it happens" />
               <select name="seat" className="field" defaultValue="safety">
-                {b.seats.filter((x) => x.enabled).map((x) => (
+                {b.seats.filter((x) => x.mode !== "off").map((x) => (
                   <option key={x.key} value={x.key}>{SEATS[x.key].name}</option>
                 ))}
               </select>
