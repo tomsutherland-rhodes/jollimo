@@ -265,6 +265,22 @@ export interface Fee {
   createdAt: string;
 }
 
+// One person's answer to "what are you doing this week", for a single step.
+//
+// This is a deliberate both-ways answer, not just a shortlist. Picked true means this
+// step is in my three. Picked false means I looked at it and I do not want it this
+// week. Without the false, taking something out would just let the due-date sort put
+// it straight back, and there would be no way to ever edit the list.
+export interface WeeklyChoice {
+  id: string;
+  eventId: string;
+  stepId: string;
+  userId: string;
+  picked: boolean;
+  position: number;
+  createdAt: string;
+}
+
 export interface Tables {
   accounts: Account;
   events: Event;
@@ -280,6 +296,7 @@ export interface Tables {
   plan_b: PlanB;
   messages: Message;
   fees: Fee;
+  weekly_choices: WeeklyChoice;
 }
 
 export type TableName = keyof Tables;

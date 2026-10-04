@@ -58,6 +58,49 @@ export async function toggleStep(eventId: string, stepId: string) {
   done(eventId);
 }
 
+// Put a step in this week's three, or say plainly that it is not this week.
+// Either way it is remembered, so the list stays edited rather than snapping back to
+// whatever the due-date sort would have said.
+export async function chooseThisWeek(eventId: string, stepId: string, fd: FormData) {
+  const { store, session } = await open(eventId);
+  const s = await store.get("steps", stepId);
+  if (!s || s.eventId !== eventId) return;
+  const picked = str(fd, "picked") === "yes";
+
+  const existing = await store.findOne("weekly_choices", { eventId, stepId, userId: session.userId });
+  if (picked) {
+    // Next free slot, so the order they put them in is the order they see.
+    const mine = await store.list("weekly_choices", { eventId, userId: session.userId });
+    const position = existing ? existing.position : mine.filter((c) => c.picked).length;
+    if (existing) await store.update("weekly_choices", existing.id, { picked: true, position });
+    else await store.insert("weekly_choices", { id: newId(), eventId, stepId, userId: session.userId, picked: true, position, createdAt: now() });
+  } else if (existing) {
+    await store.update("weekly_choices", existing.id, { picked: false });
+  }
+  done(eventId);
+}
+
+// Clear my say entirely and go back to Jollimo guessing. An escape hatch, because a
+// "no" that is remembered forever can quietly hide something you actually need.
+export async function resetMyWeek(eventId: string) {
+  const { store, session } = await open(eventId);
+  for (const c of await store.list("weekly_choices", { eventId, userId: session.userId })) {
+    await store.remove("weekly_choices", c.id);
+  }
+  done(eventId);
+}
+
+// Wording. The step keeps its identity, its due day and its role; only the words change.
+export async function saveStepText(eventId: string, stepId: string, fd: FormData) {
+  const { store } = await open(eventId);
+  const s = await store.get("steps", stepId);
+  if (!s || s.eventId !== eventId) return;
+  const title = str(fd, "title");
+  if (!title) return; // an empty step is a deleted step, and that is a different button
+  await store.update("steps", stepId, { title, note: str(fd, "note") });
+  done(eventId);
+}
+
 export async function addStep(eventId: string, fd: FormData) {
   const { store, event } = await open(eventId);
   const title = str(fd, "title");

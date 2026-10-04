@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
-import type { Event, Fee, Guest, Meeting, Message, MoneyLine, Person, PlanB, RunningOrderItem, Seat, SeatKey, ShoppingLine, Stage, Step, Supplier } from "@/lib/types";
+import type { Event, Fee, Guest, Meeting, Message, MoneyLine, Person, PlanB, RunningOrderItem, Seat, SeatKey, ShoppingLine, Stage, Step, Supplier, WeeklyChoice } from "@/lib/types";
 import { STAGES } from "@/lib/types";
 import { getStore } from "@/lib/store";
 import { getSession, type Session } from "@/lib/auth";
@@ -22,6 +22,8 @@ export interface Bundle {
   shopping: ShoppingLine[];
   planB: PlanB[];
   messages: Message[];
+  /** This viewer's own says in and says out for the week. Nobody else's. */
+  choices: WeeklyChoice[];
   fee: Fee | null;
   toGo: number;
   stage: Stage;
@@ -73,7 +75,7 @@ async function loadEventUncached(eventId: string): Promise<Bundle> {
   const { event, isOwner, person } = access;
   const store = await getStore();
   const w = { eventId };
-  const [seats, people, steps, money, meetings, guests, suppliers, runningOrder, shopping, planB, messages, fee] = await Promise.all([
+  const [seats, people, steps, money, meetings, guests, suppliers, runningOrder, shopping, planB, messages, fee, choices] = await Promise.all([
     store.list("seats", w),
     store.list("people", w),
     store.list("steps", w),
@@ -86,6 +88,7 @@ async function loadEventUncached(eventId: string): Promise<Bundle> {
     store.list("plan_b", w),
     store.list("messages", w),
     store.findOne("fees", w),
+    store.list("weekly_choices", { eventId, userId: session.userId }),
   ]);
   const toGo = daysToGo(event.date);
   const mySeats = isOwner
@@ -106,6 +109,7 @@ async function loadEventUncached(eventId: string): Promise<Bundle> {
     shopping,
     planB,
     messages: messages.sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+    choices: choices.sort((a, b) => a.position - b.position),
     fee: fee ?? null,
     toGo,
     stage: stageFor(event, steps, toGo),
@@ -148,18 +152,33 @@ export const STAGE_LABEL: Record<Stage, { name: string; when: string }> = {
   after: { name: "After", when: "Day +7" },
 };
 
-// The three things to do this week. Overdue first, then what is due soonest.
-export function thisWeek(steps: Step[], toGo: number, seats?: SeatKey[]): Step[] {
-  let open = steps.filter((s) => !s.done);
+// The three things to do this week.
+//
+// Jollimo's own guess is the due-date sort: overdue first, then soonest. Anything the
+// viewer has decided for themselves comes ahead of that guess, in the order they put
+// it, and anything they have explicitly pushed out is left out entirely. If they have
+// said nothing, this is exactly the list it always was.
+export function thisWeek(steps: Step[], toGo: number, seats?: SeatKey[], choices: WeeklyChoice[] = []): Step[] {
+  const said = new Map(choices.map((c) => [c.stepId, c]));
+  let open = steps.filter((s) => !s.done && said.get(s.id)?.picked !== false);
   if (seats && seats.length) open = open.filter((s) => seats.includes(s.seatKey));
-  const before = open.filter((s) => s.dueDay >= 0 && toGo >= 0);
-  const after = open.filter((s) => s.dueDay < 0 || toGo < 0);
-  const pool = toGo >= 0 ? before : after;
-  return pool
+
+  // A deliberate pick is kept whatever the due date thinks. I said I would do it this week.
+  const chosen = open
+    .filter((s) => said.get(s.id)?.picked === true)
+    .sort((a, b) => (said.get(a.id)?.position ?? 0) - (said.get(b.id)?.position ?? 0));
+  const taken = new Set(chosen.map((s) => s.id));
+
+  const pool = open.filter((s) => {
+    if (taken.has(s.id)) return false;
+    return toGo >= 0 ? s.dueDay >= 0 : s.dueDay < 0;
+  });
+  const filler = pool
     .map((s) => ({ s, gap: toGo - s.dueDay })) // positive means still time, negative means overdue
     .sort((a, b) => a.gap - b.gap)
-    .slice(0, 3)
     .map((x) => x.s);
+
+  return [...chosen, ...filler].slice(0, 3);
 }
 
 export function personName(people: Person[], id: string): string {

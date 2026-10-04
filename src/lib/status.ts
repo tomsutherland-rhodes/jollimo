@@ -1,4 +1,4 @@
-import type { Event, Guest, MoneyLine, Seat, SeatKey, Step } from "@/lib/types";
+import type { Event, Guest, MoneyLine, Seat, SeatKey, Step, WeeklyChoice } from "@/lib/types";
 import { EVENT_TYPES, SEATS } from "@/lib/knowledge";
 import { totals, fmt } from "@/lib/money";
 import { thisWeek } from "@/lib/events";
@@ -14,8 +14,8 @@ export interface Status {
   three: Step[];
 }
 
-export function statusFor(event: Event, steps: Step[], seats: Seat[], money: MoneyLine[], guests: Guest[], toGo: number, mySeats?: SeatKey[]): Status {
-  const three = thisWeek(steps, toGo, mySeats);
+export function statusFor(event: Event, steps: Step[], seats: Seat[], money: MoneyLine[], guests: Guest[], toGo: number, mySeats?: SeatKey[], choices?: WeeklyChoice[]): Status {
+  const three = thisWeek(steps, toGo, mySeats, choices);
   if (event.closedAt) return { tone: "done", line: "This one is done and closed. The report is there whenever you want it.", three };
   if (toGo < 0) {
     const open = steps.filter((s) => !s.done && s.dueDay < 0);

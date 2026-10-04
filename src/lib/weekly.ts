@@ -22,29 +22,32 @@ export async function weeklyForEvent(eventId: string, onlyEmail?: string): Promi
   const toGo = daysToGo(event.date);
   if (toGo < -14) return [];
   const w = { eventId };
-  const [seats, people, steps, money, guests, account] = await Promise.all([
+  const [seats, people, steps, money, guests, account, allChoices] = await Promise.all([
     store.list("seats", w),
     store.list("people", w),
     store.list("steps", w),
     store.list("money_lines", w),
     store.list("guests", w),
     store.get("accounts", event.accountId),
+    store.list("weekly_choices", w),
   ]);
 
   // Who gets one. The owner sees everything. A seat holder sees their seats.
-  const recipients: { name: string; email: string; seats?: SeatKey[] }[] = [];
-  if (account?.email) recipients.push({ name: account.name || "there", email: account.email.toLowerCase() });
+  const recipients: { name: string; email: string; seats?: SeatKey[]; userId: string }[] = [];
+  if (account?.email) recipients.push({ name: account.name || "there", email: account.email.toLowerCase(), userId: account.id });
   for (const p of people.filter((p: Person) => p.role === "seat" && p.email)) {
     const mine = seats.filter((s) => s.enabled && s.personIds.includes(p.id)).map((s) => s.key);
     if (mine.length === 0) continue;
     if (recipients.some((r) => r.email === p.email.toLowerCase())) continue;
-    recipients.push({ name: p.name, email: p.email.toLowerCase(), seats: mine });
+    recipients.push({ name: p.name, email: p.email.toLowerCase(), seats: mine, userId: p.userId ?? "" });
   }
 
   const out: WeeklyResult[] = [];
   for (const r of recipients) {
     if (onlyEmail && r.email !== onlyEmail.toLowerCase()) continue;
-    const st = statusFor(event, steps, seats, money, guests, toGo, r.seats);
+    // Each person gets the week they chose, not the week Jollimo would have picked for them.
+    const mine = allChoices.filter((c) => c.userId === r.userId);
+    const st = statusFor(event, steps, seats, money, guests, toGo, r.seats, mine);
     const base = `${appUrl()}/e/${event.id}`;
     const things = st.three
       .map((s, i) => `${i + 1}. ${s.title}${s.dueDay > toGo ? " (late)" : ` by ${dueLabel(s.dueDay, event.date)}`}\n   ${base}${s.link ? "/" + s.link : "/steps"}`)

@@ -6,14 +6,68 @@ import { fmt, totals } from "@/lib/money";
 import { longDate, dueLabel, shortDate } from "@/lib/dates";
 import { PathStrip, Note, SeatTag, Why } from "@/components/ui";
 import { headerStyle, iconFor } from "@/lib/look";
-import { goLive, toggleStep } from "./actions";
+import { AutoSaveForm } from "@/components/AutoSaveForm";
+import { goLive, toggleStep, chooseThisWeek, resetMyWeek, saveStepText } from "./actions";
+import type { Step } from "@/lib/types";
+
+// Where the three things this week actually gets chosen. Left alone, Jollimo keeps
+// picking by due date, which is a reasonable guess and not the same thing as a
+// decision. Two answers per step, and both are remembered: in, or deliberately out.
+function ChooseWeek({ id, said, open }: { id: string; said: Map<string, boolean>; open: Step[] }) {
+  const decided = [...said.entries()].length;
+  return (
+    <details className="why">
+      <summary>{decided > 0 ? "Change this week's three" : "Choose this week's three"}</summary>
+      <div className="why-body flex flex-col gap-4">
+        <p className="text-sm text-muted">
+          Leave everything alone and I will pick by date as usual. Say yes to something to move it up, or no to keep
+          me off it this week. Both stick, so the list stays as you left it.
+        </p>
+        {decided > 0 ? (
+          <form action={resetMyWeek.bind(null, id)} className="self-start">
+            <button className="btn btn-sm" type="submit">Let Jollimo pick again</button>
+          </form>
+        ) : null}
+        <div className="rule-top">
+          {open.length === 0 ? <p className="py-3 text-muted">Nothing open to choose from.</p> : null}
+          {open.map((s) => {
+            const v = said.get(s.id);
+            return (
+              <div key={s.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-2 py-3 border-b border-rule">
+                <span className="flex-1 text-sm">{s.title}</span>
+                <SeatTag seat={s.seatKey} />
+                <span className="flex gap-2">
+                  <form action={chooseThisWeek.bind(null, id, s.id)}>
+                    <input type="hidden" name="picked" value="yes" />
+                    <button className={`btn btn-sm ${v === true ? "btn-solid" : ""}`} type="submit">This week</button>
+                  </form>
+                  <form action={chooseThisWeek.bind(null, id, s.id)}>
+                    <input type="hidden" name="picked" value="no" />
+                    <button className={`btn btn-sm ${v === false ? "btn-solid" : ""}`} type="submit">Not this week</button>
+                  </form>
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </details>
+  );
+}
 
 export default async function EventHome({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const b = await loadEvent(id);
   const base = `/e/${id}`;
-  const st = statusFor(b.event, b.steps, b.seats, b.money, b.guests, b.toGo, b.isOwner ? undefined : b.mySeats);
+  const st = statusFor(b.event, b.steps, b.seats, b.money, b.guests, b.toGo, b.isOwner ? undefined : b.mySeats, b.choices);
   const three = st.three;
+  // What this viewer has said about the week: step id to picked or pushed out.
+  const said = new Map(b.choices.map((c) => [c.stepId, c.picked]));
+  // Offered in the chooser: open steps in the roles that are actually theirs, soonest first.
+  const candidates = b.steps
+    .filter((s) => !s.done && (b.isOwner || b.mySeats.includes(s.seatKey)))
+    .sort((a, z) => a.dueDay - z.dueDay)
+    .slice(0, 15);
   const t = totals(b.money);
   const openSeats = b.seats.filter((s) => s.enabled && s.personIds.length === 0);
   const invited = b.guests.filter((g) => g.invitedAt).length;
@@ -67,23 +121,51 @@ export default async function EventHome({ params }: { params: Promise<{ id: stri
             <div className="rule-top">
               {three.map((s, i) => {
                 const overdue = b.toGo >= 0 && s.dueDay > b.toGo;
+                const mine = said.get(s.id) === true;
                 return (
-                  <div key={s.id} className="grid grid-cols-[48px_1fr] sm:grid-cols-[48px_1fr_auto] gap-x-4 gap-y-3 items-center py-5 border-b border-rule">
+                  <div key={s.id} className="grid grid-cols-[48px_1fr] sm:grid-cols-[48px_1fr_auto] gap-x-4 gap-y-3 items-start py-5 border-b border-rule">
                     <span className="display text-4xl text-accent">{i + 1}</span>
                     <div className="flex flex-col gap-1.5">
+                      {mine ? <span className="eyebrow text-accent">Yours, not my guess</span> : null}
                       <span className="text-lg font-medium">{s.title}</span>
                       {s.note ? <Why>{s.note}</Why> : null}
                       {s.decision ? <span className="text-sm"><span className="text-muted">Decided.</span> {s.decision}</span> : null}
                       <span className="text-sm text-muted">
                         <SeatTag seat={s.seatKey} /> · {overdue ? <span className="text-late font-medium">Was due {dueLabel(s.dueDay, b.event.date)}</span> : `By ${dueLabel(s.dueDay, b.event.date)}`}
                       </span>
+                      {!b.readOnly ? (
+                        <details className="why">
+                          <summary>Edit the wording</summary>
+                          <div className="why-body">
+                            <AutoSaveForm action={saveStepText.bind(null, id, s.id)} className="flex flex-col gap-3">
+                              <div>
+                                <label className="label" htmlFor={`t-${s.id}`}>The step</label>
+                                <input id={`t-${s.id}`} name="title" className="field min-h-[44px]" defaultValue={s.title} />
+                              </div>
+                              <div>
+                                <label className="label" htmlFor={`n-${s.id}`}>Any note</label>
+                                <input id={`n-${s.id}`} name="note" className="field min-h-[44px]" defaultValue={s.note} placeholder="Optional" />
+                              </div>
+                            </AutoSaveForm>
+                            <p className="text-sm text-muted mt-3">Saves itself when you leave the box. Changes the wording only, not the date or the role.</p>
+                          </div>
+                        </details>
+                      ) : null}
                     </div>
                     <div className="flex gap-2 col-start-2 sm:col-start-3">
                       {s.link ? <Link href={`${base}/${s.link}`} className="btn btn-sm btn-solid">Open</Link> : null}
                       {!b.readOnly ? (
-                        <form action={toggleStep.bind(null, id, s.id)}>
-                          <button className="btn btn-sm" type="submit">Done</button>
-                        </form>
+                        <>
+                          <form action={toggleStep.bind(null, id, s.id)}>
+                            <button className="btn btn-sm" type="submit">Done</button>
+                          </form>
+                          {!mine ? (
+                            <form action={chooseThisWeek.bind(null, id, s.id)}>
+                              <input type="hidden" name="picked" value="no" />
+                              <button className="btn btn-sm" type="submit" title="Not one of mine this week">Not mine</button>
+                            </form>
+                          ) : null}
+                        </>
                       ) : null}
                     </div>
                   </div>
@@ -91,6 +173,7 @@ export default async function EventHome({ params }: { params: Promise<{ id: stri
               })}
             </div>
           )}
+          {!b.readOnly ? <ChooseWeek id={id} said={said} open={candidates} /> : null}
           <Link href={`${base}/steps`} className="text-sm font-medium underline underline-offset-4">See everything still to do</Link>
 
           {openSeats.length > 0 && !b.event.closedAt ? (
