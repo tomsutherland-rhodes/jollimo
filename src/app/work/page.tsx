@@ -3,16 +3,17 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { getStore } from "@/lib/store";
 import { accessibleEvents } from "@/lib/events";
-import { buildWorkers, bucketByRole, type Worker } from "@/lib/work";
+import { buildWorkers, bucketByRole, namedOnSeats, type Worker } from "@/lib/work";
 import { Byline, NobodyYet, PageTitle, SeatTag } from "@/components/ui";
 import { dueLabel } from "@/lib/dates";
-import type { Event, Seat, Step } from "@/lib/types";
+import type { Event, Person, Seat, Step } from "@/lib/types";
 
 interface PerEvent {
   event: Event;
   steps: Step[];
   workers: Worker[];
   seats: Seat[];
+  people: Person[];
 }
 
 // The same work, read two ways: who did it, and what has not been done by anyone.
@@ -37,7 +38,7 @@ export default async function Work({ searchParams }: { searchParams: Promise<{ e
       store.list("people", { eventId: ev.id }),
       store.list("steps", { eventId: ev.id }),
     ]);
-    perEvent.push({ event: ev, steps, seats, workers: buildWorkers(ev, people, seats) });
+    perEvent.push({ event: ev, steps, seats, people, workers: buildWorkers(ev, people, seats) });
   }
 
   const live = perEvent.filter((d) => d.event.closedAt === null);
@@ -81,7 +82,7 @@ export default async function Work({ searchParams }: { searchParams: Promise<{ e
         </div>
 
         {live.map((d) => {
-          const buckets = bucketByRole(d.steps, d.workers);
+          const buckets = bucketByRole(d.steps, d.workers, namedOnSeats(d.people, d.seats));
           if (!buckets.length) return null;
           return (
             <div key={d.event.id} className="flex flex-col gap-4">
@@ -98,6 +99,12 @@ export default async function Work({ searchParams }: { searchParams: Promise<{ e
                           {bk.worker.name}
                           {bk.worker.isOwner ? " · owner" : ""}
                         </Link>
+                      ) : bk.named.length ? (
+                        // Named but not signed in. Not the same as nobody.
+                        <span className="text-sm">
+                          {bk.named.join(", ")}
+                          <span className="text-muted"> · not signed in yet</span>
+                        </span>
                       ) : (
                         <NobodyYet />
                       )}

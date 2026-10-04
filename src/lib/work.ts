@@ -78,10 +78,24 @@ export function doneByPerson(steps: Step[], workers: Worker[]): DoneByPerson[] {
 export interface RoleBucket {
   roleKey: SeatKey | null;
   roleName: string;
-  /** Whoever fills this seat, if anyone has. */
+  /** Whoever fills this seat and can be credited, if anyone has signed in. */
   worker: Worker | null;
+  /**
+   * Everyone named on this seat, linked or not. Somebody who put their name down but
+   * has not accepted their login is not "nobody", and reading it that way would be
+   * both wrong and a bit insulting to the person who typed it in.
+   */
+  named: string[];
   open: Step[];
   done: Step[];
+}
+
+/** Who has put their name to each seat, whether or not they have a login yet. */
+export function namedOnSeats(people: Person[], seats: Seat[]): Map<SeatKey, string[]> {
+  const byId = new Map(people.map((p) => [p.id, p.name]));
+  const out = new Map<SeatKey, string[]>();
+  for (const s of seats) out.set(s.key, (s.personIds ?? []).map((id) => byId.get(id)).filter((n): n is string => !!n));
+  return out;
 }
 
 /**
@@ -91,13 +105,14 @@ export interface RoleBucket {
  * assignment column at all. This is the view that answers "is the work actually
  * happening" — a bucket with nobody in it is the thing worth seeing.
  */
-export function bucketByRole(steps: Step[], workers: Worker[]): RoleBucket[] {
+export function bucketByRole(steps: Step[], workers: Worker[], named: Map<SeatKey, string[]>): RoleBucket[] {
   const keys: (SeatKey | null)[] = [...new Set(steps.map((s) => s.seatKey ?? null))];
   return keys
     .map((roleKey) => ({
       roleKey,
       roleName: roleKey ? SEATS[roleKey].name : "No role",
       worker: roleKey ? workers.find((w) => w.roleKey === roleKey) ?? null : null,
+      named: roleKey ? named.get(roleKey) ?? [] : [],
       open: steps.filter((s) => !s.done && (s.seatKey ?? null) === roleKey),
       done: steps.filter((s) => s.done && (s.seatKey ?? null) === roleKey),
     }))
