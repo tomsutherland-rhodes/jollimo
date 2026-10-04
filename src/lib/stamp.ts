@@ -69,21 +69,28 @@ export async function stampEvent(input: StartInput): Promise<Event> {
   const squeeze = toGo < maxDue ? toGo / maxDue : 1;
   const steps: Step[] = k.steps
     .filter((s) => on.has(s.seat))
-    .map((s) => ({
-      id: newId(),
-      eventId: event.id,
-      seatKey: s.seat,
-      stage: s.stage,
-      title: s.title,
-      note: s.note,
-      dueDay: s.dueDay > 0 ? Math.max(1, Math.round(s.dueDay * squeeze)) : s.dueDay,
-      done: (s.stage === "start" && s.title.startsWith("Name the event")) || (s.title.startsWith("Write down what the money is for") && Boolean(input.purpose.trim())),
-      doneAt: null,
-      source: "template",
-      link: s.link ?? null,
-      decision: "",
-      createdAt: t,
-    }));
+    .map((s) => {
+      const preDone =
+        (s.stage === "start" && s.title.startsWith("Name the event")) ||
+        (s.title.startsWith("Write down what the money is for") && Boolean(input.purpose.trim()));
+      return {
+        id: newId(),
+        eventId: event.id,
+        seatKey: s.seat,
+        stage: s.stage,
+        title: s.title,
+        note: s.note,
+        dueDay: s.dueDay > 0 ? Math.max(1, Math.round(s.dueDay * squeeze)) : s.dueDay,
+        done: preDone,
+        doneAt: null,
+        // Whoever started the event is the one who named it and said what the money is for.
+        doneByUserId: preDone ? input.accountId : null,
+        source: "template",
+        link: s.link ?? null,
+        decision: "",
+        createdAt: t,
+      };
+    });
   await store.insertMany("steps", steps);
 
   // Money. Templates are in Singapore dollar sized numbers. Scaled to Joe's currency.

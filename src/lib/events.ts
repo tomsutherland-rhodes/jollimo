@@ -5,12 +5,14 @@ import { STAGES } from "@/lib/types";
 import { getStore } from "@/lib/store";
 import { getSession, type Session } from "@/lib/auth";
 import { daysToGo } from "@/lib/dates";
+import { buildWorkers, type Worker } from "@/lib/work";
 
 export interface Bundle {
   session: Session;
   event: Event;
   seats: Seat[];
   people: Person[];
+  workers: Worker[];
   steps: Step[];
   money: MoneyLine[];
   meetings: Meeting[];
@@ -43,6 +45,22 @@ export async function accessTo(eventId: string, session: Session): Promise<{ eve
     return { event, isOwner: false, person: { ...byEmail, userId: session.userId } };
   }
   return null;
+}
+
+// Every event this login may see: the ones it owns, plus the ones it holds a seat on.
+// The dashboard used to ask only for owned events, which is why a volunteer like Sage
+// signed in and saw nothing at all.
+export async function accessibleEvents(session: Session): Promise<Event[]> {
+  const store = await getStore();
+  const owned = await store.list("events", { accountId: session.account.id });
+  const seen = new Map<string, Event>(owned.map((e) => [e.id, e]));
+  const links = await store.list("people", { userId: session.userId });
+  for (const p of links) {
+    if (seen.has(p.eventId)) continue;
+    const e = await store.get("events", p.eventId);
+    if (e) seen.set(e.id, e);
+  }
+  return [...seen.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
 
 export const loadEvent = cache(loadEventUncached);
@@ -78,6 +96,7 @@ async function loadEventUncached(eventId: string): Promise<Bundle> {
     event,
     seats: seats.sort((a, b) => seatOrder(a.key) - seatOrder(b.key)),
     people,
+    workers: buildWorkers(event, people, seats),
     steps: steps.sort((a, b) => b.dueDay - a.dueDay),
     money,
     meetings: meetings.sort((a, b) => a.date.localeCompare(b.date)),

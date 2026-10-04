@@ -3,7 +3,8 @@ import { loadEvent, STAGE_LABEL } from "@/lib/events";
 import { SEAT_KEYS, STAGES, type Stage } from "@/lib/types";
 import { SEATS } from "@/lib/knowledge";
 import { dueLabel } from "@/lib/dates";
-import { PageTitle, SeatTag, Note, Why } from "@/components/ui";
+import { PageTitle, SeatTag, Note, Why, Byline } from "@/components/ui";
+import { findWorker } from "@/lib/work";
 import { addStep, removeStep, saveStepDecision, toggleStep } from "../actions";
 import { AutoSaveForm } from "@/components/AutoSaveForm";
 
@@ -29,7 +30,7 @@ export default async function Steps({ params, searchParams }: { params: Promise<
         ))}
       </div>
       <details className="why -mt-6">
-        <summary>By seat</summary>
+        <summary>By role</summary>
         <div className="flex flex-wrap gap-2 text-sm pt-3">
         {b.seats.filter((s) => s.enabled).map((s) => (
           <Link key={s.key} href={`${base}/steps?seat=${s.key}${stageFilter ? `&stage=${stageFilter}` : ""}`} className={`btn btn-sm ${seatFilter === s.key ? "btn-solid" : ""}`}>{SEATS[s.key].name}</Link>
@@ -87,8 +88,11 @@ export default async function Steps({ params, searchParams }: { params: Promise<
                         <button className="tick" data-done="true" type="submit" aria-label="Mark not done">✓</button>
                       </form>
                     ) : <span className="tick" data-done="true">✓</span>}
-                    <span className="line-through">{s.title}</span>
-                    {s.decision ? <span className="text-sm no-underline">· {s.decision}</span> : null}
+                    <span className="flex-1">
+                      <span className="line-through">{s.title}</span>
+                      {s.decision ? <span className="text-sm no-underline">· {s.decision}</span> : null}
+                      <span className="block no-underline"><Byline worker={findWorker(b.workers, s.doneByUserId)} at={s.doneAt} /></span>
+                    </span>
                   </div>
                 ))}
               </div>

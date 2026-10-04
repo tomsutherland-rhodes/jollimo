@@ -32,6 +32,7 @@ export default async function Home() {
       <header className="flex items-center justify-between px-6 md:px-20 py-6 border-b border-rule">
         <Logo href={null} />
         <nav className="flex gap-6 text-sm font-medium">
+          {session && events.length > 0 ? <Link href="/work" className="no-underline">Who is doing what</Link> : null}
           {session ? <Link href="/start" className="text-accent no-underline">Start an event</Link> : <Link href="/login" className="no-underline">Sign in</Link>}
         </nav>
       </header>

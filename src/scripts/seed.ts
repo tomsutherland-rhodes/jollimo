@@ -1,4 +1,4 @@
-// Five example events, end to end, in five currencies, at five points on the path.
+﻿// Five example events, end to end, in five currencies, at five points on the path.
 // Run with npm run seed. Safe to run twice. It skips any example that already exists.
 //
 // On your own machine they belong to Joe. With Supabase, set SEED_EMAIL to the email you sign in with
@@ -179,7 +179,7 @@ const EXAMPLES: Example[] = [
       { name: "Oval Hire Co", email: "oval@example.com", forWhat: "Twelve market stalls with gazebos", seat: "ops", sent: true, quote: 1560, reply: "Confirmed. Setup from 6am.", chosen: true },
       { name: "Northside Butchers", email: "butcher@example.com", forWhat: "Four hundred sausages, three hundred rolls", seat: "catering", sent: true, quote: 980, reply: "Sorted. Collect Friday after 3.", chosen: true },
       { name: "Bunnings Hillside", email: "bunnings@example.com", forWhat: "a voucher for the raffle", seat: "sponsorship", kind: "sponsor", sent: true, reply: "Happy to give a $200 voucher. Please put our logo on the poster.", chosen: true },
-      { name: "Café Verde", email: "verde@example.com", forWhat: "a coffee cart on the day", seat: "sponsorship", kind: "sponsor", sent: true, reply: "We will bring the cart and give the school 20 percent.", chosen: true },
+      { name: "Caf茅 Verde", email: "verde@example.com", forWhat: "a coffee cart on the day", seat: "sponsorship", kind: "sponsor", sent: true, reply: "We will bring the cart and give the school 20 percent.", chosen: true },
     ],
     guests: Array.from({ length: 60 }, (_, i) => ({
       name: FAIR_NAMES[i % FAIR_NAMES.length] + (i >= FAIR_NAMES.length ? ` ${i}` : ""),
@@ -203,7 +203,7 @@ const EXAMPLES: Example[] = [
       Donations: { budget: 500 },
     },
     meetings: [
-      { daysAgo: 60, title: "Planning meeting one", minutes: "Target is $6,000 for the new library shelves. Twelve stalls. Two jumping castles. Ask Bunnings and Café Verde.", promises: [{ who: "Aisha", what: "ask Bunnings and Café Verde", seat: "sponsorship" }] },
+      { daysAgo: 60, title: "Planning meeting one", minutes: "Target is $6,000 for the new library shelves. Twelve stalls. Two jumping castles. Ask Bunnings and Caf茅 Verde.", promises: [{ who: "Aisha", what: "ask Bunnings and Caf茅 Verde", seat: "sponsorship" }] },
       { daysAgo: 30, title: "Planning meeting two", minutes: "Stalls allocated. Roster half full. Poster approved. Cash and card on the day, Dave has the reader.", promises: [{ who: "Ben", what: "fill the roster by the 20th", seat: "volunteers" }] },
       { daysAgo: 3, title: "Final run-through", minutes: "Everything bought. Floats ready in eleven tins. Weather looks hot, extra water ordered. Helper briefing at 8.45.", promises: [] },
     ],
@@ -218,10 +218,10 @@ const EXAMPLES: Example[] = [
     seats: [
       { name: "Claire Whitfield", email: "claire@example.com", seat: "secretary" },
       { name: "Raj Patel", email: "raj@example.com", seat: "treasurer" },
-      { name: "Emma Sørensen", email: "emma@example.com", seat: "programme" },
+      { name: "Emma S酶rensen", email: "emma@example.com", seat: "programme" },
     ],
     suppliers: [
-      { name: "The Abbey Hotel", email: "events@example.com", forWhat: "Private dining room, three course lunch for 70", seat: "catering", sent: true, quote: 2975, reply: "Confirmed at £42.50 a head. Room from 11.", chosen: true },
+      { name: "The Abbey Hotel", email: "events@example.com", forWhat: "Private dining room, three course lunch for 70", seat: "catering", sent: true, quote: 2975, reply: "Confirmed at 拢42.50 a head. Room from 11.", chosen: true },
       { name: "Sam Lowe Photography", email: "sam@example.com", forWhat: "Two hours, group photo and candids", seat: "programme", sent: true, quote: 350, reply: "Yes. I will be there at 12.30 for the group shot.", chosen: true },
     ],
     guests: Array.from({ length: 66 }, (_, i) => ({
@@ -242,7 +242,7 @@ const EXAMPLES: Example[] = [
       "Ticket per person": { budget: 3850, promised: 3850, received: 3630 },
     },
     meetings: [
-      { daysAgo: 120, title: "The three of us on a call", minutes: "Bath, the Abbey, a Saturday lunch. £55 a ticket covers food, a drink and the photographer. Claire finds people. Raj does the money. Emma does the slideshow.", promises: [{ who: "Claire", what: "find the missing twelve", seat: "comms" }] },
+      { daysAgo: 120, title: "The three of us on a call", minutes: "Bath, the Abbey, a Saturday lunch. 拢55 a ticket covers food, a drink and the photographer. Claire finds people. Raj does the money. Emma does the slideshow.", promises: [{ who: "Claire", what: "find the missing twelve", seat: "comms" }] },
       { daysAgo: 14, title: "Final numbers", minutes: "Seventy-one coming. Eight can't. Slideshow has 140 photos. Group photo at 12.30 before anyone has had too much.", promises: [] },
     ],
     doneRatio: 1,
@@ -421,7 +421,7 @@ async function seedOne(ex: Example, accountId: string) {
     }
   }
   for (const e of ex.extraSteps ?? []) {
-    await store.insert("steps", { id: newId(), eventId: event.id, seatKey: e.seat as Step["seatKey"], stage: e.stage, title: e.title, note: e.note, dueDay: e.dueDay, done: false, doneAt: null, source: "hand", link: null, decision: "", createdAt: stamp });
+    await store.insert("steps", { id: newId(), eventId: event.id, seatKey: e.seat as Step["seatKey"], stage: e.stage, title: e.title, note: e.note, dueDay: e.dueDay, done: false, doneAt: null, doneByUserId: null, source: "hand", link: null, decision: "", createdAt: stamp });
   }
 
   // Meetings and promises
@@ -449,6 +449,7 @@ async function seedOne(ex: Example, accountId: string) {
         dueDay: Math.max(1, daysToGo(event.date) + m.daysAgo - 7),
         done,
         doneAt: done ? ago(m.daysAgo - 5) : null,
+        doneByUserId: null,
         source: "meeting",
         link: null,
         decision: "",

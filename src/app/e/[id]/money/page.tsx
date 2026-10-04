@@ -43,7 +43,7 @@ function Line({ l, id, seats, readOnly, currency }: { l: MoneyLine; id: string; 
       <input type="hidden" name="id" value={l.id} />
       <div className="col-span-3 sm:col-span-1 flex items-center gap-2">
         <input name="title" className="field min-h-[44px] flex-1" defaultValue={l.title} readOnly={ro} />
-        <select name="seat" className="seat-pill" defaultValue={l.seatKey} disabled={ro} aria-label="Seat">
+        <select name="seat" className="seat-pill" defaultValue={l.seatKey} disabled={ro} aria-label="Role">
           {seats.map((s) => (
             <option key={s.key} value={s.key}>{SEATS[s.key].name}</option>
           ))}

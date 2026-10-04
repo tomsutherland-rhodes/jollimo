@@ -15,7 +15,7 @@ const MAIN: { href: string; label: string }[] = [
 ];
 
 const MORE: { href: string; label: string }[] = [
-  { href: "seats", label: "Seats" },
+  { href: "seats", label: "Roles" },
   { href: "suppliers", label: "Suppliers" },
   { href: "meetings", label: "Meetings" },
   { href: "shopping", label: "Shopping" },

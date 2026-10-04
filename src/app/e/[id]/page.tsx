@@ -165,7 +165,7 @@ export default async function EventHome({ params }: { params: Promise<{ id: stri
                 <span className="font-medium num">{invited === 0 ? `0 of about ${b.event.headcount} invited` : `${coming} coming, ${invited} invited`}</span>
               </Link>
               <Link href={`${base}/seats`} className="row no-underline">
-                <span>Seats</span>
+                <span>Roles</span>
                 <span className="font-medium">
                   {b.seats.filter((s) => s.enabled && s.personIds.length > 0).length === 0
                     ? "All yours for now"

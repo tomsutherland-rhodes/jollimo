@@ -4,6 +4,7 @@ import type { SeatKey, Stage } from "@/lib/types";
 import { STAGES } from "@/lib/types";
 import { SEATS } from "@/lib/knowledge";
 import { STAGE_LABEL } from "@/lib/events";
+import { timeLabel, type Worker } from "@/lib/work";
 
 // One line you can see. The reason, one tap away. Nobody has to read the reason.
 export function Note({ lead, children }: { lead?: ReactNode; children?: ReactNode }) {
@@ -57,6 +58,25 @@ export function SectionTitle({ children, right }: { children: ReactNode; right?:
 
 export function SeatTag({ seat }: { seat: SeatKey }) {
   return <span className="eyebrow-pill">{SEATS[seat].name}</span>;
+}
+
+// Who did it, and in what role, and when. Deliberately quiet text rather than a badge
+// or an avatar: the aim is that a name is present and legible, not that anyone is scored.
+export function Byline({ worker, at }: { worker: Worker | null; at?: string | null }) {
+  if (!worker) return null;
+  const when = timeLabel(at);
+  return (
+    <span className="text-sm text-muted">
+      {worker.name}
+      {worker.roleName ? <> · {worker.roleName}</> : null}
+      {when ? <> · {when}</> : null}
+    </span>
+  );
+}
+
+// The honest empty state. A role with nobody standing in it is a real thing to see.
+export function NobodyYet() {
+  return <span className="text-sm text-muted">nobody yet</span>;
 }
 
 export function PathStrip({ stage, base }: { stage: Stage; base: string }) {

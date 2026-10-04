@@ -11,7 +11,7 @@ export default async function Seats({ params }: { params: Promise<{ id: string }
 
   return (
     <div className="flex flex-col gap-10">
-      <PageTitle eyebrow="The committee" title="Seats" />
+      <PageTitle eyebrow="The committee" title="Roles" />
       <Note lead={held === 0 ? "You are in every seat. Hand some over." : `You have handed over ${held} of ${total}.`}>
         Every event has the same seats, whether it is a party for twelve or a fair for five hundred. Until you hand one over, you are sitting in it. That is fine for a small do. For anything bigger, {held === 0 ? "start handing them over" : `you have handed over ${held} of ${total}`}. A seat can have more than one person in it. Two people on catering at a braai is normal.
       </Note>

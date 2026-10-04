@@ -88,14 +88,17 @@ export interface Seat {
   createdAt: string;
 }
 
-export type PersonRole = "seat" | "supplier" | "helper";
+// What kind of record a person is on an event, as opposed to which role they hold.
+// The UI calls the latter "role", so this one is a Kind to keep the words apart.
+// The field is still `role` — that is the column name. Only the type is renamed.
+export type PersonKind = "seat" | "supplier" | "helper";
 
 export interface Person {
   id: string;
   eventId: string;
   name: string;
   email: string;
-  role: PersonRole;
+  role: PersonKind;
   userId: string | null;
   token: string;
   createdAt: string;
@@ -113,6 +116,7 @@ export interface Step {
   dueDay: number; // days before the event. 0 is the day. Negative is after.
   done: boolean;
   doneAt: string | null;
+  doneByUserId: string | null; // who ticked it. null while open, and for anything done before this was tracked.
   source: StepSource;
   link: string | null; // a page on the site that does this step
   decision: string; // for steps that are decisions, what was decided

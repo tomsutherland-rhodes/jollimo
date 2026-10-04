@@ -46,10 +46,15 @@ function seat(fd: FormData, k = "seat"): SeatKey {
 // Steps
 
 export async function toggleStep(eventId: string, stepId: string) {
-  const { store } = await open(eventId);
+  const { store, session } = await open(eventId);
   const s = await store.get("steps", stepId);
   if (!s || s.eventId !== eventId) return;
-  await store.update("steps", stepId, { done: !s.done, doneAt: s.done ? null : now() });
+  // Unticking clears the actor too, so a step never keeps credit for work that was taken back.
+  await store.update("steps", stepId, {
+    done: !s.done,
+    doneAt: s.done ? null : now(),
+    doneByUserId: s.done ? null : session.userId,
+  });
   done(eventId);
 }
 
@@ -68,6 +73,7 @@ export async function addStep(eventId: string, fd: FormData) {
     dueDay: Math.round(num(fd, "dueDay")) || Math.max(1, Math.min(7, Math.floor((Date.parse(event.date) - Date.now()) / 86400000))),
     done: false,
     doneAt: null,
+    doneByUserId: null,
     source: "hand",
     link: null,
     decision: "",
@@ -174,10 +180,10 @@ export async function removeMoneyLine(eventId: string, id: string) {
 }
 
 export async function approveBudget(eventId: string) {
-  const { store } = await open(eventId);
+  const { store, session } = await open(eventId);
   const steps = await store.list("steps", { eventId });
   const s = steps.find((x) => x.title === "Approve the budget");
-  if (s && !s.done) await store.update("steps", s.id, { done: true, doneAt: now() });
+  if (s && !s.done) await store.update("steps", s.id, { done: true, doneAt: now(), doneByUserId: session.userId });
   done(eventId, "money");
 }
 
@@ -231,6 +237,7 @@ export async function addPromise(eventId: string, fd: FormData) {
     dueDay: Math.max(1, toGo - 7),
     done: false,
     doneAt: null,
+    doneByUserId: null,
     source: "meeting",
     link: null,
     decision: "",
@@ -302,7 +309,7 @@ export async function guestPatch(eventId: string, id: string, field: "paid" | "a
 
 // Sending the first invitations goes live if the event is not live yet.
 export async function sendInvitations(eventId: string, fd: FormData) {
-  const { store, event } = await open(eventId);
+  const { store, event, session } = await open(eventId);
   const which = str(fd, "which"); // "all" or "reminders" or "thankyous"
   const guests = await store.list("guests", { eventId });
   const targets =
@@ -358,8 +365,8 @@ export async function sendInvitations(eventId: string, fd: FormData) {
   const steps = await store.list("steps", { eventId });
   const stepTitle = which === "reminders" ? "Send a reminder" : which === "thankyous" ? "Send the thank-yous" : "Send the invitations";
   const s = steps.find((x) => x.title.startsWith(stepTitle) && !x.done);
-  if (s) await store.update("steps", s.id, { done: true, doneAt: now() });
-  done(eventId, "guests");
+if (s) await store.update("steps", s.id, { done: true, doneAt: now(), doneByUserId: session.userId });
+    done(eventId, "guests");
 }
 
 // The milestone. Going live publishes the public page, ends the trial, and charges the fee.
@@ -379,8 +386,8 @@ async function goLiveInner(eventId: string, backTo: string) {
   }
   await store.update("events", eventId, { isLive: true });
   const steps = await store.list("steps", { eventId });
-  const s = steps.find((x) => x.title === "Say when it goes live" && !x.done);
-  if (s) await store.update("steps", s.id, { done: true, doneAt: now() });
+const s = steps.find((x) => x.title === "Say when it goes live" && !x.done);
+    if (s) await store.update("steps", s.id, { done: true, doneAt: now(), doneByUserId: session.userId });
 }
 
 export async function goLive(eventId: string) {
@@ -624,7 +631,7 @@ export async function deleteEvent(eventId: string, fd: FormData) {
 }
 
 export async function saveEvent(eventId: string, fd: FormData) {
-  const { store, event } = await open(eventId);
+  const { store, event, session } = await open(eventId);
   await store.update("events", eventId, {
     name: str(fd, "name") || event.name,
     date: str(fd, "date") || event.date,
@@ -636,16 +643,16 @@ export async function saveEvent(eventId: string, fd: FormData) {
   });
   const steps = await store.list("steps", { eventId });
   const ps = steps.find((x) => x.title.startsWith("Write down what the money is for") && !x.done);
-  if (ps && str(fd, "purpose")) await store.update("steps", ps.id, { done: true, doneAt: now() });
+  if (ps && str(fd, "purpose")) await store.update("steps", ps.id, { done: true, doneAt: now(), doneByUserId: session.userId });
   done(eventId, "");
 }
 
 export async function closeEvent(eventId: string) {
-  const { store } = await open(eventId);
+  const { store, session } = await open(eventId);
   await store.update("events", eventId, { closedAt: now() });
   const steps = await store.list("steps", { eventId });
   const s = steps.find((x) => x.title === "Close the event");
-  if (s) await store.update("steps", s.id, { done: true, doneAt: now() });
+  if (s) await store.update("steps", s.id, { done: true, doneAt: now(), doneByUserId: session.userId });
   done(eventId, "report");
 }
 
