@@ -26,9 +26,9 @@ async function open(eventId: string, allowReadOnly = false) {
   return { session, event, store, isOwner: access.isOwner };
 }
 
-function done(eventId: string, path = "") {
+function done(eventId: string, path = "", msg?: string) {
   revalidatePath(`/e/${eventId}`, "layout");
-  if (path) redirect(`/e/${eventId}/${path}`);
+  if (path) redirect(`/e/${eventId}/${path}${msg ? `?msg=${encodeURIComponent(msg)}` : ""}`);
 }
 
 function str(fd: FormData, k: string): string {
@@ -71,7 +71,7 @@ export async function toggleStep(eventId: string, stepId: string) {
     doneAt: s.done ? null : now(),
     doneByUserId: s.done ? null : session.account.id,
   });
-  done(eventId);
+  done(eventId, "", s.done ? "Undone" : "Done");
 }
 
 // Put a step in this week's three, or say plainly that it is not this week.
@@ -185,7 +185,7 @@ export async function fillSeat(eventId: string, fd: FormData) {
       link,
     });
   }
-  done(eventId);
+  done(eventId, "", "Added");
 }
 
 export async function leaveSeat(eventId: string, seatKey: SeatKey, personId: string) {
@@ -193,7 +193,7 @@ export async function leaveSeat(eventId: string, seatKey: SeatKey, personId: str
   const s = await store.findOne("seats", { eventId, key: seatKey });
   if (!s) return;
   await store.update("seats", s.id, { personIds: s.personIds.filter((p) => p !== personId) });
-  done(eventId);
+  done(eventId, "", "Removed");
 }
 
 export async function setSeatMode(eventId: string, seatKey: SeatKey, fd: FormData) {
@@ -724,7 +724,7 @@ export async function saveEvent(eventId: string, fd: FormData) {
   const steps = await store.list("steps", { eventId });
   const ps = steps.find((x) => x.title.startsWith("Write down what the money is for") && !x.done);
   if (ps && str(fd, "purpose")) await store.update("steps", ps.id, { done: true, doneAt: now(), doneByUserId: session.account.id });
-  done(eventId, "");
+  done(eventId, "", "Saved");
 }
 
 export async function closeEvent(eventId: string) {

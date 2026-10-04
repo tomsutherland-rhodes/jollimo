@@ -140,7 +140,7 @@ export default async function EventHome({ params }: { params: Promise<{ id: stri
                             <AutoSaveForm action={saveStepText.bind(null, id, s.id)} className="flex flex-col gap-3">
                               <div>
                                 <label className="label" htmlFor={`t-${s.id}`}>The step</label>
-                                <input id={`t-${s.id}`} name="title" className="field min-h-[44px]" defaultValue={s.title} />
+                                <input id={`t-${s.id}`} name="title" className="field min-h-[44px]" defaultValue={s.title} required />
                               </div>
                               <div>
                                 <label className="label" htmlFor={`n-${s.id}`}>Any note</label>

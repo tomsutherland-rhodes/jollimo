@@ -1,24 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { useToast } from "@/components/ui/toast";
 
-// Five places you go every week. Everything else under More. The place you are on is marked.
+// Seven places you go every week. Everything else under More. The place you are on is marked.
 
 const MAIN: { href: string; label: string }[] = [
   { href: "", label: "Home" },
   { href: "steps", label: "To do" },
   { href: "money", label: "Money" },
   { href: "guests", label: "Guests" },
+  { href: "suppliers", label: "Suppliers" },
+  { href: "shopping", label: "Shopping" },
   { href: "day", label: "The day" },
 ];
 
 const MORE: { href: string; label: string }[] = [
   { href: "seats", label: "Roles" },
-  { href: "suppliers", label: "Suppliers" },
   { href: "meetings", label: "Meetings" },
-  { href: "shopping", label: "Shopping" },
   { href: "running-order", label: "Running order" },
   { href: "report", label: "Report" },
   { href: "messages", label: "Messages" },
@@ -27,6 +28,10 @@ const MORE: { href: string; label: string }[] = [
 
 export function EventNav({ base }: { base: string }) {
   const path = usePathname();
+  const params = useSearchParams();
+  const { say } = useToast();
+  const msg = params.get("msg");
+  if (msg) setTimeout(() => say(msg), 100);
   const current = path === base ? "" : path.startsWith(base + "/") ? path.slice(base.length + 1).split("/")[0] : "";
   const inMore = MORE.some((p) => p.href === current);
   const [open, setOpen] = useState(inMore);
