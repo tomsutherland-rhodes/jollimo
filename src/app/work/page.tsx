@@ -45,7 +45,7 @@ export default async function Work({ searchParams }: { searchParams: Promise<{ e
   const totalOpen = live.reduce((n, d) => n + d.steps.filter((s) => !s.done).length, 0);
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-10 max-w-full overflow-hidden">
       <PageTitle
         eyebrow="Across everything you can see"
         title="Who is doing what"
@@ -92,7 +92,7 @@ export default async function Work({ searchParams }: { searchParams: Promise<{ e
               <div className="rule-top">
                 {buckets.map((bk) => (
                   <div key={bk.roleKey ?? "none"} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-3 border-b border-rule">
-                    <span className="text-lg font-medium w-40 shrink-0">{bk.roleName}</span>
+                    <span className="text-lg font-medium w-32 md:w-40 shrink">{bk.roleName}</span>
                     <span className="flex-1">
                       {bk.worker ? (
                         <Link href={`/e/${d.event.id}/steps?seat=${bk.roleKey}`} className="text-sm">
