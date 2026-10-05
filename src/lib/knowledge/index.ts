@@ -27,7 +27,7 @@ export const CURRENCY_FACTOR: Record<Currency, number> = {
   AUD: 1.1,
   GBP: 0.6,
   EUR: 0.7,
-  CNY: 5.3,
+  CNY: 5.0,
   ZAR: 13,
 };
 

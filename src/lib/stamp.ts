@@ -4,6 +4,7 @@ import { CURRENCY_FACTOR, FEE_FLAT_SGD, knowledgeFor, roundMoney, tierFor } from
 import { addMinutes, daysToGo } from "@/lib/dates";
 import { getStore, newId, newToken, now } from "@/lib/store";
 import { shoppingFromRules } from "@/lib/quantities";
+import { convertFee } from "@/lib/rates";
 
 // Joe says what the event is. Jollimo's knowledge stamps it. From then on it is Joe's own.
 
@@ -101,11 +102,13 @@ export async function stampEvent(input: StartInput): Promise<Event> {
   // Money. Templates are in Singapore dollar sized numbers. Scaled to Joe's currency.
   const factor = CURRENCY_FACTOR[event.currency];
   const feeSGD = FEE_FLAT_SGD;
+  // Live rate for the fee, so S$50 shows as the right amount in any currency
+  const feeConverted = event.currency === "SGD" ? feeSGD : await convertFee(feeSGD, event.currency);
   const lines: MoneyLine[] = k.budget
     .filter((b) => on.has(b.seat))
     .map((b) => {
       const isFee = b.title === "Jollimo event fee";
-      const raw = isFee ? (event.comped ? 0 : feeSGD * factor) : (b.fixed ?? 0) * factor + (b.perHead ?? 0) * factor * event.headcount;
+      const raw = isFee ? (event.comped ? 0 : feeConverted) : (b.fixed ?? 0) * factor + (b.perHead ?? 0) * factor * event.headcount;
       return {
         id: newId(),
         eventId: event.id,
