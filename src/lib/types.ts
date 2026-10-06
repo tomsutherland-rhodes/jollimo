@@ -97,6 +97,9 @@ export interface Event {
   isLive: boolean;
   closedAt: string | null;
   publicToken: string;
+  /** What this event calls the people running it. Null means Jollimo's own words, "the committee".
+   *  Arrived after the first events, so a row without it is simply unnamed. See migration 0022. */
+  committeeName?: string | null;
   /** The committee calendar's address, for subscribing in Google, Outlook or Apple. Null on
    *  anything stamped before calendars existed, and made on the first press. */
   calendarToken: string | null;

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { loadEvent, personName, STAGE_LABEL } from "@/lib/events";
 import { catalogue, SEATS, type StepTemplate } from "@/lib/knowledge";
+import { committeeTitle } from "@/lib/committee";
 import { seatLabel } from "@/lib/seats";
 import { dueLabel } from "@/lib/dates";
 import { SEAT_KEYS, SEAT_MODES, type SeatKey, type SeatMode } from "@/lib/types";
@@ -8,7 +9,7 @@ import { PageTitle, Note, Why } from "@/components/ui";
 import { CopyJoinLink } from "@/components/CopyJoinLink";
 import { SaveBar } from "@/components/SaveBar";
 import { AutoSaveForm } from "@/components/AutoSaveForm";
-import { allocateStep, fillSeat, leaveSeat, makeJoinLink, saveSeats } from "../actions";
+import { allocateStep, fillSeat, leaveSeat, makeJoinLink, removeSeat, restoreSeat, saveSeats } from "../actions";
 
 // The ten roles as one sheet, the way a committee would draw them on a whiteboard: a name, who is in
 // it, where it stands and what is still open, so a row can be read across and the roles compared
@@ -32,7 +33,7 @@ const MODE_DOT: Record<SeatMode, string> = {
 
 type Bundle = Awaited<ReturnType<typeof loadEvent>>;
 
-function RoleRow({ s, b, id, canEdit, extras, usualSeat }: { s: Bundle["seats"][number]; b: Bundle; id: string; canEdit: boolean; extras: StepTemplate[]; usualSeat: Map<string, SeatKey> }) {
+function RoleRow({ s, b, id, canEdit, sure, extras, usualSeat }: { s: Bundle["seats"][number]; b: Bundle; id: string; canEdit: boolean; sure: string | null; extras: StepTemplate[]; usualSeat: Map<string, SeatKey> }) {
   const d = SEATS[s.key];
   const base = `/e/${id}`;
   const holders = s.personIds.map((pid) => {
@@ -143,6 +144,30 @@ function RoleRow({ s, b, id, canEdit, extras, usualSeat }: { s: Bundle["seats"][
           )}
         </div>
         {s.mode === "outsourced" ? <p className="mt-2 text-xs italic text-muted">Someone else&apos;s job, so its steps are off the to-do list. The role stays on the budgets and the lists.</p> : null}
+        {/* Deleting a role is for the roles this committee simply does not have. Setting one to Not
+            needed is the reversible way to say the same thing, so this asks twice and says plainly
+            what goes with it. */}
+        {canEdit ? (
+          sure === s.key ? (
+            <div className="mt-3 flex flex-col gap-2">
+              <p className="text-xs text-late">
+                Delete {seatLabel(b.seats, s.key)} from this event? Its open jobs go with it. Jobs already ticked off stay. You can put the role back from the bottom of this page.
+              </p>
+              <span className="flex flex-wrap items-center gap-3">
+                <form action={removeSeat}>
+                  <input type="hidden" name="event" value={id} />
+                  <input type="hidden" name="key" value={s.key} />
+                  <button className="btn btn-sm" type="submit">Yes, delete it</button>
+                </form>
+                <Link href={`${base}/seats`} className="text-xs underline underline-offset-4">Keep it</Link>
+              </span>
+            </div>
+          ) : (
+            <Link href={`${base}/seats?sure=${s.key}`} className="mt-3 inline-block text-xs text-muted underline underline-offset-4 hover:text-ink">
+              Delete this role
+            </Link>
+          )
+        ) : null}
       </td>
 
       <td className="py-5">
@@ -206,9 +231,9 @@ function RoleRow({ s, b, id, canEdit, extras, usualSeat }: { s: Bundle["seats"][
   );
 }
 
-export default async function Seats({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ find?: string }> }) {
+export default async function Seats({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ find?: string; sure?: string }> }) {
   const { id } = await params;
-  const { find } = await searchParams;
+  const { find, sure } = await searchParams;
   const b = await loadEvent(id);
   const canEdit = !b.readOnly && b.isOwner;
   // Every job Jollimo knows, and which role each usually belongs to. Read once for the page: the list
@@ -226,14 +251,17 @@ export default async function Seats({ params, searchParams }: { params: Promise<
     (x, y) => Number(x.mode === "off") - Number(y.mode === "off") || order.indexOf(x.key) - order.indexOf(y.key),
   );
   const unused = b.seats.length - inPlay;
+  // The ten are Jollimo's. A committee can delete the ones it does not have, and this is what is
+  // missing, so that putting one back is one press rather than a support request.
+  const missing = SEAT_KEYS.filter((k) => !b.seats.some((s) => s.key === k));
 
   return (
     <div className="flex flex-col gap-8">
-      <PageTitle eyebrow="The committee" title="Roles" />
+      <PageTitle eyebrow={committeeTitle(b.event)} title="Roles" />
       <Note lead={held === 0 ? "You are in every seat. Hand some over." : `You have handed over ${held} of ${inPlay}.`}>
-        Every event has the same ten roles, whether it is a party for twelve or a fair for five hundred. Until you hand one over, you are sitting in it. That is fine for a small do.
+        Every event starts with the same ten roles, whether it is a party for twelve or a fair for five hundred. Until you hand one over, you are sitting in it. That is fine for a small do.
         For anything bigger, {held === 0 ? "start handing them over" : `you have handed over ${held} of ${inPlay}`}. A role can have more than one person in it &mdash; two people on catering at a braai is normal.
-        Rename any of them to what your committee calls it, set the ones this event does not need to Not needed, and give a job to a different role with the dropdown on its row. Nothing here is fixed.
+        Rename any of them to what your committee calls it, set the ones this event does not need to Not needed, give a job to a different role with the dropdown on its row, or delete a role this committee simply does not have. Nothing here is fixed.
       </Note>
 
       {/* One form for the sheet. The fields live in the table below and belong to it by its id, so
@@ -261,7 +289,7 @@ export default async function Seats({ params, searchParams }: { params: Promise<
           </thead>
           <tbody>
             {rows.map((s) => (
-              <RoleRow key={s.key} s={s} b={b} id={id} canEdit={canEdit} extras={cat.others.filter((t) => t.seat === s.key)} usualSeat={usualSeat} />
+              <RoleRow key={s.key} s={s} b={b} id={id} canEdit={canEdit} sure={sure ?? null} extras={cat.others.filter((t) => t.seat === s.key)} usualSeat={usualSeat} />
             ))}
           </tbody>
         </table>
@@ -272,6 +300,23 @@ export default async function Seats({ params, searchParams }: { params: Promise<
           {unused === 1 ? "One role is" : `${unused} roles are`} set to Not needed for this event. They stay at the bottom of the sheet, faded, with their brief and their steps
           kept: set one back to Ours to do and it is in play again, everywhere.
         </p>
+      ) : null}
+
+      {/* The roles this event does not have, whether they were deleted or never used. */}
+      {canEdit && missing.length > 0 ? (
+        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2 text-sm text-muted">
+          <span className="eyebrow">Roles this event does not have</span>
+          {missing.map((key) => (
+            <span key={key} className="flex items-baseline gap-2">
+              <span>{SEATS[key].name}</span>
+              <form action={restoreSeat} className="inline">
+                <input type="hidden" name="event" value={id} />
+                <input type="hidden" name="key" value={key} />
+                <button className="underline underline-offset-4" type="submit">put it back</button>
+              </form>
+            </span>
+          ))}
+        </div>
       ) : null}
 
       {/* The escape hatch. The templates cover most of it and this is the rest, so nobody has to

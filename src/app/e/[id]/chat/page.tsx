@@ -1,4 +1,5 @@
 import { loadEvent, chatAuthor } from "@/lib/events";
+import { committeeName, committeeTitle } from "@/lib/committee";
 import { PageTitle, Note } from "@/components/ui";
 import { RoomWatcher } from "@/components/RoomWatcher";
 import { sendChat, markChatRead } from "../actions";
@@ -15,7 +16,7 @@ export default async function Chat({ params }: { params: Promise<{ id: string }>
   return (
     <div className="flex flex-col gap-8 max-w-2xl">
       <RoomWatcher markRead={markChatRead.bind(null, id)} />
-      <PageTitle eyebrow="The committee" title="Chat" />
+      <PageTitle eyebrow={committeeTitle(b.event)} title="Chat" />
       <Note lead="Everyone with a role on this event sees this.">
         Guests, suppliers and helpers cannot, and they are never emailed about it.
       </Note>
@@ -41,7 +42,7 @@ export default async function Chat({ params }: { params: Promise<{ id: string }>
 
       {!b.readOnly ? (
         <form action={sendChat.bind(null, id)} className="card flex flex-col gap-3">
-          <label className="label" htmlFor="body">Say something to the committee</label>
+          <label className="label" htmlFor="body">Say something to {committeeName(b.event)}</label>
           <textarea id="body" name="body" className="field" rows={4} required placeholder="Short and plain is fine." />
           <label className="flex items-center gap-3 cursor-pointer text-sm">
             <input type="checkbox" name="email" className="w-5 h-5" defaultChecked />

@@ -6,6 +6,7 @@ import { committeeEntries, eventEntry, feedUrl, type DatedEntry } from "@/lib/ca
 import { googleUrl, outlookUrl } from "@/lib/ics";
 import { addDays, addMonths, clockTime, dayNumber, lastDay, longDate, shortDate, startOfWeek, todayISO } from "@/lib/dates";
 import { seatLabel } from "@/lib/seats";
+import { committeeName } from "@/lib/committee";
 import { makeCalendarLink } from "../actions";
 
 // Everything on this event that has a date, read three ways.
@@ -328,7 +329,7 @@ export default async function CalendarPage({ params, searchParams }: { params: P
       <section className="card flex flex-col gap-4">
         <span className="eyebrow">Put it in your calendar</span>
         <p className="text-sm">
-          Subscribe once and it keeps itself right: the day, the meetings, the reply-by date and every deadline that is still open. Everyone on the committee can use the same address.
+          Subscribe once and it keeps itself right: the day, the meetings, the reply-by date and every deadline that is still open. Everyone on {committeeName(b.event)} can use the same address.
         </p>
         {b.event.calendarToken ? (
           <>

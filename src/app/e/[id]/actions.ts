@@ -6,7 +6,8 @@ import type { Currency, Event, MoneyDirection, Phase, SeatKey, SeatMode, Step, S
 import { CURRENCIES, SEAT_KEYS, SEAT_MODES, STAGES, EVENT_TYPE_KEYS, type Stage } from "@/lib/types";
 import { getStore, newId, newToken, now } from "@/lib/store";
 import { requireSession, attachLogin } from "@/lib/auth";
-import { accessTo, isEventId } from "@/lib/events";
+import { accessTo, isEventId, personName } from "@/lib/events";
+import { committeeName } from "@/lib/committee";
 import { knowledgeFor, catalogue, SEATS } from "@/lib/knowledge";
 import { seatLabelLower } from "@/lib/seats";
 import { shoppingFromRules } from "@/lib/quantities";
@@ -754,7 +755,7 @@ export async function sendBrief(eventId: string, supplierId: string) {
     toName: s.name,
     toEmail: s.email,
     subject: s.kind === "sponsor" ? `${event.name}. Would you help?` : `${event.name}. A quote, please.`,
-    body: `Hello ${s.name},\n\n${s.briefText}\n\nReply on the link below. It takes a minute and it lands straight with the organiser.\n\nJollimo, for the ${event.name} committee`,
+    body: `Hello ${s.name},\n\n${s.briefText}\n\nReply on the link below. It takes a minute and it lands straight with the organiser.\n\nJollimo, for ${committeeName(event)}`,
     link,
   });
   // Only say "sent" when it was. Resend accepting the request is not the same as the
@@ -1004,6 +1005,9 @@ export async function saveEvent(eventId: string, fd: FormData) {
   // therefore never mentions the column, and saving the basics cannot fail over a migration that
   // has not been run.
   if (endDate || event.endDate) patch.endDate = endDate;
+  // Same for what the committee calls itself: written when a name is given, or when one is cleared.
+  const committee = str(fd, "committeeName", 60);
+  if (committee || event.committeeName) patch.committeeName = committee || null;
   try {
     await store.update("events", eventId, patch);
   } catch {
@@ -1013,6 +1017,50 @@ export async function saveEvent(eventId: string, fd: FormData) {
   const ps = openStepByKey(steps, "purpose-written", "Write down what the money is for");
   if (ps && str(fd, "purpose")) await store.update("steps", ps.id, { done: true, doneAt: now(), doneByUserId: session.account.id });
   done(eventId, "", "Saved");
+}
+
+// Delete a role from this event for good.
+//
+// Three things can be in the way, and each is dealt with plainly rather than silently:
+//
+//   - People. Refused, because their login would be pointing at a role that no longer exists. The
+//     message names them, so the way through is obvious.
+//   - Open jobs, and jobs already left out. Deleted with the role. They are Jollimo's suggestions
+//     rather than the committee's own work, and the catalogue still carries every one of them.
+//   - Jobs already ticked off. Kept. They happened, they are in the report, and the role still reads
+//     correctly on them through Jollimo's own name for it.
+//
+// A role that has been deleted can be put back from the same page: the ten are Jollimo's, so
+// bringing one back needs nothing but its key.
+export async function removeSeat(fd: FormData) {
+  const eventId = str(fd, "event");
+  if (!isEventId(eventId)) return;
+  const { store } = await openAsOwner(eventId);
+  const key = str(fd, "key") as SeatKey;
+  if (!SEAT_KEYS.includes(key)) return;
+  const seat = await store.findOne("seats", { eventId, key });
+  if (!seat) return;
+  const people = await store.list("people", { eventId });
+  const holders = seat.personIds.map((id) => personName(people, id)).filter(Boolean);
+  if (holders.length) {
+    const role = seat.name?.trim() || SEATS[key].name;
+    return done(eventId, "", `${holders.join(" and ")} ${holders.length === 1 ? "is" : "are"} still in ${role}. Take them out first, or set the role to Not needed instead.`);
+  }
+  const steps = await store.list("steps", { eventId });
+  for (const s of steps.filter((x) => x.seatKey === key && !x.done)) await store.remove("steps", s.id);
+  await store.remove("seats", seat.id);
+  done(eventId, "", `Deleted ${seat.name?.trim() || SEATS[key].name} from this event.`);
+}
+
+export async function restoreSeat(fd: FormData) {
+  const eventId = str(fd, "event");
+  if (!isEventId(eventId)) return;
+  const { store } = await openAsOwner(eventId);
+  const key = str(fd, "key") as SeatKey;
+  if (!SEAT_KEYS.includes(key)) return;
+  if (await store.findOne("seats", { eventId, key })) return done(eventId);
+  await store.insert("seats", { id: newId(), eventId, key, personIds: [], mode: "in_house", name: null, createdAt: now() });
+  done(eventId, "", `${SEATS[key].name} is back.`);
 }
 
 export async function closeEvent(eventId: string) {

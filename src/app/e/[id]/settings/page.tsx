@@ -23,6 +23,11 @@ export default async function Settings({ params, searchParams }: { params: Promi
           <input id="name" name="name" className="field" defaultValue={b.event.name} required />
         </div>
         <div>
+          <label className="label" htmlFor="committeeName">What you call the people running it</label>
+          <input id="committeeName" name="committeeName" className="field" defaultValue={b.event.committeeName ?? ""} maxLength={60} placeholder="The committee" />
+          <p className="help mt-2">Leave it blank and Jollimo calls them the committee. Give them a name and the pages, the chat, the calendar and the emails use it.</p>
+        </div>
+        <div>
           <label className="label" htmlFor="type">Kind of event</label>
           <select id="type" name="type" className="field text-lg" defaultValue={b.event.type}>
             {EVENT_TYPE_LIST.map((t) => (

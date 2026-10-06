@@ -3,6 +3,7 @@ import { getStore } from "@/lib/store";
 import { icsFor, icsFilename } from "@/lib/ics";
 import { committeeEntries } from "@/lib/calendar";
 import { liveSteps } from "@/lib/steps";
+import { committeeName } from "@/lib/committee";
 
 // The committee's calendar, as a file a calendar client can subscribe to.
 //
@@ -28,7 +29,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ tok
   ]);
 
   const body = icsFor(committeeEntries(event, steps, meetings, seats), {
-    name: `${event.name} — the committee, from Jollimo`,
+    name: `${event.name} — ${committeeName(event)}, from Jollimo`,
   });
 
   return new NextResponse(body, {
