@@ -62,7 +62,7 @@ Vercel hosts it. Import the repository, set the region to Singapore (sin1), add 
 
 ## Where things are
 
-`src/lib/knowledge` is Jollimo. `seats.ts` says what each seat does. `base.ts` is what is true of every event. `events.ts` is one entry per kind of event, with its steps, budget, quantities, what goes wrong, and a first running order. This is where Tom's experience goes, and it is the part worth the most.
+`src/lib/knowledge` is Jollimo. `seats.ts` says what each seat does. `base.ts` is what is true of every event. `events.ts` is one entry per kind of event, with its steps, budget, quantities, what goes wrong, and a first running order. This is where Tom's experience goes, and it is the part worth the most. `npm run jobs:census` counts it — how many jobs an event of each kind carries, who they belong to, and which families of work have no step at all (`-- --all` lists every job by role).
 
 `src/lib/types.ts` is what the site stores, one interface per box on the data model sheet.
 
