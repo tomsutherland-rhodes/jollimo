@@ -1,0 +1,117 @@
+import { loadEvent, personName } from "@/lib/events";
+import { SEATS } from "@/lib/knowledge";
+import { SEAT_KEYS, type SeatKey } from "@/lib/types";
+import { PageTitle, SeatTag, Why } from "@/components/ui";
+import { fmt } from "@/lib/money";
+import { dueLabel } from "@/lib/dates";
+import { notFound } from "next/navigation";
+
+export default async function RoleBrief({ params }: { params: Promise<{ id: string; key: string }> }) {
+  const { id, key } = await params;
+  if (!SEAT_KEYS.includes(key as SeatKey)) notFound();
+  const seatKey = key as SeatKey;
+  const b = await loadEvent(id);
+  const d = SEATS[seatKey];
+  const seat = b.seats.find((s) => s.key === seatKey);
+  if (!seat) notFound();
+
+  // Filter everything by this seat
+  const mySteps = b.steps.filter((s) => s.seatKey === seatKey).sort((a, z) => a.dueDay - z.dueDay);
+  const myMoney = b.money.filter((l) => l.seatKey === seatKey);
+  const myShopping = b.shopping.filter((l) => l.seatKey === seatKey);
+  const myWrong = b.planB.filter((p) => p.seatKey === seatKey);
+  const myRo = b.runningOrder.filter((r) => r.who === seatKey).sort((a, z) => a.time.localeCompare(z.time));
+  const holders = seat.personIds.map((pid) => ({ id: pid, name: personName(b.people, pid) }));
+
+  return (
+    <div className="flex flex-col gap-10 max-w-2xl">
+      <PageTitle eyebrow={`${d.name} for ${b.event.name}`} title="Your role" />
+
+      <div className="card flex flex-col gap-3">
+        <p className="text-lg">{d.job}</p>
+        {holders.length > 0 ? (
+          <p className="text-sm text-muted">{holders.map((h) => h.name).join(", ")} {holders.length === 1 ? "is" : "are"} in this seat.</p>
+        ) : (
+          <p className="text-sm text-muted">This seat is held by you, {b.session.account.name}, for now.</p>
+        )}
+      </div>
+
+      {mySteps.length > 0 ? (
+        <section className="flex flex-col gap-3">
+          <h2 className="display-md text-3xl">Your steps</h2>
+          <div className="rule-top">
+            {mySteps.map((s) => (
+              <div key={s.id} className={`flex flex-wrap items-baseline gap-x-3 gap-y-2 py-3 border-b border-rule ${s.done ? "opacity-50" : ""}`}>
+                <span className={`flex-1 ${s.done ? "line-through" : ""}`}>{s.title}</span>
+                <SeatTag seat={s.seatKey} />
+                <span className="text-sm text-muted">{s.done ? "Done" : `By ${dueLabel(s.dueDay, b.event.date)}`}</span>
+                {s.link ? <a href={`/e/${id}/${s.link}`} className="btn btn-sm">Open</a> : null}
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {myMoney.length > 0 ? (
+        <section className="flex flex-col gap-3">
+          <h2 className="display-md text-3xl">Your budget</h2>
+          <div className="rule-top">
+            {myMoney.map((l) => (
+              <div key={l.id} className="row text-sm">
+                <span>{l.title}</span>
+                <span className="num">{fmt(l.budget, b.event.currency)}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {myShopping.length > 0 ? (
+        <section className="flex flex-col gap-3">
+          <h2 className="display-md text-3xl">Your shopping</h2>
+          <div className="rule-top">
+            {myShopping.map((l) => (
+              <div key={l.id} className="row text-sm">
+                <span>{l.item}</span>
+                <span className="num">{l.quantity} {l.unit}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {myWrong.length > 0 ? (
+        <section className="flex flex-col gap-3">
+          <h2 className="display-md text-3xl">What could go wrong</h2>
+          <div className="rule-top">
+            {myWrong.map((p) => (
+              <div key={p.id} className="flex flex-col gap-1 py-3 border-b border-rule">
+                <span className="font-medium">{p.problem}</span>
+                <span className="text-sm"><span className="text-muted">Spare.</span> {p.spare}</span>
+                <span className="text-sm"><span className="text-muted">Plan B.</span> {p.planB}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {myRo.length > 0 ? (
+        <section className="flex flex-col gap-3">
+          <h2 className="display-md text-3xl">On the day</h2>
+          <div className="rule-top">
+            {myRo.map((r) => (
+              <div key={r.id} className="grid grid-cols-[70px_1fr] gap-3 py-3 border-b border-rule items-baseline">
+                <span className="display-md text-2xl num">{r.time}</span>
+                <span>{r.what}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {mySteps.length === 0 && myMoney.length === 0 && myShopping.length === 0 && myWrong.length === 0 && myRo.length === 0 ? (
+        <p className="text-muted">Nothing assigned to this role yet. Steps and budget for this seat will appear here once they are set up.</p>
+      ) : null}
+    </div>
+  );
+}

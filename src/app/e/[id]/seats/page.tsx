@@ -21,7 +21,10 @@ export default async function Seats({ params }: { params: Promise<{ id: string }
         {b.seats.map((s) => {
           const d = SEATS[s.key];
           const seatName = s.name ?? d.name;
-          const holders = s.personIds.map((pid) => ({ id: pid, name: personName(b.people, pid), email: b.people.find((p) => p.id === pid)?.email ?? "" }));
+          const holders = s.personIds.map((pid) => {
+            const p = b.people.find((x) => x.id === pid);
+            return { id: pid, name: personName(b.people, pid), email: p?.email ?? "", phone: p?.phone ?? "" };
+          });
           const faded = s.mode === "off" ? "opacity-60" : s.mode === "outsourced" ? "opacity-70" : "";
           return (
             <div key={s.key} className={`card flex flex-col gap-4 ${faded}`}>
@@ -45,13 +48,14 @@ export default async function Seats({ params }: { params: Promise<{ id: string }
                 <div className="text-sm text-muted italic">Outsourced — steps for this seat are hidden from the work page.</div>
               ) : null}
               <Why label="The job">{d.job}</Why>
+              <a href={`/e/${id}/seats/${s.key}`} className="btn btn-sm">View your role brief</a>
               <div className="rule-top">
                 {holders.length === 0 ? (
                   <div className="row text-sm"><span className="text-muted">Held by you, {b.session.account.name}, for now</span></div>
                 ) : (
                   holders.map((h) => (
                     <div key={h.id} className="row text-sm">
-                      <span><span className="font-medium">{h.name}</span>{h.email ? <span className="text-muted"> · {h.email}</span> : null}</span>
+                      <span><span className="font-medium">{h.name}</span>{h.email ? <span className="text-muted"> · {h.email}</span> : null}{h.phone ? <span className="text-muted"> · {h.phone}</span> : null}</span>
                       {!b.readOnly ? (
                         <form action={leaveSeat.bind(null, id, s.key, h.id)}>
                           <button className="btn btn-sm" type="submit">Remove</button>
@@ -66,6 +70,7 @@ export default async function Seats({ params }: { params: Promise<{ id: string }
                   <input type="hidden" name="seat" value={s.key} />
                   <input name="name" className="field" placeholder="Name" required />
                   <input name="email" type="email" className="field" placeholder="Email" />
+                  <input name="phone" type="tel" className="field" placeholder="Phone" />
                   <button className="btn btn-solid" type="submit">Add</button>
                 </form>
               ) : null}
