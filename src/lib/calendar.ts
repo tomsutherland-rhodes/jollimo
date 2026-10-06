@@ -20,6 +20,8 @@ export interface DatedEntry extends CalEntry {
   seatKey?: SeatKey;
   /** A line for the page under the title, not for the calendar file. The span of a multi-day event. */
   subtitle?: string;
+  /** A deadline's own note, for the page. Not in the file: a calendar entry has a description. */
+  note?: string;
 }
 
 /** How much of the day the event itself takes up in a calendar. Nobody writes down an end time. */
@@ -90,6 +92,7 @@ export function committeeEntries(event: Event, steps: Step[], meetings: Meeting[
       allDay: true,
       title: `Due: ${s.title}`,
       description: [seatLabel(seats, s.seatKey), s.note].filter(Boolean).join("\n") || undefined,
+      note: s.note || undefined,
       seatKey: s.seatKey,
       url: `${appUrl()}/e/${event.id}/steps`,
     });

@@ -1,9 +1,10 @@
+import Link from "next/link";
 import { loadEvent } from "@/lib/events";
 import { PageTitle, Note, Why } from "@/components/ui";
 import { CopyField } from "@/components/CopyField";
 import { committeeEntries, eventEntry, feedUrl, type DatedEntry } from "@/lib/calendar";
 import { googleUrl, outlookUrl } from "@/lib/ics";
-import { addDays, clockTime, lastDay, longDate, todayISO } from "@/lib/dates";
+import { addDays, clockTime, dayNumber, lastDay, longDate, todayISO } from "@/lib/dates";
 import { seatLabel } from "@/lib/seats";
 import { makeCalendarLink } from "../actions";
 
@@ -25,6 +26,21 @@ const KIND_DOT: Record<DatedEntry["kind"], string> = {
   meeting: "bg-ink",
   deadline: "bg-ink-soft",
   replies: "bg-late",
+};
+
+// Where you go to do something about each kind of date, and what the button says.
+const WHERE_WORD: Record<DatedEntry["kind"], string> = {
+  event: "Open the day",
+  meeting: "The meetings",
+  deadline: "The to-do list",
+  replies: "The guest list",
+};
+
+const WHERE_TO: Record<DatedEntry["kind"], (base: string) => string> = {
+  event: (base) => `${base}/day`,
+  meeting: (base) => `${base}/meetings`,
+  deadline: (base) => `${base}/steps`,
+  replies: (base) => `${base}/guests`,
 };
 
 /** "2026-10" for each month from one to the other, so the grid only shows months that matter. */
@@ -63,7 +79,7 @@ function monthName(ym: string): string {
   return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 }
 
-function Month({ ym, byDate, eventDates, today }: { ym: string; byDate: Map<string, DatedEntry[]>; eventDates: Set<string>; today: string }) {
+function Month({ ym, byDate, eventDates, today, selected, base }: { ym: string; byDate: Map<string, DatedEntry[]>; eventDates: Set<string>; today: string; selected: string | null; base: string }) {
   return (
     <div className="card flex flex-col gap-3">
       <span className="eyebrow">{monthName(ym)}</span>
@@ -78,22 +94,37 @@ function Month({ ym, byDate, eventDates, today }: { ym: string; byDate: Map<stri
           const items = byDate.get(date) ?? [];
           const isEvent = eventDates.has(date);
           const isToday = date === today;
-          const label = items.length ? `${date}: ${items.map((x) => x.title).join(", ")}` : date;
-          return (
-            <span
-              key={date}
-              title={label}
-              aria-label={label}
-              className={`aspect-square rounded-xl flex flex-col items-center justify-center gap-1 text-sm ${
-                isEvent ? "bg-accent text-white font-semibold" : isToday ? "bg-shade font-medium" : items.length ? "" : "text-muted"
-              }`}
-            >
+          const isSelected = date === selected;
+          const label = items.length ? `${longDate(date)}: ${items.map((x) => x.title).join(", ")}` : longDate(date);
+          const cell = `aspect-square rounded-xl flex flex-col items-center justify-center gap-1 text-sm ${
+            isEvent ? "bg-accent text-white font-semibold" : isToday ? "bg-shade font-medium" : items.length ? "hover:bg-shade" : "text-muted"
+          } ${isSelected ? "ring-2 ring-ink" : ""}`;
+          const inside = (
+            <>
               {+date.slice(8, 10)}
               <span className="flex gap-0.5 h-1.5">
                 {items.slice(0, 3).map((x) => (
                   <span key={x.uid} className={`w-1.5 h-1.5 rounded-full ${isEvent ? "bg-white" : KIND_DOT[x.kind]}`} />
                 ))}
               </span>
+            </>
+          );
+          // A day with something on it opens that day's summary. An empty day is not a link: there
+          // is nothing behind it, and a link that leads nowhere is worse than no link.
+          return items.length ? (
+            <Link
+              key={date}
+              href={`${base}/calendar?day=${date}`}
+              title={label}
+              aria-label={label}
+              aria-current={isSelected ? "date" : undefined}
+              className={`${cell} no-underline`}
+            >
+              {inside}
+            </Link>
+          ) : (
+            <span key={date} title={label} aria-label={label} className={cell}>
+              {inside}
             </span>
           );
         })}
@@ -102,20 +133,35 @@ function Month({ ym, byDate, eventDates, today }: { ym: string; byDate: Map<stri
   );
 }
 
-export default async function CalendarPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function CalendarPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ day?: string }> }) {
   const { id } = await params;
+  const { day: dayParam } = await searchParams;
   const b = await loadEvent(id);
+  const base = `/e/${id}`;
   const entries = committeeEntries(b.event, b.steps, b.meetings, b.seats);
   const day = eventEntry(b.event);
   const today = todayISO();
 
-  const byDate = new Map<string, DatedEntry[]>();
-  for (const e of entries) byDate.set(e.date, [...(byDate.get(e.date) ?? []), e]);
-  const dates = [...byDate.keys()].sort();
-  const months = monthsBetween(dates[0] ?? b.event.date, dates[dates.length - 1] ?? b.event.date);
   // Every day the event runs, so a three-night show fills three squares rather than one.
   const eventDates = new Set<string>();
   for (let d = b.event.date; d <= lastDay(b.event.date, b.event.endDate); d = addDays(d, 1)) eventDates.add(d);
+
+  const byDate = new Map<string, DatedEntry[]>();
+  for (const e of entries) byDate.set(e.date, [...(byDate.get(e.date) ?? []), e]);
+  // The second and third days of a multi-day event carry no entry of their own — the event is one
+  // thing, and it starts on the first day — so they are given one here. That is what makes those
+  // squares worth opening: "Day 2 of 3" rather than a page with nothing on it.
+  for (const d of eventDates) {
+    if (d === b.event.date) continue;
+    const n = dayNumber(b.event.date, b.event.endDate, d) ?? 1;
+    byDate.set(d, [...(byDate.get(d) ?? []), { ...day, uid: `${day.uid}-${d}`, date: d, subtitle: `Day ${n} of ${b.dayCount}` }]);
+  }
+  const dates = [...byDate.keys()].sort();
+  const months = monthsBetween(dates[0] ?? b.event.date, dates[dates.length - 1] ?? b.event.date);
+  // A date that arrives in the address is only used if it looks like one. Anything else is ignored
+  // rather than thrown back at whoever typed it.
+  const selected = /^\d{4}-\d{2}-\d{2}$/.test(dayParam ?? "") ? (dayParam as string) : null;
+  const onThatDay = selected ? (byDate.get(selected) ?? []) : [];
 
   const meetings = entries.filter((e) => e.kind === "meeting").length;
   const deadlines = entries.filter((e) => e.kind === "deadline").length;
@@ -128,13 +174,13 @@ export default async function CalendarPage({ params }: { params: Promise<{ id: s
       <Note
         lead={`${entries.length} dates. ${meetings} meeting${meetings === 1 ? "" : "s"}, ${deadlines} deadline${deadlines === 1 ? "" : "s"} still open, and the day itself.`}
       >
-        Every date this event has, in one place: the meetings, the date guests were asked to reply by, and each thing still to be done, on the day it is due. Subscribe at the bottom and
-        it stays right by itself &mdash; when a date moves here, it moves in your calendar too.
+        Every date this event has, in one place: the meetings, the date guests were asked to reply by, and each thing still to be done, on the day it is due. Press a date to see what is on it
+        and where to go about it. Subscribe at the bottom and it stays right by itself &mdash; when a date moves here, it moves in your calendar too.
       </Note>
 
       <div className="grid md:grid-cols-2 gap-6">
         {months.map((ym) => (
-          <Month key={ym} ym={ym} byDate={byDate} eventDates={eventDates} today={today} />
+          <Month key={ym} ym={ym} byDate={byDate} eventDates={eventDates} today={today} selected={selected} base={base} />
         ))}
       </div>
 
@@ -147,38 +193,71 @@ export default async function CalendarPage({ params }: { params: Promise<{ id: s
         ))}
       </div>
 
-      <section className="flex flex-col gap-4">
-        <h2 className="display-md text-3xl">What is coming</h2>
-        <div className="rule-top">
-          {coming.length === 0 ? <p className="py-4 text-muted">Nothing left with a date on it. The event has been and gone.</p> : null}
-          {coming.map((d) => (
-            <div key={d} className="flex flex-col gap-1.5 py-3 border-b border-rule">
-              <span className="text-sm font-medium">{longDate(d)}</span>
-              {(byDate.get(d) ?? []).map((e) => (
-                <span key={e.uid} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
+      {selected ? (
+        <section className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="display-md text-3xl">{longDate(selected)}</h2>
+            <Link href={`${base}/calendar`} className="text-sm">Every date</Link>
+          </div>
+          <p className="text-sm text-muted">
+            {onThatDay.length === 0 ? "Nothing on this date." : onThatDay.length === 1 ? "One thing on this date." : `${onThatDay.length} things on this date.`}
+          </p>
+          <div className="rule-top">
+            {onThatDay.map((e) => (
+              <div key={e.uid} className="flex flex-col gap-2 py-4 border-b border-rule">
+                <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                   <span className="eyebrow-pill">{KIND_WORD[e.kind]}</span>
-                  <span>{e.title}</span>
+                  <span className="text-lg">{e.title}</span>
                   {e.subtitle ? <span className="text-muted">{e.subtitle}</span> : null}
                   {e.time ? <span className="num text-muted">{clockTime(e.time)}</span> : null}
                   {e.seatKey ? <span className="text-muted">{seatLabel(b.seats, e.seatKey)}</span> : null}
                 </span>
-              ))}
-            </div>
-          ))}
-        </div>
-        {gone.length > 0 ? (
-          <details className="why">
-            <summary>{gone.length} date{gone.length === 1 ? "" : "s"} already past</summary>
-            <div className="why-body flex flex-col gap-1.5">
-              {gone.map((d) => (
-                <span key={d} className="text-sm text-muted">
-                  <span className="font-medium">{longDate(d)}</span> &middot; {(byDate.get(d) ?? []).map((e) => e.title).join(", ")}
+                {e.note ? <span className="text-sm text-muted">{e.note}</span> : null}
+                <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Link href={WHERE_TO[e.kind](base)} className="btn btn-sm">{WHERE_WORD[e.kind]}</Link>
+                  {e.kind === "event" && b.runningOrder.length > 0 ? (
+                    <span className="text-sm text-muted">The running order has {b.runningOrder.length} things on it.</span>
+                  ) : null}
+                  {e.where ? <span className="text-sm text-muted">{e.where}</span> : null}
                 </span>
-              ))}
-            </div>
-          </details>
-        ) : null}
-      </section>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : (
+        <section className="flex flex-col gap-4">
+          <h2 className="display-md text-3xl">What is coming</h2>
+          <div className="rule-top">
+            {coming.length === 0 ? <p className="py-4 text-muted">Nothing left with a date on it. The event has been and gone.</p> : null}
+            {coming.map((d) => (
+              <div key={d} className="flex flex-col gap-1.5 py-3 border-b border-rule">
+                <Link href={`${base}/calendar?day=${d}`} className="text-sm font-medium">{longDate(d)}</Link>
+                {(byDate.get(d) ?? []).map((e) => (
+                  <span key={e.uid} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
+                    <span className="eyebrow-pill">{KIND_WORD[e.kind]}</span>
+                    <span>{e.title}</span>
+                    {e.subtitle ? <span className="text-muted">{e.subtitle}</span> : null}
+                    {e.time ? <span className="num text-muted">{clockTime(e.time)}</span> : null}
+                    {e.seatKey ? <span className="text-muted">{seatLabel(b.seats, e.seatKey)}</span> : null}
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+          {gone.length > 0 ? (
+            <details className="why">
+              <summary>{gone.length} date{gone.length === 1 ? "" : "s"} already past</summary>
+              <div className="why-body flex flex-col gap-1.5">
+                {gone.map((d) => (
+                  <span key={d} className="text-sm text-muted">
+                    <span className="font-medium">{longDate(d)}</span> &middot; {(byDate.get(d) ?? []).map((e) => e.title).join(", ")}
+                  </span>
+                ))}
+              </div>
+            </details>
+          ) : null}
+        </section>
+      )}
 
       <section className="card flex flex-col gap-4">
         <span className="eyebrow">Put it in your calendar</span>
