@@ -28,6 +28,11 @@ export default async function Suppliers({ params, searchParams }: { params: Prom
   return (
     <div className="flex flex-col gap-10">
       <PageTitle eyebrow={`${seatLabel(b.seats, "ops")}, ${seatLabelLower(b.seats, "catering")} and ${seatLabelLower(b.seats, "sponsorship")}`} title={sponsorshipOn ? "Suppliers and sponsors" : "Suppliers"} />
+      {/* The quote stays on this page. It is not pushed into the money page, and nothing here may
+          say that it is: the figure you agree is put there by hand, against the role it belongs to.
+          Paying suppliers is not something Jollimo does — see "Not doing, and why" in the README.
+          This note used to claim the quote became the agreed figure on the money page, which it
+          never did, because there is no link between a supplier and a money line at all. */}
       <Note lead="Add them. I send the brief. They reply here.">
         Two quotes for anything that costs real money. The brief is written for you, you add their email, and they reply on a link that lands here. Nothing lives in your inbox. When you have picked one, tick chosen: they are the ones who turn up on the day page, with what they are bringing. Their price stays here beside their reply &mdash; put the figure you agree on the money page yourself, against the role it belongs to, so the budget and the report stay right.
       </Note>
@@ -109,7 +114,7 @@ export default async function Suppliers({ params, searchParams }: { params: Prom
               <span className="eyebrow">Add a supplier{sponsorshipOn ? " or sponsor" : ""}</span>
               {sponsorshipOn ? (
                 <select name="kind" className="field" defaultValue="supplier">
-                  <option value="supplier">Supplier. We pay them</option>
+                  <option value="supplier">Supplier. We buy from them</option>
                   <option value="sponsor">Sponsor. They give us something</option>
                 </select>
               ) : null}
