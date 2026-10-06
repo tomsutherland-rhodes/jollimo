@@ -271,15 +271,22 @@ export async function makeJoinLink(eventId: string, personId: string): Promise<{
   return { ok: true, url: join.url };
 }
 
-export async function setSeatMode(eventId: string, seatKey: SeatKey, fd: FormData) {
+// The roles sheet saves as a sheet. Every row's name and mode arrive together, and only the rows
+// that actually changed are written, so pressing Save with nothing changed does nothing at all.
+//
+// The name and the mode travel in the same form on purpose. A mode change must never arrive without
+// the name box beside it, because a missing name would wipe a rename.
+export async function saveSeats(eventId: string, fd: FormData) {
   const { store } = await openAsOwner(eventId);
-  const s = await store.findOne("seats", { eventId, key: seatKey });
-  if (!s) return;
-  const wanted = str(fd, "mode") as SeatMode;
-  // What the organiser calls this role, or null to go back to Jollimo's name for it. The name and
-  // the mode are one form so that changing the mode cannot arrive without the box and wipe it.
-  const name = str(fd, "name", 40) || null;
-  await store.update("seats", s.id, { mode: SEAT_MODES.includes(wanted) ? wanted : "in_house", name });
+  const seats = await store.list("seats", { eventId });
+  for (const s of seats) {
+    const wanted = str(fd, `mode-${s.key}`);
+    if (!wanted) continue; // not part of this form; leave the row alone
+    const mode = SEAT_MODES.includes(wanted as SeatMode) ? (wanted as SeatMode) : s.mode;
+    const name = str(fd, `name-${s.key}`, 40) || null; // empty goes back to Jollimo's name for it
+    if (mode === s.mode && name === (s.name ?? null)) continue;
+    await store.update("seats", s.id, { mode, name });
+  }
   done(eventId);
 }
 
