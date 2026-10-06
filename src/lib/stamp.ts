@@ -50,6 +50,10 @@ export async function stampEvent(input: StartInput): Promise<Event> {
     isLive: false,
     closedAt: null,
     publicToken: newToken(),
+    // The calendar address is made when somebody first wants to share it, not for every event
+    // whether or not anyone subscribes. It is also why creating an event never depends on the
+    // calendar column existing: an insert that never mentions it cannot fail over it.
+    calendarToken: null,
     createdAt: t,
   };
   await store.insert("events", event);

@@ -1,6 +1,8 @@
 import { notFound, redirect } from "next/navigation";
 import { getStore, now } from "@/lib/store";
 import { EVENT_TYPES } from "@/lib/knowledge";
+import { eventEntry } from "@/lib/calendar";
+import { googleUrl, outlookUrl } from "@/lib/ics";
 import { longDate, clockTime } from "@/lib/dates";
 import { logReply } from "@/lib/mail";
 import { fmt, totals } from "@/lib/money";
@@ -75,6 +77,7 @@ export default async function PublicEvent({ params, searchParams }: { params: Pr
     }
   }
   const action = rsvp.bind(null, token);
+  const day = eventEntry(event);
 
   return (
     <main className="min-h-screen mx-auto max-w-6xl w-full">
@@ -120,7 +123,15 @@ export default async function PublicEvent({ params, searchParams }: { params: Pr
             <h2 className="display-md text-3xl">Good to know</h2>
             <div className="grid sm:grid-cols-2 gap-6 text-ink-soft leading-relaxed">
               <div><span className="font-semibold text-ink block">Where</span>{event.place || "Details to follow"}</div>
-              <div><span className="font-semibold text-ink block">When</span>{longDate(event.date)}{event.startTime ? `, from ${clockTime(event.startTime)}` : ""}</div>
+              <div>
+                <span className="font-semibold text-ink block">When</span>
+                {longDate(event.date)}{event.startTime ? `, from ${clockTime(event.startTime)}` : ""}
+                <span className="flex flex-wrap gap-2 mt-2">
+                  <a className="btn btn-sm" href={googleUrl(day)} target="_blank" rel="noreferrer">Add to Google</a>
+                  <a className="btn btn-sm" href={outlookUrl(day)} target="_blank" rel="noreferrer">Outlook</a>
+                  <a className="btn btn-sm" href={`/p/${token}/calendar`}>Apple or other</a>
+                </span>
+              </div>
               <div><span className="font-semibold text-ink block">Questions</span>Reply to your invitation email and it reaches the organiser.{commsPeople.length > 0 ? ` Or contact ${commsPeople.map((p) => p.name + (p.email ? ` (${p.email})` : "")).join(", ")}.` : ""}</div>
             </div>
           </div>

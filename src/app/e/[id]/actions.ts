@@ -932,6 +932,23 @@ export async function refundTicketOrder(eventId: string, orderId: string) {
   done(eventId, "ticketing", "Refunded");
 }
 
+// The calendar address the committee subscribes to.
+//
+// Made by pressing, not by looking: a page that writes on the way past is how a read turns into a
+// change. Pressing again makes a new address and the old one stops working, which is what a link
+// that gets forwarded further than it should needs.
+export async function makeCalendarLink(eventId: string) {
+  const { store } = await openAsOwner(eventId, true);
+  try {
+    await store.update("events", eventId, { calendarToken: newToken() });
+  } catch {
+    // Almost always the column is not there yet, because the calendar migration has not been run.
+    // A refusal with the reason beats a 500 with a stack trace.
+    refuse(eventId, "I could not make the calendar address just now. Have another go in a minute.");
+  }
+  done(eventId, "calendar", "New calendar address made. The old one has stopped working.");
+}
+
 // ─── Chat ───────────────────────────────────────────────────────
 // The data work is in lib/chat.ts. These check who is asking, then send the page back.
 

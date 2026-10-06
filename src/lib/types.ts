@@ -94,6 +94,9 @@ export interface Event {
   isLive: boolean;
   closedAt: string | null;
   publicToken: string;
+  /** The committee calendar's address, for subscribing in Google, Outlook or Apple. Null on
+   *  anything stamped before calendars existed, and made on the first press. */
+  calendarToken: string | null;
   createdAt: string;
 }
 

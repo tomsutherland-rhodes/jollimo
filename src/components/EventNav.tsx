@@ -22,6 +22,7 @@ const MAIN: { href: string; label: string }[] = [
 
 const MORE: { href: string; label: string }[] = [
   { href: "seats", label: "Roles" },
+  { href: "calendar", label: "Calendar" },
   { href: "ticketing", label: "Tickets" },
   { href: "shopping", label: "Shopping" },
   { href: "meetings", label: "Meetings" },
