@@ -18,6 +18,10 @@ export default async function Seats({ params }: { params: Promise<{ id: string }
   const b = await loadEvent(id);
   const held = b.seats.filter((s) => s.mode === "in_house" && s.personIds.length > 0).length;
   const total = b.seats.filter((s) => s.mode !== "off").length;
+  // The pane shows the roles this event actually uses. A role that is switched off is not one of
+  // them, so its card goes: see the strip below the grid, which is where it can be brought back.
+  const on = b.seats.filter((s) => s.mode !== "off");
+  const off = b.seats.filter((s) => s.mode === "off");
 
   return (
     <div className="flex flex-col gap-10">
@@ -27,14 +31,14 @@ export default async function Seats({ params }: { params: Promise<{ id: string }
       </Note>
 
       <div className="grid md:grid-cols-2 gap-6">
-        {b.seats.map((s) => {
+        {on.map((s) => {
           const d = SEATS[s.key];
           const seatName = seatLabel(b.seats, s.key);
           const holders = s.personIds.map((pid) => {
             const p = b.people.find((x) => x.id === pid);
             return { id: pid, name: personName(b.people, pid), email: p?.email ?? "", phone: p?.phone ?? "" };
           });
-          const faded = s.mode === "off" ? "opacity-60" : s.mode === "outsourced" ? "opacity-70" : "";
+          const faded = s.mode === "outsourced" ? "opacity-70" : "";
           return (
             <div key={s.key} className={`card flex flex-col gap-4 ${faded}`}>
               <div className="flex justify-between items-start gap-3">
@@ -65,9 +69,6 @@ export default async function Seats({ params }: { params: Promise<{ id: string }
               </div>
               {s.mode === "outsourced" ? (
                 <div className="text-sm text-muted italic">Someone else is doing this one, so its steps are off the work page. The role stays on the lists.</div>
-              ) : null}
-              {s.mode === "off" ? (
-                <div className="text-sm text-muted italic">Switched off. Nothing for this role shows anywhere &mdash; not on the to-do list, the budget, the running order or the door &mdash; until you turn it back on.</div>
               ) : null}
               {!b.readOnly && b.isOwner ? (
                 <Why label="Renaming a role">Type what your committee calls it and it changes everywhere the role is named: the to-do list, the budget, the running order, the day page, the briefs, and the invitation email. Leave the box empty to go back to Jollimo&apos;s name for it.</Why>
@@ -106,6 +107,30 @@ export default async function Seats({ params }: { params: Promise<{ id: string }
           );
         })}
       </div>
+      {/* The roles this event does not use. Gone from the pane above, but not gone for good: a
+          switched-off role keeps its name, its brief and its steps, and this is the way back. */}
+      {off.length > 0 ? (
+        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2 text-sm text-muted">
+          <span className="eyebrow">Switched off for this event</span>
+          {off.map((s) => {
+            const stillIn = s.personIds.map((pid) => personName(b.people, pid)).filter(Boolean);
+            return (
+              <span key={s.key} className="flex items-baseline gap-2">
+                <span>{seatLabel(b.seats, s.key)}</span>
+                {stillIn.length > 0 ? <span>&mdash; {stillIn.join(", ")} is still in it</span> : null}
+                {!b.readOnly && b.isOwner ? (
+                  <form action={setSeatMode.bind(null, id, s.key)} className="inline">
+                    {/* The name travels with it, so bringing it back does not lose a rename. */}
+                    <input type="hidden" name="name" value={s.name ?? ""} />
+                    <input type="hidden" name="mode" value="in_house" />
+                    <button className="underline underline-offset-4" type="submit">turn it back on</button>
+                  </form>
+                ) : null}
+              </span>
+            );
+          })}
+        </div>
+      ) : null}
       <Why label="What happens when I add someone">They get an email from Jollimo with the job in plain words and a link. They press it and they are in, with no password and nothing to set up. If the email does not arrive, or they would rather you sent it, press Copy join link beside their name and send it yourself by WeChat, WhatsApp or a text. A link works once, so press again for a fresh one.</Why>
     </div>
   );
