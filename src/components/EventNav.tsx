@@ -54,9 +54,20 @@ export function EventNav({ base }: { base: string }) {
   );
   return (
     <nav className="px-5 md:px-12 text-sm font-medium">
-      <div className="flex gap-1 overflow-x-auto -mx-1 px-1">
-        {MAIN.map(item)}
-        <button type="button" onClick={() => setOpen((o) => !o)} className={`px-3.5 py-2 my-2 rounded-full whitespace-nowrap transition-colors cursor-pointer ${inMore && !open ? "bg-shade text-ink" : "text-ink-soft hover:bg-shade hover:text-ink"}`} aria-expanded={open}>
+      <div className="flex items-center gap-1">
+        {/* The seven scroll sideways when the window is narrow, and the More toggle sits outside
+            that row on purpose. It used to be the last item inside it, which pushed it off the edge
+            of a phone and hid everything behind it — the calendar, the roles, the report, the
+            settings — with nothing on screen to say so. */}
+        <div className="flex gap-1 overflow-x-auto flex-1 min-w-0 -mx-1 px-1">
+          {MAIN.map(item)}
+        </div>
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          className={`shrink-0 px-3.5 py-2 my-2 rounded-full whitespace-nowrap transition-colors cursor-pointer ${inMore && !open ? "bg-shade text-ink" : "text-ink-soft hover:bg-shade hover:text-ink"}`}
+          aria-expanded={open}
+        >
           {open ? "Less" : "More"}
         </button>
       </div>

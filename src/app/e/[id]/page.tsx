@@ -4,7 +4,7 @@ import { statusFor } from "@/lib/status";
 import { EVENT_TYPES } from "@/lib/knowledge";
 import { seatLabel, seatLabelLower } from "@/lib/seats";
 import { fmt, totals } from "@/lib/money";
-import { longDate, dueLabel, shortDate } from "@/lib/dates";
+import { dateRange, dueLabel, shortDate } from "@/lib/dates";
 import { PathStrip, Note, SeatTag, Why } from "@/components/ui";
 import { headerStyle, iconFor } from "@/lib/look";
 import { AutoSaveForm } from "@/components/AutoSaveForm";
@@ -93,7 +93,9 @@ export default async function EventHome({ params }: { params: Promise<{ id: stri
           <div className="eyebrow text-accent">{EVENT_TYPES[b.event.type].name}</div>
           <h1 className="display text-5xl md:text-7xl lg:text-8xl">{b.event.name}</h1>
           <p className="text-lg md:text-xl text-ink-soft">
-            {longDate(b.event.date)}. About {b.event.headcount} people.{b.event.place ? ` ${b.event.place}.` : ""}{" "}
+            {dateRange(b.event.date, b.event.endDate)}. About {b.event.headcount} people.{b.event.place ? ` ${b.event.place}.` : ""}{" "}
+            <Link href={`${base}/calendar`} className="text-sm">Calendar</Link>
+            {" · "}
             <Link href={`${base}/settings`} className="text-sm">Change</Link>
           </p>
           <p className={`text-xl md:text-2xl leading-snug max-w-2xl ${st.tone === "late" ? "text-late" : st.tone === "fine" ? "text-accent" : "text-ink"}`}>{st.line}</p>

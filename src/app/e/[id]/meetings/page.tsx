@@ -25,7 +25,8 @@ export default async function Meetings({ params }: { params: Promise<{ id: strin
         }
       />
       <Note lead="Agenda before. Minutes after. Promises become steps.">
-        A meeting is an agenda before and minutes after. I write the agenda. You write what was said, in a few lines. Then add who promised what, and each promise becomes a step on the path with their name on it. That is how things stop falling through the cracks.
+        A meeting is an agenda before and minutes after. I write the agenda. You write what was said, in a few lines. Then add who promised what, and each promise becomes a step on the path with their name on it. That is how things stop falling through the cracks. Every meeting here, and every deadline on the path, is on the{" "}
+        <a href={`/e/${id}/calendar`} className="underline underline-offset-4">calendar</a> as well, which is the one page with every date on it.
       </Note>
 
       {meetings.length === 0 ? <p className="text-muted">No meetings yet. Even a party for twelve is better for one meeting at the kitchen table.</p> : null}
