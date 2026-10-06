@@ -2,7 +2,8 @@ import { loadEvent, personName } from "@/lib/events";
 import { SEATS } from "@/lib/knowledge";
 import { SEAT_MODES } from "@/lib/types";
 import { PageTitle, Note, Why } from "@/components/ui";
-import { fillSeat, leaveSeat, setSeatMode } from "../actions";
+import { CopyJoinLink } from "@/components/CopyJoinLink";
+import { fillSeat, leaveSeat, makeJoinLink, setSeatMode } from "../actions";
 
 export default async function Seats({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -57,9 +58,12 @@ export default async function Seats({ params }: { params: Promise<{ id: string }
                     <div key={h.id} className="row text-sm">
                       <span><span className="font-medium">{h.name}</span>{h.email ? <span className="text-muted"> · {h.email}</span> : null}{h.phone ? <span className="text-muted"> · {h.phone}</span> : null}</span>
                       {!b.readOnly ? (
-                        <form action={leaveSeat.bind(null, id, s.key, h.id)}>
-                          <button className="btn btn-sm" type="submit">Remove</button>
-                        </form>
+                        <span className="flex items-start gap-2">
+                          {h.email ? <CopyJoinLink who={h.name} action={makeJoinLink.bind(null, id, h.id)} /> : null}
+                          <form action={leaveSeat.bind(null, id, s.key, h.id)}>
+                            <button className="btn btn-sm" type="submit">Remove</button>
+                          </form>
+                        </span>
                       ) : null}
                     </div>
                   ))
@@ -78,7 +82,7 @@ export default async function Seats({ params }: { params: Promise<{ id: string }
           );
         })}
       </div>
-      <Why label="What happens when I add someone">They get an email from Jollimo with the job in plain words and a link. They sign in with that same email and see this event. No password.</Why>
+      <Why label="What happens when I add someone">They get an email from Jollimo with the job in plain words and a link. They press it and they are in, with no password and nothing to set up. If the email does not arrive, or they would rather you sent it, press Copy join link beside their name and send it yourself by WeChat, WhatsApp or a text. A link works once, so press again for a fresh one.</Why>
     </div>
   );
 }

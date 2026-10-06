@@ -15,7 +15,8 @@ let lastFetch = 0;
 
 // Free API, no key needed. Returns rates relative to SGD.
 async function fetchRates(): Promise<Record<string, number>> {
-  const resp = await fetch("https://open.er-api.com/v6/latest/SGD");
+  // Never let a slow rate API hold up someone starting an event.
+  const resp = await fetch("https://open.er-api.com/v6/latest/SGD", { signal: AbortSignal.timeout(3000) });
   if (!resp.ok) throw new Error("API returned " + resp.status);
   const data = await resp.json();
   if (data.result !== "success") throw new Error("API result: " + data.result);
@@ -35,7 +36,10 @@ export async function rateFor(currency: string): Promise<number> {
       cached = await fetchRates();
       lastFetch = now;
     } catch {
+      // Back off for the hour as well. Otherwise an API that is down adds its timeout to
+      // every single conversion, and starting an event in a foreign currency crawls.
       cached = { ...FALLBACK };
+      lastFetch = now;
     }
   }
   return cached[currency] ?? FALLBACK[currency] ?? 1;

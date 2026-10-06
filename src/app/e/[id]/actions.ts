@@ -1,11 +1,11 @@
-﻿"use server";
+"use server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { Currency, Event, MoneyDirection, Phase, SeatKey, SeatMode, Step, Supplier } from "@/lib/types";
 import { CURRENCIES, SEAT_KEYS, SEAT_MODES, STAGES, EVENT_TYPE_KEYS, type Stage } from "@/lib/types";
 import { getStore, newId, newToken, now } from "@/lib/store";
-import { requireSession } from "@/lib/auth";
+import { requireSession, attachLogin } from "@/lib/auth";
 import { accessTo } from "@/lib/events";
 import { knowledgeFor, SEATS } from "@/lib/knowledge";
 import { shoppingFromRules } from "@/lib/quantities";
@@ -13,6 +13,8 @@ import { appUrl, sendMessage } from "@/lib/mail";
 import { chargeFee, retryFee, cardSetupUrl, stripeConfigured, hasCard } from "@/lib/fee";
 import { longDate, clockTime } from "@/lib/dates";
 import { defaultBrief, sponsorBrief } from "@/lib/briefs";
+import { removeTier as removeTierRow, saveTier as saveTierRow, toggleTicketCheckedIn } from "@/lib/ticketing";
+import { joinLink } from "@/lib/join";
 
 // Every change to an event comes through here. Each one checks who is asking and whether the event is read-only.
 
@@ -23,6 +25,11 @@ async function open(eventId: string, allowReadOnly = false) {
   const { event } = access;
   if (!allowReadOnly && (event.trialState === "read_only" || event.closedAt)) throw new Error("This event is read-only");
   const store = await getStore();
+  // Every change to an event comes through here, and this is the one write that must never
+  // happen during a page render: someone who was put in a seat after they had already
+  // signed in gets their login attached the first time they touch the event.
+  // See accessTo in lib/events.ts and attachLogin in lib/auth.ts.
+  if (access.needsAttach) await attachLogin(session, eventId);
   return { session, event, store, isOwner: access.isOwner };
 }
 
@@ -163,25 +170,34 @@ export async function fillSeat(eventId: string, fd: FormData) {
   const key = seat(fd);
   const name = str(fd, "name");
   const email = str(fd, "email").toLowerCase();
+  const phone = str(fd, "phone");
   if (!name) return;
   const s = await store.findOne("seats", { eventId, key });
   if (!s) return;
   let person = email ? await store.findOne("people", { eventId, email }) : null;
   if (!person) {
-    person = await store.insert("people", { id: newId(), eventId, name, email, role: "seat", userId: null, token: newToken(), createdAt: now() });
-  } else if (person.role !== "seat") {
-    await store.update("people", person.id, { role: "seat" });
+    person = await store.insert("people", { id: newId(), eventId, name, email, phone, role: "seat", userId: null, token: newToken(), createdAt: now() });
+  } else {
+    const upd: Record<string, string> = {};
+    if (person.role !== "seat") upd.role = "seat";
+    if (phone && phone !== person.phone) upd.phone = phone;
+    if (Object.keys(upd).length) await store.update("people", person.id, upd);
   }
   if (!s.personIds.includes(person.id)) await store.update("seats", s.id, { personIds: [...s.personIds, person.id] });
   if (email) {
-    const link = `${appUrl()}/welcome?next=${encodeURIComponent(`/e/${eventId}`)}`;
+    // An invitation to help is also an invitation to join. One press signs them in, makes
+    // their account if they have never been here, and lands them on this event. See lib/join.ts.
+    // Without Supabase (on your own machine) there is nothing to sign in to, so the old
+    // welcome page stays as the fallback.
+    const join = await joinLink(email, `/e/${eventId}`);
+    const link = join?.url ?? `${appUrl()}/welcome?next=${encodeURIComponent(`/e/${eventId}`)}`;
     await sendMessage({
       eventId,
       kind: "seat",
       toName: name,
       toEmail: email,
       subject: `${event.name}. You are ${SEATS[key].name.toLowerCase()}.`,
-      body: `Hello ${name.split(" ")[0]},\n\n${session.account.name || "The organiser"} has put you in the ${SEATS[key].name.toLowerCase()} seat for ${event.name} on ${longDate(event.date)}.\n\nHere is the job in plain words. ${SEATS[key].job}\n\nPress the link below. It explains the three steps, and the first one is signing in with this same email address. There is no password.\n\nJollimo`,
+      body: `Hello ${name.split(" ")[0]},\n\n${session.account.name || "The organiser"} has put you in the ${SEATS[key].name.toLowerCase()} seat for ${event.name} on ${longDate(event.date)}.\n\nHere is the job in plain words. ${SEATS[key].job}\n\nPress the link below and you are in. No password, and no account to set up: it signs you in with this same email address and takes you straight to ${event.name}, where your first three things are waiting.\n\nJollimo`,
       link,
     });
   }
@@ -194,6 +210,21 @@ export async function leaveSeat(eventId: string, seatKey: SeatKey, personId: str
   if (!s) return;
   await store.update("seats", s.id, { personIds: s.personIds.filter((p) => p !== personId) });
   done(eventId, "", "Removed");
+}
+
+// A join link for one seat holder, to send yourself: WeChat, WhatsApp, a text message, or an
+// email of your own. Same link Jollimo puts in the invitation, made on demand.
+//
+// On demand matters. An invite link creates an auth user, so making one for every name when
+// the page draws would leave accounts behind for people nobody has asked yet.
+export async function makeJoinLink(eventId: string, personId: string): Promise<{ ok: boolean; url?: string; reason?: string }> {
+  const { store } = await open(eventId);
+  const person = await store.get("people", personId);
+  if (!person || person.eventId !== eventId) return { ok: false, reason: "That person is not on this event" };
+  if (!person.email) return { ok: false, reason: "Add their email address first, then I can make a link" };
+  const join = await joinLink(person.email, `/e/${eventId}`);
+  if (!join) return { ok: false, reason: "I could not make a link just now" };
+  return { ok: true, url: join.url };
 }
 
 export async function setSeatMode(eventId: string, seatKey: SeatKey, fd: FormData) {
@@ -773,50 +804,26 @@ export async function reopenEvent(eventId: string) {
 }
 
 // ─── Ticketing ──────────────────────────────────────────────────
+// One copy of each rule, in lib/ticketing.ts, next to the ordering and the lookups. These
+// do the two things an action is for: check who is asking and whether the event is
+// read-only, then revalidate and say what happened.
 
 export async function saveTier(eventId: string, fd: FormData) {
-  const { store } = await open(eventId);
-  const id = str(fd, "id");
-  const name = str(fd, "name");
-  if (!name) return;
-  const price = Math.max(0, num(fd, "price"));
-  const quantity = Math.max(0, Math.round(num(fd, "quantity")));
-  const perPersonLimit = Math.max(0, Math.round(num(fd, "perPersonLimit")));
-  const description = str(fd, "description").slice(0, 500);
-  const sortOrder = Math.round(num(fd, "sortOrder"));
-
-  if (id) {
-    const existing = await store.get("ticket_tiers", id);
-    if (!existing || existing.eventId !== eventId) return;
-    await store.update("ticket_tiers", id, { name, description, price, quantity, perPersonLimit, sortOrder });
-  } else {
-    await store.insert("ticket_tiers", {
-      id: newId(), eventId, name, description, price, quantity, perPersonLimit, sortOrder, createdAt: now(),
-    });
-  }
+  await open(eventId);
+  if (!(await saveTierRow(eventId, fd))) return;
   done(eventId, "ticketing", "Saved");
 }
 
 export async function removeTier(eventId: string, tierId: string) {
-  const { store } = await open(eventId);
-  const t = await store.get("ticket_tiers", tierId);
-  if (!t || t.eventId !== eventId) return;
-  const sold = await store.list("tickets", { tierId });
-  if (sold.length > 0) return;
-  await store.remove("ticket_tiers", tierId);
+  await open(eventId);
+  if (!(await removeTierRow(eventId, tierId))) return;
   done(eventId, "ticketing", "Removed");
 }
 
 export async function checkInTicket(eventId: string, ticketId: string) {
-  const { store } = await open(eventId, true);
-  const t = await store.get("tickets", ticketId);
-  if (!t || t.eventId !== eventId) return;
-  await store.update("tickets", ticketId, { checkedIn: !t.checkedIn, checkedInAt: t.checkedIn ? null : now() });
-  if (t.guestId) {
-    const guest = await store.get("guests", t.guestId);
-    if (guest && !guest.arrivedAt) {
-      await store.update("guests", t.guestId, { arrivedAt: t.checkedIn ? null : now() });
-    }
-  }
-  done(eventId, "day", t.checkedIn ? "Undone" : "Checked in");
+  // Read-only or closed is fine on this one: the door has to work on the day.
+  await open(eventId, true);
+  const checkedIn = await toggleTicketCheckedIn(eventId, ticketId);
+  if (checkedIn === null) return;
+  done(eventId, "day", checkedIn ? "Checked in" : "Undone");
 }

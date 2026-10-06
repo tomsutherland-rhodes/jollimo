@@ -20,9 +20,22 @@ async function sendLink(formData: FormData) {
     jar.set("jollimo_next", next, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 });
   }
   const sb = await supabaseServer();
-  const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: `${appUrl()}/auth/callback` } });
+  const { error } = await sb.auth.signInWithOtp({
+    email,
+    // Carry the destination on the link as well as in the cookie above.
+    options: { emailRedirectTo: `${appUrl()}/auth/callback?next=${encodeURIComponent(next)}` },
+  });
   if (error) redirect(`/welcome?err=${encodeURIComponent(error.message)}&next=${encodeURIComponent(next)}`);
   redirect(`/welcome?sent=${encodeURIComponent(email)}&next=${encodeURIComponent(next)}`);
+}
+
+// A dead link is the one thing that used to send someone round in a circle, so it gets a
+// sentence of its own rather than the bare word "expired".
+function errText(err: string): string {
+  if (err === "email") return "Type your email first.";
+  if (err === "expired") return "That link has already been used, or it has expired. A link works once. Type your email address below and I will send a fresh one.";
+  if (err === "link") return "That link was not complete. Type your email address below and I will send a fresh one.";
+  return err;
 }
 
 export default async function Welcome({ searchParams }: { searchParams: Promise<{ next?: string; sent?: string; err?: string }> }) {
@@ -54,7 +67,7 @@ export default async function Welcome({ searchParams }: { searchParams: Promise<
             <input type="hidden" name="next" value={safeNext} />
             <label className="label text-base" htmlFor="email">Type your email address</label>
             <input id="email" name="email" type="email" required className="field text-xl py-4" autoComplete="email" placeholder="you@example.com" autoFocus />
-            {err ? <p className="text-late">{err === "email" ? "Type your email first." : err}</p> : null}
+            {err ? <p className="text-late">{errText(err)}</p> : null}
             <button className="btn btn-accent text-xl px-8 py-4 self-start" type="submit">Send me the link</button>
           </form>
         )}

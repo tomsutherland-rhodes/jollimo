@@ -33,22 +33,34 @@ export interface Bundle {
   isOwner: boolean;
 }
 
+// Every id in the site is a uuid, because they all come from newId(). Postgres will not compare
+// a uuid column to anything that is not a uuid, so a made-up or mistyped id in a url has to be
+// turned away here rather than thrown back by the database as a 500.
+export function isEventId(id: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+}
+
 // Who may open an event. The account that owns it, or a person with a login who holds a seat in it.
-export async function accessTo(eventId: string, session: Session): Promise<{ event: Event; isOwner: boolean; person: Person | null } | null> {
+//
+// This is a read, and it is reached from loadEvent, which generateMetadata calls. So it must
+// not write. When someone was put in a seat after they had already signed in, it matches
+// them by email and says so with needsAttach; the write itself belongs to attachLogin in
+// lib/auth.ts, which runs at the action boundary or when a session is created.
+export async function accessTo(eventId: string, session: Session): Promise<{ event: Event; isOwner: boolean; person: Person | null; needsAttach: boolean } | null> {
+  if (!isEventId(eventId)) return null;
   const store = await getStore();
   const event = await store.get("events", eventId);
   if (!event) return null;
-  if (event.accountId === session.account.id) return { event, isOwner: true, person: null };
+  if (event.accountId === session.account.id) return { event, isOwner: true, person: null, needsAttach: false };
   const person = await store.findOne("people", { eventId, userId: session.account.id });
-  if (person) return { event, isOwner: false, person };
-  // Put in a seat after they had already signed in. Match by email and attach the login now.
+  if (person) return { event, isOwner: false, person, needsAttach: false };
   const byEmail = await store.findOne("people", { eventId, email: session.email.toLowerCase(), role: "seat" });
-  if (byEmail) {
-    await store.update("people", byEmail.id, { userId: session.account.id });
-    return { event, isOwner: false, person: { ...byEmail, userId: session.account.id } };
-  }
+  if (byEmail) return { event, isOwner: false, person: { ...byEmail, userId: session.account.id }, needsAttach: true };
   return null;
 }
+
+// The attach itself lives in lib/auth.ts with the rest of the session code, as attachLogin,
+// so the email-link callback, /join and the action boundary all share one implementation.
 
 // Every event this login may see: the ones it owns, plus the ones it holds a seat on.
 // The dashboard used to ask only for owned events, which is why a volunteer like Sage
@@ -73,7 +85,7 @@ async function loadEventUncached(eventId: string): Promise<Bundle> {
   if (!session) redirect("/login");
   const access = await accessTo(eventId, session);
   if (!access) notFound();
-  const { event, isOwner, person } = access;
+  const { event, isOwner, person, needsAttach } = access;
   const store = await getStore();
   const w = { eventId };
   const [seats, people, steps, money, meetings, guests, suppliers, runningOrder, shopping, planB, messages, fee, choices, ticketTiers] = await Promise.all([
@@ -92,6 +104,12 @@ async function loadEventUncached(eventId: string): Promise<Bundle> {
     store.list("weekly_choices", { eventId, userId: session.account.id }),
     store.list("ticket_tiers", w),
   ]);
+  // The attach write belongs to the action boundary, not to a render. This fills the gap in
+  // memory so the page is right on the first look: their login counts for this view before
+  // it is stored. See needsAttach in accessTo.
+  const view = needsAttach && person
+    ? people.map((p) => (p.id === person.id ? { ...p, userId: session.account.id } : p))
+    : people;
   const toGo = daysToGo(event.date);
   const mySeats = isOwner
     ? seats.filter((s) => s.mode !== "off").map((s) => s.key)
@@ -100,8 +118,8 @@ async function loadEventUncached(eventId: string): Promise<Bundle> {
     session,
     event,
     seats: seats.sort((a, b) => seatOrder(a.key) - seatOrder(b.key)),
-    people,
-    workers: buildWorkers(event, people, seats),
+    people: view,
+    workers: buildWorkers(event, view, seats),
     steps: steps.sort((a, b) => b.dueDay - a.dueDay),
     money,
     meetings: meetings.sort((a, b) => a.date.localeCompare(b.date)),

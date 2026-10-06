@@ -23,5 +23,8 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|fonts).*)"],
+  // /join is left out on purpose: it verifies its own token and writes its own session cookies,
+  // and two clients writing cookies in one request is how a fresh session gets clobbered by a
+  // stale refresh.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|fonts|join).*)"],
 };

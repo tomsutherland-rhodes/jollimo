@@ -1,6 +1,6 @@
 import type { Currency, Event, EventTypeKey, Fee, MoneyLine, PlanB, RunningOrderItem, Seat, SeatKey, Step } from "@/lib/types";
 import { CORE_SEATS, SEAT_KEYS } from "@/lib/types";
-import { CURRENCY_FACTOR, FEE_FLAT_SGD, knowledgeFor, roundMoney, tierFor } from "@/lib/knowledge";
+import { CURRENCY_FACTOR, FEE_FLAT_SGD, knowledgeFor, roundMoney } from "@/lib/knowledge";
 import { addMinutes, daysToGo } from "@/lib/dates";
 import { getStore, newId, newToken, now } from "@/lib/store";
 import { shoppingFromRules } from "@/lib/quantities";
@@ -26,7 +26,6 @@ export async function stampEvent(input: StartInput): Promise<Event> {
   const store = await getStore();
   const k = knowledgeFor(input.type);
   const t = now();
-  const tier = tierFor(input.headcount);
 
   const event: Event = {
     id: newId(),
@@ -43,7 +42,6 @@ export async function stampEvent(input: StartInput): Promise<Event> {
     rsvpBy: null,
     startTime: null,
     hotWeather: input.hotWeather,
-    feeTier: tier,
     comped: Boolean(input.comped),
     icon: k.icon,
     header: "",
@@ -101,9 +99,14 @@ export async function stampEvent(input: StartInput): Promise<Event> {
 
   // Money. Templates are in Singapore dollar sized numbers. Scaled to Joe's currency.
   const factor = CURRENCY_FACTOR[event.currency];
+  // One fee for every event, in Singapore dollars. The budget line shows the same fee in
+  // the event's own currency, at the live rate, so a rand or yuan budget adds up.
   const feeSGD = FEE_FLAT_SGD;
-  // Live rate for the fee, so S$50 shows as the right amount in any currency
   const feeConverted = event.currency === "SGD" ? feeSGD : await convertFee(feeSGD, event.currency);
+  // The line says which currency the fee is really charged in. On its own, a budget of ¥260 on a
+  // yuan event reads as "the fee is ¥260"; it is S$50, converted. Two events stamped before the
+  // conversion existed ended up reading as ¥50, which is what this is here to stop.
+  const feeTitle = `Jollimo event fee (S$${feeSGD})`;
   const lines: MoneyLine[] = k.budget
     .filter((b) => on.has(b.seat))
     .map((b) => {
@@ -113,7 +116,7 @@ export async function stampEvent(input: StartInput): Promise<Event> {
         id: newId(),
         eventId: event.id,
         seatKey: b.seat,
-        title: isFee && event.comped ? "Jollimo event fee, waived" : b.title,
+        title: isFee ? (event.comped ? `${feeTitle}, waived` : feeTitle) : b.title,
         direction: b.direction,
         budget: isFee ? Math.round(raw) : roundMoney(raw),
         promised: isFee ? Math.round(raw) : 0,
@@ -129,7 +132,6 @@ export async function stampEvent(input: StartInput): Promise<Event> {
   const fee: Fee = {
     id: newId(),
     eventId: event.id,
-    tier,
     amount: event.comped ? 0 : feeSGD,
     currency: "SGD",
     agreedAt: t,

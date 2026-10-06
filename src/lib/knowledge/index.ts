@@ -1,4 +1,4 @@
-import type { Currency, EventTypeKey, FeeTier } from "@/lib/types";
+import type { Currency, EventTypeKey } from "@/lib/types";
 import { BASE_BUDGET, BASE_QUANTITIES, BASE_RUNNING_ORDER, BASE_STEPS, BASE_WRONG } from "./base";
 import { EVENT_TYPES } from "./events";
 import type { EventTypeKnowledge } from "./types";
@@ -41,13 +41,11 @@ export const CURRENCY_SYMBOL: Record<Currency, string> = {
   ZAR: "R",
 };
 
-// The fee. One amount per event, charged in Singapore dollars.
-  export const FEE_FLAT_SGD = 50;
+// The fee. One amount per event, whoever is running it and however big it is: S$50,
+// charged in Singapore dollars. The owner's budget shows it in the event's own currency,
+// converted at the live rate in lib/rates.ts.
+export const FEE_FLAT_SGD = 50;
   
-  /** Every event is the same price now, whatever the headcount. */
-  export function tierFor(_headcount: number): FeeTier {
-    return "small";
-  }
 
 export function roundMoney(n: number): number {
   if (n >= 1000) return Math.round(n / 50) * 50;

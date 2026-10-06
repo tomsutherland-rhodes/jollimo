@@ -21,7 +21,9 @@ async function sendLink(formData: FormData) {
   const sb = await supabaseServer();
   const { error } = await sb.auth.signInWithOtp({
     email,
-    options: { emailRedirectTo: `${appUrl()}/auth/callback` },
+    // Carry the destination on the link itself as well as in the cookie above, so opening the
+    // email in a different browser still lands in the right place.
+    options: { emailRedirectTo: `${appUrl()}/auth/callback?next=${encodeURIComponent(next)}` },
   });
   if (error) redirect(`/login?err=${encodeURIComponent(error.message)}&next=${encodeURIComponent(next)}`);
   redirect(`/login?sent=${encodeURIComponent(email)}`);

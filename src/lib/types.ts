@@ -56,7 +56,6 @@ export type EventTypeKey = (typeof EVENT_TYPE_KEYS)[number];
 export const CURRENCIES = ["SGD", "ZAR", "CNY", "USD", "GBP", "EUR", "AUD"] as const;
 export type Currency = (typeof CURRENCIES)[number];
 
-export type FeeTier = "small" | "medium" | "large";
 export type TrialState = "trial" | "paid" | "read_only";
 
 export interface Account {
@@ -83,7 +82,6 @@ export interface Event {
   rsvpBy: string | null; // YYYY-MM-DD. The date guests are asked to reply by. Not every event sets one.
   startTime: string | null; // "18:30". When the day actually starts, which is not always midnight.
   hotWeather: boolean;
-  feeTier: FeeTier;
   comped: boolean; // the fee is waived for this event, by a code Tom gave out
   icon: string; // one emoji, picked by Joe, or the type's own
   header: string; // "preset:<key>" for a ready-made header, or the URL of a photo
@@ -115,6 +113,7 @@ export interface Person {
   eventId: string;
   name: string;
   email: string;
+  phone: string;
   role: PersonKind;
   userId: string | null;
   token: string;
@@ -272,7 +271,6 @@ export type FeeStatus = "agreed" | "charged" | "failed" | "waived";
 export interface Fee {
   id: string;
   eventId: string;
-  tier: FeeTier;
   amount: number; // in the fee currency
   currency: "SGD";
   agreedAt: string;

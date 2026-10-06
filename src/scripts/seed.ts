@@ -329,7 +329,7 @@ async function seedOne(ex: Example, accountId: string) {
   // Seats
   const seats = await store.list("seats", { eventId: event.id });
   for (const p of ex.seats) {
-    const person = await store.insert("people", { id: newId(), eventId: event.id, name: p.name, email: p.email, role: "seat", userId: null, token: newToken(), createdAt: stamp });
+    const person = await store.insert("people", { id: newId(), eventId: event.id, name: p.name, email: p.email, phone: "", role: "seat", userId: null, token: newToken(), createdAt: stamp });
     const seat = seats.find((s) => s.key === p.seat);
     if (seat) {
       await store.update("seats", seat.id, { personIds: [...seat.personIds, person.id], mode: "in_house" });

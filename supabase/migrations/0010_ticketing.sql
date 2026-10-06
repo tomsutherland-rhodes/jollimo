@@ -44,3 +44,8 @@ create table tickets (
 create index idx_tickets_event_checked on tickets(event_id, checked_in);
 create index idx_ticket_orders_event on ticket_orders(event_id);
 create index idx_ticket_tiers_event on ticket_tiers(event_id);
+
+-- RLS enabled, no policies — service-role bypasses, anon key denied (same as other tables)
+alter table ticket_tiers enable row level security;
+alter table ticket_orders enable row level security;
+alter table tickets enable row level security;

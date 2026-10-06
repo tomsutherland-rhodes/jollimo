@@ -1,15 +1,18 @@
-import type { Event, Ticket, TicketOrder, TicketOrderStatus, TicketTier } from "@/lib/types";
+import type { Event, Ticket, TicketOrder, TicketTier } from "@/lib/types";
 import { getStore, newId, newToken, now } from "@/lib/store";
 import { appUrl, sendMessage } from "@/lib/mail";
 import { longDate } from "@/lib/dates";
 
 // ─── Ticket tiers ───────────────────────────────────────────────
+// This is the only implementation of these rules. The server actions in
+// app/e/[id]/actions.ts wrap them: the action checks who is asking and whether the event is
+// read-only, and the data work lives here, once, next to the ordering and the lookups.
 
-export async function saveTier(eventId: string, fd: FormData): Promise<void> {
+export async function saveTier(eventId: string, fd: FormData): Promise<boolean> {
   const store = await getStore();
   const id = String(fd.get("id") ?? "").trim();
   const name = String(fd.get("name") ?? "").trim();
-  if (!name) return;
+  if (!name) return false;
   const price = Math.max(0, parseFloat(String(fd.get("price") ?? "0").replace(/[^0-9.]/g, "")) || 0);
   const quantity = Math.max(0, parseInt(String(fd.get("quantity") ?? "0"), 10) || 0);
   const perPersonLimit = Math.max(0, parseInt(String(fd.get("perPersonLimit") ?? "0"), 10) || 0);
@@ -18,23 +21,25 @@ export async function saveTier(eventId: string, fd: FormData): Promise<void> {
 
   if (id) {
     const existing = await store.get("ticket_tiers", id);
-    if (!existing || existing.eventId !== eventId) return;
+    if (!existing || existing.eventId !== eventId) return false;
     await store.update("ticket_tiers", id, { name, description, price, quantity, perPersonLimit, sortOrder });
   } else {
     await store.insert("ticket_tiers", {
       id: newId(), eventId, name, description, price, quantity, perPersonLimit, sortOrder, createdAt: now(),
     });
   }
+  return true;
 }
 
-export async function removeTier(eventId: string, tierId: string): Promise<void> {
+export async function removeTier(eventId: string, tierId: string): Promise<boolean> {
   const store = await getStore();
   const t = await store.get("ticket_tiers", tierId);
-  if (!t || t.eventId !== eventId) return;
+  if (!t || t.eventId !== eventId) return false;
   // Only allow removal if no tickets have been sold for this tier
   const sold = await store.list("tickets", { tierId });
-  if (sold.length > 0) return;
+  if (sold.length > 0) return false;
   await store.remove("ticket_tiers", tierId);
+  return true;
 }
 
 // ─── Ordering ───────────────────────────────────────────────────
@@ -132,28 +137,27 @@ async function sendTicketConfirmation(event: Event, order: TicketOrder, tickets:
 
 // ─── Check-in ───────────────────────────────────────────────────
 
-export async function checkIn(ticketId: string): Promise<boolean> {
+/**
+ * Tick a ticket in, or out again if it was already in. Returns the new state, or null when
+ * the ticket is not this event's.
+ *
+ * The guest behind the ticket follows the ticket: checking in marks them arrived, undoing
+ * clears it. Otherwise the door count and the door list disagree, and the treasurer's
+ * number is wrong. (The old version only ever wrote on the way in, so an undo left the
+ * guest standing there counted.)
+ */
+export async function toggleTicketCheckedIn(eventId: string, ticketId: string): Promise<boolean | null> {
   const store = await getStore();
   const t = await store.get("tickets", ticketId);
-  if (!t || t.checkedIn) return false;
-  await store.update("tickets", ticketId, { checkedIn: true, checkedInAt: now() });
-
-  // Also mark the guest as arrived
+  if (!t || t.eventId !== eventId) return null;
+  const checkedIn = !t.checkedIn;
+  await store.update("tickets", ticketId, { checkedIn, checkedInAt: checkedIn ? now() : null });
   if (t.guestId) {
     const guest = await store.get("guests", t.guestId);
-    if (guest && !guest.arrivedAt) {
-      await store.update("guests", t.guestId, { arrivedAt: now() });
-    }
+    if (guest && checkedIn && !guest.arrivedAt) await store.update("guests", t.guestId, { arrivedAt: now() });
+    if (guest && !checkedIn && guest.arrivedAt) await store.update("guests", t.guestId, { arrivedAt: null });
   }
-  return true;
-}
-
-export async function undoCheckIn(ticketId: string): Promise<boolean> {
-  const store = await getStore();
-  const t = await store.get("tickets", ticketId);
-  if (!t || !t.checkedIn) return false;
-  await store.update("tickets", ticketId, { checkedIn: false, checkedInAt: null });
-  return true;
+  return checkedIn;
 }
 
 // ─── Lookup ─────────────────────────────────────────────────────
