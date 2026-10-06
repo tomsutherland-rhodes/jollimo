@@ -41,6 +41,13 @@ Supabase gives you Postgres, sign in by email link, and more than one person at 
 
 Stripe takes the fee. A Singapore account. Paste the secret key in. Joe puts a card on file with Stripe Checkout when he starts an event, and the fee is charged off-session when the event goes live. If that fails the event goes read-only until he fixes the card.
 
+When the keys arrive, in this order:
+
+1. Put `STRIPE_SECRET_KEY` in `.env.local`, and in Vercel's settings.
+2. Run `npm run stripe:check`. It reports whether the key is live or test, which account it belongs to, whether that account is in Singapore and charging in SGD, and it puts the exact S$50 charge the app makes through the API. Against a test key it refunds it immediately; against a live key it only reads, and says so.
+3. Start an event and take it live. The card goes on file through Checkout, and the fee is charged at go-live. In test mode use card `4242 4242 4242 4242`, any future date, any CVC.
+4. `STRIPE_WEBHOOK_SECRET` is only needed once guest ticket money goes through the site. Until then the fee is charged and confirmed in one call, so there is nothing asynchronous to wait for. `.env.example` says where the endpoint goes.
+
 Resend sends the email. Paste the key and a from address in, on a domain you have verified with Resend.
 
 Vercel hosts it. Import the repository, set the region to Singapore (sin1), add the same environment variables, and deploy. Set `NEXT_PUBLIC_APP_URL` to the real address so the links in emails work.

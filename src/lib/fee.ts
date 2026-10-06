@@ -89,18 +89,27 @@ export async function chargeFee(event: Event): Promise<{ ok: boolean; reason?: s
 
   try {
     const s = await stripe();
-    const pi = await s.paymentIntents.create({
-      amount: Math.round(amount * 100),
-      currency: "sgd",
-      customer: account.stripeCustomerId,
-      payment_method: account.stripePaymentMethodId,
-      off_session: true,
-      confirm: true,
-      description: `Jollimo event fee, ${event.name}`,
-      metadata: { eventId: event.id, feeId: fee.id },
-    });
-if (pi.status === "succeeded") {
-        await store.update("fees", fee.id, { amount, status: "charged", chargedAt: now(), stripePaymentIntentId: pi.id, failure: null });
+    // An idempotency key, so a double-press of Go live cannot charge twice: two clicks inside the
+    // same minute carry the same key and Stripe returns the first result instead of taking the
+    // money again. The minute is what makes this work both ways — it collapses a double click, and
+    // it still lets a genuine later attempt through, when somebody has fixed the card and pressed
+    // try again. Stripe remembers a key for 24 hours.
+    const bucket = Math.floor(Date.now() / 60000);
+    const pi = await s.paymentIntents.create(
+      {
+        amount: Math.round(amount * 100),
+        currency: "sgd",
+        customer: account.stripeCustomerId,
+        payment_method: account.stripePaymentMethodId,
+        off_session: true,
+        confirm: true,
+        description: `Jollimo event fee, ${event.name}`,
+        metadata: { eventId: event.id, feeId: fee.id },
+      },
+      { idempotencyKey: `fee-${fee.id}-${bucket}` },
+    );
+    if (pi.status === "succeeded") {
+      await store.update("fees", fee.id, { amount, status: "charged", chargedAt: now(), stripePaymentIntentId: pi.id, failure: null });
       await store.update("events", event.id, { trialState: "paid" });
       await markFeeLine(event.id);
       return { ok: true };
@@ -116,7 +125,7 @@ if (pi.status === "succeeded") {
   }
 }
 
-async function markFeeLine(eventId: string) {
+export async function markFeeLine(eventId: string) {
   const store = await getStore();
   const line = await store.findOne("money_lines", { eventId, isFee: true });
   if (line) await store.update("money_lines", line.id, { spent: line.budget, promised: line.budget });
