@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { loadEvent, STAGE_LABEL, personName } from "@/lib/events";
 import { statusFor } from "@/lib/status";
-import { EVENT_TYPES, SEATS } from "@/lib/knowledge";
+import { EVENT_TYPES } from "@/lib/knowledge";
+import { seatLabel, seatLabelLower } from "@/lib/seats";
 import { fmt, totals } from "@/lib/money";
 import { longDate, dueLabel, shortDate } from "@/lib/dates";
 import { PathStrip, Note, SeatTag, Why } from "@/components/ui";
@@ -9,12 +10,12 @@ import { headerStyle, iconFor } from "@/lib/look";
 import { AutoSaveForm } from "@/components/AutoSaveForm";
 import { goLive, toggleStep, chooseThisWeek, resetMyWeek, saveStepText } from "./actions";
 import { DraggableBanner } from "@/components/DraggableBanner";
-import type { Step } from "@/lib/types";
+import type { Seat, Step } from "@/lib/types";
 
 // Where the three things this week actually gets chosen. Left alone, Jollimo keeps
 // picking by due date, which is a reasonable guess and not the same thing as a
 // decision. Two answers per step, and both are remembered: in, or deliberately out.
-function ChooseWeek({ id, said, open }: { id: string; said: Map<string, boolean>; open: Step[] }) {
+function ChooseWeek({ id, said, open, seats }: { id: string; said: Map<string, boolean>; open: Step[]; seats: Seat[] }) {
   const decided = [...said.entries()].length;
   return (
     <details className="why">
@@ -36,7 +37,7 @@ function ChooseWeek({ id, said, open }: { id: string; said: Map<string, boolean>
             return (
               <div key={s.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-2 py-3 border-b border-rule">
                 <span className="flex-1 text-sm">{s.title}</span>
-                <SeatTag seat={s.seatKey} />
+                <SeatTag seat={s.seatKey} label={seatLabel(seats, s.seatKey)} />
                 <span className="flex gap-2">
                   <form action={chooseThisWeek.bind(null, id, s.id)}>
                     <input type="hidden" name="picked" value="yes" />
@@ -139,7 +140,7 @@ export default async function EventHome({ params }: { params: Promise<{ id: stri
                       {s.note ? <Why>{s.note}</Why> : null}
                       {s.decision ? <span className="text-sm"><span className="text-muted">Decided.</span> {s.decision}</span> : null}
                       <span className="text-sm text-muted">
-                        <SeatTag seat={s.seatKey} /> · {overdue ? <span className="text-late font-medium">Was due {dueLabel(s.dueDay, b.event.date)}</span> : `By ${dueLabel(s.dueDay, b.event.date)}`}
+                        <SeatTag seat={s.seatKey} label={seatLabel(b.seats, s.seatKey)} /> · {overdue ? <span className="text-late font-medium">Was due {dueLabel(s.dueDay, b.event.date)}</span> : `By ${dueLabel(s.dueDay, b.event.date)}`}
                       </span>
                       {!b.readOnly ? (
                         <details className="why">
@@ -181,13 +182,13 @@ export default async function EventHome({ params }: { params: Promise<{ id: stri
               })}
             </div>
           )}
-          {!b.readOnly ? <ChooseWeek id={id} said={said} open={candidates} /> : null}
+          {!b.readOnly ? <ChooseWeek id={id} said={said} open={candidates} seats={b.seats} /> : null}
           <Link href={`${base}/steps`} className="text-sm font-medium underline underline-offset-4">See everything still to do</Link>
 
           {openSeats.length > 0 && !b.event.closedAt ? (
             <Note lead={(() => {
               const first = EVENT_TYPES[b.event.type].firstSeats.filter((k) => openSeats.some((s) => s.key === k));
-              const names = first.map((k) => SEATS[k].name.toLowerCase());
+              const names = first.map((k) => seatLabelLower(b.seats, k));
               const firstText = names.length === 0 ? "" : names.length === 1 ? names[0] : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
               return (
                 <>
@@ -263,7 +264,7 @@ export default async function EventHome({ params }: { params: Promise<{ id: stri
                     : b.seats
                         .filter((s) => s.mode !== "off" && s.personIds.length > 0)
                         .slice(0, 2)
-                        .map((s) => `${personName(b.people, s.personIds[0]).split(" ")[0]}, ${SEATS[s.key].name.toLowerCase()}`)
+                        .map((s) => `${personName(b.people, s.personIds[0]).split(" ")[0]}, ${seatLabelLower(b.seats, s.key)}`)
                         .join(". ")}
                 </span>
               </Link>

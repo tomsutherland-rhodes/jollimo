@@ -3,7 +3,7 @@ import { getStore } from "@/lib/store";
 import { daysToGo, dueLabel } from "@/lib/dates";
 import { appUrl, sendMessage } from "@/lib/mail";
 import { statusFor } from "@/lib/status";
-import { SEATS } from "@/lib/knowledge";
+import { seatLabelLower } from "@/lib/seats";
 import { chatAll } from "@/lib/chat";
 
 // Monday morning. Joe does not come to the site. The site goes to Joe.
@@ -55,7 +55,7 @@ export async function weeklyForEvent(eventId: string, onlyEmail?: string): Promi
     const things = st.three
       .map((s, i) => `${i + 1}. ${s.title}${s.dueDay > toGo ? " (late)" : ` by ${dueLabel(s.dueDay, event.date)}`}\n   ${base}${s.link ? "/" + s.link : "/steps"}`)
       .join("\n\n");
-    const seatLine = r.seats ? `You are ${r.seats.map((k) => SEATS[k].name.toLowerCase()).join(" and ")}.` : "";
+    const seatLine = r.seats ? `You are ${r.seats.map((k) => seatLabelLower(seats, k)).join(" and ")}.` : "";
     const when = toGo === 0 ? "Today." : toGo === 1 ? "Tomorrow." : toGo > 0 ? `${toGo} days to go.` : "It has happened.";
     // Anything said in the chat since this person last opened it, or the last week if they have
     // never opened it. Compared as dates: Postgres and this app write timestamps differently.

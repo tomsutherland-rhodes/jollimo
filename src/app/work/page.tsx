@@ -82,7 +82,7 @@ export default async function Work({ searchParams }: { searchParams: Promise<{ e
         </div>
 
         {live.map((d) => {
-          const buckets = bucketByRole(d.steps, d.workers, namedOnSeats(d.people, d.seats));
+          const buckets = bucketByRole(d.steps, d.workers, namedOnSeats(d.people, d.seats), d.seats);
           if (!buckets.length) return null;
           return (
             <div key={d.event.id} className="flex flex-col gap-4">
@@ -144,7 +144,7 @@ export default async function Work({ searchParams }: { searchParams: Promise<{ e
                   <div key={g.worker.userId} className="md:col-span-6 flex flex-col gap-2">
                     <div className="flex items-baseline gap-2">
                       <span className="font-medium text-lg">{g.worker.name}</span>
-                      {g.worker.roleName ? <SeatTag seat={g.worker.roleKey!} /> : null}
+                      {g.worker.roleName ? <SeatTag seat={g.worker.roleKey!} label={g.worker.roleName} /> : null}
                       {g.worker.isOwner ? <span className="text-sm text-muted">owner</span> : null}
                     </div>
                     <div className="rule-top">

@@ -1,5 +1,6 @@
 import { loadEvent } from "@/lib/events";
-import { SEATS, EVENT_TYPES } from "@/lib/knowledge";
+import { EVENT_TYPES } from "@/lib/knowledge";
+import { seatLabel } from "@/lib/seats";
 import { fmt, totals, verdict } from "@/lib/money";
 import { longDate } from "@/lib/dates";
 import { Note } from "@/components/ui";
@@ -61,7 +62,7 @@ export default async function Report({ params }: { params: Promise<{ id: string 
             <thead><tr className="text-left text-muted border-b border-ink"><th className="py-2 font-medium">Line</th><th className="py-2 font-medium">Seat</th><th className="py-2 font-medium text-right">Planned</th><th className="py-2 font-medium text-right">Promised</th><th className="py-2 font-medium text-right">Received</th></tr></thead>
             <tbody>
               {inn.map((l) => (
-                <tr key={l.id} className="border-b border-rule"><td className="py-2">{l.title}</td><td className="py-2 text-muted">{SEATS[l.seatKey].name}</td><td className="py-2 text-right num">{fmt(l.budget, cur)}</td><td className="py-2 text-right num">{fmt(l.promised, cur)}</td><td className="py-2 text-right num font-medium">{fmt(l.received, cur)}</td></tr>
+                <tr key={l.id} className="border-b border-rule"><td className="py-2">{l.title}</td><td className="py-2 text-muted">{seatLabel(b.seats, l.seatKey)}</td><td className="py-2 text-right num">{fmt(l.budget, cur)}</td><td className="py-2 text-right num">{fmt(l.promised, cur)}</td><td className="py-2 text-right num font-medium">{fmt(l.received, cur)}</td></tr>
               ))}
               <tr className="font-semibold"><td className="py-2" colSpan={2}>Total</td><td className="py-2 text-right num">{fmt(t.budgetIn, cur)}</td><td className="py-2 text-right num">{fmt(t.received + t.owedToUs, cur)}</td><td className="py-2 text-right num">{fmt(t.received, cur)}</td></tr>
             </tbody>
@@ -76,7 +77,7 @@ export default async function Report({ params }: { params: Promise<{ id: string 
           <thead><tr className="text-left text-muted border-b border-ink"><th className="py-2 font-medium">Line</th><th className="py-2 font-medium">Seat</th><th className="py-2 font-medium text-right">Planned</th><th className="py-2 font-medium text-right">Agreed</th><th className="py-2 font-medium text-right">Spent</th></tr></thead>
           <tbody>
             {out.map((l) => (
-              <tr key={l.id} className={`border-b border-rule ${l.isFee ? "text-muted" : ""}`}><td className="py-2">{l.title}</td><td className="py-2 text-muted">{SEATS[l.seatKey].name}</td><td className="py-2 text-right num">{fmt(l.budget, cur)}</td><td className="py-2 text-right num">{fmt(l.promised, cur)}</td><td className="py-2 text-right num font-medium">{fmt(l.spent, cur)}</td></tr>
+              <tr key={l.id} className={`border-b border-rule ${l.isFee ? "text-muted" : ""}`}><td className="py-2">{l.title}</td><td className="py-2 text-muted">{seatLabel(b.seats, l.seatKey)}</td><td className="py-2 text-right num">{fmt(l.budget, cur)}</td><td className="py-2 text-right num">{fmt(l.promised, cur)}</td><td className="py-2 text-right num font-medium">{fmt(l.spent, cur)}</td></tr>
             ))}
             <tr className="font-semibold"><td className="py-2" colSpan={2}>Total</td><td className="py-2 text-right num">{fmt(t.budgetOut, cur)}</td><td className="py-2 text-right num">{fmt(t.spent + t.promisedOut, cur)}</td><td className="py-2 text-right num">{fmt(t.spent, cur)}</td></tr>
           </tbody>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { loadEvent } from "@/lib/events";
-import { SEATS } from "@/lib/knowledge";
+import { seatLabel } from "@/lib/seats";
 import { fmt, totals, verdict } from "@/lib/money";
 import type { Currency, MoneyDirection, MoneyLine, SeatKey } from "@/lib/types";
 import { PageTitle, Note, Why } from "@/components/ui";
@@ -29,7 +29,7 @@ function Line({ l, id, seats, readOnly, currency }: { l: MoneyLine; id: string; 
       <div className="grid grid-cols-3 sm:grid-cols-[1fr_110px_110px_110px_auto] gap-2 items-center py-3 border-b border-rule text-muted">
         <div className="col-span-3 sm:col-span-1 flex flex-col gap-1">
           <span>{l.title}</span>
-          <span className="text-xs">{SEATS[l.seatKey].name} · set by Jollimo</span>
+          <span className="text-xs">{seatLabel(seats, l.seatKey)} · set by Jollimo</span>
         </div>
         <span className="flex flex-col text-xs"><span className="sm:hidden">Budget</span><span className="num text-base text-ink">{fmt(l.budget, currency)}</span></span>
         <span className="flex flex-col text-xs"><span className="sm:hidden">Agreed</span><span className="num text-base text-ink">{fmt(l.promised, currency)}</span></span>
@@ -45,7 +45,7 @@ function Line({ l, id, seats, readOnly, currency }: { l: MoneyLine; id: string; 
         <input name="title" className="field min-h-[44px] flex-1" defaultValue={l.title} readOnly={ro} />
         <select name="seat" className="seat-pill" defaultValue={l.seatKey} disabled={ro} aria-label="Role">
           {seats.map((s) => (
-            <option key={s.key} value={s.key}>{SEATS[s.key].name}</option>
+            <option key={s.key} value={s.key}>{seatLabel(seats, s.key)}</option>
           ))}
         </select>
         {!l.isFee && !readOnly ? <button className="btn btn-sm sm:!hidden" formAction={removeMoneyLine.bind(null, id, l.id)} type="submit" aria-label="Remove">×</button> : null}
@@ -77,7 +77,7 @@ export default async function Money({ params }: { params: Promise<{ id: string }
   return (
     <div className="flex flex-col gap-10">
       <PageTitle
-        eyebrow="Treasurer"
+        eyebrow={seatLabel(b.seats, "treasurer")}
         title="Money"
         right={
           <>
@@ -115,7 +115,7 @@ export default async function Money({ params }: { params: Promise<{ id: string }
             <input name="title" className="field" placeholder="Add something going out" required />
             <select name="seat" className="field sm:w-44" defaultValue="treasurer">
               {b.seats.filter((s) => s.mode !== "off").map((s) => (
-                <option key={s.key} value={s.key}>{SEATS[s.key].name}</option>
+                <option key={s.key} value={s.key}>{seatLabel(b.seats, s.key)}</option>
               ))}
             </select>
             <input name="budget" className="field sm:w-32 num" placeholder="Budget" inputMode="decimal" />
@@ -138,7 +138,7 @@ export default async function Money({ params }: { params: Promise<{ id: string }
             <input name="title" className="field" placeholder="Add something coming in" required />
             <select name="seat" className="field sm:w-44" defaultValue="treasurer">
               {b.seats.filter((s) => s.mode !== "off").map((s) => (
-                <option key={s.key} value={s.key}>{SEATS[s.key].name}</option>
+                <option key={s.key} value={s.key}>{seatLabel(b.seats, s.key)}</option>
               ))}
             </select>
             <input name="budget" className="field sm:w-32 num" placeholder="Expected" inputMode="decimal" />

@@ -56,8 +56,10 @@ export function SectionTitle({ children, right }: { children: ReactNode; right?:
   );
 }
 
-export function SeatTag({ seat }: { seat: SeatKey }) {
-  return <span className="eyebrow-pill">{SEATS[seat].name}</span>;
+export function SeatTag({ seat, label }: { seat: SeatKey; label?: string | null }) {
+  // The label is passed in where the caller has the event's seats, so a renamed role shows its own
+  // name here too. Without it, this falls back to Jollimo's name for the seat.
+  return <span className="eyebrow-pill">{label || SEATS[seat].name}</span>;
 }
 
 // Who did it, and in what role, and when. Deliberately quiet text rather than a badge

@@ -1,5 +1,5 @@
 import { loadEvent } from "@/lib/events";
-import { SEATS } from "@/lib/knowledge";
+import { seatLabel } from "@/lib/seats";
 import { SEAT_KEYS, type SeatKey } from "@/lib/types";
 import { PageTitle, Note } from "@/components/ui";
 import { PrintButton } from "@/components/PrintButton";
@@ -15,11 +15,11 @@ const PHASES = [
 export default async function RunningOrder({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const b = await loadEvent(id);
-  const whoName = (w: string) => (SEAT_KEYS.includes(w as SeatKey) ? SEATS[w as SeatKey].name : w);
+  const whoName = (w: string) => (SEAT_KEYS.includes(w as SeatKey) ? seatLabel(b.seats, w as SeatKey) : w);
 
   return (
     <div className="flex flex-col gap-10">
-      <PageTitle eyebrow="Programme" title="Running order" right={<PrintButton label="Print it" />} />
+      <PageTitle eyebrow={seatLabel(b.seats, "programme")} title="Running order" right={<PrintButton label="Print it" />} />
       <Note lead="A first draft. Move things until it feels right.">
         Setup, the thing itself, pack down. A time, what happens, and who is on. I have put in a first draft for this kind of event. Move things until it feels right, then give everyone on it the same sheet with the same times. Changes save as you go.
       </Note>
@@ -41,7 +41,7 @@ export default async function RunningOrder({ params }: { params: Promise<{ id: s
                       <input name="what" className="field min-h-[44px]" defaultValue={r.what} readOnly={b.readOnly} />
                       <select name="who" className="field min-h-[44px]" defaultValue={r.who} disabled={b.readOnly}>
                         {b.seats.filter((x) => x.mode !== "off").map((x) => (
-                          <option key={x.key} value={x.key}>{SEATS[x.key].name}</option>
+                          <option key={x.key} value={x.key}>{seatLabel(b.seats, x.key)}</option>
                         ))}
                         {!SEAT_KEYS.includes(r.who as SeatKey) && r.who ? <option value={r.who}>{r.who}</option> : null}
                       </select>
@@ -65,7 +65,7 @@ export default async function RunningOrder({ params }: { params: Promise<{ id: s
               <input name="what" className="field" placeholder="What happens" required />
               <select name="who" className="field" defaultValue="programme">
                 {b.seats.filter((x) => x.mode !== "off").map((x) => (
-                  <option key={x.key} value={x.key}>{SEATS[x.key].name}</option>
+                  <option key={x.key} value={x.key}>{seatLabel(b.seats, x.key)}</option>
                 ))}
               </select>
               <select name="phase" className="field" defaultValue="main">

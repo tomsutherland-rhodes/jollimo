@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { loadEvent, personName } from "@/lib/events";
-import { SEATS } from "@/lib/knowledge";
+import { seatLabel } from "@/lib/seats";
 import { SEAT_KEYS, type SeatKey } from "@/lib/types";
 import { longDate } from "@/lib/dates";
 import { Note, SeatTag } from "@/components/ui";
@@ -11,7 +11,7 @@ export default async function Day({ params }: { params: Promise<{ id: string }> 
   const { id } = await params;
   const b = await loadEvent(id);
   const base = `/e/${id}`;
-  const whoName = (w: string) => (SEAT_KEYS.includes(w as SeatKey) ? SEATS[w as SeatKey].name : w);
+  const whoName = (w: string) => (SEAT_KEYS.includes(w as SeatKey) ? seatLabel(b.seats, w as SeatKey) : w);
   const arrived = b.guests.filter((g) => g.arrivedAt).reduce((a, g) => a + g.partySize, 0);
   const expected = b.guests.filter((g) => g.coming).reduce((a, g) => a + g.partySize, 0);
   const notReady = b.planB.filter((p) => !p.ready);
@@ -63,7 +63,7 @@ export default async function Day({ params }: { params: Promise<{ id: string }> 
                 <span className="text-lg font-medium">{p.problem}</span>
                 <span className="text-sm"><span className="text-muted">Spare.</span> {p.spare}</span>
                 <span className="text-sm"><span className="text-muted">Plan B.</span> {p.planB}</span>
-                <span className="text-xs text-muted"><SeatTag seat={p.seatKey} />{holders.find((h) => h.seat === p.seatKey)?.names.length ? ` · ${holders.find((h) => h.seat === p.seatKey)!.names.join(", ")}` : " · you"}</span>
+                <span className="text-xs text-muted"><SeatTag seat={p.seatKey} label={seatLabel(b.seats, p.seatKey)} />{holders.find((h) => h.seat === p.seatKey)?.names.length ? ` · ${holders.find((h) => h.seat === p.seatKey)!.names.join(", ")}` : " · you"}</span>
               </div>
               {!b.readOnly ? (
                 <form action={removePlanB.bind(null, id, p.id)}>
@@ -82,7 +82,7 @@ export default async function Day({ params }: { params: Promise<{ id: string }> 
               <input name="planB" className="field" placeholder="What we do if it happens" />
               <select name="seat" className="field" defaultValue="safety">
                 {b.seats.filter((x) => x.mode !== "off").map((x) => (
-                  <option key={x.key} value={x.key}>{SEATS[x.key].name}</option>
+                  <option key={x.key} value={x.key}>{seatLabel(b.seats, x.key)}</option>
                 ))}
               </select>
               <button className="btn btn-solid" type="submit">Add</button>
@@ -139,7 +139,7 @@ export default async function Day({ params }: { params: Promise<{ id: string }> 
         <div className="rule-top">
           {holders.map((h) => (
             <div key={h.seat} className="row text-sm">
-              <span>{SEATS[h.seat].name}</span>
+              <span>{seatLabel(b.seats, h.seat)}</span>
               <span className="font-medium text-right">{h.names.length ? h.names.join(", ") : b.session.account.name}</span>
             </div>
           ))}

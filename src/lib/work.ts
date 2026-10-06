@@ -1,4 +1,4 @@
-import { SEATS } from "@/lib/knowledge";
+import { seatLabel } from "@/lib/seats";
 import type { Event, Person, Seat, SeatKey, Step } from "@/lib/types";
 
 // Who did the work, worked out fresh every time the page draws.
@@ -26,7 +26,7 @@ export function buildWorkers(event: Event, people: Person[], seats: Seat[]): Wor
       userId: p.userId,
       name: p.name,
       roleKey: seat ? seat.key : null,
-      roleName: seat ? SEATS[seat.key].name : null,
+      roleName: seat ? seatLabel(seats, seat.key) : null,
       isOwner: p.userId === event.accountId,
     });
   }
@@ -105,12 +105,12 @@ export function namedOnSeats(people: Person[], seats: Seat[]): Map<SeatKey, stri
  * assignment column at all. This is the view that answers "is the work actually
  * happening" — a bucket with nobody in it is the thing worth seeing.
  */
-export function bucketByRole(steps: Step[], workers: Worker[], named: Map<SeatKey, string[]>): RoleBucket[] {
+export function bucketByRole(steps: Step[], workers: Worker[], named: Map<SeatKey, string[]>, seats: Seat[]): RoleBucket[] {
   const keys: (SeatKey | null)[] = [...new Set(steps.map((s) => s.seatKey ?? null))];
   return keys
     .map((roleKey) => ({
       roleKey,
-      roleName: roleKey ? SEATS[roleKey].name : "No role",
+      roleName: roleKey ? seatLabel(seats, roleKey) : "No role",
       worker: roleKey ? workers.find((w) => w.roleKey === roleKey) ?? null : null,
       named: roleKey ? named.get(roleKey) ?? [] : [],
       open: steps.filter((s) => !s.done && (s.seatKey ?? null) === roleKey),

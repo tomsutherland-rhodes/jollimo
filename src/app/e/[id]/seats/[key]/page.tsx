@@ -1,5 +1,6 @@
 import { loadEvent, personName } from "@/lib/events";
 import { SEATS } from "@/lib/knowledge";
+import { seatLabel } from "@/lib/seats";
 import { SEAT_KEYS, type SeatKey } from "@/lib/types";
 import { PageTitle, SeatTag } from "@/components/ui";
 import { fmt } from "@/lib/money";
@@ -25,7 +26,7 @@ export default async function RoleBrief({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="flex flex-col gap-10 max-w-2xl">
-      <PageTitle eyebrow={`${d.name} for ${b.event.name}`} title="Your role" />
+      <PageTitle eyebrow={`${seatLabel(b.seats, seatKey)} for ${b.event.name}`} title="Your role" />
 
       <div className="card flex flex-col gap-3">
         <p className="text-lg">{d.job}</p>
@@ -43,7 +44,7 @@ export default async function RoleBrief({ params }: { params: Promise<{ id: stri
             {mySteps.map((s) => (
               <div key={s.id} className={`flex flex-wrap items-baseline gap-x-3 gap-y-2 py-3 border-b border-rule ${s.done ? "opacity-50" : ""}`}>
                 <span className={`flex-1 ${s.done ? "line-through" : ""}`}>{s.title}</span>
-                <SeatTag seat={s.seatKey} />
+                <SeatTag seat={s.seatKey} label={seatLabel(b.seats, s.seatKey)} />
                 <span className="text-sm text-muted">{s.done ? "Done" : `By ${dueLabel(s.dueDay, b.event.date)}`}</span>
                 {s.link ? <a href={`/e/${id}/${s.link}`} className="btn btn-sm">Open</a> : null}
               </div>

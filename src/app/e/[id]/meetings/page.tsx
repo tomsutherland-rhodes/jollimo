@@ -1,5 +1,5 @@
 import { loadEvent } from "@/lib/events";
-import { SEATS } from "@/lib/knowledge";
+import { seatLabel } from "@/lib/seats";
 import { longDate, todayISO } from "@/lib/dates";
 import { PageTitle, Note } from "@/components/ui";
 import { addMeeting, addPromise, saveMinutes } from "../actions";
@@ -12,7 +12,7 @@ export default async function Meetings({ params }: { params: Promise<{ id: strin
   return (
     <div className="flex flex-col gap-10">
       <PageTitle
-        eyebrow="Secretary"
+        eyebrow={seatLabel(b.seats, "secretary")}
         title="Meetings"
         right={
           !b.readOnly ? (
@@ -70,7 +70,7 @@ export default async function Meetings({ params }: { params: Promise<{ id: strin
                   <input name="what" className="field" placeholder="Said they would do what" required />
                   <select name="seat" className="field" defaultValue="chair">
                     {b.seats.filter((x) => x.mode !== "off").map((x) => (
-                      <option key={x.key} value={x.key}>{SEATS[x.key].name}</option>
+                      <option key={x.key} value={x.key}>{seatLabel(b.seats, x.key)}</option>
                     ))}
                   </select>
                   <button className="btn" type="submit">Add the promise</button>

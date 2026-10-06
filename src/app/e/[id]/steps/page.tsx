@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { loadEvent, STAGE_LABEL } from "@/lib/events";
 import { SEAT_KEYS, STAGES, type Stage } from "@/lib/types";
-import { SEATS } from "@/lib/knowledge";
+import { seatLabel } from "@/lib/seats";
 import { dueLabel } from "@/lib/dates";
 import { PageTitle, SeatTag, Note, Why, Byline } from "@/components/ui";
 import { findWorker } from "@/lib/work";
@@ -33,7 +33,7 @@ export default async function Steps({ params, searchParams }: { params: Promise<
         <summary>By role</summary>
         <div className="flex flex-wrap gap-2 text-sm pt-3">
         {b.seats.filter((s) => s.mode !== "off").map((s) => (
-          <Link key={s.key} href={`${base}/steps?seat=${s.key}${stageFilter ? `&stage=${stageFilter}` : ""}`} className={`btn btn-sm ${seatFilter === s.key ? "btn-solid" : ""}`}>{SEATS[s.key].name}</Link>
+          <Link key={s.key} href={`${base}/steps?seat=${s.key}${stageFilter ? `&stage=${stageFilter}` : ""}`} className={`btn btn-sm ${seatFilter === s.key ? "btn-solid" : ""}`}>{seatLabel(b.seats, s.key)}</Link>
         ))}
         </div>
       </details>
@@ -60,7 +60,7 @@ export default async function Steps({ params, searchParams }: { params: Promise<
                       </AutoSaveForm>
                     ) : null}
                     <span className="text-sm text-muted">
-                      <SeatTag seat={s.seatKey} /> · {STAGE_LABEL[s.stage].name} · {overdue ? <span className="text-late font-medium">was due {dueLabel(s.dueDay, b.event.date)}</span> : `by ${dueLabel(s.dueDay, b.event.date)}`}
+                      <SeatTag seat={s.seatKey} label={seatLabel(b.seats, s.seatKey)} /> · {STAGE_LABEL[s.stage].name} · {overdue ? <span className="text-late font-medium">was due {dueLabel(s.dueDay, b.event.date)}</span> : `by ${dueLabel(s.dueDay, b.event.date)}`}
                       {s.source === "meeting" ? " · from a meeting" : s.source === "hand" ? " · added by you" : ""}
                     </span>
                   </div>
@@ -110,7 +110,7 @@ export default async function Steps({ params, searchParams }: { params: Promise<
               <div className="grid grid-cols-2 gap-3">
                 <select name="seat" className="field" defaultValue="chair">
                   {b.seats.filter((s) => s.mode !== "off").map((s) => (
-                    <option key={s.key} value={s.key}>{SEATS[s.key].name}</option>
+                    <option key={s.key} value={s.key}>{seatLabel(b.seats, s.key)}</option>
                   ))}
                 </select>
                 <select name="stage" className="field" defaultValue={stageFilter ?? "plan"}>

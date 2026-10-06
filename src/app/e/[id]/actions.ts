@@ -8,6 +8,7 @@ import { getStore, newId, newToken, now } from "@/lib/store";
 import { requireSession, attachLogin } from "@/lib/auth";
 import { accessTo } from "@/lib/events";
 import { knowledgeFor, SEATS } from "@/lib/knowledge";
+import { seatLabelLower } from "@/lib/seats";
 import { shoppingFromRules } from "@/lib/quantities";
 import { appUrl, sendMessage } from "@/lib/mail";
 import { chargeFee, retryFee, cardSetupUrl, stripeConfigured, hasCard } from "@/lib/fee";
@@ -231,13 +232,16 @@ export async function fillSeat(eventId: string, fd: FormData) {
     // welcome page stays as the fallback.
     const join = await joinLink(email, `/e/${eventId}`);
     const link = join?.url ?? `${appUrl()}/welcome?next=${encodeURIComponent(`/e/${eventId}`)}`;
+    // The seat row we already have is enough to resolve a renamed role, so the invitation uses the
+    // name the organiser chose rather than Jollimo's name for the seat.
+    const role = seatLabelLower([s], key);
     await sendMessage({
       eventId,
       kind: "seat",
       toName: name,
       toEmail: email,
-      subject: `${event.name}. You are ${SEATS[key].name.toLowerCase()}.`,
-      body: `Hello ${name.split(" ")[0]},\n\n${session.account.name || "The organiser"} has put you in the ${SEATS[key].name.toLowerCase()} seat for ${event.name} on ${longDate(event.date)}.\n\nHere is the job in plain words. ${SEATS[key].job}\n\nPress the link below and you are in. No password, and no account to set up: it signs you in with this same email address and takes you straight to ${event.name}, where your first three things are waiting.\n\nJollimo`,
+      subject: `${event.name}. You are ${role}.`,
+      body: `Hello ${name.split(" ")[0]},\n\n${session.account.name || "The organiser"} has put you in the ${role} seat for ${event.name} on ${longDate(event.date)}.\n\nHere is the job in plain words. ${SEATS[key].job}\n\nPress the link below and you are in. No password, and no account to set up: it signs you in with this same email address and takes you straight to ${event.name}, where your first three things are waiting.\n\nJollimo`,
       link,
     });
   }
@@ -272,7 +276,10 @@ export async function setSeatMode(eventId: string, seatKey: SeatKey, fd: FormDat
   const s = await store.findOne("seats", { eventId, key: seatKey });
   if (!s) return;
   const wanted = str(fd, "mode") as SeatMode;
-  await store.update("seats", s.id, { mode: SEAT_MODES.includes(wanted) ? wanted : "in_house", name: str(fd, "name") || null });
+  // What the organiser calls this role, or null to go back to Jollimo's name for it. The name and
+  // the mode are one form so that changing the mode cannot arrive without the box and wipe it.
+  const name = str(fd, "name", 40) || null;
+  await store.update("seats", s.id, { mode: SEAT_MODES.includes(wanted) ? wanted : "in_house", name });
   done(eventId);
 }
 

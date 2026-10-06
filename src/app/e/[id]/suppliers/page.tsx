@@ -1,5 +1,5 @@
 import { loadEvent } from "@/lib/events";
-import { SEATS } from "@/lib/knowledge";
+import { seatLabel, seatLabelLower } from "@/lib/seats";
 import { appUrl, mailConfigured } from "@/lib/mail";
 import { fmt } from "@/lib/money";
 import { defaultBrief, sponsorBrief } from "@/lib/briefs";
@@ -27,7 +27,7 @@ export default async function Suppliers({ params, searchParams }: { params: Prom
 
   return (
     <div className="flex flex-col gap-10">
-      <PageTitle eyebrow="Ops, catering and sponsorship" title={sponsorshipOn ? "Suppliers and sponsors" : "Suppliers"} />
+      <PageTitle eyebrow={`${seatLabel(b.seats, "ops")}, ${seatLabelLower(b.seats, "catering")} and ${seatLabelLower(b.seats, "sponsorship")}`} title={sponsorshipOn ? "Suppliers and sponsors" : "Suppliers"} />
       <Note lead="Add them. I send the brief. They reply here.">
         Two quotes for anything that costs real money. The brief is written for you, you add their email, and they reply on a link that lands here. Nothing lives in your inbox. When you pick one, tick chosen, and their quote is what you have agreed on the money page.
       </Note>
@@ -52,7 +52,7 @@ export default async function Suppliers({ params, searchParams }: { params: Prom
               <summary className="cursor-pointer flex flex-wrap justify-between gap-3 items-baseline">
                 <span className="flex flex-col">
                   <span className="text-lg font-medium">{s.name}{s.chosen ? <span className="text-accent"> · {s.kind === "sponsor" ? "confirmed" : "chosen"}</span> : null}</span>
-                  <span className="text-sm text-muted">{s.forWhat || "no note"} · <SeatTag seat={s.seatKey} /></span>
+                  <span className="text-sm text-muted">{s.forWhat || "no note"} · <SeatTag seat={s.seatKey} label={seatLabel(b.seats, s.seatKey)} /></span>
                 </span>
                 <span className="text-sm font-medium">
                   {(() => {
@@ -79,7 +79,7 @@ export default async function Suppliers({ params, searchParams }: { params: Prom
                     <input name="forWhat" className="field" defaultValue={s.forWhat} placeholder="For what" readOnly={b.readOnly} />
                     <select name="seat" className="field" defaultValue={s.seatKey} disabled={b.readOnly}>
                       {b.seats.filter((x) => x.mode !== "off").map((x) => (
-                        <option key={x.key} value={x.key}>{SEATS[x.key].name}</option>
+                        <option key={x.key} value={x.key}>{seatLabel(b.seats, x.key)}</option>
                       ))}
                     </select>
                   </div>
@@ -118,7 +118,7 @@ export default async function Suppliers({ params, searchParams }: { params: Prom
               <input name="forWhat" className="field" placeholder={sponsorshipOn ? "For what. Catering for 40, or a raffle prize" : "For what. Catering for 40, say"} />
               <select name="seat" className="field" defaultValue="ops">
                 {b.seats.filter((x) => x.mode !== "off").map((x) => (
-                  <option key={x.key} value={x.key}>{SEATS[x.key].name}</option>
+                  <option key={x.key} value={x.key}>{seatLabel(b.seats, x.key)}</option>
                 ))}
               </select>
               <details>

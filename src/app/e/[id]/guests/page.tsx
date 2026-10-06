@@ -1,5 +1,6 @@
 import { loadEvent } from "@/lib/events";
 import { appUrl, mailConfigured } from "@/lib/mail";
+import { seatLabel } from "@/lib/seats";
 import { FEE_FLAT_SGD } from "@/lib/knowledge";
 import { PageTitle, Note, Notice, Why } from "@/components/ui";
 import { addGuests, goLive, guestPatch, removeGuest, retryFeeAction, sendInvitations } from "../actions";
@@ -17,7 +18,7 @@ export default async function Guests({ params, searchParams }: { params: Promise
 
   return (
     <div className="flex flex-col gap-10">
-      <PageTitle eyebrow="Communications" title="Guests" />
+      <PageTitle eyebrow={seatLabel(b.seats, "comms")} title="Guests" />
 
       {fee === "failed" || b.event.trialState === "read_only" ? (
         <Notice tone="warn">

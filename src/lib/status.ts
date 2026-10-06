@@ -1,5 +1,6 @@
 import type { Event, Guest, MoneyLine, Seat, SeatKey, Step, WeeklyChoice } from "@/lib/types";
-import { EVENT_TYPES, SEATS } from "@/lib/knowledge";
+import { EVENT_TYPES } from "@/lib/knowledge";
+import { seatLabelLower } from "@/lib/seats";
 import { totals, fmt } from "@/lib/money";
 import { thisWeek } from "@/lib/events";
 
@@ -40,7 +41,7 @@ export function statusFor(event: Event, steps: Step[], seats: Seat[], money: Mon
   }
   if (over) return { tone: "late", line: `You are over budget by ${fmt(t.spent + t.promisedOut - t.budgetOut, event.currency)}. Look at the money page before you agree anything else.`, three };
   if (toGo <= 21 && !invited && !event.isLive) return { tone: "watch", line: `Three weeks out and nobody is invited yet. Guests need time to say yes. Go live and send the invitations this week.`, three };
-  if (toGo <= 30 && firstOpen.length > 0) return { tone: "watch", line: `On track, but you are still holding ${SEATS[firstOpen[0]].name.toLowerCase()} yourself with a month to go. Hand it over this week.`, three };
+  if (toGo <= 30 && firstOpen.length > 0) return { tone: "watch", line: `On track, but you are still holding ${seatLabelLower(seats, firstOpen[0])} yourself with a month to go. Hand it over this week.`, three };
   if (three.length === 0) return { tone: "fine", line: "Nothing to do this week. Enjoy that, it will not last.", three };
   return { tone: "fine", line: `You are on track. ${three.length === 1 ? "One thing" : three.length === 2 ? "Two things" : "Three things"} this week, and the first is ${lower(three[0])}.`, three };
 }

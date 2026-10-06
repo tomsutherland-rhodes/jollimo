@@ -1,5 +1,5 @@
 import { loadEvent } from "@/lib/events";
-import { SEATS } from "@/lib/knowledge";
+import { seatLabel } from "@/lib/seats";
 import { PageTitle, Note, SeatTag } from "@/components/ui";
 import { PrintButton } from "@/components/PrintButton";
 import { addShoppingLine, redoQuantities, removeShoppingLine, toggleBought } from "../actions";
@@ -13,7 +13,7 @@ export default async function Shopping({ params }: { params: Promise<{ id: strin
 
   return (
     <div className="flex flex-col gap-10">
-      <PageTitle eyebrow="Catering" title="Shopping" right={<PrintButton label="Print the list" />} />
+      <PageTitle eyebrow={seatLabel(b.seats, "catering")} title="Shopping" right={<PrintButton label="Print the list" />} />
       <Note lead={`Sums for ${b.event.headcount} people${b.event.hotWeather ? " on a hot day" : ""}.${coming > 0 ? ` ${coming} have said yes so far.` : ""}`}>
         There is a margin on top of every line, because running out is worse than having some over. Ice is first because there is never enough ice.
         {coming > 0 ? " When replies are in, redo the sums from the number who said yes." : ""}
@@ -32,7 +32,7 @@ export default async function Shopping({ params }: { params: Promise<{ id: strin
                 </form>
                 <span className={`flex-1 ${l.bought ? "line-through text-muted" : ""}`}>
                   <span className="font-medium">{l.item}</span>{l.isSpare ? <span className="text-accent text-xs ml-2">spare</span> : null}
-                  <span className="block text-xs text-muted"><SeatTag seat={l.seatKey} />{l.source === "hand" ? " · added by you" : ""}</span>
+                  <span className="block text-xs text-muted"><SeatTag seat={l.seatKey} label={seatLabel(b.seats, l.seatKey)} />{l.source === "hand" ? " · added by you" : ""}</span>
                 </span>
                 <span className="num font-medium whitespace-nowrap">{l.quantity} {l.unit}</span>
                 {!b.readOnly ? (
@@ -63,7 +63,7 @@ export default async function Shopping({ params }: { params: Promise<{ id: strin
                 </div>
                 <select name="seat" className="field" defaultValue="catering">
                   {b.seats.filter((x) => x.mode !== "off").map((x) => (
-                    <option key={x.key} value={x.key}>{SEATS[x.key].name}</option>
+                    <option key={x.key} value={x.key}>{seatLabel(b.seats, x.key)}</option>
                   ))}
                 </select>
                 <label className="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" name="spare" className="w-5 h-5" /> This is a spare, for when something goes wrong</label>
