@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { getStore } from "@/lib/store";
 import { accessibleEvents } from "@/lib/events";
+import { liveSteps } from "@/lib/steps";
 import { buildWorkers, bucketByRole, namedOnSeats, type Worker } from "@/lib/work";
 import { Byline, NobodyYet, PageTitle, SeatTag } from "@/components/ui";
 import { dueLabel } from "@/lib/dates";
@@ -36,7 +37,7 @@ export default async function Work({ searchParams }: { searchParams: Promise<{ e
     const [seats, people, steps] = await Promise.all([
       store.list("seats", { eventId: ev.id }),
       store.list("people", { eventId: ev.id }),
-      store.list("steps", { eventId: ev.id }),
+      store.list("steps", { eventId: ev.id }).then(liveSteps),
     ]);
     perEvent.push({ event: ev, steps, seats, people, workers: buildWorkers(ev, people, seats) });
   }

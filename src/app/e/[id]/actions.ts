@@ -6,8 +6,8 @@ import type { Currency, Event, MoneyDirection, Phase, SeatKey, SeatMode, Step, S
 import { CURRENCIES, SEAT_KEYS, SEAT_MODES, STAGES, EVENT_TYPE_KEYS, type Stage } from "@/lib/types";
 import { getStore, newId, newToken, now } from "@/lib/store";
 import { requireSession, attachLogin } from "@/lib/auth";
-import { accessTo } from "@/lib/events";
-import { knowledgeFor, SEATS } from "@/lib/knowledge";
+import { accessTo, isEventId } from "@/lib/events";
+import { knowledgeFor, catalogue, SEATS } from "@/lib/knowledge";
 import { seatLabelLower } from "@/lib/seats";
 import { shoppingFromRules } from "@/lib/quantities";
 import { appUrl, sendMessage } from "@/lib/mail";
@@ -151,14 +151,31 @@ export async function resetMyWeek(eventId: string) {
   done(eventId);
 }
 
-// Wording. The step keeps its identity, its due day and its role; only the words change.
+// Wording, and the three things a committee argues with Jollimo about: who the job belongs to, when
+// it is due, and which part of the path it sits on.
+//
+// Only the fields the form actually sent are touched, so the small title-and-note form on the event
+// home keeps working exactly as it did.
 export async function saveStepText(eventId: string, stepId: string, fd: FormData) {
   const { store } = await open(eventId);
   const s = await store.get("steps", stepId);
   if (!s || s.eventId !== eventId) return;
-  const title = str(fd, "title");
-  if (!title) return; // an empty step is a deleted step, and that is a different button
-  await store.update("steps", stepId, { title, note: str(fd, "note") });
+  const patch: Partial<Step> = {};
+  if (fd.has("title")) {
+    const title = str(fd, "title");
+    if (!title) return; // an empty step is a deleted step, and that is a different button
+    patch.title = title;
+  }
+  if (fd.has("note")) patch.note = str(fd, "note");
+  if (fd.has("seat")) patch.seatKey = seat(fd);
+  if (fd.has("stage")) {
+    const wanted = str(fd, "stage") as Stage;
+    if (STAGES.includes(wanted)) patch.stage = wanted;
+  }
+  const due = str(fd, "dueDay");
+  if (due) patch.dueDay = Math.round(num(fd, "dueDay"));
+  if (!Object.keys(patch).length) return;
+  await store.update("steps", stepId, patch);
   done(eventId);
 }
 
@@ -196,11 +213,119 @@ export async function saveStepDecision(eventId: string, stepId: string, fd: Form
   done(eventId);
 }
 
+// Not doing this after all. The row stays, out of the way, with the reason if one was given, and it
+// can be put back from the same list.
+//
+// This is what a job Jollimo suggested gets instead of a delete button: Jollimo raised it, so
+// Jollimo keeps it rather than pretending it never did. That is also what makes it possible to
+// notice, later, that a committee always drops the same three things.
+async function leaveOut(eventId: string, stepId: string, reason: string) {
+  const { store } = await open(eventId);
+  const s = await store.get("steps", stepId);
+  if (!s || s.eventId !== eventId) return false;
+  try {
+    await store.update("steps", stepId, { droppedAt: now(), ...(reason ? { decision: reason.slice(0, 500) } : {}) });
+  } catch {
+    // The column arrives with migration 0021. Until somebody runs it, say so plainly rather than
+    // throwing a 500 at the person who pressed the button.
+    return false;
+  }
+  return true;
+}
+
+// These three read the event and the step out of the form rather than having them bound into the
+// action. A bound action reaches the browser as an opaque reference that only the client bundle can
+// resolve, so the form stops working the moment JavaScript does not: with the ids in the form, this
+// is an ordinary action and the browser posts it by itself. That also makes it testable without a
+// browser, which is how it was checked.
+export async function dropStep(fd: FormData) {
+  const eventId = str(fd, "event");
+  if (!isEventId(eventId)) return;
+  const ok = await leaveOut(eventId, str(fd, "step"), str(fd, "reason", 500));
+  if (!ok) return done(eventId, "", "Leaving a job out needs a database change that has not been run yet.");
+  done(eventId);
+}
+
+export async function restoreStep(fd: FormData) {
+  const eventId = str(fd, "event");
+  if (!isEventId(eventId)) return;
+  const { store } = await open(eventId);
+  const s = await store.get("steps", str(fd, "step"));
+  if (!s || s.eventId !== eventId) return;
+  await store.update("steps", s.id, { droppedAt: null });
+  done(eventId);
+}
+
 export async function removeStep(eventId: string, stepId: string) {
   const { store } = await open(eventId);
   const s = await store.get("steps", stepId);
   if (!s || s.eventId !== eventId) return;
+  // A job Jollimo wrote — stamped for this event, or taken from the catalogue by somebody — is never
+  // deleted, only dropped: the row is what lets it come back, and what lets Jollimo notice that a
+  // committee always drops the same three things. A job you wrote yourself is deleted outright,
+  // because there is nothing of Jollimo's to keep.
+  if (s.source !== "hand" && s.source !== "meeting") {
+    // Dropped rather than deleted, with no reason given: the button for that is on the page.
+    await leaveOut(eventId, stepId, "");
+    return done(eventId);
+  }
   await store.remove("steps", stepId);
+  done(eventId);
+}
+
+// Special allocation, from the roles sheet. One dropdown, and two things it can do:
+//
+//   move|<stepId>   a job this event already has, handed to a different role
+//   add|<title>     a job Jollimo knows about that this event does not have, taken on by this role
+//
+// A moved job keeps its stepKey, so it still knows what it is and which role it usually belongs to,
+// and it can be handed back from that role's own dropdown. A job taken from the catalogue is marked
+// as one: it is Jollimo's wording, so it gets left out rather than deleted, the same as a stamped one.
+//
+// The role comes from the form rather than the url, because the same action serves the dropdown on a
+// role's row and the search results under the sheet.
+export async function allocateStep(fd: FormData) {
+  const eventId = str(fd, "event");
+  if (!isEventId(eventId)) return;
+  const { store, event } = await openAsOwner(eventId);
+  const seatKey = seat(fd);
+  const choice = str(fd, "step", 300);
+  if (!choice) return;
+  const cut = choice.indexOf("|");
+  const how = cut < 0 ? choice : choice.slice(0, cut);
+  const what = cut < 0 ? "" : choice.slice(cut + 1);
+
+  if (how === "move") {
+    const s = await store.get("steps", what);
+    if (!s || s.eventId !== eventId) return;
+    await store.update("steps", s.id, { seatKey });
+    return done(eventId);
+  }
+
+  if (how === "add") {
+    const t = catalogue(event.type).others.find((x) => x.title === what);
+    if (!t) return;
+    const step: Step = {
+      id: newId(),
+      eventId,
+      seatKey,
+      stage: t.stage,
+      title: t.title,
+      note: t.note,
+      dueDay: Math.round(t.dueDay),
+      done: false,
+      doneAt: null,
+      doneByUserId: null,
+      source: "catalogue",
+      stepKey: t.key ?? null,
+      link: t.link ?? null,
+      decision: "",
+      createdAt: now(),
+    };
+    await store.insert("steps", step);
+    return done(eventId);
+  }
+
   done(eventId);
 }
 

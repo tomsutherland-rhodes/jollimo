@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getStore } from "@/lib/store";
 import { icsFor, icsFilename } from "@/lib/ics";
 import { committeeEntries } from "@/lib/calendar";
+import { liveSteps } from "@/lib/steps";
 
 // The committee's calendar, as a file a calendar client can subscribe to.
 //
@@ -21,7 +22,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ tok
   if (!event) return new NextResponse("Not found", { status: 404 });
 
   const [steps, meetings, seats] = await Promise.all([
-    store.list("steps", { eventId: event.id }),
+    store.list("steps", { eventId: event.id }).then(liveSteps),
     store.list("meetings", { eventId: event.id }),
     store.list("seats", { eventId: event.id }),
   ]);

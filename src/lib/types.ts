@@ -130,7 +130,7 @@ export interface Person {
   createdAt: string;
 }
 
-export type StepSource = "template" | "meeting" | "hand";
+export type StepSource = "template" | "meeting" | "hand" | "catalogue";
 
 export interface Step {
   id: string;
@@ -149,6 +149,12 @@ export interface Step {
   stepKey: string | null;
   link: string | null; // a page on the site that does this step
   decision: string; // for steps that are decisions, what was decided
+  /** Set when the committee decided not to do a job Jollimo suggested. It leaves every page the
+   *  way a deleted step would, but it is still here: it can be put back, and Jollimo can notice
+   *  what this committee always drops. Steps you wrote yourself are deleted outright instead.
+   *  Optional, because it arrived after the first events and a row without it is simply not
+   *  dropped. See migration 0021. */
+  droppedAt?: string | null;
   createdAt: string;
 }
 

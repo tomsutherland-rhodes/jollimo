@@ -5,6 +5,7 @@ import { appUrl, sendMessage } from "@/lib/mail";
 import { statusFor } from "@/lib/status";
 import { seatLabelLower } from "@/lib/seats";
 import { chatAll } from "@/lib/chat";
+import { liveSteps } from "@/lib/steps";
 
 // Monday morning. Joe does not come to the site. The site goes to Joe.
 // One email per person per event. The sentence, then the three things, each with its link.
@@ -26,7 +27,7 @@ export async function weeklyForEvent(eventId: string, onlyEmail?: string): Promi
   const [seats, people, steps, money, guests, account, allChoices, room] = await Promise.all([
     store.list("seats", w),
     store.list("people", w),
-    store.list("steps", w),
+    store.list("steps", w).then(liveSteps),
     store.list("money_lines", w),
     store.list("guests", w),
     store.get("accounts", event.accountId),

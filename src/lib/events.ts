@@ -7,6 +7,7 @@ import { getSession, type Session } from "@/lib/auth";
 import { daysToGo, dayNumber, daySpan, isFinished } from "@/lib/dates";
 import { buildWorkers, findWorker, workerLabel, type Worker } from "@/lib/work";
 import { chatFor } from "@/lib/chat";
+import { droppedSteps, liveSteps } from "@/lib/steps";
 
 export interface Bundle {
   session: Session;
@@ -15,6 +16,9 @@ export interface Bundle {
   people: Person[];
   workers: Worker[];
   steps: Step[];
+  /** Jobs this event decided not to do. Out of the way everywhere, but not gone: they can be put
+   *  back, and they are how Jollimo learns what a committee always drops. */
+  droppedSteps: Step[];
   money: MoneyLine[];
   meetings: Meeting[];
   guests: Guest[];
@@ -147,7 +151,8 @@ async function loadEventUncached(eventId: string): Promise<Bundle> {
     seats: seats.sort((a, b) => seatOrder(a.key) - seatOrder(b.key)),
     people: view,
     workers: buildWorkers(event, view, seats),
-    steps: steps.sort((a, b) => b.dueDay - a.dueDay),
+    steps: liveSteps(steps).sort((a, b) => b.dueDay - a.dueDay),
+    droppedSteps: droppedSteps(steps).sort((a, b) => b.dueDay - a.dueDay),
     money,
     meetings: meetings.sort((a, b) => a.date.localeCompare(b.date)),
     guests: guests.sort((a, b) => surname(a.name).localeCompare(surname(b.name))),

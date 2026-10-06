@@ -1,12 +1,14 @@
 import Link from "next/link";
-import { loadEvent, personName } from "@/lib/events";
-import { SEATS } from "@/lib/knowledge";
+import { loadEvent, personName, STAGE_LABEL } from "@/lib/events";
+import { catalogue, SEATS, type StepTemplate } from "@/lib/knowledge";
 import { seatLabel } from "@/lib/seats";
+import { dueLabel } from "@/lib/dates";
 import { SEAT_KEYS, SEAT_MODES, type SeatKey, type SeatMode } from "@/lib/types";
 import { PageTitle, Note, Why } from "@/components/ui";
 import { CopyJoinLink } from "@/components/CopyJoinLink";
 import { SaveBar } from "@/components/SaveBar";
-import { fillSeat, leaveSeat, makeJoinLink, saveSeats } from "../actions";
+import { AutoSaveForm } from "@/components/AutoSaveForm";
+import { allocateStep, fillSeat, leaveSeat, makeJoinLink, saveSeats } from "../actions";
 
 // The ten roles as one sheet, the way a committee would draw them on a whiteboard: a name, who is in
 // it, where it stands and what is still open, so a row can be read across and the roles compared
@@ -30,7 +32,7 @@ const MODE_DOT: Record<SeatMode, string> = {
 
 type Bundle = Awaited<ReturnType<typeof loadEvent>>;
 
-function RoleRow({ s, b, id, canEdit }: { s: Bundle["seats"][number]; b: Bundle; id: string; canEdit: boolean }) {
+function RoleRow({ s, b, id, canEdit, extras, usualSeat }: { s: Bundle["seats"][number]; b: Bundle; id: string; canEdit: boolean; extras: StepTemplate[]; usualSeat: Map<string, SeatKey> }) {
   const d = SEATS[s.key];
   const base = `/e/${id}`;
   const holders = s.personIds.map((pid) => {
@@ -38,6 +40,17 @@ function RoleRow({ s, b, id, canEdit }: { s: Bundle["seats"][number]; b: Bundle;
     return { id: pid, name: personName(b.people, pid), email: p?.email ?? "", phone: p?.phone ?? "" };
   });
   const mine = b.steps.filter((x) => x.seatKey === s.key && !x.done);
+  // Jobs that are on this role but were not meant to be: the template puts them somewhere else. Worth
+  // saying out loud, because in two years nobody will remember why the chair booked the toilets.
+  const movedHere = b.steps.filter((x) => x.seatKey === s.key).filter((x) => {
+    const usually = usualSeat.get(x.title);
+    return usually && usually !== s.key;
+  });
+  // What this role could be given. First the jobs that belong to it and are sitting with somebody
+  // else, which is the common case, then everything else on the event so that any move is possible.
+  const elsewhere = b.steps.filter((x) => x.seatKey !== s.key && !x.done);
+  const shouldBeHere = elsewhere.filter((x) => usualSeat.get(x.title) === s.key);
+  const rest = elsewhere.filter((x) => usualSeat.get(x.title) !== s.key);
   // Late is the same test the to-do list uses, so the two pages cannot disagree.
   const late = mine.filter((x) => b.toGo >= 0 && x.dueDay > b.toGo).length;
   const off = s.mode === "off";
@@ -143,15 +156,67 @@ function RoleRow({ s, b, id, canEdit }: { s: Bundle["seats"][number]; b: Bundle;
             {late > 0 ? <span className="text-late"> &middot; {late} late</span> : null}
           </Link>
         )}
+        {movedHere.length > 0 ? (
+          <span className="mt-1 block text-xs text-muted">
+            {movedHere.length === 1 ? "One job moved here" : `${movedHere.length} jobs moved here`}: {movedHere.map((x) => x.title).join(", ")}
+          </span>
+        ) : null}
+        {/* Special allocation, on the row of the role it is going to. Choosing a job gives it to this
+            role there and then: the templates are a starting point, and this is where you argue with
+            them. A moved job keeps its identity, so it can be handed back from the other row. */}
+        {canEdit ? (
+          <AutoSaveForm action={allocateStep} className="mt-3 flex flex-col gap-2">
+            <input type="hidden" name="event" value={id} />
+            <input type="hidden" name="seat" value={s.key} />
+            <select name="step" className="field text-sm" defaultValue="" aria-label={`Give a job to ${seatLabel(b.seats, s.key)}`}>
+              <option value="">Give a job to this role&hellip;</option>
+              {shouldBeHere.length > 0 ? (
+                <optgroup label="Should be this role's, and is not">
+                  {shouldBeHere.map((x) => (
+                    <option key={x.id} value={`move|${x.id}`}>
+                      {x.title} &middot; now on {seatLabel(b.seats, x.seatKey)}
+                    </option>
+                  ))}
+                </optgroup>
+              ) : null}
+              {rest.length > 0 ? (
+                <optgroup label="Anything else on this event">
+                  {rest.map((x) => (
+                    <option key={x.id} value={`move|${x.id}`}>
+                      {x.title} &middot; {seatLabel(b.seats, x.seatKey)} &middot; {dueLabel(x.dueDay, b.event.date)}
+                    </option>
+                  ))}
+                </optgroup>
+              ) : null}
+              {extras.length > 0 ? (
+                <optgroup label="Not on this event, and usually this role's">
+                  {extras.map((t) => (
+                    <option key={t.title} value={`add|${t.title}`}>
+                      {t.title} &middot; {STAGE_LABEL[t.stage].name}
+                    </option>
+                  ))}
+                </optgroup>
+              ) : null}
+            </select>
+            <button className="btn btn-sm self-start" type="submit">Give it</button>
+          </AutoSaveForm>
+        ) : null}
       </td>
     </tr>
   );
 }
 
-export default async function Seats({ params }: { params: Promise<{ id: string }> }) {
+export default async function Seats({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ find?: string }> }) {
   const { id } = await params;
+  const { find } = await searchParams;
   const b = await loadEvent(id);
   const canEdit = !b.readOnly && b.isOwner;
+  // Every job Jollimo knows, and which role each usually belongs to. Read once for the page: the list
+  // is the same for every row, and building it ten times would be silly.
+  const cat = catalogue(b.event.type);
+  const usualSeat = new Map(cat.mine.map((t) => [t.title, t.seat] as const));
+  const term = (find ?? "").trim().toLowerCase();
+  const found = term.length < 2 ? [] : cat.others.filter((t) => `${t.title} ${t.note}`.toLowerCase().includes(term)).slice(0, 12);
   const held = b.seats.filter((s) => s.mode === "in_house" && s.personIds.length > 0).length;
   const inPlay = b.seats.filter((s) => s.mode !== "off").length;
   // In play first, in the order the roles are written everywhere else, then the ones this event is
@@ -168,7 +233,7 @@ export default async function Seats({ params }: { params: Promise<{ id: string }
       <Note lead={held === 0 ? "You are in every seat. Hand some over." : `You have handed over ${held} of ${inPlay}.`}>
         Every event has the same ten roles, whether it is a party for twelve or a fair for five hundred. Until you hand one over, you are sitting in it. That is fine for a small do.
         For anything bigger, {held === 0 ? "start handing them over" : `you have handed over ${held} of ${inPlay}`}. A role can have more than one person in it &mdash; two people on catering at a braai is normal.
-        Rename any of them to what your committee calls it, and set the ones this event does not need to Not needed.
+        Rename any of them to what your committee calls it, set the ones this event does not need to Not needed, and give a job to a different role with the dropdown on its row. Nothing here is fixed.
       </Note>
 
       {/* One form for the sheet. The fields live in the table below and belong to it by its id, so
@@ -196,7 +261,7 @@ export default async function Seats({ params }: { params: Promise<{ id: string }
           </thead>
           <tbody>
             {rows.map((s) => (
-              <RoleRow key={s.key} s={s} b={b} id={id} canEdit={canEdit} />
+              <RoleRow key={s.key} s={s} b={b} id={id} canEdit={canEdit} extras={cat.others.filter((t) => t.seat === s.key)} usualSeat={usualSeat} />
             ))}
           </tbody>
         </table>
@@ -207,6 +272,45 @@ export default async function Seats({ params }: { params: Promise<{ id: string }
           {unused === 1 ? "One role is" : `${unused} roles are`} set to Not needed for this event. They stay at the bottom of the sheet, faded, with their brief and their steps
           kept: set one back to Ours to do and it is in play again, everywhere.
         </p>
+      ) : null}
+
+      {/* The escape hatch. The templates cover most of it and this is the rest, so nobody has to
+          start their event again because it is not like the others. */}
+      {canEdit ? (
+        <details className="card flex flex-col gap-3">
+          <summary className="cursor-pointer text-sm font-medium">Looking for a job that is not on this sheet?</summary>
+          <p className="mt-3 text-sm text-muted">
+            The templates cover most of it, and this is all of it: every job Jollimo knows, from every kind of event. Search for one and give it to whoever should have it. If it is not here
+            either, add it yourself on the to-do list and it is yours.
+          </p>
+          <form className="mt-3 flex flex-wrap gap-2">
+            <input name="find" className="field" defaultValue={find ?? ""} placeholder="tickets, toilets, first aid, licences, parking&hellip;" aria-label="Search every job Jollimo knows" />
+            <button className="btn btn-sm" type="submit">Search</button>
+          </form>
+          {term.length >= 2 ? (
+            <div className="mt-3 rule-top">
+              {found.length === 0 ? <p className="py-3 text-sm text-muted">Nothing by that name. Add it on the to-do list and it is yours.</p> : null}
+              {found.map((t) => (
+                <form key={t.title} action={allocateStep} className="flex flex-wrap items-baseline gap-x-3 gap-y-2 py-3 border-b border-rule text-sm">
+                  <input type="hidden" name="event" value={id} />
+                  <input type="hidden" name="step" value={`add|${t.title}`} />
+                  <span className="min-w-[14rem] flex-1">
+                    <span className="font-medium">{t.title}</span>
+                    <span className="block text-xs text-muted">
+                      {STAGE_LABEL[t.stage].name} &middot; usually {seatLabel(b.seats, t.seat)}
+                    </span>
+                  </span>
+                  <select name="seat" className="field text-sm" aria-label={`Whose job ${t.title} should be`}>
+                    {b.seats.filter((x) => x.mode !== "off").map((x) => (
+                      <option key={x.key} value={x.key}>{seatLabel(b.seats, x.key)}</option>
+                    ))}
+                  </select>
+                  <button className="btn btn-sm" type="submit">Add it</button>
+                </form>
+              ))}
+            </div>
+          ) : null}
+        </details>
       ) : null}
 
       <Why label="What happens when I add someone">

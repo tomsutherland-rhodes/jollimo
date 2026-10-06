@@ -61,6 +61,35 @@ export const BASE_STEPS: StepTemplate[] = [
     dueDay: 45,
     link: "running-order",
   },
+  {
+    seat: "safety",
+    stage: "plan",
+    title: "Write the risk assessment",
+    note: "One page: what could go wrong, what we would do about it, and whose job that is. Do it before you book anything you cannot undo, and read it out at the first meeting.",
+    dueDay: 50,
+  },
+  {
+    seat: "ops",
+    stage: "plan",
+    title: "Sort out parking and how people arrive",
+    note: "Where they park, where they are dropped off, and what happens when the first forty cars arrive at once. Ask the venue rather than deciding from the map.",
+    dueDay: 30,
+  },
+  {
+    seat: "ops",
+    stage: "plan",
+    title: "Check that everyone can get in and take part",
+    note: "A step-free way in, an accessible toilet, a seat for anyone who needs one, and somewhere quiet to sit down. Ask two people who are actually coming rather than deciding for them.",
+    dueDay: 30,
+  },
+  {
+    seat: "ops",
+    stage: "plan",
+    title: "Work out the bins and who empties them",
+    note: "What goes in what, where they stand, and who takes them away at the end. Rubbish left on a field is the difference between being asked back and not.",
+    dueDay: 21,
+  },
+
   // Money
   {
     seat: "treasurer",
@@ -114,6 +143,21 @@ export const BASE_STEPS: StepTemplate[] = [
     dueDay: 35,
     link: "guests",
   },
+  {
+    seat: "volunteers",
+    stage: "people",
+    title: "Build the rota",
+    note: "Who is on when, for how long, and who relieves them. Nobody on for more than four hours, and a name against every gap before the day rather than on it.",
+    dueDay: 14,
+  },
+  {
+    seat: "catering",
+    stage: "people",
+    title: "Feed the helpers",
+    note: "A meal and cold water for the crew, at a time they can actually stop to eat it. The people who were too busy to eat are the ones who do not come back.",
+    dueDay: 7,
+  },
+
   // Invite
   {
     seat: "chair",
@@ -166,6 +210,28 @@ export const BASE_STEPS: StepTemplate[] = [
     dueDay: 5,
     link: "running-order",
   },
+  {
+    seat: "comms",
+    stage: "invite",
+    title: "Decide about photographs",
+    note: "Who is taking them, where they go afterwards, and who has said no. Children especially: ask the parents, and have a way to see who said no on the day.",
+    dueDay: 14,
+  },
+  {
+    seat: "ops",
+    stage: "invite",
+    title: "Make the signs",
+    note: "From the road, at the door, and the one that stops people walking into the kitchen. Hand-written and up beats printed and late.",
+    dueDay: 10,
+  },
+  {
+    seat: "ops",
+    stage: "invite",
+    title: "Write the pack-down plan",
+    note: "What comes down in what order, who is doing it, and by when. The venue's deadline for getting out is usually the one that costs money.",
+    dueDay: 7,
+  },
+
   // The day
   {
     seat: "ops",
@@ -199,6 +265,28 @@ export const BASE_STEPS: StepTemplate[] = [
     dueDay: 0,
     link: "day",
   },
+  {
+    seat: "safety",
+    stage: "day",
+    title: "Keep an incident log",
+    note: "One page, on paper, at the door: what happened, when, and who dealt with it. Almost nothing goes in it. When something does, you will be glad it exists.",
+    dueDay: 0,
+  },
+  {
+    seat: "ops",
+    stage: "day",
+    title: "Say where lost property goes",
+    note: "One box, one person, one phone number, and that number on the poster. Decide it before the day rather than at eleven at night.",
+    dueDay: 0,
+  },
+  {
+    seat: "ops",
+    stage: "day",
+    title: "Do the last look round",
+    note: "Lights, doors, the cash, the keys, the gas, and a walk through every room before the last person leaves. The same person checks the same list every time.",
+    dueDay: 0,
+  },
+
   // After
   {
     seat: "ops",
@@ -232,6 +320,180 @@ export const BASE_STEPS: StepTemplate[] = [
     key: "closed",
     note: "Once the money is in, the report is done and the thank-yous are out, close it. It stays here for next time.",
     dueDay: -10,
+  },
+  {
+    seat: "comms",
+    stage: "after",
+    title: "Ask three questions",
+    note: "To the guests: what worked, what did not, would you come again. To the helpers, the same three. Sent the day after, while they still remember.",
+    dueDay: -3,
+    link: "guests",
+  },
+  {
+    seat: "chair",
+    stage: "after",
+    title: "Write down what went wrong",
+    note: "Half a page while it is fresh, put where the committee will find it next time. The same few things go wrong at every event, and one page is what stops the fourth.",
+    dueDay: -7,
+  },
+  {
+    seat: "ops",
+    stage: "after",
+    title: "Hand over the kit and the logins",
+    note: "The float, the card reader, the box of cables, the keys, the accounts, and who owes what to whom. One list, one handover, so nothing lives in one person's car.",
+    dueDay: -10,
+  },
+  {
+    seat: "chair",
+    stage: "after",
+    title: "Put the next one in the diary",
+    note: "Pick the date while everyone is still pleased with themselves, and write down the two things you would do differently. That is how a committee gets better at this.",
+    dueDay: -14,
+  },
+];
+
+// Groups of steps that only some events need. A type borrows them in one line rather than repeating
+// the wording, and the list of who borrows what is in index.ts where it can be read in one go.
+//
+// Nothing here is stamped into every event: a braai does not get a ticket shop, and a birthday does
+// not get a noise curfew.
+//
+// TICKETED_STEPS is borrowed by no type at all, on purpose. Selling tickets is a decision a
+// committee makes rather than a property of the kind of event, so those five jobs are offered in the
+// catalogue on the roles sheet instead. They arrive only if somebody asks for them.
+
+export const OUTDOOR_STEPS: StepTemplate[] = [
+  {
+    seat: "ops",
+    stage: "plan",
+    title: "Count the toilets we need, and book them",
+    note: "One per fifty people for a day, more if there is drink. Ask about servicing, about hand-washing, and about the accessible one, which is the one people forget.",
+    dueDay: 45,
+  },
+  {
+    seat: "ops",
+    stage: "plan",
+    title: "Book the waste collection or the skip",
+    note: "Agree what is taken away and when, and who is allowed to put things in it. A skip that arrives on the day is a skip nobody has time to fill properly.",
+    dueDay: 21,
+  },
+  {
+    seat: "ops",
+    stage: "day",
+    title: "Do the litter pick",
+    note: "Two people with bags and gloves, an hour at the end, and one walk round the field the next morning. It is the cheapest goodwill there is.",
+    dueDay: -1,
+  },
+  {
+    seat: "ops",
+    stage: "invite",
+    title: "Sort out drinking water and hand-washing",
+    note: "A tap people can find, cups if they need them, and somewhere to wash hands near the food. On a hot day this is the job that keeps everybody upright.",
+    dueDay: 14,
+  },
+];
+
+export const LICENSED_STEPS: StepTemplate[] = [
+  {
+    seat: "ops",
+    stage: "plan",
+    title: "Sort the licences and permissions we need",
+    note: "Alcohol, music, food, trading, a raffle, a road. Most are cheap and slow rather than expensive. Find out which apply to you before you promise anything on a poster.",
+    dueDay: 45,
+  },
+  {
+    seat: "comms",
+    stage: "invite",
+    title: "Tell the neighbours, and know the noise curfew",
+    note: "A note through the nearest doors with a phone number on it, and the time the music has to stop. The neighbours are the difference between a complaint and a shrug.",
+    dueDay: 14,
+  },
+];
+
+export const POWER_STEPS: StepTemplate[] = [
+  {
+    seat: "ops",
+    stage: "plan",
+    title: "Work out the power",
+    note: "What needs plugging in, what the supply can take, whether a generator is needed, and where the cables run so that nobody trips over them in the dark.",
+    dueDay: 30,
+  },
+  {
+    seat: "programme",
+    stage: "plan",
+    title: "Book the sound and the lights",
+    note: "Who brings it, who works it, and when they can get in to set it up. Ask what happens if it fails, because that is the question you will be asked on the day.",
+    dueDay: 30,
+  },
+  {
+    seat: "programme",
+    stage: "day",
+    title: "Check the microphone and the clicker",
+    note: "With the person who is actually using them, in the room they are using them in. A speaker who cannot be heard loses the room in ninety seconds.",
+    dueDay: -1,
+  },
+];
+
+export const FIRST_AID_STEPS: StepTemplate[] = [
+  {
+    seat: "safety",
+    stage: "plan",
+    title: "Book first aid cover",
+    note: "How many people, where they stand, and how an ambulance would get in. For anything with children or running, this is not optional and it is not expensive.",
+    dueDay: 30,
+  },
+];
+
+export const CHILD_STEPS: StepTemplate[] = [
+  {
+    seat: "safety",
+    stage: "plan",
+    title: "Write down how we look after the children",
+    note: "Who is responsible for them, the ratio of adults to children, and the rule about being alone with somebody else's child. A meeting point and a name if one goes missing.",
+    dueDay: 45,
+  },
+];
+
+export const TICKETED_STEPS: StepTemplate[] = [
+  {
+    seat: "treasurer",
+    stage: "money",
+    title: "Set up the ticket types and put them on sale",
+    note: "One price, maybe a cheaper one for students, a limit per person, and the number you are willing to sell. Then put it on the poster and in the invitation.",
+    dueDay: 40,
+    link: "ticketing",
+  },
+  {
+    seat: "treasurer",
+    stage: "money",
+    title: "Buy a ticket yourself, then refund it",
+    note: "The only way to know the whole thing works before a stranger tries it. Card, confirmation, ticket, refund. Twenty minutes now saves a week of embarrassment.",
+    dueDay: 39,
+    link: "ticketing",
+  },
+  {
+    seat: "treasurer",
+    stage: "money",
+    title: "Decide the refund policy and publish it",
+    note: "What happens if somebody cannot come, and what happens if we cancel. One line on the ticket page, in plain words, before the first ticket is sold.",
+    dueDay: 40,
+    link: "ticketing",
+  },
+  {
+    seat: "secretary",
+    stage: "money",
+    title: "Write the door list, with the comps on it",
+    note: "Everyone who has paid, everyone who is coming in free, and who authorised it. One list, printed, with a pen, because the signal will be worse than you think.",
+    dueDay: 10,
+    link: "guests",
+  },
+  {
+    seat: "treasurer",
+    stage: "after",
+    title: "Add up the takings against the shop",
+    note: "The door, the card reader and the tickets sold, against the money that arrived. Do it the next morning, while you can still remember who paid cash.",
+    dueDay: -2,
+    link: "report",
   },
 ];
 
