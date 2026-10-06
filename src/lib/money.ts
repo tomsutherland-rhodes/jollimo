@@ -53,7 +53,14 @@ export function fmt(amount: number, currency: Currency): string {
 export function verdict(t: Totals, currency: Currency, isOver: boolean, target: number | null = null): string[] {
   const lines: string[] = [];
   if (t.budgetIn === 0) {
-    lines.push(`This event is paid for out of your pocket. The plan is to spend ${fmt(t.budgetOut, currency)}.`);
+    // Past tense once it is over. A finished event whose report opens with "The plan is to spend"
+    // reads as though nothing has happened yet, on the one page where the numbers are the point.
+    // The line below this one already says what went out and what came in.
+    lines.push(isOver
+      ? "This event came out of your own pocket."
+      : `This event is paid for out of your pocket. The plan is to spend ${fmt(t.budgetOut, currency)}.`);
+  } else if (isOver) {
+    lines.push(`The plan was ${fmt(t.budgetIn, currency)} in and ${fmt(t.budgetOut, currency)} out.`);
   } else {
     if (t.netPlanned >= 0) lines.push(`The plan is to bring in ${fmt(t.budgetIn, currency)} and spend ${fmt(t.budgetOut, currency)}, which leaves ${fmt(t.netPlanned, currency)} over.`);
     else lines.push(`The plan is to bring in ${fmt(t.budgetIn, currency)} and spend ${fmt(t.budgetOut, currency)}, which is ${fmt(-t.netPlanned, currency)} short. Someone is covering that.`);
