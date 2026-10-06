@@ -3,6 +3,7 @@ import { PageTitle, Note } from "@/components/ui";
 import { saveTier, removeTier, startStripeConnect, refundTicketOrder } from "../actions";
 import { ordersForEvent, ticketsForEvent } from "@/lib/ticketing";
 import { connectConfigured, platformFeeBps } from "@/lib/connect";
+import { appUrl } from "@/lib/mail";
 import { fmt } from "@/lib/money";
 import { shortDate } from "@/lib/dates";
 
@@ -32,8 +33,24 @@ export default async function Ticketing({ params }: { params: Promise<{ id: stri
     <div className="flex flex-col gap-10 max-w-2xl">
       <PageTitle eyebrow="Ticketing" title="Ticket types" />
       <Note lead={tiers.length === 0 ? "No ticket types yet. Add one below." : `${tiers.length} ticket type${tiers.length === 1 ? "" : "s"}, ${sold} sold.`}>
-        Ticket types are what guests can buy. Name, price, and how many are available. Once a ticket type has sales, it cannot be deleted &mdash; only the organiser can see this page. The public shop is at the event&apos;s public page.
+        Ticket types are what guests can buy. Name, price, and how many are available. Once a ticket type has sales, it cannot be deleted &mdash; only the organiser can see this page.
       </Note>
+
+      {/* Where to send people. The shop lives on the public page, which used to be something you had
+          to go and find on the Guests page, under a heading that did not say public. */}
+      <div className="card flex flex-col gap-2">
+        <span className="eyebrow">Where guests buy</span>
+        <a href={`/p/${b.event.publicToken}/tickets`} target="_blank" rel="noreferrer" className="text-sm break-all">
+          {appUrl()}/p/{b.event.publicToken}/tickets
+        </a>
+        <p className="text-sm text-muted">
+          The{" "}
+          <a href={`/p/${b.event.publicToken}`} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+            event page
+          </a>{" "}
+          links to it. {b.event.isLive ? "Both are live now." : "Neither is published until the event goes live, so nobody will find them by accident."}
+        </p>
+      </div>
 
       {priced ? (
         <section className="card flex flex-col gap-3">

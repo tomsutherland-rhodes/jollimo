@@ -39,6 +39,10 @@ export default async function TicketShop({ params, searchParams }: { params: Pro
   const store = await getStore();
   const event = await store.findOne("events", { publicToken: token });
   if (!event) notFound();
+  // The event page shows a holding note until it goes live, because nothing about an event is
+  // published before then. The shop is part of that page, so it cannot be the way in: without this
+  // a guest with the link could buy a ticket for an event that has not been published.
+  if (!event.isLive) redirect(`/p/${token}`);
 
   const tiers = await store.list("ticket_tiers", { eventId: event.id });
   const hasPaid = tiers.some((t) => t.price > 0);

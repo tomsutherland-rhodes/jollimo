@@ -84,6 +84,9 @@ export async function beginOrder(input: OrderInput): Promise<{ ok: boolean; url?
   const store = await getStore();
   const event = await store.get("events", input.eventId);
   if (!event) return { ok: false, error: "Event not found" };
+  // The page checks this too. This is the one that counts, because a form can be posted without
+  // ever loading the page.
+  if (!event.isLive) return { ok: false, error: "Tickets for this event are not on sale yet." };
   const { lines, error } = await linesFor(input.eventId, input.items);
   if (error) return { ok: false, error };
 

@@ -104,6 +104,9 @@ export default async function EventHome({ params }: { params: Promise<{ id: stri
                 <button className="btn btn-sm btn-accent" type="submit">Go live</button>
               </form>
             ) : null}
+            <Link href={`/p/${b.event.publicToken}`} target="_blank" rel="noreferrer" className="text-sm">
+              {b.event.isLive ? "See the event page" : "See what guests see"}
+            </Link>
             {!b.event.isLive && !b.readOnly && b.isOwner ? <Why label="What going live does">It publishes the public page so guests can see it and reply.{b.event.comped ? " The fee is waived for this event, so nothing is charged." : " It charges the fee. Until then, plan for free."}</Why> : null}
           </div>
         </div>
