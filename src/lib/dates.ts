@@ -11,8 +11,12 @@ export function daysBetween(fromISO: string, toISO: string): number {
 }
 
 // How many days until the event. Negative after it.
-export function daysToGo(eventDate: string): number {
-  return daysBetween(todayISO(), eventDate);
+//
+// The start day, always. An event that runs over three days counts down to the first of them, and
+// the end date never moves this number: it decides how far the calendar block reaches and when the
+// event counts as finished, and nothing else. `today` is only ever passed by the checks.
+export function daysToGo(eventDate: string, today = todayISO()): number {
+  return daysBetween(today, eventDate);
 }
 
 export function addDays(iso: string, days: number): string {

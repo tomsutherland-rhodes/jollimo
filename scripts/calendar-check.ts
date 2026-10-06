@@ -9,7 +9,7 @@
 // anywhere — the calendar just looks wrong, or empty — so it is worth checking on purpose.
 import { icsFor, googleUrl, outlookUrl, icsFilename, type CalEntry } from "@/lib/ics";
 import { eventEntry } from "@/lib/calendar";
-import { dateRange, dayNumber, daySpan, isFinished } from "@/lib/dates";
+import { addDays, dateRange, dayNumber, daySpan, daysToGo, isFinished } from "@/lib/dates";
 
 let failures = 0;
 function check(label: string, ok: boolean, detail = "") {
@@ -162,6 +162,14 @@ check("so the file says dates, not times", (prop(showEvent, "DTSTART") ?? "") ==
 const oneDay = { ...show, date: "2026-10-30", endDate: null } as unknown as Parameters<typeof eventEntry>[0];
 const oneEntry = eventEntry(oneDay);
 check("a one-day event with a start time is still an appointment", oneEntry.allDay === false && oneEntry.time === "19:00");
+
+console.log("=== what the end date does not change ===");
+// The rule, in one place so it cannot drift: days to go is the start day.
+check("the countdown is to the start", daysToGo("2026-10-30", "2026-10-06") === 24, String(daysToGo("2026-10-30", "2026-10-06")));
+check("not to the end, which would be 26", daysToGo("2026-11-01", "2026-10-06") === 26, String(daysToGo("2026-11-01", "2026-10-06")));
+check("so a three-day event counts down to its first day and no further", daysToGo("2026-10-30", "2026-10-06") === 24 && daySpan("2026-10-30", "2026-11-01") === 3);
+check("and a step due three days before it lands three before the start", addDays("2026-10-30", -3) === "2026-10-27", addDays("2026-10-30", -3));
+check("not three before the end", addDays("2026-11-01", -3) === "2026-10-29", addDays("2026-11-01", -3));
 
 const feed = process.argv[2];
 if (feed) checkLive(feed).then(summary, (e: unknown) => {
