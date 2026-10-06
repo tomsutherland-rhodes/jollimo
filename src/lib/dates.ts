@@ -59,6 +59,40 @@ export function dueLabel(dueDay: number, eventDate: string): string {
   return shortDate(date);
 }
 
+// ─── Events that run for more than one day ───────────────────────
+// A festival is three days, a show is three nights, and a fair can run over a weekend. Everything
+// above this line thinks in one day, which is right for most events; these say when there is more
+// than one, so the calendar can span it and the app stops calling a running event finished.
+
+/** The last day of an event. The same day, unless somebody gave it an end. */
+export function lastDay(date: string, endDate: string | null | undefined): string {
+  return endDate && endDate > date ? endDate : date;
+}
+
+/** How many days it runs for. One for the usual kind of event. */
+export function daySpan(date: string, endDate: string | null | undefined): number {
+  return daysBetween(date, lastDay(date, endDate)) + 1;
+}
+
+/** Which day of it today is, counting from one, or null when today is not one of them. */
+export function dayNumber(date: string, endDate: string | null | undefined, today = todayISO()): number | null {
+  if (today < date || today > lastDay(date, endDate)) return null;
+  return daysBetween(date, today) + 1;
+}
+
+/** True from the day after the last day. On the second day of three, it is not finished. */
+export function isFinished(date: string, endDate: string | null | undefined, today = todayISO()): boolean {
+  return today > lastDay(date, endDate);
+}
+
+/** "Friday, 30 October to Sunday, 1 November 2026". The year only appears once when it is the same. */
+export function dateRange(date: string, endDate: string | null | undefined): string {
+  const last = lastDay(date, endDate);
+  if (last === date) return longDate(date);
+  const first = date.slice(0, 4) === last.slice(0, 4) ? longDate(date).replace(/\s+\d{4}$/, "") : longDate(date);
+  return `${first} to ${longDate(last)}`;
+}
+
 export function addMinutes(hhmm: string, minutes: number): string {
   const [h, m] = hhmm.split(":").map(Number);
   let total = h * 60 + m + minutes;

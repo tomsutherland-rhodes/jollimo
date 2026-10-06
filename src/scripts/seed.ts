@@ -294,7 +294,7 @@ const EXAMPLES: Example[] = [
 
   // 6. Comped. A drama group's November show in Beijing, CNY. Early days, the fee waived by a code.
   {
-    start: { name: "Three nights of Earnest", type: "show", date: addDays(today, 46), place: "The black box theatre, Chaoyang", headcount: 80, purpose: "The Importance of Being Earnest, three nights, a cast of nine who have never done this before.", target: null, currency: "CNY", hotWeather: false, comped: true },
+    start: { name: "Three nights of Earnest", type: "show", date: addDays(today, 46), endDate: addDays(today, 48), place: "The black box theatre, Chaoyang", headcount: 80, purpose: "The Importance of Being Earnest, three nights, a cast of nine who have never done this before.", target: null, currency: "CNY", hotWeather: false, comped: true },
     seats: [
       { name: "Sean Walker", email: "sean@example.com", seat: "programme" },
       { name: "Ivy Zhang", email: "ivy@example.com", seat: "ops" },

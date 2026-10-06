@@ -8,6 +8,8 @@
 // and Outlook refuses a file whose line endings are not CRLF. None of that shows up as an error
 // anywhere — the calendar just looks wrong, or empty — so it is worth checking on purpose.
 import { icsFor, googleUrl, outlookUrl, icsFilename, type CalEntry } from "@/lib/ics";
+import { eventEntry } from "@/lib/calendar";
+import { dateRange, dayNumber, daySpan, isFinished } from "@/lib/dates";
 
 let failures = 0;
 function check(label: string, ok: boolean, detail = "") {
@@ -127,6 +129,37 @@ function summary() {
   console.log(failures === 0 ? "\nAll good." : `\n${failures} problem${failures === 1 ? "" : "s"}.`);
   process.exit(failures === 0 ? 0 : 1);
 }
+
+console.log("=== events that run over more than one day ===");
+// The helpers first, because the important claim is a negative one: on the second morning of a
+// three-day event, it is not finished.
+check("three days counts as three", daySpan("2026-10-30", "2026-11-01") === 3, String(daySpan("2026-10-30", "2026-11-01")));
+check("one day counts as one", daySpan("2026-10-30", null) === 1);
+check("an end before the start is ignored", daySpan("2026-10-30", "2026-10-01") === 1);
+check("the middle day is day two", dayNumber("2026-10-30", "2026-11-01", "2026-10-31") === 2, String(dayNumber("2026-10-30", "2026-11-01", "2026-10-31")));
+check("the day before is not one of them", dayNumber("2026-10-30", "2026-11-01", "2026-10-29") === null);
+check("on day two of three it is NOT finished", isFinished("2026-10-30", "2026-11-01", "2026-10-31") === false);
+check("on the last day it is not finished either", isFinished("2026-10-30", "2026-11-01", "2026-11-01") === false);
+check("the day after it is", isFinished("2026-10-30", "2026-11-01", "2026-11-02") === true);
+check("a one-day event is finished the day after", isFinished("2026-10-30", null, "2026-10-31") === true);
+check("the range reads as a range", dateRange("2026-10-30", "2026-11-01").includes(" to "), dateRange("2026-10-30", "2026-11-01"));
+check("and the year appears once when it is the same", (dateRange("2026-10-30", "2026-11-01").match(/2026/g) ?? []).length === 1, dateRange("2026-10-30", "2026-11-01"));
+check("but twice across a new year", (dateRange("2026-12-30", "2027-01-01").match(/20\d\d/g) ?? []).length === 2, dateRange("2026-12-30", "2027-01-01"));
+
+// Then what actually goes into the file. A three-night show with a 7pm start is not an appointment
+// on the first night: it is three days.
+const show = { id: "show-1", date: "2026-10-30", endDate: "2026-11-01", startTime: "19:00", name: "Three nights of Earnest", icon: "🎭", place: "The black box", purpose: "", publicToken: "tok" } as unknown as Parameters<typeof eventEntry>[0];
+const showEntry = eventEntry(show);
+check("a show over three nights is whole days, not an appointment", showEntry.allDay === true);
+check("starting on the first day", showEntry.start === "2026-10-30", showEntry.start);
+check("and ending the day after the last", showEntry.end === "2026-11-02", String(showEntry.end));
+check("with the span written under it", (showEntry.subtitle ?? "").includes(" to "), String(showEntry.subtitle));
+const showIcs = icsFor([showEntry], { name: "show", now });
+const showEvent = eventsOf(showIcs)[0] ?? [];
+check("so the file says dates, not times", (prop(showEvent, "DTSTART") ?? "") === "20261030" && (prop(showEvent, "DTEND") ?? "") === "20261102", `${prop(showEvent, "DTSTART")} to ${prop(showEvent, "DTEND")}`);
+const oneDay = { ...show, date: "2026-10-30", endDate: null } as unknown as Parameters<typeof eventEntry>[0];
+const oneEntry = eventEntry(oneDay);
+check("a one-day event with a start time is still an appointment", oneEntry.allDay === false && oneEntry.time === "19:00");
 
 const feed = process.argv[2];
 if (feed) checkLive(feed).then(summary, (e: unknown) => {

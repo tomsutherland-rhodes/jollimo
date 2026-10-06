@@ -14,7 +14,7 @@ export default async function Report({ params }: { params: Promise<{ id: string 
   const t = totals(b.money);
   const out = b.money.filter((l) => l.direction === "out");
   const inn = b.money.filter((l) => l.direction === "in");
-  const isOver = b.toGo < 0 || Boolean(b.event.closedAt);
+  const isOver = b.isOver || Boolean(b.event.closedAt);
   const lines = verdict(t, cur, isOver, b.event.target);
   const arrived = b.guests.filter((g) => g.arrivedAt).reduce((a, g) => a + g.partySize, 0);
   const coming = b.guests.filter((g) => g.coming).reduce((a, g) => a + g.partySize, 0);

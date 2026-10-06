@@ -14,7 +14,7 @@ export default async function Guests({ params, searchParams }: { params: Promise
   const noReply = b.guests.filter((g) => g.invitedAt && !g.repliedAt);
   const coming = b.guests.filter((g) => g.coming).reduce((a, g) => a + g.partySize, 0);
   const notComing = b.guests.filter((g) => g.coming === false).length;
-  const isOver = b.toGo < 0;
+  const isOver = b.isOver;
 
   return (
     <div className="flex flex-col gap-10">

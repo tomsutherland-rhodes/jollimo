@@ -1,6 +1,7 @@
 import type { Event, Guest, MoneyLine, Seat, SeatKey, Step, WeeklyChoice } from "@/lib/types";
 import { EVENT_TYPES } from "@/lib/knowledge";
 import { seatLabelLower } from "@/lib/seats";
+import { dayNumber, daySpan, isFinished } from "@/lib/dates";
 import { totals, fmt } from "@/lib/money";
 import { thisWeek } from "@/lib/events";
 
@@ -18,13 +19,24 @@ export interface Status {
 export function statusFor(event: Event, steps: Step[], seats: Seat[], money: MoneyLine[], guests: Guest[], toGo: number, mySeats?: SeatKey[], choices?: WeeklyChoice[]): Status {
   const three = thisWeek(steps, toGo, mySeats, choices);
   if (event.closedAt) return { tone: "done", line: "This one is done and closed. The report is there whenever you want it.", three };
-  if (toGo < 0) {
+
+  // Multi-day events get their own sentence while they are on, because "it happened" is wrong on
+  // the second morning of a three-day festival and the phone should still be on the day page.
+  const dayOf = dayNumber(event.date, event.endDate);
+  const dayCount = daySpan(event.date, event.endDate);
+  if (dayOf !== null && dayCount > 1) {
+    return dayOf === 1
+      ? { tone: "watch", line: `Day one of ${dayCount}. Phone on the day page, running order at the top. You have done the work.`, three }
+      : { tone: "watch", line: `Day ${dayOf} of ${dayCount}. Same page: today's running order, the door list, and the spares.`, three };
+  }
+
+  if (isFinished(event.date, event.endDate)) {
     const open = steps.filter((s) => !s.done && s.dueDay < 0);
     return open.length === 0
       ? { tone: "done", line: "It happened. Everything after is ticked. Close it when the last receipt is in.", three }
       : { tone: "watch", line: `It happened. ${open.length === 1 ? "One thing" : `${open.length} things`} to finish off, thank-yous and the report.`, three };
   }
-  if (toGo === 0) return { tone: "watch", line: "Today. Phone on the day page, running order at the top. You have done the work.", three };
+  if (toGo <= 0) return { tone: "watch", line: "Today. Phone on the day page, running order at the top. You have done the work.", three };
 
   const open = steps.filter((s) => !s.done && s.dueDay >= 0 && (!mySeats || mySeats.includes(s.seatKey)));
   const late = open.filter((s) => s.dueDay > toGo);

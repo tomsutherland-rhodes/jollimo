@@ -20,6 +20,8 @@ export interface StartInput {
   currency: Currency;
   hotWeather: boolean;
   comped?: boolean; // the fee is waived, by a code
+  /** For an event that runs over more than one day. The last of them. */
+  endDate?: string | null;
 }
 
 export async function stampEvent(input: StartInput): Promise<Event> {
@@ -33,6 +35,9 @@ export async function stampEvent(input: StartInput): Promise<Event> {
     name: input.name.trim(),
     type: input.type,
     date: input.date,
+    // Only mentioned when there is one, so an ordinary one-day event never writes this column and
+    // creating an event cannot fail over a migration that has not been run.
+    ...(input.endDate ? { endDate: input.endDate } : {}),
     place: input.place.trim(),
     headcount: input.headcount,
     purpose: input.purpose.trim(),

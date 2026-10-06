@@ -98,8 +98,8 @@ export default async function Money({ params }: { params: Promise<{ id: string }
         <div className="card flex flex-col gap-1"><span className="eyebrow">{t.budgetIn > 0 ? "Coming in" : "Still to spend"}</span><span className="display-md text-3xl num">{t.budgetIn > 0 ? `${fmt(t.received, cur)} of ${fmt(t.budgetIn, cur)}` : fmt(t.stillToPay, cur)}</span></div>
       </div>
 
-      <Note lead={verdict(t, cur, b.toGo < 0, b.event.target)[0]}>
-        {verdict(t, cur, b.toGo < 0, b.event.target).slice(1).join(" ")} {approved ? "The budget is approved." : "The budget is not approved yet. Go through the lines, then press the button."}
+      <Note lead={verdict(t, cur, b.isOver, b.event.target)[0]}>
+        {verdict(t, cur, b.isOver, b.event.target).slice(1).join(" ")} {approved ? "The budget is approved." : "The budget is not approved yet. Go through the lines, then press the button."}
       </Note>
 
       <section className="flex flex-col gap-3">

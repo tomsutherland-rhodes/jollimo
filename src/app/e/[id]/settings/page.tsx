@@ -15,7 +15,7 @@ export default async function Settings({ params, searchParams }: { params: Promi
         <Notice>Only the organiser can change these. You can read them, and everything on this page is theirs to edit.</Notice>
       ) : null}
       <Note lead="Change the date and every due date moves with it.">
-        The sentence on what it is for is the most important box on this page. It goes on the public page, the poster and the report, and if you cannot say it in a sentence nobody will come or give. Change the date and every due date moves with it. Change the headcount and redo the shopping list from the Shopping page. The fee stays as it was when you started.
+        The sentence on what it is for is the most important box on this page. It goes on the public page, the poster and the report, and if you cannot say it in a sentence nobody will come or give. Change the date and every due date moves with it. If it runs over more than one day, put the last day in Ends and the calendar will cover the lot. Change the headcount and redo the shopping list from the Shopping page. The fee stays as it was when you started.
       </Note>
       <form action={saveEvent.bind(null, id)} className="flex flex-col gap-5">
         <div>
@@ -31,10 +31,15 @@ export default async function Settings({ params, searchParams }: { params: Promi
           </select>
           <p className="help mt-2">Changes how the event describes itself and which rules a rebuilt shopping list uses. It does not rewrite the steps you already have.</p>
         </div>
-        <div className="grid sm:grid-cols-2 gap-4">
+        <div className="grid sm:grid-cols-3 gap-4">
           <div>
-            <label className="label" htmlFor="date">Date</label>
+            <label className="label" htmlFor="date">Starts</label>
             <input id="date" name="date" type="date" className="field" defaultValue={b.event.date} required />
+          </div>
+          <div>
+            <label className="label" htmlFor="endDate">Ends</label>
+            <input id="endDate" name="endDate" type="date" className="field" defaultValue={b.event.endDate ?? ""} min={b.event.date} />
+            <p className="help mt-2">Leave it blank if it is all one day. A show over three nights, or a fair over a weekend, goes here.</p>
           </div>
           <div>
             <label className="label" htmlFor="headcount">Roughly how many</label>

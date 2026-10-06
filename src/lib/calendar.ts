@@ -1,4 +1,4 @@
-import { addDays } from "@/lib/dates";
+import { addDays, dateRange, daySpan, lastDay } from "@/lib/dates";
 import { seatLabel } from "@/lib/seats";
 import { appUrl } from "@/lib/mail";
 import type { CalEntry } from "@/lib/ics";
@@ -18,21 +18,31 @@ export interface DatedEntry extends CalEntry {
   date: string;
   /** Which role owes a deadline. */
   seatKey?: SeatKey;
+  /** A line for the page under the title, not for the calendar file. The span of a multi-day event. */
+  subtitle?: string;
 }
 
 /** How much of the day the event itself takes up in a calendar. Nobody writes down an end time. */
 const EVENT_MINUTES = 240;
 
 export function eventEntry(event: Event): DatedEntry {
+  const days = daySpan(event.date, event.endDate);
+  // A three-night show is not an appointment from 7pm to 11pm on the first night: it is three days
+  // with something on each evening. So an event that runs over more than one day goes in as whole
+  // days, and a start time only shapes the entry when the whole thing fits in one day.
+  const allDay = !event.startTime || days > 1;
   return {
     kind: "event",
     uid: `event-${event.id}@jollimo`,
     start: event.date,
     date: event.date,
-    time: event.startTime,
+    // Exclusive, so the entry covers the last day rather than stopping the day before it.
+    end: addDays(lastDay(event.date, event.endDate), 1),
+    time: allDay ? null : event.startTime,
     minutes: EVENT_MINUTES,
-    allDay: !event.startTime,
+    allDay,
     title: `${event.icon} ${event.name}`.trim(),
+    subtitle: days > 1 ? dateRange(event.date, event.endDate) : undefined,
     where: event.place || undefined,
     description: event.purpose || undefined,
     url: `${appUrl()}/p/${event.publicToken}`,

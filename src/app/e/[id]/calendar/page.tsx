@@ -3,7 +3,7 @@ import { PageTitle, Note, Why } from "@/components/ui";
 import { CopyField } from "@/components/CopyField";
 import { committeeEntries, eventEntry, feedUrl, type DatedEntry } from "@/lib/calendar";
 import { googleUrl, outlookUrl } from "@/lib/ics";
-import { clockTime, longDate, todayISO } from "@/lib/dates";
+import { addDays, clockTime, lastDay, longDate, todayISO } from "@/lib/dates";
 import { seatLabel } from "@/lib/seats";
 import { makeCalendarLink } from "../actions";
 
@@ -63,7 +63,7 @@ function monthName(ym: string): string {
   return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 }
 
-function Month({ ym, byDate, eventDate, today }: { ym: string; byDate: Map<string, DatedEntry[]>; eventDate: string; today: string }) {
+function Month({ ym, byDate, eventDates, today }: { ym: string; byDate: Map<string, DatedEntry[]>; eventDates: Set<string>; today: string }) {
   return (
     <div className="card flex flex-col gap-3">
       <span className="eyebrow">{monthName(ym)}</span>
@@ -76,7 +76,7 @@ function Month({ ym, byDate, eventDate, today }: { ym: string; byDate: Map<strin
         {cellsFor(ym).map((date, i) => {
           if (!date) return <span key={`blank-${i}`} />;
           const items = byDate.get(date) ?? [];
-          const isEvent = date === eventDate;
+          const isEvent = eventDates.has(date);
           const isToday = date === today;
           const label = items.length ? `${date}: ${items.map((x) => x.title).join(", ")}` : date;
           return (
@@ -113,6 +113,9 @@ export default async function CalendarPage({ params }: { params: Promise<{ id: s
   for (const e of entries) byDate.set(e.date, [...(byDate.get(e.date) ?? []), e]);
   const dates = [...byDate.keys()].sort();
   const months = monthsBetween(dates[0] ?? b.event.date, dates[dates.length - 1] ?? b.event.date);
+  // Every day the event runs, so a three-night show fills three squares rather than one.
+  const eventDates = new Set<string>();
+  for (let d = b.event.date; d <= lastDay(b.event.date, b.event.endDate); d = addDays(d, 1)) eventDates.add(d);
 
   const meetings = entries.filter((e) => e.kind === "meeting").length;
   const deadlines = entries.filter((e) => e.kind === "deadline").length;
@@ -131,7 +134,7 @@ export default async function CalendarPage({ params }: { params: Promise<{ id: s
 
       <div className="grid md:grid-cols-2 gap-6">
         {months.map((ym) => (
-          <Month key={ym} ym={ym} byDate={byDate} eventDate={b.event.date} today={today} />
+          <Month key={ym} ym={ym} byDate={byDate} eventDates={eventDates} today={today} />
         ))}
       </div>
 
@@ -155,6 +158,7 @@ export default async function CalendarPage({ params }: { params: Promise<{ id: s
                 <span key={e.uid} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
                   <span className="eyebrow-pill">{KIND_WORD[e.kind]}</span>
                   <span>{e.title}</span>
+                  {e.subtitle ? <span className="text-muted">{e.subtitle}</span> : null}
                   {e.time ? <span className="num text-muted">{clockTime(e.time)}</span> : null}
                   {e.seatKey ? <span className="text-muted">{seatLabel(b.seats, e.seatKey)}</span> : null}
                 </span>

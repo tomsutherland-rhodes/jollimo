@@ -4,7 +4,7 @@ import type { Account, ChatMessage, Event, Fee, Guest, Meeting, Message, MoneyLi
 import { STAGES } from "@/lib/types";
 import { getStore } from "@/lib/store";
 import { getSession, type Session } from "@/lib/auth";
-import { daysToGo } from "@/lib/dates";
+import { daysToGo, dayNumber, daySpan, isFinished } from "@/lib/dates";
 import { buildWorkers, findWorker, workerLabel, type Worker } from "@/lib/work";
 import { chatFor } from "@/lib/chat";
 
@@ -36,6 +36,12 @@ export interface Bundle {
   fee: Fee | null;
   ticketTiers: TicketTier[];
   toGo: number;
+  /** Which day of a multi-day event today is, counting from one, or null when it is not running. */
+  dayOf: number | null;
+  /** How many days it runs for. One, for the usual kind of event. */
+  dayCount: number;
+  /** True from the day after the last day. On day two of three, this is false. */
+  isOver: boolean;
   stage: Stage;
   readOnly: boolean;
   mySeats: SeatKey[];
@@ -123,6 +129,11 @@ async function loadEventUncached(eventId: string): Promise<Bundle> {
     ? people.map((p) => (p.id === person.id ? { ...p, userId: session.account.id } : p))
     : people;
   const toGo = daysToGo(event.date);
+  // An event can run over more than one day, so "days to go" is not the whole story: on the second
+  // morning of a three-day festival the countdown has gone negative while the thing is still on.
+  const dayOf = dayNumber(event.date, event.endDate);
+  const dayCount = daySpan(event.date, event.endDate);
+  const isOver = isFinished(event.date, event.endDate);
   // Timestamps come back in two shapes, "...Z" from this app and "...+00:00" from Postgres, so
   // anything that compares them compares dates, never the strings.
   const since = chatRead ? new Date(chatRead.lastReadAt).getTime() : 0;
@@ -153,7 +164,13 @@ async function loadEventUncached(eventId: string): Promise<Bundle> {
     fee: fee ?? null,
     ticketTiers,
     toGo,
-    stage: stageFor(event, steps, toGo),
+    /** Which day of a multi-day event today is, counting from one, or null when it is not running. */
+    dayOf,
+    /** How many days it runs for. One, for the usual kind of event. */
+    dayCount,
+    /** True from the day after the last day. On day two of three, this is false. */
+    isOver,
+    stage: stageFor(event, steps, toGo, isOver),
     readOnly: event.trialState === "read_only" || event.closedAt !== null,
     mySeats,
     isOwner,
@@ -171,10 +188,12 @@ export function surname(name: string): string {
 }
 
 // Where Joe is on the path. The first stage with something still to do, or the day, or after.
-export function stageFor(event: Event, steps: Step[], toGo: number): Stage {
+export function stageFor(event: Event, steps: Step[], toGo: number, isOver = toGo < 0): Stage {
   if (event.closedAt) return "after";
-  if (toGo < 0) return "after";
-  if (toGo === 0) return "day";
+  // The day of, and every day of it while it is still running. A three-day festival is at the day
+  // stage on its second morning, not after it.
+  if (isOver) return "after";
+  if (toGo <= 0) return "day";
   for (const s of STAGES) {
     if (s === "day" || s === "after") continue;
     const open = steps.filter((x) => x.stage === s && !x.done && x.dueDay > 0);

@@ -1,6 +1,6 @@
 import type { Event, Person, SeatKey } from "@/lib/types";
 import { getStore } from "@/lib/store";
-import { daysToGo, dueLabel } from "@/lib/dates";
+import { daysToGo, dueLabel, dayNumber, daySpan, isFinished } from "@/lib/dates";
 import { appUrl, sendMessage } from "@/lib/mail";
 import { statusFor } from "@/lib/status";
 import { seatLabelLower } from "@/lib/seats";
@@ -21,7 +21,7 @@ export async function weeklyForEvent(eventId: string, onlyEmail?: string): Promi
   const event = await store.get("events", eventId);
   if (!event || event.closedAt) return [];
   const toGo = daysToGo(event.date);
-  if (toGo < -14) return [];
+  if (toGo < -14 && isFinished(event.date, event.endDate)) return [];
   const w = { eventId };
   const [seats, people, steps, money, guests, account, allChoices, room] = await Promise.all([
     store.list("seats", w),
@@ -56,7 +56,9 @@ export async function weeklyForEvent(eventId: string, onlyEmail?: string): Promi
       .map((s, i) => `${i + 1}. ${s.title}${s.dueDay > toGo ? " (late)" : ` by ${dueLabel(s.dueDay, event.date)}`}\n   ${base}${s.link ? "/" + s.link : "/steps"}`)
       .join("\n\n");
     const seatLine = r.seats ? `You are ${r.seats.map((k) => seatLabelLower(seats, k)).join(" and ")}.` : "";
-    const when = toGo === 0 ? "Today." : toGo === 1 ? "Tomorrow." : toGo > 0 ? `${toGo} days to go.` : "It has happened.";
+    const dayOf = dayNumber(event.date, event.endDate);
+    const dayCount = daySpan(event.date, event.endDate);
+    const when = dayOf !== null && dayCount > 1 ? `Day ${dayOf} of ${dayCount}.` : toGo === 0 ? "Today." : toGo === 1 ? "Tomorrow." : toGo > 0 ? `${toGo} days to go.` : "It has happened.";
     // Anything said in the chat since this person last opened it, or the last week if they have
     // never opened it. Compared as dates: Postgres and this app write timestamps differently.
     const readAt = reads.find((x) => x.userId === r.userId)?.lastReadAt;

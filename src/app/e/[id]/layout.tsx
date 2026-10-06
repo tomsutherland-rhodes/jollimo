@@ -34,7 +34,7 @@ export default async function EventLayout({ children, params }: { children: Reac
             <Link href={base} className="text-accent font-medium no-underline truncate"><span className="mr-1.5">{iconFor(b.event)}</span>{b.event.name}</Link>
           </div>
           <div className="flex items-center gap-4 text-sm whitespace-nowrap">
-            <span className="font-semibold">{b.event.closedAt ? "Closed" : dayLabel(b.toGo)}</span>
+            <span className="font-semibold">{b.event.closedAt ? "Closed" : b.dayOf !== null && b.dayCount > 1 ? `Day ${b.dayOf} of ${b.dayCount}` : dayLabel(b.toGo)}</span>
             <Link href="/" className="no-underline text-muted hidden sm:inline">My events</Link>
           </div>
         </div>

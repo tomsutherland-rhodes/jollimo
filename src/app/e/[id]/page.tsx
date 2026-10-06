@@ -112,8 +112,8 @@ export default async function EventHome({ params }: { params: Promise<{ id: stri
           </div>
         </div>
         <div className="md:col-span-4 flex md:flex-col md:items-end items-baseline gap-2">
-          <span className="display text-7xl md:text-9xl leading-none">{b.event.closedAt ? "—" : Math.abs(b.toGo)}</span>
-          <span className="eyebrow">{b.event.closedAt ? "closed" : b.toGo >= 0 ? "days to go" : "days ago"}</span>
+          <span className="display text-7xl md:text-9xl leading-none">{b.event.closedAt ? "—" : b.dayOf !== null && b.dayCount > 1 ? b.dayOf : Math.abs(b.toGo)}</span>
+          <span className="eyebrow">{b.event.closedAt ? "closed" : b.dayOf !== null && b.dayCount > 1 ? `of ${b.dayCount} days` : b.toGo >= 0 ? "days to go" : "days ago"}</span>
         </div>
       </div>
 

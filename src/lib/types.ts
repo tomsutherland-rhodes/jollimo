@@ -78,6 +78,9 @@ export interface Event {
   name: string;
   type: EventTypeKey;
   date: string; // YYYY-MM-DD
+  /** The last day, when it runs over more than one. Absent or null for the usual one-day event.
+   *  Optional so that writing an event never depends on the column being there. See stamp.ts. */
+  endDate?: string | null;
   place: string;
   headcount: number;
   purpose: string; // what it is for, in one sentence. Goes on the public page and the report

@@ -852,10 +852,13 @@ export async function saveEvent(eventId: string, fd: FormData) {
   // event and changes which rules a rebuild uses. It does not rewrite steps or money,
   // because those were generated once and may have been worked on since.
   const wantedType = str(fd, "type") as Event["type"];
-  await store.update("events", eventId, {
+  const date = str(fd, "date") || event.date;
+  const wantedEnd = isoDate(fd, "endDate");
+  const endDate = wantedEnd && wantedEnd > date ? wantedEnd : null;
+  const patch: Partial<Event> = {
     name: str(fd, "name", 200) || event.name,
     type: EVENT_TYPE_KEYS.includes(wantedType) ? wantedType : event.type,
-    date: str(fd, "date") || event.date,
+    date,
     place: str(fd, "place", 200),
     headcount: Math.max(1, Math.round(num(fd, "headcount")) || event.headcount),
     hotWeather: fd.get("hot") === "on",
@@ -864,7 +867,16 @@ export async function saveEvent(eventId: string, fd: FormData) {
     rsvpBy: isoDate(fd, "rsvpBy"),
     startTime: clock(fd, "startTime"),
     currency: CURRENCIES.includes(str(fd, "currency") as Currency) ? (str(fd, "currency") as Currency) : event.currency,
-  });
+  };
+  // The end date is only written when there is one, or when one has been cleared. A one-day event
+  // therefore never mentions the column, and saving the basics cannot fail over a migration that
+  // has not been run.
+  if (endDate || event.endDate) patch.endDate = endDate;
+  try {
+    await store.update("events", eventId, patch);
+  } catch {
+    refuse(eventId, "I could not save that just now. Have another go in a minute.");
+  }
   const steps = await store.list("steps", { eventId });
   const ps = openStepByKey(steps, "purpose-written", "Write down what the money is for");
   if (ps && str(fd, "purpose")) await store.update("steps", ps.id, { done: true, doneAt: now(), doneByUserId: session.account.id });

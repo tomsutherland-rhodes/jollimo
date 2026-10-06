@@ -3,7 +3,7 @@ import { getStore, now } from "@/lib/store";
 import { EVENT_TYPES } from "@/lib/knowledge";
 import { eventEntry } from "@/lib/calendar";
 import { googleUrl, outlookUrl } from "@/lib/ics";
-import { longDate, clockTime } from "@/lib/dates";
+import { dateRange, longDate, clockTime } from "@/lib/dates";
 import { logReply } from "@/lib/mail";
 import { fmt, totals } from "@/lib/money";
 import { headerStyle, iconFor } from "@/lib/look";
@@ -125,7 +125,7 @@ export default async function PublicEvent({ params, searchParams }: { params: Pr
               <div><span className="font-semibold text-ink block">Where</span>{event.place || "Details to follow"}</div>
               <div>
                 <span className="font-semibold text-ink block">When</span>
-                {longDate(event.date)}{event.startTime ? `, from ${clockTime(event.startTime)}` : ""}
+                {dateRange(event.date, event.endDate)}{event.startTime ? `, from ${clockTime(event.startTime)}` : ""}
                 <span className="flex flex-wrap gap-2 mt-2">
                   <a className="btn btn-sm" href={googleUrl(day)} target="_blank" rel="noreferrer">Add to Google</a>
                   <a className="btn btn-sm" href={outlookUrl(day)} target="_blank" rel="noreferrer">Outlook</a>

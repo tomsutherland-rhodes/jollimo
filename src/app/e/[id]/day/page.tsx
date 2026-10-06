@@ -2,7 +2,7 @@ import Link from "next/link";
 import { loadEvent, personName } from "@/lib/events";
 import { seatLabel } from "@/lib/seats";
 import { SEAT_KEYS, type SeatKey } from "@/lib/types";
-import { longDate } from "@/lib/dates";
+import { dateRange } from "@/lib/dates";
 import { Note, SeatTag } from "@/components/ui";
 import { addPlanB, checkInTicket, guestPatch, removePlanB, togglePlanB } from "../actions";
 import { ticketsForEvent } from "@/lib/ticketing";
@@ -18,21 +18,38 @@ export default async function Day({ params }: { params: Promise<{ id: string }> 
   const holders = b.seats.filter((s) => s.mode !== "off").map((s) => ({ seat: s.key, names: s.personIds.map((p) => personName(b.people, p)) }));
   const ticketList = await ticketsForEvent(id);
   const ticketChecked = ticketList.filter((t) => t.checkedIn).length;
+  // True while a multi-day event is actually on, so the page says which day it is rather than
+  // telling somebody on the second morning of a festival that it is done.
+  const running = b.dayOf !== null && b.dayCount > 1;
 
   return (
     <div className="flex flex-col gap-10 max-w-2xl">
       <div className="flex flex-col gap-2">
         <div className="eyebrow text-accent">The day</div>
         <h1 className="display text-5xl">{b.event.name}</h1>
-        <p className="text-ink-soft">{longDate(b.event.date)}.{b.event.place ? ` ${b.event.place}.` : ""}</p>
+        <p className="text-ink-soft">{dateRange(b.event.date, b.event.endDate)}.{b.event.place ? ` ${b.event.place}.` : ""}</p>
       </div>
 
-      <Note lead={b.toGo > 0 ? "For your phone on the day. Buy the spares now." : b.toGo === 0 ? "Today. Breathe." : "It is done."}>
-        {b.toGo > 0
-          ? `${b.toGo} days to go. Read the what-goes-wrong list now, while there is still time to buy the spares.`
-          : b.toGo === 0
-            ? "Today. Big letters, few words. Everything you need is on this one page. Breathe."
-            : "It is done. Tick off the last things, then go to the report."}
+      <Note
+        lead={
+          running
+            ? b.dayOf === 1
+              ? `Day one of ${b.dayCount}. Breathe.`
+              : `Day ${b.dayOf} of ${b.dayCount}. Breathe.`
+            : b.toGo > 0
+              ? "For your phone on the day. Buy the spares now."
+              : b.toGo === 0
+                ? "Today. Breathe."
+                : "It is done."
+        }
+      >
+        {running
+          ? `Day ${b.dayOf} of ${b.dayCount}. Big letters, few words. Everything you need is on this one page. Breathe.`
+          : b.toGo > 0
+            ? `${b.toGo} days to go. Read the what-goes-wrong list now, while there is still time to buy the spares.`
+            : b.toGo === 0
+              ? "Today. Big letters, few words. Everything you need is on this one page. Breathe."
+              : "It is done. Tick off the last things, then go to the report."}
       </Note>
 
       <section className="flex flex-col gap-3">
