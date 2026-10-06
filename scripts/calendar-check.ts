@@ -127,7 +127,9 @@ async function checkLive(url: string) {
 
 function summary() {
   console.log(failures === 0 ? "\nAll good." : `\n${failures} problem${failures === 1 ? "" : "s"}.`);
-  process.exit(failures === 0 ? 0 : 1);
+  // Not process.exit(): when a live feed was checked, leaving while the fetch is still closing
+  // trips an assertion inside libuv on Windows and turns a clean run into a crash code.
+  process.exitCode = failures === 0 ? 0 : 1;
 }
 
 console.log("=== events that run over more than one day ===");
@@ -164,6 +166,6 @@ check("a one-day event with a start time is still an appointment", oneEntry.allD
 const feed = process.argv[2];
 if (feed) checkLive(feed).then(summary, (e: unknown) => {
   console.log(`\nCould not read ${feed}: ${e instanceof Error ? e.message : e}`);
-  process.exit(1);
+  process.exitCode = 1;
 });
 else summary();
