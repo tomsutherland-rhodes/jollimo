@@ -3,7 +3,7 @@ import type { TableName } from "@/lib/types";
 import type { Row, Store, Where } from "./types";
 
 // Supabase, Singapore region. The server talks to it with the service key.
-// Who may see which event is decided in lib/access.ts, not by the database.
+// Who may see which event is decided in lib/events.ts, not by the database.
 
 let client: SupabaseClient | null = null;
 

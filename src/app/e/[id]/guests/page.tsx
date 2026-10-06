@@ -22,7 +22,7 @@ export default async function Guests({ params, searchParams }: { params: Promise
       {fee === "failed" || b.event.trialState === "read_only" ? (
         <Notice tone="warn">
           The fee could not be taken from the card on file, so the event did not go live and is read-only. {b.fee?.failure ? `Stripe said "${b.fee.failure}". ` : ""}
-          {!b.readOnly || b.isOwner ? (
+          {b.isOwner ? (
             <form action={retryFeeAction.bind(null, id)} className="inline">
               <button className="underline underline-offset-4" type="submit">Fix the card and try again</button>
             </form>
@@ -32,7 +32,7 @@ export default async function Guests({ params, searchParams }: { params: Promise
 
       {!b.event.isLive && !b.event.closedAt ? (
         <div className="flex flex-wrap items-center gap-4">
-          {!b.readOnly ? (
+          {!b.readOnly && b.isOwner ? (
             <form action={goLive.bind(null, id)}>
               <button className="btn btn-accent" type="submit">Go live</button>
             </form>

@@ -74,9 +74,12 @@ export async function stampEvent(input: StartInput): Promise<Event> {
   const steps: Step[] = k.steps
     .filter((s) => on.has(s.seat))
     .map((s) => {
+      // Two steps are already done the moment the event exists: the name and the date came from
+      // the form, and the purpose did if it was filled in. Matched by their stable keys, so the
+      // wording of either can be edited without the check quietly stopping.
       const preDone =
-        (s.stage === "start" && s.title.startsWith("Name the event")) ||
-        (s.title.startsWith("Write down what the money is for") && Boolean(input.purpose.trim()));
+        s.key === "event-named" ||
+        (s.key === "purpose-written" && Boolean(input.purpose.trim()));
       return {
         id: newId(),
         eventId: event.id,
@@ -90,6 +93,7 @@ export async function stampEvent(input: StartInput): Promise<Event> {
         // Whoever started the event is the one who named it and said what the money is for.
         doneByUserId: preDone ? input.accountId : null,
         source: "template",
+        stepKey: s.key ?? null,
         link: s.link ?? null,
         decision: "",
         createdAt: t,

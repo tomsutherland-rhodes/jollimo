@@ -118,7 +118,7 @@ export const EVENT_TYPES: Record<EventTypeKey, EventTypeKnowledge> = {
     hasTarget: true,
     startTime: "10:00",
     steps: [
-      { seat: "chair", stage: "start", title: "Write down what the money is for and the target", note: "One sentence. It goes on the public page, the poster and the report. If you cannot say it in a sentence, nobody will give.", dueDay: 85, link: "settings" },
+      { seat: "chair", stage: "start", key: "purpose-written", title: "Write down what the money is for and the target", note: "One sentence. It goes on the public page, the poster and the report. If you cannot say it in a sentence, nobody will give.", dueDay: 85, link: "settings" },
       { seat: "sponsorship", stage: "plan", title: "Make the list of businesses to ask", note: "Everyone you or the committee buy from. Ask for a prize before you ask for money. A prize costs them less and gets you a raffle.", dueDay: 70, link: "suppliers" },
       { seat: "treasurer", stage: "money", title: "Decide how people pay on the day", note: "Cash and one other way. A card reader or a bank transfer QR on a sign. Anything that needs a password will lose you money.", dueDay: 40, link: "money" },
       { seat: "volunteers", stage: "people", title: "Build the helper roster", note: "Two hour shifts, a name against every stall and every hour, and a floater who fills gaps. Nobody does more than two shifts.", dueDay: 30, link: "seats" },
@@ -530,7 +530,7 @@ export const EVENT_TYPES: Record<EventTypeKey, EventTypeKnowledge> = {
     hasTarget: true,
     startTime: "10:00",
     steps: [
-      { seat: "chair", stage: "start", title: "Write down what the money is for and the target", note: "One sentence. It goes on the poster, the public page and the report. If you cannot say it in a sentence, nobody will give.", dueDay: 120, link: "settings" },
+      { seat: "chair", stage: "start", key: "purpose-written", title: "Write down what the money is for and the target", note: "One sentence. It goes on the poster, the public page and the report. If you cannot say it in a sentence, nobody will give.", dueDay: 120, link: "settings" },
       { seat: "ops", stage: "plan", title: "Get the permits and the insurance", note: "Council permit, noise permit, road closure if needed, public liability insurance. Start now. Permits take weeks and the date cannot move.", dueDay: 90, link: "suppliers" },
       { seat: "volunteers", stage: "plan", title: "Recruit stallholders and acts", note: "A festival is a collection of things run by other people. Stalls, food vendors, music, kids' activities. Recruit them early, confirm them in writing, and put them on a map.", dueDay: 75, link: "suppliers" },
       { seat: "volunteers", stage: "people", title: "Build the helper roster", note: "Two-hour shifts, a named person per stall and per hour, and a floater. Nobody does more than two shifts. A festival runs on helpers and helpers run on rotas.", dueDay: 30, link: "seats" },
@@ -641,7 +641,7 @@ export const EVENT_TYPES: Record<EventTypeKey, EventTypeKnowledge> = {
     hasTarget: true,
     startTime: "19:00",
     steps: [
-      { seat: "chair", stage: "start", title: "Write down what the money is for and the target", note: "One sentence. It goes on the invitation, the programme and the report. People are buying a ticket to support this, not just a night out.", dueDay: 150, link: "settings" },
+      { seat: "chair", stage: "start", key: "purpose-written", title: "Write down what the money is for and the target", note: "One sentence. It goes on the invitation, the programme and the report. People are buying a ticket to support this, not just a night out.", dueDay: 150, link: "settings" },
       { seat: "sponsorship", stage: "plan", title: "Recruit sponsors for each part of the night", note: "A sponsor for the drinks, a sponsor for the food, a sponsor for the entertainment. Give them naming rights and a table. Sponsors pay before the event, not after.", dueDay: 120, link: "suppliers" },
       { seat: "ops", stage: "plan", title: "Book the venue and the caterer", note: "A gala venue is booked a year out for a big one. The caterer must have gala experience — plated service, not buffet. Ask about their ratio of waiting staff to guests.", dueDay: 120, link: "suppliers" },
       { seat: "treasurer", stage: "money", title: "Set the ticket prices and the table prices", note: "Individual tickets and whole tables. A table is the real product — companies buy tables. Price a table at ten times the individual ticket and call it a sponsorship.", dueDay: 100, link: "ticketing" },

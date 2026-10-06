@@ -30,12 +30,12 @@ export default async function Report({ params }: { params: Promise<{ id: string 
         </div>
         <div className="flex gap-2 no-print">
           <PrintButton />
-          {canClose ? (
+          {canClose && b.isOwner ? (
             <form action={closeEvent.bind(null, id)}>
               <button className="btn btn-accent" type="submit">Close the event</button>
             </form>
           ) : null}
-          {b.event.closedAt ? (
+          {b.event.closedAt && b.isOwner ? (
             <form action={reopenEvent.bind(null, id)}>
               <button className="btn" type="submit">Reopen</button>
             </form>

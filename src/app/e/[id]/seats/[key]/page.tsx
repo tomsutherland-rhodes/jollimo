@@ -1,7 +1,7 @@
 import { loadEvent, personName } from "@/lib/events";
 import { SEATS } from "@/lib/knowledge";
 import { SEAT_KEYS, type SeatKey } from "@/lib/types";
-import { PageTitle, SeatTag, Why } from "@/components/ui";
+import { PageTitle, SeatTag } from "@/components/ui";
 import { fmt } from "@/lib/money";
 import { dueLabel } from "@/lib/dates";
 import { notFound } from "next/navigation";

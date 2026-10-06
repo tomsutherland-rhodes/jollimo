@@ -34,7 +34,7 @@ export default async function Seats({ params }: { params: Promise<{ id: string }
                   <span className="display-md text-2xl">{seatName}</span>
                   <span className="text-sm text-muted">{d.short}</span>
                 </div>
-                {!b.readOnly ? (
+                {!b.readOnly && b.isOwner ? (
                   <form action={setSeatMode.bind(null, id, s.key)} className="flex items-center gap-2">
                     <select name="mode" className="field text-sm" defaultValue={s.mode}>
                       {SEAT_MODES.map((m) => (
@@ -52,12 +52,12 @@ export default async function Seats({ params }: { params: Promise<{ id: string }
               <a href={`/e/${id}/seats/${s.key}`} className="btn btn-sm">View your role brief</a>
               <div className="rule-top">
                 {holders.length === 0 ? (
-                  <div className="row text-sm"><span className="text-muted">Held by you, {b.session.account.name}, for now</span></div>
+                  <div className="row text-sm"><span className="text-muted">{b.isOwner ? `Held by you, ${b.session.account.name}, for now` : `Held by ${b.ownerName} for now`}</span></div>
                 ) : (
                   holders.map((h) => (
                     <div key={h.id} className="row text-sm">
                       <span><span className="font-medium">{h.name}</span>{h.email ? <span className="text-muted"> · {h.email}</span> : null}{h.phone ? <span className="text-muted"> · {h.phone}</span> : null}</span>
-                      {!b.readOnly ? (
+                      {!b.readOnly && b.isOwner ? (
                         <span className="flex items-start gap-2">
                           {h.email ? <CopyJoinLink who={h.name} action={makeJoinLink.bind(null, id, h.id)} /> : null}
                           <form action={leaveSeat.bind(null, id, s.key, h.id)}>
@@ -69,7 +69,7 @@ export default async function Seats({ params }: { params: Promise<{ id: string }
                   ))
                 )}
               </div>
-              {!b.readOnly && s.mode === "in_house" ? (
+              {!b.readOnly && b.isOwner && s.mode === "in_house" ? (
                 <form action={fillSeat.bind(null, id)} className="flex flex-col sm:flex-row gap-2">
                   <input type="hidden" name="seat" value={s.key} />
                   <input name="name" className="field" placeholder="Name" required />

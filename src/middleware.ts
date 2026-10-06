@@ -23,8 +23,12 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  // /join is left out on purpose: it verifies its own token and writes its own session cookies,
-  // and two clients writing cookies in one request is how a fresh session gets clobbered by a
-  // stale refresh.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|fonts|join).*)"],
+  // Only the pages that need a session. The public ones — a guest's event page, a supplier's reply
+  // link, a ticket, an uploaded file — and the Monday cron were each paying for a network round
+  // trip to Supabase on every request, for a session none of them uses.
+  //
+  // /join and the email-link callback are left out for a second reason: they verify their own
+  // tokens and write their own cookies, and two clients writing cookies in one request is how a
+  // fresh session gets clobbered by a stale refresh.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|fonts|join|auth/|p/|r/|ticket/|u/|api/weekly).*)"],
 };

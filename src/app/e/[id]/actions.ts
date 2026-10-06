@@ -17,14 +17,25 @@ import { removeTier as removeTierRow, saveTier as saveTierRow, toggleTicketCheck
 import { joinLink } from "@/lib/join";
 import { chatRecipients, markChatRead as markChatReadRow, notifyChat, postChat } from "@/lib/chat";
 
-// Every change to an event comes through here. Each one checks who is asking and whether the event is read-only.
+// Every change to an event comes through here. Each one checks who is asking and whether the
+// event is read-only.
+
+// A refusal is not a crash. The old code threw a plain Error, which reached the person as a 500
+// with nothing in it, and in a production build a thrown message does not survive the trip to the
+// browser anyway. So a refusal goes back to the event with the reason on it, which the page shows
+// as a toast.
+function refuse(eventId: string, message: string): never {
+  redirect(`/e/${eventId}?msg=${encodeURIComponent(message)}`);
+}
 
 async function open(eventId: string, allowReadOnly = false) {
   const session = await requireSession();
   const access = await accessTo(eventId, session);
-  if (!access) throw new Error("Not your event");
+  if (!access) refuse(eventId, "That event is not yours to open.");
   const { event } = access;
-  if (!allowReadOnly && (event.trialState === "read_only" || event.closedAt)) throw new Error("This event is read-only");
+  if (!allowReadOnly && (event.trialState === "read_only" || event.closedAt)) {
+    refuse(eventId, event.closedAt ? "This event is closed." : "The card on file needs fixing first, so this event is read-only.");
+  }
   const store = await getStore();
   // Every change to an event comes through here, and this is the one write that must never
   // happen during a page render: someone who was put in a seat after they had already
@@ -34,13 +45,27 @@ async function open(eventId: string, allowReadOnly = false) {
   return { session, event, store, isOwner: access.isOwner };
 }
 
+// Working on an event is what holding a seat is for: the treasurer keeps the money, comms sends
+// the invitations, whoever is on the door ticks people in. Three things are not work, they are
+// the owner's, and they are the three that can cost somebody money or change who is on the
+// committee: the event's own details, the moment it goes live (which charges the fee), and the
+// seats themselves. This is how a call site says so, and it reads better there than a third
+// boolean argument would.
+async function openAsOwner(eventId: string, allowReadOnly = false) {
+  const ctx = await open(eventId, allowReadOnly);
+  if (!ctx.isOwner) refuse(eventId, "Only the organiser can do that.");
+  return ctx;
+}
+
 function done(eventId: string, path = "", msg?: string) {
   revalidatePath(`/e/${eventId}`, "layout");
   if (path) redirect(`/e/${eventId}/${path}${msg ? `?msg=${encodeURIComponent(msg)}` : ""}`);
 }
 
-function str(fd: FormData, k: string): string {
-  return String(fd.get(k) ?? "").trim();
+/** Trimmed, and capped. Every free-text field goes through here, so one place decides how long
+ *  anything is allowed to be rather than each action trimming some fields and not others. */
+function str(fd: FormData, k: string, max = 8000): string {
+  return String(fd.get(k) ?? "").trim().slice(0, max);
 }
 function num(fd: FormData, k: string): number {
   const n = parseFloat(String(fd.get(k) ?? "0").replace(/[^0-9.\-]/g, ""));
@@ -65,6 +90,16 @@ function clock(fd: FormData, k: string): string | null {
 function seat(fd: FormData, k = "seat"): SeatKey {
   const v = str(fd, k) as SeatKey;
   return SEAT_KEYS.includes(v) ? v : "chair";
+}
+
+// Steps are found by a stable key, never by their wording. The old code matched exact titles out
+// of the knowledge base, so renaming "Approve the budget" silently stopped the automation that
+// ticks it, with no error and nothing to notice. Rows stamped before keys existed are still
+// matched on the title, so nothing stops working in the meantime. See migration 0017.
+function openStepByKey(steps: Step[], key: string, fallbackTitle: string): Step | undefined {
+  const byKey = steps.find((s) => s.stepKey === key);
+  if (byKey) return byKey.done ? undefined : byKey;
+  return steps.find((s) => !s.stepKey && s.title.startsWith(fallbackTitle) && !s.done);
 }
 
 // Steps
@@ -143,6 +178,7 @@ export async function addStep(eventId: string, fd: FormData) {
     doneByUserId: null,
     source: "hand",
     link: null,
+    stepKey: null,
     decision: "",
     createdAt: now(),
   };
@@ -160,6 +196,8 @@ export async function saveStepDecision(eventId: string, stepId: string, fd: Form
 
 export async function removeStep(eventId: string, stepId: string) {
   const { store } = await open(eventId);
+  const s = await store.get("steps", stepId);
+  if (!s || s.eventId !== eventId) return;
   await store.remove("steps", stepId);
   done(eventId);
 }
@@ -167,7 +205,7 @@ export async function removeStep(eventId: string, stepId: string) {
 // Seats and people
 
 export async function fillSeat(eventId: string, fd: FormData) {
-  const { store, event, session } = await open(eventId);
+  const { store, event, session } = await openAsOwner(eventId);
   const key = seat(fd);
   const name = str(fd, "name");
   const email = str(fd, "email").toLowerCase();
@@ -206,7 +244,7 @@ export async function fillSeat(eventId: string, fd: FormData) {
 }
 
 export async function leaveSeat(eventId: string, seatKey: SeatKey, personId: string) {
-  const { store } = await open(eventId);
+  const { store } = await openAsOwner(eventId);
   const s = await store.findOne("seats", { eventId, key: seatKey });
   if (!s) return;
   await store.update("seats", s.id, { personIds: s.personIds.filter((p) => p !== personId) });
@@ -229,7 +267,7 @@ export async function makeJoinLink(eventId: string, personId: string): Promise<{
 }
 
 export async function setSeatMode(eventId: string, seatKey: SeatKey, fd: FormData) {
-  const { store } = await open(eventId);
+  const { store } = await openAsOwner(eventId);
   const s = await store.findOne("seats", { eventId, key: seatKey });
   if (!s) return;
   const wanted = str(fd, "mode") as SeatMode;
@@ -243,7 +281,7 @@ export async function saveMoneyLine(eventId: string, fd: FormData) {
   const { store } = await open(eventId);
   const id = str(fd, "id");
   const patch = {
-    title: str(fd, "title"),
+    title: str(fd, "title", 200),
     seatKey: seat(fd),
     budget: num(fd, "budget"),
     promised: num(fd, "promised"),
@@ -274,8 +312,8 @@ export async function removeMoneyLine(eventId: string, id: string) {
 export async function approveBudget(eventId: string) {
   const { store, session } = await open(eventId);
   const steps = await store.list("steps", { eventId });
-  const s = steps.find((x) => x.title === "Approve the budget");
-  if (s && !s.done) await store.update("steps", s.id, { done: true, doneAt: now(), doneByUserId: session.account.id });
+  const s = openStepByKey(steps, "budget-approved", "Approve the budget");
+  if (s) await store.update("steps", s.id, { done: true, doneAt: now(), doneByUserId: session.account.id });
   done(eventId, "money");
 }
 
@@ -331,6 +369,7 @@ export async function addPromise(eventId: string, fd: FormData) {
     doneAt: null,
     doneByUserId: null,
     source: "meeting",
+    stepKey: null,
     link: null,
     decision: "",
     createdAt: now(),
@@ -349,30 +388,39 @@ export async function addGuests(eventId: string, fd: FormData) {
   const existing = await store.list("guests", { eventId });
   const known = new Set(existing.map((g) => g.email).filter(Boolean));
   const t = now();
-  const guests = rows
-    .map((line) => {
-      const m = line.match(/^(.*?)[,\t;]\s*([^\s,;]+@[^\s,;]+)\s*(?:[,\t;]\s*(\d+))?$/);
-      const name = m ? m[1].trim() : line.replace(/[,;].*$/, "").trim();
-      const email = m ? m[2].trim().toLowerCase() : "";
-      const partySize = m && m[3] ? parseInt(m[3], 10) : 1;
-      return { name, email, partySize };
-    })
-    .filter((g) => g.name && (!g.email || !known.has(g.email)))
-    .map((g) => ({
-      id: newId(),
-      eventId,
-      name: g.name,
-      email: g.email,
-      partySize: Math.max(1, g.partySize || 1),
-      invitedAt: null,
-      repliedAt: null,
-      coming: null,
-      note: "",
-      paid: false,
-      arrivedAt: null,
-      token: newToken(),
-      createdAt: t,
-    }));
+  const parsed = rows.map((line) => {
+    const m = line.match(/^(.*?)[,\t;]\s*([^\s,;]+@[^\s,;]+)\s*(?:[,\t;]\s*(\d+))?$/);
+    const name = m ? m[1].trim() : line.replace(/[,;].*$/, "").trim();
+    const email = m ? m[2].trim().toLowerCase() : "";
+    const partySize = m && m[3] ? parseInt(m[3], 10) : 1;
+    return { name, email, partySize };
+  });
+  // Add to the set as each line is accepted, not only from what was already in the database.
+  // Building the set up front let the same person in twice if they appeared twice in one paste.
+  const fresh: typeof parsed = [];
+  for (const g of parsed) {
+    if (!g.name) continue;
+    if (g.email) {
+      if (known.has(g.email)) continue;
+      known.add(g.email);
+    }
+    fresh.push(g);
+  }
+  const guests = fresh.map((g) => ({
+    id: newId(),
+    eventId,
+    name: g.name,
+    email: g.email,
+    partySize: Math.max(1, g.partySize || 1),
+    invitedAt: null,
+    repliedAt: null,
+    coming: null,
+    note: "",
+    paid: false,
+    arrivedAt: null,
+    token: newToken(),
+    createdAt: t,
+  }));
   await store.insertMany("guests", guests);
   if (fd.get("invite") === "1" && guests.length > 0) {
     const f = new FormData();
@@ -384,6 +432,8 @@ export async function addGuests(eventId: string, fd: FormData) {
 
 export async function removeGuest(eventId: string, id: string) {
   const { store } = await open(eventId);
+  const g = await store.get("guests", id);
+  if (!g || g.eventId !== eventId) return;
   await store.remove("guests", id);
   done(eventId);
 }
@@ -399,68 +449,84 @@ export async function guestPatch(eventId: string, id: string, field: "paid" | "a
   done(eventId);
 }
 
-// Sending the first invitations goes live if the event is not live yet.
+// Sending the first invitations takes the event live, and going live is what charges the fee, so
+// only the organiser can do that part. A seat holder can send invitations to a live event all day.
 export async function sendInvitations(eventId: string, fd: FormData) {
-  const { store, event, session } = await open(eventId);
+  const { store, event, session, isOwner } = await open(eventId);
   const which = str(fd, "which"); // "all" or "reminders" or "thankyous"
   const guests = await store.list("guests", { eventId });
   const targets =
     which === "reminders"
       ? guests.filter((g) => g.invitedAt && !g.repliedAt)
       : which === "thankyous"
-        ? guests.filter((g) => g.coming !== false)
+        // Only the ones who said yes. This used to be `coming !== false`, which counted everyone
+        // who never replied, so people who said nothing were thanked for coming.
+        ? guests.filter((g) => g.coming === true)
         : guests.filter((g) => !g.invitedAt);
   if (targets.length === 0) return;
 
   if (which === "all" && !event.isLive) {
+    if (!isOwner) refuse(eventId, "The organiser has to take this event live before invitations go out. It is the moment the fee is charged.");
     await goLiveInner(eventId, `/e/${eventId}/guests`);
   }
   const live = (await store.get("events", eventId)) ?? event;
 
   const page = `${appUrl()}/p/${live.publicToken}`;
-  for (const g of targets) {
-    const first = g.name.split(" ")[0];
-    const link = `${page}?g=${g.token}`;
-    if (which === "reminders") {
-      await sendMessage({
-        eventId,
-        kind: "reminder",
-        toName: g.name,
-        toEmail: g.email,
-        subject: `${event.name}. Are you coming?`,
-        body: `Hello ${first},\n\nA quick nudge about ${event.name} on ${longDate(event.date)}. We have not heard back from you yet and the caterer wants a number. One click on the link below and you are done.\n\nJollimo`,
-        link,
-      });
-    } else if (which === "thankyous") {
-      await sendMessage({
-        eventId,
-        kind: "thankyou",
-        toName: g.name,
-        toEmail: g.email,
-        subject: `Thank you for coming to ${event.name}`,
-        body: `Hello ${first},\n\nThank you for being part of ${event.name}. It would not have been the same without you.\n\nPhotos and anything else will be on the event page.\n\nJollimo`,
-        link: page,
-      });
-    } else {
-      const when = event.startTime ? ` on ${longDate(event.date)} at ${clockTime(event.startTime)}` : ` on ${longDate(event.date)}`;
-      const replyBy = event.rsvpBy ? ` Please answer by ${longDate(event.rsvpBy)}. After that we have to give numbers to the caterer.` : "";
-      await sendMessage({
-        eventId,
-        kind: "invite",
-        toName: g.name,
-        toEmail: g.email,
-        subject: `You are invited. ${event.name}`,
-        body: `Hello ${first},\n\nYou are invited to ${event.name}${when}${event.place ? ` at ${event.place}` : ""}.${replyBy}\n\nEverything you need to know is on the event page, and you can say yes or no there in one click.\n\nJollimo`,
-        link,
-      });
-      await store.update("guests", g.id, { invitedAt: now() });
-    }
+  // Twenty at a time rather than one after another. A hundred guests sent sequentially overran
+  // the serverless timeout part way through. This is resumable as it stands: the targets are the
+  // guests with no invitedAt, so pressing it again sends only the ones still waiting.
+  const BATCH = 20;
+  for (let i = 0; i < targets.length; i += BATCH) {
+    await Promise.all(
+      targets.slice(i, i + BATCH).map(async (g) => {
+        const first = g.name.split(" ")[0];
+        const link = `${page}?g=${g.token}`;
+        if (which === "reminders") {
+          await sendMessage({
+            eventId,
+            kind: "reminder",
+            toName: g.name,
+            toEmail: g.email,
+            subject: `${event.name}. Are you coming?`,
+            body: `Hello ${first},\n\nA quick nudge about ${event.name} on ${longDate(event.date)}. We have not heard back from you yet and the caterer wants a number. One click on the link below and you are done.\n\nJollimo`,
+            link,
+          });
+        } else if (which === "thankyous") {
+          await sendMessage({
+            eventId,
+            kind: "thankyou",
+            toName: g.name,
+            toEmail: g.email,
+            subject: `Thank you for coming to ${event.name}`,
+            body: `Hello ${first},\n\nThank you for being part of ${event.name}. It would not have been the same without you.\n\nPhotos and anything else will be on the event page.\n\nJollimo`,
+            link: page,
+          });
+        } else {
+          const when = event.startTime ? ` on ${longDate(event.date)} at ${clockTime(event.startTime)}` : ` on ${longDate(event.date)}`;
+          const replyBy = event.rsvpBy ? ` Please answer by ${longDate(event.rsvpBy)}. After that we have to give numbers to the caterer.` : "";
+          await sendMessage({
+            eventId,
+            kind: "invite",
+            toName: g.name,
+            toEmail: g.email,
+            subject: `You are invited. ${event.name}`,
+            body: `Hello ${first},\n\nYou are invited to ${event.name}${when}${event.place ? ` at ${event.place}` : ""}.${replyBy}\n\nEverything you need to know is on the event page, and you can say yes or no there in one click.\n\nJollimo`,
+            link,
+          });
+          await store.update("guests", g.id, { invitedAt: now() });
+        }
+      }),
+    );
   }
   const steps = await store.list("steps", { eventId });
-  const stepTitle = which === "reminders" ? "Send a reminder" : which === "thankyous" ? "Send the thank-yous" : "Send the invitations";
-  const s = steps.find((x) => x.title.startsWith(stepTitle) && !x.done);
-if (s) await store.update("steps", s.id, { done: true, doneAt: now(), doneByUserId: session.account.id });
-    done(eventId, "guests");
+  const step =
+    which === "reminders"
+      ? openStepByKey(steps, "reminder-sent", "Send a reminder")
+      : which === "thankyous"
+        ? openStepByKey(steps, "thank-yous-sent", "Send the thank-yous")
+        : openStepByKey(steps, "invitations-sent", "Send the invitations");
+  if (step) await store.update("steps", step.id, { done: true, doneAt: now(), doneByUserId: session.account.id });
+  done(eventId, "guests");
 }
 
 // The milestone. Going live publishes the public page, ends the trial, and charges the fee.
@@ -480,18 +546,20 @@ async function goLiveInner(eventId: string, backTo: string) {
   }
   await store.update("events", eventId, { isLive: true });
   const steps = await store.list("steps", { eventId });
-const s = steps.find((x) => x.title === "Say when it goes live" && !x.done);
-    if (s) await store.update("steps", s.id, { done: true, doneAt: now(), doneByUserId: session.account.id });
+  const s = openStepByKey(steps, "gone-live", "Say when it goes live");
+  if (s) await store.update("steps", s.id, { done: true, doneAt: now(), doneByUserId: session.account.id });
 }
 
 export async function goLive(eventId: string) {
+  // Taking an event live is the moment the fee is charged, so it is the organiser's to do.
+  await openAsOwner(eventId);
   await goLiveInner(eventId, `/e/${eventId}`);
   done(eventId, "");
 }
 
 export async function retryFeeAction(eventId: string) {
-  const { store, event, session, isOwner } = await open(eventId, true);
-  if (stripeConfigured() && isOwner && !hasCard(session.account)) {
+  const { store, event, session } = await openAsOwner(eventId, true);
+  if (stripeConfigured() && !hasCard(session.account)) {
     const url = await cardSetupUrl(session.account, `/e/${eventId}`);
     redirect(url);
   }
@@ -569,20 +637,21 @@ export async function saveSupplier(eventId: string, fd: FormData) {
   if (!s || s.eventId !== eventId) return;
   const quoteRaw = str(fd, "quote");
   await store.update("suppliers", id, {
-    name: str(fd, "name") || s.name,
-    email: str(fd, "email").toLowerCase(),
-    forWhat: str(fd, "forWhat"),
-    briefText: str(fd, "brief") || s.briefText,
+    name: str(fd, "name", 200) || s.name,
+    email: str(fd, "email", 200).toLowerCase(),
+    forWhat: str(fd, "forWhat", 300),
+    briefText: str(fd, "brief", 4000) || s.briefText,
     quote: quoteRaw ? num(fd, "quote") : s.quote,
     chosen: fd.get("chosen") === "on",
     seatKey: seat(fd),
   });
-  // A chosen supplier's quote becomes a promise on the money line for that seat, if there is one line for it.
   done(eventId);
 }
 
 export async function removeSupplier(eventId: string, id: string) {
   const { store } = await open(eventId);
+  const s = await store.get("suppliers", id);
+  if (!s || s.eventId !== eventId) return;
   await store.remove("suppliers", id);
   done(eventId);
 }
@@ -636,6 +705,8 @@ export async function toggleBought(eventId: string, id: string) {
 
 export async function removeShoppingLine(eventId: string, id: string) {
   const { store } = await open(eventId);
+  const l = await store.get("shopping_lines", id);
+  if (!l || l.eventId !== eventId) return;
   await store.remove("shopping_lines", id);
   done(eventId);
 }
@@ -660,6 +731,8 @@ export async function addPlanB(eventId: string, fd: FormData) {
 
 export async function removePlanB(eventId: string, id: string) {
   const { store } = await open(eventId);
+  const p = await store.get("plan_b", id);
+  if (!p || p.eventId !== eventId) return;
   await store.remove("plan_b", id);
   done(eventId);
 }
@@ -684,6 +757,8 @@ export async function saveRunningOrder(eventId: string, fd: FormData) {
 
 export async function removeRunningOrder(eventId: string, id: string) {
   const { store } = await open(eventId);
+  const r = await store.get("running_order", id);
+  if (!r || r.eventId !== eventId) return;
   await store.remove("running_order", id);
   done(eventId);
 }
@@ -750,8 +825,7 @@ export async function setHeaderFocus(eventId: string, fd: FormData) {
 
 // Gone for good. Owner only. The database drops everything that belongs to it.
 export async function deleteEvent(eventId: string, fd: FormData) {
-  const { store, isOwner } = await open(eventId, true);
-  if (!isOwner) return;
+  const { store } = await openAsOwner(eventId, true);
   if (str(fd, "sure") !== "yes") redirect(`/e/${eventId}/settings?sure=1`);
   const tables = ["seats", "people", "steps", "money_lines", "meetings", "guests", "suppliers", "running_order", "shopping_lines", "plan_b", "messages", "chat_messages", "chat_reads", "fees", "ticket_tiers", "ticket_orders", "tickets"] as const;
   for (const t of tables) {
@@ -764,42 +838,42 @@ export async function deleteEvent(eventId: string, fd: FormData) {
 }
 
 export async function saveEvent(eventId: string, fd: FormData) {
-  const { store, event, session } = await open(eventId);
+  const { store, event, session } = await openAsOwner(eventId);
   // The kind of event used to be fixed at creation, which quietly left a wedding
   // reception running on the birthday template forever. Changing it now re-labels the
   // event and changes which rules a rebuild uses. It does not rewrite steps or money,
   // because those were generated once and may have been worked on since.
   const wantedType = str(fd, "type") as Event["type"];
   await store.update("events", eventId, {
-    name: str(fd, "name") || event.name,
+    name: str(fd, "name", 200) || event.name,
     type: EVENT_TYPE_KEYS.includes(wantedType) ? wantedType : event.type,
     date: str(fd, "date") || event.date,
-    place: str(fd, "place"),
+    place: str(fd, "place", 200),
     headcount: Math.max(1, Math.round(num(fd, "headcount")) || event.headcount),
     hotWeather: fd.get("hot") === "on",
-    purpose: str(fd, "purpose").slice(0, 300),
+    purpose: str(fd, "purpose", 300),
     target: str(fd, "target") ? num(fd, "target") : null,
     rsvpBy: isoDate(fd, "rsvpBy"),
     startTime: clock(fd, "startTime"),
     currency: CURRENCIES.includes(str(fd, "currency") as Currency) ? (str(fd, "currency") as Currency) : event.currency,
   });
   const steps = await store.list("steps", { eventId });
-  const ps = steps.find((x) => x.title.startsWith("Write down what the money is for") && !x.done);
+  const ps = openStepByKey(steps, "purpose-written", "Write down what the money is for");
   if (ps && str(fd, "purpose")) await store.update("steps", ps.id, { done: true, doneAt: now(), doneByUserId: session.account.id });
   done(eventId, "", "Saved");
 }
 
 export async function closeEvent(eventId: string) {
-  const { store, session } = await open(eventId);
+  const { store, session } = await openAsOwner(eventId);
   await store.update("events", eventId, { closedAt: now() });
   const steps = await store.list("steps", { eventId });
-  const s = steps.find((x) => x.title === "Close the event");
+  const s = openStepByKey(steps, "closed", "Close the event");
   if (s) await store.update("steps", s.id, { done: true, doneAt: now(), doneByUserId: session.account.id });
   done(eventId, "report");
 }
 
 export async function reopenEvent(eventId: string) {
-  const { store } = await open(eventId, true);
+  const { store } = await openAsOwner(eventId, true);
   await store.update("events", eventId, { closedAt: null });
   done(eventId, "");
 }

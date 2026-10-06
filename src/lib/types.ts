@@ -134,6 +134,9 @@ export interface Step {
   doneAt: string | null;
   doneByUserId: string | null; // who ticked it. null while open, and for anything done before this was tracked.
   source: StepSource;
+  /** The template's stable slug, so the code can find this step again after its wording is
+   *  changed. Null for steps written by hand and for anything stamped before keys existed. */
+  stepKey: string | null;
   link: string | null; // a page on the site that does this step
   decision: string; // for steps that are decisions, what was decided
   createdAt: string;

@@ -417,12 +417,12 @@ async function seedOne(ex: Example, accountId: string) {
     if (s.dueDay >= threshold) await store.update("steps", s.id, { done: true, doneAt: ago(Math.max(0, daysToGo(event.date) - s.dueDay)) });
   }
   if (ex.invited) {
-    for (const s of steps.filter((x) => x.title.startsWith("Send the invitations") || x.title.startsWith("Say when it goes live") || x.title.startsWith("Build the guest list") || x.title.startsWith("Approve the budget") || x.title.startsWith("Go through the starting budget") || x.title.startsWith("Write down what the money is for"))) {
+    for (const s of steps.filter((x) => x.stepKey === "invitations-sent" || x.stepKey === "gone-live" || x.stepKey === "guest-list-built" || x.stepKey === "budget-approved" || x.stepKey === "budget-reviewed" || x.stepKey === "purpose-written")) {
       await store.update("steps", s.id, { done: true, doneAt: ago(20) });
     }
   }
   for (const e of ex.extraSteps ?? []) {
-    await store.insert("steps", { id: newId(), eventId: event.id, seatKey: e.seat as Step["seatKey"], stage: e.stage, title: e.title, note: e.note, dueDay: e.dueDay, done: false, doneAt: null, doneByUserId: null, source: "hand", link: null, decision: "", createdAt: stamp });
+    await store.insert("steps", { id: newId(), eventId: event.id, seatKey: e.seat as Step["seatKey"], stage: e.stage, title: e.title, note: e.note, dueDay: e.dueDay, done: false, doneAt: null, doneByUserId: null, source: "hand", link: null, stepKey: null, decision: "", createdAt: stamp });
   }
 
   // Meetings and promises
@@ -453,6 +453,7 @@ async function seedOne(ex: Example, accountId: string) {
         doneByUserId: null,
         source: "meeting",
         link: null,
+        stepKey: null,
         decision: "",
         createdAt: ago(m.daysAgo),
       });

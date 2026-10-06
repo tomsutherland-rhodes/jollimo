@@ -99,12 +99,12 @@ export default async function EventHome({ params }: { params: Promise<{ id: stri
           <div className="flex gap-3 items-center flex-wrap">
             {b.event.isLive ? (
               <span className="eyebrow text-accent">Live</span>
-            ) : !b.readOnly ? (
+            ) : !b.readOnly && b.isOwner ? (
               <form action={goLive.bind(null, id)}>
                 <button className="btn btn-sm btn-accent" type="submit">Go live</button>
               </form>
             ) : null}
-            {!b.event.isLive && !b.readOnly ? <Why label="What going live does">It publishes the public page so guests can see it and reply.{b.event.comped ? " The fee is waived for this event, so nothing is charged." : " It charges the fee. Until then, plan for free."}</Why> : null}
+            {!b.event.isLive && !b.readOnly && b.isOwner ? <Why label="What going live does">It publishes the public page so guests can see it and reply.{b.event.comped ? " The fee is waived for this event, so nothing is charged." : " It charges the fee. Until then, plan for free."}</Why> : null}
           </div>
         </div>
         <div className="md:col-span-4 flex md:flex-col md:items-end items-baseline gap-2">

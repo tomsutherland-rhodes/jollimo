@@ -3,6 +3,9 @@ import type { EventTypeKey, MoneyDirection, Phase, SeatKey, Stage } from "@/lib/
 // Jollimo's knowledge, written once. It stamps an event when Joe starts one.
 
 export interface StepTemplate {
+  /** Stable slug for the handful of steps the code has to find again later, like the one that
+   *  ticks itself when the event goes live. Never shown to anybody. See migration 0017. */
+  key?: string;
   seat: SeatKey;
   stage: Stage;
   title: string;

@@ -1,7 +1,7 @@
 import { loadEvent } from "@/lib/events";
 import { EVENT_TYPES, EVENT_TYPE_LIST, FEE_FLAT_SGD } from "@/lib/knowledge";
 import { CURRENCIES } from "@/lib/types";
-import { PageTitle, Note } from "@/components/ui";
+import { PageTitle, Note, Notice } from "@/components/ui";
 import { deleteEvent, saveEvent, sendWeeklyNow } from "../actions";
 
 export default async function Settings({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ sure?: string }> }) {
@@ -11,6 +11,9 @@ export default async function Settings({ params, searchParams }: { params: Promi
   return (
     <div className="flex flex-col gap-10 max-w-2xl">
       <PageTitle eyebrow="The event" title="Change the basics" />
+      {!b.isOwner ? (
+        <Notice>Only the organiser can change these. You can read them, and everything on this page is theirs to edit.</Notice>
+      ) : null}
       <Note lead="Change the date and every due date moves with it.">
         The sentence on what it is for is the most important box on this page. It goes on the public page, the poster and the report, and if you cannot say it in a sentence nobody will come or give. Change the date and every due date moves with it. Change the headcount and redo the shopping list from the Shopping page. The fee stays as it was when you started.
       </Note>

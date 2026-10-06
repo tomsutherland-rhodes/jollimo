@@ -126,7 +126,11 @@ async function markFeeLine(eventId: string) {
 export async function retryFee(event: Event): Promise<{ ok: boolean; reason?: string }> {
   const store = await getStore();
   const fee = await store.findOne("fees", { eventId: event.id });
-  if (fee) await store.update("fees", fee.id, { status: "agreed", failure: null });
+  // A waived fee stays waived. This used to write "agreed" over it, so a comped event's row read
+  // as a fee that would never be charged. No money moved either way, because chargeFee returns
+  // early on a comped event: the status was the only thing wrong, and the report reads it.
+  const waived = fee?.status === "waived" || event.comped;
+  if (fee && !waived) await store.update("fees", fee.id, { status: "agreed", failure: null });
   await store.update("events", event.id, { trialState: "trial" });
   return chargeFee({ ...event, trialState: "trial" });
 }

@@ -17,6 +17,9 @@ async function rsvp(token: string, formData: FormData) {
   const store = await getStore();
   const event = await store.findOne("events", { publicToken: token });
   if (!event) notFound();
+  // The page refuses to draw before go-live, but the action accepted a reply anyway, so a link
+  // sent out early could still collect answers. Send them to the holding note instead.
+  if (!event.isLive) redirect(`/p/${token}`);
   const g = String(formData.get("g") ?? "");
   const answer = String(formData.get("answer") ?? "");
   const partySize = Math.max(1, parseInt(String(formData.get("partySize") ?? "1"), 10) || 1);
@@ -45,7 +48,11 @@ export default async function PublicEvent({ params, searchParams }: { params: Pr
       </main>
     );
   }
-  const guest = g ? await store.findOne("guests", { token: g }) : null;
+  // A guest token belongs to one event. Without the second half of this, a token from another
+  // event rendered that person's name, party size and note on this page: a leak between events.
+  // The reply action has always checked it; only the read path did not.
+  const byToken = g ? await store.findOne("guests", { token: g }) : null;
+  const guest = byToken && byToken.eventId === event.id ? byToken : null;
   const guests = await store.list("guests", { eventId: event.id });
   const coming = guests.filter((x) => x.coming).reduce((a, x) => a + x.partySize, 0);
   // Fundraising progress — only shown when the organiser set a target
