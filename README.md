@@ -86,4 +86,10 @@ Vercel hosts it. Import the repository, set the region to Singapore (sin1), add 
 
 ## What waits for the next build
 
-Supplier payments, which is the other direction: paying the money back out to people who may not have a Stripe account at all. Playlist. Scoring for competitions. Posters. The sponsorship and volunteers seats have descriptions and can be switched on, but no steps of their own yet beyond what the fundraiser and competition types carry. Working without signal on the day. What went wrong, saved for next time.
+Playlist. Scoring for competitions. Posters. The sponsorship and volunteers seats have descriptions and can be switched on, but no steps of their own yet beyond what the fundraiser and competition types carry. Working without signal on the day. What went wrong, saved for next time.
+
+## Not doing, and why
+
+**Paying suppliers out of Jollimo.** It sat in the list above for a while. To pay a supplier from here, the money would have to sit with Jollimo first, or the supplier would have to open and verify a Stripe account before they could be paid for a morning's work. Holding and moving other people's money is money transmission, with the licensing and the reconciliation that come with it. Ticket money is deliberately the other way round: a direct charge on the organiser's own account, so nothing passes through here. Jollimo keeps the record and says when it is due; the paying is done from your own account.
+
+What is left of it in the app is honest: a supplier's quote stays on their record beside their reply, and the to-do list says to put a deposit in the money page the day you pay it. Nothing claims Jollimo pays anybody.

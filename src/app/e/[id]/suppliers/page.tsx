@@ -29,7 +29,7 @@ export default async function Suppliers({ params, searchParams }: { params: Prom
     <div className="flex flex-col gap-10">
       <PageTitle eyebrow={`${seatLabel(b.seats, "ops")}, ${seatLabelLower(b.seats, "catering")} and ${seatLabelLower(b.seats, "sponsorship")}`} title={sponsorshipOn ? "Suppliers and sponsors" : "Suppliers"} />
       <Note lead="Add them. I send the brief. They reply here.">
-        Two quotes for anything that costs real money. The brief is written for you, you add their email, and they reply on a link that lands here. Nothing lives in your inbox. When you pick one, tick chosen, and their quote is what you have agreed on the money page.
+        Two quotes for anything that costs real money. The brief is written for you, you add their email, and they reply on a link that lands here. Nothing lives in your inbox. When you have picked one, tick chosen: they are the ones who turn up on the day page, with what they are bringing. Their price stays here beside their reply &mdash; put the figure you agree on the money page yourself, against the role it belongs to, so the budget and the report stay right.
       </Note>
 
       {err === "send" ? (

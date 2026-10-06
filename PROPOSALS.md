@@ -255,7 +255,8 @@ part-send with no rollback.
 
 Listed in the README as waiting for a later build, not proposals:
 
-- Supplier payments and guest ticket money, via Stripe Connect
+- Guest ticket money, via Stripe Connect — built since this note
+- Supplier payments — dropped rather than deferred, and the reason is written down in the README
 - Playlist
 - Scoring for competitions
 - Posters
