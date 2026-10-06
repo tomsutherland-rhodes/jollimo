@@ -4,6 +4,7 @@ import { daysToGo, dueLabel } from "@/lib/dates";
 import { appUrl, sendMessage } from "@/lib/mail";
 import { statusFor } from "@/lib/status";
 import { SEATS } from "@/lib/knowledge";
+import { chatAll } from "@/lib/chat";
 
 // Monday morning. Joe does not come to the site. The site goes to Joe.
 // One email per person per event. The sentence, then the three things, each with its link.
@@ -22,7 +23,7 @@ export async function weeklyForEvent(eventId: string, onlyEmail?: string): Promi
   const toGo = daysToGo(event.date);
   if (toGo < -14) return [];
   const w = { eventId };
-  const [seats, people, steps, money, guests, account, allChoices] = await Promise.all([
+  const [seats, people, steps, money, guests, account, allChoices, room] = await Promise.all([
     store.list("seats", w),
     store.list("people", w),
     store.list("steps", w),
@@ -30,7 +31,9 @@ export async function weeklyForEvent(eventId: string, onlyEmail?: string): Promi
     store.list("guests", w),
     store.get("accounts", event.accountId),
     store.list("weekly_choices", w),
+    chatAll(eventId),
   ]);
+  const { chat, reads } = room;
 
   // Who gets one. The owner sees everything. A seat holder sees their seats.
   const recipients: { name: string; email: string; seats?: SeatKey[]; userId: string }[] = [];
@@ -54,7 +57,13 @@ export async function weeklyForEvent(eventId: string, onlyEmail?: string): Promi
       .join("\n\n");
     const seatLine = r.seats ? `You are ${r.seats.map((k) => SEATS[k].name.toLowerCase()).join(" and ")}.` : "";
     const when = toGo === 0 ? "Today." : toGo === 1 ? "Tomorrow." : toGo > 0 ? `${toGo} days to go.` : "It has happened.";
-    const body = `Hello ${r.name.split(" ")[0]},\n\n${event.name}. ${when} ${seatLine}\n\n${st.line}\n\n${things ? `This week.\n\n${things}` : "Nothing to do this week."}\n\n${base}\n\nJollimo`;
+    // Anything said in the chat since this person last opened it, or the last week if they have
+    // never opened it. Compared as dates: Postgres and this app write timestamps differently.
+    const readAt = reads.find((x) => x.userId === r.userId)?.lastReadAt;
+    const since = readAt ? new Date(readAt).getTime() : Date.now() - 7 * 24 * 60 * 60 * 1000;
+    const fresh = chat.filter((c) => new Date(c.createdAt).getTime() > since).length;
+    const room = fresh > 0 ? `${fresh} new message${fresh === 1 ? "" : "s"} in the chat.\n${base}/chat\n\n` : "";
+    const body = `Hello ${r.name.split(" ")[0]},\n\n${event.name}. ${when} ${seatLine}\n\n${st.line}\n\n${things ? `This week.\n\n${things}` : "Nothing to do this week."}\n\n${room}${base}\n\nJollimo`;
     const msg = await sendMessage({
       eventId: event.id,
       kind: "reminder",

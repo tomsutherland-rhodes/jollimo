@@ -15,6 +15,7 @@ import { longDate, clockTime } from "@/lib/dates";
 import { defaultBrief, sponsorBrief } from "@/lib/briefs";
 import { removeTier as removeTierRow, saveTier as saveTierRow, toggleTicketCheckedIn } from "@/lib/ticketing";
 import { joinLink } from "@/lib/join";
+import { chatRecipients, markChatRead as markChatReadRow, notifyChat, postChat } from "@/lib/chat";
 
 // Every change to an event comes through here. Each one checks who is asking and whether the event is read-only.
 
@@ -752,7 +753,7 @@ export async function deleteEvent(eventId: string, fd: FormData) {
   const { store, isOwner } = await open(eventId, true);
   if (!isOwner) return;
   if (str(fd, "sure") !== "yes") redirect(`/e/${eventId}/settings?sure=1`);
-  const tables = ["seats", "people", "steps", "money_lines", "meetings", "guests", "suppliers", "running_order", "shopping_lines", "plan_b", "messages", "fees"] as const;
+  const tables = ["seats", "people", "steps", "money_lines", "meetings", "guests", "suppliers", "running_order", "shopping_lines", "plan_b", "messages", "chat_messages", "chat_reads", "fees", "ticket_tiers", "ticket_orders", "tickets"] as const;
   for (const t of tables) {
     const rows = await store.list(t, { eventId });
     for (const r of rows) await store.remove(t, r.id);
@@ -826,4 +827,27 @@ export async function checkInTicket(eventId: string, ticketId: string) {
   const checkedIn = await toggleTicketCheckedIn(eventId, ticketId);
   if (checkedIn === null) return;
   done(eventId, "day", checkedIn ? "Checked in" : "Undone");
+}
+
+// ─── Chat ───────────────────────────────────────────────────────
+// The data work is in lib/chat.ts. These check who is asking, then send the page back.
+
+export async function sendChat(eventId: string, fd: FormData) {
+  const { session, event } = await open(eventId);
+  const body = str(fd, "body").slice(0, 4000).trim();
+  if (!body) return;
+  if (!(await postChat(eventId, session.account.id, body))) return;
+  // The person sending decides whether the others hear about it, and the box starts ticked: a
+  // committee that is not told will not read it. Untick for the back and forth.
+  if (fd.get("email") === "on") {
+    const recipients = await chatRecipients(event, session.account.id, session.email);
+    await notifyChat(event, session.account.name || "The organiser", body, recipients);
+  }
+  revalidatePath(`/e/${eventId}/chat`);
+}
+
+// Looking at the room is not a change to the event, so this works on a closed one too.
+export async function markChatRead(eventId: string) {
+  const { session } = await open(eventId, true);
+  await markChatReadRow(eventId, session.account.id);
 }

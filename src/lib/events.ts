@@ -1,11 +1,12 @@
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
-import type { Event, Fee, Guest, Meeting, Message, MoneyLine, Person, PlanB, RunningOrderItem, Seat, SeatKey, ShoppingLine, Stage, Step, Supplier, TicketTier, WeeklyChoice } from "@/lib/types";
+import type { ChatMessage, Event, Fee, Guest, Meeting, Message, MoneyLine, Person, PlanB, RunningOrderItem, Seat, SeatKey, ShoppingLine, Stage, Step, Supplier, TicketTier, WeeklyChoice } from "@/lib/types";
 import { STAGES } from "@/lib/types";
 import { getStore } from "@/lib/store";
 import { getSession, type Session } from "@/lib/auth";
 import { daysToGo } from "@/lib/dates";
-import { buildWorkers, type Worker } from "@/lib/work";
+import { buildWorkers, findWorker, workerLabel, type Worker } from "@/lib/work";
+import { chatFor } from "@/lib/chat";
 
 export interface Bundle {
   session: Session;
@@ -22,6 +23,12 @@ export interface Bundle {
   shopping: ShoppingLine[];
   planB: PlanB[];
   messages: Message[];
+  /** The committee chat, oldest first. */
+  chat: ChatMessage[];
+  /** How many of those this viewer has not seen. */
+  chatUnread: number;
+  /** The owner's name. They do not always hold a seat, so the chat needs it from the account. */
+  ownerName: string;
   /** This viewer's own says in and says out for the week. Nobody else's. */
   choices: WeeklyChoice[];
   fee: Fee | null;
@@ -88,7 +95,7 @@ async function loadEventUncached(eventId: string): Promise<Bundle> {
   const { event, isOwner, person, needsAttach } = access;
   const store = await getStore();
   const w = { eventId };
-  const [seats, people, steps, money, meetings, guests, suppliers, runningOrder, shopping, planB, messages, fee, choices, ticketTiers] = await Promise.all([
+  const [seats, people, steps, money, meetings, guests, suppliers, runningOrder, shopping, planB, messages, fee, choices, ticketTiers, room, owner] = await Promise.all([
     store.list("seats", w),
     store.list("people", w),
     store.list("steps", w),
@@ -103,7 +110,10 @@ async function loadEventUncached(eventId: string): Promise<Bundle> {
     store.findOne("fees", w),
     store.list("weekly_choices", { eventId, userId: session.account.id }),
     store.list("ticket_tiers", w),
+    chatFor(eventId, session.account.id),
+    store.get("accounts", event.accountId),
   ]);
+  const { chat, read: chatRead } = room;
   // The attach write belongs to the action boundary, not to a render. This fills the gap in
   // memory so the page is right on the first look: their login counts for this view before
   // it is stored. See needsAttach in accessTo.
@@ -111,6 +121,10 @@ async function loadEventUncached(eventId: string): Promise<Bundle> {
     ? people.map((p) => (p.id === person.id ? { ...p, userId: session.account.id } : p))
     : people;
   const toGo = daysToGo(event.date);
+  // Timestamps come back in two shapes, "...Z" from this app and "...+00:00" from Postgres, so
+  // anything that compares them compares dates, never the strings.
+  const since = chatRead ? new Date(chatRead.lastReadAt).getTime() : 0;
+  const chatUnread = chat.filter((c) => new Date(c.createdAt).getTime() > since).length;
   const mySeats = isOwner
     ? seats.filter((s) => s.mode !== "off").map((s) => s.key)
     : seats.filter((s) => person && s.personIds.includes(person.id)).map((s) => s.key);
@@ -129,6 +143,9 @@ async function loadEventUncached(eventId: string): Promise<Bundle> {
     shopping,
     planB,
     messages: messages.sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+    chat: chat.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()),
+    chatUnread,
+    ownerName: owner?.name || "The organiser",
     choices: choices.sort((a, b) => a.position - b.position),
     fee: fee ?? null,
     ticketTiers,
@@ -204,4 +221,13 @@ export function thisWeek(steps: Step[], toGo: number, seats?: SeatKey[], choices
 
 export function personName(people: Person[], id: string): string {
   return people.find((p) => p.id === id)?.name ?? "Someone";
+}
+
+// Who said it, in the same shape the work page uses: the name first, then the seat they hold.
+// Nothing is written onto a chat row but the account id, so renaming someone, or moving them to
+// another seat, corrects the whole history at once instead of leaving a frozen label behind.
+export function chatAuthor(b: Bundle, userId: string): string {
+  const worker = findWorker(b.workers, userId);
+  if (worker) return workerLabel(worker);
+  return userId === b.event.accountId ? b.ownerName : "Someone";
 }

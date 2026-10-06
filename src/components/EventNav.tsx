@@ -6,20 +6,24 @@ import { useState } from "react";
 import { useToast } from "@/components/ui/toast";
 
 // Seven places you go every week. Everything else under More. The place you are on is marked.
+//
+// Chat sits with the weekly things, so Shopping moved under More: a chat is looked at most days,
+// and shopping is a burst three days before the event.
 
 const MAIN: { href: string; label: string }[] = [
   { href: "", label: "Home" },
+  { href: "chat", label: "Chat" },
   { href: "steps", label: "To do" },
   { href: "money", label: "Money" },
   { href: "guests", label: "Guests" },
   { href: "suppliers", label: "Suppliers" },
-  { href: "shopping", label: "Shopping" },
   { href: "day", label: "The day" },
 ];
 
 const MORE: { href: string; label: string }[] = [
   { href: "seats", label: "Roles" },
   { href: "ticketing", label: "Tickets" },
+  { href: "shopping", label: "Shopping" },
   { href: "meetings", label: "Meetings" },
   { href: "running-order", label: "Running order" },
   { href: "report", label: "Report" },

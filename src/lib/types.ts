@@ -248,7 +248,7 @@ export interface PlanB {
   createdAt: string;
 }
 
-export type MessageKind = "invite" | "brief" | "reminder" | "thankyou" | "reply" | "seat" | "other";
+export type MessageKind = "invite" | "brief" | "reminder" | "thankyou" | "reply" | "seat" | "chat" | "other";
 export type MessageStatus = "logged" | "sent" | "failed" | "bounced";
 
 export interface Message {
@@ -264,6 +264,27 @@ export interface Message {
   status: MessageStatus;
   providerId: string | null; // the id Resend gave us, so a bounce webhook can find this row
   createdAt: string;
+}
+
+// The committee chat. One room per event.
+//
+// Only the account id is written down. The name and the role are worked out when the page is
+// drawn, exactly as steps.done_by_user_id is, so nothing goes stale when someone is renamed or
+// moves to another seat.
+export interface ChatMessage {
+  id: string;
+  eventId: string;
+  authorUserId: string;
+  body: string;
+  createdAt: string;
+}
+
+/** When one person last looked at the room. One row each, made the first time they open it. */
+export interface ChatRead {
+  id: string;
+  eventId: string;
+  userId: string;
+  lastReadAt: string;
 }
 
 export type FeeStatus = "agreed" | "charged" | "failed" | "waived";
@@ -351,6 +372,8 @@ export interface Tables {
   shopping_lines: ShoppingLine;
   plan_b: PlanB;
   messages: Message;
+  chat_messages: ChatMessage;
+  chat_reads: ChatRead;
   fees: Fee;
   weekly_choices: WeeklyChoice;
   ticket_tiers: TicketTier;

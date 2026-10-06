@@ -22,6 +22,8 @@ const EMPTY: Db = {
   shopping_lines: [],
   plan_b: [],
   messages: [],
+  chat_messages: [],
+  chat_reads: [],
   fees: [],
   weekly_choices: [],
   ticket_tiers: [],
