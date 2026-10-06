@@ -10,7 +10,8 @@ export default async function TicketPage({ params }: { params: Promise<{ qrToken
   const data = await ticketByQr(qrToken);
   if (!data) notFound();
 
-  const { ticket, tier, event } = data;
+  const { ticket, tier, event, order } = data;
+  const refunded = order?.status === "refunded";
 
   return (
     <main className="min-h-screen mx-auto max-w-2xl w-full px-6 py-12">
@@ -26,11 +27,17 @@ export default async function TicketPage({ params }: { params: Promise<{ qrToken
           </div>
           <div className="flex justify-between items-baseline text-sm">
             <span className="text-muted">Ticket</span>
-            <span className={ticket.checkedIn ? "text-accent font-semibold" : "text-muted"}>{ticket.checkedIn ? "Checked in" : "Not yet checked in"}</span>
+            <span className={refunded ? "text-late font-semibold" : ticket.checkedIn ? "text-accent font-semibold" : "text-muted"}>
+              {refunded ? "Refunded" : ticket.checkedIn ? "Checked in" : "Not yet checked in"}
+            </span>
           </div>
         </div>
 
-        <p className="text-sm text-muted">Show this page at the door. A volunteer will check you in.</p>
+        {refunded ? (
+          <p className="text-sm text-late">This ticket has been refunded, so it will not get you in. If that is a surprise, talk to the organiser.</p>
+        ) : (
+          <p className="text-sm text-muted">Show this page at the door. A volunteer will check you in.</p>
+        )}
       </div>
     </main>
   );

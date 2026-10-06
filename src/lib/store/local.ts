@@ -38,13 +38,32 @@ let writing: Promise<void> = Promise.resolve();
 
 async function load(): Promise<Db> {
   if (cache) return cache;
+
+  let raw: string;
   try {
-    const raw = await fs.readFile(FILE, "utf8");
-    const parsed = JSON.parse(raw) as Partial<Db>;
-    cache = { ...EMPTY, ...parsed };
-  } catch {
-    cache = structuredClone(EMPTY);
+    raw = await fs.readFile(FILE, "utf8");
+  } catch (e) {
+    // No file yet is the normal first run: the first save makes one.
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") {
+      cache = structuredClone(EMPTY);
+      return cache;
+    }
+    throw e;
   }
+
+  try {
+    // A byte order mark is not JSON, and it is what a Windows editor or a PowerShell redirect
+    // leaves at the front of a file it wrote. Since this file is meant to be looked at and
+    // hand-edited, one is forgiven rather than treated as corruption.
+    cache = { ...EMPTY, ...(JSON.parse(raw.replace(/^\uFEFF/, "")) as Partial<Db>) };
+  } catch (e) {
+    // The file is there and cannot be read. The old code carried on with an empty database, and
+    // the next save wrote that emptiness over the top: one bad byte and the data was gone, with
+    // no error anywhere. Refuse instead, and change nothing.
+    const why = e instanceof Error ? e.message : String(e);
+    throw new Error(`${FILE} is not readable as JSON (${why}). Nothing has been changed. Move it aside, or fix it, and reload.`);
+  }
+
   return cache;
 }
 

@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { getStore } from "@/lib/store";
-import { placeOrder } from "@/lib/ticketing";
+import { beginOrder } from "@/lib/ticketing";
 import { fmt } from "@/lib/money";
 import { Logo } from "@/components/Logo";
 import { Why } from "@/components/ui";
@@ -25,14 +25,17 @@ async function buy(formData: FormData) {
   }
   if (items.length === 0) { redirect(`/p/${token}/tickets?err=none`); return; }
 
-  const result = await placeOrder({ eventId: formData.get("eventId") as string, email, name, items });
+  const result = await beginOrder({ eventId: formData.get("eventId") as string, email, name, items });
   if (!result.ok) redirect(`/p/${token}/tickets?err=${encodeURIComponent(result.error ?? "order")}`);
+  // A priced order is paid at Stripe, and the tickets are issued when the payment is confirmed.
+  // A free one was finished above, so there is nothing to wait for.
+  if (result.url) redirect(result.url);
   redirect(`/p/${token}/tickets?done=1`);
 }
 
-export default async function TicketShop({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ err?: string; done?: string }> }) {
+export default async function TicketShop({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ err?: string; done?: string; cancelled?: string }> }) {
   const { token } = await params;
-  const { err, done } = await searchParams;
+  const { err, done, cancelled } = await searchParams;
   const store = await getStore();
   const event = await store.findOne("events", { publicToken: token });
   if (!event) notFound();
@@ -66,6 +69,7 @@ export default async function TicketShop({ params, searchParams }: { params: Pro
               <p className="text-xl text-ink-soft">{event.name}, {longDate(event.date)}{event.startTime ? ` at ${clockTime(event.startTime)}` : ""}.</p>
               {err === "details" ? <p className="text-late">Tell us your name and email first.</p> : null}
               {err === "none" ? <p className="text-late">Choose at least one ticket.</p> : null}
+              {cancelled ? <p className="text-ink-soft">You did not finish paying, so nothing has been charged. The tickets are here when you are ready.</p> : null}
               {err && err !== "details" && err !== "none" ? <p className="text-late">{err}</p> : null}
             </div>
 

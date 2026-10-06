@@ -126,6 +126,7 @@ export default async function Day({ params }: { params: Promise<{ id: string }> 
                     <button className="tick" data-done={String(t.checkedIn)} type="submit" aria-label="Check in">{t.checkedIn ? "✓" : ""}</button>
                   </form>
                   <span className="flex-1 text-lg">{t.name}</span>
+                  {t.orderStatus === "refunded" ? <span className="text-sm text-late">Refunded</span> : null}
                   <span className="text-sm text-muted">{t.tierName}</span>
                 </div>
               ))}

@@ -2,17 +2,11 @@ import type { Account, Event } from "@/lib/types";
 import { getStore, now } from "@/lib/store";
 import { appUrl } from "@/lib/mail";
 import { FEE_FLAT_SGD } from "@/lib/knowledge";
+import { stripeClient, stripeConfigured } from "@/lib/stripe";
 
 // The fee. Card on file before the trial starts. Charged at the milestone. Read-only if it fails.
 
-export function stripeConfigured(): boolean {
-  return Boolean(process.env.STRIPE_SECRET_KEY);
-}
-
-async function stripe() {
-  const Stripe = (await import("stripe")).default;
-  return new Stripe(process.env.STRIPE_SECRET_KEY as string);
-}
+export { stripeConfigured };
 
 // Codes Tom gives out that waive the fee for one event. Comma separated in JOLLIMO_COMP_CODES. Case does not matter.
 export function compCodes(): string[] {
@@ -34,7 +28,7 @@ export function hasCard(account: Account): boolean {
 
 // Sends Joe to Stripe to put a card on file. Returns the URL to send him to.
 export async function cardSetupUrl(account: Account, returnTo: string): Promise<string> {
-  const s = await stripe();
+  const s = stripeClient();
   const store = await getStore();
   let customerId = account.stripeCustomerId;
   if (!customerId) {
@@ -54,7 +48,7 @@ export async function cardSetupUrl(account: Account, returnTo: string): Promise<
 
 // Back from Stripe. Save the card.
 export async function finishCardSetup(account: Account, checkoutSessionId: string): Promise<boolean> {
-  const s = await stripe();
+  const s = stripeClient();
   const store = await getStore();
   const session = await s.checkout.sessions.retrieve(checkoutSessionId, { expand: ["setup_intent"] });
   const si = session.setup_intent;
@@ -88,7 +82,7 @@ export async function chargeFee(event: Event): Promise<{ ok: boolean; reason?: s
   }
 
   try {
-    const s = await stripe();
+    const s = stripeClient();
     // An idempotency key, so a double-press of Go live cannot charge twice: two clicks inside the
     // same minute carry the same key and Stripe returns the first result instead of taking the
     // money again. The minute is what makes this work both ways — it collapses a double click, and

@@ -1,7 +1,9 @@
-import type { Event, Ticket, TicketOrder, TicketTier } from "@/lib/types";
+import type { Event, Ticket, TicketOrder, TicketOrderStatus, TicketTier } from "@/lib/types";
 import { getStore, newId, newToken, now } from "@/lib/store";
 import { appUrl, sendMessage } from "@/lib/mail";
 import { longDate } from "@/lib/dates";
+import { connectForEvent, platformFeeBps, type ConnectAccount } from "@/lib/connect";
+import { stripeClient } from "@/lib/stripe";
 
 // ─── Ticket tiers ───────────────────────────────────────────────
 // This is the only implementation of these rules. The server actions in
@@ -51,29 +53,53 @@ export interface OrderInput {
   items: { tierId: string; quantity: number }[];
 }
 
-export async function placeOrder(input: OrderInput): Promise<{ ok: boolean; orderId?: string; error?: string }> {
+interface Line {
+  tier: TicketTier;
+  quantity: number;
+}
+
+/** Validate what was asked for, and check there is enough of it left. */
+async function linesFor(eventId: string, items: { tierId: string; quantity: number }[]): Promise<{ lines: Line[]; error?: string }> {
   const store = await getStore();
-  const event = await store.get("events", input.eventId);
-  if (!event) return { ok: false, error: "Event not found" };
-
-  // Validate tiers and check availability
-  const lines: { tier: TicketTier; quantity: number }[] = [];
-  for (const item of input.items) {
+  const lines: Line[] = [];
+  for (const item of items) {
     const tier = await store.get("ticket_tiers", item.tierId);
-    if (!tier || tier.eventId !== input.eventId) return { ok: false, error: `Ticket type not found` };
+    if (!tier || tier.eventId !== eventId) return { lines: [], error: "Ticket type not found" };
     if (item.quantity < 1) continue;
-
-    // Check quantity remaining
     if (tier.quantity > 0) {
       const sold = await store.list("tickets", { tierId: tier.id });
-      const remaining = tier.quantity - sold.length;
-      if (item.quantity > remaining) return { ok: false, error: `Not enough ${tier.name} tickets left` };
+      if (item.quantity > tier.quantity - sold.length) return { lines: [], error: `Not enough ${tier.name} tickets left` };
     }
     lines.push({ tier, quantity: item.quantity });
   }
-  if (lines.length === 0) return { ok: false, error: "Nothing to order" };
+  if (lines.length === 0) return { lines: [], error: "Nothing to order" };
+  return { lines };
+}
 
-  // Find or create guest
+/**
+ * Start an order. Free tickets are issued straight away; anything with a price returns the url to
+ * send the guest to, and the tickets follow once the money is known to have arrived.
+ */
+export async function beginOrder(input: OrderInput): Promise<{ ok: boolean; url?: string; orderId?: string; error?: string }> {
+  const store = await getStore();
+  const event = await store.get("events", input.eventId);
+  if (!event) return { ok: false, error: "Event not found" };
+  const { lines, error } = await linesFor(input.eventId, input.items);
+  if (error) return { ok: false, error };
+
+  const total = lines.reduce((s, l) => s + l.tier.price * l.quantity, 0);
+
+  // Ask about the money before writing anything down. A priced order that cannot be paid for
+  // should leave nothing behind: no guest, no order sitting pending forever.
+  let connect: ConnectAccount | null = null;
+  if (total > 0) {
+    connect = await connectForEvent(event);
+    if (!connect) return { ok: false, error: "Card payments are not set up yet." };
+    if (!connect.chargesEnabled) {
+      return { ok: false, error: "The organiser has not finished connecting Stripe, so tickets cannot be paid for yet." };
+    }
+  }
+
   const email = input.email.trim().toLowerCase();
   let guest = await store.findOne("guests", { eventId: input.eventId, email });
   if (!guest) {
@@ -84,37 +110,169 @@ export async function placeOrder(input: OrderInput): Promise<{ ok: boolean; orde
     });
   }
 
-  // Create order
-  const total = lines.reduce((s, l) => s + l.tier.price * l.quantity, 0);
   const order = await store.insert("ticket_orders", {
-    id: newId(), eventId: input.eventId, guestId: guest.id, email,
-    total, status: total > 0 ? "pending" : "paid", stripePaymentIntentId: null,
-    paidAt: total > 0 ? null : now(), createdAt: now(),
+    id: newId(), eventId: input.eventId, guestId: guest.id, email, total,
+    status: "pending",
+    lines: lines.map((l) => ({ tierId: l.tier.id, quantity: l.quantity, price: l.tier.price })),
+    stripeSessionId: null, stripePaymentIntentId: null, paidAt: null, createdAt: now(),
   });
 
-  // Create individual tickets
+  // Nothing to pay: the tickets are the whole transaction, so it is paid the moment it is made.
+  if (total <= 0) {
+    await store.update("ticket_orders", order.id, { status: "paid", paidAt: now() });
+    await issueTickets({ ...order, status: "paid" });
+    return { ok: true, orderId: order.id };
+  }
+  if (!connect) return { ok: false, error: "Card payments are not set up yet." };
+
+  const bps = platformFeeBps();
+  try {
+    const session = await stripeClient().checkout.sessions.create(
+      {
+        mode: "payment",
+        customer_email: email,
+        line_items: lines.map((l) => ({
+          quantity: l.quantity,
+          price_data: {
+            currency: event.currency.toLowerCase(),
+            unit_amount: Math.round(l.tier.price * 100),
+            product_data: { name: l.tier.name, description: l.tier.description || undefined },
+          },
+        })),
+        metadata: { orderId: order.id, eventId: event.id },
+        payment_intent_data: {
+          metadata: { orderId: order.id, eventId: event.id },
+          ...(bps > 0 ? { application_fee_amount: Math.round(((total * bps) / 10_000) * 100) } : {}),
+        },
+        success_url: `${appUrl()}/p/${event.publicToken}/tickets/returned?order=${order.id}`,
+        cancel_url: `${appUrl()}/p/${event.publicToken}/tickets?cancelled=1`,
+      },
+      { stripeAccount: connect.id },
+    );
+    await store.update("ticket_orders", order.id, { stripeSessionId: session.id });
+    return { ok: true, url: session.url ?? undefined, orderId: order.id };
+  } catch (e) {
+    // The usual reason is the currency: a connected account has to be able to take the one the
+    // event is priced in. Stripe's own words are passed on, because the organiser is who fixes it.
+    await store.update("ticket_orders", order.id, { status: "cancelled" });
+    return { ok: false, error: e instanceof Error ? e.message : "Stripe refused the payment" };
+  }
+}
+
+/**
+ * Check with Stripe, and if the money is there, issue the tickets.
+ *
+ * Called from two places: the guest coming back from Stripe, and the webhook. Safe either way —
+ * a paid order is left alone, and issuing the tickets twice does nothing.
+ */
+export async function completeOrder(orderId: string): Promise<{ ok: boolean; status: TicketOrderStatus | "unknown"; error?: string }> {
+  const store = await getStore();
+  const order = await store.get("ticket_orders", orderId);
+  if (!order) return { ok: false, status: "unknown", error: "No such order" };
+  if (order.status === "paid") return { ok: true, status: "paid" };
+  if (order.status !== "pending") return { ok: false, status: order.status };
+  if (order.total <= 0) {
+    await issueTickets(order);
+    return { ok: true, status: "paid" };
+  }
+
+  const event = await store.get("events", order.eventId);
+  if (!event || !order.stripeSessionId) return { ok: false, status: "pending", error: "Nothing to check" };
+  const connect = await connectForEvent(event);
+  if (!connect) return { ok: false, status: "pending", error: "The organiser has no Stripe account" };
+
+  try {
+    const session = await stripeClient().checkout.sessions.retrieve(order.stripeSessionId, {}, { stripeAccount: connect.id });
+    // An order id in a url is not proof of anything. The session says which order it is for, so ask
+    // the session rather than believing the browser.
+    if (session.metadata?.orderId !== order.id) return { ok: false, status: "pending", error: "That payment is for a different order" };
+    if (session.payment_status !== "paid") return { ok: false, status: "pending", error: "That payment has not gone through" };
+    const pi = typeof session.payment_intent === "string" ? session.payment_intent : (session.payment_intent?.id ?? null);
+    await store.update("ticket_orders", order.id, { status: "paid", paidAt: now(), stripePaymentIntentId: pi });
+    await issueTickets({ ...order, status: "paid" });
+    return { ok: true, status: "paid" };
+  } catch (e) {
+    return { ok: false, status: "pending", error: e instanceof Error ? e.message : "Could not check the payment" };
+  }
+}
+
+/**
+ * Mark an order paid and issue the tickets, when the payment is already known to be good.
+ *
+ * The webhook knows: Stripe told it. So it does not ask again, and it does not depend on the
+ * session id having been written down — if that write had failed, a guest who paid would have
+ * been left without tickets.
+ */
+export async function markOrderPaid(orderId: string, paymentIntentId: string | null): Promise<{ ok: boolean; status: TicketOrderStatus | "unknown" }> {
+  const store = await getStore();
+  const order = await store.get("ticket_orders", orderId);
+  if (!order) return { ok: false, status: "unknown" };
+  if (order.status === "paid") return { ok: true, status: "paid" };
+  if (order.status !== "pending") return { ok: false, status: order.status };
+  await store.update("ticket_orders", orderId, { status: "paid", paidAt: now(), stripePaymentIntentId: paymentIntentId });
+  await issueTickets({ ...order, status: "paid", stripePaymentIntentId: paymentIntentId });
+  return { ok: true, status: "paid" };
+}
+
+/** The tickets, the guest, and the email. Does nothing if the tickets are already there. */
+async function issueTickets(order: TicketOrder): Promise<void> {
+  const store = await getStore();
+  if ((await store.list("tickets", { orderId: order.id })).length > 0) return;
+  const event = await store.get("events", order.eventId);
+  if (!event) return;
+  const guest = order.guestId ? await store.get("guests", order.guestId) : null;
+  const name = guest?.name || order.email;
+
   const tickets: Ticket[] = [];
-  for (const line of lines) {
+  for (const line of order.lines) {
     for (let i = 0; i < line.quantity; i++) {
-      const t: Ticket = {
-        id: newId(), eventId: input.eventId, orderId: order.id, tierId: line.tier.id,
-        guestId: guest.id, name: input.name.trim(), email,
+      tickets.push({
+        id: newId(), eventId: order.eventId, orderId: order.id, tierId: line.tierId,
+        guestId: order.guestId, name, email: order.email,
         qrToken: newToken(), checkedIn: false, checkedInAt: null, createdAt: now(),
-      };
-      tickets.push(t);
+      });
     }
   }
   await store.insertMany("tickets", tickets);
-
-  // Mark guest as invited + coming if free
-  if (total === 0) {
-    await store.update("guests", guest.id, { invitedAt: now(), coming: true, repliedAt: now() });
+  if (guest) {
+    await store.update("guests", guest.id, {
+      invitedAt: guest.invitedAt ?? now(),
+      coming: true,
+      repliedAt: guest.repliedAt ?? now(),
+      paid: order.total > 0 ? true : guest.paid,
+    });
   }
+  await sendTicketConfirmation(event, order, tickets, name);
+}
 
-  // Send confirmation email
-  await sendTicketConfirmation(event, order, tickets, input.name);
-
-  return { ok: true, orderId: order.id };
+/**
+ * Give the money back. The organiser decides, because it is their money: a direct charge is
+ * refunded from their balance, not ours, and the application fee goes back with it.
+ */
+export async function refundOrder(eventId: string, orderId: string): Promise<{ ok: boolean; error?: string }> {
+  const store = await getStore();
+  const order = await store.get("ticket_orders", orderId);
+  if (!order || order.eventId !== eventId) return { ok: false, error: "No such order" };
+  if (order.status !== "paid") return { ok: false, error: "That order is not paid" };
+  if (order.total <= 0) {
+    await store.update("ticket_orders", orderId, { status: "refunded" });
+    return { ok: true };
+  }
+  if (!order.stripePaymentIntentId) return { ok: false, error: "There is no payment to refund" };
+  const event = await store.get("events", eventId);
+  if (!event) return { ok: false, error: "Event not found" };
+  const connect = await connectForEvent(event);
+  if (!connect) return { ok: false, error: "The organiser has no Stripe account" };
+  try {
+    await stripeClient().refunds.create(
+      { payment_intent: order.stripePaymentIntentId, refund_application_fee: true },
+      { stripeAccount: connect.id },
+    );
+    await store.update("ticket_orders", orderId, { status: "refunded" });
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "Stripe refused the refund" };
+  }
 }
 
 // ─── Confirmation email ─────────────────────────────────────────
@@ -162,22 +320,27 @@ export async function toggleTicketCheckedIn(eventId: string, ticketId: string): 
 
 // ─── Lookup ─────────────────────────────────────────────────────
 
-export async function ticketByQr(qrToken: string): Promise<{ ticket: Ticket; tier: TicketTier; event: Event } | null> {
+export async function ticketByQr(qrToken: string): Promise<{ ticket: Ticket; tier: TicketTier; event: Event; order: TicketOrder | null } | null> {
   const store = await getStore();
   const ticket = await store.findOne("tickets", { qrToken });
   if (!ticket) return null;
   const tier = await store.get("ticket_tiers", ticket.tierId);
   const event = await store.get("events", ticket.eventId);
   if (!tier || !event) return null;
-  return { ticket, tier, event };
+  const order = await store.get("ticket_orders", ticket.orderId);
+  return { ticket, tier, event, order };
 }
 
-export async function ticketsForEvent(eventId: string): Promise<(Ticket & { tierName: string })[]> {
+export async function ticketsForEvent(eventId: string): Promise<(Ticket & { tierName: string; orderStatus: TicketOrderStatus })[]> {
   const store = await getStore();
-  const tickets = await store.list("tickets", { eventId });
-  const tiers = await store.list("ticket_tiers", { eventId });
+  const [tickets, tiers, orders] = await Promise.all([
+    store.list("tickets", { eventId }),
+    store.list("ticket_tiers", { eventId }),
+    store.list("ticket_orders", { eventId }),
+  ]);
   const tierMap = new Map(tiers.map((t) => [t.id, t.name]));
-  return tickets.map((t) => ({ ...t, tierName: tierMap.get(t.tierId) ?? "Unknown" }));
+  const orderMap = new Map(orders.map((o) => [o.id, o.status]));
+  return tickets.map((t) => ({ ...t, tierName: tierMap.get(t.tierId) ?? "Unknown", orderStatus: orderMap.get(t.orderId) ?? "paid" }));
 }
 
 export async function ordersForEvent(eventId: string): Promise<TicketOrder[]> {

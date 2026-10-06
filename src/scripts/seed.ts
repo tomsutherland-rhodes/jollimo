@@ -27,6 +27,9 @@ async function account() {
     isAdmin: email === "joe@jollimo.local",
     stripeCustomerId: null,
     stripePaymentMethodId: null,
+    stripeAccountId: null,
+    stripeChargesEnabled: false,
+    stripePayoutsEnabled: false,
     createdAt: now(),
   });
 }

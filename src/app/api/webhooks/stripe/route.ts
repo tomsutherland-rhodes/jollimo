@@ -2,6 +2,12 @@ import { NextResponse, type NextRequest } from "next/server";
 import Stripe from "stripe";
 import { getStore, now } from "@/lib/store";
 import { markFeeLine } from "@/lib/fee";
+import { markOrderPaid } from "@/lib/ticketing";
+
+/** A session's payment intent, whichever way Stripe hands it over. */
+function paymentIntentIdOf(session: Stripe.Checkout.Session): string | null {
+  return typeof session.payment_intent === "string" ? session.payment_intent : (session.payment_intent?.id ?? null);
+}
 
 // Stripe telling us what happened, instead of us asking.
 //
@@ -51,22 +57,70 @@ export async function POST(req: NextRequest) {
 
   try {
     switch (event.type) {
-      // A card on file. Setup mode means no money moved: Checkout was collecting a card for later.
+      // A card on file, or a guest paying for tickets. Which one it is comes from the session mode.
       case "checkout.session.completed": {
         const session = event.data.object as Stripe.Checkout.Session;
-        if (session.mode !== "setup") break;
-        const setupId = typeof session.setup_intent === "string" ? session.setup_intent : session.setup_intent?.id;
-        const customerId = typeof session.customer === "string" ? session.customer : session.customer?.id;
-        if (!setupId || !customerId) break;
-        // The session only carries the id, so the payment method is fetched from the intent.
-        const si = await stripe.setupIntents.retrieve(setupId);
-        const pm = typeof si.payment_method === "string" ? si.payment_method : si.payment_method?.id;
-        if (!pm) break;
-        // Find the account this customer belongs to. It is whoever started the checkout.
-        const account = await store.findOne("accounts", { stripeCustomerId: customerId });
-        if (account) {
-          await store.update("accounts", account.id, { stripePaymentMethodId: pm, stripeCustomerId: customerId });
+
+        // Setup mode means no money moved: Checkout was collecting a card for the event fee.
+        if (session.mode === "setup") {
+          const setupId = typeof session.setup_intent === "string" ? session.setup_intent : session.setup_intent?.id;
+          const customerId = typeof session.customer === "string" ? session.customer : session.customer?.id;
+          if (!setupId || !customerId) break;
+          // The session only carries the id, so the payment method is fetched from the intent.
+          const si = await stripe.setupIntents.retrieve(setupId);
+          const pm = typeof si.payment_method === "string" ? si.payment_method : si.payment_method?.id;
+          if (!pm) break;
+          // Find the account this customer belongs to. It is whoever started the checkout.
+          const account = await store.findOne("accounts", { stripeCustomerId: customerId });
+          if (account) {
+            await store.update("accounts", account.id, { stripePaymentMethodId: pm, stripeCustomerId: customerId });
+          }
+          break;
         }
+
+        // Payment mode means a guest bought tickets. Issue them here, because the guest may never
+        // come back to the site, and the tickets are the whole point of the payment. Stripe has
+        // already told us it is paid, so this does not ask again.
+        if (session.mode === "payment" && session.metadata?.orderId && session.payment_status === "paid") {
+          await markOrderPaid(session.metadata.orderId, paymentIntentIdOf(session));
+        }
+        break;
+      }
+
+      // The same thing, arriving late: a payment method that settles after the session completes
+      // (a bank debit, for instance). Without this the guest pays and hears nothing.
+      case "checkout.session.async_payment_succeeded": {
+        const session = event.data.object as Stripe.Checkout.Session;
+        if (session.mode === "payment" && session.metadata?.orderId) {
+          await markOrderPaid(session.metadata.orderId, paymentIntentIdOf(session));
+        }
+        break;
+      }
+
+      // The organiser finished, or fell out of, Stripe's onboarding. Keep our copy of the answer
+      // current, because that is what decides whether the ticket shop can take money.
+      case "account.updated": {
+        const acct = event.data.object as Stripe.Account;
+        const owner = await store.findOne("accounts", { stripeAccountId: acct.id });
+        if (owner) {
+          await store.update("accounts", owner.id, {
+            stripeChargesEnabled: Boolean(acct.charges_enabled),
+            stripePayoutsEnabled: Boolean(acct.payouts_enabled),
+          });
+        }
+        break;
+      }
+
+      // Refunded in the Stripe dashboard rather than on the site. The order has to say so, or the
+      // door list keeps showing a ticket that somebody has already had their money back for.
+      // Only a full refund counts: charge.refunded also fires for a part payment back.
+      case "charge.refunded": {
+        const charge = event.data.object as Stripe.Charge;
+        if (!charge.refunded) break;
+        const pi = typeof charge.payment_intent === "string" ? charge.payment_intent : charge.payment_intent?.id;
+        if (!pi) break;
+        const order = await store.findOne("ticket_orders", { stripePaymentIntentId: pi });
+        if (order && order.status === "paid") await store.update("ticket_orders", order.id, { status: "refunded" });
         break;
       }
 

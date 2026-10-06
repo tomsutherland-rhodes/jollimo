@@ -1,15 +1,32 @@
 import { loadEvent } from "@/lib/events";
 import { PageTitle, Note } from "@/components/ui";
-import { saveTier, removeTier } from "../actions";
-import { ticketsForEvent } from "@/lib/ticketing";
+import { saveTier, removeTier, startStripeConnect, refundTicketOrder } from "../actions";
+import { ordersForEvent, ticketsForEvent } from "@/lib/ticketing";
+import { connectConfigured, platformFeeBps } from "@/lib/connect";
 import { fmt } from "@/lib/money";
+import { shortDate } from "@/lib/dates";
+
+const ORDER_WORD: Record<string, string> = {
+  pending: "Waiting for payment",
+  paid: "Paid",
+  refunded: "Refunded",
+  cancelled: "Given up",
+};
 
 export default async function Ticketing({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const b = await loadEvent(id);
   const tiers = b.ticketTiers ?? [];
   const tickets = await ticketsForEvent(id);
+  const orders = await ordersForEvent(id);
   const sold = tickets.length;
+  const bps = platformFeeBps();
+
+  // Where the money goes. Read from the account row, never by asking Stripe: looking at a page must
+  // not create an account or spend an API call.
+  const connected = Boolean(b.owner?.stripeAccountId);
+  const canTakeMoney = Boolean(b.owner?.stripeChargesEnabled);
+  const priced = tiers.some((t) => t.price > 0);
 
   return (
     <div className="flex flex-col gap-10 max-w-2xl">
@@ -17,6 +34,37 @@ export default async function Ticketing({ params }: { params: Promise<{ id: stri
       <Note lead={tiers.length === 0 ? "No ticket types yet. Add one below." : `${tiers.length} ticket type${tiers.length === 1 ? "" : "s"}, ${sold} sold.`}>
         Ticket types are what guests can buy. Name, price, and how many are available. Once a ticket type has sales, it cannot be deleted &mdash; only the organiser can see this page. The public shop is at the event&apos;s public page.
       </Note>
+
+      {priced ? (
+        <section className="card flex flex-col gap-3">
+          <span className="eyebrow">Getting paid</span>
+          {!connectConfigured() ? (
+            <p className="text-sm text-muted">
+              Card payments are switched off, so a priced ticket cannot be paid for yet. Somebody has to put the Stripe key in.
+            </p>
+          ) : canTakeMoney ? (
+            <p className="text-sm">
+              Connected{b.owner?.name ? ` as ${b.owner.name}` : ""}. Ticket money goes straight to your Stripe account and Stripe pays it out to your bank
+              {b.owner?.stripePayoutsEnabled ? "." : ", once the payout details are finished."}
+              {bps > 0 ? ` Jollimo takes ${(bps / 100).toFixed(2)}% of each sale.` : " Jollimo takes nothing."}
+            </p>
+          ) : (
+            <>
+              <p className="text-sm">
+                A priced ticket has to be paid for, and that money is yours, so it goes to your own Stripe account. Stripe asks who you are and where to pay you;
+                it takes a few minutes and we never see the details. Until that is done, the ticket shop says tickets are not on sale.
+              </p>
+              {b.isOwner ? (
+                <form action={startStripeConnect.bind(null, id)}>
+                  <button className="btn btn-solid" type="submit">{connected ? "Finish connecting Stripe" : "Connect Stripe"}</button>
+                </form>
+              ) : (
+                <p className="text-sm text-muted">Only the organiser can connect it.</p>
+              )}
+            </>
+          )}
+        </section>
+      ) : null}
 
       {tiers.length > 0 ? (
         <div className="rule-top">
@@ -61,15 +109,50 @@ export default async function Ticketing({ params }: { params: Promise<{ id: stri
         </form>
       ) : null}
 
+      {orders.length > 0 ? (
+        <section className="flex flex-col gap-4 pt-6 border-t border-rule">
+          <span className="eyebrow">Orders</span>
+          <div className="rule-top text-sm">
+            {orders
+              .slice()
+              .sort((a, z) => z.createdAt.localeCompare(a.createdAt))
+              .slice(0, 20)
+              .map((o) => {
+                const who = tickets.find((t) => t.orderId === o.id)?.name ?? o.email;
+                return (
+                  <div key={o.id} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 py-3 border-b border-rule">
+                    <span className="font-medium">{who}</span>
+                    <span className="text-muted">{o.total === 0 ? "Free" : fmt(o.total, b.event.currency)}</span>
+                    <span className={o.status === "refunded" ? "text-late" : o.status === "paid" ? "text-accent" : "text-muted"}>
+                      {ORDER_WORD[o.status] ?? o.status}
+                    </span>
+                    <span className="text-muted">{shortDate(o.createdAt.slice(0, 10))}</span>
+                    {b.isOwner && o.status === "paid" ? (
+                      <form action={refundTicketOrder.bind(null, id, o.id)}>
+                        <button className="btn btn-sm" type="submit" title={`Give ${o.total === 0 ? "it" : fmt(o.total, b.event.currency)} back`}>
+                          Refund
+                        </button>
+                      </form>
+                    ) : null}
+                  </div>
+                );
+              })}
+          </div>
+          {b.isOwner ? <p className="text-sm text-muted">A refund goes back to the card it came from, straight away, out of your Stripe balance.</p> : null}
+        </section>
+      ) : null}
+
       {sold > 0 ? (
         <section className="flex flex-col gap-4 pt-6 border-t border-rule">
-          <span className="eyebrow">Recent orders</span>
+          <span className="eyebrow">Tickets</span>
           <div className="rule-top text-sm">
             {tickets.slice(-10).reverse().map((t) => (
               <div key={t.id} className="row">
                 <span>{t.name}</span>
                 <span className="text-muted">{t.tierName}</span>
-                <span className={t.checkedIn ? "text-accent" : "text-muted"}>{t.checkedIn ? "Checked in" : "Not yet"}</span>
+                <span className={t.orderStatus === "refunded" ? "text-late" : t.checkedIn ? "text-accent" : "text-muted"}>
+                  {t.orderStatus === "refunded" ? "Refunded" : t.checkedIn ? "Checked in" : "Not yet"}
+                </span>
               </div>
             ))}
           </div>

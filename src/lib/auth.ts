@@ -48,6 +48,9 @@ export async function accountFor(userId: string, email: string, name: string, is
     isAdmin,
     stripeCustomerId: null,
     stripePaymentMethodId: null,
+    stripeAccountId: null,
+    stripeChargesEnabled: false,
+    stripePayoutsEnabled: false,
     createdAt: now(),
   });
 }

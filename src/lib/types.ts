@@ -65,6 +65,10 @@ export interface Account {
   isAdmin: boolean; // may open /admin. Sees metadata about every event, never their content.
   stripeCustomerId: string | null;
   stripePaymentMethodId: string | null;
+  /** The organiser's own Stripe account, where ticket money lands. See lib/connect.ts. */
+  stripeAccountId: string | null;
+  stripeChargesEnabled: boolean;
+  stripePayoutsEnabled: boolean;
   createdAt: string;
 }
 
@@ -335,6 +339,13 @@ export interface TicketTier {
   createdAt: string;
 }
 
+export interface TicketOrderLine {
+  tierId: string;
+  quantity: number;
+  /** What it cost at the time. Copied, so changing a price tomorrow cannot rewrite a past sale. */
+  price: number;
+}
+
 export interface TicketOrder {
   id: string;
   eventId: string;
@@ -342,6 +353,10 @@ export interface TicketOrder {
   email: string;
   total: number;
   status: TicketOrderStatus;
+  /** What was ordered, kept because the tickets are issued in a later request. */
+  lines: TicketOrderLine[];
+  /** The Checkout session the guest is paying in, while the order is pending. */
+  stripeSessionId: string | null;
   stripePaymentIntentId: string | null;
   paidAt: string | null;
   createdAt: string;

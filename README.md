@@ -46,7 +46,15 @@ When the keys arrive, in this order:
 1. Put `STRIPE_SECRET_KEY` in `.env.local`, and in Vercel's settings.
 2. Run `npm run stripe:check`. It reports whether the key is live or test, which account it belongs to, whether that account is in Singapore and charging in SGD, and it puts the exact S$50 charge the app makes through the API. Against a test key it refunds it immediately; against a live key it only reads, and says so.
 3. Start an event and take it live. The card goes on file through Checkout, and the fee is charged at go-live. In test mode use card `4242 4242 4242 4242`, any future date, any CVC.
-4. `STRIPE_WEBHOOK_SECRET` is only needed once guest ticket money goes through the site. Until then the fee is charged and confirmed in one call, so there is nothing asynchronous to wait for. `.env.example` says where the endpoint goes.
+4. Guest ticket money needs Connect switched on for the same Stripe account, and `STRIPE_WEBHOOK_SECRET` set: a guest can pay without ever coming back to the site, and the tickets are issued from the webhook when that happens. `.env.example` lists the events the endpoint needs. Then, on the ticketing page of an event with a priced ticket, press **Connect Stripe** as the organiser and finish Stripe's own onboarding.
+
+## How ticket money works
+
+The organiser is the merchant. A ticket is paid through **Stripe Connect**, on the organiser's own Express account, so the money lands with them and never passes through Jollimo: there is no balance to hold, no payout run to build, and no money transmission on this side. A refund or a chargeback comes out of their balance, because it is their sale. `JOLLIMO_TICKET_FEE_BPS` is the one thing that would change that, and it is zero unless somebody sets it.
+
+An order is two steps. The guest pays at Stripe, and the tickets are issued when the payment is known to have gone through. That news arrives twice — the guest coming back to the site, and the webhook — so issuing them is written to be safe to run twice. A guest who closes the tab still gets their tickets, and the same order is never issued twice.
+
+Prices are in the event's currency, and the organiser's connected account has to be able to take it. If Stripe refuses, the guest is told what Stripe said. This is the first thing to check with a real account: a Stripe account cannot always take CNY.
 
 Resend sends the email. Paste the key and a from address in, on a domain you have verified with Resend.
 
@@ -68,6 +76,8 @@ Vercel hosts it. Import the repository, set the region to Singapore (sin1), add 
 
 `src/lib/fee.ts` is the trial and the charge.
 
+`src/lib/stripe.ts` is the one Stripe client. `src/lib/connect.ts` is the organiser's own account, where ticket money goes.
+
 `src/lib/mail.ts` is every email out and every reply in.
 
 `src/app/e/[id]` is Joe's event. One folder per place on the menu. `actions.ts` holds every change, each one checking who is asking and whether the event is read-only.
@@ -76,4 +86,4 @@ Vercel hosts it. Import the repository, set the region to Singapore (sin1), add 
 
 ## What waits for the next build
 
-Supplier payments and guest ticket money through the site, by Stripe Connect. Playlist. Scoring for competitions. Posters. The sponsorship and volunteers seats have descriptions and can be switched on, but no steps of their own yet beyond what the fundraiser and competition types carry. Working without signal on the day. What went wrong, saved for next time.
+Supplier payments, which is the other direction: paying the money back out to people who may not have a Stripe account at all. Playlist. Scoring for competitions. Posters. The sponsorship and volunteers seats have descriptions and can be switched on, but no steps of their own yet beyond what the fundraiser and competition types carry. Working without signal on the day. What went wrong, saved for next time.

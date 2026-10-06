@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
-import type { ChatMessage, Event, Fee, Guest, Meeting, Message, MoneyLine, Person, PlanB, RunningOrderItem, Seat, SeatKey, ShoppingLine, Stage, Step, Supplier, TicketTier, WeeklyChoice } from "@/lib/types";
+import type { Account, ChatMessage, Event, Fee, Guest, Meeting, Message, MoneyLine, Person, PlanB, RunningOrderItem, Seat, SeatKey, ShoppingLine, Stage, Step, Supplier, TicketTier, WeeklyChoice } from "@/lib/types";
 import { STAGES } from "@/lib/types";
 import { getStore } from "@/lib/store";
 import { getSession, type Session } from "@/lib/auth";
@@ -29,6 +29,8 @@ export interface Bundle {
   chatUnread: number;
   /** The owner's name. They do not always hold a seat, so the chat needs it from the account. */
   ownerName: string;
+  /** The owner's account row. Where ticket money goes, so the ticketing page can say. */
+  owner: Account | null;
   /** This viewer's own says in and says out for the week. Nobody else's. */
   choices: WeeklyChoice[];
   fee: Fee | null;
@@ -146,6 +148,7 @@ async function loadEventUncached(eventId: string): Promise<Bundle> {
     chat: chat.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()),
     chatUnread,
     ownerName: owner?.name || "The organiser",
+    owner: owner ?? null,
     choices: choices.sort((a, b) => a.position - b.position),
     fee: fee ?? null,
     ticketTiers,

@@ -11,9 +11,10 @@ import { knowledgeFor, SEATS } from "@/lib/knowledge";
 import { shoppingFromRules } from "@/lib/quantities";
 import { appUrl, sendMessage } from "@/lib/mail";
 import { chargeFee, retryFee, cardSetupUrl, stripeConfigured, hasCard } from "@/lib/fee";
+import { connectConfigured, connectOnboardingUrl } from "@/lib/connect";
 import { longDate, clockTime } from "@/lib/dates";
 import { defaultBrief, sponsorBrief } from "@/lib/briefs";
-import { removeTier as removeTierRow, saveTier as saveTierRow, toggleTicketCheckedIn } from "@/lib/ticketing";
+import { removeTier as removeTierRow, saveTier as saveTierRow, toggleTicketCheckedIn, refundOrder as refundOrderRow } from "@/lib/ticketing";
 import { joinLink } from "@/lib/join";
 import { chatRecipients, markChatRead as markChatReadRow, notifyChat, postChat } from "@/lib/chat";
 
@@ -901,6 +902,27 @@ export async function checkInTicket(eventId: string, ticketId: string) {
   const checkedIn = await toggleTicketCheckedIn(eventId, ticketId);
   if (checkedIn === null) return;
   done(eventId, "day", checkedIn ? "Checked in" : "Undone");
+}
+
+// Selling tickets means the organiser's own Stripe account, because the money is theirs. Opening
+// it is their decision and their identity, so it is theirs to do, and it is a trip to Stripe
+// rather than a form: they prove who they are and give Stripe the bank details there.
+export async function startStripeConnect(eventId: string) {
+  const { session } = await openAsOwner(eventId, true);
+  if (!connectConfigured()) {
+    refuse(eventId, "Stripe is not set up yet, so tickets cannot be sold. The secret key goes in the environment first.");
+  }
+  const url = await connectOnboardingUrl(session.account, `/e/${eventId}/ticketing`);
+  if (!url) refuse(eventId, "Stripe would not open the sign-up page. Try again in a moment.");
+  redirect(url);
+}
+
+export async function refundTicketOrder(eventId: string, orderId: string) {
+  // Refunding after the event is normal, so this works on a closed or read-only one.
+  await openAsOwner(eventId, true);
+  const result = await refundOrderRow(eventId, orderId);
+  if (!result.ok) refuse(eventId, result.error ?? "Stripe refused the refund");
+  done(eventId, "ticketing", "Refunded");
 }
 
 // ─── Chat ───────────────────────────────────────────────────────
