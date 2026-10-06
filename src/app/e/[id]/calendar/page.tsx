@@ -4,15 +4,24 @@ import { PageTitle, Note, Why } from "@/components/ui";
 import { CopyField } from "@/components/CopyField";
 import { committeeEntries, eventEntry, feedUrl, type DatedEntry } from "@/lib/calendar";
 import { googleUrl, outlookUrl } from "@/lib/ics";
-import { addDays, clockTime, dayNumber, lastDay, longDate, todayISO } from "@/lib/dates";
+import { addDays, addMonths, clockTime, dayNumber, lastDay, longDate, shortDate, startOfWeek, todayISO } from "@/lib/dates";
 import { seatLabel } from "@/lib/seats";
 import { makeCalendarLink } from "../actions";
 
-// Everything on this event that has a date, on one page: the day, the meetings, the date guests
-// were asked to reply by, and each deadline that is still open. Under it, the address that puts
-// the whole thing into Google, Outlook or a phone, so the committee stops asking when things are.
+// Everything on this event that has a date, read three ways.
+//
+// Month is the one you land on: it is the shape people already have in their heads, and the two
+// smaller views are for going deeper rather than for starting. Moving through time steps by
+// whatever you are looking at — a month in month view, a week in week view, a day in day view —
+// so the arrow does what it looks like it will do.
 
 const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+type View = "month" | "week" | "day";
+
+// Month first: the highest level, and the default.
+const VIEWS: View[] = ["month", "week", "day"];
+const VIEW_WORD: Record<View, string> = { month: "Month", week: "Week", day: "Day" };
 
 const KIND_WORD: Record<DatedEntry["kind"], string> = {
   event: "The event",
@@ -43,22 +52,8 @@ const WHERE_TO: Record<DatedEntry["kind"], (base: string) => string> = {
   replies: (base) => `${base}/guests`,
 };
 
-/** "2026-10" for each month from one to the other, so the grid only shows months that matter. */
-function monthsBetween(from: string, to: string): string[] {
-  const out: string[] = [];
-  let y = +from.slice(0, 4);
-  let m = +from.slice(5, 7);
-  const endY = +to.slice(0, 4);
-  const endM = +to.slice(5, 7);
-  while ((y < endY || (y === endY && m <= endM)) && out.length < 14) {
-    out.push(`${y}-${String(m).padStart(2, "0")}`);
-    m += 1;
-    if (m > 12) {
-      m = 1;
-      y += 1;
-    }
-  }
-  return out;
+function isDay(v: string | undefined): v is string {
+  return /^\d{4}-\d{2}-\d{2}$/.test(v ?? "");
 }
 
 /** The days of a month, with blanks in front so the first lands under its weekday. Monday first. */
@@ -79,10 +74,21 @@ function monthName(ym: string): string {
   return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 }
 
-function Month({ ym, byDate, eventDates, today, selected, base }: { ym: string; byDate: Map<string, DatedEntry[]>; eventDates: Set<string>; today: string; selected: string | null; base: string }) {
+/** What the middle of the controls says, for whichever view you are in. */
+function labelFor(view: View, anchor: string): string {
+  if (view === "day") return longDate(anchor);
+  if (view === "week") {
+    const s = startOfWeek(anchor);
+    const e = addDays(s, 6);
+    return `${shortDate(s)} to ${shortDate(e)} ${e.slice(0, 4)}`;
+  }
+  return monthName(anchor.slice(0, 7));
+}
+
+/** One month. A day with something on it opens that day. */
+function MonthGrid({ ym, byDate, eventDates, today, anchor, base }: { ym: string; byDate: Map<string, DatedEntry[]>; eventDates: Set<string>; today: string; anchor: string; base: string }) {
   return (
     <div className="card flex flex-col gap-3">
-      <span className="eyebrow">{monthName(ym)}</span>
       <div className="grid grid-cols-7 gap-1 text-center text-xs text-muted">
         {WEEK.map((w) => (
           <span key={w}>{w}</span>
@@ -94,11 +100,11 @@ function Month({ ym, byDate, eventDates, today, selected, base }: { ym: string; 
           const items = byDate.get(date) ?? [];
           const isEvent = eventDates.has(date);
           const isToday = date === today;
-          const isSelected = date === selected;
+          const isAnchor = date === anchor;
           const label = items.length ? `${longDate(date)}: ${items.map((x) => x.title).join(", ")}` : longDate(date);
           const cell = `aspect-square rounded-xl flex flex-col items-center justify-center gap-1 text-sm ${
             isEvent ? "bg-accent text-white font-semibold" : isToday ? "bg-shade font-medium" : items.length ? "hover:bg-shade" : "text-muted"
-          } ${isSelected ? "ring-2 ring-ink" : ""}`;
+          } ${isAnchor ? "ring-2 ring-ink" : ""}`;
           const inside = (
             <>
               {+date.slice(8, 10)}
@@ -109,15 +115,15 @@ function Month({ ym, byDate, eventDates, today, selected, base }: { ym: string; 
               </span>
             </>
           );
-          // A day with something on it opens that day's summary. An empty day is not a link: there
-          // is nothing behind it, and a link that leads nowhere is worse than no link.
+          // A day with something on it opens that day. An empty day is not a link: there is nothing
+          // behind it, and a link that leads nowhere is worse than no link.
           return items.length ? (
             <Link
               key={date}
-              href={`${base}/calendar?day=${date}`}
+              href={`${base}/calendar?view=day&d=${date}`}
               title={label}
               aria-label={label}
-              aria-current={isSelected ? "date" : undefined}
+              aria-current={isAnchor ? "date" : undefined}
               className={`${cell} no-underline`}
             >
               {inside}
@@ -133,9 +139,75 @@ function Month({ ym, byDate, eventDates, today, selected, base }: { ym: string; 
   );
 }
 
-export default async function CalendarPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ day?: string }> }) {
+/** Seven columns, Monday to Sunday, each with what falls on it. */
+function WeekGrid({ anchor, byDate, eventDates, today, base }: { anchor: string; byDate: Map<string, DatedEntry[]>; eventDates: Set<string>; today: string; base: string }) {
+  const start = startOfWeek(anchor);
+  return (
+    <div className="grid gap-3 md:grid-cols-7">
+      {WEEK.map((word, i) => {
+        const date = addDays(start, i);
+        const items = byDate.get(date) ?? [];
+        const isEvent = eventDates.has(date);
+        return (
+          <div key={date} className={`card flex flex-col gap-2 min-h-[8rem] ${isEvent ? "bg-accent text-white" : ""} ${date === today ? "ring-2 ring-ink" : ""}`}>
+            <Link href={`${base}/calendar?view=day&d=${date}`} className={`no-underline flex flex-col gap-0.5 ${isEvent ? "text-white" : ""}`}>
+              <span className="eyebrow">{word}</span>
+              <span className={`text-sm ${date === today ? "font-semibold" : "text-muted"}`}>{shortDate(date)}</span>
+            </Link>
+            {items.length === 0 ? (
+              <span className="text-xs text-muted">&mdash;</span>
+            ) : (
+              items.map((e) => (
+                <Link key={e.uid} href={WHERE_TO[e.kind](base)} className={`no-underline text-sm flex flex-col gap-0.5 ${isEvent ? "text-white" : ""}`}>
+                  <span className="flex items-center gap-1.5">
+                    <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isEvent ? "bg-white" : KIND_DOT[e.kind]}`} />
+                    {e.time ? <span className="num text-xs">{clockTime(e.time)}</span> : null}
+                    <span>{e.title}</span>
+                  </span>
+                  {e.subtitle ? <span className={`text-xs ${isEvent ? "" : "text-muted"}`}>{e.subtitle}</span> : null}
+                </Link>
+              ))
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** One day, in full, with somewhere to go about each thing on it. The date itself is on the controls above. */
+function DayPanel({ items, base, seats, runningOrder }: { items: DatedEntry[]; base: string; seats: Parameters<typeof seatLabel>[0]; runningOrder: number }) {
+  return (
+    <section className="flex flex-col gap-4">
+      <p className="text-sm text-muted">
+        {items.length === 0 ? "Nothing on this date." : items.length === 1 ? "One thing on this date." : `${items.length} things on this date.`}
+      </p>
+      <div className="rule-top">
+        {items.map((e) => (
+          <div key={e.uid} className="flex flex-col gap-2 py-4 border-b border-rule">
+            <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span className="eyebrow-pill">{KIND_WORD[e.kind]}</span>
+              <span className="text-lg">{e.title}</span>
+              {e.subtitle ? <span className="text-muted">{e.subtitle}</span> : null}
+              {e.time ? <span className="num text-muted">{clockTime(e.time)}</span> : null}
+              {e.seatKey ? <span className="text-muted">{seatLabel(seats, e.seatKey)}</span> : null}
+            </span>
+            {e.note ? <span className="text-sm text-muted">{e.note}</span> : null}
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <Link href={WHERE_TO[e.kind](base)} className="btn btn-sm">{WHERE_WORD[e.kind]}</Link>
+              {e.kind === "event" && runningOrder > 0 ? <span className="text-sm text-muted">The running order has {runningOrder} things on it.</span> : null}
+              {e.where ? <span className="text-sm text-muted">{e.where}</span> : null}
+            </span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export default async function CalendarPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ view?: string; d?: string; day?: string }> }) {
   const { id } = await params;
-  const { day: dayParam } = await searchParams;
+  const sp = await searchParams;
   const b = await loadEvent(id);
   const base = `/e/${id}`;
   const entries = committeeEntries(b.event, b.steps, b.meetings, b.seats);
@@ -157,16 +229,27 @@ export default async function CalendarPage({ params, searchParams }: { params: P
     byDate.set(d, [...(byDate.get(d) ?? []), { ...day, uid: `${day.uid}-${d}`, date: d, subtitle: `Day ${n} of ${b.dayCount}` }]);
   }
   const dates = [...byDate.keys()].sort();
-  const months = monthsBetween(dates[0] ?? b.event.date, dates[dates.length - 1] ?? b.event.date);
-  // A date that arrives in the address is only used if it looks like one. Anything else is ignored
-  // rather than thrown back at whoever typed it.
-  const selected = /^\d{4}-\d{2}-\d{2}$/.test(dayParam ?? "") ? (dayParam as string) : null;
-  const onThatDay = selected ? (byDate.get(selected) ?? []) : [];
+
+  // `day=` was the address before there were views. It still works, and it means "show me that day".
+  const asked = isDay(sp.d) ? sp.d : isDay(sp.day) ? sp.day : null;
+  const view: View = asked && sp.day && !sp.view ? "day" : sp.view === "week" || sp.view === "day" ? sp.view : "month";
+
+  // Where to open. Today if anything falls in this month, because that is what somebody opening a
+  // calendar on a Tuesday wants. Otherwise the next date there is, so a quiet month never looks
+  // like an empty calendar.
+  const thisMonth = today.slice(0, 7);
+  const anchor = asked ?? (dates.some((d) => d.startsWith(thisMonth)) ? today : (dates.find((d) => d >= today) ?? dates[dates.length - 1] ?? b.event.date));
+
+  const unit = view === "day" ? "day" : view === "week" ? "week" : "month";
+  const step = view === "month" ? addMonths(anchor, 1) : addDays(anchor, view === "week" ? 7 : 1);
+  const back = view === "month" ? addMonths(anchor, -1) : addDays(anchor, view === "week" ? -7 : -1);
+  const hrefFor = (v: View, d: string) => `${base}/calendar?view=${v}&d=${d}`;
 
   const meetings = entries.filter((e) => e.kind === "meeting").length;
   const deadlines = entries.filter((e) => e.kind === "deadline").length;
   const coming = dates.filter((d) => d >= today);
   const gone = dates.filter((d) => d < today).reverse();
+  const inDay = byDate.get(anchor) ?? [];
 
   return (
     <div className="flex flex-col gap-10">
@@ -174,15 +257,29 @@ export default async function CalendarPage({ params, searchParams }: { params: P
       <Note
         lead={`${entries.length} dates. ${meetings} meeting${meetings === 1 ? "" : "s"}, ${deadlines} deadline${deadlines === 1 ? "" : "s"} still open, and the day itself.`}
       >
-        Every date this event has, in one place: the meetings, the date guests were asked to reply by, and each thing still to be done, on the day it is due. Press a date to see what is on it
-        and where to go about it. Subscribe at the bottom and it stays right by itself &mdash; when a date moves here, it moves in your calendar too.
+        Every date this event has, in one place: the meetings, the date guests were asked to reply by, and each thing still to be done, on the day it is due. Month, week or day, and the
+        arrows move you through time by whichever you are looking at. Press a date to see what is on it and where to go about it.
       </Note>
 
-      <div className="grid md:grid-cols-2 gap-6">
-        {months.map((ym) => (
-          <Month key={ym} ym={ym} byDate={byDate} eventDates={eventDates} today={today} selected={selected} base={base} />
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex gap-1" role="group" aria-label="Which view">
+          {VIEWS.map((v) => (
+            <Link key={v} href={hrefFor(v, anchor)} className={`btn btn-sm ${view === v ? "btn-solid" : ""}`} aria-current={view === v ? "true" : undefined}>
+              {VIEW_WORD[v]}
+            </Link>
+          ))}
+        </div>
+        <div className="flex items-center gap-2">
+          <Link href={hrefFor(view, back)} className="btn btn-sm" aria-label={`Back one ${unit}`}>&larr;</Link>
+          <span className="text-sm font-medium text-center min-w-[11rem]">{labelFor(view, anchor)}</span>
+          <Link href={hrefFor(view, step)} className="btn btn-sm" aria-label={`Forward one ${unit}`}>&rarr;</Link>
+          <Link href={hrefFor(view, today)} className="btn btn-sm">Today</Link>
+        </div>
       </div>
+
+      {view === "month" ? <MonthGrid ym={anchor.slice(0, 7)} byDate={byDate} eventDates={eventDates} today={today} anchor={anchor} base={base} /> : null}
+      {view === "week" ? <WeekGrid anchor={anchor} byDate={byDate} eventDates={eventDates} today={today} base={base} /> : null}
+      {view === "day" ? <DayPanel items={inDay} base={base} seats={b.seats} runningOrder={b.runningOrder.length} /> : null}
 
       <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted">
         {(Object.keys(KIND_WORD) as DatedEntry["kind"][]).map((k) => (
@@ -193,45 +290,14 @@ export default async function CalendarPage({ params, searchParams }: { params: P
         ))}
       </div>
 
-      {selected ? (
-        <section className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="display-md text-3xl">{longDate(selected)}</h2>
-            <Link href={`${base}/calendar`} className="text-sm">Every date</Link>
-          </div>
-          <p className="text-sm text-muted">
-            {onThatDay.length === 0 ? "Nothing on this date." : onThatDay.length === 1 ? "One thing on this date." : `${onThatDay.length} things on this date.`}
-          </p>
-          <div className="rule-top">
-            {onThatDay.map((e) => (
-              <div key={e.uid} className="flex flex-col gap-2 py-4 border-b border-rule">
-                <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span className="eyebrow-pill">{KIND_WORD[e.kind]}</span>
-                  <span className="text-lg">{e.title}</span>
-                  {e.subtitle ? <span className="text-muted">{e.subtitle}</span> : null}
-                  {e.time ? <span className="num text-muted">{clockTime(e.time)}</span> : null}
-                  {e.seatKey ? <span className="text-muted">{seatLabel(b.seats, e.seatKey)}</span> : null}
-                </span>
-                {e.note ? <span className="text-sm text-muted">{e.note}</span> : null}
-                <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Link href={WHERE_TO[e.kind](base)} className="btn btn-sm">{WHERE_WORD[e.kind]}</Link>
-                  {e.kind === "event" && b.runningOrder.length > 0 ? (
-                    <span className="text-sm text-muted">The running order has {b.runningOrder.length} things on it.</span>
-                  ) : null}
-                  {e.where ? <span className="text-sm text-muted">{e.where}</span> : null}
-                </span>
-              </div>
-            ))}
-          </div>
-        </section>
-      ) : (
+      {view === "day" ? null : (
         <section className="flex flex-col gap-4">
           <h2 className="display-md text-3xl">What is coming</h2>
           <div className="rule-top">
             {coming.length === 0 ? <p className="py-4 text-muted">Nothing left with a date on it. The event has been and gone.</p> : null}
             {coming.map((d) => (
               <div key={d} className="flex flex-col gap-1.5 py-3 border-b border-rule">
-                <Link href={`${base}/calendar?day=${d}`} className="text-sm font-medium">{longDate(d)}</Link>
+                <Link href={hrefFor("day", d)} className="text-sm font-medium">{longDate(d)}</Link>
                 {(byDate.get(d) ?? []).map((e) => (
                   <span key={e.uid} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
                     <span className="eyebrow-pill">{KIND_WORD[e.kind]}</span>
@@ -250,7 +316,7 @@ export default async function CalendarPage({ params, searchParams }: { params: P
               <div className="why-body flex flex-col gap-1.5">
                 {gone.map((d) => (
                   <span key={d} className="text-sm text-muted">
-                    <span className="font-medium">{longDate(d)}</span> &middot; {(byDate.get(d) ?? []).map((e) => e.title).join(", ")}
+                    <Link href={hrefFor("day", d)} className="font-medium">{longDate(d)}</Link> &middot; {(byDate.get(d) ?? []).map((e) => e.title).join(", ")}
                   </span>
                 ))}
               </div>
@@ -273,9 +339,7 @@ export default async function CalendarPage({ params, searchParams }: { params: P
                 <p>Google Calendar: Other calendars, then From URL.</p>
                 <p>Outlook: Add calendar, then Subscribe from web.</p>
                 <p>Apple Calendar: File, then New Calendar Subscription.</p>
-                <p>
-                  Times go in as the event&apos;s own local time, so a nine o&apos;clock start reads as nine wherever the event is being held.
-                </p>
+                <p>Times go in as the event&apos;s own local time, so a nine o&apos;clock start reads as nine wherever the event is being held.</p>
               </div>
             </details>
           </>

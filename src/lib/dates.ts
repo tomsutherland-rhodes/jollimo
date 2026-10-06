@@ -105,3 +105,23 @@ export function addMinutes(hhmm: string, minutes: number): string {
   const mm = String(total % 60).padStart(2, "0");
   return `${hh}:${mm}`;
 }
+
+/** The Monday of the week a date is in. Every grid in the app starts the week on Monday. */
+export function startOfWeek(iso: string): string {
+  const d = new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)));
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * A date moved by whole months, which is how a calendar steps in month view.
+ *
+ * The day of the month is kept where the target month is long enough for it: the 31st of January
+ * becomes the 28th of February rather than the 3rd of March, which is what a calendar does.
+ */
+export function addMonths(iso: string, months: number): string {
+  const target = new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1 + months, 1));
+  const daysInTarget = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+  target.setUTCDate(Math.min(+iso.slice(8, 10), daysInTarget));
+  return target.toISOString().slice(0, 10);
+}
