@@ -1100,6 +1100,54 @@ export async function removeRunningOrder(eventId: string, id: string) {
   done(eventId);
 }
 
+// ─── An activity's own details, and who is doing it ─────────────
+//
+// A weekend away is a set of activities rather than a day everybody does all of: the coach is
+// everybody's and the wine tasting is not. So an activity is a thing in its own right - what it
+// involves, where it is, whether travellers choose it, what it costs, and who said yes.
+//
+// The cost is a MONEY LINE tied to the activity rather than a number living here, so it counts in the
+// totals, appears in the report and needs no second figure kept in step. The per-head share is a
+// division, not a stored number: see perHead in lib/order.ts.
+//
+// The columns arrive with migration 0031, so each is written with something in it, and a save that
+// needs the migration says so rather than throwing.
+export async function saveActivity(fd: FormData) {
+  const eventId = str(fd, "event");
+  if (!isEventId(eventId)) return;
+  const { store } = await open(eventId);
+  const item = await store.get("running_order", str(fd, "activity"));
+  if (!item || item.eventId !== eventId) return;
+  const note = str(fd, "note", 300);
+  const place = str(fd, "place", 80);
+  const signup = fd.get("signup") === "on";
+  const cost = Math.max(0, num(fd, "cost"));
+  // Who is in, from the ticks in this same form. Only an optional activity keeps a list: for the
+  // whole-group ones everybody coming is in, and a stale list would only be a way to be wrong.
+  const goingIds = signup
+    ? (await store.list("guests", { eventId })).filter((g) => fd.get(`going-${g.id}`) === "on").map((g) => g.id)
+    : [];
+  try {
+    await store.update("running_order", item.id, { note: note || null, place: place || null, signup, goingIds });
+    const mine = (await store.list("money_lines", { eventId })).find((l) => l.activityId === item.id);
+    if (cost > 0 && mine) {
+      await store.update("money_lines", mine.id, { budget: cost, title: item.what });
+    } else if (cost > 0) {
+      await store.insert("money_lines", {
+        id: newId(), eventId, seatKey: item.who as SeatKey, title: item.what, direction: "out",
+        budget: cost, promised: 0, spent: 0, received: 0, isFee: false, isSpare: false,
+        activityId: item.id, createdAt: now(),
+      });
+    } else if (mine) {
+      // The cost was cleared, so the budget line goes with it rather than sitting at zero for ever.
+      await store.remove("money_lines", mine.id);
+    }
+  } catch {
+    return done(eventId, "running-order", "An activity's own details need a database change that has not been run yet.");
+  }
+  done(eventId, "running-order", "Saved");
+}
+
 // The event itself
 
 // Send me this week's email now. For seeing what Monday looks like.

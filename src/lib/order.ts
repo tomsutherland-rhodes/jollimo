@@ -1,5 +1,5 @@
 import { addDays, dayMonth } from "@/lib/dates";
-import type { Event, OrderSection, RunningOrderItem } from "@/lib/types";
+import type { Event, Guest, OrderSection, RunningOrderItem } from "@/lib/types";
 
 // A running order, divided up two ways.
 //
@@ -110,4 +110,46 @@ export function chosenDay(asked: string | undefined, today: number | null, dayCo
 /** Every day of the event, one to however many, for a switcher. */
 export function daysOf(dayCount: number): number[] {
   return Array.from({ length: Math.max(1, dayCount) }, (_, i) => i + 1);
+}
+
+// ─── Who is in an activity ──────────────────────────────────────
+//
+// A weekend away is a set of activities, and the interesting thing about a set is that not everybody
+// does all of it. Two kinds of activity: the whole group's (the coach, the group dinner) and the
+// optional ones travellers choose. Everybody who is coming counts as in for the first kind, which is
+// why an optional activity is the only one that carries a list of names.
+
+/** Everybody coming, by the row that answers for them. */
+export function travellersComing(travellers: Pick<Guest, "coming">[]): number {
+  return travellers.filter((g) => g.coming !== false).length;
+}
+
+/** The traveller rows who are in this activity, and how many people that is once parties are counted. */
+export function activityGoing(
+  item: Pick<RunningOrderItem, "signup" | "goingIds">,
+  travellers: Guest[],
+): { rows: Guest[]; people: number } {
+  const rows = travellers.filter((g) => g.coming !== false && (!item.signup || (item.goingIds ?? []).includes(g.id)));
+  return { rows, people: rows.reduce((a, g) => a + Math.max(1, Math.round(g.partySize || 1)), 0) };
+}
+
+/**
+ * "6 of 12 in" for an optional activity, "everyone" for one the whole group does.
+ *
+ * Of the people, not of the rows: a row is a household answering for everybody in it, and "2 of 5 in"
+ * when one of the five rows is a family of four would be a lie in the only direction that matters -
+ * how many lunches to buy.
+ */
+export function goingLabel(item: Pick<RunningOrderItem, "signup" | "goingIds">, travellers: Guest[]): string {
+  const coming = travellers.filter((g) => g.coming !== false);
+  const total = coming.reduce((a, g) => a + Math.max(1, Math.round(g.partySize || 1)), 0);
+  if (!item.signup) return total === 0 ? "everyone" : `everyone · ${total}`;
+  const mine = activityGoing(item, travellers);
+  return `${mine.people} of ${total} in`;
+}
+
+/** What each person pays when an activity's budget is split across the people doing it. */
+export function perHead(budget: number | null | undefined, people: number): number | null {
+  if (!budget || budget <= 0 || people <= 0) return null;
+  return budget / people;
 }

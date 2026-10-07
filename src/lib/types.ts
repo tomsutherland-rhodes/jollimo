@@ -222,6 +222,10 @@ export interface MoneyLine {
    *  taken for the tickets. Nothing is ever converted and two currencies are never added together.
    *  See migration 0029 and moneyByCurrency in lib/money.ts. */
   currency?: Currency | null;
+  /** Which activity this money is for, if it is for one. An activity's breakaway budget lives here
+   *  rather than on the activity itself, so that it counts in the totals, appears in the report and
+   *  needs no second number kept in step. See migration 0031. */
+  activityId?: string | null;
   createdAt: string;
 }
 
@@ -315,6 +319,17 @@ export interface RunningOrderItem {
    *  means the first day, which is what every line stamped before this existed is. See migration
    *  0027 and lib/order.ts. */
   day?: number | null;
+  /** What this activity involves, in the organiser's words. Its identity beyond the four words that
+   *  fit on the row. See migration 0031. */
+  note?: string | null;
+  /** Where it happens: the coach, the vineyard, the far beach. See migration 0031. */
+  place?: string | null;
+  /** True when travellers choose this one. Absent or false means everybody who is coming is in, which
+   *  is right for the coach and the group dinner and wrong for the wine tasting. See migration 0031. */
+  signup?: boolean | null;
+  /** The traveller rows who said yes to an optional activity, by id, the same shape as
+   *  seats.person_ids. Only meaningful when signup is true; for everything else everybody is in. */
+  goingIds?: string[] | null;
   createdAt: string;
 }
 

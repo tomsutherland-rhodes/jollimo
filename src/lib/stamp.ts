@@ -213,15 +213,23 @@ export async function stampEvent(input: StartInput): Promise<Event> {
   // A first running order.
   const ro: RunningOrderItem[] = k.runningOrder
     .filter((r) => on.has(r.who) && !(k.omitBase ?? []).some((o) => r.what.startsWith(o)))
-    .sort((a, b) => a.offsetMinutes - b.offsetMinutes)
+    // By day first, then by time: a weekend away is several days of activities and sorting on the
+    // offset alone would interleave Saturday morning with Friday afternoon.
+    .sort((a, b) => (a.day ?? 1) - (b.day ?? 1) || a.offsetMinutes - b.offsetMinutes)
     .map((r, i) => ({
       id: newId(),
       eventId: event.id,
       time: addMinutes(k.startTime, r.offsetMinutes),
-      what: r.what,
+      what: say(r.what),
       who: r.who,
       phase: r.phase,
       sortKey: i,
+      // Each of these is written only when it has something in it, so a one-day event never mentions
+      // the columns and creating an event cannot fail over a migration that has not been run.
+      ...(r.day && r.day > 1 ? { day: r.day } : {}),
+      ...(r.note ? { note: say(r.note) } : {}),
+      ...(r.place ? { place: r.place } : {}),
+      ...(r.signup ? { signup: true } : {}),
       createdAt: t,
     }));
   await store.insertMany("running_order", ro);

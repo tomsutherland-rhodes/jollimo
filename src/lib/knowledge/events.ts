@@ -346,11 +346,21 @@ export const EVENT_TYPES: Record<EventTypeKey, EventTypeKnowledge> = {
       { seat: "ops", problem: "The bus is late or breaks down", spare: "The driver's number and the company's number, and an hour of slack in the first day", planB: "Move the first activity to the end of the day" },
       { seat: "safety", problem: "Someone is ill far from home", spare: "Medical notes, insurance details, and the nearest clinic looked up before you go", planB: "One committee member goes with them. The trip continues" },
     ],
+    // A weekend away is a set of activities rather than one day everybody does all of, so this is
+    // written as days. The two things on Saturday afternoon are alternatives at the same time - the
+    // long walk and the tasting - and both are optional: that is what the signup flag and the picker
+    // on the public page are for. Migration 0031.
     runningOrder: [
-      { phase: "setup", offsetMinutes: -30, what: "Meet. Headcount. Bags on", who: "secretary" },
-      { phase: "main", offsetMinutes: 0, what: "Depart", who: "ops" },
-      { phase: "main", offsetMinutes: 240, what: "Arrive. Rooms. Lunch", who: "ops" },
-      { phase: "main", offsetMinutes: 360, what: "First activity", who: "programme" },
+      { day: 1, phase: "setup", offsetMinutes: -30, what: "Meet. Headcount. Bags on", who: "secretary", place: "The pickup point", note: "Count before you leave. Every time. Out loud." },
+      { day: 1, phase: "main", offsetMinutes: 0, what: "Depart", who: "ops", place: "The bus" },
+      { day: 1, phase: "main", offsetMinutes: 210, what: "Arrive. Rooms. Lunch", who: "ops", note: "Rooms first, then food. People settle faster with a key in their hand." },
+      { day: 1, phase: "main", offsetMinutes: 390, what: "Something gentle before dinner", who: "programme", signup: true, note: "An hour of it. The people who would rather sleep can sleep." },
+      { day: 1, phase: "main", offsetMinutes: 570, what: "Dinner together", who: "catering" },
+      { day: 2, phase: "main", offsetMinutes: 420, what: "The long walk", who: "programme", signup: true, place: "Meet at the gate", note: "Three hours, one hill, one view. Trainers, water, and no shame in staying behind." },
+      { day: 2, phase: "main", offsetMinutes: 420, what: "The tasting", who: "catering", signup: true, place: "Ten minutes down the road", note: "Booked for twelve. Only the people who go pay for it." },
+      { day: 2, phase: "main", offsetMinutes: 570, what: "Dinner together", who: "catering" },
+      { day: 3, phase: "main", offsetMinutes: 300, what: "Breakfast, then bags in the bus", who: "catering", note: "Bags before breakfast, not after." },
+      { day: 3, phase: "packdown", offsetMinutes: 420, what: "Home", who: "ops", place: "The bus" },
     ],
   },
 
