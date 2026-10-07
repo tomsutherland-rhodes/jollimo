@@ -109,6 +109,10 @@ export function RunningOrderBody({ b, day }: { b: Bundle; day: number }) {
   const people = wordsFor(b.event.type);
   const title = orderTitle(b.event);
   const canEdit = !b.readOnly && b.isOwner;
+  // Whether an optional activity can be saved at all: see the note beside the board. Only asked of a
+  // real database, because local mode has no schema to be missing from and every row here is JSON.
+  const onSupabase = Boolean(process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL);
+  const optionalOff = onSupabase && b.runningOrder.length > 0 && !("signup" in b.runningOrder[0]);
   // A new line usually happens during the event itself, so the middle part is where one starts.
   const middleSection = sections[Math.min(1, sections.length - 1)].key;
   // A line somebody typed a name into, rather than a role, is shown as it was typed.
@@ -228,6 +232,16 @@ export function RunningOrderBody({ b, day }: { b: Bundle; day: number }) {
         <details className="card no-print" open>
           <summary className="cursor-pointer text-sm font-medium">The set as blocks</summary>
           <div className="mt-4">
+            {/* Whether the columns an optional activity needs are there at all. On Supabase a column that
+                exists comes back as null; one that does not exist is simply absent from the row - and
+                local mode has no schema, so this only speaks when the store is Supabase. Saying it here
+                rather than waiting for a failed gesture is the difference between a menu and a puzzle. */}
+            {optionalOff ? (
+              <p className="mb-3 rounded-lg border border-rule bg-shade px-3 py-2 text-xs text-late">
+                Optional activities need a database change that has not been run yet: migration 0031. Until
+                then a name can be dragged onto an activity and nothing will stick. Moving blocks works.
+              </p>
+            ) : null}
             <ActivityBoard
               eventId={id}
               days={daysOf(dayCount).map((n) => ({ day: n, label: dayCount > 1 ? `Day ${n} · ${shortDate(dayDate(b.event, n))}` : shortDate(dayDate(b.event, 1)) }))}

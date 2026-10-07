@@ -320,6 +320,27 @@ In the order I would do them.
    per-head figure is a division from the same breakaway() the board uses, so 240 across four is 60
    each and across six is 40, and the two cannot drift apart.
 
+   THE HARNESS CAN PRESS THINGS NOW. There is a real browser in the harness workspace, which is the
+   thing that was missing when "the drag and drop isn't working, and neither is the click" had to be
+   answered: no page script had ever been run by a test, so a dead client component and a swallowed
+   failure looked identical from the outside. Playwright and Chromium live in
+   default-workspace\browser, and browser-gestures.mjs drives the activity board - lifting a block,
+   landing it in a slot, picking up a name and dropping it on an activity - and reads the data file
+   afterwards, so "the page looked like it worked" is never the evidence. Two traps are written into
+   it: the board's grid is taller than the screen, so coordinates taken without scrolling are
+   coordinates no mouse can reach, and the headless shell that Playwright installs cannot complete a
+   native HTML5 drag - it enters the drag loop and never comes back, so that gesture cannot be tested
+   this way and the file says so rather than pretending.
+
+   WHAT A SWALLOWED FAILURE COSTS (0fbb96a). Both participation gestures write going_ids, which needs
+   0031, and the guard that stopped them throwing a 500 made them silent instead - indistinguishable
+   from a broken board, which is exactly how it was reported. Both actions now return ok,
+   needs-migration or no, the board says which in its own state beside the hint (not in a toast: the
+   action revalidates the layout, the toast provider lives in that layout, and a toast raised at the
+   same moment loses the race - the browser caught the move's toast vanishing and the join's
+   surviving), and the panel warns before you try, by noticing that a Supabase row with the column
+   absent has no signup key at all.
+
    The board's two actions are callable only from the client bundle, so a harness cannot drag: what the
    tests check is that the board carries everything the gestures need, and that the same changes are
    reachable through the forms beside it.
