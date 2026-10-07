@@ -14,7 +14,7 @@ import { shoppingFromRules } from "@/lib/quantities";
 import { appUrl, sendMessage } from "@/lib/mail";
 import { chargeFee, retryFee, cardSetupUrl, stripeConfigured, hasCard } from "@/lib/fee";
 import { connectConfigured, connectOnboardingUrl } from "@/lib/connect";
-import { longDate, clockTime } from "@/lib/dates";
+import { longDate, clockTime, daySpan } from "@/lib/dates";
 import { defaultBrief, sponsorBrief } from "@/lib/briefs";
 import { removeTier as removeTierRow, saveTier as saveTierRow, toggleTicketCheckedIn, refundOrder as refundOrderRow } from "@/lib/ticketing";
 import { joinLink } from "@/lib/join";
@@ -882,17 +882,35 @@ export async function removePlanB(eventId: string, id: string) {
 // Running order
 
 export async function saveRunningOrder(eventId: string, fd: FormData) {
-  const { store } = await open(eventId);
+  const { store, event } = await open(eventId);
   const id = str(fd, "id");
   const phase = (str(fd, "phase") || "main") as Phase;
-  const patch = { time: str(fd, "time") || "12:00", what: str(fd, "what"), who: str(fd, "who"), phase };
-  if (!patch.what) return;
-  if (id) {
-    const r = await store.get("running_order", id);
-    if (!r || r.eventId !== eventId) return;
-    await store.update("running_order", id, patch);
-  } else {
-    await store.insert("running_order", { id: newId(), eventId, sortKey: 999, createdAt: now(), ...patch });
+  const time = str(fd, "time") || "12:00";
+  const what = str(fd, "what");
+  const who = str(fd, "who");
+  if (!what) return;
+  // The day travels in the same form as the time and the what, so moving a line to another night
+  // saves as you go, like everything else on this page. The same action serves the line you are
+  // editing and a new one, so one place decides.
+  //
+  // Only an event that runs over more than one day writes a day: a one-day event never mentions the
+  // column, so this cannot fail over a migration that has not been run.
+  const dayCount = daySpan(event.date, event.endDate);
+  const asked = Math.round(num(fd, "day"));
+  const onDay = dayCount > 1 && asked >= 1 && asked <= dayCount ? asked : null;
+  const patch = { time, what, who, phase, ...(onDay ? { day: onDay } : {}) };
+  try {
+    if (id) {
+      const r = await store.get("running_order", id);
+      if (!r || r.eventId !== eventId) return;
+      await store.update("running_order", id, patch);
+    } else {
+      await store.insert("running_order", { id: newId(), eventId, sortKey: 999, createdAt: now(), ...patch });
+    }
+  } catch {
+    // The column arrives with migration 0027, so this is a multi-day event whose migration has not
+    // been run yet. Say so rather than throwing a 500 at the person who moved the line.
+    return done(eventId, "running-order", "Putting a line on its own day needs a database change that has not been run yet.");
   }
   done(eventId);
 }

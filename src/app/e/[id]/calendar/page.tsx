@@ -6,6 +6,7 @@ import { committeeEntries, eventEntry, feedUrl, type DatedEntry } from "@/lib/ca
 import { googleUrl, outlookUrl } from "@/lib/ics";
 import { addDays, addMonths, clockTime, dayNumber, lastDay, longDate, shortDate, startOfWeek, todayISO } from "@/lib/dates";
 import { seatLabel } from "@/lib/seats";
+import { orderForDay } from "@/lib/order";
 import { committeeName } from "@/lib/committee";
 import { makeCalendarLink } from "../actions";
 
@@ -280,7 +281,7 @@ export default async function CalendarPage({ params, searchParams }: { params: P
 
       {view === "month" ? <MonthGrid ym={anchor.slice(0, 7)} byDate={byDate} eventDates={eventDates} today={today} anchor={anchor} base={base} /> : null}
       {view === "week" ? <WeekGrid anchor={anchor} byDate={byDate} eventDates={eventDates} today={today} base={base} /> : null}
-      {view === "day" ? <DayPanel items={inDay} base={base} seats={b.seats} runningOrder={b.runningOrder.length} /> : null}
+      {view === "day" ? <DayPanel items={inDay} base={base} seats={b.seats} runningOrder={orderForDay(b.runningOrder, dayNumber(b.event.date, b.event.endDate, anchor) ?? 1, b.dayCount).length} /> : null}
 
       <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted">
         {(Object.keys(KIND_WORD) as DatedEntry["kind"][]).map((k) => (

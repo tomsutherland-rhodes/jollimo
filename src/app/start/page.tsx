@@ -18,6 +18,10 @@ async function start(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
   const type = String(formData.get("type") ?? "birthday") as EventTypeKey;
   const date = String(formData.get("date") ?? "");
+  // Ends. Most events never fill this in, and an end that is not after the start is not an end, so
+  // stamping an ordinary one-day event never mentions the column at all. See lib/stamp.ts.
+  const endRaw = String(formData.get("endDate") ?? "");
+  const endDate = /^\d{4}-\d{2}-\d{2}$/.test(endRaw) && endRaw > date ? endRaw : null;
   const place = String(formData.get("place") ?? "");
   const headcount = Math.max(1, parseInt(String(formData.get("headcount") ?? "0"), 10) || 1);
   const currency = String(formData.get("currency") ?? "SGD") as Currency;
@@ -32,7 +36,7 @@ async function start(formData: FormData) {
   if (!name || !date || !EVENT_TYPE_KEYS.includes(type) || !CURRENCIES.includes(currency) || !agreed) {
     redirect("/start?err=1");
   }
-  const event = await stampEvent({ accountId: session.account.id, name, type, date, place, headcount, purpose, target, currency, hotWeather, comped });
+  const event = await stampEvent({ accountId: session.account.id, name, type, date, endDate, place, headcount, purpose, target, currency, hotWeather, comped });
   if (!comped && stripeConfigured() && !hasCard(session.account)) {
     const url = await cardSetupUrl(session.account, `/e/${event.id}`);
     redirect(url);
@@ -84,9 +88,16 @@ export default async function Start({ searchParams }: { searchParams: Promise<{ 
           <details className="why">
             <summary>More</summary>
             <div className="flex flex-col gap-5 pt-4">
-              <div>
-                <label className="label" htmlFor="place">Where</label>
-                <input id="place" name="place" className="field" placeholder="At home, or the name of a venue" />
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="label" htmlFor="place">Where</label>
+                  <input id="place" name="place" className="field" placeholder="At home, or the name of a venue" />
+                </div>
+                <div>
+                  <label className="label" htmlFor="endDate">Ends</label>
+                  <input id="endDate" name="endDate" type="date" className="field" min={todayISO()} />
+                  <p className="help mt-2">Leave it blank if it is all one day. A show over three nights, or a fair over a weekend, gets its last day here. Each day gets its own running order.</p>
+                </div>
               </div>
               <div>
                 <label className="label" htmlFor="purpose">What it is for, in one sentence</label>

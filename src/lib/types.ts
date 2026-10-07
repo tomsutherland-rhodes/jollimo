@@ -252,6 +252,10 @@ export interface RunningOrderItem {
   who: string;
   phase: Phase;
   sortKey: number;
+  /** Which day of an event that runs over more than one it is on, counting from one. Absent or null
+   *  means the first day, which is what every line stamped before this existed is. See migration
+   *  0027 and lib/order.ts. */
+  day?: number | null;
   createdAt: string;
 }
 

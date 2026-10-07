@@ -2,14 +2,16 @@ import Link from "next/link";
 import { loadEvent, personName } from "@/lib/events";
 import { seatLabel } from "@/lib/seats";
 import { SEAT_KEYS, type SeatKey } from "@/lib/types";
-import { dateRange } from "@/lib/dates";
+import { dateRange, shortDate } from "@/lib/dates";
+import { chosenDay, dayDate, daysOf, orderForDay } from "@/lib/order";
 import { Note, SeatTag } from "@/components/ui";
 import { Submit } from "@/components/Submit";
 import { addPlanB, checkInTicket, clearPlanB, guestPatch, removePlanB, togglePlanB } from "../actions";
 import { ticketsForEvent } from "@/lib/ticketing";
 
-export default async function Day({ params }: { params: Promise<{ id: string }> }) {
+export default async function Day({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ day?: string }> }) {
   const { id } = await params;
+  const { day: asked } = await searchParams;
   const b = await loadEvent(id);
   const base = `/e/${id}`;
   const whoName = (w: string) => (SEAT_KEYS.includes(w as SeatKey) ? seatLabel(b.seats, w as SeatKey) : w);
@@ -22,6 +24,9 @@ export default async function Day({ params }: { params: Promise<{ id: string }> 
   // True while a multi-day event is actually on, so the page says which day it is rather than
   // telling somebody on the second morning of a festival that it is done.
   const running = b.dayOf !== null && b.dayCount > 1;
+  // One day of the running order. On the day itself that is today; before it starts, the first.
+  const day = chosenDay(asked, b.dayOf, b.dayCount);
+  const onTheDay = orderForDay(b.runningOrder, day, b.dayCount);
 
   return (
     <div className="flex flex-col gap-10 max-w-2xl">
@@ -55,11 +60,27 @@ export default async function Day({ params }: { params: Promise<{ id: string }> 
 
       <section className="flex flex-col gap-3">
         <div className="flex justify-between items-baseline">
-          <h2 className="display-md text-3xl">Running order</h2>
-          <Link href={`${base}/running-order`} className="text-sm">Change</Link>
+          <h2 className="display-md text-3xl">Running order{b.dayCount > 1 ? ` · Day ${day}` : ""}</h2>
+          <Link href={`${base}/running-order${b.dayCount > 1 ? `?day=${day}` : ""}`} className="text-sm">Change</Link>
         </div>
+        {/* On a night of a three-night show, this is that night's order and not the other two. */}
+        {b.dayCount > 1 ? (
+          <div className="flex flex-wrap gap-2">
+            {daysOf(b.dayCount).map((n) => (
+              <Link
+                key={n}
+                href={`${base}/day?day=${n}`}
+                className={`btn btn-sm ${n === day ? "btn-solid" : ""}`}
+                aria-current={n === day ? "page" : undefined}
+              >
+                Day {n} &middot; {shortDate(dayDate(b.event, n))}
+              </Link>
+            ))}
+          </div>
+        ) : null}
         <div className="rule-top">
-          {b.runningOrder.map((r) => (
+          {onTheDay.length === 0 ? <p className="py-3 text-sm text-muted">Nothing on this day&apos;s order yet.</p> : null}
+          {onTheDay.map((r) => (
             <div key={r.id} className="grid grid-cols-[70px_1fr] gap-3 py-3 border-b border-rule items-baseline">
               <span className="display-md text-2xl num">{r.time}</span>
               <span className="flex flex-col"><span className="text-lg">{r.what}</span><span className="text-xs text-muted">{whoName(r.who)}</span></span>

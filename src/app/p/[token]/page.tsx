@@ -3,7 +3,8 @@ import { getStore, now } from "@/lib/store";
 import { EVENT_TYPES } from "@/lib/knowledge";
 import { eventEntry } from "@/lib/calendar";
 import { googleUrl, outlookUrl } from "@/lib/ics";
-import { dateRange, longDate, clockTime } from "@/lib/dates";
+import { dateRange, longDate, clockTime, daySpan, shortDate } from "@/lib/dates";
+import { dayDate, dayOf } from "@/lib/order";
 import { logReply } from "@/lib/mail";
 import { fmt, totals } from "@/lib/money";
 import { headerStyle, iconFor } from "@/lib/look";
@@ -65,6 +66,10 @@ export default async function PublicEvent({ params, searchParams }: { params: Pr
   const ro = (await store.list("running_order", { eventId: event.id }))
     .filter((r) => r.phase === "main")
     .sort((a, b) => a.time.localeCompare(b.time));
+  // A guest at a three-night show wants the night they are coming to, not all three at once, so an
+  // event that runs over more than one day gets its lines grouped by the day they are on.
+  const roDays = daySpan(event.date, event.endDate);
+  const roByDay = Array.from({ length: roDays }, (_, i) => ({ day: i + 1, items: ro.filter((r) => dayOf(r, roDays) === i + 1) })).filter((d) => d.items.length > 0);
   // Contact — the comms seat is the public face of the event
   const seats = await store.list("seats", { eventId: event.id });
   const people = await store.list("people", { eventId: event.id });
@@ -106,14 +111,21 @@ export default async function PublicEvent({ params, searchParams }: { params: Pr
 
       <section className="px-6 md:px-20 pb-16 grid md:grid-cols-12 gap-10">
         <div className="md:col-span-7 flex flex-col gap-8">
-          {ro.length > 0 ? (
+          {roByDay.length > 0 ? (
             <div className="flex flex-col gap-3">
-              <h2 className="display-md text-3xl">The day</h2>
+              <h2 className="display-md text-3xl">{roDays > 1 ? "What happens, day by day" : "The day"}</h2>
               <div className="rule-top">
-                {ro.map((r) => (
-                  <div key={r.id} className="grid grid-cols-[80px_1fr] gap-4 py-3 border-b border-rule">
-                    <span className="font-semibold text-accent num">{r.time}</span>
-                    <span>{r.what}</span>
+                {roByDay.map((d) => (
+                  <div key={d.day} className="flex flex-col">
+                    {roDays > 1 ? (
+                      <span className="eyebrow pt-4">Day {d.day} &middot; {shortDate(dayDate(event, d.day))}</span>
+                    ) : null}
+                    {d.items.map((r) => (
+                      <div key={r.id} className="grid grid-cols-[80px_1fr] gap-4 py-3 border-b border-rule">
+                        <span className="font-semibold text-accent num">{r.time}</span>
+                        <span>{r.what}</span>
+                      </div>
+                    ))}
                   </div>
                 ))}
               </div>

@@ -8,6 +8,9 @@ import { daysToGo, dayNumber, daySpan, isFinished } from "@/lib/dates";
 import { buildWorkers, findWorker, workerLabel, type Worker } from "@/lib/work";
 import { chatFor } from "@/lib/chat";
 import { droppedSteps, liveSteps } from "@/lib/steps";
+// dayOf here would collide with the dayOf this file already computes for the bundle: which day of a
+// multi-day event today is. Two different questions with the same good name, so the import is aliased.
+import { dayOf as orderDay } from "@/lib/order";
 
 export interface Bundle {
   session: Session;
@@ -161,7 +164,7 @@ async function loadEventUncached(eventId: string): Promise<Bundle> {
     meetings: meetings.sort((a, b) => a.date.localeCompare(b.date)),
     guests: guests.sort((a, b) => surname(a.name).localeCompare(surname(b.name))),
     suppliers,
-    runningOrder: runningOrder.sort((a, b) => a.time.localeCompare(b.time) || a.sortKey - b.sortKey),
+    runningOrder: runningOrder.sort((a, b) => orderDay(a, dayCount) - orderDay(b, dayCount) || a.time.localeCompare(b.time) || a.sortKey - b.sortKey),
     shopping,
     planB,
     messages: messages.sort((a, b) => b.createdAt.localeCompare(a.createdAt)),

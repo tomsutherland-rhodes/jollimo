@@ -5,6 +5,7 @@ import { PageTitle, SeatTag } from "@/components/ui";
 import { Submit } from "@/components/Submit";
 import { fmt } from "@/lib/money";
 import { dueLabel } from "@/lib/dates";
+import { dayOf } from "@/lib/order";
 import { notFound } from "next/navigation";
 import { saveSeatBrief } from "../../actions";
 
@@ -22,7 +23,9 @@ export default async function RoleBrief({ params, searchParams }: { params: Prom
   const myMoney = b.money.filter((l) => l.seatKey === seatKey);
   const myShopping = b.shopping.filter((l) => l.seatKey === seatKey);
   const myWrong = b.planB.filter((p) => p.seatKey === seatKey);
-  const myRo = b.runningOrder.filter((r) => r.who === seatKey).sort((a, z) => a.time.localeCompare(z.time));
+  const myRo = b.runningOrder
+    .filter((r) => r.who === seatKey)
+    .sort((a, z) => dayOf(a, b.dayCount) - dayOf(z, b.dayCount) || a.time.localeCompare(z.time));
   const holders = seat.personIds.map((pid) => ({ id: pid, name: personName(b.people, pid) }));
 
   return (
@@ -130,7 +133,11 @@ export default async function RoleBrief({ params, searchParams }: { params: Prom
           <div className="rule-top">
             {myRo.map((r) => (
               <div key={r.id} className="grid grid-cols-[70px_1fr] gap-3 py-3 border-b border-rule items-baseline">
-                <span className="display-md text-2xl num">{r.time}</span>
+                <span className="flex flex-col">
+                  <span className="display-md text-2xl num">{r.time}</span>
+                  {/* A line on the second night of three says so, or the brief reads as one day. */}
+                  {b.dayCount > 1 ? <span className="text-xs text-muted">Day {dayOf(r, b.dayCount)}</span> : null}
+                </span>
                 <span>{r.what}</span>
               </div>
             ))}
