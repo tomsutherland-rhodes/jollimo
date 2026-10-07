@@ -4,17 +4,22 @@ import { seatLabel } from "@/lib/seats";
 import { type SeatKey } from "@/lib/types";
 import { shortDate } from "@/lib/dates";
 import { dayBanner, dayDate, daysOf, orderForDay, orderTitle } from "@/lib/order";
-import { Note, SeatTag } from "@/components/ui";
-import { Submit } from "@/components/Submit";
+import { Note } from "@/components/ui";
 import { ticketsForEvent } from "@/lib/ticketing";
-import { addPlanB, checkInTicket, clearPlanB, guestPatch, removePlanB, togglePlanB } from "@/app/e/[id]/actions";
+import { checkInTicket, guestPatch } from "@/app/e/[id]/actions";
 
-// The day itself: what goes wrong, the door, the tickets, and who is on what.
+// The day itself: the door, the tickets, and who is on what.
 //
 // This was a page of its own and is a panel inside the calendar now. It is still the page for the day
 // - big letters, few words, everything on one screen - and it is opened from the calendar for the date
 // you are looking at. The page that used to hold it answers with a redirect, so an old link still lands
 // here.
+//
+// The "what goes wrong" list used to be the second thing on this page: every line with its spare and
+// its plan B, ticked off as it was bought and named. It has been taken off, on request - it belongs to
+// the event's own preparation rather than to the day itself, and a day page is for the day. The list
+// itself is untouched: it is still stamped, still written and still shown per seat on that seat's brief
+// (see the seats page), which is where somebody holding that job reads it anyway.
 
 /** Where a day of this event lives on the calendar, with this panel open when you get there. */
 export function dayHref(b: Bundle, day: number): string {
@@ -29,7 +34,6 @@ export async function DayBody({ b, day }: { b: Bundle; day: number }) {
   const whoName = (w: string) => (b.seats.some((s) => s.key === w) ? seatLabel(b.seats, w as SeatKey) : w);
   const arrived = b.guests.filter((g) => g.arrivedAt).reduce((a, g) => a + g.partySize, 0);
   const expected = b.guests.filter((g) => g.coming).reduce((a, g) => a + g.partySize, 0);
-  const notReady = b.planB.filter((p) => !p.ready);
   const holders = b.seats.filter((s) => s.mode !== "off").map((s) => ({ seat: s.key, names: s.personIds.map((p) => personName(b.people, p)) }));
   const ticketList = await ticketsForEvent(id);
   const ticketChecked = ticketList.filter((t) => t.checkedIn).length;
@@ -89,62 +93,6 @@ export async function DayBody({ b, day }: { b: Bundle; day: number }) {
             </div>
           ))}
         </div>
-      </section>
-
-      <section className="flex flex-col gap-3">
-        <h3 className="display-md text-3xl">What goes wrong</h3>
-        <p className="text-sm text-muted">{notReady.length === 0 ? "Every line has its spare and its person. Good." : `${notReady.length} not ready yet. Tick each one when the spare is bought and the person is named.`}</p>
-        <div className="rule-top">
-          {b.planB.map((p) => (
-            <div key={p.id} className="flex gap-3 py-4 border-b border-rule items-start">
-              <form action={togglePlanB.bind(null, id, p.id)}>
-                <button className="tick mt-1" data-done={String(p.ready)} type="submit" aria-label="Ready">{p.ready ? "✓" : ""}</button>
-              </form>
-              <div className="flex flex-col gap-1 flex-1">
-                <span className="text-lg font-medium">{p.problem}</span>
-                <span className="text-sm"><span className="text-muted">Spare.</span> {p.spare}</span>
-                <span className="text-sm"><span className="text-muted">Plan B.</span> {p.planB}</span>
-                <span className="text-xs text-muted"><SeatTag seat={p.seatKey} label={seatLabel(b.seats, p.seatKey)} />{holders.find((h) => h.seat === p.seatKey)?.names.length ? ` · ${holders.find((h) => h.seat === p.seatKey)!.names.join(", ")}` : " · you"}</span>
-              </div>
-              {!b.readOnly ? (
-                <form action={removePlanB.bind(null, id, p.id)}>
-                  <button className="btn btn-sm" type="submit" aria-label="Remove">×</button>
-                </form>
-              ) : null}
-            </div>
-          ))}
-        </div>
-        {/* The whole list gone in one press, for an event Jollimo's list does not fit: a trip, or
-            anything the committee would rather write themselves. What is below stays: adding your
-            own, one at a time, with the spare and the plan B. */}
-        {!b.readOnly && b.planB.length > 0 ? (
-          <details className="mt-2">
-            <summary className="cursor-pointer text-sm text-muted">Clear the whole list</summary>
-            <form action={clearPlanB} className="mt-2 flex flex-col gap-2">
-              <input type="hidden" name="event" value={id} />
-              <p className="text-xs text-muted">
-                Every line above goes, and the list is yours to write. This does not come back on its own, though anything can be typed in again.
-              </p>
-              <Submit className="btn btn-sm self-start" busy="Clearing&hellip;">Clear it</Submit>
-            </form>
-          </details>
-        ) : null}
-        {!b.readOnly ? (
-          <details className="mt-2">
-            <summary className="cursor-pointer text-sm font-medium">Add one Jollimo does not know about</summary>
-            <form action={addPlanB.bind(null, id)} className="flex flex-col gap-2 mt-3">
-              <input name="problem" className="field" placeholder="What could go wrong" required />
-              <input name="spare" className="field" placeholder="The spare, bought before the day" />
-              <input name="planB" className="field" placeholder="What we do if it happens" />
-              <select name="seat" className="field" defaultValue="safety">
-                {b.seats.filter((x) => x.mode !== "off").map((x) => (
-                  <option key={x.key} value={x.key}>{seatLabel(b.seats, x.key)}</option>
-                ))}
-              </select>
-              <button className="btn btn-solid" type="submit">Add</button>
-            </form>
-          </details>
-        ) : null}
       </section>
 
       <section className="flex flex-col gap-3">

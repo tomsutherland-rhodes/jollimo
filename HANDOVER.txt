@@ -345,6 +345,21 @@ In the order I would do them.
    tests check is that the board carries everything the gestures need, and that the same changes are
    reachable through the forms beside it.
 
+3f. THE WHAT-GOES-WRONG LIST IS OFF THE DAY PAGE - REMOVED ON REQUEST
+   The day panel used to carry it as its second section: every line with its spare and its plan B, a
+   tick per line for "bought and named", a "clear the whole list" and an "add one Jollimo does not know
+   about". All of it has gone, because a day page is for the day - the order of the hours, the door, the
+   tickets, who is on what.
+
+   WHAT DID NOT CHANGE: the list itself. Every line is still stamped when an event is created, still
+   stored, and still shown per seat on that seat's own brief ("What could go wrong"), which is where the
+   person holding that job reads it anyway. Nothing was deleted from any event, and the migration and
+   the table are untouched. days-test asserts both halves - gone from the day, still on the seat's brief
+   - so neither can happen again by accident.
+
+   If the list should go from a seat's brief as well, that is a one-section removal in
+   app/e/[id]/seats/[key]/page.tsx and nothing else.
+
 4. CUSTOM SEATS - DONE (e3311e3)
    The sheet has "Add a role of your own": a name, a one-liner and a brief they write, and no jobs of
    Jollimo's underneath it. From there it is a role like any other - somebody can be put in it, jobs
