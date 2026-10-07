@@ -7,8 +7,9 @@ import { dueLabel } from "@/lib/dates";
 import { notFound } from "next/navigation";
 import { saveSeatBrief } from "../../actions";
 
-export default async function RoleBrief({ params }: { params: Promise<{ id: string; key: string }> }) {
+export default async function RoleBrief({ params, searchParams }: { params: Promise<{ id: string; key: string }>; searchParams: Promise<{ edit?: string }> }) {
   const { id, key } = await params;
+  const { edit } = await searchParams;
   if (!SEAT_KEYS.includes(key as SeatKey)) notFound();
   const seatKey = key as SeatKey;
   const b = await loadEvent(id);
@@ -39,8 +40,10 @@ export default async function RoleBrief({ params }: { params: Promise<{ id: stri
 
       {/* The brief is guidance for whoever is doing the job, so anybody on the committee can write
           it. Jollimo's own words are the starting point in the box rather than something to retype. */}
+      {/* Open when the link from the roles sheet says so, and an id so that link lands on the box
+          rather than at the top of the page. */}
       {!b.readOnly ? (
-        <details className="card flex flex-col gap-3">
+        <details id="brief" open={edit === "1"} className="card flex flex-col gap-3">
           <summary className="cursor-pointer text-sm font-medium">Write your own brief for this role</summary>
           <p className="mt-3 text-sm text-muted">
             Jollimo writes one for each of the ten roles and most events keep it. Write your own and it is what the person in this seat reads: here, on the roles sheet, and in the email they get

@@ -77,10 +77,18 @@ function RoleRow({ s, b, id, canEdit, sure, extras, usualSeat }: { s: Bundle["se
           <details className="mt-2">
             <summary className="cursor-pointer text-xs text-muted hover:text-ink">What the job is</summary>
             <p className="mt-2 max-w-md text-sm text-ink-soft">{seatJob(b.seats, s.key)}</p>
+            <p className="mt-2 text-xs text-muted">{s.brief ? "In your committee's words." : "Jollimo's words for this role."}</p>
           </details>
           <Link href={`${base}/seats/${s.key}`} className="mt-2 text-xs text-muted underline underline-offset-4 hover:text-ink">
             Your role brief
           </Link>
+          {/* The brief is read here and written there, so the way to write it is on the row rather
+              than one page away with no signpost. */}
+          {canEdit ? (
+            <Link href={`${base}/seats/${s.key}?edit=1#brief`} className="mt-1 text-xs text-muted underline underline-offset-4 hover:text-ink">
+              {s.brief ? "Change the brief" : "Write your own brief"}
+            </Link>
+          ) : null}
         </div>
       </td>
 
