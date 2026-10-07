@@ -11,6 +11,25 @@ WHERE THINGS ARE
 Code       C:\Users\south\Documents\Parent\20 Personal\26 Projects\Event Man Website\jollimo
 Live       https://jollimo.com   (Vercel, builds on every push to main)
 
+THE WORDS CHANGE WITH THE GATHERING
+
+src/lib/words.ts holds one row per kind of gathering: what its people are called (guests, travellers,
+delegates, runners, visitors), and, where it is not a committee, what the people running it are called
+(your group, the team). Everything Joe reads goes through it - the navbar, the people page, the
+calendar's buttons, the settings, the messages page, the shop, the roles sheet - and so does the copy
+Jollimo writes for itself, because knowledge templates say {people} and {person} and the word is filled
+in when the event is stamped (steps, plans) or when it is rendered (the roles sheet, the briefs).
+
+That is the whole trick, and it is worth keeping: NEUTRAL CHROME, SPECIFIC KNOWLEDGE. A trip's jobs are
+still about transport, deposits and a headcount at every stop, and a braai's are still about ice. Only
+the noun moves. Do not let a change here generalise the advice - the knowledge being specific is the
+part worth the most.
+
+Where it came from: "travel doesn't have guests, and it makes more sense to think of Jollimo as a
+planner than as a committee engine." The rest of that framing - seat for a job, the path for the plan,
+the door for arrivals - is the top three findings in JOE-PUBLIC-REVIEW.md and should be done once, on
+its own, across the whole app rather than piecemeal.
+
 THE NEXT WORK IS IN JOE-PUBLIC-REVIEW.md, IN THIS FOLDER. It is a walk through the app as an ordinary
 person, page by page, with the twelve confusions that matter ranked by how lost somebody feels and the
 smallest fix for each, then the rest by area. Read the "Claims I checked and threw out" section before
@@ -74,7 +93,9 @@ Tests      They are NOT in the repo. They live in
            cannot take), currency-test.ps1 (an event whose money is in two currencies: the budget
            stays in yuan, the tickets are sold in dollars, and nothing is ever converted),
            order-sections-test.ps1 (renaming the running order and its parts, adding, moving and
-           removing a part, and which parts guests see).
+           removing a part, and which parts guests see), words-test.ps1 (a trip that says travellers
+           and your group, a wedding that says guests and the committee, and no {people} ever reaching
+           a page unfilled).
            tickets-test needs -FakeStripe, because the controls it presses only render when Stripe is
            configured; the switch writes a fake server-only key into the copy's .env.local and nothing
            is ever sent to Stripe.
@@ -247,6 +268,11 @@ In the order I would do them.
    rate, and cannot be added to the other currency anyway. If somebody asks for one again, the answer
    is this paragraph.
 
+3d. THE WORDS CHANGE WITH THE GATHERING - DONE (d6f3423)
+   A trip has travellers and no committee; a wedding has guests and one. See the block above. The one
+   thing to know before editing any of it: the word is data, so a new kind of gathering is a row in
+   src/lib/words.ts and nothing else, and a template that hard-codes "guest" is a bug.
+
 3c. NOT SELLING TICKETS TAKES TICKETING OUT OF THE PLAN - DONE (bf82c2d)
    Asked for after somebody tried to run their own travel through Jollimo: "I am not selling tickets for
    my own travel." The switch existed (0026) but it only hid the page, the shop and the links - the jobs
@@ -407,6 +433,10 @@ THINGS THAT WILL COST YOU AN HOUR IF YOU DO NOT KNOW THEM
   nothing on a button that is perfectly correct. Read the pair as `value="3" name="day"`.
 - An href's & is escaped as &amp; in the markup, so a test looking for `d=2026-12-03&panel=order`
   finds nothing while the link is right there. HtmlDecode the body first.
+- A role's one-liner on the roles sheet is an INPUT PLACEHOLDER when the viewer can edit, so a test that
+  reads the visible text cannot see it and reports the page as wrong when it is right. Read the markup
+  for anything that lives in an attribute - placeholders, values, aria-labels - the same way the shop's
+  "Where visitors buy" heading is real text and the one under it is not.
 - A redirect from a page answers 307 with an empty body, so a test client that treats an empty body as
   "the server is not up yet" and retries will retry four times and then report a page that never
   loaded. Accept any 3xx as an answer, not just 4xx and 5xx.
