@@ -4,7 +4,7 @@ import { EVENT_TYPES } from "@/lib/knowledge";
 import { eventEntry } from "@/lib/calendar";
 import { googleUrl, outlookUrl } from "@/lib/ics";
 import { dateRange, longDate, clockTime, daySpan, shortDate } from "@/lib/dates";
-import { dayDate, dayOf } from "@/lib/order";
+import { dayDate, dayOf, orderTitle, sectionIsPublic, sectionsFor } from "@/lib/order";
 import { logReply } from "@/lib/mail";
 import { ticketsSellableIn } from "@/lib/ticketing";
 import { fmt, planTotals, tierCurrency } from "@/lib/money";
@@ -67,9 +67,12 @@ export default async function PublicEvent({ params, searchParams }: { params: Pr
   const raised = Math.max(0, t.received + t.owedToUs - t.spent - t.promisedOut);
   // What is actually for sale, so the link is only there when there is something behind it.
   const tiers = await store.list("ticket_tiers", { eventId: event.id });
-  // Running order — only guest-facing items (phase "main", not setup/packdown)
+  // Running order — only the parts of the day the committee said guests see. That is a property of the
+  // section rather than of its name, which is what makes it work when they rename their parts and cut
+  // the day into more or fewer of them.
+  const sections = sectionsFor(event);
   const ro = (await store.list("running_order", { eventId: event.id }))
-    .filter((r) => r.phase === "main")
+    .filter((r) => sectionIsPublic(sections, r.phase))
     .sort((a, b) => a.time.localeCompare(b.time));
   // A guest at a three-night show wants the night they are coming to, not all three at once, so an
   // event that runs over more than one day gets its lines grouped by the day they are on.
@@ -123,7 +126,7 @@ export default async function PublicEvent({ params, searchParams }: { params: Pr
         <div className="md:col-span-7 flex flex-col gap-8">
           {roByDay.length > 0 ? (
             <div className="flex flex-col gap-3">
-              <h2 className="display-md text-3xl">{roDays > 1 ? "What happens, day by day" : "The day"}</h2>
+              <h2 className="display-md text-3xl">{orderTitle(event, roDays > 1 ? "What happens, day by day" : "The day")}</h2>
               <div className="rule-top">
                 {roByDay.map((d) => (
                   <div key={d.day} className="flex flex-col">

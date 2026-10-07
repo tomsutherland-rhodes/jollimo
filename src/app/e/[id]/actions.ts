@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import type { Currency, Event, MoneyDirection, Phase, SeatKey, SeatMode, Step, Supplier } from "@/lib/types";
+import type { Currency, Event, MoneyDirection, SeatKey, SeatMode, Step, Supplier } from "@/lib/types";
 import { CURRENCIES, SEAT_KEYS, SEAT_MODES, STAGES, EVENT_TYPE_KEYS, type CoreSeatKey, type Stage } from "@/lib/types";
 import { getStore, newId, newToken, now } from "@/lib/store";
 import { requireSession, attachLogin } from "@/lib/auth";
@@ -15,6 +15,7 @@ import { appUrl, sendMessage } from "@/lib/mail";
 import { chargeFee, retryFee, cardSetupUrl, stripeConfigured, hasCard } from "@/lib/fee";
 import { connectConfigured, connectOnboardingUrl } from "@/lib/connect";
 import { longDate, clockTime, daySpan } from "@/lib/dates";
+import { sectionOf, sectionsFor } from "@/lib/order";
 import { defaultBrief, sponsorBrief } from "@/lib/briefs";
 import { removeTier as removeTierRow, saveTier as saveTierRow, toggleTicketCheckedIn, refundOrder as refundOrderRow } from "@/lib/ticketing";
 import { joinLink } from "@/lib/join";
@@ -958,7 +959,12 @@ export async function removePlanB(eventId: string, id: string) {
 export async function saveRunningOrder(eventId: string, fd: FormData) {
   const { store, event } = await open(eventId);
   const id = str(fd, "id");
-  const phase = (str(fd, "phase") || "main") as Phase;
+  // Which part of the day this line is in. The sections belong to the event, so the form's answer is
+  // checked against them rather than against Jollimo's three: a committee can rename those and add
+  // more. An answer that is not a section of this event leaves the line where it was.
+  const sections = sectionsFor(event);
+  const asked = str(fd, "phase");
+  const phase = sections.some((x) => x.key === asked) ? asked : undefined;
   const time = str(fd, "time") || "12:00";
   const what = str(fd, "what");
   const who = str(fd, "who");
@@ -970,16 +976,16 @@ export async function saveRunningOrder(eventId: string, fd: FormData) {
   // Only an event that runs over more than one day writes a day: a one-day event never mentions the
   // column, so this cannot fail over a migration that has not been run.
   const dayCount = daySpan(event.date, event.endDate);
-  const asked = Math.round(num(fd, "day"));
-  const onDay = dayCount > 1 && asked >= 1 && asked <= dayCount ? asked : null;
-  const patch = { time, what, who, phase, ...(onDay ? { day: onDay } : {}) };
+  const askedDay = Math.round(num(fd, "day"));
+  const onDay = dayCount > 1 && askedDay >= 1 && askedDay <= dayCount ? askedDay : null;
+  const patch = { time, what, who, ...(phase ? { phase } : {}), ...(onDay ? { day: onDay } : {}) };
   try {
     if (id) {
       const r = await store.get("running_order", id);
       if (!r || r.eventId !== eventId) return;
       await store.update("running_order", id, patch);
     } else {
-      await store.insert("running_order", { id: newId(), eventId, sortKey: 999, createdAt: now(), ...patch });
+      await store.insert("running_order", { id: newId(), eventId, phase: phase ?? sections[0].key, sortKey: 999, createdAt: now(), ...patch });
     }
   } catch {
     // The column arrives with migration 0027, so this is a multi-day event whose migration has not
@@ -987,6 +993,103 @@ export async function saveRunningOrder(eventId: string, fd: FormData) {
     return done(eventId, "running-order", "Putting a line on its own day needs a database change that has not been run yet.");
   }
   done(eventId);
+}
+
+// ─── What the running order is called, and how many parts it has ─
+//
+// Jollimo's three are Setup, The event and Pack down, which is right for a wedding and wrong for a
+// braai with no pack down, or a show whose middle part is a different show each night. The name of the
+// thing, the names of its parts and the number of them are the committee's.
+//
+// A part's KEY is not theirs: a line points at a key, so renaming a part leaves its lines where they
+// are. The columns arrive with migration 0030, so each of these is written only when something has
+// actually changed, and says so politely if the migration has not been run.
+
+export async function saveOrderHeadings(fd: FormData) {
+  const eventId = str(fd, "event");
+  if (!isEventId(eventId)) return;
+  const { store, event } = await openAsOwner(eventId);
+  const sections = sectionsFor(event);
+  const next = sections.map((s) => ({
+    ...s,
+    name: str(fd, `name-${s.key}`, 40) || s.name,
+    guests: fd.get(`guests-${s.key}`) === "on",
+  }));
+  const title = str(fd, "title", 40) || null;
+  const sectionsChanged =
+    next.length !== sections.length ||
+    next.some((s, i) => s.key !== sections[i].key || s.name !== sections[i].name || s.guests !== sections[i].guests);
+  const titleChanged = title !== (event.runningOrderName ?? null);
+  if (!sectionsChanged && !titleChanged) return done(eventId, "running-order", "Nothing was changed.");
+  try {
+    if (titleChanged) await store.update("events", eventId, { runningOrderName: title });
+    if (sectionsChanged) await store.update("events", eventId, { runningOrderSections: next });
+  } catch {
+    return done(eventId, "running-order", "Renaming the running order needs a database change that has not been run yet.");
+  }
+  done(eventId, "running-order", "Saved");
+}
+
+export async function addOrderSection(fd: FormData) {
+  const eventId = str(fd, "event");
+  if (!isEventId(eventId)) return;
+  const { store, event } = await openAsOwner(eventId);
+  const sections = sectionsFor(event);
+  // A day with more than this many parts is not a running order anybody reads on a phone.
+  if (sections.length >= 8) return done(eventId, "running-order", "That is as many parts of the day as one running order carries.");
+  const name = str(fd, "name", 40) || "Another part of the day";
+  // A key of its own, so renaming it later leaves its lines alone. Nought of Jollimo's keys start
+  // with "sec-".
+  const next = [...sections, { key: `sec-${newId().slice(0, 8)}`, name, guests: fd.get("guests") === "on" }];
+  try {
+    await store.update("events", eventId, { runningOrderSections: next });
+  } catch {
+    return done(eventId, "running-order", "Adding a part of the day needs a database change that has not been run yet.");
+  }
+  done(eventId, "running-order", `${name} is at the end. Move it up if it belongs earlier.`);
+}
+
+export async function moveOrderSection(fd: FormData) {
+  const eventId = str(fd, "event");
+  if (!isEventId(eventId)) return;
+  const { store, event } = await openAsOwner(eventId);
+  const sections = sectionsFor(event);
+  const i = sections.findIndex((s) => s.key === str(fd, "key"));
+  const j = str(fd, "dir") === "up" ? i - 1 : i + 1;
+  if (i < 0 || j < 0 || j >= sections.length) return done(eventId, "running-order");
+  const next = [...sections];
+  [next[i], next[j]] = [next[j], next[i]];
+  try {
+    await store.update("events", eventId, { runningOrderSections: next });
+  } catch {
+    return done(eventId, "running-order", "Reordering the day needs a database change that has not been run yet.");
+  }
+  done(eventId, "running-order", "Moved.");
+}
+
+export async function removeOrderSection(fd: FormData) {
+  const eventId = str(fd, "event");
+  if (!isEventId(eventId)) return;
+  const { store, event } = await openAsOwner(eventId);
+  const sections = sectionsFor(event);
+  if (sections.length <= 1) return done(eventId, "running-order", "A running order needs at least one part of the day.");
+  const key = str(fd, "key");
+  const going = sections.find((s) => s.key === key);
+  if (!going) return;
+  const keeping = sections.filter((s) => s.key !== key);
+  // The lines are not thrown away with the heading. They move to the first part that is left, which is
+  // where somebody would look for them, and the message says how many moved.
+  const items = await store.list("running_order", { eventId });
+  const moving = items.filter((r) => sectionOf(r, sections) === key);
+  try {
+    for (const r of moving) await store.update("running_order", r.id, { phase: keeping[0].key });
+    await store.update("events", eventId, { runningOrderSections: keeping });
+  } catch {
+    return done(eventId, "running-order", "Changing the parts of the day needs a database change that has not been run yet.");
+  }
+  done(eventId, "running-order", moving.length
+    ? `${going.name} is gone, and its ${moving.length} line${moving.length === 1 ? "" : "s"} moved to ${keeping[0].name}.`
+    : `${going.name} is gone.`);
 }
 
 export async function removeRunningOrder(eventId: string, id: string) {

@@ -120,6 +120,12 @@ export interface Event {
   /** What this event calls the people running it. Null means Jollimo's own words, "the committee".
    *  Arrived after the first events, so a row without it is simply unnamed. See migration 0022. */
   committeeName?: string | null;
+  /** What this committee calls the running order. Null means Jollimo's words for it, "Running order".
+   *  See migration 0030 and orderTitle in lib/order.ts. */
+  runningOrderName?: string | null;
+  /** The parts of the running order, in the order they happen. Null means Jollimo's three: Setup, The
+   *  event, Pack down. See migration 0030 and sectionsFor in lib/order.ts. */
+  runningOrderSections?: OrderSection[] | null;
   /** The committee calendar's address, for subscribing in Google, Outlook or Apple. Null on
    *  anything stamped before calendars existed, and made on the first press. */
   calendarToken: string | null;
@@ -272,7 +278,27 @@ export interface Supplier {
   createdAt: string;
 }
 
+/** Jollimo's own three parts of a day, which is the vocabulary the templates are written in. A
+ *  committee can rename them and add more, so what a line carries is a section key (a string), not
+ *  this. This stays because the knowledge is written in it. */
 export type Phase = "setup" | "main" | "packdown";
+
+/**
+ * One part of a running order: "Setup", "The event", "Pack down", or whatever this committee calls
+ * the parts of its day, and however many of them there are.
+ *
+ * Stored on the event rather than fixed in the code, because a braai has no pack down and a show over
+ * three nights has a different middle part each night. Jollimo's three are where every event starts.
+ */
+export interface OrderSection {
+  /** What the lines point at. Jollimo's three keep their own keys, so a line stamped before this
+   *  existed still lands in the right part. */
+  key: string;
+  /** What this committee calls it. */
+  name: string;
+  /** Whether guests see the lines in it: the event itself, and not the setting up. */
+  guests: boolean;
+}
 
 export interface RunningOrderItem {
   id: string;
@@ -280,7 +306,10 @@ export interface RunningOrderItem {
   time: string; // HH:MM
   what: string;
   who: string;
-  phase: Phase;
+  /** Which part of the day this line is in. Jollimo's three are setup, main and packdown, which is
+   *  what every stamped line carries; a committee can rename those parts and add more, so this is the
+   *  section's key rather than a fixed list. See sectionsFor in lib/order.ts. */
+  phase: string;
   sortKey: number;
   /** Which day of an event that runs over more than one it is on, counting from one. Absent or null
    *  means the first day, which is what every line stamped before this existed is. See migration

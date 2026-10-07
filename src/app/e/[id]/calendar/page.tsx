@@ -6,6 +6,7 @@ import { committeeEntries, eventEntry, feedUrl, type DatedEntry } from "@/lib/ca
 import { googleUrl, outlookUrl } from "@/lib/ics";
 import { addDays, addMonths, clockTime, dayNumber, lastDay, longDate, shortDate, startOfWeek, todayISO } from "@/lib/dates";
 import { seatLabel } from "@/lib/seats";
+import { orderTitle } from "@/lib/order";
 import { committeeName } from "@/lib/committee";
 import { makeCalendarLink } from "../actions";
 
@@ -181,7 +182,10 @@ function WeekGrid({ anchor, byDate, eventDates, today, base }: { anchor: string;
 }
 
 /** One day, in full, with somewhere to go about each thing on it. The date itself is on the controls above. */
-function DayPanel({ items, base, seats }: { items: DatedEntry[]; base: string; seats: Parameters<typeof seatLabel>[0] }) {
+function DayPanel({ items, base, seats, orderWord }: { items: DatedEntry[]; base: string; seats: Parameters<typeof seatLabel>[0]; orderWord: string }) {
+  // The running order is called whatever this committee calls it, in the label and on the button.
+  const kindWord = (k: DatedEntry["kind"]) => (k === "order" ? orderWord : KIND_WORD[k]);
+  const whereWord = (k: DatedEntry["kind"]) => (k === "order" ? orderWord : WHERE_WORD[k]);
   return (
     <section className="flex flex-col gap-4">
       <p className="text-sm text-muted">
@@ -191,7 +195,7 @@ function DayPanel({ items, base, seats }: { items: DatedEntry[]; base: string; s
         {items.map((e) => (
           <div key={e.uid} className="flex flex-col gap-2 py-4 border-b border-rule">
             <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="eyebrow-pill">{KIND_WORD[e.kind]}</span>
+              <span className="eyebrow-pill">{kindWord(e.kind)}</span>
               <span className="text-lg">{e.title}</span>
               {e.subtitle ? <span className="text-muted">{e.subtitle}</span> : null}
               {e.time ? <span className="num text-muted">{clockTime(e.time)}</span> : null}
@@ -199,7 +203,7 @@ function DayPanel({ items, base, seats }: { items: DatedEntry[]; base: string; s
             </span>
             {e.note ? <span className="text-sm text-muted">{e.note}</span> : null}
             <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <Link href={WHERE_TO[e.kind](base)} className="btn btn-sm">{WHERE_WORD[e.kind]}</Link>
+              <Link href={WHERE_TO[e.kind](base)} className="btn btn-sm">{whereWord(e.kind)}</Link>
               {e.where ? <span className="text-sm text-muted">{e.where}</span> : null}
             </span>
           </div>
@@ -214,6 +218,9 @@ export default async function CalendarPage({ params, searchParams }: { params: P
   const sp = await searchParams;
   const b = await loadEvent(id);
   const base = `/e/${id}`;
+  // The running order is called whatever this committee calls it, here as everywhere else.
+  const orderWord = orderTitle(b.event);
+  const kindWord = (k: DatedEntry["kind"]) => (k === "order" ? orderWord : KIND_WORD[k]);
   const entries = committeeEntries(b.event, b.steps, b.meetings, b.seats, b.runningOrder);
   const day = eventEntry(b.event);
   const today = todayISO();
@@ -284,13 +291,13 @@ export default async function CalendarPage({ params, searchParams }: { params: P
 
       {view === "month" ? <MonthGrid ym={anchor.slice(0, 7)} byDate={byDate} eventDates={eventDates} today={today} anchor={anchor} base={base} /> : null}
       {view === "week" ? <WeekGrid anchor={anchor} byDate={byDate} eventDates={eventDates} today={today} base={base} /> : null}
-      {view === "day" ? <DayPanel items={inDay} base={base} seats={b.seats} /> : null}
+      {view === "day" ? <DayPanel items={inDay} base={base} seats={b.seats} orderWord={orderWord} /> : null}
 
       <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted">
         {(Object.keys(KIND_WORD) as DatedEntry["kind"][]).map((k) => (
           <span key={k} className="flex items-center gap-1.5">
             <span className={`w-1.5 h-1.5 rounded-full ${KIND_DOT[k]}`} />
-            {KIND_WORD[k]}
+            {kindWord(k)}
           </span>
         ))}
       </div>
@@ -305,7 +312,7 @@ export default async function CalendarPage({ params, searchParams }: { params: P
                 <Link href={hrefFor("day", d)} className="text-sm font-medium">{longDate(d)}</Link>
                 {(byDate.get(d) ?? []).map((e) => (
                   <span key={e.uid} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
-                    <span className="eyebrow-pill">{KIND_WORD[e.kind]}</span>
+                    <span className="eyebrow-pill">{kindWord(e.kind)}</span>
                     <span>{e.title}</span>
                     {e.subtitle ? <span className="text-muted">{e.subtitle}</span> : null}
                     {e.time ? <span className="num text-muted">{clockTime(e.time)}</span> : null}

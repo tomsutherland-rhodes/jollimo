@@ -32,7 +32,7 @@ const MORE: { href: string; label: string }[] = [
   { href: "settings", label: "Settings" },
 ];
 
-export function EventNav({ base, showTickets = true }: { base: string; showTickets?: boolean }) {
+export function EventNav({ base, showTickets = true, orderWord = "Running order" }: { base: string; showTickets?: boolean; orderWord?: string }) {
   const path = usePathname();
   const params = useSearchParams();
   const { say } = useToast();
@@ -41,8 +41,10 @@ export function EventNav({ base, showTickets = true }: { base: string; showTicke
   if (msg && !said) { setSaid(true); setTimeout(() => say(msg), 100); }
   const current = path === base ? "" : path.startsWith(base + "/") ? path.slice(base.length + 1).split("/")[0] : "";
   // A committee that has turned tickets off has no ticket page, so the item is not in the list at
-  // all. A link to a page that answers 404 is worse than no link.
-  const more = showTickets ? MORE : MORE.filter((p) => p.href !== "ticketing");
+  // all. A link to a page that answers 404 is worse than no link. The running order is called
+  // whatever they call it, because a nav that disagrees with the page under it reads as broken.
+  const more = (showTickets ? MORE : MORE.filter((p) => p.href !== "ticketing"))
+    .map((p) => (p.href === "running-order" ? { ...p, label: orderWord } : p));
   const inMore = more.some((p) => p.href === current);
   const [open, setOpen] = useState(inMore);
   const item = (p: { href: string; label: string }) => (

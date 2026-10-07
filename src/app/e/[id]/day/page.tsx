@@ -3,7 +3,7 @@ import { loadEvent, personName } from "@/lib/events";
 import { seatLabel } from "@/lib/seats";
 import { type SeatKey } from "@/lib/types";
 import { dateRange, shortDate } from "@/lib/dates";
-import { chosenDay, dayDate, daysOf, orderForDay } from "@/lib/order";
+import { chosenDay, dayDate, daysOf, orderForDay, orderTitle } from "@/lib/order";
 import { Note, SeatTag } from "@/components/ui";
 import { Submit } from "@/components/Submit";
 import { addPlanB, checkInTicket, clearPlanB, guestPatch, removePlanB, togglePlanB } from "../actions";
@@ -62,7 +62,7 @@ export default async function Day({ params, searchParams }: { params: Promise<{ 
 
       <section className="flex flex-col gap-3">
         <div className="flex justify-between items-baseline">
-          <h2 className="display-md text-3xl">Running order{b.dayCount > 1 ? ` · Day ${day}` : ""}</h2>
+          <h2 className="display-md text-3xl">{orderTitle(b.event, "Running order")}{b.dayCount > 1 ? ` · Day ${day}` : ""}</h2>
           <Link href={`${base}/running-order${b.dayCount > 1 ? `?day=${day}` : ""}`} className="text-sm">Change</Link>
         </div>
         {/* On a night of a three-night show, this is that night's order and not the other two. */}

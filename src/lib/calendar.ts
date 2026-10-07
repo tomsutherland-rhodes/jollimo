@@ -1,9 +1,9 @@
 import { addDays, dateRange, daySpan, lastDay } from "@/lib/dates";
 import { seatLabel } from "@/lib/seats";
-import { dayOf } from "@/lib/order";
+import { dayOf, sectionName, sectionsFor } from "@/lib/order";
 import { appUrl } from "@/lib/mail";
 import type { CalEntry } from "@/lib/ics";
-import type { Event, Meeting, Phase, RunningOrderItem, Seat, SeatKey, Step } from "@/lib/types";
+import type { Event, Meeting, RunningOrderItem, Seat, SeatKey, Step } from "@/lib/types";
 
 // Everything on an event that carries a date, in one list, for the page and for the feed.
 //
@@ -38,8 +38,8 @@ const EVENT_MINUTES = 240;
  */
 const ORDER_MINUTES = 30;
 
-/** The phase of a running order line, in the words the page uses. */
-const PHASE_WORD: Record<Phase, string> = { setup: "Setting up", main: "The event", packdown: "Packing down" };
+/** The parts of an event's day, in the committee's own words. Jollimo's three unless they said
+ *  otherwise, which is why a calendar entry says what they call that part rather than what we do. */
 
 export function eventEntry(event: Event): DatedEntry {
   const days = daySpan(event.date, event.endDate);
@@ -131,7 +131,7 @@ export function committeeEntries(event: Event, steps: Step[], meetings: Meeting[
       time: r.time,
       minutes: ORDER_MINUTES,
       title: r.what,
-      description: [who ? seatLabel(seats, who) : r.who, PHASE_WORD[r.phase]].filter(Boolean).join(" · ") || undefined,
+      description: [who ? seatLabel(seats, who) : r.who, sectionName(sectionsFor(event), r.phase)].filter(Boolean).join(" · ") || undefined,
       seatKey: who,
       url: `${appUrl()}/e/${event.id}/running-order${span > 1 ? `?day=${day}` : ""}`,
     });

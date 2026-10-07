@@ -1,15 +1,72 @@
 import { addDays } from "@/lib/dates";
-import type { Event, RunningOrderItem } from "@/lib/types";
+import type { Event, OrderSection, RunningOrderItem } from "@/lib/types";
 
-// A running order for an event that runs over more than one day.
+// A running order, divided up two ways.
 //
-// One list per event is right for the usual kind of event. It is wrong for a show over three nights:
-// each night has its own doors, its own speeches and its own pack down, and a single list makes the
-// committee read three nights at once on the night they are running one. So a line carries the day it
-// is on, counting from one, and everything that shows the running order shows a day of it.
+// BY DAY, for an event that runs over more than one. One list per event is right for the usual kind of
+// event. It is wrong for a show over three nights: each night has its own doors, its own speeches and
+// its own pack down, and a single list makes the committee read three nights at once on the night they
+// are running one. So a line carries the day it is on, counting from one, and everything that shows
+// the running order shows a day of it. A line with no day is on the first day, which is what every line
+// stamped before this existed is, so nothing already stored has to be touched.
 //
-// A line with no day is on the first day, which is what every line stamped before this existed is, so
-// nothing already stored has to be touched.
+// BY SECTION, always. Jollimo writes three — Setup, The event, Pack down — because every event has a
+// beginning, a middle and an end. The words are often wrong (a braai has no pack down) and three is
+// sometimes wrong (a show has one middle per night, a trip has a morning and an evening). So the name
+// and the number of sections belong to the committee and live on the event; Jollimo's three are where
+// every event starts, and the keys setup/main/packdown are what the templates stamp, so an event that
+// changes nothing reads exactly as it did.
+
+/** Jollimo's three parts of a day. Where every event starts, and what null means. */
+export const DEFAULT_SECTIONS: OrderSection[] = [
+  { key: "setup", name: "Setup", guests: false },
+  { key: "main", name: "The event", guests: true },
+  { key: "packdown", name: "Pack down", guests: false },
+];
+
+/** The parts of this event's running order, in order. Jollimo's three unless they said otherwise. */
+export function sectionsFor(event: Pick<Event, "runningOrderSections">): OrderSection[] {
+  const mine = event.runningOrderSections;
+  return Array.isArray(mine) && mine.length > 0 ? mine : DEFAULT_SECTIONS;
+}
+
+/**
+ * What this event calls its running order, or Jollimo's words for it.
+ *
+ * The fallback is the caller's, because the same list is a different heading in different places: the
+ * running-order page heads it "Running order", a role's brief heads it "On the day", and the public
+ * page heads it "The day". Where the committee has given a name, all of them use it.
+ */
+export function orderTitle(event: Pick<Event, "runningOrderName">, fallback = "Running order"): string {
+  return event.runningOrderName?.trim() || fallback;
+}
+
+/**
+ * Which section a line is in: its own, or the first one when it names a section this event no longer
+ * has. Removing a section hands its lines to the first, so this is only for a line whose section went
+ * missing some other way - a stamped line on an event that has never changed anything, say.
+ */
+export function sectionOf(item: Pick<RunningOrderItem, "phase">, sections: OrderSection[]): string {
+  return sections.some((s) => s.key === item.phase) ? item.phase : sections[0].key;
+}
+
+/** One section's lines, in the order they happen. */
+export function itemsForSection(items: RunningOrderItem[], sections: OrderSection[], key: string): RunningOrderItem[] {
+  return items
+    .filter((r) => sectionOf(r, sections) === key)
+    .sort((a, b) => a.time.localeCompare(b.time) || a.sortKey - b.sortKey);
+}
+
+/** Whether guests see this section: the event itself, and not the setting up. Drives the public page
+ *  and the guest calendar, which is why it is a property of the section rather than of its name. */
+export function sectionIsPublic(sections: OrderSection[], key: string): boolean {
+  return sections.find((s) => s.key === key)?.guests === true;
+}
+
+/** What this committee calls one section, for a heading or a calendar description. */
+export function sectionName(sections: OrderSection[], key: string): string {
+  return sections.find((s) => s.key === key)?.name?.trim() || sections[0].name;
+}
 
 export function dayOf(item: RunningOrderItem, dayCount = 1): number {
   const d = Math.round(item.day ?? 1);

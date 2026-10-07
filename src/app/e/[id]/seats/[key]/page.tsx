@@ -6,7 +6,7 @@ import { PageTitle, SeatTag } from "@/components/ui";
 import { Submit } from "@/components/Submit";
 import { fmt, lineCurrency } from "@/lib/money";
 import { dueLabel } from "@/lib/dates";
-import { dayOf } from "@/lib/order";
+import { dayOf, orderTitle } from "@/lib/order";
 import { stepHref } from "@/lib/steps";
 import { notFound } from "next/navigation";
 import { saveSeatBrief } from "../../actions";
@@ -143,7 +143,7 @@ export default async function RoleBrief({ params, searchParams }: { params: Prom
 
       {myRo.length > 0 ? (
         <section className="flex flex-col gap-3">
-          <h2 className="display-md text-3xl">On the day</h2>
+          <h2 className="display-md text-3xl">{orderTitle(b.event, "On the day")}</h2>
           <div className="rule-top">
             {myRo.map((r) => (
               <div key={r.id} className="grid grid-cols-[70px_1fr] gap-3 py-3 border-b border-rule items-baseline">
