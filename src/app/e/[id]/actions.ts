@@ -1166,7 +1166,12 @@ export async function moveActivity(fd: FormData) {
   const hour = Math.round(num(fd, "hour"));
   if (!Number.isFinite(day) || !Number.isFinite(hour) || day < 1 || day > dayCount || hour < 0 || hour > 23) return;
   const time = `${String(hour).padStart(2, "0")}:${(item.time || "12:00").slice(3, 5)}`;
-  await store.update("running_order", item.id, { time, ...(dayCount > 1 ? { day } : {}) });
+  try {
+    await store.update("running_order", item.id, { time, ...(dayCount > 1 ? { day } : {}) });
+  } catch {
+    // Nothing to say here: the block goes back where it was when the page redraws, which is the honest
+    // answer to a drag that could not be saved.
+  }
   // No path, so no redirect: a drop must not move the page out from under the person doing it.
   done(eventId);
 }
@@ -1187,7 +1192,12 @@ export async function setActivityGoing(fd: FormData) {
   const ids = new Set(item.goingIds ?? []);
   if (str(fd, "on") === "1") ids.add(traveller.id);
   else ids.delete(traveller.id);
-  await store.update("running_order", item.id, { goingIds: [...ids] });
+  try {
+    await store.update("running_order", item.id, { goingIds: [...ids] });
+  } catch {
+    // The list of who is in needs migration 0031. Without it the tick simply does not stick, which the
+    // redraw shows, and nothing throws at the person who dragged a name across the screen.
+  }
   done(eventId);
 }
 

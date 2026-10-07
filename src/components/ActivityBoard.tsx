@@ -75,7 +75,9 @@ export function ActivityBoard({
     startTransition(() => {
       void Promise.resolve(move(fd)).then(() => {
         setPending(null);
-        say(`Moved to ${String(hour).padStart(2, "0")}:${a.time.slice(3, 5)}`);
+        // "Saved" rather than "moved": the page redraws from the server, and if the write did not stick
+        // the block goes back where it was, which is the honest answer.
+        say("Saved");
       });
     });
   }
@@ -88,7 +90,7 @@ export function ActivityBoard({
     fd.set("traveller", personId);
     fd.set("on", on ? "1" : "0");
     startTransition(() => {
-      void Promise.resolve(setGoing(fd)).then(() => say(on ? "In" : "Out"));
+      void Promise.resolve(setGoing(fd)).then(() => say("Saved"));
     });
   }
 

@@ -55,7 +55,12 @@ async function join(token: string, formData: FormData) {
   const wantsIn = String(formData.get("in") ?? "") === "1";
   if (wantsIn) ids.add(guest.id);
   else ids.delete(guest.id);
-  await store.update("running_order", item.id, { goingIds: [...ids] });
+  try {
+    await store.update("running_order", item.id, { goingIds: [...ids] });
+  } catch {
+    // A choice that cannot be saved says so, rather than throwing a 500 at a guest.
+    redirect(`/p/${token}?g=${g}&joined=error`);
+  }
   redirect(`/p/${token}?g=${g}&joined=${wantsIn ? "yes" : "no"}`);
 }
 
@@ -231,6 +236,7 @@ export default async function PublicEvent({ params, searchParams }: { params: Pr
                   <span className="eyebrow">Pick what you are in for</span>
                   {joined === "yes" ? <p className="text-sm text-muted">In. The organiser can see the numbers.</p> : null}
                   {joined === "no" ? <p className="text-sm text-muted">Out. Nothing to explain, and you can change your mind.</p> : null}
+                  {joined === "error" ? <p className="text-sm text-late">That did not save. Try again, or tell the organiser.</p> : null}
                   {signupItems.map((a) => {
                     const inIt = (a.goingIds ?? []).includes(guest.id);
                     const cost = budgets.find((l) => l.activityId === a.id)?.budget ?? null;
