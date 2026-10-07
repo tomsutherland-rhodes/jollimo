@@ -119,6 +119,11 @@ a.row:hover { background: var(--color-shade); }
 .field:focus { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 4px rgba(31, 95, 63, 0.14); background: #fff; }
 .field:read-only { background: var(--color-shade); color: var(--color-muted); }
 select.field { appearance: none; padding-right: 2.4rem; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%236a655b' stroke-width='1.6' stroke-linecap='round'/></svg>"); background-repeat: no-repeat; background-position: right 0.9rem center; }
+/* A date or a time is drawn by the browser, clock and calendar icons and all, and it cannot be
+   squeezed: in a narrow column the text is clipped and the icon sits on top of it. So these two have
+   a floor to their width, and the columns that hold them are at least this wide. */
+input[type="time"].field,
+input[type="date"].field { min-width: 8.25rem; }
 textarea.field { min-height: 120px; line-height: 1.5; }
 .label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.45rem; }
 .help { font-size: 0.85rem; color: var(--color-muted); }

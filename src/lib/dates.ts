@@ -35,6 +35,13 @@ export function shortDate(iso: string): string {
   return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 }
 
+/** "24 December": the day and the month, without the weekday or the year. For a heading that already
+ *  says which day of the event it is, where "Wed, 24 Dec 2026" is more than the line needs. */
+export function dayMonth(iso: string): string {
+  const d = new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)));
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+}
+
 /** "18:30" to "6.30pm". Anything unparseable comes back as it went in, rather than as "midnight". */
 export function clockTime(hhmm: string | null | undefined): string {
   if (!hhmm) return "";

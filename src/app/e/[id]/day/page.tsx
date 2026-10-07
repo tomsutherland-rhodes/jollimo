@@ -3,7 +3,7 @@ import { loadEvent, personName } from "@/lib/events";
 import { seatLabel } from "@/lib/seats";
 import { type SeatKey } from "@/lib/types";
 import { dateRange, shortDate } from "@/lib/dates";
-import { chosenDay, dayDate, daysOf, orderForDay, orderTitle } from "@/lib/order";
+import { chosenDay, dayBanner, dayDate, daysOf, orderForDay, orderTitle } from "@/lib/order";
 import { Note, SeatTag } from "@/components/ui";
 import { Submit } from "@/components/Submit";
 import { addPlanB, checkInTicket, clearPlanB, guestPatch, removePlanB, togglePlanB } from "../actions";
@@ -41,9 +41,7 @@ export default async function Day({ params, searchParams }: { params: Promise<{ 
       <Note
         lead={
           running
-            ? b.dayOf === 1
-              ? `Day one of ${b.dayCount}. Breathe.`
-              : `Day ${b.dayOf} of ${b.dayCount}. Breathe.`
+            ? `${dayBanner(b.event, b.dayOf ?? 1, b.dayCount)}. Breathe.`
             : b.toGo > 0
               ? "For your phone on the day. Buy the spares now."
               : b.toGo === 0

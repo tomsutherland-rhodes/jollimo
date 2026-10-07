@@ -9,15 +9,21 @@ import { useFormStatus } from "react-dom";
 // every field in it that has been changed, and says so. It is rendered inside that form, which is
 // what lets it read whether the save is in the air and say so rather than leaving a button that
 // looks like it did nothing.
-export function SaveBar({ formId = "seats", label = "Save changes" }: { formId?: string; label?: string }) {
+//
+// formId is not decoration: the button submits the form by that id, so a sheet that forgets to pass
+// its own id gets a button bound to a form that is not on the page, which does nothing at all. The
+// field names it watches differ per sheet, so the kind says which ones count as a change.
+export function SaveBar({ formId = "seats", label = "Save changes", kind = "seats" }: { formId?: string; label?: string; kind?: "seats" | "order" }) {
   const [changed, setChanged] = useState(0);
   const { pending } = useFormStatus();
 
   useEffect(() => {
     const form = document.getElementById(formId) as HTMLFormElement | null;
     if (!form) return;
-    const fields = () =>
-      Array.from(form.elements).filter((el) => /^(name|short|mode)-/.test((el as HTMLInputElement).name ?? "")) as (HTMLInputElement | HTMLSelectElement)[];
+    // The roles sheet renames roles and switches them off; the running order names itself, names the
+    // parts of its day, and says which of those parts guests see.
+    const counts = kind === "order" ? /^(name|guests)-|^title$/ : /^(name|short|mode)-/;
+    const fields = () => Array.from(form.elements).filter((el) => counts.test((el as HTMLInputElement).name ?? "")) as (HTMLInputElement | HTMLSelectElement)[];
     // What each field said when the page arrived. A select has no defaultValue, so comparing to the
     // first reading is the only way that works for both.
     const was = new Map(fields().map((el) => [el, el.value]));
@@ -33,7 +39,7 @@ export function SaveBar({ formId = "seats", label = "Save changes" }: { formId?:
       document.removeEventListener("input", listen);
       document.removeEventListener("change", listen);
     };
-  }, [formId]);
+  }, [formId, kind]);
 
   return (
     <div className="flex flex-wrap items-center gap-3">

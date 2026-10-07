@@ -2,11 +2,12 @@ import Link from "next/link";
 import { loadEvent } from "@/lib/events";
 import { seatLabel } from "@/lib/seats";
 import { shortDate } from "@/lib/dates";
-import { chosenDay, dayDate, dayOf, daysOf, itemsForSection, orderForDay, orderTitle, sectionsFor } from "@/lib/order";
+import { chosenDay, dayBanner, dayDate, daysOf, itemsForSection, orderForDay, orderTitle, sectionsFor } from "@/lib/order";
 import { type SeatKey } from "@/lib/types";
 import { PageTitle, Note } from "@/components/ui";
 import { PrintButton } from "@/components/PrintButton";
 import { SaveBar } from "@/components/SaveBar";
+import { Submit } from "@/components/Submit";
 import { addOrderSection, moveOrderSection, removeOrderSection, removeRunningOrder, saveOrderHeadings, saveRunningOrder } from "../actions";
 import { AutoSaveForm } from "@/components/AutoSaveForm";
 
@@ -43,7 +44,7 @@ export default async function RunningOrder({ params, searchParams }: { params: P
   return (
     <div className="flex flex-col gap-10">
       <PageTitle eyebrow={seatLabel(b.seats, "programme")} title={title} right={<PrintButton label="Print it" />} />
-      <Note lead={multiDay ? `${dayLabel(day)} of ${dayCount}. One day at a time.` : "A first draft. Move things until it feels right."}>
+      <Note lead={multiDay ? `${dayBanner(b.event, day, dayCount)}. One day at a time.` : "A first draft. Move things until it feels right."}>
         {multiDay
           ? "This event runs over more than one day, so each day has its own order and this page shows one of them. A line belongs to the day beside it: change that and it moves to another day, and the other days keep theirs."
           : "A time, what happens, and who is on. I have put in a first draft for this kind of event. Move things until it feels right, then give everyone on it the same sheet with the same times. Changes save as you go."}
@@ -77,12 +78,17 @@ export default async function RunningOrder({ params, searchParams }: { params: P
             needs, and say which parts guests see.
           </p>
 
+          {/* One form for the lot, saved once, with the part names living in the rows below and
+              belonging to it by its id - the same shape the roles sheet uses. It has to be one form,
+              because SaveBar submits by id and two forms cannot share one. Each row's own buttons are
+              separate forms, because a form cannot nest. */}
           <form id="order-headings" action={saveOrderHeadings} className="mt-4 flex flex-col gap-3">
             <input type="hidden" name="event" value={id} />
             <label className="flex flex-col gap-1">
               <span className="eyebrow">What you call it</span>
               <input name="title" className="field sm:w-72" defaultValue={b.event.runningOrderName ?? ""} placeholder={title} maxLength={40} />
             </label>
+            <SaveBar formId="order-headings" kind="order" label="Save what it is called" />
           </form>
 
           <div className="mt-4 flex flex-col">
@@ -133,16 +139,10 @@ export default async function RunningOrder({ params, searchParams }: { params: P
               <input type="checkbox" name="guests" className="w-4 h-4" />
               Guests see these
             </label>
-            <button className="btn btn-sm btn-solid" type="submit">Add a part</button>
+            <Submit className="btn btn-sm btn-solid" busy="Adding&hellip;">Add a part</Submit>
           </form>
 
-          <form action={saveOrderHeadings} className="mt-4">
-            <input type="hidden" name="event" value={id} />
-            <div className="flex flex-wrap items-center gap-3">
-              <SaveBar />
-              <span className="text-xs text-muted">Renaming a part leaves its lines where they are.</span>
-            </div>
-          </form>
+          <p className="mt-3 text-xs text-muted">Renaming a part leaves its lines where they are.</p>
         </details>
       ) : null}
 
@@ -159,7 +159,7 @@ export default async function RunningOrder({ params, searchParams }: { params: P
                     <AutoSaveForm
                       key={r.id}
                       action={saveRunningOrder.bind(null, id)}
-                      className={`grid grid-cols-[80px_1fr] ${multiDay ? "sm:grid-cols-[80px_1fr_130px_130px_130px_auto]" : "sm:grid-cols-[80px_1fr_130px_150px_auto]"} gap-2 items-center py-2 border-b border-rule`}
+                      className={`grid grid-cols-[120px_1fr] ${multiDay ? "sm:grid-cols-[120px_1fr_130px_130px_auto]" : "sm:grid-cols-[120px_1fr_130px_150px_auto]"} gap-2 items-center py-2 border-b border-rule`}
                     >
                       <input type="hidden" name="id" value={r.id} />
                       <input name="time" type="time" className="field min-h-[44px] num" defaultValue={r.time} readOnly={b.readOnly} />
@@ -177,15 +177,27 @@ export default async function RunningOrder({ params, searchParams }: { params: P
                           <option key={x.key} value={x.key}>{x.name}</option>
                         ))}
                       </select>
-                      {multiDay ? (
-                        <select name="day" className="field min-h-[44px]" defaultValue={String(dayOf(r, dayCount))} disabled={b.readOnly} aria-label="Which day this line is on">
-                          {daysOf(dayCount).map((n) => (
-                            <option key={n} value={n}>{dayLabel(n)}</option>
-                          ))}
-                        </select>
-                      ) : null}
                       {!b.readOnly ? (
-                        <div className="flex gap-1.5 col-span-2 sm:col-span-1 justify-end no-print">
+                        <div className="col-span-2 sm:col-span-1 flex items-center justify-end gap-1.5 no-print">
+                          {/* Moving a line to another day used to be a box on every row, which read as
+                              one more thing to fill in rather than an occasional move. It is a small
+                              menu now, and picking a day submits this row's own form with that day on
+                              it, so the move and any edit being made at the same time both land. */}
+                          {multiDay ? (
+                            <details className="relative">
+                              <summary className="btn btn-sm cursor-pointer list-none whitespace-nowrap [&::-webkit-details-marker]:hidden">Move to&hellip;</summary>
+                              <div className="card absolute right-0 top-full z-20 mt-1 flex flex-col gap-1 p-2">
+                                {daysOf(dayCount).map((n) => (
+                                  // No formAction here on purpose: Next rewrites the name of a button
+                                  // that carries one to its own action reference, and the name is how
+                                  // the day travels. AutoSaveForm sends a named button's pair by hand.
+                                  <button key={n} type="submit" className="btn btn-sm justify-start whitespace-nowrap" name="day" value={n}>
+                                    {dayLabel(n)}
+                                  </button>
+                                ))}
+                              </div>
+                            </details>
+                          ) : null}
                           <button className="btn btn-sm" type="submit" formAction={removeRunningOrder.bind(null, id, r.id)} aria-label="Remove">&times;</button>
                         </div>
                       ) : <span className="text-sm text-muted">{whoName(r.who)}</span>}
@@ -198,7 +210,11 @@ export default async function RunningOrder({ params, searchParams }: { params: P
         </div>
         <div className="md:col-span-4 no-print">
           {!b.readOnly ? (
-            <form action={saveRunningOrder.bind(null, id)} className="card flex flex-col gap-3">
+            // The key is the number of lines, so a successful add remounts this form and it comes back
+            // empty. Without it the words stay in the box after the page comes back - the action ends
+            // in a redirect, so React never gets the chance to reset the form itself - and the next
+            // press adds the same line twice.
+            <form key={`add-line-${b.runningOrder.length}`} action={saveRunningOrder.bind(null, id)} className="card flex flex-col gap-3">
               <span className="eyebrow">Add a line{multiDay ? ` to ${dayLabel(day)}` : ""}</span>
               <input name="time" type="time" className="field" defaultValue="12:00" />
               <input name="what" className="field" placeholder="What happens" required />
@@ -212,14 +228,10 @@ export default async function RunningOrder({ params, searchParams }: { params: P
                   <option key={x.key} value={x.key}>{x.name}</option>
                 ))}
               </select>
-              {multiDay ? (
-                <select name="day" className="field" defaultValue={String(day)} aria-label="Which day this line is on">
-                  {daysOf(dayCount).map((n) => (
-                    <option key={n} value={n}>{dayLabel(n)}</option>
-                  ))}
-                </select>
-              ) : null}
-              <button className="btn btn-solid" type="submit">Add</button>
+              {/* No day to choose: a new line belongs to the day being looked at, which is the tab that
+                  is open. Choosing a day here was a second question with only one sensible answer. */}
+              {multiDay ? <input type="hidden" name="day" value={day} /> : null}
+              <Submit className="btn btn-solid" busy="Adding&hellip;">Add</Submit>
             </form>
           ) : null}
         </div>

@@ -1,4 +1,4 @@
-import { addDays } from "@/lib/dates";
+import { addDays, dayMonth } from "@/lib/dates";
 import type { Event, OrderSection, RunningOrderItem } from "@/lib/types";
 
 // A running order, divided up two ways.
@@ -83,6 +83,18 @@ export function orderForDay(items: RunningOrderItem[], day: number, dayCount = 1
 /** The date a day of the event falls on: day one is the first date. */
 export function dayDate(event: Pick<Event, "date">, day: number): string {
   return addDays(event.date, Math.max(0, day - 1));
+}
+
+/**
+ * "Day 2 of 4 · 24 December": which day of the event this is, out of how many, and the date.
+ *
+ * The banner over a running order used to read "Day 2 · 24 Dec of 4", with the date sitting between
+ * the day and the count, so the date looked like part of the arithmetic. The count comes first now,
+ * and the date is set apart from it.
+ */
+export function dayBanner(event: Pick<Event, "date">, day: number, dayCount: number): string {
+  const date = dayMonth(dayDate(event, day));
+  return dayCount > 1 ? `Day ${day} of ${dayCount} · ${date}` : date;
 }
 
 /**
