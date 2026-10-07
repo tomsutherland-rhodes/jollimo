@@ -1,4 +1,20 @@
-import type { TableName, Tables } from "@/lib/types";
+// What this app stores. One table, because all that is left of it is who is signed in.
+//
+// Everything else the product held — events, seats, people, money, guests, tickets — went with the
+// product. Those tables are still on the database and nothing here reads them. If a new thing needs
+// a table, it goes in this map, and the field names are camelCase here and snake_case in Postgres:
+// the store below does that translation, which is why nothing above it knows the difference.
+
+export interface Account {
+  id: string;
+  email: string;
+  name: string;
+  isAdmin: boolean;
+  createdAt: string;
+}
+
+export type Tables = { accounts: Account };
+export type TableName = keyof Tables;
 
 export type Row<T extends TableName> = Tables[T];
 export type Where<T extends TableName> = Partial<Row<T>>;
@@ -15,13 +31,6 @@ export interface Store {
 
 export function newId(): string {
   return crypto.randomUUID();
-}
-
-export function newToken(): string {
-  // Short, URL safe, hard to guess. Used in email links.
-  const bytes = new Uint8Array(18);
-  crypto.getRandomValues(bytes);
-  return Buffer.from(bytes).toString("base64url");
 }
 
 export function now(): string {

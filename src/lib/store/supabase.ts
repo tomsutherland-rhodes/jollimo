@@ -1,9 +1,8 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { TableName } from "@/lib/types";
-import type { Row, Store, Where } from "./types";
+import type { Row, Store, TableName, Where } from "./types";
 
-// Supabase, Singapore region. The server talks to it with the service key.
-// Who may see which event is decided in lib/events.ts, not by the database.
+// Supabase, Singapore region. The server talks to it with the service key, so this client is never
+// handed to a browser. Columns are snake_case in Postgres and camelCase here.
 
 let client: SupabaseClient | null = null;
 

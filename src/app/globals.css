@@ -203,12 +203,6 @@ a.card:hover { transform: translateY(-1px); box-shadow: var(--shadow-lift); }
 
 .num { font-variant-numeric: tabular-nums; }
 
-/* The activity board. The slot a drag is over is marked with an attribute rather than a React class,
-   because during a native drag the browser may not re-render until the drag is over - and a drop target
-   that cannot light up is a drop target nobody trusts. */
-.board-slot[data-over="1"] { border-color: var(--color-accent); background: var(--color-wash-strong); }
-[data-activity][data-over="1"] { outline: 2px solid var(--color-accent); outline-offset: 1px; }
-
 .tick {
   width: 28px; height: 28px; border: 1.5px solid var(--color-rule-strong); border-radius: 9px; display: inline-flex;
   align-items: center; justify-content: center; flex: none; background: var(--color-tick); cursor: pointer;
@@ -223,16 +217,6 @@ a.card:hover { transform: translateY(-1px); box-shadow: var(--shadow-lift); }
   font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
   background: var(--color-shade); color: var(--color-ink-soft);
 }
-
-.seat-pill {
-  appearance: none; border: 1px solid var(--color-rule); border-radius: 999px; background: var(--color-shade);
-  font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-ink-soft);
-  padding: 0.45rem 1.5rem 0.45rem 0.7rem; cursor: pointer; max-width: 7.5rem; flex: none; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%238a8578' stroke-width='1.8' stroke-linecap='round'/></svg>");
-  background-repeat: no-repeat; background-position: right 0.6rem center;
-}
-.seat-pill:focus { outline: none; border-color: var(--color-accent); }
-.seat-pill:disabled { opacity: 0.6; cursor: default; }
 
 .toast { animation: rise 220ms cubic-bezier(0.22, 1, 0.36, 1); }
 .toast[data-state="closed"] { animation: sink 180ms ease forwards; }

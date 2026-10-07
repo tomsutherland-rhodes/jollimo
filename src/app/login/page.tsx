@@ -2,11 +2,19 @@ import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { getSession, isLocal, supabaseServer } from "@/lib/auth";
-import { appUrl } from "@/lib/mail";
+import { getSession, supabaseServer } from "@/lib/auth";
+import { appUrl } from "@/lib/url";
 import { Why } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
+
+// A link that did not work lands back here carrying a code rather than a sentence. These are the two
+// the callback can send, and the third is the page's own.
+const MESSAGES: Record<string, string> = {
+  email: "Type your email first.",
+  expired: "That link has expired, or it has already been used once. Send yourself another one.",
+  link: "That link was not complete. Send yourself another one.",
+};
 
 async function sendLink(formData: FormData) {
   "use server";
@@ -32,7 +40,6 @@ async function sendLink(formData: FormData) {
 export default async function Login({ searchParams }: { searchParams: Promise<{ sent?: string; err?: string; next?: string }> }) {
   const { sent, err, next } = await searchParams;
   const safeNext = next && next.startsWith("/") ? next : "/";
-  if (isLocal()) redirect(safeNext);
   const session = await getSession();
   if (session) redirect(safeNext);
   return (
@@ -50,10 +57,9 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           <input type="hidden" name="next" value={safeNext} />
           <label className="label text-base" htmlFor="email">Type your email address</label>
           <input id="email" name="email" type="email" required className="field text-xl py-4" autoComplete="email" placeholder="you@example.com" autoFocus />
-          {err ? <p className="text-late">{err === "email" ? "Type your email first." : err}</p> : null}
+          {err ? <p className="text-late">{MESSAGES[err] ?? err}</p> : null}
           <button className="btn btn-solid text-lg px-6 py-4 self-start" type="submit">Send me the link</button>
           <Why label="No password?">Jollimo emails you a link. Press it and you are in. Nothing to make up or remember.</Why>
-          <p className="text-sm text-muted mt-4">First time? <Link href={`/welcome?next=${encodeURIComponent(safeNext)}`}>Start here</Link>.</p>
         </form>
       )}
       </div>
