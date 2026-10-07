@@ -78,6 +78,19 @@ ticket money never passes through Jollimo. JOLLIMO_TICKET_FEE_BPS is 0 unless so
 An event's money does not have to be in one currency. Every amount carries the one it is actually in
 (see 3b below), and the two are never converted or added together.
 
+THE PAGES, AND WHERE THE DAY AND THE RUNNING ORDER LIVE
+
+The navbar is seven places, and the seventh is the CALENDAR, not the day. The calendar is the page
+about dates, and it is where the day itself and the running order for that day now live: two closed
+<details> panels at the bottom of it, opened by ?panel=day and ?panel=order. Both used to be pages of
+their own, both addresses still answer, and both redirect into the panel with ?day= kept if it was
+asked for. A # cannot be used to open a panel - it never reaches the server - which is the only reason
+this is a search parameter.
+
+The bodies are components: src/components/DayBody.tsx and src/components/RunningOrderBody.tsx, which
+the two redirect pages no longer render. Anything that links to a running-order job's "Open" button
+still points at /e/<id>/running-order and follows the redirect.
+
 
 ACCESS, AS IT NOW WORKS
 -----------------------
@@ -169,7 +182,7 @@ In the order I would do them.
    Running-order lines are now in the committee's calendar feed too, each on its day at its time
    (ef752e0). The guest feed is still the day itself and nothing else.
 
-2c. THE RUNNING ORDER'S OWN WORDS, AND ITS OWN SHAPE - DONE (a8832d1, 3d713be)
+2c. THE RUNNING ORDER'S OWN WORDS, AND ITS OWN SHAPE - DONE (a8832d1, 3d713be, 3edd83f)
    Jollimo divided a day three ways - Setup, The event, Pack down - and that is wrong for a braai with
    nothing to pack down and wrong for a show whose middle part is a different show each night. The name
    of the thing, the names of its parts and the number of them are the committee's now (migration 0030,
@@ -357,6 +370,11 @@ THINGS THAT WILL COST YOU AN HOUR IF YOU DO NOT KNOW THEM
   are not the roles sheet's.
 - React writes a button's value before its name, so a test matching `name="day" value="3"` finds
   nothing on a button that is perfectly correct. Read the pair as `value="3" name="day"`.
+- An href's & is escaped as &amp; in the markup, so a test looking for `d=2026-12-03&panel=order`
+  finds nothing while the link is right there. HtmlDecode the body first.
+- A redirect from a page answers 307 with an empty body, so a test client that treats an empty body as
+  "the server is not up yet" and retries will retry four times and then report a page that never
+  loaded. Accept any 3xx as an answer, not just 4xx and 5xx.
 
 
 WHERE I FELL SHORT
