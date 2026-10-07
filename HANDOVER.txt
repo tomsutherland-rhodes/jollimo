@@ -360,6 +360,68 @@ In the order I would do them.
    If the list should go from a seat's brief as well, that is a one-section removal in
    app/e/[id]/seats/[key]/page.tsx and nothing else.
 
+5. WHERE THIS SESSION LEFT IT (written at the end of a long day, as a draft to be argued with)
+
+   THE REPO. main is one commit ahead of origin: 7624f21 "The calendar is a calendar again" - the
+   running order and the day are off the calendar and back on /running-order and /day, which never
+   stopped existing but answered with a redirect into the calendar panel. Build, typecheck and lint
+   clean; NOT pushed, and the harness was NOT re-run after it. Live is 5cd39af (dark mode).
+
+   KNOWN STALE THIS MINUTE, and neither is the product:
+     days-test.ps1 still fetches the day and the order panels THROUGH the calendar (?panel=...). Those
+     assertions need repointing at the two pages, and until that is done the harness fails on a change
+     that is fine. Do this before anything else, or nobody will trust the suite.
+     The calendar still carries what-is-coming, the legend, the note, the why, and the subscribe card,
+     and the navbar's More still has neither link back. The brief was "the grid and the names, nothing
+     else"; the panels were the part that mattered. The subscribe card needs a decision first, because
+     deleting a working function (the calendar feed and its token) on the way past is not a fix.
+
+   TWO OUTSIDE REVIEWS, both done in a real browser with no source read, both on disk in the harness
+   workspace (they are not in this repo): review/JOE-REUNION-TRIP.md (the organiser, 2h20m, 12 ranked
+   frustrations, a coverage record and ten questions) and review/DAVE-MATE.md (one of the mates, 18
+   minutes, on a phone). THE QUEUE BELOW IS THEIRS, ranked by evidence rather than by anyone's taste.
+
+   THE QUEUE, in the order I would take it:
+     1. THE OUTBOUND ADDRESS IS WRONG. Joe's share link and Dave's .ics BOTH print localhost:3000 -
+        different pages, same wrong origin - so the app builds outbound addresses from a default rather
+        than from where it is running. This is the one job the organiser cannot do himself: send his
+        mates a link. CHECK PRODUCTION FIRST (fetch a live .ics and the invite address); if it is right
+        there, the harness copy is missing an env var, and that is a five-minute fix to the copy.
+     2. THE FIRST EVENT FAILS SILENTLY. The consent checkbox's error text sits BELOW the Start button,
+        off screen: "Please check this box if you want to proceed." Joe pressed Start four times over
+        six minutes. Trivial to fix, and it is the first thing every new user meets.
+     3. WHO HAS PAID, from one source of truth. Three screens disagree - travellers list, day sheet,
+        money page - and ticking "Paid" moves no money figure at all.
+     4. THE NUMBER. The organiser has R18,310 and no divide-by-people; the traveller sees no figure at
+        all, on any screen reachable from either link. This is one piece of work, and it is the missing
+        other half of the breakaway tracker, whose own cost box is hidden inside a collapsed panel and
+        whose lines say "not costed yet".
+     5. A ROUTE TO THE GROUP. Chat reaches only people holding a role (one person here); the public page
+        carries the plan and no costs; messages are logged rather than sent.
+     6. THE MIXED KNOWLEDGE, to reproduce before believing: an event created by hand as a trip came out
+        with a BIRTHDAY's purpose line, a BRAAI's shopping sums ("Sums for 40 people on a hot day") and
+        party-shaped budget lines with no accommodation for an overnight stay.
+   Then the earlier list, now underneath rather than beside: a trip's parts are its days (not Setup /
+   The event / Pack down), participants are the organisers (one list, not guests-for-events and
+   people-for-trips), create an activity in a slot and then attach names, the roles sweep (nothing
+   calls an unheld seat "you"), and the time-column clipping from the screenshot - which is the same
+   family as the hidden cost box: things that exist and cannot be seen.
+
+   WHAT BOTH REVIEWERS PRAISED, unprompted, because it is the thing not to break: the home page's "do
+   these three things this week" with the long dated to-do list and its plain-English "Why" text, and
+   the money page's refusal to fake a currency conversion.
+
+   NEW TRAPS, all paid for today:
+     An outbound URL built from an origin the app does not know is an outbound URL that says localhost.
+     A control inside a collapsed <details> is invisible to the person who needs it, and to a test that
+     only checks the DOM. Both of today's "it exists but cannot be seen" findings are this.
+     In PowerShell, $home is read-only: assigning to it fails silently and the check that follows prints
+     confident nonsense. (Same family as the $Base and ASCII traps already above.)
+     Set-Content -Encoding UTF8 writes a byte-order mark, which then appears at the front of a git
+     commit subject. Use ASCII for messages, as the tests already do.
+     A guard that stops a crash by saying nothing is a bug with better manners. The gestures were
+     "broken" for a day because a missing column and a refused drop both looked like a dead page.
+
 4. CUSTOM SEATS - DONE (e3311e3)
    The sheet has "Add a role of your own": a name, a one-liner and a brief they write, and no jobs of
    Jollimo's underneath it. From there it is a role like any other - somebody can be put in it, jobs
