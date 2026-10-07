@@ -2,23 +2,61 @@
 @import "@fontsource-variable/fraunces";
 @import "@fontsource-variable/instrument-sans";
 
+/* ─── Light and dark ──────────────────────────────────────────────
+   Every colour below is one value with two sides, written as light-dark(light, dark), and the browser
+   picks the side from the element's color-scheme. That means:
+
+     the system preference is honoured with no media query and no JavaScript;
+     choosing dark is one attribute on <html> - see the script and the toggle in layout.tsx;
+     and there is ONE palette to keep in step rather than two, which is the part that matters a year
+     from now when somebody adds a colour.
+
+   Older browsers that do not know light-dark() fall back to the light value, which is the right way
+   round for this app to be wrong: a readable page rather than a black one. */
+
+:root {
+  /* The system decides until somebody says otherwise; data-theme overrides it, and the print block
+     below forces light so a dark-mode page does not print white text onto white paper. */
+  color-scheme: light dark;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
 @theme {
-  /* Paper, ink, and one calm colour for going ahead. Late things get clay, and nothing else does. */
-  --color-paper: #faf7f1;
-  --color-ink: #1a1a18;
-  --color-ink-soft: #3d3b36;
-  --color-muted: #6a655b;
-  --color-rule: #dcd6c9;
-  --color-shade: #ece7db;
-  --color-accent: #1f5f3f;
-  --color-accent-soft: #cfe3d6;
-  --color-accent-deep: #17492f;
-  --color-late: #b5542a;
-  --color-late-soft: #f3d9c9;
-  --color-rule-strong: #c9c2b2;
-  --shadow-sm: 0 1px 2px rgba(26, 26, 24, 0.08);
-  --shadow-card: 0 1px 2px rgba(26, 26, 24, 0.04), 0 6px 18px -8px rgba(26, 26, 24, 0.12);
-  --shadow-lift: 0 2px 4px rgba(26, 26, 24, 0.05), 0 12px 28px -10px rgba(26, 26, 24, 0.18);
+  /* Paper, ink, and one calm colour for going ahead. Late things get clay, and nothing else does.
+     The dark side is a warm near-black rather than a grey: paper is cream here, and a blue-black page
+     would look like a different product. */
+  --color-paper: light-dark(#faf7f1, #17160f);
+  --color-ink: light-dark(#1a1a18, #f3f0e7);
+  --color-ink-soft: light-dark(#3d3b36, #d8d4c7);
+  --color-muted: light-dark(#6a655b, #a09b8c);
+  --color-rule: light-dark(#dcd6c9, #35342b);
+  --color-shade: light-dark(#ece7db, #232219);
+  --color-accent: light-dark(#1f5f3f, #7cc3a0);
+  --color-accent-soft: light-dark(#cfe3d6, #1e3a2b);
+  --color-accent-deep: light-dark(#17492f, #9ad6b6);
+  --color-late: light-dark(#b5542a, #e79064);
+  --color-late-soft: light-dark(#f3d9c9, #3d2517);
+  --color-rule-strong: light-dark(#c9c2b2, #4a483d);
+
+  /* The few colours that are not simply ink-or-paper: a box you type in, a tick waiting to be ticked,
+     the edge of a card, and the words on an accent button. They were written into the classes below as
+     literal colours, which is exactly how a dark mode ends up with a white box in the middle of it. */
+  --color-surface: light-dark(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.04));
+  --color-surface-lift: light-dark(#ffffff, #201f18);
+  --color-tick: light-dark(#ffffff, #201f18);
+  --color-hairline: light-dark(rgba(26, 26, 24, 0.09), rgba(255, 255, 255, 0.1));
+  --color-hairline-strong: light-dark(rgba(26, 26, 24, 0.3), rgba(255, 255, 255, 0.3));
+  --color-on-accent: light-dark(#ffffff, #10201a);
+  --color-wash: light-dark(rgba(31, 95, 63, 0.05), rgba(124, 195, 160, 0.09));
+  --color-wash-strong: light-dark(rgba(31, 95, 63, 0.07), rgba(124, 195, 160, 0.14));
+
+  /* Shadows do almost nothing on a dark page, which is honest: the cards separate by their edge
+     instead. They are kept so nothing has to know which mode it is in. */
+  --shadow-sm: 0 1px 2px light-dark(rgba(26, 26, 24, 0.08), rgba(0, 0, 0, 0.4));
+  --shadow-card: 0 1px 2px light-dark(rgba(26, 26, 24, 0.04), rgba(0, 0, 0, 0.3)), 0 6px 18px -8px light-dark(rgba(26, 26, 24, 0.12), rgba(0, 0, 0, 0.5));
+  --shadow-lift: 0 2px 4px light-dark(rgba(26, 26, 24, 0.05), rgba(0, 0, 0, 0.35)), 0 12px 28px -10px light-dark(rgba(26, 26, 24, 0.18), rgba(0, 0, 0, 0.55));
+
   --font-display: "Fraunces Variable", Georgia, serif;
   --font-body: "Instrument Sans Variable", system-ui, sans-serif;
 }
@@ -33,6 +71,12 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
+}
+
+/* The browser draws the page background itself before the stylesheet lands, and it needs to be told
+   which way round to do it - otherwise every dark visit starts with a white flash. */
+@media (prefers-color-scheme: dark) {
+  html { background: light-dark(#faf7f1, #17160f); }
 }
 
 .display {
@@ -93,12 +137,12 @@ a.row:hover { background: var(--color-shade); }
   white-space: nowrap;
   transition: background 120ms ease, border-color 120ms ease, transform 80ms ease, box-shadow 120ms ease;
 }
-.btn:hover { background: var(--color-shade); border-color: rgba(26, 26, 24, 0.3); }
+.btn:hover { background: var(--color-shade); border-color: var(--color-hairline-strong); }
 .btn:active { transform: scale(0.98); }
-.btn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--color-paper), 0 0 0 4px rgba(31, 95, 63, 0.4); }
+.btn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--color-paper), 0 0 0 4px var(--color-wash-strong); }
 .btn-solid { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); box-shadow: var(--shadow-sm); }
 .btn-solid:hover { background: var(--color-ink-soft); border-color: var(--color-ink-soft); }
-.btn-accent { background: var(--color-accent); border-color: var(--color-accent); color: #fff; box-shadow: var(--shadow-sm); }
+.btn-accent { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); box-shadow: var(--shadow-sm); }
 .btn-accent:hover { background: var(--color-accent-deep); border-color: var(--color-accent-deep); }
 .btn-sm { min-height: 38px; padding: 0 0.9rem; font-size: 0.85rem; border-radius: 10px; }
 .btn:disabled { opacity: 0.4; cursor: default; transform: none; }
@@ -110,15 +154,16 @@ a.row:hover { background: var(--color-shade); }
   padding: 0.6rem 0.9rem;
   border: 1px solid var(--color-rule);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--color-surface);
   font: inherit;
   color: var(--color-ink);
   transition: border-color 120ms ease, box-shadow 120ms ease, background 120ms ease;
 }
-.field:hover { border-color: rgba(26, 26, 24, 0.3); }
-.field:focus { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 4px rgba(31, 95, 63, 0.14); background: #fff; }
+.field:hover { border-color: var(--color-hairline-strong); }
+.field:focus { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 4px var(--color-wash-strong); background: var(--color-surface-lift); }
 .field:read-only { background: var(--color-shade); color: var(--color-muted); }
-select.field { appearance: none; padding-right: 2.4rem; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%236a655b' stroke-width='1.6' stroke-linecap='round'/></svg>"); background-repeat: no-repeat; background-position: right 0.9rem center; }
+/* The arrow is drawn in the data uri, so it cannot be a token. A mid grey is legible on both papers. */
+select.field { appearance: none; padding-right: 2.4rem; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%238a8578' stroke-width='1.6' stroke-linecap='round'/></svg>"); background-repeat: no-repeat; background-position: right 0.9rem center; }
 /* A date or a time is drawn by the browser, clock and calendar icons and all, and it cannot be
    squeezed: in a narrow column the text is clipped and the icon sits on top of it. So these two have
    a floor to their width, and the columns that hold them are at least this wide. */
@@ -134,7 +179,7 @@ textarea.field { min-height: 120px; line-height: 1.5; }
   padding: 0.7rem 1rem 0.7rem 1.1rem;
   color: var(--color-ink-soft);
   line-height: 1.5;
-  background: rgba(31, 95, 63, 0.05);
+  background: var(--color-wash);
 }
 .note strong { color: var(--color-accent); font-weight: 600; }
 .note-lead { font-size: 1.05rem; color: var(--color-ink); }
@@ -146,7 +191,7 @@ textarea.field { min-height: 120px; line-height: 1.5; }
 .why-body { padding-top: 0.5rem; line-height: 1.55; animation: settle 220ms cubic-bezier(0.22, 1, 0.36, 1); }
 
 .card {
-  border: 1px solid rgba(26, 26, 24, 0.09);
+  border: 1px solid var(--color-hairline);
   border-radius: 18px;
   padding: 1.4rem;
   background: var(--color-paper);
@@ -161,16 +206,16 @@ a.card:hover { transform: translateY(-1px); box-shadow: var(--shadow-lift); }
 /* The activity board. The slot a drag is over is marked with an attribute rather than a React class,
    because during a native drag the browser may not re-render until the drag is over - and a drop target
    that cannot light up is a drop target nobody trusts. */
-.board-slot[data-over="1"] { border-color: var(--color-accent); background: rgba(31, 95, 63, 0.07); }
+.board-slot[data-over="1"] { border-color: var(--color-accent); background: var(--color-wash-strong); }
 [data-activity][data-over="1"] { outline: 2px solid var(--color-accent); outline-offset: 1px; }
 
 .tick {
   width: 28px; height: 28px; border: 1.5px solid var(--color-rule-strong); border-radius: 9px; display: inline-flex;
-  align-items: center; justify-content: center; flex: none; background: #fff; cursor: pointer;
+  align-items: center; justify-content: center; flex: none; background: var(--color-tick); cursor: pointer;
   transition: background 140ms ease, border-color 140ms ease, transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .tick:hover { border-color: var(--color-accent); }
-.tick[data-done="true"] { background: var(--color-accent); border-color: var(--color-accent); color: #fff; animation: pop 260ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.tick[data-done="true"] { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); animation: pop 260ms cubic-bezier(0.34, 1.56, 0.64, 1); }
 
 .eyebrow-pill {
   display: inline-flex; align-items: center; gap: 0.4rem;
@@ -183,7 +228,7 @@ a.card:hover { transform: translateY(-1px); box-shadow: var(--shadow-lift); }
   appearance: none; border: 1px solid var(--color-rule); border-radius: 999px; background: var(--color-shade);
   font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-ink-soft);
   padding: 0.45rem 1.5rem 0.45rem 0.7rem; cursor: pointer; max-width: 7.5rem; flex: none; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%236a655b' stroke-width='1.8' stroke-linecap='round'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%238a8578' stroke-width='1.8' stroke-linecap='round'/></svg>");
   background-repeat: no-repeat; background-position: right 0.6rem center;
 }
 .seat-pill:focus { outline: none; border-color: var(--color-accent); }
@@ -202,6 +247,9 @@ a.card:hover { transform: translateY(-1px); box-shadow: var(--shadow-lift); }
 }
 
 @media print {
+  /* Forced light: a dark page printed as-is is white text on white paper, and the browser will not
+     always fix that for us. */
+  :root { color-scheme: light; }
   nav, .no-print { display: none !important; }
   html { background: #fff; }
   .card { box-shadow: none; }
