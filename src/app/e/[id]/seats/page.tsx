@@ -43,17 +43,21 @@ function RoleRow({ s, b, id, canEdit, sure, extras, usualSeat }: { s: Bundle["se
     return { id: pid, name: personName(b.people, pid), email: p?.email ?? "", phone: p?.phone ?? "", admin: p?.isAdmin === true };
   });
   const mine = b.steps.filter((x) => x.seatKey === s.key && !x.done);
+  // What this row is really about. One of Jollimo's ten is its own job; a role the committee made up
+  // is a person, and if they said which job that person is doing then that job's work is this row's
+  // work — otherwise a seat called Daniel would be offered the whole catalogue and none of the money.
+  const really = isCoreSeat(s.key) ? s.key : (s.basedOn ?? null);
   // Jobs that are on this role but were not meant to be: the template puts them somewhere else. Worth
   // saying out loud, because in two years nobody will remember why the chair booked the toilets.
   const movedHere = b.steps.filter((x) => x.seatKey === s.key).filter((x) => {
     const usually = usualSeat.get(x.title);
-    return usually && usually !== s.key;
+    return usually && usually !== s.key && usually !== really;
   });
   // What this role could be given. First the jobs that belong to it and are sitting with somebody
   // else, which is the common case, then everything else on the event so that any move is possible.
   const elsewhere = b.steps.filter((x) => x.seatKey !== s.key && !x.done);
-  const shouldBeHere = elsewhere.filter((x) => usualSeat.get(x.title) === s.key);
-  const rest = elsewhere.filter((x) => usualSeat.get(x.title) !== s.key);
+  const shouldBeHere = elsewhere.filter((x) => usualSeat.get(x.title) === really);
+  const rest = elsewhere.filter((x) => usualSeat.get(x.title) !== really);
   // Late is the same test the to-do list uses, so the two pages cannot disagree.
   const late = mine.filter((x) => b.toGo >= 0 && x.dueDay > b.toGo).length;
   const off = s.mode === "off";
@@ -62,9 +66,10 @@ function RoleRow({ s, b, id, canEdit, sure, extras, usualSeat }: { s: Bundle["se
   // committee has written a brief of its own, because their words are theirs, and hiding those
   // would be worse than the noise this is avoiding.
   //
-  // A role the committee made up is the other way round: there is nothing of Jollimo's to show until
-  // they write it, so the sheet keeps quiet rather than offering a blank.
-  const quietAboutTheJob = !s.brief && (!isCoreSeat(s.key) || b.event.type === "trip" || b.event.type === "retreat");
+  // A role the committee made up keeps quiet only when there is nothing of Jollimo's behind it at
+  // all: one that stands in for a job has that job's words to show, and hiding them would be hiding
+  // the reason they said what it stands in for.
+  const quietAboutTheJob = !s.brief && (b.event.type === "trip" || b.event.type === "retreat" || (!isCoreSeat(s.key) && !s.basedOn));
 
   return (
     <tr id={`role-${s.key}`} className={`border-t border-rule align-top ${off ? "opacity-60" : ""}`}>
@@ -92,7 +97,7 @@ function RoleRow({ s, b, id, canEdit, sure, extras, usualSeat }: { s: Bundle["se
               name={`short-${s.key}`}
               className="-mx-2 mt-1 w-full rounded-lg border border-transparent bg-transparent px-2 py-1 text-xs text-muted outline-none transition-colors hover:border-rule focus:border-ink focus:bg-paper focus:text-ink"
               defaultValue={s.short ?? ""}
-              placeholder={d.short}
+              placeholder={seatShort(b.seats, s.key)}
               maxLength={60}
               aria-label={`The one line under ${role}`}
             />
@@ -115,6 +120,27 @@ function RoleRow({ s, b, id, canEdit, sure, extras, usualSeat }: { s: Bundle["se
             <Link href={`${base}/seats/${s.key}?edit=1#brief`} className="mt-1 text-xs text-muted underline underline-offset-4 hover:text-ink">
               {s.brief ? "Change the brief" : "Write your own brief"}
             </Link>
+          ) : null}
+          {/* What a role of their own is really for. One of Jollimo's ten is its own job and has
+              nothing to say here; a row called Daniel can be the money job, and then the money's
+              jobs, brief and one line under the name are this row's, while the name stays theirs. */}
+          {canEdit && !isCoreSeat(s.key) ? (
+            <div className="mt-3 flex flex-col gap-1">
+              <label className="text-xs text-muted" htmlFor={`based-${s.key}`}>Really the job of</label>
+              <select
+                id={`based-${s.key}`}
+                form="seats"
+                name={`based-${s.key}`}
+                className="field text-sm"
+                defaultValue={s.basedOn ?? ""}
+                aria-label={`Which of Jollimo's jobs ${role} really is`}
+              >
+                <option value="">Nothing of Jollimo&apos;s: it is theirs</option>
+                {SEAT_KEYS.map((k) => (
+                  <option key={k} value={k}>{SEATS[k].name}</option>
+                ))}
+              </select>
+            </div>
           ) : null}
         </div>
       </td>
@@ -381,11 +407,18 @@ export default async function Seats({ params, searchParams }: { params: Promise<
           <p className="mt-3 text-sm text-muted">
             Jollimo&apos;s ten are jobs: chair, treasurer, programme. If your committee thinks in people instead &mdash; Daniel does the money and the tickets &mdash; make a role that is blank on purpose. It has a
             name, a line under it and a brief you write, and none of Jollimo&apos;s jobs underneath it. Give it jobs from its row whenever you want to.
+            If it really is one of the ten &mdash; Daniel is the money, with a name on it &mdash; say so below and it gets that job&apos;s words and jobs as its starting point, under your name for it.
           </p>
           <form action={addSeat} className="mt-3 flex max-w-md flex-col gap-3">
             <input type="hidden" name="event" value={id} />
             <input name="name" className="field" placeholder="What you call them, or what they do" maxLength={40} required />
             <input name="short" className="field" placeholder="One line under it, if you want one" maxLength={60} />
+            <select name="based" className="field" defaultValue="" aria-label="Which of Jollimo's jobs this role really is">
+              <option value="">Nothing of Jollimo&apos;s: a role of their own</option>
+              {SEAT_KEYS.map((k) => (
+                <option key={k} value={k}>{SEATS[k].name}</option>
+              ))}
+            </select>
             <textarea name="brief" className="field min-h-[6rem]" placeholder="What this role is for, in your own words" maxLength={2000} />
             <Submit className="btn btn-sm btn-solid self-start" busy="Adding&hellip;">Add the role</Submit>
           </form>

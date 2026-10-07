@@ -444,6 +444,21 @@ export async function saveSeats(eventId: string, fd: FormData) {
     if (mode === s.mode && name === (s.name ?? null) && short === (s.short ?? null)) continue;
     await store.update("seats", s.id, { mode, name, short });
   }
+  // What a role of the committee's own stands in for. Written on its own, after the rest, and only
+  // when it has actually changed: the column arrives with migration 0028, so an ordinary save of the
+  // sheet never mentions it, and a committee whose migration has not been run can still rename roles.
+  for (const s of seats) {
+    const field = `based-${s.key}`;
+    if (!fd.has(field)) continue; // not part of this form; leave the row alone
+    const wanted = str(fd, field, 40) as CoreSeatKey;
+    const next = isCoreSeat(wanted) ? wanted : null;
+    if ((s.basedOn ?? null) === next) continue;
+    try {
+      await store.update("seats", s.id, { basedOn: next });
+    } catch {
+      return done(eventId, "seats", "Saying what a role is really for needs a database change that has not been run yet. The rest of the sheet was saved.");
+    }
+  }
   done(eventId);
 }
 
@@ -1246,6 +1261,10 @@ export async function addSeat(fd: FormData) {
   // database with rows. Thirty roles is more than a committee of twenty needs.
   if (seats.length >= 30) return done(eventId, "seats", "That is as many roles as one event can carry.");
   const key = `own-${newId().slice(0, 8)}`;
+  // Which of Jollimo's ten this role is standing in for, if any. "Daniel does the money and the
+  // tickets" is the treasurer's job with somebody's name on it, so the money seat can be called
+  // Daniel and still offer the treasurer's jobs and carry the treasurer's brief.
+  const based = str(fd, "based", 40) as CoreSeatKey;
   try {
     await store.insert("seats", {
       id: newId(),
@@ -1256,11 +1275,12 @@ export async function addSeat(fd: FormData) {
       name,
       short: str(fd, "short", 60) || null,
       brief: str(fd, "brief", 2000) || null,
+      ...(isCoreSeat(based) ? { basedOn: based } : {}),
       createdAt: now(),
     });
   } catch {
-    // short and brief arrive with migrations 0023 and 0024. Say so rather than throwing: a role of
-    // their own needs a place to keep its words.
+    // short, brief and based_on arrive with migrations 0023, 0024 and 0028. Say so rather than
+    // throwing: a role of their own needs a place to keep its words.
     return done(eventId, "seats", "A role of your own needs a database change that has not been run yet.");
   }
   done(eventId, "seats", `${name} is on the sheet. Give it jobs from its row, or leave it empty.`);

@@ -1,5 +1,6 @@
 import { SEATS, isCoreSeat } from "@/lib/knowledge/seats";
-import { SEAT_KEYS, type Seat, type SeatKey } from "@/lib/types";
+import type { SeatDescription } from "@/lib/knowledge/types";
+import { SEAT_KEYS, type CoreSeatKey, type Seat, type SeatKey } from "@/lib/types";
 
 // What a role is called on one event.
 //
@@ -8,19 +9,31 @@ import { SEAT_KEYS, type Seat, type SeatKey } from "@/lib/types";
 // row, and everything that shows a role to a person goes through here — so renaming it changes it
 // everywhere, rather than on the one page that remembered to look.
 //
-// A role the committee made up has nothing of Jollimo's to fall back on. It is named when it is made,
-// so the empty case below is only what somebody sees if they clear that name afterwards.
+// A role the committee made up has nothing of Jollimo's to fall back on, unless it is standing in for
+// one of the ten: a seat called Daniel can be the money job, and then its one-liner, its brief and
+// its jobs come from the treasurer. Nothing about the name changes — the committee's words win
+// everywhere they have written any.
 
 // Loosely typed on purpose: some callers pass the whole seat row, others pass just the key from a
 // component that was handed a trimmed-down list.
-type Named = { key: SeatKey; name?: string | null; short?: string | null; brief?: string | null };
+type Named = { key: SeatKey; name?: string | null; short?: string | null; brief?: string | null; basedOn?: CoreSeatKey | null };
 
 /** What a role of the committee's own is called when they have cleared its name. Never shown for one
  *  of Jollimo's ten, which always have a name of their own to fall back on. */
 const UNNAMED = "Own role";
 
+function row(seats: Named[] | null | undefined, key: SeatKey): Named | undefined {
+  return seats?.find((s) => s.key === key);
+}
+
 function custom(seats: Named[] | null | undefined, key: SeatKey): string | null {
-  return seats?.find((s) => s.key === key)?.name?.trim() || null;
+  return row(seats, key)?.name?.trim() || null;
+}
+
+/** The one of Jollimo's ten a role is standing in for, if it is one this code knows. */
+function standsInFor(seats: Named[] | null | undefined, key: SeatKey): SeatDescription | null {
+  const based = row(seats, key)?.basedOn;
+  return based && isCoreSeat(based) ? SEATS[based] : null;
 }
 
 /** The role's name on this event: what the organiser called it, or Jollimo's name for it. */
@@ -47,11 +60,15 @@ export function seatLabelLower(seats: Named[] | null | undefined, key: SeatKey):
  * The same for the one line under the role's name — "Runs the whole thing", "Food and drink".
  *
  * Written per event, because the same role is a different thing at a different do: on a trip the ops
- * seat is driving the van, not setting up a venue. A role of the committee's own has no line unless
- * they write one, and then it is a heading with nothing under it rather than a made-up sentence.
+ * seat is driving the van, not setting up a venue. A role of the committee's own has the line of the
+ * job it stands in for, or none at all if it stands in for nothing.
  */
 export function seatShort(seats: Named[] | null | undefined, key: SeatKey): string {
-  return seats?.find((s) => s.key === key)?.short?.trim() || (isCoreSeat(key) ? SEATS[key].short : "");
+  const mine = row(seats, key)?.short?.trim();
+  if (mine) return mine;
+  const standing = standsInFor(seats, key);
+  if (standing) return standing.short;
+  return isCoreSeat(key) ? SEATS[key].short : "";
 }
 
 /**
@@ -60,11 +77,16 @@ export function seatShort(seats: Named[] | null | undefined, key: SeatKey): stri
  *
  * Everything that shows a role's job to a person goes through here — the brief page, the roles
  * sheet and the invitation email — so writing one changes it everywhere, and clearing it puts
- * Jollimo's back. A role the committee made up has no Jollimo's to fall back on, so an empty string
- * here means "nothing written yet" and the pages say that rather than showing a blank.
+ * Jollimo's back. A role that stands in for one of the ten gets that job's brief, which is the whole
+ * point of saying what it stands in for; a role that stands in for nothing has an empty string here,
+ * meaning "nothing written yet", and the pages say that rather than showing a blank.
  */
 export function seatJob(seats: Named[] | null | undefined, key: SeatKey): string {
-  return seats?.find((s) => s.key === key)?.brief?.trim() || (isCoreSeat(key) ? SEATS[key].job : "");
+  const mine = row(seats, key)?.brief?.trim();
+  if (mine) return mine;
+  const standing = standsInFor(seats, key);
+  if (standing) return standing.job;
+  return isCoreSeat(key) ? SEATS[key].job : "";
 }
 
 /** Turn a role off and its steps, money and pickers go with it. See SEAT_MODES. */

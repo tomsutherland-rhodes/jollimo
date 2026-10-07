@@ -1,5 +1,6 @@
 import { loadEvent, personName } from "@/lib/events";
 import { seatLabel, seatJob } from "@/lib/seats";
+import { SEATS, isCoreSeat } from "@/lib/knowledge";
 import { type SeatKey } from "@/lib/types";
 import { PageTitle, SeatTag } from "@/components/ui";
 import { Submit } from "@/components/Submit";
@@ -43,6 +44,11 @@ export default async function RoleBrief({ params, searchParams }: { params: Prom
           <p className="text-lg text-muted">Nothing written for this role yet. Write the brief below and it is what the person in it reads.</p>
         )}
         {seat.brief ? <p className="text-xs text-muted">Written by {b.event.committeeName ?? "this committee"}, not by Jollimo.</p> : null}
+        {/* A role that stands in for one of the ten is showing that job's words, and saying whose they
+            are is the difference between a starting point and a claim about this committee. */}
+        {!seat.brief && seat.basedOn && isCoreSeat(seat.basedOn) ? (
+          <p className="text-xs text-muted">This role stands in for {SEATS[seat.basedOn].name}, so Jollimo&apos;s words for that job are here. Write your own and they replace them.</p>
+        ) : null}
         {holders.length > 0 ? (
           <p className="text-sm text-muted">{holders.map((h) => h.name).join(", ")} {holders.length === 1 ? "is" : "are"} in this seat.</p>
         ) : (

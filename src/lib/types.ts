@@ -140,6 +140,11 @@ export interface Seat {
    *  for the role. Arrived after the first events, so a row without it simply has not been written.
    *  See migration 0023. */
   brief?: string | null;
+  /** For a role the committee made up: which one of Jollimo's ten it is standing in for. "Daniel
+   *  does the money and the tickets" is the treasurer's job with a person's name on it, so this is
+   *  what lets the money seat be called Daniel and still carry the treasurer's jobs and brief.
+   *  Absent or null means a role with nothing of Jollimo's behind it. See migration 0028. */
+  basedOn?: CoreSeatKey | null;
   createdAt: string;
 }
 
