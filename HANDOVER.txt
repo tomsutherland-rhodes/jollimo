@@ -95,7 +95,10 @@ Tests      They are NOT in the repo. They live in
            order-sections-test.ps1 (renaming the running order and its parts, adding, moving and
            removing a part, and which parts guests see), words-test.ps1 (a trip that says travellers
            and your group, a wedding that says guests and the committee, and no {people} ever reaching
-           a page unfilled).
+           a page unfilled), activities-test.ps1 (a weekend away as a set: a day at a time, an optional
+           activity's own budget as a money line, a traveller joining from their own link and leaving
+           again, a whole-group activity refusing to be joined, and a trip made today arriving as three
+           days with two alternatives in it).
            tickets-test needs -FakeStripe, because the controls it presses only render when Stripe is
            configured; the switch writes a fake server-only key into the copy's .env.local and nothing
            is ever sent to Stripe.
@@ -290,6 +293,22 @@ In the order I would do them.
    ticketing off. A browser always sends it, because the box is ticked by default; a script that omits it
    gets a trip. That is what the harness tests rely on when they check the unticked path.
 
+3e. A WEEKEND AWAY IS A SET OF ACTIVITIES - DONE, MODEL FIRST (1c0f5f5)
+   Asked for as "lego block style participation in weekends away": not everybody does every activity, a
+   set is however many activities you define, each has its own identity, and any one of them can carry
+   its own breakaway budget. So an activity now has note, place, signup (travellers choose this one) and
+   goingIds (who said yes), and its budget is a money line tied to it by activityId - which is what makes
+   it count, report, and divide per head without a second number to keep in step.
+
+   Who is in is counted in PEOPLE, not rows: a row is a household answering for four, so "4 of 7 in" is
+   the difference between the right number of lunches and the wrong one. The traveller chooses from their
+   own link with no account, and can change their mind. A whole-group activity is never offered as a
+   choice and the action refuses one posted at it.
+
+   STILL TO DO, and next: the dragging. It is the gesture rather than the model, and every form here
+   works without JavaScript, so the model and the plain path came first. When it comes, it needs a
+   fallback that works without JavaScript and on a phone, the way the draggable banner does.
+
 4. CUSTOM SEATS - DONE (e3311e3)
    The sheet has "Add a role of your own": a name, a one-liner and a brief they write, and no jobs of
    Jollimo's underneath it. From there it is a role like any other - somebody can be put in it, jobs
@@ -344,7 +363,7 @@ MIGRATIONS
 0001 to 0028 are all applied on the live database, and 0026, 0027 and 0028 were verified column by
 column on 7 October (verify-migrations.mjs in the harness workspace selects each one and counts the
 rows that carry a value, which is the only answer the SQL editor's "Success. No rows returned" cannot
-give). There are TWO written and not yet applied:
+give). There are THREE written and not yet applied:
 
   0029_money_currency.sql   money_lines.currency,      needed before any amount can be in a currency
                             ticket_tiers.currency,     other than the event's. It also rewrites
@@ -355,6 +374,11 @@ give). There are TWO written and not yet applied:
   0030_order_sections.sql   events.running_order_name  needed before a committee can rename the
                             events.running_order_      running order or change how many parts its day
                             sections                   has.
+
+  0031_activities.sql       running_order.note,         needed before an activity can be optional, carry
+                            place, signup, going_ids;   a breakaway budget, or have a list of who is in.
+                            money_lines.activity_id    Nothing breaks without it: an event with no
+                                                       optional activity behaves exactly as it did.
 
 Every column is nullable, so nothing needs backfilling and each file is safe to run twice. 0029 is the
 one with data in it, and that update is a correction rather than a change: a yuan event's fee line has
