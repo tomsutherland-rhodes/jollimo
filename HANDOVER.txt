@@ -97,8 +97,9 @@ Tests      They are NOT in the repo. They live in
            and your group, a wedding that says guests and the committee, and no {people} ever reaching
            a page unfilled), activities-test.ps1 (a weekend away as a set: a day at a time, an optional
            activity's own budget as a money line, a traveller joining from their own link and leaving
-           again, a whole-group activity refusing to be joined, and a trip made today arriving as three
-           days with two alternatives in it).
+           again, a whole-group activity refusing to be joined, a trip made today arriving as three
+           days with two alternatives in it, and the board carrying the days, hours, blocks and names
+           that the two gestures need).
            tickets-test needs -FakeStripe, because the controls it presses only render when Stripe is
            configured; the switch writes a fake server-only key into the copy's .env.local and nothing
            is ever sent to Stripe.
@@ -305,9 +306,15 @@ In the order I would do them.
    own link with no account, and can change their mind. A whole-group activity is never offered as a
    choice and the action refuses one posted at it.
 
-   STILL TO DO, and next: the dragging. It is the gesture rather than the model, and every form here
-   works without JavaScript, so the model and the plain path came first. When it comes, it needs a
-   fallback that works without JavaScript and on a phone, the way the draggable banner does.
+   THE DRAGGING IS DONE TOO (9d45b81): the set is drawn as blocks on a calendar at the top of the
+   running order panel - days across, hours down - and a block can be dragged to another slot, or picked
+   up and put down, which is the same gesture for a phone. Dragging a block across a grid that scrolls
+   fights the scroll on a touch screen, which is why both exist and why neither is the only way to do
+   anything: the list below still has the day menu, the time field and the tick boxes, and all three
+   work with no JavaScript. The minutes survive a move (10:30 dropped in the afternoon becomes 15:30).
+   The board's two actions are callable only from the client bundle, so a harness cannot drag: what the
+   tests check is that the board carries everything the gestures need, and that the same changes are
+   reachable through the forms beside it.
 
 4. CUSTOM SEATS - DONE (e3311e3)
    The sheet has "Add a role of your own": a name, a one-liner and a brief they write, and no jobs of
