@@ -1,0 +1,297 @@
+// What a trip pack is.
+//
+// A port of the prototype's contract, which is documented in the module README and enforced by
+// tests/planner-pack.test.ts — itself a port of tools/verify-trips.js. Nothing in this file knows
+// about presentation: the renderers read these and decide.
+//
+// Only required: slug, name, year, startMonth, startDay, days[]. Everything else is optional and
+// the renderers hide a section they have no data for rather than leaving an empty heading behind.
+
+export type ItemKind = "activity" | "food" | "transport" | "rest";
+export type Owner = "all" | "you" | "friend" | "shared";
+export type CategorySource = "flights" | "lodging" | "buffer";
+export type DateStyle = "long" | "medium" | "short" | "iso" | "weekday";
+
+export interface TripCategory {
+  id: string;
+  label: string;
+  color: string;
+  /** Where the money comes from. Omitted means itinerary items matching the id. */
+  source?: CategorySource;
+}
+
+export interface TripItem {
+  time?: string;
+  label: string;
+  detail?: string;
+  /** Per person. */
+  cost?: number;
+  /** Drives the timeline dot, and the budget category when `cat` is absent. */
+  kind?: ItemKind;
+  /** Overrides which budget category this cost lands in. */
+  cat?: string;
+}
+
+export interface TripLodging {
+  place: string;
+  /** Per person, per night: your share of the whole room. */
+  cost?: number;
+}
+
+export interface TripDay {
+  city: string;
+  title: string;
+  tags?: string[];
+  lodging?: TripLodging;
+  note?: string;
+  items?: TripItem[];
+}
+
+export interface TripStay {
+  city?: string;
+  place: string;
+  nights?: number;
+  checkIn?: string;
+  checkOut?: string;
+}
+
+/**
+ * Who may read this trip, and who may change it.
+ *
+ * Everyone listed has the same rights — there is no read-only tier. Access is an email match
+ * against the signed-in account, which is how the app has always attached a person to something
+ * by address, and it means no invitation has to be sent for this to work.
+ */
+export interface TripPerson {
+  email: string;
+  name?: string;
+}
+
+export interface TripBudget {
+  /** Zero or omitted hides the target and the verdict that judges against it. */
+  targetPerPerson?: number;
+  flightsPerPerson?: number;
+  /** Per-person daily padding for the small stuff. */
+  bufferPerDay?: number;
+  categories?: TripCategory[];
+}
+
+export interface TripCurrency {
+  code?: string;
+  symbol?: string;
+  /** Used in prose: "in euros". */
+  name?: string;
+}
+
+export interface TripPackingItem {
+  text: string;
+  owner?: Owner;
+}
+
+export interface TripPackingCategory {
+  category: string;
+  items: TripPackingItem[];
+}
+
+export interface TripBooking {
+  what: string;
+  when?: string;
+  done?: boolean;
+  cost?: number;
+  note?: string;
+}
+
+export interface TripLinkItem {
+  title: string;
+  /** Empty renders as plain text with a "no link yet" badge rather than a dead link. */
+  url?: string;
+  note?: string;
+}
+
+export interface TripLinkGroup {
+  label: string;
+  blurb?: string;
+  items: TripLinkItem[];
+}
+
+export interface TripEmergency {
+  localEmergency?: string;
+  friendPhone?: string;
+  youPhone?: string;
+  insurance?: string;
+  embassy?: string;
+}
+
+export interface TripFooter {
+  author?: string;
+  lastUpdated?: string;
+}
+
+/** Used by both the weather band and the highlights list, which are both key/value pairs. */
+export interface TripKv {
+  k?: string;
+  v?: string;
+  label?: string;
+  value?: string;
+}
+
+export interface TripRulesItem {
+  strong?: string;
+  text?: string;
+}
+
+export interface TripCopy {
+  nav: Record<string, string>;
+  overview: {
+    eyebrow: string;
+    lede: string;
+    weatherTitle: string;
+    weatherNote: string;
+    summaryTitle: string;
+    highlights: TripKv[];
+    rules: { title?: string; items: TripRulesItem[] } | null;
+  };
+  route: { title: string; desc: string };
+  cost: { title: string; desc: string };
+  peek: { title: string; desc: string; count: number };
+  itinerary: { title: string; lede: string; note: string };
+  budget: {
+    splitTitle: string;
+    splitDesc: string;
+    perCategoryTitle: string;
+    perCategoryDesc: string;
+    perCategoryTargetLabel: string;
+    dayChartTitle: string;
+    dayChartDesc: string;
+    tableTitle: string;
+    tableDesc: string;
+    scalingTitle: string;
+    scalingDesc: string;
+    scalingBody: string;
+    note: string;
+  };
+  packing: {
+    bookingsTitle: string;
+    bookingsDesc: string;
+    listTitle: string;
+    listDesc: string;
+    tips: { title?: string; body?: string; items?: TripKv[] } | null;
+    beforeYouGo: { title?: string; items?: TripKv[] } | null;
+  };
+  links: {
+    sleepingTitle: string;
+    sleepingDesc: string;
+    emergencyTitle: string;
+    offlineTitle: string;
+    offlineBody: string;
+    offlineItems: TripKv[];
+  };
+}
+
+export type DeepPartial<T> = {
+  [K in keyof T]?: T[K] extends readonly (infer U)[]
+    ? readonly U[]
+    : T[K] extends null
+      ? null
+      : T[K] extends object
+        ? DeepPartial<T[K]>
+        : T[K];
+};
+
+export interface TripPack {
+  /** Must match the folder name and the registry entry. */
+  slug: string;
+  name: string;
+  friendName?: string;
+  tagline?: string;
+  /** Y — "Y+1 dates" start here. */
+  year: number;
+  /** 1 = January. */
+  startMonth: number;
+  startDay: number;
+  /** Optional. Defaults to days.length; set it only to show fewer days than the array holds. */
+  dayCount?: number;
+  /** N. */
+  friends?: number;
+  /** N + you travel in total. 0 for an all-friends trip. */
+  you?: number;
+  fromCity?: string;
+  toCity?: string;
+  currency?: TripCurrency;
+  stays?: TripStay[];
+  budget?: TripBudget;
+  weather?: TripKv[];
+  emergency?: TripEmergency;
+  /** The only required content. */
+  days: TripDay[];
+  packing?: TripPackingCategory[];
+  bookings?: TripBooking[];
+  links?: TripLinkGroup[];
+  copy?: DeepPartial<TripCopy>;
+  footer?: TripFooter;
+  /** Who can read and change this trip. See TripPerson. */
+  people?: TripPerson[];
+}
+
+/** One entry in the registry. The nav switcher appears once there is more than one. */
+export interface TripRegistryEntry {
+  slug: string;
+  name: string;
+  tagline?: string;
+  default?: boolean;
+}
+
+/**
+ * A pack with everything derived from it. Immutable: the prototype exposed `days`, `nights`,
+ * `people` and the totals as getters because nothing mutates a pack after it is defined, so
+ * computing them once here is the same thing with less machinery.
+ */
+export interface Trip {
+  pack: TripPack;
+  slug: string;
+  name: string;
+  friendName: string;
+  tagline: string;
+
+  friends: number;
+  you: number;
+  people: number;
+
+  allDays: TripDay[];
+  days: TripDay[];
+  dayCount: number;
+  totalDays: number;
+  nights: number;
+
+  year: number;
+  startDate: Date;
+  endDate: Date;
+  rangeShort: string;
+
+  dateForDay(n: number): Date;
+  fmt(d: Date, style?: DateStyle): string;
+
+  symbol: string;
+  currencyName: string;
+  money(n: number | string | null | undefined): string;
+
+  target: number;
+  flightsPerPerson: number;
+  bufferPerDay: number;
+  categories: TripCategory[];
+  catById: Record<string, TripCategory>;
+  defaultCat: string;
+
+  dayTotal(day: TripDay): number;
+  perPerson: number;
+  totalGroup: number;
+  perPersonPerDay: number;
+  /** Target minus what it costs. Positive means under. */
+  underOver: number;
+
+  copy: TripCopy;
+
+  /** Copy with {tokens} substituted. Substituted values are escaped; the template is authored HTML. */
+  t(str: string | null | undefined): string;
+  ownerLabel(owner?: Owner): string | null;
+}

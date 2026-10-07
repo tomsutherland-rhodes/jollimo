@@ -1,0 +1,242 @@
+import { DEFAULT_COPY } from "./copy";
+import type {
+  DateStyle,
+  Owner,
+  Trip,
+  TripCategory,
+  TripDay,
+  TripPack,
+} from "./types";
+import {
+  MS_DAY,
+  MONTHS,
+  MONTHS_SHORT,
+  WEEKDAYS,
+  deepMerge,
+  escapeHtml,
+  ordinal,
+  utcDate,
+} from "./util";
+
+// The trip facade: everything derived from a pack, in one place.
+//
+// A port of buildTrip() from the prototype's engine/engine.js, kept structurally identical so the
+// two can be compared line by line while the port is still fresh. The one deliberate difference is
+// that the prototype's getters (`days`, `nights`, `people`, the totals) are computed once here,
+// because nothing mutates a pack after it is defined.
+
+/**
+ * The pages in the module, in nav order.
+ *
+ * `segment` is the route under /planner/<slug>/ — empty for the overview, so the trip's own address
+ * is its overview rather than /planner/<slug>/overview. The prototype used file names
+ * (index.html, itinerary.html, ...) because it had no router; this is the same list for a router.
+ */
+export const PAGES = [
+  { key: "overview", label: "Overview", segment: "" },
+  { key: "itinerary", label: "Itinerary", segment: "itinerary" },
+  { key: "budget", label: "Budget", segment: "budget" },
+  { key: "packing", label: "Packing", segment: "packing" },
+  { key: "links", label: "Bookings", segment: "links" },
+] as const;
+
+export type PageKey = (typeof PAGES)[number]["key"];
+
+/**
+ * Used when a pack names no categories of its own.
+ *
+ * Six rather than four: the prototype's default carried Activities and Transport separately, and
+ * the difference between them is the difference between a museum ticket and a train ticket.
+ */
+export const DEFAULT_CATEGORIES: TripCategory[] = [
+  { id: "flights", label: "Flights", color: "#12212e", source: "flights" },
+  { id: "stay", label: "Accommodation", color: "#17756b", source: "lodging" },
+  { id: "food", label: "Food & drink", color: "#d9a441" },
+  { id: "activity", label: "Activities", color: "#e2603f" },
+  { id: "transport", label: "Transport", color: "#5b7fa6" },
+  { id: "buffer", label: "Buffer", color: "#8ea1b1", source: "buffer" },
+];
+
+export function buildTrip(pack: TripPack): Trip {
+  const slug = pack.slug;
+  const name = pack.name || "Trip";
+  const friendName = pack.friendName || "friend";
+
+  const friends = Math.max(1, pack.friends || 1);
+  const you = pack.you === 0 ? 0 : 1;
+  const people = friends + you;
+
+  // The trip length comes from the data, so the header can never disagree with the itinerary.
+  const allDays = Array.isArray(pack.days) ? pack.days : [];
+  const dayCount = pack.dayCount
+    ? Math.max(1, Math.min(pack.dayCount, allDays.length))
+    : allDays.length;
+  const days = allDays.slice(0, dayCount);
+
+  const year = pack.year || new Date().getFullYear();
+  const startDate = utcDate(year, pack.startMonth || 1, pack.startDay || 1);
+  const endDate = new Date(startDate.getTime() + Math.max(0, dayCount - 1) * MS_DAY);
+  const totalDays = dayCount;
+  const nights = Math.max(0, dayCount - 1);
+
+  const rangeShort =
+    MONTHS_SHORT[startDate.getUTCMonth()] +
+    " " +
+    startDate.getUTCDate() +
+    " \u2013 " +
+    MONTHS_SHORT[endDate.getUTCMonth()] +
+    " " +
+    endDate.getUTCDate() +
+    ", " +
+    year;
+
+  const dateForDay = (n: number) => new Date(startDate.getTime() + (n - 1) * MS_DAY);
+
+  const fmt = (d: Date, style?: DateStyle): string => {
+    switch (style) {
+      case "long":
+        return WEEKDAYS[d.getUTCDay()] + ", " + MONTHS[d.getUTCMonth()] + " " + ordinal(d.getUTCDate());
+      case "medium":
+        return WEEKDAYS[d.getUTCDay()].slice(0, 3) + " " + MONTHS_SHORT[d.getUTCMonth()] + " " + d.getUTCDate();
+      case "short":
+        return MONTHS_SHORT[d.getUTCMonth()] + " " + d.getUTCDate();
+      case "weekday":
+        return WEEKDAYS[d.getUTCDay()];
+      case "iso":
+      default:
+        return d.toISOString().slice(0, 10);
+    }
+  };
+
+  const cur = pack.currency || {};
+  const symbol = cur.symbol || "";
+  const currencyName = cur.name || cur.code || "";
+
+  // Money is per person everywhere, and it is formatted for reading: thousands separated, no
+  // trailing .00, and a dash rather than a minus for a negative.
+  const money = (n: number | string | null | undefined): string => {
+    const v = Math.round((Number(n) || 0) * 100) / 100;
+    const neg = v < 0;
+    const abs = Math.abs(v);
+    let str = abs % 1 === 0 ? String(abs) : abs.toFixed(2);
+    str = str.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return (neg ? "\u2013" : "") + symbol + str;
+  };
+
+  const bud = pack.budget || {};
+  const target = Number(bud.targetPerPerson) || 0;
+  const flightsPerPerson = Number(bud.flightsPerPerson) || 0;
+  const bufferPerDay = Number(bud.bufferPerDay) || 0;
+  const categories =
+    Array.isArray(bud.categories) && bud.categories.length ? bud.categories : DEFAULT_CATEGORIES;
+
+  const catById: Record<string, TripCategory> = {};
+  categories.forEach((c) => {
+    catById[c.id] = c;
+  });
+  // Where an item's cost lands when neither its `cat` nor its `kind` names a real category.
+  const defaultCat = (categories.filter((c) => !c.source)[0] || categories[0]).id;
+
+  const dayTotal = (day: TripDay): number => {
+    let sum = 0;
+    (day.items || []).forEach((i) => {
+      sum += Number(i.cost) || 0;
+    });
+    if (day.lodging && day.lodging.cost) sum += Number(day.lodging.cost) || 0;
+    return sum;
+  };
+
+  const perPerson = (() => {
+    let sum = flightsPerPerson + bufferPerDay * dayCount;
+    days.forEach((d) => {
+      sum += dayTotal(d);
+    });
+    return Math.round(sum);
+  })();
+
+  const totalGroup = Math.round(perPerson * people);
+  const perPersonPerDay = totalDays ? Math.round(perPerson / totalDays) : 0;
+  const underOver = target - perPerson;
+
+  const copy = deepMerge(DEFAULT_COPY, pack.copy);
+
+  const tokens: Record<string, string> = {
+    name,
+    friend: friendName,
+    slug,
+    days: String(totalDays),
+    nights: String(nights),
+    people: String(people),
+    friendCount: String(friends),
+    from: pack.fromCity || "",
+    to: pack.toCity || "",
+    range: rangeShort,
+    year: String(year),
+    symbol,
+    currencyName,
+    buffer: money(bufferPerDay),
+    target: money(target),
+    categories: String(categories.length),
+  };
+
+  const t = (str: string | null | undefined): string => {
+    if (str == null) return "";
+    return String(str).replace(/\{(\w+)\}/g, (m, key: string) =>
+      Object.prototype.hasOwnProperty.call(tokens, key) ? escapeHtml(tokens[key]) : m,
+    );
+  };
+
+  const ownerLabel = (owner?: Owner): string | null => {
+    if (owner === "shared") return "one between you";
+    if (owner === "you") return you ? "you" : null;
+    if (owner === "friend") return friendName;
+    return null; // "all" — and anything a pack got wrong, which reads as no owner rather than a lie
+  };
+
+  return {
+    pack,
+    slug,
+    name,
+    friendName,
+    tagline: pack.tagline || "",
+
+    friends,
+    you,
+    people,
+
+    allDays,
+    days,
+    dayCount,
+    totalDays,
+    nights,
+
+    year,
+    startDate,
+    endDate,
+    rangeShort,
+
+    dateForDay,
+    fmt,
+
+    symbol,
+    currencyName,
+    money,
+
+    target,
+    flightsPerPerson,
+    bufferPerDay,
+    categories,
+    catById,
+    defaultCat,
+
+    dayTotal,
+    perPerson,
+    totalGroup,
+    perPersonPerDay,
+    underOver,
+
+    copy,
+    t,
+    ownerLabel,
+  };
+}

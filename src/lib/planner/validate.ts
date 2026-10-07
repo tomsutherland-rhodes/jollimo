@@ -1,0 +1,205 @@
+import type { TripPack } from "./types";
+
+// What a pack must get right, as a function rather than as assertions buried in a test file.
+//
+// A port of the contract half of the prototype's tools/verify-trips.js. The prototype could only
+// report these while running its verifier; making it a module means the same rules can be shown to
+// whoever wrote the pack — and, later, to whoever is editing one in the app.
+//
+// Two checks at the bottom did not exist in the prototype: one for the things that make a pack
+// reachable at all. A pack that names nobody is visible to nobody, which is deliberate, so that is
+// a warning rather than an error.
+
+export type Level = "error" | "warning";
+
+export interface Problem {
+  level: Level;
+  /** Where to look: "days[3].items[1]", "budget.categories", "people". */
+  where: string;
+  message: string;
+}
+
+export const VALID_KINDS = ["activity", "food", "transport", "rest"] as const;
+export const VALID_OWNERS = ["all", "you", "friend", "shared"] as const;
+export const VALID_SOURCES = ["flights", "lodging", "buffer"] as const;
+
+/** Lowers as it goes, so the check is the same for "Tom@Example.com" and "tom@example.com". */
+const looksLikeEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s).trim());
+
+export function validatePack(pack: TripPack, opts: { slug?: string } = {}): Problem[] {
+  const out: Problem[] = [];
+  const error = (where: string, message: string) => out.push({ level: "error", where, message });
+  const warn = (where: string, message: string) => out.push({ level: "warning", where, message });
+
+  /* ---------------------------------------------------------------- required */
+  if (typeof pack.slug !== "string" || !pack.slug) {
+    error("slug", "A pack needs a slug: links, storage and the folder all key off it.");
+  } else {
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(pack.slug)) {
+      error("slug", `"${pack.slug}" is not usable in a url. Lower case letters, numbers and dashes only.`);
+    }
+    if (opts.slug && pack.slug !== opts.slug) {
+      error("slug", `The pack says "${pack.slug}" but it is registered as "${opts.slug}". They have to match.`);
+    }
+  }
+
+  if (typeof pack.name !== "string" || !pack.name) error("name", "A pack needs a name: it is the nav, the title and the footer.");
+
+  if (!Number.isInteger(pack.year)) error("year", `Year must be a whole number, not ${String(pack.year)}.`);
+  if (!Number.isInteger(pack.startMonth) || pack.startMonth < 1 || pack.startMonth > 12) {
+    error("startMonth", `startMonth is 1 to 12, not ${String(pack.startMonth)}.`);
+  }
+  if (!Number.isInteger(pack.startDay) || pack.startDay < 1 || pack.startDay > 31) {
+    error("startDay", `startDay is 1 to 31, not ${String(pack.startDay)}.`);
+  }
+  if (!Array.isArray(pack.days) || !pack.days.length) {
+    error("days", "A pack needs at least one day. The length of the trip comes from this list.");
+  }
+
+  const days = Array.isArray(pack.days) ? pack.days : [];
+
+  // 31 February is a real thing to type, and it silently becomes 2 or 3 March.
+  if (Number.isInteger(pack.year) && Number.isInteger(pack.startMonth) && Number.isInteger(pack.startDay)) {
+    const start = new Date(Date.UTC(pack.year, pack.startMonth - 1, pack.startDay));
+    if (start.getUTCMonth() !== pack.startMonth - 1 || start.getUTCDate() !== pack.startDay) {
+      error("startMonth/startDay", `${pack.year}-${pack.startMonth}-${pack.startDay} is not a real date.`);
+    }
+  }
+
+  if (pack.dayCount != null) {
+    if (!Number.isInteger(pack.dayCount) || pack.dayCount < 1 || pack.dayCount > days.length) {
+      error("dayCount", `dayCount is ${pack.dayCount} but there are ${days.length} days. It can only show fewer.`);
+    }
+  }
+
+  if (pack.friends != null && (!Number.isInteger(pack.friends) || pack.friends < 1)) {
+    error("friends", `friends is a whole number, 1 or more, not ${String(pack.friends)}.`);
+  }
+  if (pack.you != null && pack.you !== 0 && pack.you !== 1) {
+    error("you", `you is 0 (an all-friends trip) or 1, not ${String(pack.you)}.`);
+  }
+
+  /* ------------------------------------------------------------------ money */
+  const anyCost =
+    days.some(
+      (d) =>
+        (d.items || []).some((i) => Number(i.cost) > 0) || (d.lodging && Number(d.lodging?.cost) > 0),
+    ) || Number(pack.budget?.flightsPerPerson) > 0;
+
+  if (anyCost && !pack.currency?.symbol) {
+    error("currency.symbol", "The pack has costs but no currency symbol, so every figure would print bare.");
+  }
+
+  /* ------------------------------------------------------------------- days */
+  const places = new Set((pack.stays || []).map((s) => s.place));
+  const unknownPlaces = new Set<string>();
+  const badKinds: string[] = [];
+
+  days.forEach((d, i) => {
+    const n = i + 1;
+    if (!d.city) error(`days[${i}]`, `Day ${n} has no city.`);
+    if (!d.title) error(`days[${i}]`, `Day ${n} has no title.`);
+    if (!Array.isArray(d.items) || !d.items.length) {
+      error(`days[${i}].items`, `Day ${n} has no items. A day with nothing on it is a day nobody planned.`);
+    }
+    if (d.lodging?.place && places.size && !places.has(d.lodging.place)) {
+      unknownPlaces.add(d.lodging.place);
+    }
+    (d.items || []).forEach((it, j) => {
+      if (!it.label) error(`days[${i}].items[${j}]`, `Day ${n} item ${j + 1} has no label.`);
+      if (it.cost != null && typeof it.cost !== "number") {
+        error(`days[${i}].items[${j}].cost`, `Day ${n} item ${j + 1} has a cost that is not a number.`);
+      }
+      if (it.kind && !(VALID_KINDS as readonly string[]).includes(it.kind)) {
+        badKinds.push(`day ${n}: "${it.kind}"`);
+      }
+      if (it.cat && !(pack.budget?.categories || []).some((c) => c.id === it.cat)) {
+        // Not fatal: an unknown cat falls back to the default category. Worth saying out loud
+        // because the money still lands somewhere, just not where the pack intended.
+        warn(`days[${i}].items[${j}].cat`, `"${it.cat}" is not one of the pack's categories, so this cost falls to the default one.`);
+      }
+    });
+  });
+
+  if (badKinds.length) {
+    error("days[].items[].kind", `Unknown kind${badKinds.length > 1 ? "s" : ""} (${badKinds.join(", ")}). Use one of: ${VALID_KINDS.join(", ")}.`);
+  }
+  if (unknownPlaces.size) {
+    error("days[].lodging.place", `${Array.from(unknownPlaces).join(", ")} is slept in but is not in stays, so the route and the group-size table cannot use it.`);
+  }
+
+  /* ------------------------------------------------------- budget categories */
+  const cats = pack.budget?.categories || [];
+  if (cats.length) {
+    const ids = cats.map((c) => c.id);
+    const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
+    if (dupes.length) error("budget.categories", `Two categories share an id: ${Array.from(new Set(dupes)).join(", ")}.`);
+
+    cats.forEach((c, i) => {
+      if (!c.id) error(`budget.categories[${i}]`, "A category has no id, so no item can name it.");
+      if (!c.label) error(`budget.categories[${i}]`, `Category "${c.id}" has no label.`);
+      if (!c.color) error(`budget.categories[${i}]`, `Category "${c.id}" has no colour, so it would be invisible in the chart.`);
+      if (c.source && !(VALID_SOURCES as readonly string[]).includes(c.source)) {
+        error(`budget.categories[${i}].source`, `"${c.source}" is not a source. Use one of: ${VALID_SOURCES.join(", ")}.`);
+      }
+    });
+
+    const sources = cats.filter((c) => c.source).map((c) => c.source as string);
+    const sourceDupes = sources.filter((s, i) => sources.indexOf(s) !== i);
+    if (sourceDupes.length) {
+      error("budget.categories", `Two categories claim the same source (${Array.from(new Set(sourceDupes)).join(", ")}), so that money would be counted twice.`);
+    }
+    if (!cats.some((c) => !c.source)) {
+      error("budget.categories", "Every category claims a source, so an item's own cost has nowhere to land. One category must have no source.");
+    }
+  }
+
+  /* ------------------------------------------------- packing, bookings, links */
+  (pack.packing || []).forEach((cat, i) => {
+    if (!cat.category || !Array.isArray(cat.items) || !cat.items.length) {
+      error(`packing[${i}]`, "A packing category needs a name and at least one item, or it renders as an empty box.");
+    }
+    (cat.items || []).forEach((it, j) => {
+      if (it.owner && !(VALID_OWNERS as readonly string[]).includes(it.owner)) {
+        error(`packing[${i}].items[${j}].owner`, `"${it.owner}" is not an owner. Use one of: ${VALID_OWNERS.join(", ")}.`);
+      }
+    });
+  });
+
+  (pack.bookings || []).forEach((b, i) => {
+    if (!b.what || !b.when || typeof b.done !== "boolean") {
+      error(`bookings[${i}]`, `"${b.what || "(nothing)"}" needs what, when and done — done has to be true or false so the table can show its status.`);
+    }
+  });
+
+  (pack.links || []).forEach((g, i) => {
+    if (!g.label) error(`links[${i}]`, "A link group needs a label.");
+    (g.items || []).forEach((it, j) => {
+      if (!it.title) error(`links[${i}].items[${j}]`, "A link needs a title.");
+      if (it.url && !/^https?:\/\//.test(it.url)) {
+        error(`links[${i}].items[${j}].url`, `"${it.url}" is not an http(s) address. Leave it empty to show a "no link yet" badge instead.`);
+      }
+    });
+  });
+
+  /* -------------------------------------------------------------- who can see it */
+  const people = pack.people || [];
+  people.forEach((p, i) => {
+    if (!looksLikeEmail(p.email)) {
+      error(`people[${i}].email`, `"${String(p.email)}" is not an email address, and access is decided by matching one.`);
+    }
+  });
+  if (!people.length) {
+    warn("people", "This pack names nobody, so nobody can see it. Add a people list to let anybody in.");
+  }
+
+  return out;
+}
+
+export function errorsOnly(problems: Problem[]): Problem[] {
+  return problems.filter((p) => p.level === "error");
+}
+
+export function describeProblems(problems: Problem[]): string {
+  return problems.map((p) => `${p.level === "error" ? "ERROR" : "warn "} ${p.where}: ${p.message}`).join("\n");
+}
