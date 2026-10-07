@@ -169,7 +169,7 @@ In the order I would do them.
    Running-order lines are now in the committee's calendar feed too, each on its day at its time
    (ef752e0). The guest feed is still the day itself and nothing else.
 
-2c. THE RUNNING ORDER'S OWN WORDS, AND ITS OWN SHAPE - DONE (a8832d1)
+2c. THE RUNNING ORDER'S OWN WORDS, AND ITS OWN SHAPE - DONE (a8832d1, 3d713be)
    Jollimo divided a day three ways - Setup, The event, Pack down - and that is wrong for a braai with
    nothing to pack down and wrong for a show whose middle part is a different show each night. The name
    of the thing, the names of its parts and the number of them are the committee's now (migration 0030,
@@ -181,6 +181,14 @@ In the order I would do them.
    first part that is left and says how many moved; and "guests see these" is a property of the part
    rather than of its name, which is what the public page and the guest calendar now read. Matching on
    the word "main" would not have survived the committee renaming anything.
+
+   Sage ran a real day on it and sent five things back, all done: the day is a "Move to" menu on the
+   row rather than a box on every row; a new line goes to the day whose tab is open; the add button
+   refuses a second press and the form comes back empty (it is keyed on the number of lines, because
+   the action ends in a redirect so React never resets it itself); time and date fields have a floor to
+   their width in globals.css, since the browser draws those controls and a narrow column clips them;
+   and a day's banner reads "Day 2 of 3 . 4 December" rather than "Day 2 . 4 Dec of 3". The two bugs
+   that came out of testing it are in the list below and are worth reading before touching a form.
 
 3. THE OWNER'S MONEY STAYS THE OWNER'S - DONE (024ad7e)
    See ACCESS above. goLive, retryFeeAction and startStripeConnect all refuse anybody who is not
@@ -335,6 +343,20 @@ THINGS THAT WILL COST YOU AN HOUR IF YOU DO NOT KNOW THEM
   refused before any API call.
 - Next scrolls to the top on navigation, which is why the roles sheet's delete confirm carries
   scroll={false} and an anchor.
+- A button with its own formAction has its NAME REWRITTEN by Next to that action's reference:
+  <button name="day" value="3" formAction={...}> renders as name="$ACTION_REF_27" value="3". So a
+  button cannot both call a pressed action and carry a name of its own, and a form that reads
+  str(fd, "day") gets nothing while the button looks perfectly correct in the source. The fix in
+  AutoSaveForm is to send a named submitter's pair by hand: a button with a name is a choice rather
+  than a save. This is exactly the kind of thing only a test that reads the rendered markup catches -
+  the data it writes looks right, so an assertion on the database passes.
+- SaveBar submits a form BY ID, so a page that renders <SaveBar /> without passing its own formId
+  gets a button bound to "seats" and a counter watching the same missing form: it does nothing and
+  says "Nothing changed yet" for ever. Anything with a SaveBar needs its own id, one form carrying
+  that id (the fields can live outside it, associated by form="..."), and a `kind` if its field names
+  are not the roles sheet's.
+- React writes a button's value before its name, so a test matching `name="day" value="3"` finds
+  nothing on a button that is perfectly correct. Read the pair as `value="3" name="day"`.
 
 
 WHERE I FELL SHORT
