@@ -57,7 +57,7 @@ function RoleRow({ s, b, id, canEdit, sure, extras, usualSeat }: { s: Bundle["se
   const off = s.mode === "off";
 
   return (
-    <tr className={`border-t border-rule align-top ${off ? "opacity-60" : ""}`}>
+    <tr id={`role-${s.key}`} className={`border-t border-rule align-top ${off ? "opacity-60" : ""}`}>
       <td className="py-5 pr-6">
         <div className="flex flex-col">
           {canEdit ? (
@@ -147,6 +147,9 @@ function RoleRow({ s, b, id, canEdit, sure, extras, usualSeat }: { s: Bundle["se
         {/* Deleting a role is for the roles this committee simply does not have. Setting one to Not
             needed is the reversible way to say the same thing, so this asks twice and says plainly
             what goes with it. */}
+        {/* scroll={false} keeps you on the row you pressed rather than throwing you to the top of the
+            sheet, and the anchor does the same when the page is loaded fresh. Confirming does not
+            navigate at all, so nothing moves at that point either. */}
         {canEdit ? (
           sure === s.key ? (
             <div className="mt-3 flex flex-col gap-2">
@@ -159,11 +162,15 @@ function RoleRow({ s, b, id, canEdit, sure, extras, usualSeat }: { s: Bundle["se
                   <input type="hidden" name="key" value={s.key} />
                   <button className="btn btn-sm" type="submit">Yes, delete it</button>
                 </form>
-                <Link href={`${base}/seats`} className="text-xs underline underline-offset-4">Keep it</Link>
+                <Link href={`${base}/seats#role-${s.key}`} scroll={false} className="text-xs underline underline-offset-4">Keep it</Link>
               </span>
             </div>
           ) : (
-            <Link href={`${base}/seats?sure=${s.key}`} className="mt-3 inline-block text-xs text-muted underline underline-offset-4 hover:text-ink">
+            <Link
+              href={`${base}/seats?sure=${s.key}#role-${s.key}`}
+              scroll={false}
+              className="mt-3 inline-block text-xs text-muted underline underline-offset-4 hover:text-ink"
+            >
               Delete this role
             </Link>
           )
