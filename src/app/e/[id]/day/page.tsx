@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { loadEvent, personName } from "@/lib/events";
 import { seatLabel } from "@/lib/seats";
-import { SEAT_KEYS, type SeatKey } from "@/lib/types";
+import { type SeatKey } from "@/lib/types";
 import { dateRange, shortDate } from "@/lib/dates";
 import { chosenDay, dayDate, daysOf, orderForDay } from "@/lib/order";
 import { Note, SeatTag } from "@/components/ui";
@@ -14,7 +14,9 @@ export default async function Day({ params, searchParams }: { params: Promise<{ 
   const { day: asked } = await searchParams;
   const b = await loadEvent(id);
   const base = `/e/${id}`;
-  const whoName = (w: string) => (SEAT_KEYS.includes(w as SeatKey) ? seatLabel(b.seats, w as SeatKey) : w);
+  // A line can name a role of the committee's own, so the event's seats decide what is a role here,
+  // not Jollimo's ten.
+  const whoName = (w: string) => (b.seats.some((s) => s.key === w) ? seatLabel(b.seats, w as SeatKey) : w);
   const arrived = b.guests.filter((g) => g.arrivedAt).reduce((a, g) => a + g.partySize, 0);
   const expected = b.guests.filter((g) => g.coming).reduce((a, g) => a + g.partySize, 0);
   const notReady = b.planB.filter((p) => !p.ready);

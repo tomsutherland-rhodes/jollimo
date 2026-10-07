@@ -3,13 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { Currency, Event, MoneyDirection, Phase, SeatKey, SeatMode, Step, Supplier } from "@/lib/types";
-import { CURRENCIES, SEAT_KEYS, SEAT_MODES, STAGES, EVENT_TYPE_KEYS, type Stage } from "@/lib/types";
+import { CURRENCIES, SEAT_KEYS, SEAT_MODES, STAGES, EVENT_TYPE_KEYS, type CoreSeatKey, type Stage } from "@/lib/types";
 import { getStore, newId, newToken, now } from "@/lib/store";
 import { requireSession, attachLogin } from "@/lib/auth";
 import { accessTo, isEventId, personName } from "@/lib/events";
 import { committeeName } from "@/lib/committee";
-import { knowledgeFor, catalogue, SEATS } from "@/lib/knowledge";
-import { seatLabelLower, seatJob } from "@/lib/seats";
+import { knowledgeFor, catalogue, SEATS, isCoreSeat } from "@/lib/knowledge";
+import { seatLabel, seatLabelLower, seatJob } from "@/lib/seats";
 import { shoppingFromRules } from "@/lib/quantities";
 import { appUrl, sendMessage } from "@/lib/mail";
 import { chargeFee, retryFee, cardSetupUrl, stripeConfigured, hasCard } from "@/lib/fee";
@@ -90,9 +90,19 @@ function clock(fd: FormData, k: string): string | null {
   const h = Number(m[1]);
   return h >= 0 && h <= 23 ? `${String(h).padStart(2, "0")}:${m[2]}` : null;
 }
-function seat(fd: FormData, k = "seat"): SeatKey {
-  const v = str(fd, k) as SeatKey;
-  return SEAT_KEYS.includes(v) ? v : "chair";
+/**
+ * The role a form is talking about, checked against this event's own seats rather than against
+ * Jollimo's ten, so a role the committee made up is as usable as one of ours.
+ *
+ * A key that is not on the event falls back to the chair, which is what the old check did: a form
+ * that arrives with nothing useful in it must not take a step or a money line down with it.
+ */
+async function seatOn(eventId: string, fd: FormData, k = "seat"): Promise<SeatKey> {
+  const wanted = str(fd, k);
+  const store = await getStore();
+  const seats = await store.list("seats", { eventId });
+  if (seats.some((s) => s.key === wanted)) return wanted;
+  return seats.some((s) => s.key === "chair") ? "chair" : (seats[0]?.key ?? "chair");
 }
 
 // Steps are found by a stable key, never by their wording. The old code matched exact titles out
@@ -168,7 +178,7 @@ export async function saveStepText(eventId: string, stepId: string, fd: FormData
     patch.title = title;
   }
   if (fd.has("note")) patch.note = str(fd, "note");
-  if (fd.has("seat")) patch.seatKey = seat(fd);
+  if (fd.has("seat")) patch.seatKey = await seatOn(eventId, fd);
   if (fd.has("stage")) {
     const wanted = str(fd, "stage") as Stage;
     if (STAGES.includes(wanted)) patch.stage = wanted;
@@ -188,7 +198,7 @@ export async function addStep(eventId: string, fd: FormData) {
   const step: Step = {
     id: newId(),
     eventId,
-    seatKey: seat(fd),
+    seatKey: await seatOn(eventId, fd),
     stage: STAGES.includes(stage) ? stage : "plan",
     title,
     note: str(fd, "note"),
@@ -289,7 +299,7 @@ export async function allocateStep(fd: FormData) {
   const eventId = str(fd, "event");
   if (!isEventId(eventId)) return;
   const { store, event } = await openAsOwner(eventId);
-  const seatKey = seat(fd);
+  const seatKey = await seatOn(eventId, fd);
   const choice = str(fd, "step", 300);
   if (!choice) return;
   const cut = choice.indexOf("|");
@@ -334,7 +344,7 @@ export async function allocateStep(fd: FormData) {
 
 export async function fillSeat(eventId: string, fd: FormData) {
   const { store, event, session } = await openAsOwner(eventId);
-  const key = seat(fd);
+  const key = await seatOn(eventId, fd);
   const name = str(fd, "name");
   const email = str(fd, "email").toLowerCase();
   const phone = str(fd, "phone");
@@ -409,7 +419,11 @@ export async function saveSeats(eventId: string, fd: FormData) {
     const wanted = str(fd, `mode-${s.key}`);
     if (!wanted) continue; // not part of this form; leave the row alone
     const mode = SEAT_MODES.includes(wanted as SeatMode) ? (wanted as SeatMode) : s.mode;
-    const name = str(fd, `name-${s.key}`, 40) || null; // empty goes back to Jollimo's name for it
+    // An empty name box means "go back to Jollimo's name for it". A role the committee made up has
+    // no name of Jollimo's to go back to, so for that one an empty box leaves the name as it was:
+    // a role with no name at all cannot be talked about on any page or in any email.
+    const typed = str(fd, `name-${s.key}`, 40);
+    const name = isCoreSeat(s.key) ? typed || null : typed || s.name || null;
     const short = str(fd, `short-${s.key}`, 60) || null; // and the one line under it
     if (mode === s.mode && name === (s.name ?? null) && short === (s.short ?? null)) continue;
     await store.update("seats", s.id, { mode, name, short });
@@ -424,7 +438,7 @@ export async function saveMoneyLine(eventId: string, fd: FormData) {
   const id = str(fd, "id");
   const patch = {
     title: str(fd, "title", 200),
-    seatKey: seat(fd),
+    seatKey: await seatOn(eventId, fd),
     budget: num(fd, "budget"),
     promised: num(fd, "promised"),
     spent: num(fd, "spent"),
@@ -502,7 +516,7 @@ export async function addPromise(eventId: string, fd: FormData) {
   const step: Step = {
     id: newId(),
     eventId,
-    seatKey: seat(fd),
+    seatKey: await seatOn(eventId, fd),
     stage: "plan",
     title: `${who} to ${what}`,
     note: `Promised at ${m.title} on ${longDate(m.date)}.`,
@@ -718,7 +732,7 @@ export async function addSupplier(eventId: string, fd: FormData) {
   if (!name) return;
   const forWhat = str(fd, "forWhat");
   const kind = str(fd, "kind") === "sponsor" ? "sponsor" : "supplier";
-  const seatKey = kind === "sponsor" ? "sponsorship" : seat(fd);
+  const seatKey = kind === "sponsor" ? "sponsorship" : await seatOn(eventId, fd);
   const brief =
     str(fd, "brief") ||
     (kind === "sponsor"
@@ -785,7 +799,7 @@ export async function saveSupplier(eventId: string, fd: FormData) {
     briefText: str(fd, "brief", 4000) || s.briefText,
     quote: quoteRaw ? num(fd, "quote") : s.quote,
     chosen: fd.get("chosen") === "on",
-    seatKey: seat(fd),
+    seatKey: await seatOn(eventId, fd),
   });
   done(eventId);
 }
@@ -825,7 +839,7 @@ export async function addShoppingLine(eventId: string, fd: FormData) {
   await store.insert("shopping_lines", {
     id: newId(),
     eventId,
-    seatKey: seat(fd),
+    seatKey: await seatOn(eventId, fd),
     item,
     quantity: num(fd, "quantity") || 1,
     unit: str(fd, "unit"),
@@ -867,7 +881,7 @@ export async function addPlanB(eventId: string, fd: FormData) {
   const { store } = await open(eventId);
   const problem = str(fd, "problem");
   if (!problem) return;
-  await store.insert("plan_b", { id: newId(), eventId, seatKey: seat(fd), problem, spare: str(fd, "spare"), planB: str(fd, "planB"), ready: false, createdAt: now() });
+  await store.insert("plan_b", { id: newId(), eventId, seatKey: await seatOn(eventId, fd), problem, spare: str(fd, "spare"), planB: str(fd, "planB"), ready: false, createdAt: now() });
   done(eventId);
 }
 
@@ -1064,13 +1078,14 @@ export async function setPersonAdmin(fd: FormData) {
 //
 // Anybody who can open the event can write it, which is deliberately not the same as renaming the
 // role: a name is a label every list and every email uses, and this is the guidance the person doing
-// the job reads. Empty goes back to Jollimo's brief for the role.
+// the job reads. Empty goes back to Jollimo's brief for one of the ten, and to nothing at all for a
+// role the committee made up, because there is nothing of Jollimo's behind it.
 export async function saveSeatBrief(fd: FormData) {
   const eventId = str(fd, "event");
   if (!isEventId(eventId)) return;
   const { store } = await open(eventId);
-  const key = str(fd, "key") as SeatKey;
-  if (!SEAT_KEYS.includes(key)) return;
+  const key = str(fd, "key");
+  // The seat row is the permission slip: it has to be a role on this event, whichever kind it is.
   const seat = await store.findOne("seats", { eventId, key });
   if (!seat) return;
   const brief = str(fd, "brief", 2000) || null;
@@ -1080,7 +1095,7 @@ export async function saveSeatBrief(fd: FormData) {
     // The column arrives with migration 0023. Until somebody runs it, say so rather than throwing.
     return done(eventId, "", "Writing a brief needs a database change that has not been run yet.");
   }
-  done(eventId, "", brief ? "Saved" : "Jollimo's brief is back.");
+  done(eventId, "", brief ? "Saved" : isCoreSeat(key) ? "Jollimo's brief is back." : "That brief is cleared.");
 }
 
 // Clear the what-goes-wrong list, in one press, so a committee can write its own.
@@ -1108,10 +1123,10 @@ export async function clearSeatJobs(fd: FormData) {
   const eventId = str(fd, "event");
   if (!isEventId(eventId)) return;
   const { store } = await openAsOwner(eventId);
-  const key = str(fd, "key") as SeatKey;
-  if (!SEAT_KEYS.includes(key)) return;
-  const seat = await store.findOne("seats", { eventId, key });
-  const role = seat?.name?.trim() || SEATS[key].name;
+  const key = str(fd, "key");
+  const seats = await store.list("seats", { eventId });
+  if (!seats.some((s) => s.key === key)) return;
+  const role = seatLabel(seats, key);
   const steps = await store.list("steps", { eventId });
   const mine = steps.filter((s) => s.seatKey === key && !s.done && !s.droppedAt);
   if (!mine.length) return done(eventId, "", `There was nothing left on ${role}.`);
@@ -1136,37 +1151,81 @@ export async function clearSeatJobs(fd: FormData) {
 //   - Jobs already ticked off. Kept. They happened, they are in the report, and the role still reads
 //     correctly on them through Jollimo's own name for it.
 //
-// A role that has been deleted can be put back from the same page: the ten are Jollimo's, so
-// bringing one back needs nothing but its key.
+// One of Jollimo's ten that has been deleted can be put back from the same page: the ten are
+// Jollimo's, so bringing one back needs nothing but its key. A role the committee made up is only
+// ever theirs, so deleting it is the end of it, and the page says which of the two this is.
 export async function removeSeat(fd: FormData) {
   const eventId = str(fd, "event");
   if (!isEventId(eventId)) return;
   const { store } = await openAsOwner(eventId);
-  const key = str(fd, "key") as SeatKey;
-  if (!SEAT_KEYS.includes(key)) return;
-  const seat = await store.findOne("seats", { eventId, key });
+  const key = str(fd, "key");
+  const seats = await store.list("seats", { eventId });
+  const seat = seats.find((s) => s.key === key);
   if (!seat) return;
+  const role = seatLabel(seats, key);
   const people = await store.list("people", { eventId });
   const holders = seat.personIds.map((id) => personName(people, id)).filter(Boolean);
   if (holders.length) {
-    const role = seat.name?.trim() || SEATS[key].name;
     return done(eventId, "", `${holders.join(" and ")} ${holders.length === 1 ? "is" : "are"} still in ${role}. Take them out first, or set the role to Not needed instead.`);
   }
   const steps = await store.list("steps", { eventId });
   for (const s of steps.filter((x) => x.seatKey === key && !x.done)) await store.remove("steps", s.id);
   await store.remove("seats", seat.id);
-  done(eventId, "", `Deleted ${seat.name?.trim() || SEATS[key].name} from this event.`);
+  done(eventId, "", `Deleted ${role} from this event.`);
 }
 
 export async function restoreSeat(fd: FormData) {
   const eventId = str(fd, "event");
   if (!isEventId(eventId)) return;
   const { store } = await openAsOwner(eventId);
-  const key = str(fd, "key") as SeatKey;
+  // Only Jollimo's ten can be brought back: a key that is not one of them is a role somebody made,
+  // and there is nothing to restore it from.
+  const key = str(fd, "key") as CoreSeatKey;
   if (!SEAT_KEYS.includes(key)) return;
   if (await store.findOne("seats", { eventId, key })) return done(eventId);
   await store.insert("seats", { id: newId(), eventId, key, personIds: [], mode: "in_house", name: null, createdAt: now() });
   done(eventId, "", `${SEATS[key].name} is back.`);
+}
+
+// A role of their own: a person, not a function.
+//
+// Jollimo's ten are jobs — treasurer, safety, programme. A committee often means a person instead:
+// Daniel does the money and the tickets. Renaming one of the ten nearly works, and it is what people
+// do today, but it still carries Jollimo's jobs underneath the new name and the committee then has
+// to clear them out one by one. A seat made here is blank on purpose: a name, a line under it, a
+// brief they write, and no jobs of Jollimo's at all. Jobs can still be given to it from its row.
+//
+// The key is made up rather than typed, so a name with an apostrophe or a space in it cannot produce
+// a key that a url or a form field has to carry. Nought of Jollimo's own keys start with "own-".
+export async function addSeat(fd: FormData) {
+  const eventId = str(fd, "event");
+  if (!isEventId(eventId)) return;
+  const { store } = await openAsOwner(eventId);
+  const name = str(fd, "name", 40);
+  if (!name) return done(eventId, "seats", "Give the role a name and I will make it.");
+  const seats = await store.list("seats", { eventId });
+  // A cap so one event cannot grow a list nobody can read, and so a runaway form cannot fill the
+  // database with rows. Thirty roles is more than a committee of twenty needs.
+  if (seats.length >= 30) return done(eventId, "seats", "That is as many roles as one event can carry.");
+  const key = `own-${newId().slice(0, 8)}`;
+  try {
+    await store.insert("seats", {
+      id: newId(),
+      eventId,
+      key,
+      personIds: [],
+      mode: "in_house",
+      name,
+      short: str(fd, "short", 60) || null,
+      brief: str(fd, "brief", 2000) || null,
+      createdAt: now(),
+    });
+  } catch {
+    // short and brief arrive with migrations 0023 and 0024. Say so rather than throwing: a role of
+    // their own needs a place to keep its words.
+    return done(eventId, "seats", "A role of your own needs a database change that has not been run yet.");
+  }
+  done(eventId, "seats", `${name} is on the sheet. Give it jobs from its row, or leave it empty.`);
 }
 
 export async function closeEvent(eventId: string) {

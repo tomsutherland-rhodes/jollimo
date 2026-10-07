@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { loadEvent, STAGE_LABEL } from "@/lib/events";
-import { SEAT_KEYS, STAGES, type Stage } from "@/lib/types";
+import { STAGES, type Stage } from "@/lib/types";
 import { seatLabel } from "@/lib/seats";
 import { dueLabel } from "@/lib/dates";
 import { PageTitle, SeatTag, Note, Why, Byline } from "@/components/ui";
@@ -15,7 +15,8 @@ export default async function Steps({ params, searchParams }: { params: Promise<
   const b = await loadEvent(id);
   const base = `/e/${id}`;
   const stageFilter = STAGES.includes(stage as Stage) ? (stage as Stage) : null;
-  const seatFilter = SEAT_KEYS.includes(seat as never) ? seat : null;
+  // A filter for any role this event has, including one the committee made up.
+  const seatFilter = seat && b.seats.some((s) => s.key === seat) ? seat : null;
   const steps = b.steps.filter((s) => (!stageFilter || s.stage === stageFilter) && (!seatFilter || s.seatKey === seatFilter));
   const open = steps.filter((s) => !s.done);
   const doneSteps = steps.filter((s) => s.done);

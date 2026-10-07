@@ -16,7 +16,7 @@ import {
 import { EVENT_TYPES } from "./events";
 import type { EventTypeKnowledge, StepTemplate } from "./types";
 
-export { SEATS, seatName } from "./seats";
+export { SEATS, seatName, isCoreSeat, seatDescription } from "./seats";
 export { EVENT_TYPES, EVENT_TYPE_LIST } from "./events";
 export type * from "./types";
 

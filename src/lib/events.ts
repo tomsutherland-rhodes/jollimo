@@ -8,8 +8,9 @@ import { daysToGo, dayNumber, daySpan, isFinished } from "@/lib/dates";
 import { buildWorkers, findWorker, workerLabel, type Worker } from "@/lib/work";
 import { chatFor } from "@/lib/chat";
 import { droppedSteps, liveSteps } from "@/lib/steps";
-// dayOf here would collide with the dayOf this file already computes for the bundle: which day of a
-// multi-day event today is. Two different questions with the same good name, so the import is aliased.
+// orderDay answers a different question from the dayOf this file computes for the bundle, which is
+// which day of a multi-day event today is. Two good names for two different things, so one is aliased.
+import { seatRank } from "@/lib/seats";
 import { dayOf as orderDay } from "@/lib/order";
 
 export interface Bundle {
@@ -155,7 +156,7 @@ async function loadEventUncached(eventId: string): Promise<Bundle> {
   return {
     session,
     event,
-    seats: seats.sort((a, b) => seatOrder(a.key) - seatOrder(b.key)),
+    seats: seats.sort((a, b) => seatRank(a.key) - seatRank(b.key)),
     people: view,
     workers: buildWorkers(event, view, seats),
     steps: liveSteps(steps).sort((a, b) => b.dueDay - a.dueDay),
@@ -187,11 +188,6 @@ async function loadEventUncached(eventId: string): Promise<Bundle> {
     mySeats,
     isOwner,
   };
-}
-
-function seatOrder(k: SeatKey): number {
-  const order: SeatKey[] = ["chair", "secretary", "treasurer", "safety", "ops", "comms", "catering", "programme", "sponsorship", "volunteers"];
-  return order.indexOf(k);
 }
 
 export function surname(name: string): string {

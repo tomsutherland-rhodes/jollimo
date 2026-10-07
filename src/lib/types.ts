@@ -12,7 +12,22 @@ export const SEAT_KEYS = [
   "sponsorship",
   "volunteers",
 ] as const;
-export type SeatKey = (typeof SEAT_KEYS)[number];
+/** One of Jollimo's ten roles: the seats every event starts with. */
+export type CoreSeatKey = (typeof SEAT_KEYS)[number];
+
+/**
+ * A role on one event. One of Jollimo's ten, or one this committee made up.
+ *
+ * Jollimo's ten are functions — treasurer, safety, programme — and a committee often means a person:
+ * Daniel does the money and the tickets. A seat of their own is blank on purpose: a name they chose,
+ * a line under it, a brief they wrote, and none of Jollimo's jobs underneath it. The key is plain
+ * text, so nothing about one needs a change in the database. See addSeat in app/e/[id]/actions.ts.
+ *
+ * The union with `string` is deliberate rather than `= string`: the ten keep their autocomplete and
+ * a typo in one of them is still only caught by the lookups in lib/seats.ts, which fall back to the
+ * seat row and then to nothing rather than to a crash.
+ */
+export type SeatKey = CoreSeatKey | (string & {});
 
 export const SEAT_MODES = ["in_house", "outsourced", "off"] as const;
 export type SeatMode = (typeof SEAT_MODES)[number];

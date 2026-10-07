@@ -11,7 +11,7 @@ import { addDays, todayISO, daysToGo } from "@/lib/dates";
 import { defaultBrief, sponsorBrief } from "@/lib/briefs";
 import { longDate } from "@/lib/dates";
 import { appUrl } from "@/lib/mail";
-import { SEATS } from "@/lib/knowledge";
+import { seatDescription } from "@/lib/knowledge";
 
 const LOCAL_ACCOUNT_ID = "00000000-0000-4000-8000-000000000001";
 const email = (process.env.SEED_EMAIL ?? "joe@jollimo.local").toLowerCase();
@@ -337,7 +337,8 @@ async function seedOne(ex: Example, accountId: string) {
     if (seat) {
       await store.update("seats", seat.id, { personIds: [...seat.personIds, person.id], mode: "in_house" });
       seat.personIds.push(person.id);
-      await store.insert("messages", msg(event, "seat", p.name, p.email, `${event.name}. You are ${SEATS[seat.key].name.toLowerCase()}.`, `Hello ${p.name.split(" ")[0]},\n\nJoe has put you in the ${SEATS[seat.key].name.toLowerCase()} seat for ${event.name} on ${longDate(event.date)}.\n\nHere is the job in plain words. ${SEATS[seat.key].job}\n\nSign in with this email and the event is yours to see. No password.\n\nJollimo`, `${appUrl()}/login`, ago(50)));
+      const desc = seatDescription(seat.key);
+      await store.insert("messages", msg(event, "seat", p.name, p.email, `${event.name}. You are ${desc.name.toLowerCase()}.`, `Hello ${p.name.split(" ")[0]},\n\nJoe has put you in the ${desc.name.toLowerCase()} seat for ${event.name} on ${longDate(event.date)}.\n\nHere is the job in plain words. ${desc.job}\n\nSign in with this email and the event is yours to see. No password.\n\nJollimo`, `${appUrl()}/login`, ago(50)));
     }
   }
 

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { loadEvent, personName, STAGE_LABEL } from "@/lib/events";
-import { catalogue, SEATS, type StepTemplate } from "@/lib/knowledge";
+import { catalogue, SEATS, isCoreSeat, seatDescription, type StepTemplate } from "@/lib/knowledge";
 import { committeeTitle } from "@/lib/committee";
-import { seatLabel, seatShort, seatJob } from "@/lib/seats";
+import { seatJob, seatLabel, seatRank, seatShort } from "@/lib/seats";
 import { dueLabel } from "@/lib/dates";
 import { SEAT_KEYS, SEAT_MODES, type SeatKey, type SeatMode } from "@/lib/types";
 import { PageTitle, Note, Why } from "@/components/ui";
@@ -10,7 +10,7 @@ import { CopyJoinLink } from "@/components/CopyJoinLink";
 import { SaveBar } from "@/components/SaveBar";
 import { Submit } from "@/components/Submit";
 import { AutoSaveForm } from "@/components/AutoSaveForm";
-import { allocateStep, clearSeatJobs, fillSeat, leaveSeat, makeJoinLink, removeSeat, restoreSeat, saveSeats, setPersonAdmin } from "../actions";
+import { addSeat, allocateStep, clearSeatJobs, fillSeat, leaveSeat, makeJoinLink, removeSeat, restoreSeat, saveSeats, setPersonAdmin } from "../actions";
 
 // The ten roles as one sheet, the way a committee would draw them on a whiteboard: a name, who is in
 // it, where it stands and what is still open, so a row can be read across and the roles compared
@@ -35,7 +35,8 @@ const MODE_DOT: Record<SeatMode, string> = {
 type Bundle = Awaited<ReturnType<typeof loadEvent>>;
 
 function RoleRow({ s, b, id, canEdit, sure, extras, usualSeat }: { s: Bundle["seats"][number]; b: Bundle; id: string; canEdit: boolean; sure: string | null; extras: StepTemplate[]; usualSeat: Map<string, SeatKey> }) {
-  const d = SEATS[s.key];
+  const d = seatDescription(s.key);
+  const role = seatLabel(b.seats, s.key);
   const base = `/e/${id}`;
   const holders = s.personIds.map((pid) => {
     const p = b.people.find((x) => x.id === pid);
@@ -60,7 +61,10 @@ function RoleRow({ s, b, id, canEdit, sure, extras, usualSeat }: { s: Bundle["se
   // a retreat is. On those two kinds of event the sheet keeps quiet about the job — unless the
   // committee has written a brief of its own, because their words are theirs, and hiding those
   // would be worse than the noise this is avoiding.
-  const quietAboutTheJob = (b.event.type === "trip" || b.event.type === "retreat") && !s.brief;
+  //
+  // A role the committee made up is the other way round: there is nothing of Jollimo's to show until
+  // they write it, so the sheet keeps quiet rather than offering a blank.
+  const quietAboutTheJob = !s.brief && (!isCoreSeat(s.key) || b.event.type === "trip" || b.event.type === "retreat");
 
   return (
     <tr id={`role-${s.key}`} className={`border-t border-rule align-top ${off ? "opacity-60" : ""}`}>
@@ -72,12 +76,12 @@ function RoleRow({ s, b, id, canEdit, sure, extras, usualSeat }: { s: Bundle["se
               name={`name-${s.key}`}
               className="display-md -mx-2 w-full rounded-lg border border-transparent bg-transparent px-2 py-1 text-xl text-ink outline-none transition-colors hover:border-rule focus:border-ink focus:bg-paper"
               defaultValue={s.name ?? ""}
-              placeholder={d.name}
+              placeholder={d.name || "What this role is called"}
               maxLength={40}
-              aria-label={`What you call the ${d.name} role`}
+              aria-label={`What you call the ${role} role`}
             />
           ) : (
-            <span className="display-md px-2 py-1 text-xl">{seatLabel(b.seats, s.key)}</span>
+            <span className="display-md px-2 py-1 text-xl">{role}</span>
           )}
           {/* The one line under the name, editable in place like the name itself. The box starts
               empty with Jollimo's line as its placeholder, so clearing it is how you hand the words
@@ -90,7 +94,7 @@ function RoleRow({ s, b, id, canEdit, sure, extras, usualSeat }: { s: Bundle["se
               defaultValue={s.short ?? ""}
               placeholder={d.short}
               maxLength={60}
-              aria-label={`The one line under ${seatLabel(b.seats, s.key)}`}
+              aria-label={`The one line under ${role}`}
             />
           ) : (
             <span className="mt-1 text-xs text-muted">{seatShort(b.seats, s.key)}</span>
@@ -131,7 +135,7 @@ function RoleRow({ s, b, id, canEdit, sure, extras, usualSeat }: { s: Bundle["se
                   <span className="flex shrink-0 flex-wrap items-center justify-end gap-2">
                     {h.email ? <CopyJoinLink who={h.name} action={makeJoinLink.bind(null, id, h.id)} /> : null}
                     <form action={leaveSeat.bind(null, id, s.key, h.id)}>
-                      <button className="btn btn-sm" type="submit" aria-label={`Take ${h.name} out of the ${d.name} role`}>
+                      <button className="btn btn-sm" type="submit" aria-label={`Take ${h.name} out of the ${role} role`}>
                         Remove
                       </button>
                     </form>
@@ -173,7 +177,7 @@ function RoleRow({ s, b, id, canEdit, sure, extras, usualSeat }: { s: Bundle["se
               name={`mode-${s.key}`}
               className="field text-sm"
               defaultValue={s.mode}
-              aria-label={`Is ${d.name} needed for this event?`}
+              aria-label={`Is ${role} needed for this event?`}
             >
               {SEAT_MODES.map((m) => (
                 <option key={m} value={m}>{MODE_WORD[m]}</option>
@@ -210,7 +214,8 @@ function RoleRow({ s, b, id, canEdit, sure, extras, usualSeat }: { s: Bundle["se
           sure === s.key ? (
             <div className="mt-3 flex flex-col gap-2">
               <p className="text-xs text-late">
-                Delete {seatLabel(b.seats, s.key)} from this event? Its open jobs go with it. Jobs already ticked off stay. You can put the role back from the bottom of this page.
+                Delete {role} from this event? Its open jobs go with it. Jobs already ticked off stay.{" "}
+                {isCoreSeat(s.key) ? "You can put the role back from the bottom of this page." : "This role is yours, so there is nothing to put back."}
               </p>
               <span className="flex flex-wrap items-center gap-3">
                 <form action={removeSeat}>
@@ -308,10 +313,9 @@ export default async function Seats({ params, searchParams }: { params: Promise<
   const held = b.seats.filter((s) => s.mode === "in_house" && s.personIds.length > 0).length;
   const inPlay = b.seats.filter((s) => s.mode !== "off").length;
   // In play first, in the order the roles are written everywhere else, then the ones this event is
-  // not using.
-  const order = SEAT_KEYS as readonly SeatKey[];
+  // not using. A role the committee made up sits after Jollimo's ten.
   const rows = [...b.seats].sort(
-    (x, y) => Number(x.mode === "off") - Number(y.mode === "off") || order.indexOf(x.key) - order.indexOf(y.key),
+    (x, y) => Number(x.mode === "off") - Number(y.mode === "off") || seatRank(x.key) - seatRank(y.key),
   );
   const unused = b.seats.length - inPlay;
   // The ten are Jollimo's. A committee can delete the ones it does not have, and this is what is
@@ -325,6 +329,7 @@ export default async function Seats({ params, searchParams }: { params: Promise<
         Every event starts with the same ten roles, whether it is a party for twelve or a fair for five hundred. Until you hand one over, you are sitting in it. That is fine for a small do.
         For anything bigger, {held === 0 ? "start handing them over" : `you have handed over ${held} of ${inPlay}`}. A role can have more than one person in it &mdash; two people on catering at a braai is normal.
         Rename any of them to what your committee calls it, set the ones this event does not need to Not needed, give a job to a different role with the dropdown on its row, or delete a role this committee simply does not have. Nothing here is fixed.
+        If your committee thinks in people rather than jobs, add a role of your own at the bottom: it is blank on purpose, with no jobs of Jollimo&apos;s underneath it.
       </Note>
 
       {/* One form for the sheet, with the bar inside it so the bar can see the save in the air. The
@@ -365,6 +370,26 @@ export default async function Seats({ params, searchParams }: { params: Promise<
           {unused === 1 ? "One role is" : `${unused} roles are`} set to Not needed for this event. They stay at the bottom of the sheet, faded, with their brief and their steps
           kept: set one back to Ours to do and it is in play again, everywhere.
         </p>
+      ) : null}
+
+      {/* The ten are functions. A committee that thinks in people — the treasurer's seat is really
+          Daniel, and he does the tickets too — needs a role that is blank on purpose rather than one
+          of Jollimo's jobs with somebody's name typed over the top. */}
+      {canEdit ? (
+        <details className="card flex flex-col gap-3">
+          <summary className="cursor-pointer text-sm font-medium">Add a role of your own</summary>
+          <p className="mt-3 text-sm text-muted">
+            Jollimo&apos;s ten are jobs: chair, treasurer, programme. If your committee thinks in people instead &mdash; Daniel does the money and the tickets &mdash; make a role that is blank on purpose. It has a
+            name, a line under it and a brief you write, and none of Jollimo&apos;s jobs underneath it. Give it jobs from its row whenever you want to.
+          </p>
+          <form action={addSeat} className="mt-3 flex max-w-md flex-col gap-3">
+            <input type="hidden" name="event" value={id} />
+            <input name="name" className="field" placeholder="What you call them, or what they do" maxLength={40} required />
+            <input name="short" className="field" placeholder="One line under it, if you want one" maxLength={60} />
+            <textarea name="brief" className="field min-h-[6rem]" placeholder="What this role is for, in your own words" maxLength={2000} />
+            <Submit className="btn btn-sm btn-solid self-start" busy="Adding&hellip;">Add the role</Submit>
+          </form>
+        </details>
       ) : null}
 
       {/* The roles this event does not have, whether they were deleted or never used. */}

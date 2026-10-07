@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { SeatKey, Stage } from "@/lib/types";
 import { STAGES } from "@/lib/types";
-import { SEATS } from "@/lib/knowledge";
+import { seatName } from "@/lib/knowledge/seats";
 import { STAGE_LABEL } from "@/lib/events";
 import { timeLabel, type Worker } from "@/lib/work";
 
@@ -57,9 +57,10 @@ export function SectionTitle({ children, right }: { children: ReactNode; right?:
 }
 
 export function SeatTag({ seat, label }: { seat: SeatKey; label?: string | null }) {
-  // The label is passed in where the caller has the event's seats, so a renamed role shows its own
-  // name here too. Without it, this falls back to Jollimo's name for the seat.
-  return <span className="eyebrow-pill">{label || SEATS[seat].name}</span>;
+  // The label is passed in where the caller has the event's seats, so a renamed role — or one the
+  // committee made up — shows its own name here too. Without it, this falls back to Jollimo's name
+  // for one of the ten, and to nothing at all for a role that is not one of them.
+  return <span className="eyebrow-pill">{label || seatName(seat)}</span>;
 }
 
 // Who did it, and in what role, and when. Deliberately quiet text rather than a badge

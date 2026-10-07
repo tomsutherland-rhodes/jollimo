@@ -1,7 +1,7 @@
-import type { SeatKey } from "@/lib/types";
+import type { CoreSeatKey, SeatKey } from "@/lib/types";
 import type { SeatDescription } from "./types";
 
-export const SEATS: Record<SeatKey, SeatDescription> = {
+export const SEATS: Record<CoreSeatKey, SeatDescription> = {
   chair: {
     key: "chair",
     name: "Chair",
@@ -74,6 +74,23 @@ export const SEATS: Record<SeatKey, SeatDescription> = {
   },
 };
 
+/** True for the ten Jollimo names itself, as opposed to one a committee made up. */
+export function isCoreSeat(key: SeatKey): key is CoreSeatKey {
+  return Object.prototype.hasOwnProperty.call(SEATS, key);
+}
+
+/**
+ * Jollimo's own description of a role, whichever kind it is.
+ *
+ * A role the committee made up has no words of Jollimo's: everything it says lives on its own seat
+ * row. Anything that needs a label, a line or a brief asks lib/seats.ts, which looks at the row
+ * first and only lands here when there is nothing of the committee's either — so the empty
+ * description below is for a custom seat with a name that was cleared, not for an ordinary one.
+ */
+export function seatDescription(key: SeatKey): SeatDescription {
+  return isCoreSeat(key) ? SEATS[key] : { key, name: "", short: "", job: "", onTheDay: "" };
+}
+
 export function seatName(key: SeatKey): string {
-  return SEATS[key].name;
+  return seatDescription(key).name;
 }

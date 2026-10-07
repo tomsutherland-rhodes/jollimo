@@ -1,6 +1,6 @@
 import { loadEvent, personName } from "@/lib/events";
 import { seatLabel, seatJob } from "@/lib/seats";
-import { SEAT_KEYS, type SeatKey } from "@/lib/types";
+import { type SeatKey } from "@/lib/types";
 import { PageTitle, SeatTag } from "@/components/ui";
 import { Submit } from "@/components/Submit";
 import { fmt } from "@/lib/money";
@@ -12,11 +12,12 @@ import { saveSeatBrief } from "../../actions";
 export default async function RoleBrief({ params, searchParams }: { params: Promise<{ id: string; key: string }>; searchParams: Promise<{ edit?: string }> }) {
   const { id, key } = await params;
   const { edit } = await searchParams;
-  if (!SEAT_KEYS.includes(key as SeatKey)) notFound();
-  const seatKey = key as SeatKey;
   const b = await loadEvent(id);
-  const seat = b.seats.find((s) => s.key === seatKey);
+  // The seat row is the check, rather than a list of Jollimo's ten: any role on this event has a
+  // brief page, including one the committee made up, and a key that is not a role here is a 404.
+  const seat = b.seats.find((s) => s.key === key);
   if (!seat) notFound();
+  const seatKey = key as SeatKey;
 
   // Filter everything by this seat
   const mySteps = b.steps.filter((s) => s.seatKey === seatKey).sort((a, z) => a.dueDay - z.dueDay);
@@ -33,7 +34,13 @@ export default async function RoleBrief({ params, searchParams }: { params: Prom
       <PageTitle eyebrow={`${seatLabel(b.seats, seatKey)} for ${b.event.name}`} title="Your role" />
 
       <div className="card flex flex-col gap-3">
-        <p className="text-lg">{seatJob(b.seats, seatKey)}</p>
+        {/* A role the committee made up has no words of Jollimo's behind it, so an empty brief is
+            said out loud rather than left as a blank line they cannot tell from a fault. */}
+        {seatJob(b.seats, seatKey) ? (
+          <p className="text-lg">{seatJob(b.seats, seatKey)}</p>
+        ) : (
+          <p className="text-lg text-muted">Nothing written for this role yet. Write the brief below and it is what the person in it reads.</p>
+        )}
         {seat.brief ? <p className="text-xs text-muted">Written by {b.event.committeeName ?? "this committee"}, not by Jollimo.</p> : null}
         {holders.length > 0 ? (
           <p className="text-sm text-muted">{holders.map((h) => h.name).join(", ")} {holders.length === 1 ? "is" : "are"} in this seat.</p>
