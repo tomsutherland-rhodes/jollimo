@@ -1,0 +1,188 @@
+JOLLIMO - HANDOVER
+==================
+Written at the end of the session that added role overrides, custom committees, admin, and the
+jobs/plan-B controls. Everything below was true when this was written; verify anything you are
+about to rely on.
+
+
+WHERE THINGS ARE
+----------------
+
+Code       C:\Users\south\Documents\Parent\20 Personal\26 Projects\Event Man Website\jollimo
+Live       https://jollimo.com   (Vercel, builds on every push to main)
+Database   Supabase. Keys are in .env.local: SUPABASE_URL, NEXT_PUBLIC_SUPABASE_URL,
+           SUPABASE_SERVICE_ROLE_KEY, NEXT_PUBLIC_SUPABASE_ANON_KEY.
+           NEXT_PUBLIC_APP_URL in .env.local is http://localhost:3000; the real domain lives in
+           Vercel's environment variables.
+
+Local dev  npm run dev      runs in LOCAL mode: a JSON file, no accounts, always signed in as Joe.
+           npm run seed     puts five example events in it.
+           npm run reset    wipes it.
+           The local store caches the whole database in memory for the life of the process, so a
+           running server never notices a hand-edited .data/jollimo.json, and a second test run
+           against a warm server starts from whatever the first one left behind. Restart it.
+
+Scripts    npm run stripe:check            reports live/test, the account, and puts the S$50 charge
+                                         through (refunded in test).
+           npm run calendar:check [url]   ~53 checks on the calendar files; pass a live feed url and
+                                         it checks the real one over the network.
+           npm run jobs:census            how many jobs each kind of event carries, and which
+                                         families of work have no step at all.
+           npm run jobs:census -- --all   every job, by role.
+
+Tests      They are NOT in the repo. They live in
+           C:\Users\south\Documents\deepseek-harness\default-workspace\*.ps1
+           Each one drives a throwaway copy of the project: robocopy the source, cmd /c mklink /J
+           node_modules back to the real one, its own .data/jollimo.json, its own `next build`, its
+           own server on a spare port. Anything planted in the data must be planted BEFORE the build
+           and the server start, because of the in-memory cache above.
+           The old roles-test.ps1 and roles-pane-test.ps1 were replaced by roles-sheet-test.ps1 and
+           roles-readonly-test.ps1.
+
+
+WHAT THE APP IS
+---------------
+
+Ten roles (seats), seven stages, eighteen kinds of event. An event is stamped from Jollimo's
+knowledge when it is created: steps, a budget, quantities, a what-goes-wrong list, a first running
+order. The knowledge lives in src/lib/knowledge and is the part worth the most.
+
+Numbers, from npm run jobs:census: 43 jobs that every event gets, 50 to 63 on any one event, 187
+distinct jobs in the whole corpus.
+
+Money: a flat S$50 fee. Tickets are Stripe DIRECT CHARGES on the organiser's own Express account, so
+ticket money never passes through Jollimo. JOLLIMO_TICKET_FEE_BPS is 0 unless somebody sets it.
+
+
+ACCESS, AS IT NOW WORKS
+-----------------------
+
+  owner        the account that owns the event. Everything, including the money.
+  seat holder  a person row on the event with a login. Works the event: steps, money, guests,
+               suppliers, tickets. Not the roles, not the event's own details.
+  admin        a person row with is_admin true (migration 0025). Has the owner's powers for that
+               event only. Granted and taken back from the roles sheet: "Let them run it".
+
+Decided in ONE place: accessTo in src/lib/events.ts. That is why handing over admin needed no change
+anywhere else. NOT YET DONE: going live (charges the card on file) and connecting Stripe (decides
+where ticket money lands) are still reachable by an admin. They should be the account owner's only.
+See the list below.
+
+
+OVERRIDES ON A ROLE, PER EVENT
+------------------------------
+
+Three, all on the event's own seat row, all read through one helper each in src/lib/seats.ts, and all
+null meaning "Jollimo's words":
+
+  seats.name    migration 0009   seatLabel()      what the role is called here
+  seats.short   migration 0024   seatShort()      the one line under the name
+  seats.brief   migration 0023   seatJob()        what the role is for, in the committee's words
+
+Jobs on a role can be moved to another role or left out, from the roles sheet's dropdown and the
+to-do list. A job Jollimo wrote is never deleted, only DROPPED: steps.dropped_at (migration 0021),
+shown under "not doing", restorable. A job somebody typed is deleted outright. liveSteps() in
+src/lib/steps.ts is the one place that decides, and it is called by loadEvent plus the three places
+that read steps straight from the store: the work page, the weekly email and the calendar feed.
+
+A trip (event type "trip") stamps no what-goes-wrong list at all; the day page has "Clear the whole
+list" for events that were stamped before that was true. On trips and retreats the roles sheet hides
+"What the job is" unless the committee wrote their own brief.
+
+
+WHAT IS UNFINISHED
+------------------
+
+In the order I would do them.
+
+1. TICKETING OFF AND HIDDEN
+   Asked for and not built. Five pieces, and the last one is the one that matters:
+     - events.ticketing_off (migration 0026), written only when set
+     - hide the Tickets item in EventNav (the nav is a client component; pass it a prop)
+     - stop /e/[id]/ticketing being reachable
+     - the switch on Change the basics, so it can be turned back ON (a hidden page cannot be the
+       way back)
+     - STOP THE PUBLIC SHOP: /p/[token]/tickets and beginOrder in src/lib/ticketing.ts.
+   Do not ship the first four without the fifth: a toggle that hides the page but leaves the public
+   shop live takes money against a decision to stop. Verify a real purchase in test mode.
+
+2. A RUNNING ORDER PER DAY, AND ENDS AT CREATION
+   Two related gaps. The running order is one list per event, so a three-night show has one list for
+   all three nights. And the start form asks for ONE date, so an event is born single-day: today the
+   only way to a multi-day event is Change the basics -> Ends afterwards. Add Ends to the create
+   form, then give each running-order line a day and the page a Day 1 / Day 2 / Day 3 switcher; the
+   day page, the brief and the calendar feed follow.
+   Their trip "Christmas in Shanghai" has no end date, and no event on the live database ever has.
+
+3. THE OWNER'S MONEY STAYS THE OWNER'S
+   goLive (charges the card on file) and startStripeConnect should refuse anybody who is not
+   event.accountId. Both already have event and session in hand. Small.
+
+4. CUSTOM SEATS - a blank role per person
+   This is what the committee model is missing, and what "give every person a seat with blank roles"
+   needs. Jollimo thinks a seat is a FUNCTION; they use it as a PERSON, so they rename the treasurer
+   seat to somebody's name and then have to clear Jollimo's jobs out from under it. A custom seat
+   would be blank on purpose: a name, an optional one-liner, a brief they write, and no Jollimo jobs.
+   The blocker is that SeatKey is a fixed union of ten threaded through the whole app. The work is
+   widening it (Seat.key becomes a string for custom ones) and making every SEATS[key] lookup fall
+   back safely. seatLabel/seatShort/seatJob already centralise most of it. No migration needed: those
+   columns are plain text.
+
+5. SPEED
+   Measured: one Supabase round trip is 460-1500ms (warm ~470ms), eight reads in parallel take
+   2.3s, and a page load does about 17 reads with nothing cached between requests. The live site's
+   first byte is 136ms warm and 1184ms cold.
+   The real fix is not code: the database and the app must be in the same region. Vercel's default
+   function region is iad1 (US East); if Supabase is in Singapore every query costs ~250ms each way,
+   which is what those numbers are. Then, in order: collapse loadEvent's 17 reads into one PostgREST
+   request with embedded resources; trim the roles sheet, which renders a large option list per row.
+
+6. WAITING ON OTHER PEOPLE
+   - Stripe: a TEST secret key and Connect switched on in test mode (they are separate switches),
+     then the webhook signing secret for https://jollimo.com/api/webhooks/stripe and the six events
+     in .env.example. Then npm run stripe:check.
+   - Currency: a Singapore Stripe account cannot take CNY, and Stripe does not onboard mainland
+     China businesses. Three of their events are priced in CNY. Decide before selling tickets for
+     Beijing: charge in SGD, or do not sell tickets there, or use a different entity.
+
+
+MIGRATIONS
+----------
+
+0001 to 0025 are all applied on the live database. There is nothing queued.
+They run them by hand in the Supabase SQL editor; it answers "Success. No rows returned" for DDL.
+
+Deploy safety, learned twice: never make a core write depend on a migration that may not have been
+run. endDate, calendarToken, committeeName, brief and short are therefore written only when they are
+actually set, so stamping an event never mentions those columns. New writes that need a new column
+say so politely instead of throwing: see dropStep, saveSeatBrief, setPersonAdmin.
+
+
+THINGS THAT WILL COST YOU AN HOUR IF YOU DO NOT KNOW THEM
+---------------------------------------------------------
+
+- The local store caches the database in memory. Restart the server, or you are testing a ghost.
+- The project directory is NOT the test harness. It builds with NEXT_PUBLIC_* baked in at build
+  time, so forcing the store back to local at runtime does not work there. Use the harness copy.
+- A server action that was written with .bind(null, id) reaches the browser as an opaque reference
+  that only the client bundle can resolve, so the form dies without JavaScript. dropStep, restoreStep,
+  allocateStep, saveSeatBrief, clearPlanB, clearSeatJobs, removeSeat, restoreSeat and setPersonAdmin
+  take the event id from the form instead, which also makes them testable without a browser.
+- PowerShell, which the tests are written in: "? " after a variable in a double-quoted string is
+  parsed as part of the variable name, so use ${url}?x=y. -Path treats [id] in a path as a wildcard;
+  use -LiteralPath. $home is read-only. Data is a keyword. ConvertTo-Json needs -Depth. Quoted -m
+  messages to git get mangled: write the message to a file and use -F. PowerShell 5.1 reads .ps1 as
+  ANSI, so keep test files ASCII.
+- Next scrolls to the top on navigation, which is why the roles sheet's delete confirm carries
+  scroll={false} and an anchor.
+
+
+WHERE I FELL SHORT
+------------------
+
+- The role brief link on the roles sheet, and the admin permission, were verified by typecheck, lint
+  and a clean build - NOT by rendering the page. I ran my harness budget down. Look at both.
+- A duplicate, email-less "Nikki" person row exists on Christmas in Shanghai. Harmless - nothing
+  holds it - but it will show up in lists of people. Worth tidying.
+- The speed, the public ticket shop, and custom seats are the three places I would expect the next
+  complaint to come from.
