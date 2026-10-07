@@ -71,10 +71,14 @@ export async function accessTo(eventId: string, session: Session): Promise<{ eve
   const event = await store.get("events", eventId);
   if (!event) return null;
   if (event.accountId === session.account.id) return { event, isOwner: true, person: null, needsAttach: false };
+  // Somebody the owner has handed the running of the event to counts as the owner from here on: the
+  // roles, the event's own details, who is on it. This is the one place that decides, which is why
+  // handing it over needs no change anywhere else. What it does not cover is spending the owner's
+  // money, and the two places that do that check the account directly.
   const person = await store.findOne("people", { eventId, userId: session.account.id });
-  if (person) return { event, isOwner: false, person, needsAttach: false };
+  if (person) return { event, isOwner: person.isAdmin === true, person, needsAttach: false };
   const byEmail = await store.findOne("people", { eventId, email: session.email.toLowerCase(), role: "seat" });
-  if (byEmail) return { event, isOwner: false, person: { ...byEmail, userId: session.account.id }, needsAttach: true };
+  if (byEmail) return { event, isOwner: byEmail.isAdmin === true, person: { ...byEmail, userId: session.account.id }, needsAttach: true };
   return null;
 }
 

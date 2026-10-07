@@ -1020,6 +1020,28 @@ export async function saveEvent(eventId: string, fd: FormData) {
   done(eventId, "", "Saved");
 }
 
+// Let somebody run the whole event, not only their own role.
+//
+// A seat holder works the event: the money, the guests, the steps. This is the owner's own power —
+// the roles, the event's own details, who is on it — handed to one person, for this event only. The
+// two things that spend the owner's money stay the owner's: going live charges their card, and the
+// ticket money lands in their Stripe account.
+export async function setPersonAdmin(fd: FormData) {
+  const eventId = str(fd, "event");
+  if (!isEventId(eventId)) return;
+  const { store } = await openAsOwner(eventId);
+  const person = await store.get("people", str(fd, "person"));
+  if (!person || person.eventId !== eventId) return;
+  const admin = fd.get("admin") === "on";
+  try {
+    await store.update("people", person.id, { isAdmin: admin });
+  } catch {
+    // The column arrives with migration 0025. Until somebody runs it, say so rather than throwing.
+    return done(eventId, "", "Handing over the running of an event needs a database change that has not been run yet.");
+  }
+  done(eventId, "", `${person.name} ${admin ? "can run this event now." : "is back to their own role."}`);
+}
+
 // What this role is for, in the committee's own words.
 //
 // Anybody who can open the event can write it, which is deliberately not the same as renaming the

@@ -129,6 +129,10 @@ export interface Seat {
 export type PersonKind = "seat" | "supplier" | "helper";
 
 export interface Person {
+  /** Set when this person can run the whole event rather than only their own role: the roles, the
+   *  event's own details, who is on it. The two things that spend the owner's money stay the
+   *  owner's. False or absent means an ordinary seat holder. See migration 0025. */
+  isAdmin?: boolean;
   id: string;
   eventId: string;
   name: string;

@@ -10,7 +10,7 @@ import { CopyJoinLink } from "@/components/CopyJoinLink";
 import { SaveBar } from "@/components/SaveBar";
 import { Submit } from "@/components/Submit";
 import { AutoSaveForm } from "@/components/AutoSaveForm";
-import { allocateStep, clearSeatJobs, fillSeat, leaveSeat, makeJoinLink, removeSeat, restoreSeat, saveSeats } from "../actions";
+import { allocateStep, clearSeatJobs, fillSeat, leaveSeat, makeJoinLink, removeSeat, restoreSeat, saveSeats, setPersonAdmin } from "../actions";
 
 // The ten roles as one sheet, the way a committee would draw them on a whiteboard: a name, who is in
 // it, where it stands and what is still open, so a row can be read across and the roles compared
@@ -39,7 +39,7 @@ function RoleRow({ s, b, id, canEdit, sure, extras, usualSeat }: { s: Bundle["se
   const base = `/e/${id}`;
   const holders = s.personIds.map((pid) => {
     const p = b.people.find((x) => x.id === pid);
-    return { id: pid, name: personName(b.people, pid), email: p?.email ?? "", phone: p?.phone ?? "" };
+    return { id: pid, name: personName(b.people, pid), email: p?.email ?? "", phone: p?.phone ?? "", admin: p?.isAdmin === true };
   });
   const mine = b.steps.filter((x) => x.seatKey === s.key && !x.done);
   // Jobs that are on this role but were not meant to be: the template puts them somewhere else. Worth
@@ -128,12 +128,21 @@ function RoleRow({ s, b, id, canEdit, sure, extras, usualSeat }: { s: Bundle["se
                   {h.phone ? <span className="text-xs text-muted">{h.phone}</span> : null}
                 </span>
                 {canEdit ? (
-                  <span className="flex shrink-0 items-center gap-2">
+                  <span className="flex shrink-0 flex-wrap items-center justify-end gap-2">
                     {h.email ? <CopyJoinLink who={h.name} action={makeJoinLink.bind(null, id, h.id)} /> : null}
                     <form action={leaveSeat.bind(null, id, s.key, h.id)}>
                       <button className="btn btn-sm" type="submit" aria-label={`Take ${h.name} out of the ${d.name} role`}>
                         Remove
                       </button>
+                    </form>
+                    {/* The owner's own powers, handed to one person, for this event only. */}
+                    <form action={setPersonAdmin}>
+                      <input type="hidden" name="event" value={id} />
+                      <input type="hidden" name="person" value={h.id} />
+                      <input type="hidden" name="admin" value={h.admin ? "" : "on"} />
+                      <Submit className="text-xs text-muted underline underline-offset-4" busy="Saving&hellip;">
+                        {h.admin ? "Their own role only" : "Let them run it"}
+                      </Submit>
                     </form>
                   </span>
                 ) : null}
