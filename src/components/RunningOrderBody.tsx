@@ -9,6 +9,7 @@ import { PrintButton } from "@/components/PrintButton";
 import { SaveBar } from "@/components/SaveBar";
 import { Submit } from "@/components/Submit";
 import { AutoSaveForm } from "@/components/AutoSaveForm";
+import { cap, wordsFor } from "@/lib/words";
 import { addOrderSection, moveOrderSection, removeOrderSection, removeRunningOrder, saveOrderHeadings, saveRunningOrder } from "@/app/e/[id]/actions";
 
 // The running order for one day of the event.
@@ -38,6 +39,8 @@ export function RunningOrderBody({ b, day }: { b: Bundle; day: number }) {
   const multiDay = dayCount > 1;
   const items = orderForDay(b.runningOrder, day, dayCount);
   const sections = sectionsFor(b.event);
+  // What this gathering calls the people who come, for the "who sees this part" wording. See lib/words.ts.
+  const people = wordsFor(b.event.type);
   const title = orderTitle(b.event);
   const canEdit = !b.readOnly && b.isOwner;
   // A new line usually happens during the event itself, so the middle part is where one starts.
@@ -85,7 +88,7 @@ export function RunningOrderBody({ b, day }: { b: Bundle; day: number }) {
             Jollimo divides a day three ways: setting up, the thing itself, and packing down. That is
             wrong for a braai with nothing to pack down, and wrong for a show whose middle part is a
             different show each night. Call this what you call it, cut it into as many parts as your day
-            needs, and say which parts guests see.
+            needs, and say which parts {people.many} see.
           </p>
 
           <form id="order-headings" action={saveOrderHeadings} className="mt-4 flex flex-col gap-3">
@@ -111,7 +114,7 @@ export function RunningOrderBody({ b, day }: { b: Bundle; day: number }) {
                 />
                 <label className="flex items-center gap-2 text-xs text-muted">
                   <input form="order-headings" type="checkbox" name={`guests-${s.key}`} defaultChecked={s.guests} className="w-4 h-4" />
-                  Guests see these
+                  {cap(people.many)} see these
                 </label>
                 {sections.length > 1 ? (
                   <span className="ml-auto flex items-center gap-1">
@@ -143,7 +146,7 @@ export function RunningOrderBody({ b, day }: { b: Bundle; day: number }) {
             <input name="name" className="field sm:w-56" placeholder="Another part of the day" maxLength={40} />
             <label className="flex items-center gap-2 text-xs text-muted">
               <input type="checkbox" name="guests" className="w-4 h-4" />
-              Guests see these
+              {cap(people.many)} see these
             </label>
             <Submit className="btn btn-sm btn-solid" busy="Adding&hellip;">Add a part</Submit>
           </form>

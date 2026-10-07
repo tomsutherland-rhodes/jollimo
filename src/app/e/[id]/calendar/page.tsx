@@ -55,7 +55,7 @@ const WHERE_WORD: Record<DatedEntry["kind"], string> = {
   event: "Open the day",
   meeting: "The meetings",
   deadline: "The to-do list",
-  replies: "The guest list",
+  replies: "Who is coming",
   order: "The running order",
 };
 
@@ -288,7 +288,7 @@ export default async function CalendarPage({ params, searchParams }: { params: P
       <Note
         lead={`${entries.length} dates. ${meetings} meeting${meetings === 1 ? "" : "s"}, ${deadlines} deadline${deadlines === 1 ? "" : "s"} still open${order > 0 ? `, ${order} line${order === 1 ? "" : "s"} of the running order` : ""}, and the day itself.`}
       >
-        Every date this event has, in one place: the meetings, the date guests were asked to reply by, each thing still to be done on the day it is due, and the running order on the day each line is
+        Every date this event has, in one place: the meetings, the date {people.many} were asked to reply by, each thing still to be done on the day it is due, and the running order on the day each line is
         on. Month, week or day, and the arrows move you through time by whichever you are looking at. Press a date to see what is on it and where to go about it. The day itself and the running order
         for it are the two panels below, for whichever date you are looking at.
       </Note>

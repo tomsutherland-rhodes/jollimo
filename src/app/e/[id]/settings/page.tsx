@@ -105,7 +105,7 @@ export default async function Settings({ params, searchParams }: { params: Promi
         <section className="flex flex-col gap-3 pt-6 border-t border-rule">
           <span className="eyebrow">Tickets</span>
           <p className="text-ink-soft">
-            Selling tickets puts a shop on the event&apos;s public page and takes the money into your own Stripe account. Turn it off and the ticket page, the shop and every link to them go: guests
+            Selling tickets puts a shop on the event&apos;s public page and takes the money into your own Stripe account. Turn it off and the ticket page, the shop and every link to them go: {people.many}
             see nothing about tickets at all. Tickets already sold keep working, so the door and the check-in list are unaffected.
           </p>
           {b.event.ticketingOff ? <Notice>Tickets are off for this event.</Notice> : null}

@@ -2,6 +2,7 @@ import { addDays, dateRange, daySpan, lastDay } from "@/lib/dates";
 import { seatLabel } from "@/lib/seats";
 import { dayOf, sectionName, sectionsFor } from "@/lib/order";
 import { appUrl } from "@/lib/mail";
+import { wordsFor } from "@/lib/words";
 import type { CalEntry } from "@/lib/ics";
 import type { Event, Meeting, RunningOrderItem, Seat, SeatKey, Step } from "@/lib/types";
 
@@ -78,7 +79,7 @@ export function committeeEntries(event: Event, steps: Step[], meetings: Meeting[
       date: event.rsvpBy,
       allDay: true,
       title: `Replies by: ${event.name}`,
-      description: "The date guests were asked to answer by.",
+      description: `The date ${wordsFor(event.type).many} were asked to answer by.`,
       url: `${appUrl()}/e/${event.id}/guests`,
     });
   }
