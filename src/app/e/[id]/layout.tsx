@@ -3,7 +3,6 @@ import { Logo } from "@/components/Logo";
 import type { ReactNode } from "react";
 import { loadEvent } from "@/lib/events";
 import { dayLabel } from "@/lib/dates";
-import { orderTitle } from "@/lib/order";
 import { Notice } from "@/components/ui";
 import { EventNav } from "@/components/EventNav";
 import { Reveal } from "@/components/Reveal";
@@ -39,7 +38,7 @@ export default async function EventLayout({ children, params }: { children: Reac
             <Link href="/" className="no-underline text-muted hidden sm:inline">My events</Link>
           </div>
         </div>
-        <EventNav base={base} showTickets={!b.event.ticketingOff} orderWord={orderTitle(b.event)} />
+        <EventNav base={base} showTickets={!b.event.ticketingOff} />
       </header>
       {b.event.trialState === "read_only" ? (
         <div className="px-5 md:px-12 pt-6">

@@ -4,10 +4,12 @@ import { PageTitle, Note, Why } from "@/components/ui";
 import { CopyField } from "@/components/CopyField";
 import { committeeEntries, eventEntry, feedUrl, type DatedEntry } from "@/lib/calendar";
 import { googleUrl, outlookUrl } from "@/lib/ics";
-import { addDays, addMonths, clockTime, dayNumber, lastDay, longDate, shortDate, startOfWeek, todayISO } from "@/lib/dates";
+import { addDays, addMonths, clockTime, dayMonth, dayNumber, lastDay, longDate, shortDate, startOfWeek, todayISO } from "@/lib/dates";
 import { seatLabel } from "@/lib/seats";
-import { orderTitle } from "@/lib/order";
+import { dayDate, orderTitle } from "@/lib/order";
 import { committeeName } from "@/lib/committee";
+import { RunningOrderBody } from "@/components/RunningOrderBody";
+import { DayBody } from "@/components/DayBody";
 import { makeCalendarLink } from "../actions";
 
 // Everything on this event that has a date, read three ways.
@@ -16,6 +18,10 @@ import { makeCalendarLink } from "../actions";
 // smaller views are for going deeper rather than for starting. Moving through time steps by
 // whatever you are looking at — a month in month view, a week in week view, a day in day view —
 // so the arrow does what it looks like it will do.
+//
+// The running order and the day itself are panels at the bottom of this page rather than pages of
+// their own: both are about a date, which is what this page is for, and the two addresses that used to
+// hold them answer with a redirect. Each panel is the day you are looking at, and ?panel= opens one.
 
 const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -41,7 +47,9 @@ const KIND_DOT: Record<DatedEntry["kind"], string> = {
   order: "bg-ink-soft",
 };
 
-// Where you go to do something about each kind of date, and what the button says.
+// Where you go to do something about each kind of date, and what the button says. The day and the
+// running order are panels on this page now, so their button opens the panel for that date instead of
+// leaving: the one thing it must not do is reload the calendar and land somewhere else.
 const WHERE_WORD: Record<DatedEntry["kind"], string> = {
   event: "Open the day",
   meeting: "The meetings",
@@ -50,12 +58,12 @@ const WHERE_WORD: Record<DatedEntry["kind"], string> = {
   order: "The running order",
 };
 
-const WHERE_TO: Record<DatedEntry["kind"], (base: string) => string> = {
-  event: (base) => `${base}/day`,
+const WHERE_TO: Record<DatedEntry["kind"], (base: string, date: string) => string> = {
+  event: (base, date) => `${base}/calendar?view=day&d=${date}&panel=day`,
   meeting: (base) => `${base}/meetings`,
   deadline: (base) => `${base}/steps`,
   replies: (base) => `${base}/guests`,
-  order: (base) => `${base}/running-order`,
+  order: (base, date) => `${base}/calendar?view=day&d=${date}&panel=order`,
 };
 
 function isDay(v: string | undefined): v is string {
@@ -164,7 +172,7 @@ function WeekGrid({ anchor, byDate, eventDates, today, base }: { anchor: string;
               <span className="text-xs text-muted">&mdash;</span>
             ) : (
               items.map((e) => (
-                <Link key={e.uid} href={WHERE_TO[e.kind](base)} className={`no-underline text-sm flex flex-col gap-0.5 ${isEvent ? "text-white" : ""}`}>
+                <Link key={e.uid} href={WHERE_TO[e.kind](base, date)} className={`no-underline text-sm flex flex-col gap-0.5 ${isEvent ? "text-white" : ""}`}>
                   <span className="flex items-center gap-1.5">
                     <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isEvent ? "bg-white" : KIND_DOT[e.kind]}`} />
                     {e.time ? <span className="num text-xs">{clockTime(e.time)}</span> : null}
@@ -203,7 +211,7 @@ function DayPanel({ items, base, seats, orderWord }: { items: DatedEntry[]; base
             </span>
             {e.note ? <span className="text-sm text-muted">{e.note}</span> : null}
             <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <Link href={WHERE_TO[e.kind](base)} className="btn btn-sm">{whereWord(e.kind)}</Link>
+              <Link href={WHERE_TO[e.kind](base, e.date)} className="btn btn-sm">{whereWord(e.kind)}</Link>
               {e.where ? <span className="text-sm text-muted">{e.where}</span> : null}
             </span>
           </div>
@@ -213,7 +221,7 @@ function DayPanel({ items, base, seats, orderWord }: { items: DatedEntry[]; base
   );
 }
 
-export default async function CalendarPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ view?: string; d?: string; day?: string }> }) {
+export default async function CalendarPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ view?: string; d?: string; day?: string; panel?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
   const b = await loadEvent(id);
@@ -262,6 +270,13 @@ export default async function CalendarPage({ params, searchParams }: { params: P
   const coming = dates.filter((d) => d >= today);
   const gone = dates.filter((d) => d < today).reverse();
   const inDay = byDate.get(anchor) ?? [];
+  // Which day of the event the date being looked at is, counting from one, for the two panels below.
+  // A date outside the event's own days - browsing another month - falls back to the first.
+  const calDay = dayNumber(b.event.date, b.event.endDate, anchor) ?? 1;
+  // A panel can be asked for by name, which is how a link lands on the running order with it open
+  // rather than on a closed calendar. The hash in the navbar is no use for this: a # never reaches
+  // the server, so nothing could open the panel before the page was drawn.
+  const panel = sp.panel === "order" || sp.panel === "day" ? sp.panel : null;
 
   return (
     <div className="flex flex-col gap-10">
@@ -270,7 +285,8 @@ export default async function CalendarPage({ params, searchParams }: { params: P
         lead={`${entries.length} dates. ${meetings} meeting${meetings === 1 ? "" : "s"}, ${deadlines} deadline${deadlines === 1 ? "" : "s"} still open${order > 0 ? `, ${order} line${order === 1 ? "" : "s"} of the running order` : ""}, and the day itself.`}
       >
         Every date this event has, in one place: the meetings, the date guests were asked to reply by, each thing still to be done on the day it is due, and the running order on the day each line is
-        on. Month, week or day, and the arrows move you through time by whichever you are looking at. Press a date to see what is on it and where to go about it.
+        on. Month, week or day, and the arrows move you through time by whichever you are looking at. Press a date to see what is on it and where to go about it. The day itself and the running order
+        for it are the two panels below, for whichever date you are looking at.
       </Note>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -301,6 +317,29 @@ export default async function CalendarPage({ params, searchParams }: { params: P
           </span>
         ))}
       </div>
+
+      {/* The two pages that were pages. Both are about the date being looked at, which is why they are
+          here rather than in the navbar, and both start closed so the calendar stays a calendar until
+          somebody wants the detail. ?panel= opens one, which is what an old /running-order or /day
+          link turns into, and what the buttons above the fold point at. */}
+      <details id="running-order" open={panel === "order"} className="card scroll-mt-6">
+        <summary className="cursor-pointer font-medium">
+          {orderTitle(b.event)}
+          {b.dayCount > 1 ? ` · Day ${calDay} of ${b.dayCount} · ${dayMonth(dayDate(b.event, calDay))}` : ""}
+        </summary>
+        <div className="mt-6">
+          <RunningOrderBody b={b} day={calDay} />
+        </div>
+      </details>
+
+      <details id="the-day" open={panel === "day"} className="card scroll-mt-6">
+        <summary className="cursor-pointer font-medium">
+          The day{b.dayCount > 1 ? ` · Day ${calDay} of ${b.dayCount} · ${dayMonth(dayDate(b.event, calDay))}` : ""}
+        </summary>
+        <div className="mt-6">
+          <DayBody b={b} day={calDay} />
+        </div>
+      </details>
 
       {view === "day" ? null : (
         <section className="flex flex-col gap-4">

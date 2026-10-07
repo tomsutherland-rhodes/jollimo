@@ -133,7 +133,10 @@ export function committeeEntries(event: Event, steps: Step[], meetings: Meeting[
       title: r.what,
       description: [who ? seatLabel(seats, who) : r.who, sectionName(sectionsFor(event), r.phase)].filter(Boolean).join(" · ") || undefined,
       seatKey: who,
-      url: `${appUrl()}/e/${event.id}/running-order${span > 1 ? `?day=${day}` : ""}`,
+      // A calendar client opens this when somebody taps the entry, so it points at the panel that
+      // holds the order for that day rather than at the address the running order used to have, which
+      // is a redirect now.
+      url: `${appUrl()}/e/${event.id}/calendar?view=day&d=${date}&panel=order`,
     });
   }
 

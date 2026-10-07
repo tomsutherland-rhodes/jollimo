@@ -9,6 +9,10 @@ import { useToast } from "@/components/ui/toast";
 //
 // Chat sits with the weekly things, so Shopping moved under More: a chat is looked at most days,
 // and shopping is a burst three days before the event.
+//
+// The calendar holds the day itself and the running order now, which is why it is one of the seven and
+// those two are nowhere else: on the day, the calendar is the page you open, and a link to a page that
+// has become a panel would land on a redirect.
 
 const MAIN: { href: string; label: string }[] = [
   { href: "", label: "Home" },
@@ -17,22 +21,20 @@ const MAIN: { href: string; label: string }[] = [
   { href: "money", label: "Money" },
   { href: "guests", label: "Guests" },
   { href: "suppliers", label: "Suppliers" },
-  { href: "day", label: "The day" },
+  { href: "calendar", label: "Calendar" },
 ];
 
 const MORE: { href: string; label: string }[] = [
   { href: "seats", label: "Roles" },
-  { href: "calendar", label: "Calendar" },
   { href: "ticketing", label: "Tickets" },
   { href: "shopping", label: "Shopping" },
   { href: "meetings", label: "Meetings" },
-  { href: "running-order", label: "Running order" },
   { href: "report", label: "Report" },
   { href: "messages", label: "Messages" },
   { href: "settings", label: "Settings" },
 ];
 
-export function EventNav({ base, showTickets = true, orderWord = "Running order" }: { base: string; showTickets?: boolean; orderWord?: string }) {
+export function EventNav({ base, showTickets = true }: { base: string; showTickets?: boolean }) {
   const path = usePathname();
   const params = useSearchParams();
   const { say } = useToast();
@@ -41,10 +43,8 @@ export function EventNav({ base, showTickets = true, orderWord = "Running order"
   if (msg && !said) { setSaid(true); setTimeout(() => say(msg), 100); }
   const current = path === base ? "" : path.startsWith(base + "/") ? path.slice(base.length + 1).split("/")[0] : "";
   // A committee that has turned tickets off has no ticket page, so the item is not in the list at
-  // all. A link to a page that answers 404 is worse than no link. The running order is called
-  // whatever they call it, because a nav that disagrees with the page under it reads as broken.
-  const more = (showTickets ? MORE : MORE.filter((p) => p.href !== "ticketing"))
-    .map((p) => (p.href === "running-order" ? { ...p, label: orderWord } : p));
+  // all. A link to a page that answers 404 is worse than no link.
+  const more = showTickets ? MORE : MORE.filter((p) => p.href !== "ticketing");
   const inMore = more.some((p) => p.href === current);
   const [open, setOpen] = useState(inMore);
   const item = (p: { href: string; label: string }) => (
