@@ -55,6 +55,11 @@ function RoleRow({ s, b, id, canEdit, sure, extras, usualSeat }: { s: Bundle["se
   // Late is the same test the to-do list uses, so the two pages cannot disagree.
   const late = mine.filter((x) => b.toGo >= 0 && x.dueDay > b.toGo).length;
   const off = s.mode === "off";
+  // The ten briefs talk about venues, doors, floats and running orders, which is not what a trip or
+  // a retreat is. On those two kinds of event the sheet keeps quiet about the job — unless the
+  // committee has written a brief of its own, because their words are theirs, and hiding those
+  // would be worse than the noise this is avoiding.
+  const quietAboutTheJob = (b.event.type === "trip" || b.event.type === "retreat") && !s.brief;
 
   return (
     <tr id={`role-${s.key}`} className={`border-t border-rule align-top ${off ? "opacity-60" : ""}`}>
@@ -74,11 +79,13 @@ function RoleRow({ s, b, id, canEdit, sure, extras, usualSeat }: { s: Bundle["se
             <span className="display-md px-2 py-1 text-xl">{seatLabel(b.seats, s.key)}</span>
           )}
           <span className="mt-1 text-xs text-muted">{d.short}</span>
-          <details className="mt-2">
-            <summary className="cursor-pointer text-xs text-muted hover:text-ink">What the job is</summary>
-            <p className="mt-2 max-w-md text-sm text-ink-soft">{seatJob(b.seats, s.key)}</p>
-            <p className="mt-2 text-xs text-muted">{s.brief ? "In your committee's words." : "Jollimo's words for this role."}</p>
-          </details>
+          {quietAboutTheJob ? null : (
+            <details className="mt-2">
+              <summary className="cursor-pointer text-xs text-muted hover:text-ink">What the job is</summary>
+              <p className="mt-2 max-w-md text-sm text-ink-soft">{seatJob(b.seats, s.key)}</p>
+              <p className="mt-2 text-xs text-muted">{s.brief ? "In your committee's words." : "Jollimo's words for this role."}</p>
+            </details>
+          )}
           <Link href={`${base}/seats/${s.key}`} className="mt-2 text-xs text-muted underline underline-offset-4 hover:text-ink">
             Your role brief
           </Link>
