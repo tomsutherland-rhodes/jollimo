@@ -1,7 +1,7 @@
 import { DEFAULT_SLUG, PACKS, findPack } from "@trips/index";
 import { canSee, checkAccess, type Denial } from "./access";
 import { buildTrip } from "./trip";
-import type { Trip, TripPack } from "./types";
+import type { Trip, TripPack, TripRegistryEntry } from "./types";
 
 // Reading the trips the app ships.
 //
@@ -31,6 +31,20 @@ export function getTrip(slug: string): Trip | null {
 /** Every trip this address may see, built and ready. The access check is not optional here. */
 export function tripsFor(email: string | null | undefined): Trip[] {
   return PACKS.filter((p) => canSee(p, email)).map(buildTrip);
+}
+
+/**
+ * The trips to offer in the switcher.
+ *
+ * Filtered by access as well, and that is the point: a switcher listing a trip somebody cannot open
+ * would leak the fact that it exists, and its name, to somebody it is not for.
+ */
+export function registryFor(email: string | null | undefined): TripRegistryEntry[] {
+  return PACKS.filter((p) => canSee(p, email)).map((p) => ({
+    slug: p.slug,
+    name: p.name,
+    tagline: p.tagline,
+  }));
 }
 
 export type TripResult =

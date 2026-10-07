@@ -12,6 +12,9 @@ export default defineConfig({
       "@trips": path.resolve(here, "trips"),
     },
   },
+  // tsconfig keeps jsx as "preserve" because Next requires it, so the transform has to be told to
+  // compile JSX itself. Vitest 5 transforms with oxc rather than esbuild, hence the option name.
+  oxc: { jsx: { runtime: "automatic" } },
   test: {
     include: ["tests/**/*.test.ts", "tests/**/*.test.tsx"],
     environment: "node",

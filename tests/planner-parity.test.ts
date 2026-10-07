@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { computeBudget } from "@/lib/planner/budget";
+import { buildRouteStops } from "@/lib/planner/summary";
 import { buildTrip } from "@/lib/planner/trip";
 import lisbon from "@trips/lisbon-porto/trip";
 
@@ -108,6 +109,19 @@ describe.skipIf(!available)("the port against the prototype", () => {
     // Every day of the trip reached the budget page's day-by-day table.
     for (let n = 1; n <= mine.totalDays; n++) {
       expect(pageText, `day ${n} missing from the rendered page`).toContain(mine.fmt(mine.dateForDay(n), "short"));
+    }
+  });
+
+  it("draws the same route", () => {
+    // The route cards come from a function the prototype kept inside its page renderer, so this
+    // compares against the route it actually drew: "Days 1–2 Lisbon", "Day 3 Sintra", and so on.
+    const overview = runPage({ root: PROTOTYPE, htmlFile: "index.html", trip: "lisbon-porto" });
+    const drawn = serialize(overview.document.body);
+    const stops = buildRouteStops(mine);
+    expect(stops.length).toBeGreaterThan(1);
+    for (const stop of stops) {
+      expect(drawn, `${stop.when} ${stop.place}`).toContain(stop.place);
+      expect(drawn, `${stop.when} for ${stop.place}`).toContain(stop.when);
     }
   });
 });
