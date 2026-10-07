@@ -53,9 +53,11 @@ Tests      They are NOT in the repo. They live in
            days-test.ps1 (Ends at creation, a running order for each day, and the calendar feed),
            custom-seats-test.ps1 (a role of the committee's own, and one that stands in for a job),
            tickets-test.ps1 (who may spend the owner's money, tickets off, and the currency the shop
-           cannot take). tickets-test needs -FakeStripe, because the controls it presses only render
-           when Stripe is configured; the switch writes a fake server-only key into the copy's
-           .env.local and nothing is ever sent to Stripe.
+           cannot take), currency-test.ps1 (an event whose money is in two currencies: the budget
+           stays in yuan, the tickets are sold in dollars, and nothing is ever converted).
+           tickets-test needs -FakeStripe, because the controls it presses only render when Stripe is
+           configured; the switch writes a fake server-only key into the copy's .env.local and nothing
+           is ever sent to Stripe.
 
 
 WHAT THE APP IS
@@ -70,6 +72,9 @@ distinct jobs in the whole corpus.
 
 Money: a flat S$50 fee. Tickets are Stripe DIRECT CHARGES on the organiser's own Express account, so
 ticket money never passes through Jollimo. JOLLIMO_TICKET_FEE_BPS is 0 unless somebody sets it.
+
+An event's money does not have to be in one currency. Every amount carries the one it is actually in
+(see 3b below), and the two are never converted or added together.
 
 
 ACCESS, AS IT NOW WORKS
@@ -146,13 +151,27 @@ In the order I would do them.
    See ACCESS above. goLive, retryFeeAction and startStripeConnect all refuse anybody who is not
    event.accountId, and the controls are not offered to an admin.
 
-3b. THE CURRENCY THE SHOP CANNOT TAKE - DONE (024ad7e)
-   A Singapore Stripe account cannot take CNY, which three of their events are priced in, so
-   ticketsSellableIn in lib/ticketing.ts refuses before anything is written: the ticket page says it,
-   the public page stops linking to a shop, the shop says it, and beginOrder refuses. The list is
-   CURRENCIES_TICKETS_CANNOT_USE, one line, next to a comment saying why. Stripe is still the final
-   authority and its own refusal is passed on. What is left is the decision: charge in SGD, or do not
-   sell tickets for Beijing.
+3b. THE CURRENCY THE SHOP CANNOT TAKE - SOLVED PROPERLY (d699ead, on top of 024ad7e)
+   First the blunt guard: a Singapore Stripe account cannot take CNY, which three of their events are
+   priced in, so ticketsSellableIn in lib/ticketing.ts refuses before anything is written. That is
+   still there, and Stripe is still the final authority.
+
+   But the real answer is not to refuse the event, it is to let the money be in two currencies. A
+   committee in Beijing spends yuan and can only be paid in dollars, so money_lines, ticket_tiers and
+   ticket_orders now carry the currency they are actually in (migration 0029), null meaning the
+   event's own. Nothing is converted anywhere: moneyByCurrency in lib/money.ts groups by currency,
+   the plan and its verdict are the event's own currency, and anything else gets its own block on the
+   money page, its own table in the report, and its own sentence. So the answer to "charge in SGD, or
+   do not sell tickets for Beijing" is now BOTH: price the ticket in SGD and keep the budget in yuan.
+
+   Which tickets can be sold is a fact about each ticket rather than the event, so a yuan event sells
+   a Singapore-dollar ticket and still refuses the yuan one. One card charge has one currency, so a
+   basket mixing two sellable currencies is refused with the reason.
+
+   The converter question, answered and to be left alone: a converter was considered and rejected. A
+   number that was really paid in yuan, converted to dollars, matches no receipt, drifts with the
+   rate, and cannot be added to the other currency anyway. If somebody asks for one again, the answer
+   is this paragraph.
 
 4. CUSTOM SEATS - DONE (e3311e3)
    The sheet has "Add a role of your own": a name, a one-liner and a brief they write, and no jobs of
@@ -205,17 +224,21 @@ In the order I would do them.
 MIGRATIONS
 ----------
 
-0001 to 0025 are all applied on the live database. These three are WRITTEN AND NOT YET APPLIED:
+0001 to 0028 are all applied on the live database, and 0026, 0027 and 0028 were verified column by
+column on 7 October (verify-migrations.mjs in the harness workspace selects each one and counts the
+rows that carry a value, which is the only answer the SQL editor's "Success. No rows returned" cannot
+give). There is ONE written and not yet applied:
 
-  0026_ticketing_off.sql       events.ticketing_off      needed before anybody turns tickets off
-  0027_running_order_day.sql   running_order.day         needed before a line goes on a day of a
-                                                         multi-day event
-  0028_seat_based_on.sql       seats.based_on            needed before a made-up role can say which
-                                                         of the ten it stands in for
+  0029_money_currency.sql   money_lines.currency,      needed before any amount can be in a currency
+                            ticket_tiers.currency,     other than the event's. It also rewrites
+                            ticket_orders.currency     Jollimo's fee lines to the S$50 they are
+                                                       charged in, from the converted figure they were
+                                                       stamped with.
 
-Each is a single nullable column, so nothing needs backfilling and each is safe to run twice. Until
-they are run, the one action that needs each says so politely rather than throwing, and everything
-else on the page still works.
+Every column is nullable, so nothing needs backfilling and the file is safe to run twice. 0029 is the
+one with data in it, and that update is a correction rather than a change: a yuan event's fee line has
+read Y260 for a S$50 charge since the beginning. Until it is run, the one action that needs it says so
+politely rather than throwing, and everything else on the page still works.
 
 They run them by hand in the Supabase SQL editor; it answers "Success. No rows returned" for DDL -
 which is also what it says for a statement that matched nothing, so if it matters, check the column
@@ -244,7 +267,14 @@ THINGS THAT WILL COST YOU AN HOUR IF YOU DO NOT KNOW THEM
   parsed as part of the variable name, so use ${url}?x=y. -Path treats [id] in a path as a wildcard;
   use -LiteralPath. $home is read-only. Data is a keyword. ConvertTo-Json needs -Depth. Quoted -m
   messages to git get mangled: write the message to a file and use -F. PowerShell 5.1 reads .ps1 as
-  ANSI, so keep test files ASCII.
+  ANSI, so keep test files ASCII - and that includes the money: a yuan sign written into a test file
+  arrives as garbage, so build it from its code point instead ([string][char]0xA5, which is what
+  CURRENCY_SYMBOL says for CNY). "S$50" inside a double-quoted string loses the "$50" to
+  interpolation; use single quotes or ${}.
+- A hashtable assigned to another variable is the same hashtable, so a form borrowed from a page and
+  changed for one POST is still changed for the next one. That is how a test asked for a Yuan ticket
+  and got "Ticket type not found" - it was still carrying the dollar ticket from the section before,
+  from another event. Clone it: $f = @{}; foreach ($k in $src.Keys) { $f[$k] = $src[$k] }.
 - Set-Content in PowerShell 5.1 writes ANSI, not UTF-8. A `(Get-Content -Raw) -replace ... | Set-Content`
   round trip on a source file therefore turns every em dash into mojibake, typecheck and lint still
   pass, and `next build` fails with "stream did not contain valid UTF-8". Edit source files with the
