@@ -249,6 +249,10 @@ export function RunningOrderBody({ b, day }: { b: Bundle; day: number }) {
               move={moveActivity}
               setGoing={setActivityGoing}
             />
+            <p className="mt-3 text-xs text-muted">
+              What the optional parts add up to, and who owes what for them, is on{" "}
+              <Link href={`/e/${id}/money`} className="underline">the money page</Link>.
+            </p>
           </div>
         </details>
       ) : null}

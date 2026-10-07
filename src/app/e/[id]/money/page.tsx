@@ -2,6 +2,7 @@ import Link from "next/link";
 import { loadEvent } from "@/lib/events";
 import { seatLabel } from "@/lib/seats";
 import { fmt, lineCurrency, moneyByCurrency, verdict } from "@/lib/money";
+import { breakaway, breakawayShares, goingLabel } from "@/lib/order";
 import { CURRENCIES, type Currency, type MoneyDirection, type MoneyLine, type SeatKey } from "@/lib/types";
 import { PageTitle, Note, Why } from "@/components/ui";
 import { approveBudget, removeMoneyLine, saveMoneyLine } from "../actions";
@@ -84,6 +85,13 @@ export default async function Money({ params }: { params: Promise<{ id: string }
   const out = b.money.filter((l) => l.direction === "out");
   const inn = b.money.filter((l) => l.direction === "in");
   const approved = b.steps.find((s) => s.title === "Approve the budget")?.done ?? false;
+  // The optional parts of the plan and what they come to. See breakaway in lib/order.ts.
+  const breakRows = breakaway(b.runningOrder, b.guests, b.money, cur, b.dayCount);
+  const breakShares = breakawayShares(breakRows);
+  const breakTotals = [...breakRows.reduce((m, row) => {
+    if (row.budget) m.set(row.currency, (m.get(row.currency) ?? 0) + row.budget);
+    return m;
+  }, new Map<Currency, number>()).entries()];
 
   return (
     <div className="flex flex-col gap-10">
@@ -108,6 +116,59 @@ export default async function Money({ params }: { params: Promise<{ id: string }
         <div className="card flex flex-col gap-1"><span className="eyebrow">Agreed, not paid</span><span className="display-md text-3xl num">{fmt(t.promisedOut, cur)}</span></div>
         <div className="card flex flex-col gap-1"><span className="eyebrow">{t.budgetIn > 0 ? "Coming in" : "Still to spend"}</span><span className="display-md text-3xl num">{t.budgetIn > 0 ? `${fmt(t.received, cur)} of ${fmt(t.budgetIn, cur)}` : fmt(t.stillToPay, cur)}</span></div>
       </div>
+
+      {/* The breakaway budgets. The optional parts of a plan, what each costs, who is in it, and what
+          that comes to for each of them - the money that only some people are in for, which is the
+          whole point of a set with choices in it. The shared costs are ordinary lines in the tables
+          below, and nothing here invents a rule for splitting those. */}
+      {breakRows.length > 0 ? (
+        <section className="card flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <span className="eyebrow">Breakaway budgets</span>
+            <p className="text-sm text-muted">
+              The optional parts of this plan. Each one&apos;s budget is split across the people doing it, so the more who come, the less each pays. The shared costs are in the tables below.
+            </p>
+          </div>
+          <div className="rule-top">
+            {breakRows.map((row) => (
+              <div key={row.item.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2 border-b border-rule text-sm">
+                <span className="num text-muted">
+                  {b.dayCount > 1 ? `Day ${row.day} · ` : ""}
+                  {row.item.time}
+                </span>
+                <span className="flex-1 font-medium">{row.item.what}</span>
+                <span className="text-muted">{goingLabel(row.item, b.guests)}</span>
+                <span className="num">{row.budget ? fmt(row.budget, row.currency) : <span className="text-muted">not costed yet</span>}</span>
+                <span className="num">{row.each ? `${fmt(row.each, row.currency)} each` : <span className="text-muted">—</span>}</span>
+              </div>
+            ))}
+          </div>
+          {breakTotals.length > 0 ? (
+            <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+              {breakTotals.map(([currency, total]) => (
+                <span key={currency}>
+                  <span className="text-muted">The optional parts add up to </span>
+                  <span className="font-medium num">{fmt(total, currency)}</span>
+                </span>
+              ))}
+            </div>
+          ) : null}
+          {breakShares.length > 0 ? (
+            <div className="flex flex-col gap-1">
+              <span className="eyebrow pt-2">Who owes what for the optional parts</span>
+              {breakShares.map((s) => (
+                <div key={`${s.traveller.id}-${s.currency}`} className="row text-sm">
+                  <span>{s.traveller.name}</span>
+                  <span className="num">
+                    {fmt(s.total, s.currency)} <span className="text-muted">· {s.count} {s.count === 1 ? "activity" : "activities"}</span>
+                  </span>
+                </div>
+              ))}
+              <span className="pt-1 text-xs text-muted">Only what they chose. Everybody who is coming also shares the costs in the tables below.</span>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
 
       {/* Money in another currency, kept apart on purpose. There is no rate that would be true: the
           money that went out was paid in one currency and the money that came in arrived in another,

@@ -1,5 +1,6 @@
 import { addDays, dayMonth } from "@/lib/dates";
-import type { Event, Guest, OrderSection, RunningOrderItem } from "@/lib/types";
+import { lineCurrency } from "@/lib/money";
+import type { Currency, Event, Guest, MoneyLine, OrderSection, RunningOrderItem } from "@/lib/types";
 
 // A running order, divided up two ways.
 //
@@ -152,4 +153,71 @@ export function goingLabel(item: Pick<RunningOrderItem, "signup" | "goingIds">, 
 export function perHead(budget: number | null | undefined, people: number): number | null {
   if (!budget || budget <= 0 || people <= 0) return null;
   return budget / people;
+}
+
+/** One optional activity, its budget, and who is in it. The unit the breakaway tracker is made of. */
+export interface BreakawayRow {
+  item: RunningOrderItem;
+  /** Null when nobody has costed it yet, which is worth showing rather than hiding. */
+  budget: number | null;
+  currency: Currency;
+  rows: Guest[];
+  people: number;
+  /** What that comes to for each person in it. Null when there is no budget or nobody is in. */
+  each: number | null;
+  day: number;
+}
+
+/**
+ * The breakaway budgets: the optional parts of a plan, what each costs, and who is in them.
+ *
+ * This is the money that only some people are in for, which is the whole point of a set with choices in
+ * it. The shared costs - the coach, the rooms, the group dinners - are ordinary money lines and live in
+ * the tables below; nothing here invents a rule for splitting those.
+ */
+export function breakaway(
+  items: RunningOrderItem[],
+  travellers: Guest[],
+  money: MoneyLine[],
+  eventCurrency: Currency,
+  dayCount = 1,
+): BreakawayRow[] {
+  return items
+    .filter((r) => r.signup)
+    .sort((a, b) => dayOf(a, dayCount) - dayOf(b, dayCount) || a.time.localeCompare(b.time))
+    .map((item) => {
+      const line = money.find((l) => l.activityId === item.id);
+      const budget = line && line.budget > 0 ? line.budget : null;
+      const going = activityGoing(item, travellers);
+      return {
+        item,
+        budget,
+        currency: line ? lineCurrency(line, eventCurrency) : eventCurrency,
+        rows: going.rows,
+        people: going.people,
+        each: perHead(budget, going.people),
+        day: dayOf(item, dayCount),
+      };
+    });
+}
+
+/**
+ * What each traveller owes for the optional parts they are in, kept per currency.
+ *
+ * Two currencies are never added together here either: somebody in for a yuan activity and a
+ * Singapore-dollar one owes one of each, and the page says so rather than inventing a rate.
+ */
+export function breakawayShares(rows: BreakawayRow[]): { traveller: Guest; currency: Currency; count: number; total: number }[] {
+  const out = new Map<string, { traveller: Guest; currency: Currency; count: number; total: number }>();
+  for (const row of rows) {
+    if (!row.each) continue;
+    for (const g of row.rows) {
+      const key = `${g.id}:${row.currency}`;
+      const mine = out.get(key) ?? { traveller: g, currency: row.currency, count: 0, total: 0 };
+      mine.count += 1;
+      mine.total += row.each;
+      out.set(key, mine);
+    }
+  }
+  return [...out.values()].sort((a, b) => b.total - a.total);
 }
