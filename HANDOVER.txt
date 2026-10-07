@@ -1,8 +1,11 @@
 JOLLIMO - HANDOVER
 ==================
-Written at the end of the session that added role overrides, custom committees, admin, and the
-jobs/plan-B controls. Everything below was true when this was written; verify anything you are
-about to rely on.
+Written at the end of the session that fixed the clock, fixed the first event anybody makes, built
+a "what is on now" strip and then deleted it again, and took travel out of the app entirely.
+Everything below was true when this was written; verify anything you are about to rely on.
+
+The handover this replaces is at 33d1761. Read it for the two outside reviews it points at and for
+the shape of the app, which has not changed; read this one for what is true now.
 
 
 WHERE THINGS ARE
@@ -10,197 +13,201 @@ WHERE THINGS ARE
 
 Code       C:\Users\south\Documents\Parent\20 Personal\26 Projects\Event Man Website\jollimo
 Live       https://jollimo.com   (Vercel, builds on every push to main)
-
-THE WORDS CHANGE WITH THE GATHERING
-
-src/lib/words.ts holds one row per kind of gathering: what its people are called (guests, travellers,
-delegates, runners, visitors), and, where it is not a committee, what the people running it are called
-(your group, the team). Everything Joe reads goes through it - the navbar, the people page, the
-calendar's buttons, the settings, the messages page, the shop, the roles sheet - and so does the copy
-Jollimo writes for itself, because knowledge templates say {people} and {person} and the word is filled
-in when the event is stamped (steps, plans) or when it is rendered (the roles sheet, the briefs).
-
-That is the whole trick, and it is worth keeping: NEUTRAL CHROME, SPECIFIC KNOWLEDGE. A trip's jobs are
-still about transport, deposits and a headcount at every stop, and a braai's are still about ice. Only
-the noun moves. Do not let a change here generalise the advice - the knowledge being specific is the
-part worth the most.
-
-Where it came from: "travel doesn't have guests, and it makes more sense to think of Jollimo as a
-planner than as a committee engine." The rest of that framing - seat for a job, the path for the plan,
-the door for arrivals - is the top three findings in JOE-PUBLIC-REVIEW.md and should be done once, on
-its own, across the whole app rather than piecemeal.
-
-THE NEXT WORK IS IN JOE-PUBLIC-REVIEW.md, IN THIS FOLDER. It is a walk through the app as an ordinary
-person, page by page, with the twelve confusions that matter ranked by how lost somebody feels and the
-smallest fix for each, then the rest by area. Read the "Claims I checked and threw out" section before
-acting on anything: it lists the apparent bugs that were not, and why - including two that were
-artefacts of the review tooling rather than the app.
-
-DEPLOYED 7 OCTOBER, commit 85dad70 and verified live rather than assumed: the per-amount currency
-model, the running order's own words and parts, Sage's five notes, and the day and running order
-becoming panels on the calendar. How it was checked, so the next session can repeat it: the committee
-feed changed its running order links to /calendar?...&panel=order about a minute after the push and
-stopped pointing at /running-order; every live event's fee line reads SGD 50; and on the two events
-that are live, every guest-facing line is on the public page with not one setup or pack-down line
-leaked. Sage's 30 Birthday is is_live false, so its public page is the invitation only - that is by
-design and not a fault. NOT verified, because it needs a login: how the money page draws the SGD block
-and how the calendar's two panels look with real data. MIGRATIONS 0029 and 0030 are both applied and
-verified (verify-migrations.mjs in the harness workspace, which asks the database rather than trusting
-"Success. No rows returned").
-Database   Supabase. Keys are in .env.local: SUPABASE_URL, NEXT_PUBLIC_SUPABASE_URL,
+Database   Supabase. Keys in .env.local: SUPABASE_URL, NEXT_PUBLIC_SUPABASE_URL,
            SUPABASE_SERVICE_ROLE_KEY, NEXT_PUBLIC_SUPABASE_ANON_KEY.
            NEXT_PUBLIC_APP_URL in .env.local is http://localhost:3000; the real domain lives in
            Vercel's environment variables.
 
-Local dev  npm run dev      runs in LOCAL mode: a JSON file, no accounts, always signed in as Joe.
-           npm run seed     puts five example events in it.
-           npm run reset    wipes it.
+Local dev  npm run dev      LOCAL mode: a JSON file, no accounts, always signed in as Joe.
+           npm run seed     five example events.   npm run reset  wipes it.
            The local store caches the whole database in memory for the life of the process, so a
-           running server never notices a hand-edited .data/jollimo.json, and a second test run
-           against a warm server starts from whatever the first one left behind. Restart it.
+           running server never notices a hand-edited .data/jollimo.json. Restart it.
 
-Scripts    npm run stripe:check            reports live/test, the account, and puts the S$50 charge
-                                         through (refunded in test).
-           npm run calendar:check [url]   ~53 checks on the calendar files; pass a live feed url and
-                                         it checks the real one over the network.
-           npm run jobs:census            how many jobs each kind of event carries, and which
-                                         families of work have no step at all.
-           npm run jobs:census -- --all   every job, by role.
+Scripts    npm run migrate:check   NEW THIS SESSION. Reads supabase/migrations/*.sql and asks the
+                                  live database for every table, column, type and rename in them.
+                                  Read only. 39 columns, 20 tables, 1 rename, from 31 files.
+           npm run calendar:check ~53 checks on the calendar files.
+           npm run stripe:check   live/test, the account, and puts the S$50 charge through.
+           npm run jobs:census    jobs per kind of event, and the whole corpus.
+           (npm run now:check existed for one commit and went with the strip.)
 
 Tests      They are NOT in the repo. They live in
            C:\Users\south\Documents\deepseek-harness\default-workspace\*.ps1
-           Each one drives a throwaway copy of the project: robocopy the source, cmd /c mklink /J
-           node_modules back to the real one, its own .data/jollimo.json, its own `next build`, its
-           own server on a spare port. Anything planted in the data must be planted BEFORE the build
-           and the server start, because of the in-memory cache above.
-           The old roles-test.ps1 and roles-pane-test.ps1 were replaced by roles-sheet-test.ps1 and
-           roles-readonly-test.ps1.
+           and drive a throwaway copy: sweep-make.ps1 copies the project, seeds it, plants
+           fixtures, builds it; sweep-run.ps1 starts it on a spare port, runs one test, stops it.
 
-           Driving one, as of 7 October: sweep-run.ps1 -Port 3123 -Plant plant-days.mjs -Test
-           days-test.ps1 -Fresh copies the project into %TEMP%\jollimo-sweep, seeds it, plants the
-           fixtures, builds it, starts it on that port, runs the test and stops it. -SkipBuild reuses
-           the build already in the copy and -Fresh empties the database first. Run scripts as
-           powershell -ExecutionPolicy Bypass -File: this machine's policy refuses an unsigned .ps1
-           otherwise, and a native command's stderr becomes a terminating error under
-           ErrorActionPreference = Stop, which is how a refused mklink and node's ".env.local not
-           found" warning killed two runs before they started. If mklink is refused, sweep-make.ps1
-           copies node_modules instead; that is the slow first run and nothing else.
+           CHANGED THIS SESSION, and all three matter:
+             - sweep-make.ps1 now takes -Port and writes the copy a one-line .env.local holding its
+               own origin, so the app stops printing localhost:3000 links in the copy. This is what
+               the organiser's "the link you gave me is dead" finding actually was.
+             - sweep-make.ps1 now MIRRORS src/ and scripts/: robocopy /E copies what is there and
+               never removes what is not, so a deleted file used to linger in the copy, still get
+               typechecked, and fail the copy's build while the project built clean.
+             - words-test.ps1 reads the data file as UTF-8 rather than with Get-Content -Raw.
 
-           Written on 7 October: verify-roles-test.ps1 (the role brief link and the admin permission),
-           days-test.ps1 (Ends at creation, a running order for each day, and the calendar feed),
-           custom-seats-test.ps1 (a role of the committee's own, and one that stands in for a job),
-           tickets-test.ps1 (who may spend the owner's money, tickets off, and the currency the shop
-           cannot take), currency-test.ps1 (an event whose money is in two currencies: the budget
-           stays in yuan, the tickets are sold in dollars, and nothing is ever converted),
-           order-sections-test.ps1 (renaming the running order and its parts, adding, moving and
-           removing a part, and which parts guests see), words-test.ps1 (a trip that says travellers
-           and your group, a wedding that says guests and the committee, and no {people} ever reaching
-           a page unfilled), activities-test.ps1 (a weekend away as a set: a day at a time, an optional
-           activity's own budget as a money line, a traveller joining from their own link and leaving
-           again, a whole-group activity refusing to be joined, a trip made today arriving as three
-           days with two alternatives in it, and the board carrying the days, hours, blocks and names
-           that the two gestures need).
-           tickets-test needs -FakeStripe, because the controls it presses only render when Stripe is
-           configured; the switch writes a fake server-only key into the copy's .env.local and nothing
-           is ever sent to Stripe.
+           DELETED THIS SESSION: activities-test.ps1, plant-activities.mjs, and the three browser
+           scripts that drove the activity board. They tested code that no longer exists.
+
+           STILL BROKEN AND NOT FIXED: days-test.ps1, order-sections-test.ps1 and tickets-test.ps1
+           all fetch the day and the running order THROUGH the calendar (?panel=...), which has
+           meant nothing since 7624f21. Those three cannot pass. Fix them before trusting the suite.
 
 
-WHAT THE APP IS
----------------
+WHAT LANDED THIS SESSION - nine commits, every one of them pushed and verified live
+-----------------------------------------------------------------------------------
 
-Ten roles (seats), seven stages, eighteen kinds of event. An event is stamped from Jollimo's
-knowledge when it is created: steps, a budget, quantities, a what-goes-wrong list, a first running
-order. The knowledge lives in src/lib/knowledge and is the part worth the most.
+  9592a03  An origin the app does not know is a localhost origin
+  c085813  Say why the form will not go, where the button is
+  908cccb  S$$50 is not what the fee costs
+  fb846f2  A migration check that reads the files, not a list
+  e2e0c65  The day the app is on is the day its users are on
+  99f76a8  What is on now                                     <- deleted again by 660f025
+  9c5a9f2  A Change button that lands where nothing can be changed
+  9a452ce  Travel is out: the trip kind and the optional activities
+  660f025  The strip that read them is gone too
 
-Numbers, from npm run jobs:census: 43 jobs that every event gets, 50 to 63 on any one event, 187
-distinct jobs in the whole corpus.
-
-Money: a flat S$50 fee. Tickets are Stripe DIRECT CHARGES on the organiser's own Express account, so
-ticket money never passes through Jollimo. JOLLIMO_TICKET_FEE_BPS is 0 unless somebody sets it.
-
-An event's money does not have to be in one currency. Every amount carries the one it is actually in
-(see 3b below), and the two are never converted or added together.
-
-THE PAGES, AND WHERE THE DAY AND THE RUNNING ORDER LIVE
-
-The navbar is seven places, and the seventh is the CALENDAR, not the day. The calendar is the page
-about dates, and it is where the day itself and the running order for that day now live: two closed
-<details> panels at the bottom of it, opened by ?panel=day and ?panel=order. Both used to be pages of
-their own, both addresses still answer, and both redirect into the panel with ?day= kept if it was
-asked for. A # cannot be used to open a panel - it never reaches the server - which is the only reason
-this is a search parameter.
-
-The bodies are components: src/components/DayBody.tsx and src/components/RunningOrderBody.tsx, which
-the two redirect pages no longer render. Anything that links to a running-order job's "Open" button
-still points at /e/<id>/running-order and follows the redirect.
+Net across the nine: 27 files, +420 / -1039. Three of them are worth reading rather than skimming:
+e2e0c65, 9a452ce and 660f025.
 
 
-ACCESS, AS IT NOW WORKS
------------------------
-
-  owner        the account that owns the event. Everything, including the money.
-  seat holder  a person row on the event with a login. Works the event: steps, money, guests,
-               suppliers, tickets. Not the roles, not the event's own details.
-  admin        a person row with is_admin true (migration 0025). Has the owner's powers for that
-               event only. Granted and taken back from the roles sheet: "Let them run it".
-
-Decided in ONE place: accessTo in src/lib/events.ts. That is why handing over admin needed no change
-anywhere else.
-
-DONE (024ad7e): the two things that spend the account owner's money are the account owner's alone.
-openAsAccountOwner in app/e/[id]/actions.ts is the check, used by goLive, retryFeeAction and
-startStripeConnect, and goLiveInner carries it as well as its callers so a caller added later cannot
-charge somebody else's card by forgetting to ask. Sending the first invitations counts as going live,
-because it charges the fee. The bundle carries accountOwner (the account) as distinct from isOwner
-(anybody who may run the event), and the pages offer those controls on accountOwner. Refunds stay with
-whoever is running the event: that is the event's own ticket money going back to a guest.
-
-
-OVERRIDES ON A ROLE, PER EVENT
-------------------------------
-
-Four, all on the event's own seat row, all read through one helper each in src/lib/seats.ts, and all
-null meaning "Jollimo's words":
-
-  seats.name      migration 0009   seatLabel()      what the role is called here
-  seats.short     migration 0024   seatShort()      the one line under the name
-  seats.brief     migration 0023   seatJob()        what the role is for, in the committee's words
-  seats.based_on  migration 0028   (through all three) which of the ten a made-up role stands in for
-
-A role the committee made up is a person rather than a job: a name, a one-liner, a brief, and no jobs
-of Jollimo's under it, which is what addSeat makes (e3311e3). It can also say which of the ten it
-really is — "Daniel does the money and the tickets" — and then that job's one-liner, brief, work and
-catalogue jobs come with it, while the name stays the committee's (2c1086c).
-
-
-THE RUNNING ORDER'S OWN WORDS, AND ITS OWN SHAPE
+THE CLOCK WAS WRONG, AND IT WAS WRONG EVERY DAY
 -----------------------------------------------
 
-Two columns on the event (migration 0030), both read through one helper each in src/lib/order.ts, and
-both null meaning "Jollimo's":
+todayISO() was `new Date().toISOString().slice(0, 10)`, which is UTC - in the browser as well as on
+the server. Every user of this app is in UTC+8, so from 16:00 UTC to midnight the app was a day
+behind the people reading it, every day. On the day of the event, at seven in the morning, the
+countdown still said "1 days to go" and dayNumber said the event had not started.
 
-  events.running_order_name      orderTitle()    what the committee calls the running order
-  events.running_order_sections  sectionsFor()   the parts of its day, in order, and how many
+It is now the app's own zone, Asia/Shanghai, written down rather than taken from the machine,
+because Vercel's functions are UTC and a guest's phone is wherever the guest is. todayISO() also
+takes the clock as an argument now, so a check can ask about a Saturday night from a Monday morning.
 
-A part is { key, name, guests }. The KEY IS NOT THE COMMITTEE'S: a line points at a key, so renaming a
-part leaves its lines exactly where they are, and Jollimo's three keys are setup, main and packdown so
-that every line stamped before this existed still lands in the right part. The guests flag is what the
-public page and the guest calendar read, which is how "the event itself is public and the setting up is
-not" survives a committee renaming its parts and cutting the day into a different number of them.
+isDate() joined it in lib/dates.ts, because there were three copies of the same YYYY-MM-DD regex in
+three files and every date in this codebase is sliced into pieces and added up. A value that is not
+that shape does not fail loudly: it becomes NaN, or 1899, or a RangeError from the middle of a page.
 
-Jollimo's three are where every event starts, so an event nobody has touched reads exactly as it did
-and writes neither column. Removing a part hands its lines to the first part left, and says how many
-moved, rather than losing them with the heading.
 
-Jobs on a role can be moved to another role or left out, from the roles sheet's dropdown and the
-to-do list. A job Jollimo wrote is never deleted, only DROPPED: steps.dropped_at (migration 0021),
-shown under "not doing", restorable. A job somebody typed is deleted outright. liveSteps() in
-src/lib/steps.ts is the one place that decides, and it is called by loadEvent plus the three places
-that read steps straight from the store: the work page, the weekly email and the calendar feed.
+TRAVEL IS GONE, AND THE KNOWLEDGE IT TOOK WITH IT
+------------------------------------------------
 
-A trip (event type "trip") stamps no what-goes-wrong list at all; the day page has "Clear the whole
-list" for events that were stamped before that was true. On trips and retreats the roles sheet hides
-"What the job is" unless the committee wrote their own brief.
+Deleted on request: the trip as a kind of event (its whole knowledge entry - the biggest in the
+file), and the optional-activity machinery that existed to serve it (signup, going_ids,
+money_lines.activity_id, the drag-and-drop board, the breakaway tracker, the picker on the public
+page, four functions in lib/order.ts, two server actions). The create form offers seventeen kinds
+now, and the landing page seventeen tiles.
+
+One live event WAS a trip - Christmas in Shanghai - and it was converted to "retreat" as a single
+row PATCH before the code changed, so the database was never in a state the running code could not
+read. Changing a kind re-labels an event rather than re-stamping it, so its steps, its money and its
+running order are exactly as they were.
+
+WHAT WAS NOT DROPPED: migration 0031's five columns are still on the database. The code has stopped
+writing them. Dropping columns is a second, irreversible decision and a separate one.
+
+WHAT REPLACED WHAT: a running order line can still carry two sentences about itself - what it
+involves and where it happens - so note and place survive, edited by LineDetails and
+saveLineDetails. Everything else that form did is gone.
+
+WHERE THE TRIP'S KNOWLEDGE NOW LIVES, and read this before the facets work: the six trip jobs -
+book transport and accommodation, the itinerary with less in it, emergency contacts and medical
+notes, deposits, the packing list and the meeting point, a headcount at every stop - are exactly
+the material a "people are staying over" facet would need. They are in git at 9a452ce^ and should be
+lifted out of history rather than written again.
+
+
+THE STRIP THAT CAME AND WENT, AND WHY IT IS WORTH KNOWING ABOUT
+---------------------------------------------------------------
+
+99f76a8 built a "what is on now" strip for the calendar, modelled on a school timetable: the day's
+lines in order, which one is live, and - the idea actually worth having - an optional activity you
+are not in is listed but never claimed as being on for you. 660f025 removed it, because the
+optional-activity fields it read no longer exist and without them it had nothing to say that the
+running order does not already say.
+
+Two things in it are worth keeping in mind:
+  - It got the clock as an argument, defaulted, and it compared times as strings with an exclusive
+    end, because a running order line carries a start and no end: the end of a line is the start of
+    the next one. Two optional things at ten o'clock are alternatives happening at once, not a
+    queue, and reading "the next line" literally ended a walk at ten o'clock the instant it began.
+    Seen in a browser, not reasoned about.
+  - The ?at=<ISO> test hook on the calendar page went with it. It was a hook for looking at the
+    strip at a chosen hour and it is gone; if a page ever needs one again, that is the pattern.
+
+
+WHAT THE APP IS, NOW
+--------------------
+
+Seventeen kinds of event (it was eighteen), ten seats, seven stages. An event is stamped from
+Jollimo's knowledge when it is created: steps, a budget, quantities, a what-goes-wrong list and a
+first running order.
+
+From npm run jobs:census, after travel came out:
+  jobs every event gets          43
+  jobs per event                 50 to 63, middle 55
+  distinct jobs in the corpus    182
+  job slots across all kinds     941      <- 941 slots drawn from 182 jobs
+  in every kind / in only one    43 / 121
+
+That last line is the finding the facets proposal rests on, and it is worth reading twice: two
+thirds of the jobs, 84% of the budget lines and 88% of the running-order lines belong to exactly one
+kind. The kinds are not a taxonomy of the knowledge; they are seventeen bundles of it.
+
+Money, access, the words system and the pages have not changed. The words system lost its motivating
+example, though: the trip was the gathering whose people were called something other than guests, and
+words-test.ps1 now demonstrates the same thing with a retreat and its attendees.
+
+
+THE PROPOSAL THAT IS WAITING - a document, not code
+---------------------------------------------------
+
+  PROPOSAL-one-event-and-the-facets.md      (at the repo root, UNTRACKED, unbuilt)
+
+The ask was to delete all event categories so that one thing remains - Event. Three schemes were put
+to Tom and he chose C: one Event, plus facets composed by question. The document proposes
+fourteen - six conditions (outdoors, power, alcohol, children, first aid, tickets: all six already
+exist as named step families in base.ts) and eight programme facets composed from the unique jobs.
+
+Two findings in it are load-bearing and both came from measuring rather than guessing:
+
+  - The base plan is NOT neutral. Ice, cups, serviettes, a door list, a float - it is a school fair
+    with three hundred strangers in it, which is why it read wrong on a trip. Until the base is
+    rewritten as a gathering of people you know, "one Event" means "one kind: a school fair".
+  - knowledgeFor() dedupes JOBS and concatenates everything else, so a live event can be carrying a
+    duplicate line. The Plankie Braai asks for 175.5 kg of ice in two lines (117 + 58.5); the PD Day
+    asks for water twice (54 + 54). Facets would make that constant, and the proposal sets one merge
+    rule per facet - for shopping, the facet's rule REPLACES the base's for the same item, because
+    summing is how you order 175 kg of ice.
+
+The safeguard against the obvious risk (fourteen facets = seventeen kinds with new names) is a test,
+not a count: a facet is legitimate only if switching on two at once produces a sensible plan.
+Outdoors and cooking outside compose; raising money and a field of play compose; if two can never
+co-occur, they are a kind and must be merged.
+
+The cost is editorial, not mechanical: roughly 370 items that belong to exactly one kind have to be
+re-attributed by hand across fourteen facets, and about forty will resist. Four hard cases are named
+in the document so they are not discovered late.
+
+
+MIGRATIONS
+----------
+
+0001 to 0031 are all applied on the live database, and npm run migrate:check asks the database
+rather than trusting the SQL editor's "Success. No rows returned" - which it says for any DDL AND
+for any statement whose WHERE clause matched nothing. It reads the expectations out of the migration
+files themselves, so it cannot go stale:
+
+  39 columns, 20 tables and 1 rename(s) from 31 files are all on the database.
+
+0031's five columns (running_order.note, place, signup, going_ids; money_lines.activity_id) are on
+the database and three of them are now written by nothing. note and place are still written; signup,
+going_ids and activity_id are not. They are harmless and documented here rather than dropped.
+
+0032 is the one the facets proposal needs: events.facets jsonb, nullable, written only when set.
+The compatibility map in the proposal (braai -> [outdoors, cooking-outside], and so on) is what would
+let an event made before the change still be rebuilt from knowledge.
+
+No event is re-stamped by any of this. Knowledge is applied at creation and never read back to
+display an event, so every existing event keeps exactly the plan it has.
 
 
 WHAT IS UNFINISHED
@@ -208,401 +215,100 @@ WHAT IS UNFINISHED
 
 In the order I would do them.
 
-1. TICKETING OFF AND HIDDEN - DONE (024ad7e)
-   All five pieces: events.ticketing_off (migration 0026, written only when set), the nav item gone,
-   /e/[id]/ticketing answering 404 for everybody including the owner, the switch on Change the basics
-   to turn it back on, and the public shop shut at both ends: /p/[token]/tickets says so, the public
-   page stops linking to a shop, and beginOrder refuses, which is the one that counts because a form
-   can be posted without the page. A job whose button pointed at the ticket page loses its button
-   rather than pointing at a 404 (stepHref in lib/steps.ts). Tickets already sold keep working.
-   NOT YET VERIFIED: a real purchase in Stripe test mode, because the test keys are still missing.
+1. THREE HARNESS TESTS CANNOT PASS. days-test.ps1, order-sections-test.ps1 and tickets-test.ps1
+   fetch the day and the running order through ?panel= on the calendar, which has meant nothing
+   since 7624f21 took those pages out of the calendar. Not caused by this session and not fixed by
+   it. Until it is done nobody can trust the suite, and most of what this session touched is in
+   those three files' territory.
 
-2. A RUNNING ORDER PER DAY, AND ENDS AT CREATION - DONE (cfe92bc)
-   Ends is on the create form, and a running order line carries the day it is on (migration 0027,
-   NOT YET APPLIED - see below). The running-order page has a Day 1 / Day 2 / Day 3 switcher and a
-   day beside every line, and the day page, the role brief, the public page and the calendar follow.
-   A line with no day is on the first, so nothing was backfilled.
-   Running-order lines are now in the committee's calendar feed too, each on its day at its time
-   (ef752e0). The guest feed is still the day itself and nothing else.
+2. THE OTHER TESTS SHARE AN ENCODING TRAP. words-test.ps1 read the data file with
+   Get-Content -Raw, which decodes UTF-8 using this machine's own ANSI codepage - a multi-byte
+   character ate the delimiter after it and ConvertFrom-Json refused a file that node, the app and
+   an explicit UTF-8 read all parse happily. Only words-test.ps1 was fixed.
 
-2c. THE RUNNING ORDER'S OWN WORDS, AND ITS OWN SHAPE - DONE (a8832d1, 3d713be, 3edd83f)
-   Jollimo divided a day three ways - Setup, The event, Pack down - and that is wrong for a braai with
-   nothing to pack down and wrong for a show whose middle part is a different show each night. The name
-   of the thing, the names of its parts and the number of them are the committee's now (migration 0030,
-   events.running_order_name and events.running_order_sections), with Jollimo's three as where every
-   event starts. See the block above for how the parts work.
+3. WHO HAS PAID, from one source of truth. Three screens disagree - the people list, the day sheet
+   and the money page - and ticking "Paid" moves no money figure at all. Unchanged from the last
+   handover.
 
-   The one thing to know before changing it: a section's KEY is not the committee's, because a line
-   points at a key. Renaming a part leaves its lines where they are; removing one hands its lines to the
-   first part that is left and says how many moved; and "guests see these" is a property of the part
-   rather than of its name, which is what the public page and the guest calendar now read. Matching on
-   the word "main" would not have survived the committee renaming anything.
+4. THE NUMBER. An organiser has R18,310 and no divide-by-people; a guest sees no figure at all on
+   any page reachable from their own link. Unchanged.
 
-   Sage ran a real day on it and sent five things back, all done: the day is a "Move to" menu on the
-   row rather than a box on every row; a new line goes to the day whose tab is open; the add button
-   refuses a second press and the form comes back empty (it is keyed on the number of lines, because
-   the action ends in a redirect so React never resets it itself); time and date fields have a floor to
-   their width in globals.css, since the browser draws those controls and a narrow column clips them;
-   and a day's banner reads "Day 2 of 3 . 4 December" rather than "Day 2 . 4 Dec of 3". The two bugs
-   that came out of testing it are in the list below and are worth reading before touching a form.
+5. A ROUTE TO THE GROUP. Chat reaches only people holding a role. Unchanged.
 
-3. THE OWNER'S MONEY STAYS THE OWNER'S - DONE (024ad7e)
-   See ACCESS above. goLive, retryFeeAction and startStripeConnect all refuse anybody who is not
-   event.accountId, and the controls are not offered to an admin.
+6. THE MIXED KNOWLEDGE - a gathering stamped with another kind's purpose line and another kind's
+   sums. The facets scheme is the real answer to this one, which is why it is worth doing rather
+   than patching.
 
-3b. THE CURRENCY THE SHOP CANNOT TAKE - SOLVED PROPERLY (d699ead, on top of 024ad7e)
-   First the blunt guard: a Singapore Stripe account cannot take CNY, which three of their events are
-   priced in, so ticketsSellableIn in lib/ticketing.ts refuses before anything is written. That is
-   still there, and Stripe is still the final authority.
+7. THE FACETS THEMSELVES.
 
-   But the real answer is not to refuse the event, it is to let the money be in two currencies. A
-   committee in Beijing spends yuan and can only be paid in dollars, so money_lines, ticket_tiers and
-   ticket_orders now carry the currency they are actually in (migration 0029), null meaning the
-   event's own. Nothing is converted anywhere: moneyByCurrency in lib/money.ts groups by currency,
-   the plan and its verdict are the event's own currency, and anything else gets its own block on the
-   money page, its own table in the report, and its own sentence. So the answer to "charge in SGD, or
-   do not sell tickets for Beijing" is now BOTH: price the ticket in SGD and keep the budget in yuan.
-
-   Which tickets can be sold is a fact about each ticket rather than the event, so a yuan event sells
-   a Singapore-dollar ticket and still refuses the yuan one. One card charge has one currency, so a
-   basket mixing two sellable currencies is refused with the reason.
-
-   The converter question, answered and to be left alone: a converter was considered and rejected. A
-   number that was really paid in yuan, converted to dollars, matches no receipt, drifts with the
-   rate, and cannot be added to the other currency anyway. If somebody asks for one again, the answer
-   is this paragraph.
-
-3d. THE WORDS CHANGE WITH THE GATHERING - DONE (d6f3423)
-   A trip has travellers and no committee; a wedding has guests and one. See the block above. The one
-   thing to know before editing any of it: the word is data, so a new kind of gathering is a row in
-   src/lib/words.ts and nothing else, and a template that hard-codes "guest" is a bug.
-
-3c. NOT SELLING TICKETS TAKES TICKETING OUT OF THE PLAN - DONE (bf82c2d)
-   Asked for after somebody tried to run their own travel through Jollimo: "I am not selling tickets for
-   my own travel." The switch existed (0026) but it only hid the page, the shop and the links - the jobs
-   about selling tickets stayed in the to-do list with dead buttons on them.
-
-   Turning ticketing off now drops the ticket jobs, reversibly, with the reason written on the row (see
-   leaveOut), so turning it back on brings them back, and a finished one stays put because that is
-   history rather than a plan. The catalogue stops offering ticket jobs in both its lists. And selling
-   tickets is asked rather than assumed on the page where the event is made: one tick, on by default,
-   because the gala and the festival and the show all start from yes - untick it for a trip and no
-   ticket job is ever stamped. The way off is on the ticket page itself; the way back on stays in Change
-   the basics, because a page that has been hidden cannot be the way back to itself.
-
-   One consequence worth knowing: a create POST that does not carry `tickets=on` now makes an event with
-   ticketing off. A browser always sends it, because the box is ticked by default; a script that omits it
-   gets a trip. That is what the harness tests rely on when they check the unticked path.
-
-3e. A WEEKEND AWAY IS A SET OF ACTIVITIES - DONE, MODEL FIRST (1c0f5f5)
-   Asked for as "lego block style participation in weekends away": not everybody does every activity, a
-   set is however many activities you define, each has its own identity, and any one of them can carry
-   its own breakaway budget. So an activity now has note, place, signup (travellers choose this one) and
-   goingIds (who said yes), and its budget is a money line tied to it by activityId - which is what makes
-   it count, report, and divide per head without a second number to keep in step.
-
-   Who is in is counted in PEOPLE, not rows: a row is a household answering for four, so "4 of 7 in" is
-   the difference between the right number of lunches and the wrong one. The traveller chooses from their
-   own link with no account, and can change their mind. A whole-group activity is never offered as a
-   choice and the action refuses one posted at it.
-
-   THE DRAGGING IS DONE TOO (9d45b81): the set is drawn as blocks on a calendar at the top of the
-   running order panel - days across, hours down - and a block can be dragged to another slot, or picked
-   up and put down, which is the same gesture for a phone. Dragging a block across a grid that scrolls
-   fights the scroll on a touch screen, which is why both exist and why neither is the only way to do
-   anything: the list below still has the day menu, the time field and the tick boxes, and all three
-   work with no JavaScript. The minutes survive a move (10:30 dropped in the afternoon becomes 15:30).
-   THE TRACKER IS ON THE MONEY PAGE (f28cab9): "Breakaway budgets", above the tables - every optional
-   activity with its budget, who is in it and what that comes to each, what the optional parts add up
-   to, and who owes what per traveller for the parts they chose. It deliberately does not touch the
-   shared costs (those are ordinary money lines in the tables below, and a second split rule for the
-   same money is how two numbers start disagreeing) and it does not add currencies together. The
-   per-head figure is a division from the same breakaway() the board uses, so 240 across four is 60
-   each and across six is 40, and the two cannot drift apart.
-
-   THE HARNESS CAN PRESS THINGS NOW. There is a real browser in the harness workspace, which is the
-   thing that was missing when "the drag and drop isn't working, and neither is the click" had to be
-   answered: no page script had ever been run by a test, so a dead client component and a swallowed
-   failure looked identical from the outside. Playwright and Chromium live in
-   default-workspace\browser, and browser-gestures.mjs drives the activity board - lifting a block,
-   landing it in a slot, picking up a name and dropping it on an activity - and reads the data file
-   afterwards, so "the page looked like it worked" is never the evidence. Two traps are written into
-   it: the board's grid is taller than the screen, so coordinates taken without scrolling are
-   coordinates no mouse can reach, and the headless shell that Playwright installs cannot complete a
-   native HTML5 drag - it enters the drag loop and never comes back, so that gesture cannot be tested
-   this way and the file says so rather than pretending.
-
-   WHAT A SWALLOWED FAILURE COSTS (0fbb96a). Both participation gestures write going_ids, which needs
-   0031, and the guard that stopped them throwing a 500 made them silent instead - indistinguishable
-   from a broken board, which is exactly how it was reported. Both actions now return ok,
-   needs-migration or no, the board says which in its own state beside the hint (not in a toast: the
-   action revalidates the layout, the toast provider lives in that layout, and a toast raised at the
-   same moment loses the race - the browser caught the move's toast vanishing and the join's
-   surviving), and the panel warns before you try, by noticing that a Supabase row with the column
-   absent has no signup key at all.
-
-   The board's two actions are callable only from the client bundle, so a harness cannot drag: what the
-   tests check is that the board carries everything the gestures need, and that the same changes are
-   reachable through the forms beside it.
-
-3f. THE WHAT-GOES-WRONG LIST IS OFF THE DAY PAGE - REMOVED ON REQUEST
-   The day panel used to carry it as its second section: every line with its spare and its plan B, a
-   tick per line for "bought and named", a "clear the whole list" and an "add one Jollimo does not know
-   about". All of it has gone, because a day page is for the day - the order of the hours, the door, the
-   tickets, who is on what.
-
-   WHAT DID NOT CHANGE: the list itself. Every line is still stamped when an event is created, still
-   stored, and still shown per seat on that seat's own brief ("What could go wrong"), which is where the
-   person holding that job reads it anyway. Nothing was deleted from any event, and the migration and
-   the table are untouched. days-test asserts both halves - gone from the day, still on the seat's brief
-   - so neither can happen again by accident.
-
-   If the list should go from a seat's brief as well, that is a one-section removal in
-   app/e/[id]/seats/[key]/page.tsx and nothing else.
-
-5. WHERE THIS SESSION LEFT IT (written at the end of a long day, as a draft to be argued with)
-
-   THE REPO. main is one commit ahead of origin: 7624f21 "The calendar is a calendar again" - the
-   running order and the day are off the calendar and back on /running-order and /day, which never
-   stopped existing but answered with a redirect into the calendar panel. Build, typecheck and lint
-   clean; NOT pushed, and the harness was NOT re-run after it. Live is 5cd39af (dark mode).
-
-   KNOWN STALE THIS MINUTE, and neither is the product:
-     days-test.ps1 still fetches the day and the order panels THROUGH the calendar (?panel=...). Those
-     assertions need repointing at the two pages, and until that is done the harness fails on a change
-     that is fine. Do this before anything else, or nobody will trust the suite.
-     The calendar still carries what-is-coming, the legend, the note, the why, and the subscribe card,
-     and the navbar's More still has neither link back. The brief was "the grid and the names, nothing
-     else"; the panels were the part that mattered. The subscribe card needs a decision first, because
-     deleting a working function (the calendar feed and its token) on the way past is not a fix.
-
-   TWO OUTSIDE REVIEWS, both done in a real browser with no source read, both on disk in the harness
-   workspace (they are not in this repo): review/JOE-REUNION-TRIP.md (the organiser, 2h20m, 12 ranked
-   frustrations, a coverage record and ten questions) and review/DAVE-MATE.md (one of the mates, 18
-   minutes, on a phone). THE QUEUE BELOW IS THEIRS, ranked by evidence rather than by anyone's taste.
-
-   THE QUEUE, in the order I would take it:
-     1. THE OUTBOUND ADDRESS IS WRONG. Joe's share link and Dave's .ics BOTH print localhost:3000 -
-        different pages, same wrong origin - so the app builds outbound addresses from a default rather
-        than from where it is running. This is the one job the organiser cannot do himself: send his
-        mates a link. CHECK PRODUCTION FIRST (fetch a live .ics and the invite address); if it is right
-        there, the harness copy is missing an env var, and that is a five-minute fix to the copy.
-     2. THE FIRST EVENT FAILS SILENTLY. The consent checkbox's error text sits BELOW the Start button,
-        off screen: "Please check this box if you want to proceed." Joe pressed Start four times over
-        six minutes. Trivial to fix, and it is the first thing every new user meets.
-     3. WHO HAS PAID, from one source of truth. Three screens disagree - travellers list, day sheet,
-        money page - and ticking "Paid" moves no money figure at all.
-     4. THE NUMBER. The organiser has R18,310 and no divide-by-people; the traveller sees no figure at
-        all, on any screen reachable from either link. This is one piece of work, and it is the missing
-        other half of the breakaway tracker, whose own cost box is hidden inside a collapsed panel and
-        whose lines say "not costed yet".
-     5. A ROUTE TO THE GROUP. Chat reaches only people holding a role (one person here); the public page
-        carries the plan and no costs; messages are logged rather than sent.
-     6. THE MIXED KNOWLEDGE, to reproduce before believing: an event created by hand as a trip came out
-        with a BIRTHDAY's purpose line, a BRAAI's shopping sums ("Sums for 40 people on a hot day") and
-        party-shaped budget lines with no accommodation for an overnight stay.
-   Then the earlier list, now underneath rather than beside: a trip's parts are its days (not Setup /
-   The event / Pack down), participants are the organisers (one list, not guests-for-events and
-   people-for-trips), create an activity in a slot and then attach names, the roles sweep (nothing
-   calls an unheld seat "you"), and the time-column clipping from the screenshot - which is the same
-   family as the hidden cost box: things that exist and cannot be seen.
-
-   WHAT BOTH REVIEWERS PRAISED, unprompted, because it is the thing not to break: the home page's "do
-   these three things this week" with the long dated to-do list and its plain-English "Why" text, and
-   the money page's refusal to fake a currency conversion.
-
-   NEW TRAPS, all paid for today:
-     An outbound URL built from an origin the app does not know is an outbound URL that says localhost.
-     A control inside a collapsed <details> is invisible to the person who needs it, and to a test that
-     only checks the DOM. Both of today's "it exists but cannot be seen" findings are this.
-     In PowerShell, $home is read-only: assigning to it fails silently and the check that follows prints
-     confident nonsense. (Same family as the $Base and ASCII traps already above.)
-     Set-Content -Encoding UTF8 writes a byte-order mark, which then appears at the front of a git
-     commit subject. Use ASCII for messages, as the tests already do.
-     A guard that stops a crash by saying nothing is a bug with better manners. The gestures were
-     "broken" for a day because a missing column and a refused drop both looked like a dead page.
-
-4. CUSTOM SEATS - DONE (e3311e3)
-   The sheet has "Add a role of your own": a name, a one-liner and a brief they write, and no jobs of
-   Jollimo's underneath it. From there it is a role like any other - somebody can be put in it, jobs
-   can be moved onto it, its brief page works, the to-do list filters by it, the running order offers
-   it, the invitation email names it. Deleting one is final and the sheet says so; Jollimo's ten can
-   still be deleted and put back.
-   SeatKey is no longer a union of ten: it is CoreSeatKey | (string & {}), and every place that asked
-   "is this one of Jollimo's?" asks either the event's own seat rows or isCoreSeat, and every lookup
-   of Jollimo's words goes through lib/seats.ts and falls back to the seat row and then to nothing.
-   The two places that still mean Jollimo's ten and only the ten are stamping (which makes them) and
-   the "roles this event does not have" list (which restores them). No migration: those columns are
-   plain text.
-
-5. SPEED - MEASURED AGAIN ON 7 OCTOBER, AND THE REGION WAS ALREADY RIGHT
-   What was measured, on the same machine, with supabase-latency-probe.mjs in the harness
-   workspace: one Supabase round trip is 477-1020ms warm, median 921ms; 8 in parallel take 1857ms;
-   two at once 568ms. Those are THIS MACHINE to Supabase. This machine's traffic leaves through
-   Cloudflare's Los Angeles edge (cf-ray ...-LAX), so they say nothing about the live app. The
-   460-1500ms the last session measured is the local development experience, not the site's.
-
-   The hypothesis above - functions in iad1 against a database in Singapore - is not what is
-   deployed:
-     - vercel.json pins the functions to sin1 (Singapore), and has since a40a866 on 2 October.
-     - db.zpfrpugmwmlfehalzhgf.supabase.co resolves to 2406:da18:1248:be02::3ffa, which is AWS
-       Singapore (AS16509, ipinfo says Singapore).
-   So the function and the database are in the same region. The live site's first byte from here is
-   600ms warm and 2.9s cold, which is the client-to-edge path, not the app's work.
-
-   What is left, and why it was not done:
-     - collapse loadEvent's ~17 reads (about 20 round trips a page, in one parallel batch) into one
-       PostgREST request with embedded resources. In region that is tens of milliseconds, and it
-       fights the deploy-safety rule below: an explicit column list turns an un-run migration into a
-       500 where the app today tolerates it. Not worth it until something else says so.
-   The trim is DONE (ef752e0): a row's job picker opens from the row (?give=<key>) and holds this
-   event's own work, instead of every other job on the event being rendered on every row. The same
-   sheet went from 312KB of markup and 536 options to 133KB and 55.
-
-6. WAITING ON OTHER PEOPLE
-   - Stripe: a TEST secret key and Connect switched on in test mode (they are separate switches),
-     then the webhook signing secret for https://jollimo.com/api/webhooks/stripe and the six events
-     in .env.example. Then npm run stripe:check. Nothing about ticketing can be verified for real
-     until this arrives: that is the one thing ticketing off is missing.
-   - Currency: a Singapore Stripe account cannot take CNY, and Stripe does not onboard mainland
-     China businesses. Three of their events are priced in CNY. The shop now refuses CNY plainly
-     rather than letting Stripe refuse a guest at the end of the form (024ad7e). The decision is
-     still theirs: charge in SGD, or do not sell tickets there, or use a different entity.
-
-
-MIGRATIONS
-----------
-
-0001 to 0028 are all applied on the live database, and 0026, 0027 and 0028 were verified column by
-column on 7 October (verify-migrations.mjs in the harness workspace selects each one and counts the
-rows that carry a value, which is the only answer the SQL editor's "Success. No rows returned" cannot
-give). There are THREE written and not yet applied:
-
-  0029_money_currency.sql   money_lines.currency,      needed before any amount can be in a currency
-                            ticket_tiers.currency,     other than the event's. It also rewrites
-                            ticket_orders.currency     Jollimo's fee lines to the S$50 they are
-                                                       charged in, from the converted figure they were
-                                                       stamped with.
-
-  0030_order_sections.sql   events.running_order_name  needed before a committee can rename the
-                            events.running_order_      running order or change how many parts its day
-                            sections                   has.
-
-  0031_activities.sql       running_order.note,         needed before an activity can be optional, carry
-                            place, signup, going_ids;   a breakaway budget, or have a list of who is in.
-                            money_lines.activity_id    Nothing breaks without it: an event with no
-                                                       optional activity behaves exactly as it did.
-
-Every column is nullable, so nothing needs backfilling and each file is safe to run twice. 0029 is the
-one with data in it, and that update is a correction rather than a change: a yuan event's fee line has
-read Y260 for a S$50 charge since the beginning. Until they are run, the one action that needs each
-says so politely rather than throwing, and everything else on the page still works.
-
-They run them by hand in the Supabase SQL editor; it answers "Success. No rows returned" for DDL -
-which is also what it says for a statement that matched nothing, so if it matters, check the column
-rather than trusting the message. verify-migration-0027.mjs in the harness workspace is the pattern:
-select the column, count the rows that already have it set.
-
-Deploy safety, learned twice: never make a core write depend on a migration that may not have been
-run. endDate, calendarToken, committeeName, brief, short, day, ticketing_off and based_on are
-therefore written only when they are actually set, so stamping an event, saving a one-day event's
-running order, or saving the roles sheet never mentions those columns. New writes that need a new
-column say so politely instead of throwing: see dropStep, saveSeatBrief, setPersonAdmin,
-saveRunningOrder, setTicketing, addSeat, saveSeats.
+8. THE EVENT_TYPES[type] HAZARD IS MOSTLY RETIRED, not fixed. settings/page.tsx indexed
+   EVENT_TYPES[event.type].name directly, so a type the code did not know was a 500. Nothing live
+   is an unknown type now, but a restored backup from before this session would carry one. One
+   `?.` and a fallback closes it.
 
 
 THINGS THAT WILL COST YOU AN HOUR IF YOU DO NOT KNOW THEM
 ---------------------------------------------------------
 
-- The local store caches the database in memory. Restart the server, or you are testing a ghost.
-- The project directory is NOT the test harness. It builds with NEXT_PUBLIC_* baked in at build
-  time, so forcing the store back to local at runtime does not work there. Use the harness copy.
-- A server action that was written with .bind(null, id) reaches the browser as an opaque reference
-  that only the client bundle can resolve, so the form dies without JavaScript. dropStep, restoreStep,
-  allocateStep, saveSeatBrief, clearPlanB, clearSeatJobs, removeSeat, restoreSeat and setPersonAdmin
-  take the event id from the form instead, which also makes them testable without a browser.
-- PowerShell, which the tests are written in: "? " after a variable in a double-quoted string is
-  parsed as part of the variable name, so use ${url}?x=y. -Path treats [id] in a path as a wildcard;
-  use -LiteralPath. $home is read-only. Data is a keyword. ConvertTo-Json needs -Depth. Quoted -m
-  messages to git get mangled: write the message to a file and use -F. PowerShell 5.1 reads .ps1 as
-  ANSI, so keep test files ASCII - and that includes the money: a yuan sign written into a test file
-  arrives as garbage, so build it from its code point instead ([string][char]0xA5, which is what
-  CURRENCY_SYMBOL says for CNY). "S$50" inside a double-quoted string loses the "$50" to
-  interpolation; use single quotes or ${}.
-- A hashtable assigned to another variable is the same hashtable, so a form borrowed from a page and
-  changed for one POST is still changed for the next one. That is how a test asked for a Yuan ticket
-  and got "Ticket type not found" - it was still carrying the dollar ticket from the section before,
-  from another event. Clone it: $f = @{}; foreach ($k in $src.Keys) { $f[$k] = $src[$k] }.
-- Set-Content in PowerShell 5.1 writes ANSI, not UTF-8. A `(Get-Content -Raw) -replace ... | Set-Content`
-  round trip on a source file therefore turns every em dash into mojibake, typecheck and lint still
-  pass, and `next build` fails with "stream did not contain valid UTF-8". Edit source files with the
-  editor, not with a PowerShell round trip. If a file is already wrecked, `git checkout -- <file>`
-  restores it and the write tool will refuse to write a file it cannot read.
-- A PowerShell function that returns @(...) still has its array unrolled on the way out, so with one
-  matching row the caller gets a bare object and .Count on it is blank rather than 1. Wrap the call
-  site: @(Rows $id).Count. The other fix, `return ,@(...)`, keeps it an array but then breaks every
-  call site that pipes the result (Where-Object receives the array as one object, and `$_.field`
-  becomes an array of every value) - which is how a test reported a day of thirteen spaces.
-- React puts an HTML comment between adjacent expressions, so "Day 3" is not in the raw markup
-  ("Day <!-- -->3"), only in the text. And it escapes apostrophes as &#x27;, so a test that matches
-  visible text has to decode entities first. A refusal's reason sits percent-encoded in a Location
-  header: UnescapeDataString it before matching. An ics title with a comma in it arrives as `\,`.
-- The ticketing pages are gated on Stripe being configured, so with no key the controls the tests
-  need to press are not rendered at all. sweep-run.ps1 -FakeStripe writes a fake STRIPE_SECRET_KEY
-  into the copy's .env.local (server-only, so nothing is baked into the build, and no SUPABASE_URL, so
-  the store stays local). Nothing is ever sent to Stripe: the tests only press the buttons that are
-  refused before any API call.
-- Next scrolls to the top on navigation, which is why the roles sheet's delete confirm carries
-  scroll={false} and an anchor.
-- A button with its own formAction has its NAME REWRITTEN by Next to that action's reference:
-  <button name="day" value="3" formAction={...}> renders as name="$ACTION_REF_27" value="3". So a
-  button cannot both call a pressed action and carry a name of its own, and a form that reads
-  str(fd, "day") gets nothing while the button looks perfectly correct in the source. The fix in
-  AutoSaveForm is to send a named submitter's pair by hand: a button with a name is a choice rather
-  than a save. This is exactly the kind of thing only a test that reads the rendered markup catches -
-  the data it writes looks right, so an assertion on the database passes.
-- SaveBar submits a form BY ID, so a page that renders <SaveBar /> without passing its own formId
-  gets a button bound to "seats" and a counter watching the same missing form: it does nothing and
-  says "Nothing changed yet" for ever. Anything with a SaveBar needs its own id, one form carrying
-  that id (the fields can live outside it, associated by form="..."), and a `kind` if its field names
-  are not the roles sheet's.
-- React writes a button's value before its name, so a test matching `name="day" value="3"` finds
-  nothing on a button that is perfectly correct. Read the pair as `value="3" name="day"`.
-- An href's & is escaped as &amp; in the markup, so a test looking for `d=2026-12-03&panel=order`
-  finds nothing while the link is right there. HtmlDecode the body first.
-- A role's one-liner on the roles sheet is an INPUT PLACEHOLDER when the viewer can edit, so a test that
-  reads the visible text cannot see it and reports the page as wrong when it is right. Read the markup
-  for anything that lives in an attribute - placeholders, values, aria-labels - the same way the shop's
-  "Where visitors buy" heading is real text and the one under it is not.
-- A redirect from a page answers 307 with an empty body, so a test client that treats an empty body as
-  "the server is not up yet" and retries will retry four times and then report a page that never
-  loaded. Accept any 3xx as an answer, not just 4xx and 5xx.
+Carried forward and still true: the local store's memory cache; the project directory is not the
+test harness; a server action bound with .bind(null, id) reaches the browser opaque; PowerShell's
+read-only $home, -Path treating [id] as a wildcard, Set-Content writing ANSI, a function returning
+@(...) being unrolled; React's HTML comment between adjacent expressions; React writing a button's
+value before its name; an href's & arriving as &amp;; a 307 with an empty body.
+
+New this session, all paid for:
+
+- robocopy /E COPIES WHAT IS THERE AND NEVER REMOVES WHAT IS NOT. A file deleted from the project
+  stays in the copy for ever, and a stale file is still typechecked - so the copy's build failed on
+  scripts/onnow-check.ts, whose `signup` field no longer existed, while the project's own build was
+  clean. sweep-make.ps1 mirrors src/ and scripts/ now. If you add a third source tree, add it there.
+
+- Get-Content -Raw DECODES UTF-8 WITH THE MACHINE'S ANSI CODEPAGE. This machine's is a double-byte
+  one, so a multi-byte character can swallow the ASCII byte after it - a closing quote - and the
+  JSON is then invalid at that offset. ConvertFrom-Json said "Invalid object passed in, ':' or '}'
+  expected. (5627)". Use [System.IO.File]::ReadAllText(path), which is UTF-8 by default. This bites
+  any test that reads .data/jollimo.json, and it will bite when the content happens to line up.
+
+- PLAYWRIGHT RESOLVES A BARE IMPORT FROM THE SCRIPT'S OWN DIRECTORY, not the working directory. A
+  browser script must live in browser/ or it cannot find playwright. Running it from the browser
+  directory is not enough.
+
+- A CONTROL INSIDE A CLOSED <details> IS INVISIBLE TO fill(), exactly as it is invisible to a person.
+  Open the details the way somebody would rather than reaching past it with evaluate(). The last
+  handover records the same trap from the other side; it caught me anyway.
+
+- A PROBE'S OWN BUGS LOOK EXACTLY LIKE FINDINGS. Three times in one session: a probe counted the
+  currency select's options and reported twenty-four kinds of event; a probe read the calendar
+  feed's URL lines without unfolding RFC 5545 line folding, so it read ".../running-or" and reported
+  correct URLs as broken; and a PowerShell -Include with -Recurse on a non-wildcard path matched
+  every file and reported 622 test files in a repo that has none. Check the instrument before
+  believing the reading, and print the raw evidence rather than a verdict.
+
+- AN edit WHOSE old_string CONTAINS A LINE YOU ALSO PUT IN new_string CORRUPTS THE FILE. I did this
+  to RunningOrderBody.tsx while deleting the board: the replacement re-opened a JSX comment that was
+  already open, and only a read of the region caught it. `git checkout -- <file>` restored it and the
+  cuts were redone against exact anchors. Read the region after a large delete, not just the diff.
 
 
 WHERE I FELL SHORT
 ------------------
 
-- The role brief link on the roles sheet, and the admin permission, were verified by typecheck, lint
-  and a clean build - NOT by rendering the page. I ran my harness budget down. Look at both.
-- Both were then rendered and driven on 7 October, and both are fine: all ten links land on a working
-  editor (the row's own link carries ?edit=1#brief and opens it, an ordinary seat holder still gets
-  the plain link and can write a brief), a seat holder is refused the hand-over on the server side
-  with the reason, an admin-holder can grant it and take it back, and the powers are real rather than
-  a visible button. 39 assertions, all passing: verify-roles-test.ps1.
-- What a test cannot prove, learned here: the confirmation for "Let them run it" is a toast drawn in
-  the browser. done() revalidates before it redirects, so Next answers the POST with a re-render and
-  the client applies the redirect. Assert the stored flag and the control flipping instead.
-- Not re-run on 7 October, because the fixtures they expect are not the ones planted now:
-  roles-sheet-test, roles-brief-test, roles-readonly-test, roles-delete-test, the calendar-* tests,
-  jobs-argue-test, and the ticket tests. Re-run then: verify-roles-test, days-test,
-  custom-seats-test and tickets-test (all clean), npm run calendar:check (all good), tsc --noEmit,
-  eslint and a full next build (clean).
-- The email-less duplicate "Nikki" row on Christmas in Shanghai is GONE (removed on 7 October). It
-  was verified first: no email, no login, and held by no seat. The real Nikki - nikkilearevell@, who
-  has a login and holds comms - was refused by the same guard and is untouched. The removed row is
-  saved at nikki-row-1cfd2d1c-afb2-436a-b760-abdf484868f0.json in the harness workspace, and
-  tidy-nikki.mjs is the script (report-only unless --delete).
-- Still not verified for real: a ticket purchase in Stripe test mode, and therefore that ticketing
-  off does not interrupt one. The keys are the blocker, not the code.
-- The speed, the public ticket shop, and custom seats are the three places I would expect the next
-  complaint to come from.
+- I reported that migration 0031 "looks unapplied" because the handover said so. It was applied. The
+  document disagreed with itself and I believed the wrong half instead of asking the database, which
+  takes one query. npm run migrate:check exists now so the next person does not have to.
+
+- I spent four turns on a harness failure that was two unrelated traps stacked: a stale file in the
+  copy failing its build, and a codepage eating a quote in a JSON file. Both are in the list above.
+  The data was never wrong and I checked the data last rather than first.
+
+- An edit I made badly (see the traps) forced a git checkout and a redo. Worth the two minutes; not
+  worth repeating. Read the region after a big delete.
+
+- The travel removal deleted the trip's knowledge from reach, on request, and did not copy it
+  somewhere first. It is recoverable from git and the note above says where. If the facets work
+  wants an overnight facet, lift it from 9a452ce^ rather than writing it again.
+
+- What a test cannot prove, learned here again: the strip's whole behaviour was a client component
+  reacting to a browser refusing a submit, and the only honest check of it was a real browser. The
+  same is true of the create form's new reason text. Reasoning about the markup would have passed a
+  form that did nothing.
