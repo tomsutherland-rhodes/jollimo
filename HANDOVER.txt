@@ -54,7 +54,9 @@ Tests      They are NOT in the repo. They live in
            custom-seats-test.ps1 (a role of the committee's own, and one that stands in for a job),
            tickets-test.ps1 (who may spend the owner's money, tickets off, and the currency the shop
            cannot take), currency-test.ps1 (an event whose money is in two currencies: the budget
-           stays in yuan, the tickets are sold in dollars, and nothing is ever converted).
+           stays in yuan, the tickets are sold in dollars, and nothing is ever converted),
+           order-sections-test.ps1 (renaming the running order and its parts, adding, moving and
+           removing a part, and which parts guests see).
            tickets-test needs -FakeStripe, because the controls it presses only render when Stripe is
            configured; the switch writes a fake server-only key into the copy's .env.local and nothing
            is ever sent to Stripe.
@@ -114,6 +116,26 @@ of Jollimo's under it, which is what addSeat makes (e3311e3). It can also say wh
 really is — "Daniel does the money and the tickets" — and then that job's one-liner, brief, work and
 catalogue jobs come with it, while the name stays the committee's (2c1086c).
 
+
+THE RUNNING ORDER'S OWN WORDS, AND ITS OWN SHAPE
+-----------------------------------------------
+
+Two columns on the event (migration 0030), both read through one helper each in src/lib/order.ts, and
+both null meaning "Jollimo's":
+
+  events.running_order_name      orderTitle()    what the committee calls the running order
+  events.running_order_sections  sectionsFor()   the parts of its day, in order, and how many
+
+A part is { key, name, guests }. The KEY IS NOT THE COMMITTEE'S: a line points at a key, so renaming a
+part leaves its lines exactly where they are, and Jollimo's three keys are setup, main and packdown so
+that every line stamped before this existed still lands in the right part. The guests flag is what the
+public page and the guest calendar read, which is how "the event itself is public and the setting up is
+not" survives a committee renaming its parts and cutting the day into a different number of them.
+
+Jollimo's three are where every event starts, so an event nobody has touched reads exactly as it did
+and writes neither column. Removing a part hands its lines to the first part left, and says how many
+moved, rather than losing them with the heading.
+
 Jobs on a role can be moved to another role or left out, from the roles sheet's dropdown and the
 to-do list. A job Jollimo wrote is never deleted, only DROPPED: steps.dropped_at (migration 0021),
 shown under "not doing", restorable. A job somebody typed is deleted outright. liveSteps() in
@@ -146,6 +168,19 @@ In the order I would do them.
    A line with no day is on the first, so nothing was backfilled.
    Running-order lines are now in the committee's calendar feed too, each on its day at its time
    (ef752e0). The guest feed is still the day itself and nothing else.
+
+2c. THE RUNNING ORDER'S OWN WORDS, AND ITS OWN SHAPE - DONE (a8832d1)
+   Jollimo divided a day three ways - Setup, The event, Pack down - and that is wrong for a braai with
+   nothing to pack down and wrong for a show whose middle part is a different show each night. The name
+   of the thing, the names of its parts and the number of them are the committee's now (migration 0030,
+   events.running_order_name and events.running_order_sections), with Jollimo's three as where every
+   event starts. See the block above for how the parts work.
+
+   The one thing to know before changing it: a section's KEY is not the committee's, because a line
+   points at a key. Renaming a part leaves its lines where they are; removing one hands its lines to the
+   first part that is left and says how many moved; and "guests see these" is a property of the part
+   rather than of its name, which is what the public page and the guest calendar now read. Matching on
+   the word "main" would not have survived the committee renaming anything.
 
 3. THE OWNER'S MONEY STAYS THE OWNER'S - DONE (024ad7e)
    See ACCESS above. goLive, retryFeeAction and startStripeConnect all refuse anybody who is not
@@ -227,7 +262,7 @@ MIGRATIONS
 0001 to 0028 are all applied on the live database, and 0026, 0027 and 0028 were verified column by
 column on 7 October (verify-migrations.mjs in the harness workspace selects each one and counts the
 rows that carry a value, which is the only answer the SQL editor's "Success. No rows returned" cannot
-give). There is ONE written and not yet applied:
+give). There are TWO written and not yet applied:
 
   0029_money_currency.sql   money_lines.currency,      needed before any amount can be in a currency
                             ticket_tiers.currency,     other than the event's. It also rewrites
@@ -235,10 +270,14 @@ give). There is ONE written and not yet applied:
                                                        charged in, from the converted figure they were
                                                        stamped with.
 
-Every column is nullable, so nothing needs backfilling and the file is safe to run twice. 0029 is the
+  0030_order_sections.sql   events.running_order_name  needed before a committee can rename the
+                            events.running_order_      running order or change how many parts its day
+                            sections                   has.
+
+Every column is nullable, so nothing needs backfilling and each file is safe to run twice. 0029 is the
 one with data in it, and that update is a correction rather than a change: a yuan event's fee line has
-read Y260 for a S$50 charge since the beginning. Until it is run, the one action that needs it says so
-politely rather than throwing, and everything else on the page still works.
+read Y260 for a S$50 charge since the beginning. Until they are run, the one action that needs each
+says so politely rather than throwing, and everything else on the page still works.
 
 They run them by hand in the Supabase SQL editor; it answers "Success. No rows returned" for DDL -
 which is also what it says for a statement that matched nothing, so if it matters, check the column
