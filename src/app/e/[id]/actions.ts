@@ -1131,7 +1131,14 @@ export async function saveActivity(fd: FormData) {
     ? (await store.list("guests", { eventId })).filter((g) => fd.get(`going-${g.id}`) === "on").map((g) => g.id)
     : [];
   try {
-    await store.update("running_order", item.id, { note: note || null, place: place || null, signup, goingIds });
+    await store.update("running_order", item.id, {
+      note: note || null,
+      place: place || null,
+      signup,
+      // Written when it is a list, and cleared only if there was one: a whole-group activity must not
+      // grow an empty list just because somebody saved something else about it.
+      ...(signup ? { goingIds } : item.goingIds && item.goingIds.length > 0 ? { goingIds: [] } : {}),
+    });
     const mine = (await store.list("money_lines", { eventId })).find((l) => l.activityId === item.id);
     if (cost > 0 && mine) {
       await store.update("money_lines", mine.id, { budget: cost, title: item.what });

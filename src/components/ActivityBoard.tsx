@@ -82,6 +82,8 @@ export function ActivityBoard({
 
   // A gesture that does nothing must say why. This is the difference between a broken page and a page
   // that needs something: the first is a bug hunt, the second is a job to do.
+  const tell = (text: string) => setNote(text);
+
   const explain = (result: "ok" | "needs-migration" | "no" | "failed") => {
     if (result === "needs-migration") setNote("That needs a database change that has not been run yet.");
     else if (result === "no") setNote("That one cannot be changed.");
@@ -197,6 +199,7 @@ export function ActivityBoard({
               setLifted={setLifted}
               place={place}
               put={put}
+              tell={tell}
               edgeScroll={edgeScroll}
             />
           ))}
@@ -218,6 +221,7 @@ function HourRow({
   setLifted,
   place,
   put,
+  tell,
   edgeScroll,
 }: {
   hour: number;
@@ -230,6 +234,7 @@ function HourRow({
   setLifted: (id: string | null) => void;
   place: (activityId: string, day: number, hour: number) => void;
   put: (personId: string, activityId: string, on: boolean) => void;
+  tell: (text: string) => void;
   edgeScroll: (clientY: number) => void;
 }) {
   // What a drag is carrying, asked of the drag itself. A dragover may read the types and may not read
@@ -266,10 +271,15 @@ function HourRow({
               const activityId = e.dataTransfer.getData(ACTIVITY_MIME);
               const personId = e.dataTransfer.getData(PERSON_MIME);
               if (activityId) place(activityId, d.day, hour);
-              // A person needs an activity to belong to, not a slot: a slot can hold two, and "into
-              // which one" would be a guess. Dropped on the padding of a slot that holds exactly one
-              // optional activity, though, the answer is not in doubt.
-              else if (personId && here.length === 1 && here[0].signup) put(personId, here[0].id, true);
+              // A person needs an activity to belong to, not a slot. One activity in the slot settles it;
+              // two or more means a guess, and a guess here would put somebody into the wrong thing. So it
+              // says which to do instead of doing nothing, because doing nothing is indistinguishable from
+              // a broken board - which is exactly how it was read.
+              else if (personId) {
+                if (here.length === 1 && here[0].signup) put(personId, here[0].id, true);
+                else if (here.length === 1) tell("Everyone coming is already in that one. Tick it optional to name people.");
+                else tell(`${here.length} activities are in that slot. Drop the name on the one you mean.`);
+              }
             }}
             onClick={() => {
               if (lifted) place(lifted, d.day, hour);
@@ -303,6 +313,7 @@ function HourRow({
                   e.stopPropagation();
                   e.currentTarget.removeAttribute("data-over");
                   if (a.signup) put(personId, a.id, true);
+                  else tell("Everyone coming is already in that one. Tick it optional to name people.");
                 }}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -322,8 +333,10 @@ function HourRow({
                 {a.signup ? (
                   <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 pt-0.5">
                     <span className="opacity-80">
-                      {a.goingIds.length === 0 ? "nobody yet" : a.goingIds.map(nameOf).join(", ")}
-                      {a.cost ? ` · ${a.cost}` : ""}
+                      {/* How many, then who. A slot takes as many people as want to come, and a block that
+                          only listed names would make a busy one unreadable. */}
+                      {a.goingIds.length === 0 ? "nobody yet" : [a.people + " in", a.goingIds.map(nameOf).join(", ")].join(" · ")}
+                      {a.cost ? ` 路 ${a.cost}` : ""}
                     </span>
                     {a.goingIds.map((id) => (
                       <button
@@ -336,12 +349,12 @@ function HourRow({
                         className="opacity-60 hover:opacity-100"
                         aria-label={`Take ${nameOf(id)} out of ${a.what}`}
                       >
-                        ×
+                        脳
                       </button>
                     ))}
                   </span>
                 ) : (
-                  <span className="block opacity-70">everyone · {a.people}</span>
+                  <span className="block opacity-70">everyone 路 {a.people}</span>
                 )}
               </div>
             ))}
@@ -351,3 +364,4 @@ function HourRow({
     </>
   );
 }
+

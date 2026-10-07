@@ -204,6 +204,10 @@ export function breakaway(
 /**
  * What each traveller owes for the optional parts they are in, kept per currency.
  *
+ * By the person, not by the row: a row is a household, and a household of two at 100 a head owes 200.
+ * The count of the people in an activity is where that 100 comes from, so charging the row once would
+ * quietly halve what a family owes - and the sum would no longer add up to the budget it was split from.
+ *
  * Two currencies are never added together here either: somebody in for a yuan activity and a
  * Singapore-dollar one owes one of each, and the page says so rather than inventing a rate.
  */
@@ -215,7 +219,7 @@ export function breakawayShares(rows: BreakawayRow[]): { traveller: Guest; curre
       const key = `${g.id}:${row.currency}`;
       const mine = out.get(key) ?? { traveller: g, currency: row.currency, count: 0, total: 0 };
       mine.count += 1;
-      mine.total += row.each;
+      mine.total += row.each * Math.max(1, Math.round(g.partySize || 1));
       out.set(key, mine);
     }
   }
