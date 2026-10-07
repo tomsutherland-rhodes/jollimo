@@ -84,7 +84,7 @@ export default async function Home() {
             Tell Jollimo what the event is, when, and roughly how many people. It lays the whole thing out. A path from today to the day, a committee of seats with you in every one until you hand them over, a budget already filled in, a shopping list already worked out, and a list of what goes wrong at this kind of event with a spare and a plan B for each. Every week you get three things to do. Suppliers and guests get their emails from here and reply on a link. On the day, your phone shows the running order. Afterwards, the money report writes itself and Jollimo reads it to you in plain words.
           </Why>
           <Why label="What it costs">
-            One fee per event, S$${FEE_FLAT_SGD}. Card on file when you start. Nothing is charged until the event goes live. The fee sits as a line in your own budget.
+            One fee per event, S${FEE_FLAT_SGD}. Card on file when you start. Nothing is charged until the event goes live. The fee sits as a line in your own budget.
           </Why>
           <Why label="What Jollimo knows">
             {EVENT_TYPE_LIST.map((t) => t.name).join(". ")}. Each with its own steps, budget, shopping list, running order and list of what goes wrong.
