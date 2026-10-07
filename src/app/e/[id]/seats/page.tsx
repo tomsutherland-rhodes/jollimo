@@ -61,15 +61,15 @@ function RoleRow({ s, b, id, canEdit, sure, giving, usualSeat }: { s: Bundle["se
   // Late is the same test the to-do list uses, so the two pages cannot disagree.
   const late = mine.filter((x) => b.toGo >= 0 && x.dueDay > b.toGo).length;
   const off = s.mode === "off";
-  // The ten briefs talk about venues, doors, floats and running orders, which is not what a trip or
-  // a retreat is. On those two kinds of event the sheet keeps quiet about the job — unless the
-  // committee has written a brief of its own, because their words are theirs, and hiding those
-  // would be worse than the noise this is avoiding.
+  // The ten briefs talk about venues, doors, floats and running orders, which is not what a retreat is.
+  // On that kind of event the sheet keeps quiet about the job — unless the committee has written a
+  // brief of its own, because their words are theirs, and hiding those would be worse than the noise
+  // this is avoiding.
   //
   // A role the committee made up keeps quiet only when there is nothing of Jollimo's behind it at
   // all: one that stands in for a job has that job's words to show, and hiding them would be hiding
   // the reason they said what it stands in for.
-  const quietAboutTheJob = !s.brief && (b.event.type === "trip" || b.event.type === "retreat" || (!isCoreSeat(s.key) && !s.basedOn));
+  const quietAboutTheJob = !s.brief && (b.event.type === "retreat" || (!isCoreSeat(s.key) && !s.basedOn));
 
   return (
     <tr id={`role-${s.key}`} className={`border-t border-rule align-top ${off ? "opacity-60" : ""}`}>

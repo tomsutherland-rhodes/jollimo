@@ -7,18 +7,18 @@
  * the server. Every user of this app is in UTC+8, so every evening between 16:00 UTC and midnight the
  * app was a day behind the people reading it. At seven in the morning on the day of the event, the
  * countdown still said "1 days to go", `dayNumber` said the event had not started, and the day page
- * was showing the wrong day of a trip that was already under way. An hour of the day is one thing; the
- * whole morning of the event is the one morning it has to be right.
+ * was showing the wrong day of a gathering that was already under way. An hour of the day is one thing;
+ * the whole morning of the event is the one morning it has to be right.
  *
  * One zone for the app, said out loud, rather than the machine's — because the two runtimes disagree.
  * Vercel's functions run in UTC and a guest's phone is wherever the guest is, and a page rendered on
  * the server has to say the same thing to both. Asia/Shanghai is the app's own zone: it is the zone
  * the Monday email is scheduled against, and every event Jollimo has run is in UTC+8.
  *
- * A trip to another timezone wants this per event rather than per app. That is a column on `events`
- * and a decision about which zone a "day" belongs to that nobody has had to make yet; until then,
- * one zone, written down, and the function takes the clock as an argument so a check can ask about a
- * Saturday night from a Monday morning.
+ * A gathering in another timezone wants this per event rather than per app. That is a column on
+ * `events` and a decision about which zone a "day" belongs to that nobody has had to make yet; until
+ * then, one zone, written down, and the function takes the clock as an argument so a check can ask
+ * about a Saturday night from a Monday morning.
  */
 export const APP_ZONE = "Asia/Shanghai";
 

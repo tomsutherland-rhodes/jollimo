@@ -33,7 +33,7 @@ export async function stampEvent(input: StartInput): Promise<Event> {
   const k = knowledgeFor(input.type);
   const t = now();
   // The gathering's own words, filled into the copy Jollimo writes. A template says "{people}" and a
-  // wedding reads "Build the guest list" where a trip reads "Build the travellers list". The advice
+  // wedding reads "Build the guest list" where a fun run reads "Build the runners list". The advice
   // stays specific to the kind of gathering; only the word for the people changes. See lib/words.ts.
   const say = (text: string) => fillPeople(text, input.type);
 
@@ -67,7 +67,7 @@ export async function stampEvent(input: StartInput): Promise<Event> {
     // whether or not anyone subscribes. It is also why creating an event never depends on the
     // calendar column existing: an insert that never mentions it cannot fail over it.
     calendarToken: null,
-    // A trip, a private party, anything where people pay the organiser directly: ticketing is off
+    // A private party, a collection, anything where people pay the organiser directly: ticketing is off
     // from the first moment, so there is no page in the navbar to wonder about. Written only when it
     // is set, so an event that does sell tickets never mentions the column.
     ...(input.notSellingTickets ? { ticketingOff: true } : {}),
@@ -213,8 +213,8 @@ export async function stampEvent(input: StartInput): Promise<Event> {
   // A first running order.
   const ro: RunningOrderItem[] = k.runningOrder
     .filter((r) => on.has(r.who) && !(k.omitBase ?? []).some((o) => r.what.startsWith(o)))
-    // By day first, then by time: a weekend away is several days of activities and sorting on the
-    // offset alone would interleave Saturday morning with Friday afternoon.
+    // By day first, then by time: a gathering over more than one day is several days of lines, and
+    // sorting on the offset alone would interleave Saturday morning with Friday afternoon.
     .sort((a, b) => (a.day ?? 1) - (b.day ?? 1) || a.offsetMinutes - b.offsetMinutes)
     .map((r, i) => ({
       id: newId(),
@@ -229,7 +229,6 @@ export async function stampEvent(input: StartInput): Promise<Event> {
       ...(r.day && r.day > 1 ? { day: r.day } : {}),
       ...(r.note ? { note: say(r.note) } : {}),
       ...(r.place ? { place: r.place } : {}),
-      ...(r.signup ? { signup: true } : {}),
       createdAt: t,
     }));
   await store.insertMany("running_order", ro);

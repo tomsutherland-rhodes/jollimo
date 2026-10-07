@@ -3,17 +3,15 @@ import { Fragment } from "react";
 import { type Bundle } from "@/lib/events";
 import { seatLabel } from "@/lib/seats";
 import { shortDate } from "@/lib/dates";
-import { activityGoing, dayBanner, dayDate, dayOf, daysOf, goingLabel, itemsForSection, orderForDay, orderTitle, perHead, sectionsFor } from "@/lib/order";
-import { type Currency, type Guest, type RunningOrderItem, type SeatKey } from "@/lib/types";
-import { fmt } from "@/lib/money";
+import { dayBanner, dayDate, daysOf, itemsForSection, orderForDay, orderTitle, sectionsFor } from "@/lib/order";
+import { type RunningOrderItem, type SeatKey } from "@/lib/types";
 import { Note } from "@/components/ui";
 import { PrintButton } from "@/components/PrintButton";
 import { SaveBar } from "@/components/SaveBar";
 import { Submit } from "@/components/Submit";
 import { AutoSaveForm } from "@/components/AutoSaveForm";
 import { cap, wordsFor } from "@/lib/words";
-import { addOrderSection, moveActivity, moveOrderSection, removeOrderSection, removeRunningOrder, saveActivity, saveOrderHeadings, saveRunningOrder, setActivityGoing } from "@/app/e/[id]/actions";
-import { ActivityBoard } from "@/components/ActivityBoard";
+import { addOrderSection, moveOrderSection, removeOrderSection, removeRunningOrder, saveLineDetails, saveOrderHeadings, saveRunningOrder } from "@/app/e/[id]/actions";
 
 // The running order for one day of the event.
 //
@@ -37,57 +35,28 @@ export function orderHref(b: Bundle, day: number): string {
 }
 
 /**
- * Everything an activity is besides its time and its four words: what it involves, where it is, whether
- * travellers choose it, what its breakaway budget is, and who said yes.
+ * A line's own words beyond the four that fit on the row: what it involves and where it happens.
  *
- * Collapsed, so a list of twelve activities still reads as a list. Opened, it is the one place an
- * organiser needs: the cost goes in, and the money line behind it is made or changed by the same save.
+ * Collapsed, so a list of twelve lines still reads as a list. Opened, it is where those two are edited.
  */
-function ActivityDetails({ item, travellers, canEdit, id, currency, cost, shownDay }: { item: RunningOrderItem; travellers: Guest[]; canEdit: boolean; id: string; currency: Currency; cost: number | null; shownDay: number }) {
-  const { people } = activityGoing(item, travellers);
-  const each = perHead(cost, people);
+function LineDetails({ item, canEdit, id, shownDay }: { item: RunningOrderItem; canEdit: boolean; id: string; shownDay: number }) {
   const note = item.note?.trim();
   const place = item.place?.trim();
-  const summary = [
-    item.signup ? goingLabel(item, travellers) : `everyone${people ? ` · ${people}` : ""}`,
-    cost ? `${fmt(cost, currency)}${each ? ` · ${fmt(each, currency)} each` : ""}` : null,
-    place ?? null,
-  ].filter(Boolean).join(" · ");
+  const summary = [place ?? null, note ?? null].filter(Boolean).join(" · ");
   return (
     <details className="ml-2 no-print">
-      <summary className="cursor-pointer py-1 text-xs text-muted">{summary}</summary>
+      <summary className="cursor-pointer py-1 text-xs text-muted">{summary || "More"}</summary>
       {canEdit ? (
-        <form action={saveActivity} className="mt-2 mb-3 ml-2 flex flex-col gap-2">
+        <form action={saveLineDetails} className="mt-2 mb-3 ml-2 flex flex-col gap-2">
           <input type="hidden" name="event" value={id} />
-          <input type="hidden" name="activity" value={item.id} />
-          {/* Which day the panel is on, so saving leaves you there rather than jumping to day one. */}
+          <input type="hidden" name="line" value={item.id} />
+          {/* Which day the page is on, so saving leaves you there rather than jumping to day one. */}
           <input type="hidden" name="day" value={shownDay} />
           <input name="note" className="field" defaultValue={note ?? ""} placeholder="What it involves" maxLength={300} />
           <input name="place" className="field sm:w-72" defaultValue={place ?? ""} placeholder="Where it happens" maxLength={80} />
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <label className="flex items-center gap-2 text-xs text-muted">
-              <input type="checkbox" name="signup" defaultChecked={Boolean(item.signup)} className="w-4 h-4" />
-              Travellers choose this one
-            </label>
-            <label className="flex items-center gap-2 text-xs text-muted">
-              Costs
-              <input name="cost" className="field w-28 num" defaultValue={cost ? String(cost) : ""} placeholder="0" inputMode="decimal" />
-            </label>
             <Submit className="btn btn-sm" busy="Saving&hellip;">Save</Submit>
           </div>
-          {item.signup ? (
-            <div className="flex flex-col gap-1 pt-1">
-              <span className="eyebrow">Who is in · {people} so far</span>
-              {travellers.length === 0 ? <span className="text-xs text-muted">Nobody on the list of who is coming yet.</span> : null}
-              {travellers.filter((g) => g.coming !== false).map((g) => (
-                <label key={g.id} className="flex items-center gap-2 text-sm">
-                  <input type="checkbox" name={`going-${g.id}`} defaultChecked={(item.goingIds ?? []).includes(g.id)} className="w-4 h-4" />
-                  {g.name}{g.partySize > 1 ? ` +${g.partySize - 1}` : ""}
-                </label>
-              ))}
-              <span className="text-xs text-muted">They can tick themselves in from their own link too.</span>
-            </div>
-          ) : null}
         </form>
       ) : (
         <div className="mb-3 ml-2 flex flex-col gap-1 text-sm text-muted">
@@ -109,10 +78,6 @@ export function RunningOrderBody({ b, day }: { b: Bundle; day: number }) {
   const people = wordsFor(b.event.type);
   const title = orderTitle(b.event);
   const canEdit = !b.readOnly && b.isOwner;
-  // Whether an optional activity can be saved at all: see the note beside the board. Only asked of a
-  // real database, because local mode has no schema to be missing from and every row here is JSON.
-  const onSupabase = Boolean(process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL);
-  const optionalOff = onSupabase && b.runningOrder.length > 0 && !("signup" in b.runningOrder[0]);
   // A new line usually happens during the event itself, so the middle part is where one starts.
   const middleSection = sections[Math.min(1, sections.length - 1)].key;
   // A line somebody typed a name into, rather than a role, is shown as it was typed.
@@ -225,52 +190,6 @@ export function RunningOrderBody({ b, day }: { b: Bundle; day: number }) {
         </details>
       ) : null}
 
-      {/* The set as blocks on a calendar, for moving things around. The list below is still the way to
-          change the words, and it works with no JavaScript at all; this is the pleasant way, not the
-          required one. Open by default, because a calendar nobody opens is a calendar nobody has. */}
-      {canEdit ? (
-        <details className="card no-print" open>
-          <summary className="cursor-pointer text-sm font-medium">The set as blocks</summary>
-          <div className="mt-4">
-            {/* Whether the columns an optional activity needs are there at all. On Supabase a column that
-                exists comes back as null; one that does not exist is simply absent from the row - and
-                local mode has no schema, so this only speaks when the store is Supabase. Saying it here
-                rather than waiting for a failed gesture is the difference between a menu and a puzzle. */}
-            {optionalOff ? (
-              <p className="mb-3 rounded-lg border border-rule bg-shade px-3 py-2 text-xs text-late">
-                Optional activities need a database change that has not been run yet: migration 0031. Until
-                then a name can be dragged onto an activity and nothing will stick. Moving blocks works.
-              </p>
-            ) : null}
-            <ActivityBoard
-              eventId={id}
-              days={daysOf(dayCount).map((n) => ({ day: n, label: dayCount > 1 ? `Day ${n} · ${shortDate(dayDate(b.event, n))}` : shortDate(dayDate(b.event, 1)) }))}
-              travellers={b.guests.filter((g) => g.coming !== false).map((g) => ({ id: g.id, name: g.name }))}
-              activities={b.runningOrder.map((r) => {
-                const cost = b.money.find((l) => l.activityId === r.id)?.budget ?? null;
-                return {
-                  id: r.id,
-                  day: dayOf(r, dayCount),
-                  time: r.time,
-                  what: r.what,
-                  signup: Boolean(r.signup),
-                  goingIds: r.goingIds ?? [],
-                  place: r.place ?? null,
-                  people: activityGoing(r, b.guests).people,
-                  cost: cost ? fmt(cost, b.event.currency) : null,
-                };
-              })}
-              move={moveActivity}
-              setGoing={setActivityGoing}
-            />
-            <p className="mt-3 text-xs text-muted">
-              What the optional parts add up to, and who owes what for them, is on{" "}
-              <Link href={`/e/${id}/money`} className="underline">the money page</Link>.
-            </p>
-          </div>
-        </details>
-      ) : null}
-
       <div className="grid md:grid-cols-12 gap-10">
         <div className="md:col-span-8 flex flex-col gap-8">
           {sections.map((s) => {
@@ -326,10 +245,10 @@ export function RunningOrderBody({ b, day }: { b: Bundle; day: number }) {
                         </div>
                       ) : <span className="text-sm text-muted">{whoName(r.who)}</span>}
                     </AutoSaveForm>
-                    {/* An activity's own identity: what it involves, where, whether travellers choose
-                        it, what it costs, and who is in. Outside the row's form, because a form cannot
-                        nest - the same reason the part names belong to their own form above. */}
-                    <ActivityDetails item={r} travellers={b.guests} canEdit={canEdit} id={id} currency={b.event.currency} cost={b.money.find((l) => l.activityId === r.id)?.budget ?? null} shownDay={day} />
+                    {/* A line's own words: what it involves and where it happens. Outside the row's
+                        form, because a form cannot nest - the same reason the part names belong to
+                        their own form above. */}
+                    <LineDetails item={r} canEdit={canEdit} id={id} shownDay={day} />
                     </Fragment>
                   ))}
                 </div>

@@ -60,7 +60,7 @@ export function seatLabelLower(seats: Named[] | null | undefined, key: SeatKey):
 /**
  * The same for the one line under the role's name — "Runs the whole thing", "Food and drink".
  *
- * Written per event, because the same role is a different thing at a different do: on a trip the ops
+ * Written per event, because the same role is a different thing at a different do: at a retreat the ops
  * seat is driving the van, not setting up a venue. A role of the committee's own has the line of the
  * job it stands in for, or none at all if it stands in for nothing.
  */
@@ -91,7 +91,7 @@ export function seatJob(seats: Named[] | null | undefined, key: SeatKey, type?: 
         if (standing) return standing.job;
         return isCoreSeat(key) ? SEATS[key].job : "";
       })();
-  // The knowledge says "{people}" where a wedding means guests and a trip means travellers. Filled here
+  // The knowledge says "{people}" where a wedding means guests and a fun run means runners. Filled here
   // rather than stored, because the same event can be read by anybody and the word belongs to the
   // gathering. A role's own brief is the committee's own words, so it is left exactly as written.
   return mine || !type ? text : fillPeople(text, type);

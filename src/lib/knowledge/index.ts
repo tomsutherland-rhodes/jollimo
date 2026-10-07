@@ -46,8 +46,7 @@ const BORROWED: Partial<Record<EventTypeKey, StepTemplate[]>> = {
   birthday: [...CHILD_STEPS],
   babyshower: [...CHILD_STEPS],
   retreat: [...CHILD_STEPS, ...FIRST_AID_STEPS],
-  // A long day out, or something being raised.
-  trip: [...FIRST_AID_STEPS],
+  // Something being raised.
   reunion: [...LICENSED_STEPS],
   fundraiser: [...LICENSED_STEPS],
 };
@@ -55,11 +54,6 @@ const BORROWED: Partial<Record<EventTypeKey, StepTemplate[]>> = {
 // Everything Jollimo knows about one kind of event, base and specific together. Borrowed steps go in
 // between, and the first step with a given title wins, so a kind of event that already says
 // something in its own words does not also get the generic version of it.
-//
-// A trip stamps no what-goes-wrong list at all. That list is written for a venue with a crowd in it —
-// the door, the wet weather, the speaker who does not turn up — and a trip is not that. Its risks are
-// its own, and the committee writes them. This is the one kind of event with an empty list, so it is
-// a line here rather than a flag on one entry; promote it if a second kind wants the same.
 export function knowledgeFor(type: EventTypeKey): EventTypeKnowledge {
   const t = EVENT_TYPES[type];
   const seen = new Set<string>();
@@ -70,7 +64,7 @@ export function knowledgeFor(type: EventTypeKey): EventTypeKnowledge {
     ),
     budget: [...BASE_BUDGET, ...t.budget],
     quantities: [...BASE_QUANTITIES, ...t.quantities],
-    wrong: type === "trip" ? [] : [...BASE_WRONG, ...t.wrong],
+    wrong: [...BASE_WRONG, ...t.wrong],
     runningOrder: [...BASE_RUNNING_ORDER, ...t.runningOrder],
   };
 }
@@ -85,8 +79,8 @@ export function knowledgeFor(type: EventTypeKey): EventTypeKnowledge {
 // Deduped by title, in stage order, so it reads like the path rather than like a database.
 //
 // A committee that is not selling tickets is not offered the jobs that only exist to sell them, in
-// either list. A trip should never be invited to "set up the ticket types", and its organiser should
-// not have to read past it to find the jobs that are really theirs.
+// either list. A private party should never be invited to "set up the ticket types", and its organiser
+// should not have to read past it to find the jobs that are really theirs.
 export function catalogue(type: EventTypeKey, opts: { ticketingOff?: boolean } = {}): { mine: StepTemplate[]; others: StepTemplate[] } {
   const mine = knowledgeFor(type).steps;
   const have = new Set(mine.map((s) => s.title));

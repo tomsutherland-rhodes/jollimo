@@ -27,8 +27,8 @@ async function start(formData: FormData) {
   const currency = String(formData.get("currency") ?? "SGD") as Currency;
   const hotWeather = formData.get("hot") === "on";
   // Selling tickets is a decision, so it is asked rather than assumed. Unticking it is what an
-  // organiser of a trip, a private party or a collection does, and it keeps ticketing out of the
-  // plan from the first moment: no page in the navbar, no ticket jobs, no shop.
+  // organiser of a private party or a collection does, and it keeps ticketing out of the plan from the
+  // first moment: no page in the navbar, no ticket jobs, no shop.
   const notSellingTickets = formData.get("tickets") !== "on";
   const purpose = String(formData.get("purpose") ?? "").trim().slice(0, 300);
   const targetRaw = String(formData.get("target") ?? "").replace(/[^0-9.]/g, "");
@@ -138,7 +138,7 @@ export default async function Start({ searchParams }: { searchParams: Promise<{ 
               <span>
                 We are selling tickets.
                 <span className="block text-sm text-muted">
-                  Untick it for a trip, a private party, or anything where people pay you directly.
+                  Untick it for a private party, or anything where people pay you directly.
                   Ticketing then stays out of the plan: no ticket jobs, no ticket page, and nothing
                   about tickets for your guests to wonder about.
                 </span>

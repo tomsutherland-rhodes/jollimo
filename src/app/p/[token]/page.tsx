@@ -4,9 +4,7 @@ import { EVENT_TYPES } from "@/lib/knowledge";
 import { eventEntry } from "@/lib/calendar";
 import { googleUrl, outlookUrl } from "@/lib/ics";
 import { dateRange, longDate, clockTime, daySpan, shortDate } from "@/lib/dates";
-import { activityGoing, dayDate, dayOf, orderTitle, perHead, sectionIsPublic, sectionsFor } from "@/lib/order";
-import { cap, wordsFor } from "@/lib/words";
-import { Submit } from "@/components/Submit";
+import { dayDate, dayOf, orderTitle, sectionIsPublic, sectionsFor } from "@/lib/order";
 import { logReply } from "@/lib/mail";
 import { ticketsSellableIn } from "@/lib/ticketing";
 import { fmt, planTotals, tierCurrency } from "@/lib/money";
@@ -38,35 +36,9 @@ async function rsvp(token: string, formData: FormData) {
   redirect(`/p/${token}?g=${g}&done=${coming ? "yes" : "no"}`);
 }
 
-async function join(token: string, formData: FormData) {
-  "use server";
-  const store = await getStore();
-  const event = await store.findOne("events", { publicToken: token });
-  if (!event) notFound();
-  if (!event.isLive) redirect(`/p/${token}`);
-  const g = String(formData.get("g") ?? "");
-  const guest = g ? await store.findOne("guests", { token: g }) : null;
-  if (!guest || guest.eventId !== event.id) redirect(`/p/${token}?done=unknown`);
-  const item = await store.findOne("running_order", { id: String(formData.get("activity") ?? "") });
-  // A line from another event, or one the whole group does, is not something to be added to: the
-  // first would leak between events and the second is not a choice anybody makes.
-  if (!item || item.eventId !== event.id || !item.signup) redirect(`/p/${token}?g=${g}`);
-  const ids = new Set(item.goingIds ?? []);
-  const wantsIn = String(formData.get("in") ?? "") === "1";
-  if (wantsIn) ids.add(guest.id);
-  else ids.delete(guest.id);
-  try {
-    await store.update("running_order", item.id, { goingIds: [...ids] });
-  } catch {
-    // A choice that cannot be saved says so, rather than throwing a 500 at a guest.
-    redirect(`/p/${token}?g=${g}&joined=error`);
-  }
-  redirect(`/p/${token}?g=${g}&joined=${wantsIn ? "yes" : "no"}`);
-}
-
-export default async function PublicEvent({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ g?: string; done?: string; joined?: string }> }) {
+export default async function PublicEvent({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ g?: string; done?: string }> }) {
   const { token } = await params;
-  const { g, done, joined } = await searchParams;
+  const { g, done } = await searchParams;
   const store = await getStore();
   const event = await store.findOne("events", { publicToken: token });
   if (!event) notFound();
@@ -118,15 +90,6 @@ export default async function PublicEvent({ params, searchParams }: { params: Pr
     }
   }
   const action = rsvp.bind(null, token);
-  const joinIt = join.bind(null, token);
-  // The optional activities: what a traveller chooses between. Optional is a property of the activity
-  // rather than of the part of the day it is in, so this deliberately ignores the public/private split
-  // above - a traveller who cannot see the setting-up can still be asked whether they are coming on
-  // the long walk. Their breakaway budgets are money lines tied to the activity by id.
-  const signupItems = (await store.list("running_order", { eventId: event.id }))
-    .filter((r) => r.signup)
-    .sort((a, b) => dayOf(a, roDays) - dayOf(b, roDays) || a.time.localeCompare(b.time));
-  const budgets = (await store.list("money_lines", { eventId: event.id })).filter((l) => l.activityId);
   const day = eventEntry(event);
 
   return (
@@ -228,41 +191,6 @@ export default async function PublicEvent({ params, searchParams }: { params: Pr
                   <button className="btn flex-1" type="submit" name="answer" value="no">Sorry, no</button>
                 </div>
               </form>
-              {/* The set. Some of a weekend away is the whole group and some of it is a choice, so
-                  the optional ones are here for the person to tick, from their own link, with no
-                  account - the same way they answer for the door. */}
-              {signupItems.length > 0 ? (
-                <div className="flex flex-col gap-3 pt-3 border-t border-rule">
-                  <span className="eyebrow">Pick what you are in for</span>
-                  {joined === "yes" ? <p className="text-sm text-muted">In. The organiser can see the numbers.</p> : null}
-                  {joined === "no" ? <p className="text-sm text-muted">Out. Nothing to explain, and you can change your mind.</p> : null}
-                  {joined === "error" ? <p className="text-sm text-late">That did not save. Try again, or tell the organiser.</p> : null}
-                  {signupItems.map((a) => {
-                    const inIt = (a.goingIds ?? []).includes(guest.id);
-                    const cost = budgets.find((l) => l.activityId === a.id)?.budget ?? null;
-                    const { people } = activityGoing(a, guests);
-                    return (
-                      <form key={a.id} action={joinIt} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                        <input type="hidden" name="g" value={guest.token} />
-                        <input type="hidden" name="activity" value={a.id} />
-                        <input type="hidden" name="in" value={inIt ? "0" : "1"} />
-                        <span className="flex-1 min-w-[12rem] flex flex-col">
-                          <span className="text-sm font-medium">
-                            {a.day && a.day > 1 ? `Day ${a.day} · ` : ""}{clockTime(a.time)} · {a.what}
-                          </span>
-                          <span className="text-xs text-muted">
-                            {[a.place, a.note, cost ? `${fmt(cost, event.currency)}${perHead(cost, people + (inIt ? 0 : 1)) ? ` · about ${fmt(perHead(cost, people + (inIt ? 0 : 1))!, event.currency)} each` : ""}` : null].filter(Boolean).join(" · ")}
-                          </span>
-                        </span>
-                        {/* A plain apostrophe: this is a JavaScript string, not JSX text, so an
-                            &apos; here would be printed as four characters. React escapes it for us. */}
-                        <Submit className={`btn btn-sm ${inIt ? "btn-solid" : ""}`} busy="Saving&hellip;">{inIt ? "I'm in ✓" : "Count me in"}</Submit>
-                      </form>
-                    );
-                  })}
-                  <span className="text-xs text-muted">{cap(wordsFor(event.type).many)} choose this part; the rest of the plan is everyone&apos;s.</span>
-                </div>
-              ) : null}
             </div>
           ) : (
             <div className="card flex flex-col gap-3">

@@ -45,8 +45,8 @@ export function EventNav({ base, showTickets = true, people = "Guests" }: { base
   // A committee that has turned tickets off has no ticket page, so the item is not in the list at
   // all. A link to a page that answers 404 is worse than no link.
   const more = showTickets ? MORE : MORE.filter((p) => p.href !== "ticketing");
-  // The page of people is called whatever this gathering calls them: a wedding has guests, a trip has
-  // travellers. See lib/words.ts.
+  // The page of people is called whatever this gathering calls them: a wedding has guests, a fun run
+  // has runners. See lib/words.ts.
   const main = MAIN.map((p) => (p.href === "guests" ? { ...p, label: people } : p));
   const inMore = more.some((p) => p.href === current);
   const [open, setOpen] = useState(inMore);

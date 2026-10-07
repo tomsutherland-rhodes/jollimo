@@ -1100,117 +1100,28 @@ export async function removeRunningOrder(eventId: string, id: string) {
   done(eventId);
 }
 
-// ─── An activity's own details, and who is doing it ─────────────
+// ─── A line's own words ─────────────────────────────────────────
 //
-// A weekend away is a set of activities rather than a day everybody does all of: the coach is
-// everybody's and the wine tasting is not. So an activity is a thing in its own right - what it
-// involves, where it is, whether travellers choose it, what it costs, and who said yes.
-//
-// The cost is a MONEY LINE tied to the activity rather than a number living here, so it counts in the
-// totals, appears in the report and needs no second figure kept in step. The per-head share is a
-// division, not a stored number: see perHead in lib/order.ts.
-//
-// The columns arrive with migration 0031, so each is written with something in it, and a save that
-// needs the migration says so rather than throwing.
-export async function saveActivity(fd: FormData) {
+// Besides its time, its four words and who is on it, a running order line can carry what it involves
+// and where it happens. Two text columns, edited from the line's own row.
+export async function saveLineDetails(fd: FormData) {
   const eventId = str(fd, "event");
   if (!isEventId(eventId)) return;
   const { store } = await open(eventId);
-  const item = await store.get("running_order", str(fd, "activity"));
+  const item = await store.get("running_order", str(fd, "line"));
   if (!item || item.eventId !== eventId) return;
   const note = str(fd, "note", 300);
   const place = str(fd, "place", 80);
-  const signup = fd.get("signup") === "on";
-  const cost = Math.max(0, num(fd, "cost"));
-  // Which day the panel was showing, so saving an activity leaves you on it. Without this the redirect
-  // lands on the event's first day, which is a nasty little jump when you are working on Sunday.
+  // Which day the page was showing, so saving leaves you on it. Without this the redirect lands on the
+  // event's first day, which is a nasty little jump when you are working on Sunday.
   const shownDay = Math.round(num(fd, "day"));
-  // Who is in, from the ticks in this same form. Only an optional activity keeps a list: for the
-  // whole-group ones everybody coming is in, and a stale list would only be a way to be wrong.
-  const goingIds = signup
-    ? (await store.list("guests", { eventId })).filter((g) => fd.get(`going-${g.id}`) === "on").map((g) => g.id)
-    : [];
   try {
-    await store.update("running_order", item.id, {
-      note: note || null,
-      place: place || null,
-      signup,
-      // Written when it is a list, and cleared only if there was one: a whole-group activity must not
-      // grow an empty list just because somebody saved something else about it.
-      ...(signup ? { goingIds } : item.goingIds && item.goingIds.length > 0 ? { goingIds: [] } : {}),
-    });
-    const mine = (await store.list("money_lines", { eventId })).find((l) => l.activityId === item.id);
-    if (cost > 0 && mine) {
-      await store.update("money_lines", mine.id, { budget: cost, title: item.what });
-    } else if (cost > 0) {
-      await store.insert("money_lines", {
-        id: newId(), eventId, seatKey: item.who as SeatKey, title: item.what, direction: "out",
-        budget: cost, promised: 0, spent: 0, received: 0, isFee: false, isSpare: false,
-        activityId: item.id, createdAt: now(),
-      });
-    } else if (mine) {
-      // The cost was cleared, so the budget line goes with it rather than sitting at zero for ever.
-      await store.remove("money_lines", mine.id);
-    }
+    await store.update("running_order", item.id, { note: note || null, place: place || null });
   } catch {
-    return done(eventId, "running-order", "An activity's own details need a database change that has not been run yet.");
+    // The columns arrive with migration 0031, so a save says so rather than throwing.
+    return done(eventId, "running-order", "A line's own words need a database change that has not been run yet.");
   }
   done(eventId, shownDay > 1 ? `running-order?day=${shownDay}` : "running-order", "Saved");
-}
-
-// Moving an activity on the board: another day, another hour.
-//
-// The minutes are kept, so dragging the 10:30 tasting to the afternoon makes it 15:30 rather than
-// 15:00: the slot is where the block was let go of, and the minutes are the organiser's.
-//
-// Returns a word rather than nothing, because the board has to be able to say when a gesture did not
-// work: a drag that silently does nothing is indistinguishable from a broken page, which is exactly
-// what it looked like.
-export async function moveActivity(fd: FormData): Promise<"ok" | "needs-migration" | "no"> {
-  const eventId = str(fd, "event");
-  if (!isEventId(eventId)) return "no";
-  const { store, event } = await open(eventId);
-  const item = await store.get("running_order", str(fd, "activity"));
-  if (!item || item.eventId !== eventId) return "no";
-  const dayCount = daySpan(event.date, event.endDate);
-  const day = Math.round(num(fd, "day"));
-  const hour = Math.round(num(fd, "hour"));
-  if (!Number.isFinite(day) || !Number.isFinite(hour) || day < 1 || day > dayCount || hour < 0 || hour > 23) return "no";
-  const time = `${String(hour).padStart(2, "0")}:${(item.time || "12:00").slice(3, 5)}`;
-  try {
-    await store.update("running_order", item.id, { time, ...(dayCount > 1 ? { day } : {}) });
-  } catch {
-    return "needs-migration";
-  }
-  // No path, so no redirect: a drop must not move the page out from under the person doing it.
-  done(eventId);
-  return "ok";
-}
-
-// One tick: the organiser putting somebody into an optional activity from the board, without opening
-// the whole form. The traveller does the same from their own link, and both end up in the same list.
-export async function setActivityGoing(fd: FormData): Promise<"ok" | "needs-migration" | "no"> {
-  const eventId = str(fd, "event");
-  if (!isEventId(eventId)) return "no";
-  const { store } = await open(eventId);
-  const item = await store.get("running_order", str(fd, "activity"));
-  if (!item || item.eventId !== eventId) return "no";
-  // Only an optional activity keeps a list of who is in. For the whole-group ones everybody coming
-  // counts as in, and a list would only be a way to be wrong.
-  if (!item.signup) return "no";
-  const traveller = await store.get("guests", str(fd, "traveller"));
-  if (!traveller || traveller.eventId !== eventId) return "no";
-  const ids = new Set(item.goingIds ?? []);
-  if (str(fd, "on") === "1") ids.add(traveller.id);
-  else ids.delete(traveller.id);
-  try {
-    await store.update("running_order", item.id, { goingIds: [...ids] });
-  } catch {
-    // The list of who is in needs migration 0031. Saying so is the whole point of returning a word.
-    return "needs-migration";
-  }
-  done(eventId);
-  return "ok";
 }
 
 // The event itself
@@ -1376,10 +1287,11 @@ export async function saveSeatBrief(fd: FormData) {
 
 // Clear the what-goes-wrong list, in one press, so a committee can write its own.
 //
-// The list is written for a venue with a crowd in it. On a trip it reads wrong, and the committee's
+// The list is written for a venue with a crowd in it. At a retreat it reads wrong, and the committee's
 // own risks are worth more than Jollimo's guesses. Unlike a job, this is a delete rather than a "not
 // doing": the point is an empty list, so there is nothing to bring back on this event. The words are
-// still in the knowledge for every other trip, and any entry can be added back by hand in a minute.
+// still in the knowledge for every other kind of event, and any entry can be added back by hand in a
+// minute.
 export async function clearPlanB(fd: FormData) {
   const eventId = str(fd, "event");
   if (!isEventId(eventId)) return;
@@ -1578,9 +1490,10 @@ export async function startStripeConnect(fd: FormData) {
 // Turning ticketing off, and on again.
 //
 // Off means out of the plan, not just out of the navbar: the jobs that only exist to sell tickets
-// leave with the page and the shop, because "set up the ticket types" is not a job for a trip. They are
-// left out rather than deleted - the row is kept, with the reason, which is what lets turning tickets
-// back on bring them back, and what lets Jollimo notice later that committees drop the same things.
+// leave with the page and the shop, because "set up the ticket types" is not a job for a private party.
+// They are left out rather than deleted - the row is kept, with the reason, which is what lets turning
+// tickets back on bring them back, and what lets Jollimo notice later that committees drop the same
+// things.
 //
 // The column arrives with migration 0026, so this is the only action that writes it, and it says so
 // politely if the migration has not been run. Tickets already sold are untouched: the door, the

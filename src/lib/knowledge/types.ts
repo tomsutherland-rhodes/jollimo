@@ -48,12 +48,9 @@ export interface RunningOrderTemplate {
   who: SeatKey;
   /** Which day of a multi-day gathering, counting from one. Absent means the first. */
   day?: number;
-  /** What the activity involves, where it happens, and whether travellers choose it. See migration
-   *  0031: a weekend away is a set of activities that some of the group do, not a day everybody does
-   *  all of. */
+  /** What the line involves and where it happens. See migration 0031. */
   note?: string;
   place?: string;
-  signup?: boolean;
 }
 
 export interface EventTypeKnowledge {

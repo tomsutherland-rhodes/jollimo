@@ -50,7 +50,6 @@ const DEFAULT_PRESET: Record<string, string> = {
   reunion: "sea",
   wedding: "linen",
   competition: "sea",
-  trip: "dusk",
   conference: "moss",
   show: "dusk",
 };

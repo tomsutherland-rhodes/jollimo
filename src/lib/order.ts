@@ -1,6 +1,5 @@
 import { addDays, dayMonth } from "@/lib/dates";
-import { lineCurrency } from "@/lib/money";
-import type { Currency, Event, Guest, MoneyLine, OrderSection, RunningOrderItem } from "@/lib/types";
+import type { Event, OrderSection, RunningOrderItem } from "@/lib/types";
 
 // A running order, divided up two ways.
 //
@@ -13,7 +12,7 @@ import type { Currency, Event, Guest, MoneyLine, OrderSection, RunningOrderItem 
 //
 // BY SECTION, always. Jollimo writes three — Setup, The event, Pack down — because every event has a
 // beginning, a middle and an end. The words are often wrong (a braai has no pack down) and three is
-// sometimes wrong (a show has one middle per night, a trip has a morning and an evening). So the name
+// sometimes wrong (a show has one middle per night, a fair has a morning and an evening). So the name
 // and the number of sections belong to the committee and live on the event; Jollimo's three are where
 // every event starts, and the keys setup/main/packdown are what the templates stamp, so an event that
 // changes nothing reads exactly as it did.
@@ -113,115 +112,3 @@ export function daysOf(dayCount: number): number[] {
   return Array.from({ length: Math.max(1, dayCount) }, (_, i) => i + 1);
 }
 
-// ─── Who is in an activity ──────────────────────────────────────
-//
-// A weekend away is a set of activities, and the interesting thing about a set is that not everybody
-// does all of it. Two kinds of activity: the whole group's (the coach, the group dinner) and the
-// optional ones travellers choose. Everybody who is coming counts as in for the first kind, which is
-// why an optional activity is the only one that carries a list of names.
-
-/** Everybody coming, by the row that answers for them. */
-export function travellersComing(travellers: Pick<Guest, "coming">[]): number {
-  return travellers.filter((g) => g.coming !== false).length;
-}
-
-/** The traveller rows who are in this activity, and how many people that is once parties are counted. */
-export function activityGoing<T extends Pick<Guest, "id" | "coming" | "partySize">>(
-  item: Pick<RunningOrderItem, "signup" | "goingIds">,
-  travellers: T[],
-): { rows: T[]; people: number } {
-  const rows = travellers.filter((g) => g.coming !== false && (!item.signup || (item.goingIds ?? []).includes(g.id)));
-  return { rows, people: rows.reduce((a, g) => a + Math.max(1, Math.round(g.partySize || 1)), 0) };
-}
-
-/**
- * "6 of 12 in" for an optional activity, "everyone" for one the whole group does.
- *
- * Of the people, not of the rows: a row is a household answering for everybody in it, and "2 of 5 in"
- * when one of the five rows is a family of four would be a lie in the only direction that matters -
- * how many lunches to buy.
- */
-export function goingLabel(item: Pick<RunningOrderItem, "signup" | "goingIds">, travellers: Pick<Guest, "id" | "coming" | "partySize">[]): string {
-  const coming = travellers.filter((g) => g.coming !== false);
-  const total = coming.reduce((a, g) => a + Math.max(1, Math.round(g.partySize || 1)), 0);
-  if (!item.signup) return total === 0 ? "everyone" : `everyone · ${total}`;
-  const mine = activityGoing(item, travellers);
-  return `${mine.people} of ${total} in`;
-}
-
-/** What each person pays when an activity's budget is split across the people doing it. */
-export function perHead(budget: number | null | undefined, people: number): number | null {
-  if (!budget || budget <= 0 || people <= 0) return null;
-  return budget / people;
-}
-
-/** One optional activity, its budget, and who is in it. The unit the breakaway tracker is made of. */
-export interface BreakawayRow {
-  item: RunningOrderItem;
-  /** Null when nobody has costed it yet, which is worth showing rather than hiding. */
-  budget: number | null;
-  currency: Currency;
-  rows: Guest[];
-  people: number;
-  /** What that comes to for each person in it. Null when there is no budget or nobody is in. */
-  each: number | null;
-  day: number;
-}
-
-/**
- * The breakaway budgets: the optional parts of a plan, what each costs, and who is in them.
- *
- * This is the money that only some people are in for, which is the whole point of a set with choices in
- * it. The shared costs - the coach, the rooms, the group dinners - are ordinary money lines and live in
- * the tables below; nothing here invents a rule for splitting those.
- */
-export function breakaway(
-  items: RunningOrderItem[],
-  travellers: Guest[],
-  money: MoneyLine[],
-  eventCurrency: Currency,
-  dayCount = 1,
-): BreakawayRow[] {
-  return items
-    .filter((r) => r.signup)
-    .sort((a, b) => dayOf(a, dayCount) - dayOf(b, dayCount) || a.time.localeCompare(b.time))
-    .map((item) => {
-      const line = money.find((l) => l.activityId === item.id);
-      const budget = line && line.budget > 0 ? line.budget : null;
-      const going = activityGoing(item, travellers);
-      return {
-        item,
-        budget,
-        currency: line ? lineCurrency(line, eventCurrency) : eventCurrency,
-        rows: going.rows,
-        people: going.people,
-        each: perHead(budget, going.people),
-        day: dayOf(item, dayCount),
-      };
-    });
-}
-
-/**
- * What each traveller owes for the optional parts they are in, kept per currency.
- *
- * By the person, not by the row: a row is a household, and a household of two at 100 a head owes 200.
- * The count of the people in an activity is where that 100 comes from, so charging the row once would
- * quietly halve what a family owes - and the sum would no longer add up to the budget it was split from.
- *
- * Two currencies are never added together here either: somebody in for a yuan activity and a
- * Singapore-dollar one owes one of each, and the page says so rather than inventing a rate.
- */
-export function breakawayShares(rows: BreakawayRow[]): { traveller: Guest; currency: Currency; count: number; total: number }[] {
-  const out = new Map<string, { traveller: Guest; currency: Currency; count: number; total: number }>();
-  for (const row of rows) {
-    if (!row.each) continue;
-    for (const g of row.rows) {
-      const key = `${g.id}:${row.currency}`;
-      const mine = out.get(key) ?? { traveller: g, currency: row.currency, count: 0, total: 0 };
-      mine.count += 1;
-      mine.total += row.each * Math.max(1, Math.round(g.partySize || 1));
-      out.set(key, mine);
-    }
-  }
-  return [...out.values()].sort((a, b) => b.total - a.total);
-}
