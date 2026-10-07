@@ -11,6 +11,12 @@ WHERE THINGS ARE
 Code       C:\Users\south\Documents\Parent\20 Personal\26 Projects\Event Man Website\jollimo
 Live       https://jollimo.com   (Vercel, builds on every push to main)
 
+THE NEXT WORK IS IN JOE-PUBLIC-REVIEW.md, IN THIS FOLDER. It is a walk through the app as an ordinary
+person, page by page, with the twelve confusions that matter ranked by how lost somebody feels and the
+smallest fix for each, then the rest by area. Read the "Claims I checked and threw out" section before
+acting on anything: it lists the apparent bugs that were not, and why - including two that were
+artefacts of the review tooling rather than the app.
+
 DEPLOYED 7 OCTOBER, commit 85dad70 and verified live rather than assumed: the per-amount currency
 model, the running order's own words and parts, Sage's five notes, and the day and running order
 becoming panels on the calendar. How it was checked, so the next session can repeat it: the committee
@@ -240,6 +246,23 @@ In the order I would do them.
    number that was really paid in yuan, converted to dollars, matches no receipt, drifts with the
    rate, and cannot be added to the other currency anyway. If somebody asks for one again, the answer
    is this paragraph.
+
+3c. NOT SELLING TICKETS TAKES TICKETING OUT OF THE PLAN - DONE (bf82c2d)
+   Asked for after somebody tried to run their own travel through Jollimo: "I am not selling tickets for
+   my own travel." The switch existed (0026) but it only hid the page, the shop and the links - the jobs
+   about selling tickets stayed in the to-do list with dead buttons on them.
+
+   Turning ticketing off now drops the ticket jobs, reversibly, with the reason written on the row (see
+   leaveOut), so turning it back on brings them back, and a finished one stays put because that is
+   history rather than a plan. The catalogue stops offering ticket jobs in both its lists. And selling
+   tickets is asked rather than assumed on the page where the event is made: one tick, on by default,
+   because the gala and the festival and the show all start from yes - untick it for a trip and no
+   ticket job is ever stamped. The way off is on the ticket page itself; the way back on stays in Change
+   the basics, because a page that has been hidden cannot be the way back to itself.
+
+   One consequence worth knowing: a create POST that does not carry `tickets=on` now makes an event with
+   ticketing off. A browser always sends it, because the box is ticked by default; a script that omits it
+   gets a trip. That is what the harness tests rely on when they check the unticked path.
 
 4. CUSTOM SEATS - DONE (e3311e3)
    The sheet has "Add a role of your own": a name, a one-liner and a brief they write, and no jobs of
