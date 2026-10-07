@@ -47,8 +47,8 @@ export function ActivityBoard({
   days: { day: number; label: string }[];
   activities: BoardActivity[];
   travellers: BoardTraveller[];
-  move: (fd: FormData) => void | Promise<void>;
-  setGoing: (fd: FormData) => void | Promise<void>;
+  move: (fd: FormData) => Promise<"ok" | "needs-migration" | "no">;
+  setGoing: (fd: FormData) => Promise<"ok" | "needs-migration" | "no">;
 }) {
   const { say } = useToast();
   // What is in the air, and what has just been put down but not yet confirmed by the server. The block
@@ -57,6 +57,22 @@ export function ActivityBoard({
   const [lifted, setLifted] = useState<string | null>(null);
   const [liftedPerson, setLiftedPerson] = useState<string | null>(null);
   const [pending, setPending] = useState<{ id: string; day: number; hour: number } | null>(null);
+  // What just happened, kept here rather than in a toast. The action revalidates the layout, the toast
+  // provider lives in that layout, and a toast raised at the same moment loses the race and vanishes -
+  // which is exactly the "nothing happened" this message exists to prevent. State on this component
+  // survives the redraw.
+  const [note, setNote] = useState<string | null>(null);
+
+  // A gesture that does nothing must say why. This is the difference between a broken page and a page
+  // that needs something: the first is a bug hunt, the second is a job to do.
+  const explain = (result: "ok" | "needs-migration" | "no" | "failed") => {
+    if (result === "needs-migration") setNote("That needs a database change that has not been run yet.");
+    else if (result === "no") setNote("That one cannot be changed.");
+    else if (result === "failed") setNote("That did not go through. Reload the page and try again.");
+    else setNote("Saved");
+    // The quiet word at the bottom as well, when it survives the redraw.
+    if (result === "ok") say("Saved");
+  };
 
   const slotOf = (a: BoardActivity) => (pending?.id === a.id ? pending : { id: a.id, day: a.day, hour: Number(a.time.slice(0, 2)) });
 
@@ -73,12 +89,18 @@ export function ActivityBoard({
     fd.set("day", String(day));
     fd.set("hour", String(hour));
     startTransition(() => {
-      void Promise.resolve(move(fd)).then(() => {
-        setPending(null);
-        // "Saved" rather than "moved": the page redraws from the server, and if the write did not stick
-        // the block goes back where it was, which is the honest answer.
-        say("Saved");
-      });
+      void Promise.resolve(move(fd))
+        .then((result) => {
+          setPending(null);
+          explain(result ?? "ok");
+        })
+        // A tab left open across a deployment cannot reach the server's actions at all: Next refuses the
+        // call and the promise rejects. Silence here would look exactly like a broken board, and a
+        // reload fixes it, so say that.
+        .catch(() => {
+          setPending(null);
+          explain("failed");
+        });
     });
   }
 
@@ -90,7 +112,9 @@ export function ActivityBoard({
     fd.set("traveller", personId);
     fd.set("on", on ? "1" : "0");
     startTransition(() => {
-      void Promise.resolve(setGoing(fd)).then(() => say("Saved"));
+      void Promise.resolve(setGoing(fd))
+        .then((result) => explain(result ?? "ok"))
+        .catch(() => explain("failed"));
     });
   }
 
@@ -100,15 +124,22 @@ export function ActivityBoard({
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <span className="eyebrow">Who is in what</span>
-        <span className="text-xs text-muted">
-          {liftedPerson || lifted ? "Now tap the slot you want it in." : "Drag a block to another slot, or tap it and then tap the slot. Drag a name onto an optional activity."}
+        <span className={`text-xs ${note && note !== "Saved" ? "text-late" : "text-muted"}`} data-board-note>
+          {lifted || liftedPerson ? "Now tap the slot you want it in." : note ?? "Drag a block to another slot, or tap it and then tap the slot. Drag a name onto an optional activity."}
         </span>
         {travellers.map((t) => (
           <button
             key={t.id}
             type="button"
             draggable
-            onDragStart={() => setLiftedPerson(t.id)}
+            data-chip={t.id}
+            onDragStart={(e) => {
+              // Firefox will not start a drag unless the drag carries data. Nothing reads this - the id
+              // travels in the state above - but without it the block never leaves the ground there.
+              e.dataTransfer.setData("text/plain", t.id);
+              e.dataTransfer.effectAllowed = "copy";
+              setLiftedPerson(t.id);
+            }}
             onClick={() => setLiftedPerson(liftedPerson === t.id ? null : t.id)}
             className={`btn btn-sm ${liftedPerson === t.id ? "btn-solid" : ""}`}
             aria-pressed={liftedPerson === t.id}
@@ -171,6 +202,7 @@ function HourRow({
         return (
           <div
             key={`${d.day}-${hour}`}
+            data-slot={`${d.day}-${hour}`}
             onDragOver={(e) => {
               if (lifted || liftedPerson) e.preventDefault();
             }}
@@ -190,7 +222,11 @@ function HourRow({
               <div
                 key={a.id}
                 draggable
-                onDragStart={() => {
+                data-activity={a.id}
+                onDragStart={(e) => {
+                  // As above: a drag with no data in it does not start in Firefox.
+                  e.dataTransfer.setData("text/plain", a.id);
+                  e.dataTransfer.effectAllowed = "move";
                   setLifted(a.id);
                 }}
                 onDragOver={(e) => {

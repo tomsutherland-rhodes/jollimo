@@ -1155,50 +1155,55 @@ export async function saveActivity(fd: FormData) {
 //
 // The minutes are kept, so dragging the 10:30 tasting to the afternoon makes it 15:30 rather than
 // 15:00: the slot is where the block was let go of, and the minutes are the organiser's.
-export async function moveActivity(fd: FormData) {
+//
+// Returns a word rather than nothing, because the board has to be able to say when a gesture did not
+// work: a drag that silently does nothing is indistinguishable from a broken page, which is exactly
+// what it looked like.
+export async function moveActivity(fd: FormData): Promise<"ok" | "needs-migration" | "no"> {
   const eventId = str(fd, "event");
-  if (!isEventId(eventId)) return;
+  if (!isEventId(eventId)) return "no";
   const { store, event } = await open(eventId);
   const item = await store.get("running_order", str(fd, "activity"));
-  if (!item || item.eventId !== eventId) return;
+  if (!item || item.eventId !== eventId) return "no";
   const dayCount = daySpan(event.date, event.endDate);
   const day = Math.round(num(fd, "day"));
   const hour = Math.round(num(fd, "hour"));
-  if (!Number.isFinite(day) || !Number.isFinite(hour) || day < 1 || day > dayCount || hour < 0 || hour > 23) return;
+  if (!Number.isFinite(day) || !Number.isFinite(hour) || day < 1 || day > dayCount || hour < 0 || hour > 23) return "no";
   const time = `${String(hour).padStart(2, "0")}:${(item.time || "12:00").slice(3, 5)}`;
   try {
     await store.update("running_order", item.id, { time, ...(dayCount > 1 ? { day } : {}) });
   } catch {
-    // Nothing to say here: the block goes back where it was when the page redraws, which is the honest
-    // answer to a drag that could not be saved.
+    return "needs-migration";
   }
   // No path, so no redirect: a drop must not move the page out from under the person doing it.
   done(eventId);
+  return "ok";
 }
 
 // One tick: the organiser putting somebody into an optional activity from the board, without opening
 // the whole form. The traveller does the same from their own link, and both end up in the same list.
-export async function setActivityGoing(fd: FormData) {
+export async function setActivityGoing(fd: FormData): Promise<"ok" | "needs-migration" | "no"> {
   const eventId = str(fd, "event");
-  if (!isEventId(eventId)) return;
+  if (!isEventId(eventId)) return "no";
   const { store } = await open(eventId);
   const item = await store.get("running_order", str(fd, "activity"));
-  if (!item || item.eventId !== eventId) return;
+  if (!item || item.eventId !== eventId) return "no";
   // Only an optional activity keeps a list of who is in. For the whole-group ones everybody coming
   // counts as in, and a list would only be a way to be wrong.
-  if (!item.signup) return done(eventId);
+  if (!item.signup) return "no";
   const traveller = await store.get("guests", str(fd, "traveller"));
-  if (!traveller || traveller.eventId !== eventId) return;
+  if (!traveller || traveller.eventId !== eventId) return "no";
   const ids = new Set(item.goingIds ?? []);
   if (str(fd, "on") === "1") ids.add(traveller.id);
   else ids.delete(traveller.id);
   try {
     await store.update("running_order", item.id, { goingIds: [...ids] });
   } catch {
-    // The list of who is in needs migration 0031. Without it the tick simply does not stick, which the
-    // redraw shows, and nothing throws at the person who dragged a name across the screen.
+    // The list of who is in needs migration 0031. Saying so is the whole point of returning a word.
+    return "needs-migration";
   }
   done(eventId);
+  return "ok";
 }
 
 // The event itself
