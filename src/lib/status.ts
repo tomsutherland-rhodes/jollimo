@@ -2,7 +2,7 @@ import type { Event, Guest, MoneyLine, Seat, SeatKey, Step, WeeklyChoice } from 
 import { EVENT_TYPES } from "@/lib/knowledge";
 import { seatLabelLower } from "@/lib/seats";
 import { dayNumber, daySpan, isFinished } from "@/lib/dates";
-import { totals, fmt } from "@/lib/money";
+import { planTotals, fmt } from "@/lib/money";
 import { thisWeek } from "@/lib/events";
 
 // The first thing Joe wants to know. Am I alright? One sentence, in Jollimo's voice.
@@ -40,7 +40,9 @@ export function statusFor(event: Event, steps: Step[], seats: Seat[], money: Mon
 
   const open = steps.filter((s) => !s.done && s.dueDay >= 0 && (!mySeats || mySeats.includes(s.seatKey)));
   const late = open.filter((s) => s.dueDay > toGo);
-  const t = totals(money);
+  // Over budget is about the plan, so it is the event's own currency that answers it: money in
+  // another currency is not part of that arithmetic and is never added to it.
+  const t = planTotals(money, event.currency);
   const over = t.budgetOut > 0 && t.spent + t.promisedOut > t.budgetOut * 1.05;
   const openSeats = seats.filter((s) => s.mode !== "off" && s.personIds.length === 0);
   const firstOpen = EVENT_TYPES[event.type].firstSeats.filter((k) => openSeats.some((s) => s.key === k));

@@ -4,7 +4,7 @@ import { SEATS, isCoreSeat } from "@/lib/knowledge";
 import { type SeatKey } from "@/lib/types";
 import { PageTitle, SeatTag } from "@/components/ui";
 import { Submit } from "@/components/Submit";
-import { fmt } from "@/lib/money";
+import { fmt, lineCurrency } from "@/lib/money";
 import { dueLabel } from "@/lib/dates";
 import { dayOf } from "@/lib/order";
 import { stepHref } from "@/lib/steps";
@@ -105,7 +105,7 @@ export default async function RoleBrief({ params, searchParams }: { params: Prom
             {myMoney.map((l) => (
               <div key={l.id} className="row text-sm">
                 <span>{l.title}</span>
-                <span className="num">{fmt(l.budget, b.event.currency)}</span>
+                <span className="num">{fmt(l.budget, lineCurrency(l, b.event.currency))}</span>
               </div>
             ))}
           </div>

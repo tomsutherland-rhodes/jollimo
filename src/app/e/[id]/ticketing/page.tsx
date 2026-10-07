@@ -5,7 +5,8 @@ import { saveTier, removeTier, startStripeConnect, refundTicketOrder } from "../
 import { ordersForEvent, ticketsForEvent, ticketsSellableIn } from "@/lib/ticketing";
 import { connectConfigured, platformFeeBps } from "@/lib/connect";
 import { appUrl } from "@/lib/mail";
-import { fmt } from "@/lib/money";
+import { fmt, tierCurrency } from "@/lib/money";
+import { CURRENCIES, type Currency } from "@/lib/types";
 import { shortDate } from "@/lib/dates";
 
 const ORDER_WORD: Record<string, string> = {
@@ -26,13 +27,18 @@ export default async function Ticketing({ params }: { params: Promise<{ id: stri
   const orders = await ordersForEvent(id);
   const sold = tickets.length;
   const bps = platformFeeBps();
-  const sellable = ticketsSellableIn(b.event.currency);
+  // Which tickets can actually be sold. That is a fact about each ticket rather than about the event,
+  // which is what lets a yuan event sell a Singapore-dollar ticket and not a yuan one.
+  const sellableIn = (t: { currency?: Currency | null }) => ticketsSellableIn(tierCurrency(t, b.event.currency));
+  const blocked = tiers.filter((t) => !sellableIn(t).ok);
+  const sellableTiers = tiers.filter((t) => sellableIn(t).ok);
+  const anySellable = sellableTiers.length > 0;
 
   // Where the money goes. Read from the account row, never by asking Stripe: looking at a page must
   // not create an account or spend an API call.
   const connected = Boolean(b.owner?.stripeAccountId);
   const canTakeMoney = Boolean(b.owner?.stripeChargesEnabled);
-  const priced = tiers.some((t) => t.price > 0);
+  const priced = sellableTiers.some((t) => t.price > 0);
 
   return (
     <div className="flex flex-col gap-10 max-w-2xl">
@@ -41,14 +47,20 @@ export default async function Ticketing({ params }: { params: Promise<{ id: stri
         Ticket types are what guests can buy. Name, price, and how many are available. Once a ticket type has sales, it cannot be deleted &mdash; only the organiser can see this page.
       </Note>
 
-      {/* The currency comes before anything else on this page. A committee pricing an event in yuan
-          can plan ticket types all day, but the money can never be taken, and saying so here is
-          kinder than letting Stripe refuse a guest at the end of the shop. */}
-      {!sellable.ok ? <Notice tone="warn">{sellable.reason}</Notice> : null}
+      {/* The currency comes before anything else on this page. A ticket priced in a currency this
+          platform cannot take is a ticket nobody can buy, and saying so here is kinder than letting
+          Stripe refuse a guest at the end of the shop. */}
+      {blocked.length > 0 ? (
+        <Notice tone="warn">
+          {sellableIn(blocked[0]).reason}
+          {blocked.length > 1 ? ` ${blocked.length} ticket types are priced that way.` : ` "${blocked[0].name}" is priced that way.`}
+          {" "}Every other ticket type here can still be sold.
+        </Notice>
+      ) : null}
 
       {/* Where to send people. The shop lives on the public page, which used to be something you had
           to go and find on the Guests page, under a heading that did not say public. */}
-      {sellable.ok ? (
+      {anySellable ? (
         <div className="card flex flex-col gap-2">
           <span className="eyebrow">Where guests buy</span>
           <a href={`/p/${b.event.publicToken}/tickets`} target="_blank" rel="noreferrer" className="text-sm break-all">
@@ -64,7 +76,7 @@ export default async function Ticketing({ params }: { params: Promise<{ id: stri
         </div>
       ) : null}
 
-      {priced && sellable.ok ? (
+      {priced && anySellable ? (
         <section className="card flex flex-col gap-3">
           <span className="eyebrow">Getting paid</span>
           {!connectConfigured() ? (
@@ -100,12 +112,15 @@ export default async function Ticketing({ params }: { params: Promise<{ id: stri
         <div className="rule-top">
           {tiers.map((t) => {
             const soldForTier = tickets.filter((x) => x.tierId === t.id).length;
+            const canSell = sellableIn(t).ok;
             return (
               <div key={t.id} className="flex flex-wrap items-baseline gap-x-4 gap-y-2 py-4 border-b border-rule">
                 <span className="font-medium">{t.name}</span>
-                <span className="text-sm text-muted">{t.price === 0 ? "Free" : fmt(t.price, b.event.currency)}</span>
+                <span className="text-sm text-muted">{t.price === 0 ? "Free" : fmt(t.price, tierCurrency(t, b.event.currency))}</span>
                 <span className="text-sm text-muted">{t.quantity > 0 ? `${soldForTier} of ${t.quantity} sold` : `${soldForTier} sold`}</span>
                 {t.description ? <span className="text-sm text-muted">{t.description}</span> : null}
+                {/* A ticket that cannot be bought says so on its own row, where the price is. */}
+                {!canSell ? <span className="text-sm text-late">Cannot be sold in {tierCurrency(t, b.event.currency)} &mdash; change the price to {t.price === 0 ? "another currency" : "SGD"}</span> : null}
                 {soldForTier === 0 && !b.readOnly ? (
                   <form action={removeTier.bind(null, id, t.id)}>
                     <button className="btn btn-sm" type="submit">Remove</button>
@@ -120,10 +135,18 @@ export default async function Ticketing({ params }: { params: Promise<{ id: stri
       {!b.readOnly ? (
         <form action={saveTier.bind(null, id)} className="card flex flex-col gap-3">
           <span className="eyebrow">Add a ticket type</span>
-          <div className="grid sm:grid-cols-2 gap-3">
+          <div className="grid sm:grid-cols-3 gap-3">
             <input name="name" className="field" placeholder="General Admission" required />
             <input name="price" className="field num" placeholder="Price (0 = free)" inputMode="decimal" />
+            {/* A ticket is sold in one currency, and it does not have to be the event's. A committee in
+                Beijing spends yuan and can only be paid in Singapore dollars, so the price lives here. */}
+            <select name="currency" className="field num" defaultValue={b.event.currency} aria-label="The currency this ticket is sold in">
+              {CURRENCIES.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
           </div>
+          <p className="help">The currency this ticket is sold in. Leave it as {b.event.currency} unless the money has to arrive in another one.</p>
           <input name="description" className="field" placeholder="Description, if it helps" />
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
@@ -152,14 +175,14 @@ export default async function Ticketing({ params }: { params: Promise<{ id: stri
                 return (
                   <div key={o.id} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 py-3 border-b border-rule">
                     <span className="font-medium">{who}</span>
-                    <span className="text-muted">{o.total === 0 ? "Free" : fmt(o.total, b.event.currency)}</span>
+                    <span className="text-muted">{o.total === 0 ? "Free" : fmt(o.total, o.currency ?? b.event.currency)}</span>
                     <span className={o.status === "refunded" ? "text-late" : o.status === "paid" ? "text-accent" : "text-muted"}>
                       {ORDER_WORD[o.status] ?? o.status}
                     </span>
                     <span className="text-muted">{shortDate(o.createdAt.slice(0, 10))}</span>
                     {b.isOwner && o.status === "paid" ? (
                       <form action={refundTicketOrder.bind(null, id, o.id)}>
-                        <button className="btn btn-sm" type="submit" title={`Give ${o.total === 0 ? "it" : fmt(o.total, b.event.currency)} back`}>
+                        <button className="btn btn-sm" type="submit" title={`Give ${o.total === 0 ? "it" : fmt(o.total, o.currency ?? b.event.currency)} back`}>
                           Refund
                         </button>
                       </form>

@@ -142,6 +142,22 @@ export async function stampEvent(input: StartInput): Promise<Event> {
     });
   await store.insertMany("money_lines", lines);
 
+  // Jollimo's fee is charged in Singapore dollars. Its line is stamped with the converted figure, so
+  // that a budget in another currency still adds up while it is the only line in that currency, and
+  // then it says what it is: S$50, in SGD.
+  //
+  // Best effort on purpose. The column arrives with migration 0029, and creating an event must never
+  // fail over it: if it is not there, the converted figure stands, which is exactly what it was
+  // before. A comped event's fee is waived, so only the currency is said and the 0 stays a 0.
+  const feeLine = lines.find((l) => l.isFee);
+  if (feeLine && event.currency !== "SGD") {
+    try {
+      await store.update("money_lines", feeLine.id, event.comped ? { currency: "SGD" } : { currency: "SGD", budget: feeSGD, promised: feeSGD });
+    } catch {
+      // Leave the converted number. It is what the budget was built on until now.
+    }
+  }
+
   const fee: Fee = {
     id: newId(),
     eventId: event.id,

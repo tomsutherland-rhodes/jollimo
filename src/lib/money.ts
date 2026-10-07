@@ -1,7 +1,23 @@
-import type { Currency, MoneyLine } from "@/lib/types";
+import type { Currency, MoneyLine, TicketTier } from "@/lib/types";
 import { CURRENCY_SYMBOL } from "@/lib/knowledge";
 
 // What the money adds up to, and one plain sentence about whether that is fine.
+//
+// An event's money is not always in one currency. A committee in Beijing spends yuan on the venue and
+// takes ticket money in Singapore dollars, because that is the only card currency this platform can
+// charge. So every amount carries the currency it is actually in, and the money is added up per
+// currency: nothing is converted, and two currencies are never summed into one number, because that
+// number would match nothing.
+
+/** The currency an amount is in: its own, or the event's when it has not said otherwise. */
+export function lineCurrency(line: Pick<MoneyLine, "currency">, eventCurrency: Currency): Currency {
+  return line.currency ?? eventCurrency;
+}
+
+/** The same for a ticket tier. */
+export function tierCurrency(tier: Pick<TicketTier, "currency">, eventCurrency: Currency): Currency {
+  return tier.currency ?? eventCurrency;
+}
 
 export interface Totals {
   budgetOut: number;
@@ -47,6 +63,44 @@ export function fmt(amount: number, currency: Currency): string {
   const abs = Math.abs(n);
   const body = abs >= 1000 ? abs.toLocaleString("en-GB", { maximumFractionDigits: 0 }) : abs.toLocaleString("en-GB", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
   return (n < 0 ? "−" : "") + s + body;
+}
+
+export interface CurrencyBlock {
+  currency: Currency;
+  lines: MoneyLine[];
+  totals: Totals;
+}
+
+/**
+ * The money, grouped by the currency it is actually in.
+ *
+ * The event's own currency comes first, because that is the plan and the budget, and anything in
+ * another currency follows. There is always a block for the event's own currency, even when it is
+ * empty, because "nothing planned yet" is worth saying.
+ *
+ * Nothing here converts anything. Two blocks are two answers, and the only honest way to put them
+ * together is to show both: "raised S$5,000, spent ¥8,400" is the truth, and no single number is.
+ */
+export function moneyByCurrency(lines: MoneyLine[], eventCurrency: Currency): CurrencyBlock[] {
+  const by = new Map<Currency, MoneyLine[]>();
+  for (const l of lines) {
+    const c = lineCurrency(l, eventCurrency);
+    by.set(c, [...(by.get(c) ?? []), l]);
+  }
+  if (!by.has(eventCurrency)) by.set(eventCurrency, []);
+  return [...by.entries()]
+    .map(([currency, ls]) => ({ currency, lines: ls, totals: totals(ls) }))
+    .sort((a, b) => (a.currency === eventCurrency ? -1 : b.currency === eventCurrency ? 1 : a.currency.localeCompare(b.currency)));
+}
+
+/**
+ * The plan: the money in the event's own currency.
+ *
+ * A budget, a target and a "you are over budget" sentence are all in the currency the event was
+ * planned in. Money in another currency is real and is shown, but it is not part of that arithmetic.
+ */
+export function planTotals(lines: MoneyLine[], eventCurrency: Currency): Totals {
+  return totals(lines.filter((l) => lineCurrency(l, eventCurrency) === eventCurrency));
 }
 
 // Jollimo reads the numbers.

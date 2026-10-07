@@ -1,7 +1,9 @@
 import type { Currency, Event, Ticket, TicketOrder, TicketOrderStatus, TicketTier } from "@/lib/types";
+import { CURRENCIES } from "@/lib/types";
 import { getStore, newId, newToken, now } from "@/lib/store";
 import { appUrl, sendMessage } from "@/lib/mail";
 import { longDate } from "@/lib/dates";
+import { tierCurrency } from "@/lib/money";
 import { connectForEvent, platformFeeBps, type ConnectAccount } from "@/lib/connect";
 import { stripeClient } from "@/lib/stripe";
 
@@ -24,12 +26,12 @@ import { stripeClient } from "@/lib/stripe";
  */
 export const CURRENCIES_TICKETS_CANNOT_USE: Currency[] = ["CNY"];
 
-/** Whether a ticket can be sold for an event priced in this currency, and why not when it cannot. */
+/** Whether a ticket can be sold in this currency, and why not when it cannot. */
 export function ticketsSellableIn(currency: Currency): { ok: boolean; reason?: string } {
   if (CURRENCIES_TICKETS_CANNOT_USE.includes(currency)) {
     return {
       ok: false,
-      reason: `Tickets cannot be sold for this event: it is priced in ${currency}, and a Singapore Stripe account cannot take ${currency}. Price the event in SGD, or keep the tickets off the site.`,
+      reason: `A ticket priced in ${currency} cannot be sold: a Singapore Stripe account cannot take ${currency}. Price it in SGD, take the money at the door, or use a different entity.`,
     };
   }
   return { ok: true };
@@ -40,27 +42,40 @@ export function ticketsSellableIn(currency: Currency): { ok: boolean; reason?: s
 // app/e/[id]/actions.ts wrap them: the action checks who is asking and whether the event is
 // read-only, and the data work lives here, once, next to the ordering and the lookups.
 
-export async function saveTier(eventId: string, fd: FormData): Promise<boolean> {
+export async function saveTier(eventId: string, fd: FormData): Promise<"saved" | "invalid" | "needs-migration"> {
   const store = await getStore();
   const id = String(fd.get("id") ?? "").trim();
   const name = String(fd.get("name") ?? "").trim();
-  if (!name) return false;
+  if (!name) return "invalid";
   const price = Math.max(0, parseFloat(String(fd.get("price") ?? "0").replace(/[^0-9.]/g, "")) || 0);
   const quantity = Math.max(0, parseInt(String(fd.get("quantity") ?? "0"), 10) || 0);
   const perPersonLimit = Math.max(0, parseInt(String(fd.get("perPersonLimit") ?? "0"), 10) || 0);
   const description = String(fd.get("description") ?? "").trim().slice(0, 500);
   const sortOrder = parseInt(String(fd.get("sortOrder") ?? "0"), 10) || 0;
 
-  if (id) {
-    const existing = await store.get("ticket_tiers", id);
-    if (!existing || existing.eventId !== eventId) return false;
-    await store.update("ticket_tiers", id, { name, description, price, quantity, perPersonLimit, sortOrder });
-  } else {
-    await store.insert("ticket_tiers", {
-      id: newId(), eventId, name, description, price, quantity, perPersonLimit, sortOrder, createdAt: now(),
-    });
+  // The currency travels with the price. A tier in the event's own currency stores nothing, which is
+  // what every tier does today; one in another says so, because that is the only way a yuan event can
+  // sell a ticket in Singapore dollars. See migration 0029.
+  const event = await store.get("events", eventId);
+  const asked = String(fd.get("currency") ?? "").trim().toUpperCase();
+  const wanted = CURRENCIES.includes(asked as Currency) ? (asked as Currency) : null;
+  const currency = wanted && wanted !== event?.currency ? wanted : null;
+
+  const patch = { name, description, price, quantity, perPersonLimit, sortOrder };
+  try {
+    if (id) {
+      const existing = await store.get("ticket_tiers", id);
+      if (!existing || existing.eventId !== eventId) return "invalid";
+      // Only mentioned when it has actually changed, so an ordinary save never touches a column that
+      // may not have been migrated yet.
+      await store.update("ticket_tiers", id, (existing.currency ?? null) === currency ? patch : { ...patch, currency });
+    } else {
+      await store.insert("ticket_tiers", { id: newId(), eventId, ...patch, ...(currency ? { currency } : {}), createdAt: now() });
+    }
+  } catch {
+    return "needs-migration";
   }
-  return true;
+  return "saved";
 }
 
 export async function removeTier(eventId: string, tierId: string): Promise<boolean> {
@@ -120,10 +135,23 @@ export async function beginOrder(input: OrderInput): Promise<{ ok: boolean; url?
   // Tickets off is a decision this committee made about this event, so the shop is shut rather than
   // hidden, and a guest holding an old link is told plainly instead of getting a form.
   if (event.ticketingOff) return { ok: false, error: "Tickets are not on sale for this event." };
-  const sellable = ticketsSellableIn(event.currency);
-  if (!sellable.ok) return { ok: false, error: sellable.reason };
   const { lines, error } = await linesFor(input.eventId, input.items);
   if (error) return { ok: false, error };
+
+  // Each ticket is sold in its own currency, and a currency this platform cannot take stops that
+  // ticket rather than the whole event: a yuan event selling Singapore-dollar tickets is the case this
+  // exists for. Stripe is still the final authority, and its own refusal is passed on below.
+  for (const l of lines) {
+    const sellable = ticketsSellableIn(tierCurrency(l.tier, event.currency));
+    if (!sellable.ok) return { ok: false, error: sellable.reason };
+  }
+  // One card charge has one currency, so tickets in two currencies cannot be bought in one go. Being
+  // told is better than a payment page that refuses half the basket.
+  const currencies = [...new Set(lines.map((l) => tierCurrency(l.tier, event.currency)))];
+  if (currencies.length > 1) {
+    return { ok: false, error: `Those tickets are in ${currencies.join(" and ")}. Choose the ${currencies[0]} ones first, then come back for the rest.` };
+  }
+  const charged = currencies[0];
 
   const total = lines.reduce((s, l) => s + l.tier.price * l.quantity, 0);
 
@@ -152,6 +180,9 @@ export async function beginOrder(input: OrderInput): Promise<{ ok: boolean; url?
     id: newId(), eventId: input.eventId, guestId: guest.id, email, total,
     status: "pending",
     lines: lines.map((l) => ({ tierId: l.tier.id, quantity: l.quantity, price: l.tier.price })),
+    // A receipt has to keep saying what it said, so the currency is written when it is not the event's
+    // own and left off when it is, which is what every order did before there was a column.
+    ...(charged !== event.currency ? { currency: charged } : {}),
     stripeSessionId: null, stripePaymentIntentId: null, paidAt: null, createdAt: now(),
   });
 
@@ -172,7 +203,7 @@ export async function beginOrder(input: OrderInput): Promise<{ ok: boolean; url?
         line_items: lines.map((l) => ({
           quantity: l.quantity,
           price_data: {
-            currency: event.currency.toLowerCase(),
+            currency: charged.toLowerCase(),
             unit_amount: Math.round(l.tier.price * 100),
             product_data: { name: l.tier.name, description: l.tier.description || undefined },
           },

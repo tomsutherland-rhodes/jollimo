@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { loadEvent } from "@/lib/events";
 import { seatLabel } from "@/lib/seats";
-import { fmt, totals, verdict } from "@/lib/money";
-import type { Currency, MoneyDirection, MoneyLine, SeatKey } from "@/lib/types";
+import { fmt, lineCurrency, moneyByCurrency, verdict } from "@/lib/money";
+import { CURRENCIES, type Currency, type MoneyDirection, type MoneyLine, type SeatKey } from "@/lib/types";
 import { PageTitle, Note, Why } from "@/components/ui";
 import { approveBudget, removeMoneyLine, saveMoneyLine } from "../actions";
 import { AutoSaveForm } from "@/components/AutoSaveForm";
@@ -22,8 +22,7 @@ function Heads({ direction }: { direction: MoneyDirection }) {
 
 function Line({ l, id, seats, readOnly, currency }: { l: MoneyLine; id: string; seats: { key: SeatKey }[]; readOnly: boolean; currency: Currency }) {
   const ro = l.isFee || readOnly;
-  const n = (v: number) => (v ? v : "");
-  if (l.isFee) {
+  const n = (v: number) => (v ? v : "");  if (l.isFee) {
     // Jollimo's line. Plain text, no boxes, nothing to try and change.
     return (
       <div className="grid grid-cols-3 sm:grid-cols-[1fr_110px_110px_110px_auto] gap-2 items-center py-3 border-b border-rule text-muted">
@@ -48,6 +47,13 @@ function Line({ l, id, seats, readOnly, currency }: { l: MoneyLine; id: string; 
             <option key={s.key} value={s.key}>{seatLabel(seats, s.key)}</option>
           ))}
         </select>
+        {/* What this amount is in. Almost every line is in the event's own currency; a ticket sold in
+            another one, or a supplier paid in one, says so here and is kept apart from the rest. */}
+        <select name="currency" className="seat-pill num" defaultValue={currency} disabled={ro} aria-label="Currency">
+          {CURRENCIES.map((c) => (
+            <option key={c} value={c}>{c}</option>
+          ))}
+        </select>
         {!l.isFee && !readOnly ? <button className="btn btn-sm sm:!hidden" formAction={removeMoneyLine.bind(null, id, l.id)} type="submit" aria-label="Remove">×</button> : null}
       </div>
       <label className="flex flex-col text-xs text-muted"><span className="sm:hidden">Budget</span><input name="budget" className="field min-h-[44px] num" defaultValue={n(l.budget)} placeholder="0" readOnly={ro} inputMode="decimal" /></label>
@@ -68,11 +74,16 @@ export default async function Money({ params }: { params: Promise<{ id: string }
   const { id } = await params;
   const b = await loadEvent(id);
   const base = `/e/${id}`;
-  const t = totals(b.money);
+  const cur = b.event.currency;
+  // The money, grouped by the currency it is actually in. The event's own currency is the plan and
+  // comes first; anything in another follows and is never added to it.
+  const blocks = moneyByCurrency(b.money, cur);
+  const plan = blocks[0];
+  const t = plan.totals;
+  const apart = blocks.slice(1);
   const out = b.money.filter((l) => l.direction === "out");
   const inn = b.money.filter((l) => l.direction === "in");
   const approved = b.steps.find((s) => s.title === "Approve the budget")?.done ?? false;
-  const cur = b.event.currency;
 
   return (
     <div className="flex flex-col gap-10">
@@ -98,16 +109,29 @@ export default async function Money({ params }: { params: Promise<{ id: string }
         <div className="card flex flex-col gap-1"><span className="eyebrow">{t.budgetIn > 0 ? "Coming in" : "Still to spend"}</span><span className="display-md text-3xl num">{t.budgetIn > 0 ? `${fmt(t.received, cur)} of ${fmt(t.budgetIn, cur)}` : fmt(t.stillToPay, cur)}</span></div>
       </div>
 
+      {/* Money in another currency, kept apart on purpose. There is no rate that would be true: the
+          money that went out was paid in one currency and the money that came in arrived in another,
+          and a converted total would match neither the receipts nor the bank. */}
+      {apart.map((x) => (
+        <div key={x.currency} className="card flex flex-col gap-2">
+          <span className="eyebrow">Also in {x.currency}, kept apart</span>
+          <p className="text-sm">
+            {fmt(x.totals.budgetIn, x.currency)} planned in and {fmt(x.totals.received, x.currency)} in so far. {fmt(x.totals.budgetOut, x.currency)} planned out and {fmt(x.totals.spent, x.currency)} spent.
+          </p>
+          <p className="text-xs text-muted">Not converted into {cur} and not added to the figures above.</p>
+        </div>
+      ))}
+
       <Note lead={verdict(t, cur, b.isOver, b.event.target)[0]}>
         {verdict(t, cur, b.isOver, b.event.target).slice(1).join(" ")} {approved ? "The budget is approved." : "The budget is not approved yet. Go through the lines, then press the button."}
       </Note>
 
       <section className="flex flex-col gap-3">
         <h2 className="display-md text-3xl">Going out</h2>
-        <Why label="What the columns mean">Budget is the plan. Agreed is what you have said yes to paying. Spent is what has left your pocket. Type a number and it saves when you move on. Every line can change except the fee.</Why>
+        <Why label="What the columns mean">Budget is the plan. Agreed is what you have said yes to paying. Spent is what has left your pocket. Type a number and it saves when you move on. Every line can change except the fee. Each line also says what it is in: a line in another currency is real and is shown, and it is never converted or added to these figures.</Why>
         <Heads direction="out" />
         <div className="rule-top">
-          {out.map((l) => <Line key={l.id} l={l} id={id} seats={b.seats.filter((s) => s.mode !== "off")} readOnly={b.readOnly} currency={cur} />)}
+          {out.map((l) => <Line key={l.id} l={l} id={id} seats={b.seats.filter((s) => s.mode !== "off")} readOnly={b.readOnly} currency={lineCurrency(l, cur)} />)}
         </div>
         {!b.readOnly ? (
           <form action={saveMoneyLine.bind(null, id)} className="flex flex-col sm:flex-row gap-2 mt-2">
@@ -116,6 +140,11 @@ export default async function Money({ params }: { params: Promise<{ id: string }
             <select name="seat" className="field sm:w-44" defaultValue="treasurer">
               {b.seats.filter((s) => s.mode !== "off").map((s) => (
                 <option key={s.key} value={s.key}>{seatLabel(b.seats, s.key)}</option>
+              ))}
+            </select>
+            <select name="currency" className="field sm:w-28 num" defaultValue={cur} aria-label="Currency">
+              {CURRENCIES.map((c) => (
+                <option key={c} value={c}>{c}</option>
               ))}
             </select>
             <input name="budget" className="field sm:w-32 num" placeholder="Budget" inputMode="decimal" />
@@ -130,7 +159,7 @@ export default async function Money({ params }: { params: Promise<{ id: string }
         {inn.length > 0 ? <Heads direction="in" /> : null}
         <div className="rule-top">
           {inn.length === 0 ? <p className="py-4 text-muted text-sm">Nothing coming in. This event is paid for out of pocket. Add a line if that changes.</p> : null}
-          {inn.map((l) => <Line key={l.id} l={l} id={id} seats={b.seats.filter((s) => s.mode !== "off")} readOnly={b.readOnly} currency={cur} />)}
+          {inn.map((l) => <Line key={l.id} l={l} id={id} seats={b.seats.filter((s) => s.mode !== "off")} readOnly={b.readOnly} currency={lineCurrency(l, cur)} />)}
         </div>
         {!b.readOnly ? (
           <form action={saveMoneyLine.bind(null, id)} className="flex flex-col sm:flex-row gap-2 mt-2">
@@ -139,6 +168,11 @@ export default async function Money({ params }: { params: Promise<{ id: string }
             <select name="seat" className="field sm:w-44" defaultValue="treasurer">
               {b.seats.filter((s) => s.mode !== "off").map((s) => (
                 <option key={s.key} value={s.key}>{seatLabel(b.seats, s.key)}</option>
+              ))}
+            </select>
+            <select name="currency" className="field sm:w-28 num" defaultValue={cur} aria-label="Currency">
+              {CURRENCIES.map((c) => (
+                <option key={c} value={c}>{c}</option>
               ))}
             </select>
             <input name="budget" className="field sm:w-32 num" placeholder="Expected" inputMode="decimal" />

@@ -3,7 +3,7 @@ import { loadEvent, STAGE_LABEL, personName } from "@/lib/events";
 import { statusFor } from "@/lib/status";
 import { EVENT_TYPES } from "@/lib/knowledge";
 import { seatLabel, seatLabelLower } from "@/lib/seats";
-import { fmt, totals } from "@/lib/money";
+import { fmt, lineCurrency, planTotals } from "@/lib/money";
 import { dateRange, dueLabel, shortDate } from "@/lib/dates";
 import { PathStrip, Note, SeatTag, Why } from "@/components/ui";
 import { headerStyle, iconFor } from "@/lib/look";
@@ -71,7 +71,9 @@ export default async function EventHome({ params }: { params: Promise<{ id: stri
     .filter((s) => !s.done && (b.isOwner || b.mySeats.includes(s.seatKey)))
     .sort((a, z) => a.dueDay - z.dueDay)
     .slice(0, 15);
-  const t = totals(b.money);
+  // The plan, in the event's own currency. Money in another currency is real but is not part of this
+  // arithmetic: see moneyByCurrency in lib/money.ts and the money page.
+  const t = planTotals(b.money, b.event.currency);
   const openSeats = b.seats.filter((s) => s.mode !== "off" && s.personIds.length === 0);
   const invited = b.guests.filter((g) => g.invitedAt).length;
   const coming = b.guests.filter((g) => g.coming).reduce((a, g) => a + g.partySize, 0);
@@ -220,7 +222,7 @@ export default async function EventHome({ params }: { params: Promise<{ id: stri
                 .map((l) => (
                   <div key={l.id} className={`row text-sm ${l.isFee ? "text-muted" : ""}`}>
                     <span>{l.title}</span>
-                    <span className="font-medium num">{fmt(l.budget, b.event.currency)}</span>
+                    <span className="font-medium num">{fmt(l.budget, lineCurrency(l, b.event.currency))}</span>
                   </div>
                 ))}
             </div>

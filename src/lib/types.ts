@@ -211,6 +211,11 @@ export interface MoneyLine {
   received: number;
   isFee: boolean;
   isSpare: boolean;
+  /** The currency this amount is actually in. Absent or null means the event's own, which is every
+   *  line that existed before a committee could hold two: yuan spent on the venue, Singapore dollars
+   *  taken for the tickets. Nothing is ever converted and two currencies are never added together.
+   *  See migration 0029 and moneyByCurrency in lib/money.ts. */
+  currency?: Currency | null;
   createdAt: string;
 }
 
@@ -391,6 +396,10 @@ export interface TicketTier {
   quantity: number; // 0 = unlimited
   perPersonLimit: number; // 0 = no limit
   sortOrder: number;
+  /** The currency this ticket is sold in. Absent or null means the event's own. A yuan event can sell
+   *  a ticket in Singapore dollars, which is the only card currency this platform can charge, while
+   *  its budget stays in yuan. See migration 0029. */
+  currency?: Currency | null;
   createdAt: string;
 }
 
@@ -410,6 +419,9 @@ export interface TicketOrder {
   status: TicketOrderStatus;
   /** What was ordered, kept because the tickets are issued in a later request. */
   lines: TicketOrderLine[];
+  /** The currency the guest was actually charged in, when it is not the event's own. A receipt has to
+   *  keep saying what it said, whatever the event's currency is later set to. See migration 0029. */
+  currency?: Currency | null;
   /** The Checkout session the guest is paying in, while the order is pending. */
   stripeSessionId: string | null;
   stripePaymentIntentId: string | null;

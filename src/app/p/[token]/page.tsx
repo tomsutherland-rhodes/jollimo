@@ -7,7 +7,7 @@ import { dateRange, longDate, clockTime, daySpan, shortDate } from "@/lib/dates"
 import { dayDate, dayOf } from "@/lib/order";
 import { logReply } from "@/lib/mail";
 import { ticketsSellableIn } from "@/lib/ticketing";
-import { fmt, totals } from "@/lib/money";
+import { fmt, planTotals, tierCurrency } from "@/lib/money";
 import { headerStyle, iconFor } from "@/lib/look";
 
 export const dynamic = "force-dynamic";
@@ -59,10 +59,14 @@ export default async function PublicEvent({ params, searchParams }: { params: Pr
   const guest = byToken && byToken.eventId === event.id ? byToken : null;
   const guests = await store.list("guests", { eventId: event.id });
   const coming = guests.filter((x) => x.coming).reduce((a, x) => a + x.partySize, 0);
-  // Fundraising progress — only shown when the organiser set a target
+  // Fundraising progress — only shown when the organiser set a target. The target is in the event's
+  // own currency, so only money in that currency counts towards it: a Singapore-dollar ticket sale is
+  // real money and does not reduce a yuan goal, because nothing here converts one into the other.
   const money = event.target ? await store.list("money_lines", { eventId: event.id }) : [];
-  const t = totals(money);
+  const t = planTotals(money, event.currency);
   const raised = Math.max(0, t.received + t.owedToUs - t.spent - t.promisedOut);
+  // What is actually for sale, so the link is only there when there is something behind it.
+  const tiers = await store.list("ticket_tiers", { eventId: event.id });
   // Running order — only guest-facing items (phase "main", not setup/packdown)
   const ro = (await store.list("running_order", { eventId: event.id }))
     .filter((r) => r.phase === "main")
@@ -107,9 +111,10 @@ export default async function PublicEvent({ params, searchParams }: { params: Pr
             <div className="h-2 bg-shade"><div className="h-2 bg-accent" style={{ width: `${Math.min(100, Math.round((raised / event.target) * 100))}%` }} /></div>
           </div>
         ) : null}
-        {/* No shop, no link. Tickets off is a decision the committee made, and a currency this
-            platform cannot take means the shop could only refuse them. */}
-        {!event.ticketingOff && ticketsSellableIn(event.currency).ok ? (
+        {/* No shop, no link. Tickets turned off is a decision the committee made; a tier priced in a
+            currency this platform cannot take cannot be bought either, and a link to a shop that can
+            only refuse is worse than no link. */}
+        {!event.ticketingOff && tiers.some((tier) => ticketsSellableIn(tierCurrency(tier, event.currency)).ok) ? (
           <a href={`/p/${token}/tickets`} className="btn btn-accent">Get tickets</a>
         ) : null}
       </section>

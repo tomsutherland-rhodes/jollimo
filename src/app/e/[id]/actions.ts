@@ -465,7 +465,7 @@ export async function saveSeats(eventId: string, fd: FormData) {
 // Money
 
 export async function saveMoneyLine(eventId: string, fd: FormData) {
-  const { store } = await open(eventId);
+  const { store, event } = await open(eventId);
   const id = str(fd, "id");
   const patch = {
     title: str(fd, "title", 200),
@@ -475,15 +475,22 @@ export async function saveMoneyLine(eventId: string, fd: FormData) {
     spent: num(fd, "spent"),
     received: num(fd, "received"),
   };
+  // The currency travels with the amount. A line in the event's own currency stores nothing, which is
+  // what every line does today; one in another says so. It is only ever mentioned when it has actually
+  // changed, so an ordinary save never touches a column that may not have been migrated. See 0029.
+  const hasCurrency = fd.has("currency");
+  const asked = str(fd, "currency", 3).toUpperCase();
+  const wanted = CURRENCIES.includes(asked as Currency) ? (asked as Currency) : null;
+  const currency = wanted && wanted !== event.currency ? wanted : null;
   if (id) {
     const line = await store.get("money_lines", id);
     if (!line || line.eventId !== eventId) return;
     if (line.isFee) return; // the fee line is Jollimo's
-    await store.update("money_lines", id, patch);
+    await store.update("money_lines", id, !hasCurrency || (line.currency ?? null) === currency ? patch : { ...patch, currency });
   } else {
     if (!patch.title) return;
     const direction = (str(fd, "direction") === "in" ? "in" : "out") as MoneyDirection;
-    await store.insert("money_lines", { id: newId(), eventId, direction, isFee: false, isSpare: false, createdAt: now(), ...patch });
+    await store.insert("money_lines", { id: newId(), eventId, direction, isFee: false, isSpare: false, createdAt: now(), ...patch, ...(currency ? { currency } : {}) });
   }
   done(eventId);
 }
@@ -1308,7 +1315,9 @@ export async function reopenEvent(eventId: string) {
 
 export async function saveTier(eventId: string, fd: FormData) {
   await open(eventId);
-  if (!(await saveTierRow(eventId, fd))) return;
+  const result = await saveTierRow(eventId, fd);
+  if (result === "invalid") return;
+  if (result === "needs-migration") return done(eventId, "ticketing", "Selling a ticket in another currency needs a database change that has not been run yet.");
   done(eventId, "ticketing", "Saved");
 }
 

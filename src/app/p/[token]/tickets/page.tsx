@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { getStore } from "@/lib/store";
 import { beginOrder, ticketsSellableIn } from "@/lib/ticketing";
-import { fmt } from "@/lib/money";
+import { fmt, tierCurrency } from "@/lib/money";
 import { Logo } from "@/components/Logo";
 import { Why } from "@/components/ui";
 import { longDate, clockTime } from "@/lib/dates";
@@ -44,11 +44,20 @@ export default async function TicketShop({ params, searchParams }: { params: Pro
   // a guest with the link could buy a ticket for an event that has not been published.
   if (!event.isLive) redirect(`/p/${token}`);
 
-  // Tickets off, or an event priced in a currency this platform cannot take. Either way the shop is
-  // shut rather than hidden, and somebody holding an old link is told plainly instead of being shown
-  // a form that would refuse them at the end.
-  const sellable = ticketsSellableIn(event.currency);
-  if (event.ticketingOff || !sellable.ok) {
+  // Tickets off, or nothing here that can actually be bought. Either way the shop is shut rather than
+  // hidden, and somebody holding an old link is told plainly instead of being shown a form that would
+  // refuse them at the end.
+  //
+  // Only the tiers that can be sold are on the page: one priced in a currency this platform cannot
+  // take is left out, because a guest who fills in a form for it gets refused by Stripe at the end.
+  const allTiers = await store.list("ticket_tiers", { eventId: event.id });
+  const tiers = allTiers.filter((t) => ticketsSellableIn(tierCurrency(t, event.currency)).ok);
+  const blockedReason = event.ticketingOff
+    ? "Tickets are not on sale for this event."
+    : allTiers.length > 0 && tiers.length === 0
+      ? ticketsSellableIn(tierCurrency(allTiers[0], event.currency)).reason
+      : null;
+  if (blockedReason) {
     return (
       <main className="min-h-screen mx-auto max-w-6xl w-full">
         <header className="flex items-center justify-between px-6 md:px-20 py-6 border-b border-rule">
@@ -57,7 +66,7 @@ export default async function TicketShop({ params, searchParams }: { params: Pro
         <div className="px-6 md:px-20 py-12">
           <div className="flex flex-col gap-6 max-w-xl mx-auto">
             <h1 className="display text-5xl md:text-7xl">Tickets</h1>
-            <p className="text-xl text-ink-soft">{event.ticketingOff ? "Tickets are not on sale for this event." : sellable.reason}</p>
+            <p className="text-xl text-ink-soft">{blockedReason}</p>
             <a href={`/p/${token}`} className="btn">Back to the event</a>
           </div>
         </div>
@@ -65,7 +74,6 @@ export default async function TicketShop({ params, searchParams }: { params: Pro
     );
   }
 
-  const tiers = await store.list("ticket_tiers", { eventId: event.id });
   const hasPaid = tiers.some((t) => t.price > 0);
 
   return (
@@ -106,7 +114,7 @@ export default async function TicketShop({ params, searchParams }: { params: Pro
                 {tiers.map((t) => (
                   <label key={t.id} className="card flex flex-wrap items-baseline gap-x-4 gap-y-2">
                     <span className="font-medium text-lg">{t.name}</span>
-                    <span className="text-lg num">{t.price === 0 ? "Free" : fmt(t.price, event.currency)}</span>
+                    <span className="text-lg num">{t.price === 0 ? "Free" : fmt(t.price, tierCurrency(t, event.currency))}</span>
                     {t.description ? <span className="text-sm text-muted">{t.description}</span> : null}
                     <select name={`qty_${t.id}`} className="field text-sm ml-auto">
                       {Array.from({ length: Math.min(t.perPersonLimit > 0 ? t.perPersonLimit : 10, 10) }, (_, i) => i).map((n) => (
