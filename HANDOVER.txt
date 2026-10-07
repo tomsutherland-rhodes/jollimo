@@ -50,8 +50,12 @@ Tests      They are NOT in the repo. They live in
            copies node_modules instead; that is the slow first run and nothing else.
 
            Written on 7 October: verify-roles-test.ps1 (the role brief link and the admin permission),
-           days-test.ps1 (Ends at creation, and a running order for each day), custom-seats-test.ps1
-           (a role of the committee's own).
+           days-test.ps1 (Ends at creation, a running order for each day, and the calendar feed),
+           custom-seats-test.ps1 (a role of the committee's own, and one that stands in for a job),
+           tickets-test.ps1 (who may spend the owner's money, tickets off, and the currency the shop
+           cannot take). tickets-test needs -FakeStripe, because the controls it presses only render
+           when Stripe is configured; the switch writes a fake server-only key into the copy's
+           .env.local and nothing is ever sent to Stripe.
 
 
 WHAT THE APP IS
@@ -78,20 +82,32 @@ ACCESS, AS IT NOW WORKS
                event only. Granted and taken back from the roles sheet: "Let them run it".
 
 Decided in ONE place: accessTo in src/lib/events.ts. That is why handing over admin needed no change
-anywhere else. NOT YET DONE: going live (charges the card on file) and connecting Stripe (decides
-where ticket money lands) are still reachable by an admin. They should be the account owner's only.
-See the list below.
+anywhere else.
+
+DONE (024ad7e): the two things that spend the account owner's money are the account owner's alone.
+openAsAccountOwner in app/e/[id]/actions.ts is the check, used by goLive, retryFeeAction and
+startStripeConnect, and goLiveInner carries it as well as its callers so a caller added later cannot
+charge somebody else's card by forgetting to ask. Sending the first invitations counts as going live,
+because it charges the fee. The bundle carries accountOwner (the account) as distinct from isOwner
+(anybody who may run the event), and the pages offer those controls on accountOwner. Refunds stay with
+whoever is running the event: that is the event's own ticket money going back to a guest.
 
 
 OVERRIDES ON A ROLE, PER EVENT
 ------------------------------
 
-Three, all on the event's own seat row, all read through one helper each in src/lib/seats.ts, and all
+Four, all on the event's own seat row, all read through one helper each in src/lib/seats.ts, and all
 null meaning "Jollimo's words":
 
-  seats.name    migration 0009   seatLabel()      what the role is called here
-  seats.short   migration 0024   seatShort()      the one line under the name
-  seats.brief   migration 0023   seatJob()        what the role is for, in the committee's words
+  seats.name      migration 0009   seatLabel()      what the role is called here
+  seats.short     migration 0024   seatShort()      the one line under the name
+  seats.brief     migration 0023   seatJob()        what the role is for, in the committee's words
+  seats.based_on  migration 0028   (through all three) which of the ten a made-up role stands in for
+
+A role the committee made up is a person rather than a job: a name, a one-liner, a brief, and no jobs
+of Jollimo's under it, which is what addSeat makes (e3311e3). It can also say which of the ten it
+really is — "Daniel does the money and the tickets" — and then that job's one-liner, brief, work and
+catalogue jobs come with it, while the name stays the committee's (2c1086c).
 
 Jobs on a role can be moved to another role or left out, from the roles sheet's dropdown and the
 to-do list. A job Jollimo wrote is never deleted, only DROPPED: steps.dropped_at (migration 0021),
@@ -109,29 +125,34 @@ WHAT IS UNFINISHED
 
 In the order I would do them.
 
-1. TICKETING OFF AND HIDDEN
-   Asked for and not built. Five pieces, and the last one is the one that matters:
-     - events.ticketing_off (migration 0026), written only when set
-     - hide the Tickets item in EventNav (the nav is a client component; pass it a prop)
-     - stop /e/[id]/ticketing being reachable
-     - the switch on Change the basics, so it can be turned back ON (a hidden page cannot be the
-       way back)
-     - STOP THE PUBLIC SHOP: /p/[token]/tickets and beginOrder in src/lib/ticketing.ts.
-   Do not ship the first four without the fifth: a toggle that hides the page but leaves the public
-   shop live takes money against a decision to stop. Verify a real purchase in test mode.
+1. TICKETING OFF AND HIDDEN - DONE (024ad7e)
+   All five pieces: events.ticketing_off (migration 0026, written only when set), the nav item gone,
+   /e/[id]/ticketing answering 404 for everybody including the owner, the switch on Change the basics
+   to turn it back on, and the public shop shut at both ends: /p/[token]/tickets says so, the public
+   page stops linking to a shop, and beginOrder refuses, which is the one that counts because a form
+   can be posted without the page. A job whose button pointed at the ticket page loses its button
+   rather than pointing at a 404 (stepHref in lib/steps.ts). Tickets already sold keep working.
+   NOT YET VERIFIED: a real purchase in Stripe test mode, because the test keys are still missing.
 
 2. A RUNNING ORDER PER DAY, AND ENDS AT CREATION - DONE (cfe92bc)
    Ends is on the create form, and a running order line carries the day it is on (migration 0027,
    NOT YET APPLIED - see below). The running-order page has a Day 1 / Day 2 / Day 3 switcher and a
-   day beside every line, and the day page, the role brief, the public page and the calendar's day
-   view follow. A line with no day is on the first, so nothing was backfilled.
-   Left undone on purpose: running-order lines are not in the ICS feed. The feed's event block
-   already spans every day, and putting a timed entry per line into everyone's subscribed calendar
-   is a product decision rather than a gap. The calendar page's day view does count the day's lines.
+   day beside every line, and the day page, the role brief, the public page and the calendar follow.
+   A line with no day is on the first, so nothing was backfilled.
+   Running-order lines are now in the committee's calendar feed too, each on its day at its time
+   (ef752e0). The guest feed is still the day itself and nothing else.
 
-3. THE OWNER'S MONEY STAYS THE OWNER'S
-   goLive (charges the card on file) and startStripeConnect should refuse anybody who is not
-   event.accountId. Both already have event and session in hand. Small.
+3. THE OWNER'S MONEY STAYS THE OWNER'S - DONE (024ad7e)
+   See ACCESS above. goLive, retryFeeAction and startStripeConnect all refuse anybody who is not
+   event.accountId, and the controls are not offered to an admin.
+
+3b. THE CURRENCY THE SHOP CANNOT TAKE - DONE (024ad7e)
+   A Singapore Stripe account cannot take CNY, which three of their events are priced in, so
+   ticketsSellableIn in lib/ticketing.ts refuses before anything is written: the ticket page says it,
+   the public page stops linking to a shop, the shop says it, and beginOrder refuses. The list is
+   CURRENCIES_TICKETS_CANNOT_USE, one line, next to a comment saying why. Stripe is still the final
+   authority and its own refusal is passed on. What is left is the decision: charge in SGD, or do not
+   sell tickets for Beijing.
 
 4. CUSTOM SEATS - DONE (e3311e3)
    The sheet has "Add a role of your own": a name, a one-liner and a brief they write, and no jobs of
@@ -161,37 +182,52 @@ In the order I would do them.
    So the function and the database are in the same region. The live site's first byte from here is
    600ms warm and 2.9s cold, which is the client-to-edge path, not the app's work.
 
-   What is left, both optional, and the second one is why it was not done:
-     - trim the roles sheet, which renders a full job picker on every row;
+   What is left, and why it was not done:
      - collapse loadEvent's ~17 reads (about 20 round trips a page, in one parallel batch) into one
        PostgREST request with embedded resources. In region that is tens of milliseconds, and it
        fights the deploy-safety rule below: an explicit column list turns an un-run migration into a
        500 where the app today tolerates it. Not worth it until something else says so.
+   The trim is DONE (ef752e0): a row's job picker opens from the row (?give=<key>) and holds this
+   event's own work, instead of every other job on the event being rendered on every row. The same
+   sheet went from 312KB of markup and 536 options to 133KB and 55.
 
 6. WAITING ON OTHER PEOPLE
    - Stripe: a TEST secret key and Connect switched on in test mode (they are separate switches),
      then the webhook signing secret for https://jollimo.com/api/webhooks/stripe and the six events
-     in .env.example. Then npm run stripe:check.
+     in .env.example. Then npm run stripe:check. Nothing about ticketing can be verified for real
+     until this arrives: that is the one thing ticketing off is missing.
    - Currency: a Singapore Stripe account cannot take CNY, and Stripe does not onboard mainland
-     China businesses. Three of their events are priced in CNY. Decide before selling tickets for
-     Beijing: charge in SGD, or do not sell tickets there, or use a different entity.
+     China businesses. Three of their events are priced in CNY. The shop now refuses CNY plainly
+     rather than letting Stripe refuse a guest at the end of the form (024ad7e). The decision is
+     still theirs: charge in SGD, or do not sell tickets there, or use a different entity.
 
 
 MIGRATIONS
 ----------
 
-0001 to 0025 are all applied on the live database. 0027_running_order_day.sql is WRITTEN AND NOT YET
-APPLIED: run it before anybody puts a running-order line on a day of an event that runs over more
-than one day. Until it is run, a one-day event is untouched (it never mentions the column) and a
-multi-day one says so politely rather than throwing. 0026 does not exist yet; that is the one
-ticketing off will need.
-They run them by hand in the Supabase SQL editor; it answers "Success. No rows returned" for DDL.
+0001 to 0025 are all applied on the live database. These three are WRITTEN AND NOT YET APPLIED:
+
+  0026_ticketing_off.sql       events.ticketing_off      needed before anybody turns tickets off
+  0027_running_order_day.sql   running_order.day         needed before a line goes on a day of a
+                                                         multi-day event
+  0028_seat_based_on.sql       seats.based_on            needed before a made-up role can say which
+                                                         of the ten it stands in for
+
+Each is a single nullable column, so nothing needs backfilling and each is safe to run twice. Until
+they are run, the one action that needs each says so politely rather than throwing, and everything
+else on the page still works.
+
+They run them by hand in the Supabase SQL editor; it answers "Success. No rows returned" for DDL -
+which is also what it says for a statement that matched nothing, so if it matters, check the column
+rather than trusting the message. verify-migration-0027.mjs in the harness workspace is the pattern:
+select the column, count the rows that already have it set.
 
 Deploy safety, learned twice: never make a core write depend on a migration that may not have been
-run. endDate, calendarToken, committeeName, brief, short and day are therefore written only when they
-are actually set, so stamping an event, or saving a one-day event's running order, never mentions
-those columns. New writes that need a new column say so politely instead of throwing: see dropStep,
-saveSeatBrief, setPersonAdmin, saveRunningOrder.
+run. endDate, calendarToken, committeeName, brief, short, day, ticketing_off and based_on are
+therefore written only when they are actually set, so stamping an event, saving a one-day event's
+running order, or saving the roles sheet never mentions those columns. New writes that need a new
+column say so politely instead of throwing: see dropStep, saveSeatBrief, setPersonAdmin,
+saveRunningOrder, setTicketing, addSeat, saveSeats.
 
 
 THINGS THAT WILL COST YOU AN HOUR IF YOU DO NOT KNOW THEM
@@ -209,6 +245,25 @@ THINGS THAT WILL COST YOU AN HOUR IF YOU DO NOT KNOW THEM
   use -LiteralPath. $home is read-only. Data is a keyword. ConvertTo-Json needs -Depth. Quoted -m
   messages to git get mangled: write the message to a file and use -F. PowerShell 5.1 reads .ps1 as
   ANSI, so keep test files ASCII.
+- Set-Content in PowerShell 5.1 writes ANSI, not UTF-8. A `(Get-Content -Raw) -replace ... | Set-Content`
+  round trip on a source file therefore turns every em dash into mojibake, typecheck and lint still
+  pass, and `next build` fails with "stream did not contain valid UTF-8". Edit source files with the
+  editor, not with a PowerShell round trip. If a file is already wrecked, `git checkout -- <file>`
+  restores it and the write tool will refuse to write a file it cannot read.
+- A PowerShell function that returns @(...) still has its array unrolled on the way out, so with one
+  matching row the caller gets a bare object and .Count on it is blank rather than 1. Wrap the call
+  site: @(Rows $id).Count. The other fix, `return ,@(...)`, keeps it an array but then breaks every
+  call site that pipes the result (Where-Object receives the array as one object, and `$_.field`
+  becomes an array of every value) - which is how a test reported a day of thirteen spaces.
+- React puts an HTML comment between adjacent expressions, so "Day 3" is not in the raw markup
+  ("Day <!-- -->3"), only in the text. And it escapes apostrophes as &#x27;, so a test that matches
+  visible text has to decode entities first. A refusal's reason sits percent-encoded in a Location
+  header: UnescapeDataString it before matching. An ics title with a comma in it arrives as `\,`.
+- The ticketing pages are gated on Stripe being configured, so with no key the controls the tests
+  need to press are not rendered at all. sweep-run.ps1 -FakeStripe writes a fake STRIPE_SECRET_KEY
+  into the copy's .env.local (server-only, so nothing is baked into the build, and no SUPABASE_URL, so
+  the store stays local). Nothing is ever sent to Stripe: the tests only press the buttons that are
+  refused before any API call.
 - Next scrolls to the top on navigation, which is why the roles sheet's delete confirm carries
   scroll={false} and an anchor.
 
@@ -228,9 +283,15 @@ WHERE I FELL SHORT
   the client applies the redirect. Assert the stored flag and the control flipping instead.
 - Not re-run on 7 October, because the fixtures they expect are not the ones planted now:
   roles-sheet-test, roles-brief-test, roles-readonly-test, roles-delete-test, the calendar-* tests,
-  jobs-argue-test, and the ticket tests. Re-run then: verify-roles-test, days-test and
-  custom-seats-test (all clean), npm run calendar:check (all good), tsc --noEmit and eslint (clean).
-- A duplicate, email-less "Nikki" person row exists on Christmas in Shanghai. Harmless - nothing
-  holds it - but it will show up in lists of people. Worth tidying.
+  jobs-argue-test, and the ticket tests. Re-run then: verify-roles-test, days-test,
+  custom-seats-test and tickets-test (all clean), npm run calendar:check (all good), tsc --noEmit,
+  eslint and a full next build (clean).
+- The email-less duplicate "Nikki" row on Christmas in Shanghai is GONE (removed on 7 October). It
+  was verified first: no email, no login, and held by no seat. The real Nikki - nikkilearevell@, who
+  has a login and holds comms - was refused by the same guard and is untouched. The removed row is
+  saved at nikki-row-1cfd2d1c-afb2-436a-b760-abdf484868f0.json in the harness workspace, and
+  tidy-nikki.mjs is the script (report-only unless --delete).
+- Still not verified for real: a ticket purchase in Stripe test mode, and therefore that ticketing
+  off does not interrupt one. The keys are the blocker, not the code.
 - The speed, the public ticket shop, and custom seats are the three places I would expect the next
   complaint to come from.
