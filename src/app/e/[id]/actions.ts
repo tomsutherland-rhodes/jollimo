@@ -1043,6 +1043,21 @@ export async function saveSeatBrief(fd: FormData) {
   done(eventId, "", brief ? "Saved" : "Jollimo's brief is back.");
 }
 
+// Clear the what-goes-wrong list, in one press, so a committee can write its own.
+//
+// The list is written for a venue with a crowd in it. On a trip it reads wrong, and the committee's
+// own risks are worth more than Jollimo's guesses. Unlike a job, this is a delete rather than a "not
+// doing": the point is an empty list, so there is nothing to bring back on this event. The words are
+// still in the knowledge for every other trip, and any entry can be added back by hand in a minute.
+export async function clearPlanB(fd: FormData) {
+  const eventId = str(fd, "event");
+  if (!isEventId(eventId)) return;
+  const { store } = await openAsOwner(eventId);
+  const rows = await store.list("plan_b", { eventId });
+  for (const r of rows) await store.remove("plan_b", r.id);
+  done(eventId, "", rows.length ? `Cleared ${rows.length} what-goes-wrong entries. The list is yours to write.` : "That list was already empty.");
+}
+
 // Leave out everything Jollimo put on this role, in one press.
 //
 // A committee that has turned a role into a person — the treasurer's seat is really Daniel — does not

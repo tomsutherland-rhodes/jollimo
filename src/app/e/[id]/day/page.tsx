@@ -4,7 +4,8 @@ import { seatLabel } from "@/lib/seats";
 import { SEAT_KEYS, type SeatKey } from "@/lib/types";
 import { dateRange } from "@/lib/dates";
 import { Note, SeatTag } from "@/components/ui";
-import { addPlanB, checkInTicket, guestPatch, removePlanB, togglePlanB } from "../actions";
+import { Submit } from "@/components/Submit";
+import { addPlanB, checkInTicket, clearPlanB, guestPatch, removePlanB, togglePlanB } from "../actions";
 import { ticketsForEvent } from "@/lib/ticketing";
 
 export default async function Day({ params }: { params: Promise<{ id: string }> }) {
@@ -90,6 +91,21 @@ export default async function Day({ params }: { params: Promise<{ id: string }> 
             </div>
           ))}
         </div>
+        {/* The whole list gone in one press, for an event Jollimo's list does not fit: a trip, or
+            anything the committee would rather write themselves. What is below stays: adding your
+            own, one at a time, with the spare and the plan B. */}
+        {!b.readOnly && b.planB.length > 0 ? (
+          <details className="mt-2">
+            <summary className="cursor-pointer text-sm text-muted">Clear the whole list</summary>
+            <form action={clearPlanB} className="mt-2 flex flex-col gap-2">
+              <input type="hidden" name="event" value={id} />
+              <p className="text-xs text-muted">
+                Every line above goes, and the list is yours to write. This does not come back on its own, though anything can be typed in again.
+              </p>
+              <Submit className="btn btn-sm self-start" busy="Clearing&hellip;">Clear it</Submit>
+            </form>
+          </details>
+        ) : null}
         {!b.readOnly ? (
           <details className="mt-2">
             <summary className="cursor-pointer text-sm font-medium">Add one Jollimo does not know about</summary>

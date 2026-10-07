@@ -55,6 +55,11 @@ const BORROWED: Partial<Record<EventTypeKey, StepTemplate[]>> = {
 // Everything Jollimo knows about one kind of event, base and specific together. Borrowed steps go in
 // between, and the first step with a given title wins, so a kind of event that already says
 // something in its own words does not also get the generic version of it.
+//
+// A trip stamps no what-goes-wrong list at all. That list is written for a venue with a crowd in it —
+// the door, the wet weather, the speaker who does not turn up — and a trip is not that. Its risks are
+// its own, and the committee writes them. This is the one kind of event with an empty list, so it is
+// a line here rather than a flag on one entry; promote it if a second kind wants the same.
 export function knowledgeFor(type: EventTypeKey): EventTypeKnowledge {
   const t = EVENT_TYPES[type];
   const seen = new Set<string>();
@@ -65,7 +70,7 @@ export function knowledgeFor(type: EventTypeKey): EventTypeKnowledge {
     ),
     budget: [...BASE_BUDGET, ...t.budget],
     quantities: [...BASE_QUANTITIES, ...t.quantities],
-    wrong: [...BASE_WRONG, ...t.wrong],
+    wrong: type === "trip" ? [] : [...BASE_WRONG, ...t.wrong],
     runningOrder: [...BASE_RUNNING_ORDER, ...t.runningOrder],
   };
 }
