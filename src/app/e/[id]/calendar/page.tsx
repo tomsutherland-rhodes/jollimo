@@ -6,7 +6,9 @@ import { committeeEntries, eventEntry, feedUrl, type DatedEntry } from "@/lib/ca
 import { googleUrl, outlookUrl } from "@/lib/ics";
 import { addDays, addMonths, clockTime, dayNumber, lastDay, longDate, shortDate, startOfWeek, todayISO } from "@/lib/dates";
 import { seatLabel } from "@/lib/seats";
-import { orderTitle } from "@/lib/order";
+import { orderTitle, sectionsFor } from "@/lib/order";
+import { onNow } from "@/lib/onnow";
+import { OnNowStrip } from "@/components/OnNow";
 import { wordsFor } from "@/lib/words";
 import { committeeName } from "@/lib/committee";
 import { makeCalendarLink } from "../actions";
@@ -18,9 +20,13 @@ import { makeCalendarLink } from "../actions";
 // whatever you are looking at — a month in month view, a week in week view, a day in day view —
 // so the arrow does what it looks like it will do.
 //
-// The running order and the day itself are panels at the bottom of this page rather than pages of
-// their own: both are about a date, which is what this page is for, and the two addresses that used to
-// hold them answer with a redirect. Each panel is the day you are looking at, and ?panel= opens one.
+// The running order and the day itself are pages of their own — /running-order and /day — because a
+// page that is a grid of dates should be a grid of dates. They were panels at the bottom of this page
+// for a while and that was wrong in practice; the addresses that answered with a redirect into the
+// panel are the pages again, and the buttons on a date now leave for them.
+//
+// The one thing on this page that is not about a date you are looking at is the strip at the top: that
+// is now, and it is the only place in the app that says what is happening on the day it is happening.
 
 const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -221,7 +227,7 @@ function DayPanel({ items, base, seats, orderWord, repliesWord }: { items: Dated
   );
 }
 
-export default async function CalendarPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ view?: string; d?: string; day?: string; panel?: string }> }) {
+export default async function CalendarPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ view?: string; d?: string; day?: string; at?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
   const b = await loadEvent(id);
@@ -232,7 +238,21 @@ export default async function CalendarPage({ params, searchParams }: { params: P
   const kindWord = (k: DatedEntry["kind"]) => (k === "order" ? orderWord : KIND_WORD[k]);
   const entries = committeeEntries(b.event, b.steps, b.meetings, b.seats, b.runningOrder);
   const day = eventEntry(b.event);
-  const today = todayISO();
+
+  // ?at=<ISO> asks the whole page about another moment, so a strip that says "on now" can be looked at
+  // without waiting for the right hour of the right day. It is a test hook and nothing else: no page
+  // in the app links with it, and it changes nothing that is stored. A string this cannot read is
+  // ignored rather than obeyed.
+  const askedAt = sp.at ? new Date(sp.at) : null;
+  const at = askedAt && !Number.isNaN(askedAt.getTime()) ? askedAt : new Date();
+  const today = todayISO(at);
+
+  // What is on now. Pure, and handed the same clock the rest of the page is using, so the strip and
+  // the grid can never disagree about what day it is.
+  const on = onNow(
+    { date: b.event.date, endDate: b.event.endDate, items: b.runningOrder, sections: sectionsFor(b.event), travellers: b.guests, money: b.money, currency: b.event.currency },
+    at,
+  );
 
   // Every day the event runs, so a three-night show fills three squares rather than one.
   const eventDates = new Set<string>();
@@ -275,12 +295,15 @@ export default async function CalendarPage({ params, searchParams }: { params: P
   return (
     <div className="flex flex-col gap-10">
       <PageTitle eyebrow="Everything with a date" title="Calendar" />
+
+      {b.runningOrder.length > 0 ? <OnNowStrip on={on} base={base} people={people.many} orderWord={orderWord} /> : null}
+
       <Note
         lead={`${entries.length} dates. ${meetings} meeting${meetings === 1 ? "" : "s"}, ${deadlines} deadline${deadlines === 1 ? "" : "s"} still open${order > 0 ? `, ${order} line${order === 1 ? "" : "s"} of the running order` : ""}, and the day itself.`}
       >
         Every date this event has, in one place: the meetings, the date {people.many} were asked to reply by, each thing still to be done on the day it is due, and the running order on the day each line is
-        on. Month, week or day, and the arrows move you through time by whichever you are looking at. Press a date to see what is on it and where to go about it. The day itself and the running order
-        for it are the two panels below, for whichever date you are looking at.
+        on. Month, week or day, and the arrows move you through time by whichever you are looking at. Press a date to see what is on it and where to go about it. The strip at the top is the one thing here
+        that is not about a date you are looking at — that is today, and what is on it right now.
       </Note>
 
       <div className="flex flex-wrap items-center justify-between gap-3">

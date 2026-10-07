@@ -12,6 +12,7 @@
     "stripe:check": "tsx --env-file-if-exists=.env.local scripts/stripe-check.ts",
     "migrate:check": "tsx --env-file-if-exists=.env.local scripts/migrate-check.ts",
     "calendar:check": "tsx --env-file-if-exists=.env.local scripts/calendar-check.ts",
+    "now:check": "tsx scripts/onnow-check.ts",
     "jobs:census": "tsx --env-file-if-exists=.env.local scripts/jobs-census.ts"
   },
   "dependencies": {

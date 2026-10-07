@@ -126,10 +126,10 @@ export function travellersComing(travellers: Pick<Guest, "coming">[]): number {
 }
 
 /** The traveller rows who are in this activity, and how many people that is once parties are counted. */
-export function activityGoing(
+export function activityGoing<T extends Pick<Guest, "id" | "coming" | "partySize">>(
   item: Pick<RunningOrderItem, "signup" | "goingIds">,
-  travellers: Guest[],
-): { rows: Guest[]; people: number } {
+  travellers: T[],
+): { rows: T[]; people: number } {
   const rows = travellers.filter((g) => g.coming !== false && (!item.signup || (item.goingIds ?? []).includes(g.id)));
   return { rows, people: rows.reduce((a, g) => a + Math.max(1, Math.round(g.partySize || 1)), 0) };
 }
@@ -141,7 +141,7 @@ export function activityGoing(
  * when one of the five rows is a family of four would be a lie in the only direction that matters -
  * how many lunches to buy.
  */
-export function goingLabel(item: Pick<RunningOrderItem, "signup" | "goingIds">, travellers: Guest[]): string {
+export function goingLabel(item: Pick<RunningOrderItem, "signup" | "goingIds">, travellers: Pick<Guest, "id" | "coming" | "partySize">[]): string {
   const coming = travellers.filter((g) => g.coming !== false);
   const total = coming.reduce((a, g) => a + Math.max(1, Math.round(g.partySize || 1)), 0);
   if (!item.signup) return total === 0 ? "everyone" : `everyone · ${total}`;
