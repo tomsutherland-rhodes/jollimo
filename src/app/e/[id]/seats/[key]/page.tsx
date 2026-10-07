@@ -1,18 +1,17 @@
 import { loadEvent, personName } from "@/lib/events";
-import { SEATS } from "@/lib/knowledge";
-import { seatLabel } from "@/lib/seats";
+import { seatLabel, seatJob } from "@/lib/seats";
 import { SEAT_KEYS, type SeatKey } from "@/lib/types";
 import { PageTitle, SeatTag } from "@/components/ui";
 import { fmt } from "@/lib/money";
 import { dueLabel } from "@/lib/dates";
 import { notFound } from "next/navigation";
+import { saveSeatBrief } from "../../actions";
 
 export default async function RoleBrief({ params }: { params: Promise<{ id: string; key: string }> }) {
   const { id, key } = await params;
   if (!SEAT_KEYS.includes(key as SeatKey)) notFound();
   const seatKey = key as SeatKey;
   const b = await loadEvent(id);
-  const d = SEATS[seatKey];
   const seat = b.seats.find((s) => s.key === seatKey);
   if (!seat) notFound();
 
@@ -29,13 +28,38 @@ export default async function RoleBrief({ params }: { params: Promise<{ id: stri
       <PageTitle eyebrow={`${seatLabel(b.seats, seatKey)} for ${b.event.name}`} title="Your role" />
 
       <div className="card flex flex-col gap-3">
-        <p className="text-lg">{d.job}</p>
+        <p className="text-lg">{seatJob(b.seats, seatKey)}</p>
+        {seat.brief ? <p className="text-xs text-muted">Written by {b.event.committeeName ?? "this committee"}, not by Jollimo.</p> : null}
         {holders.length > 0 ? (
           <p className="text-sm text-muted">{holders.map((h) => h.name).join(", ")} {holders.length === 1 ? "is" : "are"} in this seat.</p>
         ) : (
           <p className="text-sm text-muted">This seat is held by you, {b.session.account.name}, for now.</p>
         )}
       </div>
+
+      {/* The brief is guidance for whoever is doing the job, so anybody on the committee can write
+          it. Jollimo's own words are the starting point in the box rather than something to retype. */}
+      {!b.readOnly ? (
+        <details className="card flex flex-col gap-3">
+          <summary className="cursor-pointer text-sm font-medium">Write your own brief for this role</summary>
+          <p className="mt-3 text-sm text-muted">
+            Jollimo writes one for each of the ten roles and most events keep it. Write your own and it is what the person in this seat reads: here, on the roles sheet, and in the email they get
+            when they join. Clear the box to put Jollimo&apos;s back.
+          </p>
+          <form action={saveSeatBrief} className="mt-3 flex flex-col gap-3">
+            <input type="hidden" name="event" value={id} />
+            <input type="hidden" name="key" value={seatKey} />
+            <textarea
+              name="brief"
+              className="field min-h-[9rem]"
+              defaultValue={seat.brief ?? seatJob(b.seats, seatKey)}
+              maxLength={2000}
+              aria-label="What this role is for"
+            />
+            <button className="btn btn-sm btn-solid self-start" type="submit">Save</button>
+          </form>
+        </details>
+      ) : null}
 
       {mySteps.length > 0 ? (
         <section className="flex flex-col gap-3">

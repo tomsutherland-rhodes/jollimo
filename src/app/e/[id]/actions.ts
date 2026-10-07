@@ -9,7 +9,7 @@ import { requireSession, attachLogin } from "@/lib/auth";
 import { accessTo, isEventId, personName } from "@/lib/events";
 import { committeeName } from "@/lib/committee";
 import { knowledgeFor, catalogue, SEATS } from "@/lib/knowledge";
-import { seatLabelLower } from "@/lib/seats";
+import { seatLabelLower, seatJob } from "@/lib/seats";
 import { shoppingFromRules } from "@/lib/quantities";
 import { appUrl, sendMessage } from "@/lib/mail";
 import { chargeFee, retryFee, cardSetupUrl, stripeConfigured, hasCard } from "@/lib/fee";
@@ -367,7 +367,7 @@ export async function fillSeat(eventId: string, fd: FormData) {
       toName: name,
       toEmail: email,
       subject: `${event.name}. You are ${role}.`,
-      body: `Hello ${name.split(" ")[0]},\n\n${session.account.name || "The organiser"} has put you in the ${role} seat for ${event.name} on ${longDate(event.date)}.\n\nHere is the job in plain words. ${SEATS[key].job}\n\nPress the link below and you are in. No password, and no account to set up: it signs you in with this same email address and takes you straight to ${event.name}, where your first three things are waiting.\n\nJollimo`,
+      body: `Hello ${name.split(" ")[0]},\n\n${session.account.name || "The organiser"} has put you in the ${role} seat for ${event.name} on ${longDate(event.date)}.\n\nHere is the job in plain words. ${seatJob(await store.list("seats", { eventId }), key)}\n\nPress the link below and you are in. No password, and no account to set up: it signs you in with this same email address and takes you straight to ${event.name}, where your first three things are waiting.\n\nJollimo`,
       link,
     });
   }
@@ -1017,6 +1017,29 @@ export async function saveEvent(eventId: string, fd: FormData) {
   const ps = openStepByKey(steps, "purpose-written", "Write down what the money is for");
   if (ps && str(fd, "purpose")) await store.update("steps", ps.id, { done: true, doneAt: now(), doneByUserId: session.account.id });
   done(eventId, "", "Saved");
+}
+
+// What this role is for, in the committee's own words.
+//
+// Anybody who can open the event can write it, which is deliberately not the same as renaming the
+// role: a name is a label every list and every email uses, and this is the guidance the person doing
+// the job reads. Empty goes back to Jollimo's brief for the role.
+export async function saveSeatBrief(fd: FormData) {
+  const eventId = str(fd, "event");
+  if (!isEventId(eventId)) return;
+  const { store } = await open(eventId);
+  const key = str(fd, "key") as SeatKey;
+  if (!SEAT_KEYS.includes(key)) return;
+  const seat = await store.findOne("seats", { eventId, key });
+  if (!seat) return;
+  const brief = str(fd, "brief", 2000) || null;
+  try {
+    await store.update("seats", seat.id, { brief });
+  } catch {
+    // The column arrives with migration 0023. Until somebody runs it, say so rather than throwing.
+    return done(eventId, "", "Writing a brief needs a database change that has not been run yet.");
+  }
+  done(eventId, "", brief ? "Saved" : "Jollimo's brief is back.");
 }
 
 // Delete a role from this event for good.

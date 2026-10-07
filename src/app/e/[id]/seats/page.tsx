@@ -2,7 +2,7 @@ import Link from "next/link";
 import { loadEvent, personName, STAGE_LABEL } from "@/lib/events";
 import { catalogue, SEATS, type StepTemplate } from "@/lib/knowledge";
 import { committeeTitle } from "@/lib/committee";
-import { seatLabel } from "@/lib/seats";
+import { seatLabel, seatJob } from "@/lib/seats";
 import { dueLabel } from "@/lib/dates";
 import { SEAT_KEYS, SEAT_MODES, type SeatKey, type SeatMode } from "@/lib/types";
 import { PageTitle, Note, Why } from "@/components/ui";
@@ -76,7 +76,7 @@ function RoleRow({ s, b, id, canEdit, sure, extras, usualSeat }: { s: Bundle["se
           <span className="mt-1 text-xs text-muted">{d.short}</span>
           <details className="mt-2">
             <summary className="cursor-pointer text-xs text-muted hover:text-ink">What the job is</summary>
-            <p className="mt-2 max-w-md text-sm text-ink-soft">{d.job}</p>
+            <p className="mt-2 max-w-md text-sm text-ink-soft">{seatJob(b.seats, s.key)}</p>
           </details>
           <Link href={`${base}/seats/${s.key}`} className="mt-2 text-xs text-muted underline underline-offset-4 hover:text-ink">
             Your role brief

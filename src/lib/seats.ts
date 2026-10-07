@@ -10,7 +10,7 @@ import type { Seat, SeatKey } from "@/lib/types";
 
 // Loosely typed on purpose: some callers pass the whole seat row, others pass just the key from a
 // component that was handed a trimmed-down list.
-type Named = { key: SeatKey; name?: string | null };
+type Named = { key: SeatKey; name?: string | null; brief?: string | null };
 
 function custom(seats: Named[] | null | undefined, key: SeatKey): string | null {
   return seats?.find((s) => s.key === key)?.name?.trim() || null;
@@ -30,6 +30,18 @@ export function seatLabel(seats: Named[] | null | undefined, key: SeatKey): stri
  */
 export function seatLabelLower(seats: Named[] | null | undefined, key: SeatKey): string {
   return custom(seats, key) ?? SEATS[key].name.toLowerCase();
+}
+
+/**
+ * The same for the role's brief: what this role is for, in the committee's words if they have
+ * written any, and Jollimo's otherwise.
+ *
+ * Everything that shows a role's job to a person goes through here — the brief page, the roles
+ * sheet and the invitation email — so writing one changes it everywhere, and clearing it puts
+ * Jollimo's back.
+ */
+export function seatJob(seats: Named[] | null | undefined, key: SeatKey): string {
+  return seats?.find((s) => s.key === key)?.brief?.trim() || SEATS[key].job;
 }
 
 /** Turn a role off and its steps, money and pickers go with it. See SEAT_MODES. */
