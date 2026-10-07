@@ -1,7 +1,8 @@
+import { notFound } from "next/navigation";
 import { loadEvent } from "@/lib/events";
-import { PageTitle, Note } from "@/components/ui";
+import { PageTitle, Note, Notice } from "@/components/ui";
 import { saveTier, removeTier, startStripeConnect, refundTicketOrder } from "../actions";
-import { ordersForEvent, ticketsForEvent } from "@/lib/ticketing";
+import { ordersForEvent, ticketsForEvent, ticketsSellableIn } from "@/lib/ticketing";
 import { connectConfigured, platformFeeBps } from "@/lib/connect";
 import { appUrl } from "@/lib/mail";
 import { fmt } from "@/lib/money";
@@ -17,11 +18,15 @@ const ORDER_WORD: Record<string, string> = {
 export default async function Ticketing({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const b = await loadEvent(id);
+  // Tickets off means the page is not there for anybody, the owner included: the way back on is the
+  // switch on Change the basics, because a page that has been hidden cannot be the way back to itself.
+  if (b.event.ticketingOff) notFound();
   const tiers = b.ticketTiers ?? [];
   const tickets = await ticketsForEvent(id);
   const orders = await ordersForEvent(id);
   const sold = tickets.length;
   const bps = platformFeeBps();
+  const sellable = ticketsSellableIn(b.event.currency);
 
   // Where the money goes. Read from the account row, never by asking Stripe: looking at a page must
   // not create an account or spend an API call.
@@ -36,23 +41,30 @@ export default async function Ticketing({ params }: { params: Promise<{ id: stri
         Ticket types are what guests can buy. Name, price, and how many are available. Once a ticket type has sales, it cannot be deleted &mdash; only the organiser can see this page.
       </Note>
 
+      {/* The currency comes before anything else on this page. A committee pricing an event in yuan
+          can plan ticket types all day, but the money can never be taken, and saying so here is
+          kinder than letting Stripe refuse a guest at the end of the shop. */}
+      {!sellable.ok ? <Notice tone="warn">{sellable.reason}</Notice> : null}
+
       {/* Where to send people. The shop lives on the public page, which used to be something you had
           to go and find on the Guests page, under a heading that did not say public. */}
-      <div className="card flex flex-col gap-2">
-        <span className="eyebrow">Where guests buy</span>
-        <a href={`/p/${b.event.publicToken}/tickets`} target="_blank" rel="noreferrer" className="text-sm break-all">
-          {appUrl()}/p/{b.event.publicToken}/tickets
-        </a>
-        <p className="text-sm text-muted">
-          The{" "}
-          <a href={`/p/${b.event.publicToken}`} target="_blank" rel="noreferrer" className="underline underline-offset-4">
-            event page
-          </a>{" "}
-          links to it. {b.event.isLive ? "Both are live now." : "Neither is published until the event goes live, so nobody will find them by accident."}
-        </p>
-      </div>
+      {sellable.ok ? (
+        <div className="card flex flex-col gap-2">
+          <span className="eyebrow">Where guests buy</span>
+          <a href={`/p/${b.event.publicToken}/tickets`} target="_blank" rel="noreferrer" className="text-sm break-all">
+            {appUrl()}/p/{b.event.publicToken}/tickets
+          </a>
+          <p className="text-sm text-muted">
+            The{" "}
+            <a href={`/p/${b.event.publicToken}`} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+              event page
+            </a>{" "}
+            links to it. {b.event.isLive ? "Both are live now." : "Neither is published until the event goes live, so nobody will find them by accident."}
+          </p>
+        </div>
+      ) : null}
 
-      {priced ? (
+      {priced && sellable.ok ? (
         <section className="card flex flex-col gap-3">
           <span className="eyebrow">Getting paid</span>
           {!connectConfigured() ? (
@@ -71,12 +83,13 @@ export default async function Ticketing({ params }: { params: Promise<{ id: stri
                 A priced ticket has to be paid for, and that money is yours, so it goes to your own Stripe account. Stripe asks who you are and where to pay you;
                 it takes a few minutes and we never see the details. Until that is done, the ticket shop says tickets are not on sale.
               </p>
-              {b.isOwner ? (
-                <form action={startStripeConnect.bind(null, id)}>
+              {b.accountOwner ? (
+                <form action={startStripeConnect}>
+                  <input type="hidden" name="event" value={id} />
                   <button className="btn btn-solid" type="submit">{connected ? "Finish connecting Stripe" : "Connect Stripe"}</button>
                 </form>
               ) : (
-                <p className="text-sm text-muted">Only the organiser can connect it.</p>
+                <p className="text-sm text-muted">Only the organiser&apos;s own account can connect it: it decides whose bank the ticket money reaches.</p>
               )}
             </>
           )}

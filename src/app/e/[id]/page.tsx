@@ -8,6 +8,7 @@ import { dateRange, dueLabel, shortDate } from "@/lib/dates";
 import { PathStrip, Note, SeatTag, Why } from "@/components/ui";
 import { headerStyle, iconFor } from "@/lib/look";
 import { AutoSaveForm } from "@/components/AutoSaveForm";
+import { stepHref } from "@/lib/steps";
 import { goLive, toggleStep, chooseThisWeek, resetMyWeek, saveStepText } from "./actions";
 import { DraggableBanner } from "@/components/DraggableBanner";
 import type { Seat, Step } from "@/lib/types";
@@ -102,15 +103,16 @@ export default async function EventHome({ params }: { params: Promise<{ id: stri
           <div className="flex gap-3 items-center flex-wrap">
             {b.event.isLive ? (
               <span className="eyebrow text-accent">Live</span>
-            ) : !b.readOnly && b.isOwner ? (
-              <form action={goLive.bind(null, id)}>
+            ) : !b.readOnly && b.accountOwner ? (
+              <form action={goLive}>
+                <input type="hidden" name="event" value={id} />
                 <button className="btn btn-sm btn-accent" type="submit">Go live</button>
               </form>
             ) : null}
             <Link href={`/p/${b.event.publicToken}`} target="_blank" rel="noreferrer" className="text-sm">
               {b.event.isLive ? "See the event page" : "See what guests see"}
             </Link>
-            {!b.event.isLive && !b.readOnly && b.isOwner ? <Why label="What going live does">It publishes the public page so guests can see it and reply.{b.event.comped ? " The fee is waived for this event, so nothing is charged." : " It charges the fee. Until then, plan for free."}</Why> : null}
+            {!b.event.isLive && !b.readOnly && b.accountOwner ? <Why label="What going live does">It publishes the public page so guests can see it and reply.{b.event.comped ? " The fee is waived for this event, so nothing is charged." : " It charges the fee. Until then, plan for free."}</Why> : null}
           </div>
         </div>
         <div className="md:col-span-4 flex md:flex-col md:items-end items-baseline gap-2">
@@ -164,7 +166,7 @@ export default async function EventHome({ params }: { params: Promise<{ id: stri
                       ) : null}
                     </div>
                     <div className="flex gap-2 col-start-2 sm:col-start-3">
-                      {s.link ? <Link href={`${base}/${s.link}`} className="btn btn-sm btn-solid">Open</Link> : null}
+                      {stepHref(b.event, s.link) ? <Link href={`${base}/${stepHref(b.event, s.link)}`} className="btn btn-sm btn-solid">Open</Link> : null}
                       {!b.readOnly ? (
                         <>
                           <form action={toggleStep.bind(null, id, s.id)}>

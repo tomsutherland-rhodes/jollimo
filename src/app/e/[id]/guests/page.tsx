@@ -23,20 +23,26 @@ export default async function Guests({ params, searchParams }: { params: Promise
       {fee === "failed" || b.event.trialState === "read_only" ? (
         <Notice tone="warn">
           The fee could not be taken from the card on file, so the event did not go live and is read-only. {b.fee?.failure ? `Stripe said "${b.fee.failure}". ` : ""}
-          {b.isOwner ? (
-            <form action={retryFeeAction.bind(null, id)} className="inline">
+          {b.accountOwner ? (
+            <form action={retryFeeAction} className="inline">
+              <input type="hidden" name="event" value={id} />
               <button className="underline underline-offset-4" type="submit">Fix the card and try again</button>
             </form>
+          ) : b.isOwner ? (
+            <span>Only the organiser&apos;s own account can fix the card: it is their card being charged.</span>
           ) : null}
         </Notice>
       ) : null}
 
       {!b.event.isLive && !b.event.closedAt ? (
         <div className="flex flex-wrap items-center gap-4">
-          {!b.readOnly && b.isOwner ? (
-            <form action={goLive.bind(null, id)}>
+          {!b.readOnly && b.accountOwner ? (
+            <form action={goLive}>
+              <input type="hidden" name="event" value={id} />
               <button className="btn btn-accent" type="submit">Go live</button>
             </form>
+          ) : b.isOwner && !b.readOnly ? (
+            <p className="text-sm text-muted">Only the organiser&apos;s own account can take this live: it is the moment their fee is charged.</p>
           ) : null}
 <Note lead={b.event.comped ? "Not live yet. Nothing is charged, the fee is waived." : `Not live yet. Going live charges the fee, S$${FEE_FLAT_SGD}.`}>
               Until the event is live, the public page shows a holding note. Going live publishes the page{b.event.comped ? "" : ` and charges the fee. S$${FEE_FLAT_SGD}`}. Sending the first invitations goes live for you. For a fair or a fundraiser with no list, press Go live and share the page.

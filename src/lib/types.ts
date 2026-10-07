@@ -110,6 +110,11 @@ export interface Event {
   headerFocus: number; // 0-100, vertical focus point for the photo crop. 50 = center.
   trialState: TrialState;
   isLive: boolean;
+  /** True when this committee has turned tickets off. Off means the ticket page, the public shop and
+   *  every link to them go, and beginOrder refuses: a shop that still takes money behind a hidden
+   *  page is worse than no switch at all. Tickets already sold are untouched, so the door still
+   *  works. Absent or null is on, which is every event that has never asked. See migration 0026. */
+  ticketingOff?: boolean | null;
   closedAt: string | null;
   publicToken: string;
   /** What this event calls the people running it. Null means Jollimo's own words, "the committee".

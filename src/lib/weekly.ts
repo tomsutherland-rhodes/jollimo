@@ -5,7 +5,7 @@ import { appUrl, sendMessage } from "@/lib/mail";
 import { statusFor } from "@/lib/status";
 import { seatLabelLower } from "@/lib/seats";
 import { chatAll } from "@/lib/chat";
-import { liveSteps } from "@/lib/steps";
+import { liveSteps, stepHref } from "@/lib/steps";
 
 // Monday morning. Joe does not come to the site. The site goes to Joe.
 // One email per person per event. The sentence, then the three things, each with its link.
@@ -54,7 +54,7 @@ export async function weeklyForEvent(eventId: string, onlyEmail?: string): Promi
     const st = statusFor(event, steps, seats, money, guests, toGo, r.seats, mine);
     const base = `${appUrl()}/e/${event.id}`;
     const things = st.three
-      .map((s, i) => `${i + 1}. ${s.title}${s.dueDay > toGo ? " (late)" : ` by ${dueLabel(s.dueDay, event.date)}`}\n   ${base}${s.link ? "/" + s.link : "/steps"}`)
+      .map((s, i) => `${i + 1}. ${s.title}${s.dueDay > toGo ? " (late)" : ` by ${dueLabel(s.dueDay, event.date)}`}\n   ${base}/${stepHref(event, s.link) ?? "steps"}`)
       .join("\n\n");
     const seatLine = r.seats ? `You are ${r.seats.map((k) => seatLabelLower(seats, k)).join(" and ")}.` : "";
     const dayOf = dayNumber(event.date, event.endDate);

@@ -53,7 +53,13 @@ export interface Bundle {
   stage: Stage;
   readOnly: boolean;
   mySeats: SeatKey[];
+  /** True when the viewer may run the event: the account that owns it, or somebody handed it. */
   isOwner: boolean;
+  /** True only for the account that owns the event. The two things that spend that account's money —
+   *  going live, which charges the card on file, and connecting Stripe, which decides whose account
+   *  the ticket money reaches — are theirs and nobody else's, so the pages that offer them ask this
+   *  rather than isOwner. */
+  accountOwner: boolean;
 }
 
 // Every id in the site is a uuid, because they all come from newId(). Postgres will not compare
@@ -187,6 +193,7 @@ async function loadEventUncached(eventId: string): Promise<Bundle> {
     readOnly: event.trialState === "read_only" || event.closedAt !== null,
     mySeats,
     isOwner,
+    accountOwner: event.accountId === session.account.id,
   };
 }
 

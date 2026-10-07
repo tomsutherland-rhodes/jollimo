@@ -60,6 +60,22 @@ async function openAsOwner(eventId: string, allowReadOnly = false) {
   return ctx;
 }
 
+// Spending the owner's money is the owner's, and nobody else's.
+//
+// openAsOwner above covers running the event, which an admin can be handed. It deliberately does not
+// cover the two things that cost somebody money or decide where money lands: going live, which
+// charges the card on file, and connecting Stripe, which decides whose account the ticket money
+// reaches. An admin is running an event; they are not the account holder, and these two are not the
+// event's to give away.
+async function openAsAccountOwner(eventId: string, allowReadOnly = false) {
+  const ctx = await open(eventId, allowReadOnly);
+  const { event, session } = ctx;
+  if (event.accountId !== session.account.id) {
+    refuse(eventId, "That is the organiser's own account to do, not the event's: it spends their money.");
+  }
+  return ctx;
+}
+
 function done(eventId: string, path = "", msg?: string) {
   revalidatePath(`/e/${eventId}`, "layout");
   if (path) redirect(`/e/${eventId}/${path}${msg ? `?msg=${encodeURIComponent(msg)}` : ""}`);
@@ -606,9 +622,10 @@ export async function guestPatch(eventId: string, id: string, field: "paid" | "a
 }
 
 // Sending the first invitations takes the event live, and going live is what charges the fee, so
-// only the organiser can do that part. A seat holder can send invitations to a live event all day.
+// only the account that owns the event can do that part. A seat holder, or somebody handed the
+// running of the event, can send invitations to a live event all day.
 export async function sendInvitations(eventId: string, fd: FormData) {
-  const { store, event, session, isOwner } = await open(eventId);
+  const { store, event, session } = await open(eventId);
   const which = str(fd, "which"); // "all" or "reminders" or "thankyous"
   const guests = await store.list("guests", { eventId });
   const targets =
@@ -622,7 +639,12 @@ export async function sendInvitations(eventId: string, fd: FormData) {
   if (targets.length === 0) return;
 
   if (which === "all" && !event.isLive) {
-    if (!isOwner) refuse(eventId, "The organiser has to take this event live before invitations go out. It is the moment the fee is charged.");
+    // Sending the first invitations is one of the ways an event goes live, and going live charges the
+    // fee, so this is the account owner's. A seat holder or an admin can send invitations all day to
+    // an event that is already live.
+    if (event.accountId !== session.account.id) {
+      refuse(eventId, "The organiser has to take this event live before invitations go out. It is the moment the fee is charged.");
+    }
     await goLiveInner(eventId, `/e/${eventId}/guests`);
   }
   const live = (await store.get("events", eventId)) ?? event;
@@ -688,6 +710,12 @@ export async function sendInvitations(eventId: string, fd: FormData) {
 // The milestone. Going live publishes the public page, ends the trial, and charges the fee.
 async function goLiveInner(eventId: string, backTo: string) {
   const { store, event, session, isOwner } = await open(eventId);
+  // The last door before the card on file, and it opens for the account that owns the event and
+  // nobody else. This is here as well as on the callers so that a caller added later cannot charge
+  // somebody else's card by forgetting to ask.
+  if (event.accountId !== session.account.id) {
+    refuse(eventId, "Only the account that owns this event can take it live: it is the moment the fee is charged.");
+  }
   if (event.isLive) return;
   if (event.trialState === "trial") {
     if (stripeConfigured() && isOwner && !hasCard(session.account)) {
@@ -706,15 +734,25 @@ async function goLiveInner(eventId: string, backTo: string) {
   if (s) await store.update("steps", s.id, { done: true, doneAt: now(), doneByUserId: session.account.id });
 }
 
-export async function goLive(eventId: string) {
-  // Taking an event live is the moment the fee is charged, so it is the organiser's to do.
-  await openAsOwner(eventId);
+export async function goLive(fd: FormData) {
+  const eventId = str(fd, "event");
+  if (!isEventId(eventId)) return;
+  // Taking an event live is the moment the fee is charged, so it is the account owner's to do. An
+  // admin can run the event; they cannot spend the owner's money doing it.
+  //
+  // The event comes out of the form rather than being bound into the action, like dropStep and
+  // saveSeatBrief: a bound action reaches the browser as a reference only the client bundle can
+  // resolve, so the button would die without JavaScript, and the guard below could not be tested
+  // without a browser either.
+  await openAsAccountOwner(eventId);
   await goLiveInner(eventId, `/e/${eventId}`);
   done(eventId, "");
 }
 
-export async function retryFeeAction(eventId: string) {
-  const { store, event, session } = await openAsOwner(eventId, true);
+export async function retryFeeAction(fd: FormData) {
+  const eventId = str(fd, "event");
+  if (!isEventId(eventId)) return;
+  const { store, event, session } = await openAsAccountOwner(eventId, true);
   if (stripeConfigured() && !hasCard(session.account)) {
     const url = await cardSetupUrl(session.account, `/e/${eventId}`);
     redirect(url);
@@ -1271,8 +1309,12 @@ export async function checkInTicket(eventId: string, ticketId: string) {
 // Selling tickets means the organiser's own Stripe account, because the money is theirs. Opening
 // it is their decision and their identity, so it is theirs to do, and it is a trip to Stripe
 // rather than a form: they prove who they are and give Stripe the bank details there.
-export async function startStripeConnect(eventId: string) {
-  const { session } = await openAsOwner(eventId, true);
+export async function startStripeConnect(fd: FormData) {
+  const eventId = str(fd, "event");
+  if (!isEventId(eventId)) return;
+  // Where the ticket money lands is the account holder's decision and their identity, so it is theirs
+  // rather than the event's: an admin cannot sign somebody else up to Stripe.
+  const { session } = await openAsAccountOwner(eventId, true);
   if (!connectConfigured()) {
     refuse(eventId, "Stripe is not set up yet, so tickets cannot be sold. The secret key goes in the environment first.");
   }
@@ -1281,8 +1323,36 @@ export async function startStripeConnect(eventId: string) {
   redirect(url);
 }
 
+// Tickets on, or off and hidden.
+//
+// A committee that is not selling tickets should not have a ticket page in the navigation, a shop on
+// its public page, or links to one, and a guest with an old link should be told rather than shown a
+// form. Off therefore means off in four places — the nav, the page, the public shop and beginOrder —
+// and beginOrder is the one that counts, because a form can be posted without the page.
+//
+// The column arrives with migration 0026, so this is the only action that writes it, and it says so
+// politely if the migration has not been run. Tickets already sold are untouched: the door, the
+// check-in list and the orders on the ticket page all keep working.
+export async function setTicketing(fd: FormData) {
+  const eventId = str(fd, "event");
+  if (!isEventId(eventId)) return;
+  const { store, event } = await openAsOwner(eventId);
+  const wanted = str(fd, "on") === "1";
+  if (Boolean(event.ticketingOff) === !wanted) {
+    return done(eventId, "settings", wanted ? "Tickets are already on." : "Tickets are already off.");
+  }
+  try {
+    await store.update("events", eventId, { ticketingOff: !wanted });
+  } catch {
+    return done(eventId, "settings", "Turning tickets off needs a database change that has not been run yet.");
+  }
+  done(eventId, "settings", wanted ? "Tickets are on. The ticket page is back in More." : "Tickets are off. The page, the shop and the links to them are gone.");
+}
+
 export async function refundTicketOrder(eventId: string, orderId: string) {
-  // Refunding after the event is normal, so this works on a closed or read-only one.
+  // A refund is running the event's money rather than spending the owner's: the guest asked for their
+  // ticket money back out of the event's own Stripe balance, and whoever is on the ticket desk should
+  // be able to do that. openAsOwner, not openAsAccountOwner, on purpose.
   await openAsOwner(eventId, true);
   const result = await refundOrderRow(eventId, orderId);
   if (!result.ok) refuse(eventId, result.error ?? "Stripe refused the refund");

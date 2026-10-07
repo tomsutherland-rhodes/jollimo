@@ -6,6 +6,7 @@ import { googleUrl, outlookUrl } from "@/lib/ics";
 import { dateRange, longDate, clockTime, daySpan, shortDate } from "@/lib/dates";
 import { dayDate, dayOf } from "@/lib/order";
 import { logReply } from "@/lib/mail";
+import { ticketsSellableIn } from "@/lib/ticketing";
 import { fmt, totals } from "@/lib/money";
 import { headerStyle, iconFor } from "@/lib/look";
 
@@ -106,7 +107,11 @@ export default async function PublicEvent({ params, searchParams }: { params: Pr
             <div className="h-2 bg-shade"><div className="h-2 bg-accent" style={{ width: `${Math.min(100, Math.round((raised / event.target) * 100))}%` }} /></div>
           </div>
         ) : null}
-        <a href={`/p/${token}/tickets`} className="btn btn-accent">Get tickets</a>
+        {/* No shop, no link. Tickets off is a decision the committee made, and a currency this
+            platform cannot take means the shop could only refuse them. */}
+        {!event.ticketingOff && ticketsSellableIn(event.currency).ok ? (
+          <a href={`/p/${token}/tickets`} className="btn btn-accent">Get tickets</a>
+        ) : null}
       </section>
 
       <section className="px-6 md:px-20 pb-16 grid md:grid-cols-12 gap-10">

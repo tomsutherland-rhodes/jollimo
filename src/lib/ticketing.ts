@@ -1,9 +1,39 @@
-import type { Event, Ticket, TicketOrder, TicketOrderStatus, TicketTier } from "@/lib/types";
+import type { Currency, Event, Ticket, TicketOrder, TicketOrderStatus, TicketTier } from "@/lib/types";
 import { getStore, newId, newToken, now } from "@/lib/store";
 import { appUrl, sendMessage } from "@/lib/mail";
 import { longDate } from "@/lib/dates";
 import { connectForEvent, platformFeeBps, type ConnectAccount } from "@/lib/connect";
 import { stripeClient } from "@/lib/stripe";
+
+// ─── Whether tickets can be sold for an event at all ────────────
+//
+// Two things shut the shop before it is even a question: the committee turned tickets off, and the
+// currency. Both are checked on the pages as well, and this is the one that counts, because a form
+// can be posted without the page ever having been loaded.
+
+/**
+ * The currencies Jollimo cannot sell tickets in.
+ *
+ * Charges are created on a Singapore platform, and a Singapore Stripe account cannot take yuan:
+ * there is no CNY presentment for it. Stripe also does not onboard mainland China businesses, so a
+ * committee pricing an event in yuan cannot take card payments for it at all. They can price it in
+ * SGD, or run the tickets off the site.
+ *
+ * This list is the small honest version of that. Stripe is still the final authority, and its own
+ * refusal is passed on in beginOrder below.
+ */
+export const CURRENCIES_TICKETS_CANNOT_USE: Currency[] = ["CNY"];
+
+/** Whether a ticket can be sold for an event priced in this currency, and why not when it cannot. */
+export function ticketsSellableIn(currency: Currency): { ok: boolean; reason?: string } {
+  if (CURRENCIES_TICKETS_CANNOT_USE.includes(currency)) {
+    return {
+      ok: false,
+      reason: `Tickets cannot be sold for this event: it is priced in ${currency}, and a Singapore Stripe account cannot take ${currency}. Price the event in SGD, or keep the tickets off the site.`,
+    };
+  }
+  return { ok: true };
+}
 
 // ─── Ticket tiers ───────────────────────────────────────────────
 // This is the only implementation of these rules. The server actions in
@@ -87,6 +117,11 @@ export async function beginOrder(input: OrderInput): Promise<{ ok: boolean; url?
   // The page checks this too. This is the one that counts, because a form can be posted without
   // ever loading the page.
   if (!event.isLive) return { ok: false, error: "Tickets for this event are not on sale yet." };
+  // Tickets off is a decision this committee made about this event, so the shop is shut rather than
+  // hidden, and a guest holding an old link is told plainly instead of getting a form.
+  if (event.ticketingOff) return { ok: false, error: "Tickets are not on sale for this event." };
+  const sellable = ticketsSellableIn(event.currency);
+  if (!sellable.ok) return { ok: false, error: sellable.reason };
   const { lines, error } = await linesFor(input.eventId, input.items);
   if (error) return { ok: false, error };
 

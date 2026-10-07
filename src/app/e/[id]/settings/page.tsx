@@ -3,7 +3,7 @@ import { EVENT_TYPES, EVENT_TYPE_LIST, FEE_FLAT_SGD } from "@/lib/knowledge";
 import { CURRENCIES } from "@/lib/types";
 import { PageTitle, Note, Notice } from "@/components/ui";
 import { Submit } from "@/components/Submit";
-import { deleteEvent, saveEvent, sendWeeklyNow } from "../actions";
+import { deleteEvent, saveEvent, sendWeeklyNow, setTicketing } from "../actions";
 
 export default async function Settings({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ sure?: string }> }) {
   const { id } = await params;
@@ -95,6 +95,25 @@ export default async function Settings({ params, searchParams }: { params: Promi
         </div>
         {!b.readOnly ? <Submit className="btn btn-solid self-start">Save</Submit> : null}
       </form>
+      {/* The way back. Turning tickets off takes the ticket page out of the navigation and shuts the
+          public shop, so the switch cannot live on that page: it lives here, with the event's other
+          decisions, and it turns them back on again. */}
+      {b.isOwner ? (
+        <section className="flex flex-col gap-3 pt-6 border-t border-rule">
+          <span className="eyebrow">Tickets</span>
+          <p className="text-ink-soft">
+            Selling tickets puts a shop on the event&apos;s public page and takes the money into your own Stripe account. Turn it off and the ticket page, the shop and every link to them go: guests
+            see nothing about tickets at all. Tickets already sold keep working, so the door and the check-in list are unaffected.
+          </p>
+          {b.event.ticketingOff ? <Notice>Tickets are off for this event.</Notice> : null}
+          <form action={setTicketing}>
+            <input type="hidden" name="event" value={id} />
+            <input type="hidden" name="on" value={b.event.ticketingOff ? "1" : "0"} />
+            <Submit className="btn btn-sm" busy="Saving&hellip;">{b.event.ticketingOff ? "Turn tickets back on" : "Turn tickets off"}</Submit>
+          </form>
+        </section>
+      ) : null}
+
       <section className="flex flex-col gap-3 pt-6 border-t border-rule">
         <span className="eyebrow">The Monday email</span>
         <p className="text-ink-soft">Every Monday morning everyone on this event gets one email. One sentence on how it is going, and their things for the week, each with a link. Nobody has to remember to come and look.</p>

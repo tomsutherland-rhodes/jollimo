@@ -5,6 +5,7 @@ import { seatLabel } from "@/lib/seats";
 import { dueLabel } from "@/lib/dates";
 import { PageTitle, SeatTag, Note, Why, Byline } from "@/components/ui";
 import { findWorker } from "@/lib/work";
+import { stepHref } from "@/lib/steps";
 import { addStep, dropStep, removeStep, restoreStep, saveStepDecision, saveStepText, toggleStep } from "../actions";
 import { AutoSaveForm } from "@/components/AutoSaveForm";
 import { Submit } from "@/components/Submit";
@@ -100,7 +101,7 @@ export default async function Steps({ params, searchParams }: { params: Promise<
                     ) : null}
                   </div>
                   <div className="flex flex-col items-end gap-2">
-                    {s.link ? <Link href={`${base}/${s.link}`} className="btn btn-sm">Open</Link> : null}
+                    {stepHref(b.event, s.link) ? <Link href={`${base}/${stepHref(b.event, s.link)}`} className="btn btn-sm">Open</Link> : null}
                     {/* A job Jollimo wrote — stamped for this event, or taken from the catalogue —
                         is left out, never deleted: it can come back, and Jollimo can notice what this
                         committee always drops. Your own jobs are deleted outright. */}

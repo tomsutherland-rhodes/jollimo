@@ -1,0 +1,11 @@
+-- Tickets off, and hidden, for an event that is not selling them.
+--
+-- A committee that is not selling tickets should not have a ticket page in the navigation, a shop on
+-- its public page, or links to one. Off means off everywhere, including beginOrder, because a shop
+-- that still takes money behind a hidden page is worse than having no switch at all. Tickets already
+-- sold are untouched: the door still works.
+--
+-- Null on every event that exists today, and it keeps meaning on: written only when somebody
+-- actually turns ticketing off or back on, so an ordinary save of the basics never mentions the
+-- column. See setTicketing in app/e/[id]/actions.ts.
+alter table events add column if not exists ticketing_off boolean;

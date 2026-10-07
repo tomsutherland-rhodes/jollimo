@@ -32,7 +32,7 @@ const MORE: { href: string; label: string }[] = [
   { href: "settings", label: "Settings" },
 ];
 
-export function EventNav({ base }: { base: string }) {
+export function EventNav({ base, showTickets = true }: { base: string; showTickets?: boolean }) {
   const path = usePathname();
   const params = useSearchParams();
   const { say } = useToast();
@@ -40,7 +40,10 @@ export function EventNav({ base }: { base: string }) {
   const [said, setSaid] = useState(false);
   if (msg && !said) { setSaid(true); setTimeout(() => say(msg), 100); }
   const current = path === base ? "" : path.startsWith(base + "/") ? path.slice(base.length + 1).split("/")[0] : "";
-  const inMore = MORE.some((p) => p.href === current);
+  // A committee that has turned tickets off has no ticket page, so the item is not in the list at
+  // all. A link to a page that answers 404 is worse than no link.
+  const more = showTickets ? MORE : MORE.filter((p) => p.href !== "ticketing");
+  const inMore = more.some((p) => p.href === current);
   const [open, setOpen] = useState(inMore);
   const item = (p: { href: string; label: string }) => (
     <Link
@@ -71,7 +74,7 @@ export function EventNav({ base }: { base: string }) {
           {open ? "Less" : "More"}
         </button>
       </div>
-      {open ? <div className="flex gap-1 overflow-x-auto border-t border-rule -mx-1 px-1">{MORE.map(item)}</div> : null}
+      {open ? <div className="flex gap-1 overflow-x-auto border-t border-rule -mx-1 px-1">{more.map(item)}</div> : null}
     </nav>
   );
 }

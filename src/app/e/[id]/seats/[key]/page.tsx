@@ -6,6 +6,7 @@ import { Submit } from "@/components/Submit";
 import { fmt } from "@/lib/money";
 import { dueLabel } from "@/lib/dates";
 import { dayOf } from "@/lib/order";
+import { stepHref } from "@/lib/steps";
 import { notFound } from "next/navigation";
 import { saveSeatBrief } from "../../actions";
 
@@ -84,7 +85,7 @@ export default async function RoleBrief({ params, searchParams }: { params: Prom
                 <span className={`flex-1 ${s.done ? "line-through" : ""}`}>{s.title}</span>
                 <SeatTag seat={s.seatKey} label={seatLabel(b.seats, s.seatKey)} />
                 <span className="text-sm text-muted">{s.done ? "Done" : `By ${dueLabel(s.dueDay, b.event.date)}`}</span>
-                {s.link ? <a href={`/e/${id}/${s.link}`} className="btn btn-sm">Open</a> : null}
+                {stepHref(b.event, s.link) ? <a href={`/e/${id}/${stepHref(b.event, s.link)}`} className="btn btn-sm">Open</a> : null}
               </div>
             ))}
           </div>

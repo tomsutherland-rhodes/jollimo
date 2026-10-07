@@ -1,4 +1,4 @@
-import type { Step } from "@/lib/types";
+import type { Event, Step } from "@/lib/types";
 
 // A job this committee decided not to do. It is out of the way but not gone, which is the whole
 // point: it can be put back, and Jollimo can notice what a committee always drops.
@@ -14,4 +14,18 @@ export function liveSteps(steps: Step[]): Step[] {
 /** The other half: what this event has decided not to do. */
 export function droppedSteps(steps: Step[]): Step[] {
   return steps.filter((s) => s.droppedAt);
+}
+
+/**
+ * Where a job's "open it" button should go, or null when the page it points at is not there for this
+ * event.
+ *
+ * A stamped job like "Set the ticket prices" links to the ticket page, and a committee that has
+ * turned tickets off has no ticket page: a button that answers 404 is worse than no button. The job
+ * itself stays, because it is still a thing somebody might do — it just cannot be opened from here.
+ */
+export function stepHref(event: Pick<Event, "ticketingOff">, link: string | null | undefined): string | null {
+  if (!link) return null;
+  if (link === "ticketing" && event.ticketingOff) return null;
+  return link;
 }

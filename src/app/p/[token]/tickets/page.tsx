@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { getStore } from "@/lib/store";
-import { beginOrder } from "@/lib/ticketing";
+import { beginOrder, ticketsSellableIn } from "@/lib/ticketing";
 import { fmt } from "@/lib/money";
 import { Logo } from "@/components/Logo";
 import { Why } from "@/components/ui";
@@ -43,6 +43,27 @@ export default async function TicketShop({ params, searchParams }: { params: Pro
   // published before then. The shop is part of that page, so it cannot be the way in: without this
   // a guest with the link could buy a ticket for an event that has not been published.
   if (!event.isLive) redirect(`/p/${token}`);
+
+  // Tickets off, or an event priced in a currency this platform cannot take. Either way the shop is
+  // shut rather than hidden, and somebody holding an old link is told plainly instead of being shown
+  // a form that would refuse them at the end.
+  const sellable = ticketsSellableIn(event.currency);
+  if (event.ticketingOff || !sellable.ok) {
+    return (
+      <main className="min-h-screen mx-auto max-w-6xl w-full">
+        <header className="flex items-center justify-between px-6 md:px-20 py-6 border-b border-rule">
+          <Logo />
+        </header>
+        <div className="px-6 md:px-20 py-12">
+          <div className="flex flex-col gap-6 max-w-xl mx-auto">
+            <h1 className="display text-5xl md:text-7xl">Tickets</h1>
+            <p className="text-xl text-ink-soft">{event.ticketingOff ? "Tickets are not on sale for this event." : sellable.reason}</p>
+            <a href={`/p/${token}`} className="btn">Back to the event</a>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   const tiers = await store.list("ticket_tiers", { eventId: event.id });
   const hasPaid = tiers.some((t) => t.price > 0);

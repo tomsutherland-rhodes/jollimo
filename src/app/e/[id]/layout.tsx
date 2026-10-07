@@ -38,7 +38,7 @@ export default async function EventLayout({ children, params }: { children: Reac
             <Link href="/" className="no-underline text-muted hidden sm:inline">My events</Link>
           </div>
         </div>
-        <EventNav base={base} />
+        <EventNav base={base} showTickets={!b.event.ticketingOff} />
       </header>
       {b.event.trialState === "read_only" ? (
         <div className="px-5 md:px-12 pt-6">
