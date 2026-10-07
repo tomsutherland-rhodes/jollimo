@@ -312,6 +312,14 @@ In the order I would do them.
    fights the scroll on a touch screen, which is why both exist and why neither is the only way to do
    anything: the list below still has the day menu, the time field and the tick boxes, and all three
    work with no JavaScript. The minutes survive a move (10:30 dropped in the afternoon becomes 15:30).
+   THE TRACKER IS ON THE MONEY PAGE (f28cab9): "Breakaway budgets", above the tables - every optional
+   activity with its budget, who is in it and what that comes to each, what the optional parts add up
+   to, and who owes what per traveller for the parts they chose. It deliberately does not touch the
+   shared costs (those are ordinary money lines in the tables below, and a second split rule for the
+   same money is how two numbers start disagreeing) and it does not add currencies together. The
+   per-head figure is a division from the same breakaway() the board uses, so 240 across four is 60
+   each and across six is 40, and the two cannot drift apart.
+
    The board's two actions are callable only from the client bundle, so a harness cannot drag: what the
    tests check is that the board carries everything the gestures need, and that the same changes are
    reachable through the forms beside it.
