@@ -1,6 +1,7 @@
 import { SEATS, isCoreSeat } from "@/lib/knowledge/seats";
 import type { SeatDescription } from "@/lib/knowledge/types";
-import { SEAT_KEYS, type CoreSeatKey, type Seat, type SeatKey } from "@/lib/types";
+import { SEAT_KEYS, type CoreSeatKey, type EventTypeKey, type Seat, type SeatKey } from "@/lib/types";
+import { fillPeople } from "@/lib/words";
 
 // What a role is called on one event.
 //
@@ -63,12 +64,12 @@ export function seatLabelLower(seats: Named[] | null | undefined, key: SeatKey):
  * seat is driving the van, not setting up a venue. A role of the committee's own has the line of the
  * job it stands in for, or none at all if it stands in for nothing.
  */
-export function seatShort(seats: Named[] | null | undefined, key: SeatKey): string {
+export function seatShort(seats: Named[] | null | undefined, key: SeatKey, type?: EventTypeKey): string {
   const mine = row(seats, key)?.short?.trim();
   if (mine) return mine;
   const standing = standsInFor(seats, key);
-  if (standing) return standing.short;
-  return isCoreSeat(key) ? SEATS[key].short : "";
+  const text = standing ? standing.short : isCoreSeat(key) ? SEATS[key].short : "";
+  return !type ? text : fillPeople(text, type);
 }
 
 /**
@@ -81,12 +82,19 @@ export function seatShort(seats: Named[] | null | undefined, key: SeatKey): stri
  * point of saying what it stands in for; a role that stands in for nothing has an empty string here,
  * meaning "nothing written yet", and the pages say that rather than showing a blank.
  */
-export function seatJob(seats: Named[] | null | undefined, key: SeatKey): string {
+export function seatJob(seats: Named[] | null | undefined, key: SeatKey, type?: EventTypeKey): string {
   const mine = row(seats, key)?.brief?.trim();
-  if (mine) return mine;
-  const standing = standsInFor(seats, key);
-  if (standing) return standing.job;
-  return isCoreSeat(key) ? SEATS[key].job : "";
+  const text = mine
+    ? mine
+    : (() => {
+        const standing = standsInFor(seats, key);
+        if (standing) return standing.job;
+        return isCoreSeat(key) ? SEATS[key].job : "";
+      })();
+  // The knowledge says "{people}" where a wedding means guests and a trip means travellers. Filled here
+  // rather than stored, because the same event can be read by anybody and the word belongs to the
+  // gathering. A role's own brief is the committee's own words, so it is left exactly as written.
+  return mine || !type ? text : fillPeople(text, type);
 }
 
 /** Turn a role off and its steps, money and pickers go with it. See SEAT_MODES. */

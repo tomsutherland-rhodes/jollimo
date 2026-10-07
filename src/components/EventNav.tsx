@@ -34,7 +34,7 @@ const MORE: { href: string; label: string }[] = [
   { href: "settings", label: "Settings" },
 ];
 
-export function EventNav({ base, showTickets = true }: { base: string; showTickets?: boolean }) {
+export function EventNav({ base, showTickets = true, people = "Guests" }: { base: string; showTickets?: boolean; people?: string }) {
   const path = usePathname();
   const params = useSearchParams();
   const { say } = useToast();
@@ -45,6 +45,9 @@ export function EventNav({ base, showTickets = true }: { base: string; showTicke
   // A committee that has turned tickets off has no ticket page, so the item is not in the list at
   // all. A link to a page that answers 404 is worse than no link.
   const more = showTickets ? MORE : MORE.filter((p) => p.href !== "ticketing");
+  // The page of people is called whatever this gathering calls them: a wedding has guests, a trip has
+  // travellers. See lib/words.ts.
+  const main = MAIN.map((p) => (p.href === "guests" ? { ...p, label: people } : p));
   const inMore = more.some((p) => p.href === current);
   const [open, setOpen] = useState(inMore);
   const item = (p: { href: string; label: string }) => (
@@ -65,7 +68,7 @@ export function EventNav({ base, showTickets = true }: { base: string; showTicke
             of a phone and hid everything behind it — the calendar, the roles, the report, the
             settings — with nothing on screen to say so. */}
         <div className="flex gap-1 overflow-x-auto flex-1 min-w-0 -mx-1 px-1">
-          {MAIN.map(item)}
+          {main.map(item)}
         </div>
         <button
           type="button"

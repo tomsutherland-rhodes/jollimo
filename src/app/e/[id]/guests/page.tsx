@@ -4,6 +4,7 @@ import { seatLabel } from "@/lib/seats";
 import { FEE_FLAT_SGD } from "@/lib/knowledge";
 import { PageTitle, Note, Notice, Why } from "@/components/ui";
 import { addGuests, goLive, guestPatch, removeGuest, retryFeeAction, sendInvitations } from "../actions";
+import { cap, wordsFor } from "@/lib/words";
 
 export default async function Guests({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ fee?: string }> }) {
   const { id } = await params;
@@ -15,10 +16,12 @@ export default async function Guests({ params, searchParams }: { params: Promise
   const coming = b.guests.filter((g) => g.coming).reduce((a, g) => a + g.partySize, 0);
   const notComing = b.guests.filter((g) => g.coming === false).length;
   const isOver = b.isOver;
+  // What this gathering calls the people coming: guests, travellers, delegates. See lib/words.ts.
+  const people = wordsFor(b.event.type);
 
   return (
     <div className="flex flex-col gap-10">
-      <PageTitle eyebrow={seatLabel(b.seats, "comms")} title="Guests" />
+      <PageTitle eyebrow={seatLabel(b.seats, "comms")} title={cap(people.many)} />
 
       {fee === "failed" || b.event.trialState === "read_only" ? (
         <Notice tone="warn">
@@ -109,13 +112,13 @@ export default async function Guests({ params, searchParams }: { params: Promise
         <div className="md:col-span-4 flex flex-col gap-6">
           {!b.readOnly ? (
             <form action={addGuests.bind(null, id)} className="card flex flex-col gap-3">
-              <span className="eyebrow">Add guests</span>
+              <span className="eyebrow">Add {people.many}</span>
               <textarea name="list" className="field" rows={6} required placeholder={"Sarah Dlamini, sarah@example.com, 3\nPeter Botha, peter@example.com"} />
               <div className="flex flex-wrap gap-2">
                 <button className="btn btn-solid" type="submit">Add</button>
                 <button className="btn btn-accent" type="submit" name="invite" value="1">Add and invite</button>
               </div>
-              <Why label="How to write the list">One guest per line. Name, a comma, then the email. A number after that for partners and children. Add and invite sends the invitation straight away, and goes live if the event is not live yet.</Why>
+              <Why label="How to write the list">One {people.one} per line. Name, a comma, then the email. A number after that for partners and children. Add and invite sends the invitation straight away, and goes live if the event is not live yet.</Why>
             </form>
           ) : null}
           <div className="card flex flex-col gap-2">

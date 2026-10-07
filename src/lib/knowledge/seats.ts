@@ -14,7 +14,7 @@ export const SEATS: Record<CoreSeatKey, SeatDescription> = {
     name: "Secretary",
     short: "Writes it all down, stands in for the chair",
     job: "The secretary keeps the record. Before each meeting they send the agenda. After it they write the minutes and note who promised to do what. They stand in for the chair when the chair is not there. On the day they stand at the door with the list.",
-    onTheDay: "Stands at the door with the guest list and counts people in.",
+    onTheDay: "Stands at the door with the {person} list and counts people in.",
   },
   treasurer: {
     key: "treasurer",
@@ -40,9 +40,9 @@ export const SEATS: Record<CoreSeatKey, SeatDescription> = {
   comms: {
     key: "comms",
     name: "Communications",
-    short: "Talks to the guests",
-    job: "Communications owns everyone who is coming. The guest list, the invitations, the replies, the reminders, the announcements on the day, and the thank-yous afterwards. On a bigger event they also do the poster and the social media.",
-    onTheDay: "Makes the announcements and keeps guests informed.",
+    short: "Talks to the {people}",
+    job: "Communications owns everyone who is coming. The {person} list, the invitations, the replies, the reminders, the announcements on the day, and the thank-yous afterwards. On a bigger event they also do the poster and the social media.",
+    onTheDay: "Makes the announcements and keeps {people} informed.",
   },
   catering: {
     key: "catering",

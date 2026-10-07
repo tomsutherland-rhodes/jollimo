@@ -5,6 +5,7 @@ import { addMinutes, daysToGo } from "@/lib/dates";
 import { getStore, newId, newToken, now } from "@/lib/store";
 import { shoppingFromRules } from "@/lib/quantities";
 import { convertFee } from "@/lib/rates";
+import { fillPeople } from "@/lib/words";
 
 // Joe says what the event is. Jollimo's knowledge stamps it. From then on it is Joe's own.
 
@@ -31,6 +32,10 @@ export async function stampEvent(input: StartInput): Promise<Event> {
   const store = await getStore();
   const k = knowledgeFor(input.type);
   const t = now();
+  // The gathering's own words, filled into the copy Jollimo writes. A template says "{people}" and a
+  // wedding reads "Build the guest list" where a trip reads "Build the travellers list". The advice
+  // stays specific to the kind of gathering; only the word for the people changes. See lib/words.ts.
+  const say = (text: string) => fillPeople(text, input.type);
 
   const event: Event = {
     id: newId(),
@@ -106,8 +111,8 @@ export async function stampEvent(input: StartInput): Promise<Event> {
         eventId: event.id,
         seatKey: s.seat,
         stage: s.stage,
-        title: s.title,
-        note: s.note,
+        title: say(s.title),
+        note: say(s.note),
         dueDay: s.dueDay > 0 ? Math.max(1, Math.round(s.dueDay * squeeze)) : s.dueDay,
         done: preDone,
         doneAt: null,
@@ -197,9 +202,9 @@ export async function stampEvent(input: StartInput): Promise<Event> {
       id: newId(),
       eventId: event.id,
       seatKey: w.seat,
-      problem: w.problem,
-      spare: w.spare,
-      planB: w.planB,
+      problem: say(w.problem),
+      spare: say(w.spare),
+      planB: say(w.planB),
       ready: false,
       createdAt: t,
     }));

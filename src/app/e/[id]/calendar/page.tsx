@@ -7,6 +7,7 @@ import { googleUrl, outlookUrl } from "@/lib/ics";
 import { addDays, addMonths, clockTime, dayMonth, dayNumber, lastDay, longDate, shortDate, startOfWeek, todayISO } from "@/lib/dates";
 import { seatLabel } from "@/lib/seats";
 import { dayDate, orderTitle } from "@/lib/order";
+import { wordsFor } from "@/lib/words";
 import { committeeName } from "@/lib/committee";
 import { RunningOrderBody } from "@/components/RunningOrderBody";
 import { DayBody } from "@/components/DayBody";
@@ -190,10 +191,12 @@ function WeekGrid({ anchor, byDate, eventDates, today, base }: { anchor: string;
 }
 
 /** One day, in full, with somewhere to go about each thing on it. The date itself is on the controls above. */
-function DayPanel({ items, base, seats, orderWord }: { items: DatedEntry[]; base: string; seats: Parameters<typeof seatLabel>[0]; orderWord: string }) {
-  // The running order is called whatever this committee calls it, in the label and on the button.
+function DayPanel({ items, base, seats, orderWord, repliesWord }: { items: DatedEntry[]; base: string; seats: Parameters<typeof seatLabel>[0]; orderWord: string; repliesWord: string }) {
+  // The running order is called whatever this committee calls it, in the label and on the button. The
+  // reply date's button says "the guest list" for a wedding and "the traveller list" for a trip: the
+  // singular before the word list, the way "guest list" is.
   const kindWord = (k: DatedEntry["kind"]) => (k === "order" ? orderWord : KIND_WORD[k]);
-  const whereWord = (k: DatedEntry["kind"]) => (k === "order" ? orderWord : WHERE_WORD[k]);
+  const whereWord = (k: DatedEntry["kind"]) => (k === "order" ? orderWord : k === "replies" ? repliesWord : WHERE_WORD[k]);
   return (
     <section className="flex flex-col gap-4">
       <p className="text-sm text-muted">
@@ -228,6 +231,7 @@ export default async function CalendarPage({ params, searchParams }: { params: P
   const base = `/e/${id}`;
   // The running order is called whatever this committee calls it, here as everywhere else.
   const orderWord = orderTitle(b.event);
+  const people = wordsFor(b.event.type);
   const kindWord = (k: DatedEntry["kind"]) => (k === "order" ? orderWord : KIND_WORD[k]);
   const entries = committeeEntries(b.event, b.steps, b.meetings, b.seats, b.runningOrder);
   const day = eventEntry(b.event);
@@ -307,7 +311,7 @@ export default async function CalendarPage({ params, searchParams }: { params: P
 
       {view === "month" ? <MonthGrid ym={anchor.slice(0, 7)} byDate={byDate} eventDates={eventDates} today={today} anchor={anchor} base={base} /> : null}
       {view === "week" ? <WeekGrid anchor={anchor} byDate={byDate} eventDates={eventDates} today={today} base={base} /> : null}
-      {view === "day" ? <DayPanel items={inDay} base={base} seats={b.seats} orderWord={orderWord} /> : null}
+      {view === "day" ? <DayPanel items={inDay} base={base} seats={b.seats} orderWord={orderWord} repliesWord={`The ${people.one} list`} /> : null}
 
       <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted">
         {(Object.keys(KIND_WORD) as DatedEntry["kind"][]).map((k) => (

@@ -1,5 +1,6 @@
 import { loadEvent, personName } from "@/lib/events";
 import { seatLabel, seatJob } from "@/lib/seats";
+import { committeeName } from "@/lib/committee";
 import { SEATS, isCoreSeat } from "@/lib/knowledge";
 import { type SeatKey } from "@/lib/types";
 import { PageTitle, SeatTag } from "@/components/ui";
@@ -38,12 +39,12 @@ export default async function RoleBrief({ params, searchParams }: { params: Prom
       <div className="card flex flex-col gap-3">
         {/* A role the committee made up has no words of Jollimo's behind it, so an empty brief is
             said out loud rather than left as a blank line they cannot tell from a fault. */}
-        {seatJob(b.seats, seatKey) ? (
-          <p className="text-lg">{seatJob(b.seats, seatKey)}</p>
+        {seatJob(b.seats, seatKey, b.event.type) ? (
+          <p className="text-lg">{seatJob(b.seats, seatKey, b.event.type)}</p>
         ) : (
           <p className="text-lg text-muted">Nothing written for this role yet. Write the brief below and it is what the person in it reads.</p>
         )}
-        {seat.brief ? <p className="text-xs text-muted">Written by {b.event.committeeName ?? "this committee"}, not by Jollimo.</p> : null}
+        {seat.brief ? <p className="text-xs text-muted">Written by {b.event.committeeName ?? committeeName(b.event)}, not by Jollimo.</p> : null}
         {/* A role that stands in for one of the ten is showing that job's words, and saying whose they
             are is the difference between a starting point and a claim about this committee. */}
         {!seat.brief && seat.basedOn && isCoreSeat(seat.basedOn) ? (
@@ -73,7 +74,7 @@ export default async function RoleBrief({ params, searchParams }: { params: Prom
             <textarea
               name="brief"
               className="field min-h-[9rem]"
-              defaultValue={seat.brief ?? seatJob(b.seats, seatKey)}
+              defaultValue={seat.brief ?? seatJob(b.seats, seatKey, b.event.type)}
               maxLength={2000}
               aria-label="What this role is for"
             />

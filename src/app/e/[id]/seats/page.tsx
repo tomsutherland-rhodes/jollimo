@@ -97,17 +97,17 @@ function RoleRow({ s, b, id, canEdit, sure, giving, usualSeat }: { s: Bundle["se
               name={`short-${s.key}`}
               className="-mx-2 mt-1 w-full rounded-lg border border-transparent bg-transparent px-2 py-1 text-xs text-muted outline-none transition-colors hover:border-rule focus:border-ink focus:bg-paper focus:text-ink"
               defaultValue={s.short ?? ""}
-              placeholder={seatShort(b.seats, s.key)}
+              placeholder={seatShort(b.seats, s.key, b.event.type)}
               maxLength={60}
               aria-label={`The one line under ${role}`}
             />
           ) : (
-            <span className="mt-1 text-xs text-muted">{seatShort(b.seats, s.key)}</span>
+            <span className="mt-1 text-xs text-muted">{seatShort(b.seats, s.key, b.event.type)}</span>
           )}
           {quietAboutTheJob ? null : (
             <details className="mt-2">
               <summary className="cursor-pointer text-xs text-muted hover:text-ink">What the job is</summary>
-              <p className="mt-2 max-w-md text-sm text-ink-soft">{seatJob(b.seats, s.key)}</p>
+              <p className="mt-2 max-w-md text-sm text-ink-soft">{seatJob(b.seats, s.key, b.event.type)}</p>
               <p className="mt-2 text-xs text-muted">{s.brief ? "In your committee's words." : "Jollimo's words for this role."}</p>
             </details>
           )}

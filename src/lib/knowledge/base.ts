@@ -137,7 +137,7 @@ export const BASE_STEPS: StepTemplate[] = [
   {
     seat: "comms",
     stage: "people",
-    title: "Build the guest list",
+    title: "Build the {person} list",
     key: "guest-list-built",
     note: "Names and emails. Do it properly once. Everything after this, invitations, reminders, the door list, thank-yous, comes off this list.",
     dueDay: 35,
@@ -325,7 +325,7 @@ export const BASE_STEPS: StepTemplate[] = [
     seat: "comms",
     stage: "after",
     title: "Ask three questions",
-    note: "To the guests: what worked, what did not, would you come again. To the helpers, the same three. Sent the day after, while they still remember.",
+    note: "To the {people}: what worked, what did not, would you come again. To the helpers, the same three. Sent the day after, while they still remember.",
     dueDay: -3,
     link: "guests",
   },

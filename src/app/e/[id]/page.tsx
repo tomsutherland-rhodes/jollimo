@@ -9,6 +9,7 @@ import { PathStrip, Note, SeatTag, Why } from "@/components/ui";
 import { headerStyle, iconFor } from "@/lib/look";
 import { AutoSaveForm } from "@/components/AutoSaveForm";
 import { stepHref } from "@/lib/steps";
+import { cap, wordsFor } from "@/lib/words";
 import { goLive, toggleStep, chooseThisWeek, resetMyWeek, saveStepText } from "./actions";
 import { DraggableBanner } from "@/components/DraggableBanner";
 import type { Seat, Step } from "@/lib/types";
@@ -77,6 +78,8 @@ export default async function EventHome({ params }: { params: Promise<{ id: stri
   const openSeats = b.seats.filter((s) => s.mode !== "off" && s.personIds.length === 0);
   const invited = b.guests.filter((g) => g.invitedAt).length;
   const coming = b.guests.filter((g) => g.coming).reduce((a, g) => a + g.partySize, 0);
+  // The people this gathering is for, in the gathering's own word: guests, travellers, delegates.
+  const people = wordsFor(b.event.type);
   const nextMeeting = b.meetings.find((m) => m.date >= new Date().toISOString().slice(0, 10));
   const lastMeeting = [...b.meetings].reverse().find((m) => m.minutes);
 
@@ -112,7 +115,7 @@ export default async function EventHome({ params }: { params: Promise<{ id: stri
               </form>
             ) : null}
             <Link href={`/p/${b.event.publicToken}`} target="_blank" rel="noreferrer" className="text-sm">
-              {b.event.isLive ? "See the event page" : "See what guests see"}
+              {b.event.isLive ? "See the event page" : `See what ${people.many} see`}
             </Link>
             {!b.event.isLive && !b.readOnly && b.accountOwner ? <Why label="What going live does">It publishes the public page so guests can see it and reply.{b.event.comped ? " The fee is waived for this event, so nothing is charged." : " It charges the fee. Until then, plan for free."}</Why> : null}
           </div>
@@ -259,7 +262,7 @@ export default async function EventHome({ params }: { params: Promise<{ id: stri
             <span className="eyebrow">People</span>
             <div className="rule-top">
               <Link href={`${base}/guests`} className="row no-underline">
-                <span>Guests</span>
+                <span>{cap(people.many)}</span>
                 <span className="font-medium num">{invited === 0 ? `0 of about ${b.event.headcount} invited` : `${coming} coming, ${invited} invited`}</span>
               </Link>
               <Link href={`${base}/seats`} className="row no-underline">

@@ -4,11 +4,14 @@ import { CURRENCIES } from "@/lib/types";
 import { PageTitle, Note, Notice } from "@/components/ui";
 import { Submit } from "@/components/Submit";
 import { deleteEvent, saveEvent, sendWeeklyNow, setTicketing } from "../actions";
+import { committeeTitle } from "@/lib/committee";
+import { wordsFor } from "@/lib/words";
 
 export default async function Settings({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ sure?: string }> }) {
   const { id } = await params;
   const { sure } = await searchParams;
   const b = await loadEvent(id);
+  const people = wordsFor(b.event.type);
   return (
     <div className="flex flex-col gap-10 max-w-2xl">
       <PageTitle eyebrow="The event" title="Change the basics" />
@@ -25,7 +28,7 @@ export default async function Settings({ params, searchParams }: { params: Promi
         </div>
         <div>
           <label className="label" htmlFor="committeeName">What you call the people running it</label>
-          <input id="committeeName" name="committeeName" className="field" defaultValue={b.event.committeeName ?? ""} maxLength={60} placeholder="The committee" />
+          <input id="committeeName" name="committeeName" className="field" defaultValue={b.event.committeeName ?? ""} maxLength={60} placeholder={committeeTitle(b.event)} />
           <p className="help mt-2">Leave it blank and Jollimo calls them the committee. Give them a name and the pages, the chat, the calendar and the emails use it.</p>
         </div>
         <div>
@@ -65,7 +68,7 @@ export default async function Settings({ params, searchParams }: { params: Promi
           <div>
             <label className="label" htmlFor="rsvpBy">Reply by</label>
             <input id="rsvpBy" name="rsvpBy" type="date" className="field" defaultValue={b.event.rsvpBy ?? ""} />
-            <p className="help mt-2">The date guests are asked to answer by. The caterer wants a number, so publish it.</p>
+            <p className="help mt-2">The date {people.many} are asked to answer by. The caterer wants a number, so publish it.</p>
           </div>
         </div>
         <div>
@@ -127,7 +130,7 @@ export default async function Settings({ params, searchParams }: { params: Promi
           {sure ? (
             <form action={deleteEvent.bind(null, id)} className="flex flex-wrap items-center gap-3">
               <input type="hidden" name="sure" value="yes" />
-              <p className="text-late">Everything on it goes, the guests, the money, the lot. There is no getting it back.</p>
+              <p className="text-late">Everything on it goes, the {people.many}, the money, the lot. There is no getting it back.</p>
               <button className="btn" type="submit" style={{ borderColor: "var(--color-late)", color: "var(--color-late)" }}>Yes, delete {b.event.name}</button>
             </form>
           ) : (

@@ -8,6 +8,7 @@ import { connectConfigured, platformFeeBps } from "@/lib/connect";
 import { appUrl } from "@/lib/mail";
 import { fmt, tierCurrency } from "@/lib/money";
 import { CURRENCIES, type Currency } from "@/lib/types";
+import { wordsFor } from "@/lib/words";
 import { shortDate } from "@/lib/dates";
 
 const ORDER_WORD: Record<string, string> = {
@@ -82,7 +83,7 @@ export default async function Ticketing({ params }: { params: Promise<{ id: stri
           to go and find on the Guests page, under a heading that did not say public. */}
       {anySellable ? (
         <div className="card flex flex-col gap-2">
-          <span className="eyebrow">Where guests buy</span>
+          <span className="eyebrow">Where {wordsFor(b.event.type).many} buy</span>
           <a href={`/p/${b.event.publicToken}/tickets`} target="_blank" rel="noreferrer" className="text-sm break-all">
             {appUrl()}/p/{b.event.publicToken}/tickets
           </a>
