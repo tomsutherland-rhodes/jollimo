@@ -158,6 +158,12 @@ a.card:hover { transform: translateY(-1px); box-shadow: var(--shadow-lift); }
 
 .num { font-variant-numeric: tabular-nums; }
 
+/* The activity board. The slot a drag is over is marked with an attribute rather than a React class,
+   because during a native drag the browser may not re-render until the drag is over - and a drop target
+   that cannot light up is a drop target nobody trusts. */
+.board-slot[data-over="1"] { border-color: var(--color-accent); background: rgba(31, 95, 63, 0.07); }
+[data-activity][data-over="1"] { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+
 .tick {
   width: 28px; height: 28px; border: 1.5px solid var(--color-rule-strong); border-radius: 9px; display: inline-flex;
   align-items: center; justify-content: center; flex: none; background: #fff; cursor: pointer;

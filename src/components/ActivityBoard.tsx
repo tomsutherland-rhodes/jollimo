@@ -1,20 +1,25 @@
 "use client";
 
-import { useState, startTransition } from "react";
+import { startTransition, useRef, useState, type DragEvent as ReactDragEvent } from "react";
 import { useToast } from "@/components/ui/toast";
 
 // The set as blocks on a calendar: days across, hours down, one block per activity.
 //
 // Two gestures, on purpose:
 //
-//   drag and drop, for a mouse. The block carries its id; the cell it is dropped on carries a day and
-//   an hour; the action does the rest.
-//   pick up, put down, for a phone. Tap a block and it lifts, tap a slot and it lands. Dragging a block
-//   across a scrolling grid on a touch screen fights the scroll, and this is a page people open on a
-//   phone in a car park.
+//   drag and drop, for a mouse. The block carries its id IN THE DRAG, and a slot allows the drop based
+//   on what the drag is carrying - never on React state. That is not a style choice. During a native
+//   drag the browser runs its own event loop, and a state update made in dragstart can be deferred
+//   until after the drag is over; so a dragover handler that asks "is anything lifted?" is told no for
+//   the entire drag, never calls preventDefault, and the drop is refused. That was the bug: "it tries,
+//   but when I drop in the time square, nothing happens."
 //
-// Nothing here is the only way to do anything: the list below the board still has the day menu and the
-// tick boxes, and those work with no JavaScript at all. This is the pleasant way, not the required one.
+//   pick up, put down, for a phone. Tap a block and it lifts, tap a slot and it lands. Dragging a block
+//   across a scrolling grid on a touch screen fights the scroll, and HTML5 dragging does not exist on
+//   touch at all, which is why this path is the one that matters on a phone in a car park.
+//
+// Nothing here is the only way to do anything: the list below the board still has the day menu, the
+// time field and the tick boxes, and those work with no JavaScript at all.
 
 export interface BoardActivity {
   id: string;
@@ -33,7 +38,16 @@ export interface BoardTraveller {
   name: string;
 }
 
+// Custom types, so a slot can tell an activity from a person without asking React anything. The
+// browser lowercases these, and they are readable in a dragover - which is what makes the drop legal.
+const ACTIVITY_MIME = "application/x-jollimo-activity";
+const PERSON_MIME = "application/x-jollimo-person";
+
 const HOURS = Array.from({ length: 15 }, (_, i) => i + 8); // 08:00 to 22:00
+
+const nothingLifted = () => {
+  for (const el of Array.from(document.querySelectorAll("[data-over]"))) el.removeAttribute("data-over");
+};
 
 export function ActivityBoard({
   eventId,
@@ -51,11 +65,14 @@ export function ActivityBoard({
   setGoing: (fd: FormData) => Promise<"ok" | "needs-migration" | "no">;
 }) {
   const { say } = useToast();
-  // What is in the air, and what has just been put down but not yet confirmed by the server. The block
-  // shows the new slot straight away: a drag that appears to do nothing for a third of a second reads
-  // as a drag that failed.
+  // Lifted by a tap, which is React's business.
   const [lifted, setLifted] = useState<string | null>(null);
   const [liftedPerson, setLiftedPerson] = useState<string | null>(null);
+  // Lifted by a drag, which is the browser's business and must be readable synchronously.
+  const draggingActivity = useRef<string | null>(null);
+  const draggingPerson = useRef<string | null>(null);
+  // What has just been put down but not yet confirmed by the server. The block shows the new slot
+  // straight away: a move that appears to do nothing for a third of a second reads as a move that failed.
   const [pending, setPending] = useState<{ id: string; day: number; hour: number } | null>(null);
   // What just happened, kept here rather than in a toast. The action revalidates the layout, the toast
   // provider lives in that layout, and a toast raised at the same moment loses the race and vanishes -
@@ -70,7 +87,6 @@ export function ActivityBoard({
     else if (result === "no") setNote("That one cannot be changed.");
     else if (result === "failed") setNote("That did not go through. Reload the page and try again.");
     else setNote("Saved");
-    // The quiet word at the bottom as well, when it survives the redraw.
     if (result === "ok") say("Saved");
   };
 
@@ -120,8 +136,17 @@ export function ActivityBoard({
 
   const nameOf = (id: string) => travellers.find((t) => t.id === id)?.name ?? "Someone";
 
+  // The board is taller than a laptop screen, which is fine for reading and useless for dragging: the
+  // slot you want is often off the edge. So a drag near the top or bottom edge scrolls the page, the way
+  // every other drag in every other program does.
+  function edgeScroll(clientY: number) {
+    const margin = 110;
+    if (clientY < margin) window.scrollBy(0, -16);
+    else if (clientY > window.innerHeight - margin) window.scrollBy(0, 16);
+  }
+
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3" onDragEnd={() => { nothingLifted(); draggingActivity.current = null; draggingPerson.current = null; setLifted(null); setLiftedPerson(null); }}>
       <div className="flex flex-wrap items-center gap-2">
         <span className="eyebrow">Who is in what</span>
         <span className={`text-xs ${note && note !== "Saved" ? "text-late" : "text-muted"}`} data-board-note>
@@ -134,10 +159,12 @@ export function ActivityBoard({
             draggable
             data-chip={t.id}
             onDragStart={(e) => {
-              // Firefox will not start a drag unless the drag carries data. Nothing reads this - the id
-              // travels in the state above - but without it the block never leaves the ground there.
-              e.dataTransfer.setData("text/plain", t.id);
+              // Firefox starts no drag at all without data in it, and the data is how the activity below
+              // knows a person is coming rather than another activity.
+              e.dataTransfer.setData(PERSON_MIME, t.id);
+              e.dataTransfer.setData("text/plain", t.name);
               e.dataTransfer.effectAllowed = "copy";
+              draggingPerson.current = t.id;
               setLiftedPerson(t.id);
             }}
             onClick={() => setLiftedPerson(liftedPerson === t.id ? null : t.id)}
@@ -158,7 +185,20 @@ export function ActivityBoard({
             </span>
           ))}
           {HOURS.map((hour) => (
-            <HourRow key={hour} hour={hour} days={days} activities={activities} nameOf={nameOf} slotOf={slotOf} lifted={lifted} liftedPerson={liftedPerson} setLifted={setLifted} place={place} put={put} />
+            <HourRow
+              key={hour}
+              hour={hour}
+              days={days}
+              activities={activities}
+              nameOf={nameOf}
+              slotOf={slotOf}
+              lifted={lifted}
+              liftedPerson={liftedPerson}
+              setLifted={setLifted}
+              place={place}
+              put={put}
+              edgeScroll={edgeScroll}
+            />
           ))}
         </div>
       </div>
@@ -178,6 +218,7 @@ function HourRow({
   setLifted,
   place,
   put,
+  edgeScroll,
 }: {
   hour: number;
   days: { day: number; label: string }[];
@@ -189,7 +230,14 @@ function HourRow({
   setLifted: (id: string | null) => void;
   place: (activityId: string, day: number, hour: number) => void;
   put: (personId: string, activityId: string, on: boolean) => void;
+  edgeScroll: (clientY: number) => void;
 }) {
+  // What a drag is carrying, asked of the drag itself. A dragover may read the types and may not read
+  // the data; the drop may read the data, and does.
+  const dragTypes = (e: ReactDragEvent) => e.dataTransfer?.types ?? [];
+  const carryingActivity = (e: ReactDragEvent) => dragTypes(e).includes(ACTIVITY_MIME);
+  const carryingPerson = (e: ReactDragEvent) => dragTypes(e).includes(PERSON_MIME);
+
   return (
     <>
       <span className="num text-xs text-muted pt-1 text-right pr-2">{String(hour).padStart(2, "0")}:00</span>
@@ -198,25 +246,34 @@ function HourRow({
           const at = slotOf(a);
           return at.day === d.day && at.hour === hour;
         });
-        const armed = Boolean(lifted || liftedPerson);
         return (
           <div
             key={`${d.day}-${hour}`}
             data-slot={`${d.day}-${hour}`}
+            className="board-slot min-h-[2.6rem] rounded-lg border border-rule p-1 flex flex-col gap-1"
             onDragOver={(e) => {
-              if (lifted || liftedPerson) e.preventDefault();
+              // The drop is allowed whenever the drag is one of ours. No state, no re-render, no race.
+              if (!carryingActivity(e) && !carryingPerson(e)) return;
+              e.preventDefault();
+              e.dataTransfer.dropEffect = carryingPerson(e) ? "copy" : "move";
+              e.currentTarget.setAttribute("data-over", "1");
+              edgeScroll(e.clientY);
             }}
+            onDragLeave={(e) => e.currentTarget.removeAttribute("data-over")}
             onDrop={(e) => {
               e.preventDefault();
-              // A block is let go of here, so this slot is where it goes. A person is dropped on a
-              // block rather than on a slot, because a slot can hold two activities and "into which
-              // one" would be a guess.
-              if (lifted) place(lifted, d.day, hour);
+              e.currentTarget.removeAttribute("data-over");
+              const activityId = e.dataTransfer.getData(ACTIVITY_MIME);
+              const personId = e.dataTransfer.getData(PERSON_MIME);
+              if (activityId) place(activityId, d.day, hour);
+              // A person needs an activity to belong to, not a slot: a slot can hold two, and "into
+              // which one" would be a guess. Dropped on the padding of a slot that holds exactly one
+              // optional activity, though, the answer is not in doubt.
+              else if (personId && here.length === 1 && here[0].signup) put(personId, here[0].id, true);
             }}
             onClick={() => {
               if (lifted) place(lifted, d.day, hour);
             }}
-            className={`min-h-[2.6rem] rounded-lg border p-1 flex flex-col gap-1 ${armed ? "border-accent bg-accent/5" : "border-rule"}`}
           >
             {here.map((a) => (
               <div
@@ -224,21 +281,28 @@ function HourRow({
                 draggable
                 data-activity={a.id}
                 onDragStart={(e) => {
-                  // As above: a drag with no data in it does not start in Firefox.
-                  e.dataTransfer.setData("text/plain", a.id);
+                  e.dataTransfer.setData(ACTIVITY_MIME, a.id);
+                  e.dataTransfer.setData("text/plain", a.what);
                   e.dataTransfer.effectAllowed = "move";
                   setLifted(a.id);
                 }}
                 onDragOver={(e) => {
-                  if (liftedPerson) e.preventDefault();
+                  if (!carryingPerson(e)) return;
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = "copy";
+                  e.currentTarget.setAttribute("data-over", "1");
+                  edgeScroll(e.clientY);
                 }}
+                onDragLeave={(e) => e.currentTarget.removeAttribute("data-over")}
                 onDrop={(e) => {
-                  // A person dropped on a block goes into that block. Only an optional one takes names:
-                  // everybody coming is in the others, and the action refuses them anyway.
-                  if (!liftedPerson) return;
+                  // A person dropped on a block goes into that block. An activity dropped on a block is
+                  // not handled here: it bubbles to the slot, which is where a time comes from.
+                  const personId = e.dataTransfer.getData(PERSON_MIME);
+                  if (!personId) return;
                   e.preventDefault();
                   e.stopPropagation();
-                  if (a.signup) put(liftedPerson, a.id, true);
+                  e.currentTarget.removeAttribute("data-over");
+                  if (a.signup) put(personId, a.id, true);
                 }}
                 onClick={(e) => {
                   e.stopPropagation();
