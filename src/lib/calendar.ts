@@ -134,10 +134,11 @@ export function committeeEntries(event: Event, steps: Step[], meetings: Meeting[
       title: r.what,
       description: [who ? seatLabel(seats, who) : r.who, sectionName(sectionsFor(event), r.phase)].filter(Boolean).join(" · ") || undefined,
       seatKey: who,
-      // A calendar client opens this when somebody taps the entry, so it points at the panel that
-      // holds the order for that day rather than at the address the running order used to have, which
-      // is a redirect now.
-      url: `${appUrl()}/e/${event.id}/calendar?view=day&d=${date}&panel=order`,
+      // A calendar client opens this when somebody taps the entry. It points at the running order
+      // itself, on that day — the page, because the page is where a line can be changed. It used to
+      // point at ?panel=order on the calendar, which stopped meaning anything when the order became a
+      // page of its own again, and a tap then landed on a view with nothing to change on it.
+      url: `${appUrl()}/e/${event.id}/running-order?day=${day}`,
     });
   }
 

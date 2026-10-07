@@ -17,10 +17,10 @@ import { ActivityBoard } from "@/components/ActivityBoard";
 
 // The running order for one day of the event.
 //
-// This was a page of its own and is a panel inside the calendar now, which is where anything with a
-// date on it lives: the order is the only part of the plan with a time on it, so it belongs beside the
-// meetings and the deadlines rather than in a place of its own. The page that used to hold it answers
-// with a redirect, so an old link still lands on this panel.
+// This is the page for one day of the running order, and it is reached from the day page rather than
+// from a panel on the calendar. It was a panel at the bottom of the calendar for a while, on the
+// reasoning that anything with a date on it belongs there; a page that is a grid of dates should be a
+// grid of dates, so it is a page again, and /e/<id>/running-order is where it has always answered.
 //
 // Most events are one day and this is the single list it always was. An event that runs over more than
 // one day has a day of its own for each of them, because a show over three nights runs three orders:
@@ -31,9 +31,9 @@ import { ActivityBoard } from "@/components/ActivityBoard";
 // the committee (see lib/order.ts). Jollimo's three are where every event starts, so an event nobody
 // has touched reads exactly as it did.
 
-/** Where a day of this event lives on the calendar, with this panel open when you get there. */
+/** Where the day this order is for lives: the day page, on that day. */
 export function orderHref(b: Bundle, day: number): string {
-  return `/e/${b.event.id}/calendar?view=day&d=${dayDate(b.event, day)}&panel=order`;
+  return `/e/${b.event.id}/day?day=${day}`;
 }
 
 /**

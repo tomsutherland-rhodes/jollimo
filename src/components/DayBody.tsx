@@ -10,10 +10,9 @@ import { checkInTicket, guestPatch } from "@/app/e/[id]/actions";
 
 // The day itself: the door, the tickets, and who is on what.
 //
-// This was a page of its own and is a panel inside the calendar now. It is still the page for the day
-// - big letters, few words, everything on one screen - and it is opened from the calendar for the date
-// you are looking at. The page that used to hold it answers with a redirect, so an old link still lands
-// here.
+// This is the day's own page — big letters, few words, everything on one screen — and the calendar
+// leaves for it when you press a date. It was a panel at the bottom of the calendar for a while; it is
+// a page again, and /e/<id>/day is where it has always answered.
 //
 // The "what goes wrong" list used to be the second thing on this page: every line with its spare and
 // its plan B, ticked off as it was bought and named. It has been taken off, on request - it belongs to
@@ -21,9 +20,9 @@ import { checkInTicket, guestPatch } from "@/app/e/[id]/actions";
 // itself is untouched: it is still stamped, still written and still shown per seat on that seat's brief
 // (see the seats page), which is where somebody holding that job reads it anyway.
 
-/** Where a day of this event lives on the calendar, with this panel open when you get there. */
+/** Where a day of this event lives: the day page itself, on that day. */
 export function dayHref(b: Bundle, day: number): string {
-  return `/e/${b.event.id}/calendar?view=day&d=${dayDate(b.event, day)}&panel=day`;
+  return `/e/${b.event.id}/day?day=${day}`;
 }
 
 export async function DayBody({ b, day }: { b: Bundle; day: number }) {
@@ -67,7 +66,7 @@ export async function DayBody({ b, day }: { b: Bundle; day: number }) {
       <section className="flex flex-col gap-3">
         <div className="flex justify-between items-baseline">
           <h3 className="display-md text-3xl">{orderTitle(b.event, "Running order")}{b.dayCount > 1 ? ` · Day ${day}` : ""}</h3>
-          <Link href={`${base}/calendar?view=day&d=${dayDate(b.event, day)}&panel=order`} className="text-sm">Change</Link>
+          <Link href={`${base}/running-order?day=${day}`} className="text-sm">Change</Link>
         </div>
         {/* On a night of a three-night show, this is that night's order and not the other two. */}
         {b.dayCount > 1 ? (
