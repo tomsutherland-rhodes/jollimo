@@ -6,7 +6,6 @@ import { committeeEntries, eventEntry, feedUrl, type DatedEntry } from "@/lib/ca
 import { googleUrl, outlookUrl } from "@/lib/ics";
 import { addDays, addMonths, clockTime, dayNumber, lastDay, longDate, shortDate, startOfWeek, todayISO } from "@/lib/dates";
 import { seatLabel } from "@/lib/seats";
-import { orderForDay } from "@/lib/order";
 import { committeeName } from "@/lib/committee";
 import { makeCalendarLink } from "../actions";
 
@@ -30,6 +29,7 @@ const KIND_WORD: Record<DatedEntry["kind"], string> = {
   meeting: "Meeting",
   deadline: "Due",
   replies: "Replies by",
+  order: "Running order",
 };
 
 const KIND_DOT: Record<DatedEntry["kind"], string> = {
@@ -37,6 +37,7 @@ const KIND_DOT: Record<DatedEntry["kind"], string> = {
   meeting: "bg-ink",
   deadline: "bg-ink-soft",
   replies: "bg-late",
+  order: "bg-ink-soft",
 };
 
 // Where you go to do something about each kind of date, and what the button says.
@@ -45,6 +46,7 @@ const WHERE_WORD: Record<DatedEntry["kind"], string> = {
   meeting: "The meetings",
   deadline: "The to-do list",
   replies: "The guest list",
+  order: "The running order",
 };
 
 const WHERE_TO: Record<DatedEntry["kind"], (base: string) => string> = {
@@ -52,6 +54,7 @@ const WHERE_TO: Record<DatedEntry["kind"], (base: string) => string> = {
   meeting: (base) => `${base}/meetings`,
   deadline: (base) => `${base}/steps`,
   replies: (base) => `${base}/guests`,
+  order: (base) => `${base}/running-order`,
 };
 
 function isDay(v: string | undefined): v is string {
@@ -178,7 +181,7 @@ function WeekGrid({ anchor, byDate, eventDates, today, base }: { anchor: string;
 }
 
 /** One day, in full, with somewhere to go about each thing on it. The date itself is on the controls above. */
-function DayPanel({ items, base, seats, runningOrder }: { items: DatedEntry[]; base: string; seats: Parameters<typeof seatLabel>[0]; runningOrder: number }) {
+function DayPanel({ items, base, seats }: { items: DatedEntry[]; base: string; seats: Parameters<typeof seatLabel>[0] }) {
   return (
     <section className="flex flex-col gap-4">
       <p className="text-sm text-muted">
@@ -197,7 +200,6 @@ function DayPanel({ items, base, seats, runningOrder }: { items: DatedEntry[]; b
             {e.note ? <span className="text-sm text-muted">{e.note}</span> : null}
             <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <Link href={WHERE_TO[e.kind](base)} className="btn btn-sm">{WHERE_WORD[e.kind]}</Link>
-              {e.kind === "event" && runningOrder > 0 ? <span className="text-sm text-muted">The running order has {runningOrder} things on it.</span> : null}
               {e.where ? <span className="text-sm text-muted">{e.where}</span> : null}
             </span>
           </div>
@@ -212,7 +214,7 @@ export default async function CalendarPage({ params, searchParams }: { params: P
   const sp = await searchParams;
   const b = await loadEvent(id);
   const base = `/e/${id}`;
-  const entries = committeeEntries(b.event, b.steps, b.meetings, b.seats);
+  const entries = committeeEntries(b.event, b.steps, b.meetings, b.seats, b.runningOrder);
   const day = eventEntry(b.event);
   const today = todayISO();
 
@@ -249,6 +251,7 @@ export default async function CalendarPage({ params, searchParams }: { params: P
 
   const meetings = entries.filter((e) => e.kind === "meeting").length;
   const deadlines = entries.filter((e) => e.kind === "deadline").length;
+  const order = entries.filter((e) => e.kind === "order").length;
   const coming = dates.filter((d) => d >= today);
   const gone = dates.filter((d) => d < today).reverse();
   const inDay = byDate.get(anchor) ?? [];
@@ -257,10 +260,10 @@ export default async function CalendarPage({ params, searchParams }: { params: P
     <div className="flex flex-col gap-10">
       <PageTitle eyebrow="Everything with a date" title="Calendar" />
       <Note
-        lead={`${entries.length} dates. ${meetings} meeting${meetings === 1 ? "" : "s"}, ${deadlines} deadline${deadlines === 1 ? "" : "s"} still open, and the day itself.`}
+        lead={`${entries.length} dates. ${meetings} meeting${meetings === 1 ? "" : "s"}, ${deadlines} deadline${deadlines === 1 ? "" : "s"} still open${order > 0 ? `, ${order} line${order === 1 ? "" : "s"} of the running order` : ""}, and the day itself.`}
       >
-        Every date this event has, in one place: the meetings, the date guests were asked to reply by, and each thing still to be done, on the day it is due. Month, week or day, and the
-        arrows move you through time by whichever you are looking at. Press a date to see what is on it and where to go about it.
+        Every date this event has, in one place: the meetings, the date guests were asked to reply by, each thing still to be done on the day it is due, and the running order on the day each line is
+        on. Month, week or day, and the arrows move you through time by whichever you are looking at. Press a date to see what is on it and where to go about it.
       </Note>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -281,7 +284,7 @@ export default async function CalendarPage({ params, searchParams }: { params: P
 
       {view === "month" ? <MonthGrid ym={anchor.slice(0, 7)} byDate={byDate} eventDates={eventDates} today={today} anchor={anchor} base={base} /> : null}
       {view === "week" ? <WeekGrid anchor={anchor} byDate={byDate} eventDates={eventDates} today={today} base={base} /> : null}
-      {view === "day" ? <DayPanel items={inDay} base={base} seats={b.seats} runningOrder={orderForDay(b.runningOrder, dayNumber(b.event.date, b.event.endDate, anchor) ?? 1, b.dayCount).length} /> : null}
+      {view === "day" ? <DayPanel items={inDay} base={base} seats={b.seats} /> : null}
 
       <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted">
         {(Object.keys(KIND_WORD) as DatedEntry["kind"][]).map((k) => (

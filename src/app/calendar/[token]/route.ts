@@ -22,13 +22,14 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ tok
   const event = await store.findOne("events", { calendarToken: token });
   if (!event) return new NextResponse("Not found", { status: 404 });
 
-  const [steps, meetings, seats] = await Promise.all([
+  const [steps, meetings, seats, runningOrder] = await Promise.all([
     store.list("steps", { eventId: event.id }).then(liveSteps),
     store.list("meetings", { eventId: event.id }),
     store.list("seats", { eventId: event.id }),
+    store.list("running_order", { eventId: event.id }),
   ]);
 
-  const body = icsFor(committeeEntries(event, steps, meetings, seats), {
+  const body = icsFor(committeeEntries(event, steps, meetings, seats, runningOrder), {
     name: `${event.name} — ${committeeName(event)}, from Jollimo`,
   });
 

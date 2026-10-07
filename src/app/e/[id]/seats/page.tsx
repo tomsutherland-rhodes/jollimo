@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { loadEvent, personName, STAGE_LABEL } from "@/lib/events";
-import { catalogue, SEATS, isCoreSeat, seatDescription, type StepTemplate } from "@/lib/knowledge";
+import { catalogue, SEATS, isCoreSeat, seatDescription } from "@/lib/knowledge";
 import { committeeTitle } from "@/lib/committee";
 import { seatJob, seatLabel, seatRank, seatShort } from "@/lib/seats";
 import { dueLabel } from "@/lib/dates";
@@ -34,7 +34,7 @@ const MODE_DOT: Record<SeatMode, string> = {
 
 type Bundle = Awaited<ReturnType<typeof loadEvent>>;
 
-function RoleRow({ s, b, id, canEdit, sure, extras, usualSeat }: { s: Bundle["seats"][number]; b: Bundle; id: string; canEdit: boolean; sure: string | null; extras: StepTemplate[]; usualSeat: Map<string, SeatKey> }) {
+function RoleRow({ s, b, id, canEdit, sure, giving, usualSeat }: { s: Bundle["seats"][number]; b: Bundle; id: string; canEdit: boolean; sure: string | null; giving: boolean; usualSeat: Map<string, SeatKey> }) {
   const d = seatDescription(s.key);
   const role = seatLabel(b.seats, s.key);
   const base = `/e/${id}`;
@@ -282,52 +282,63 @@ function RoleRow({ s, b, id, canEdit, sure, extras, usualSeat }: { s: Bundle["se
         ) : null}
         {/* Special allocation, on the row of the role it is going to. Choosing a job gives it to this
             role there and then: the templates are a starting point, and this is where you argue with
-            them. A moved job keeps its identity, so it can be handed back from the other row. */}
+            them. A moved job keeps its identity, so it can be handed back from the other row.
+
+            The list itself only appears when somebody asks for this row's (see the link below), and
+            it holds this event's own work rather than the whole catalogue. Every option used to be
+            rendered on every row, which put half a megabyte of markup on a page for the sake of a
+            job nobody had moved yet. The catalogue is a search away at the bottom of the sheet. */}
         {canEdit ? (
-          <AutoSaveForm action={allocateStep} className="mt-3 flex flex-col gap-2">
-            <input type="hidden" name="event" value={id} />
-            <input type="hidden" name="seat" value={s.key} />
-            <select name="step" className="field text-sm" defaultValue="" aria-label={`Give a job to ${seatLabel(b.seats, s.key)}`}>
-              <option value="">Give a job to this role&hellip;</option>
-              {shouldBeHere.length > 0 ? (
-                <optgroup label="Should be this role's, and is not">
-                  {shouldBeHere.map((x) => (
-                    <option key={x.id} value={`move|${x.id}`}>
-                      {x.title} &middot; now on {seatLabel(b.seats, x.seatKey)}
-                    </option>
-                  ))}
-                </optgroup>
-              ) : null}
-              {rest.length > 0 ? (
-                <optgroup label="Anything else on this event">
-                  {rest.map((x) => (
-                    <option key={x.id} value={`move|${x.id}`}>
-                      {x.title} &middot; {seatLabel(b.seats, x.seatKey)} &middot; {dueLabel(x.dueDay, b.event.date)}
-                    </option>
-                  ))}
-                </optgroup>
-              ) : null}
-              {extras.length > 0 ? (
-                <optgroup label="Not on this event, and usually this role's">
-                  {extras.map((t) => (
-                    <option key={t.title} value={`add|${t.title}`}>
-                      {t.title} &middot; {STAGE_LABEL[t.stage].name}
-                    </option>
-                  ))}
-                </optgroup>
-              ) : null}
-            </select>
-            <button className="btn btn-sm self-start" type="submit">Give it</button>
-          </AutoSaveForm>
+          giving ? (
+            <div className="mt-3 flex flex-col gap-2">
+              <AutoSaveForm action={allocateStep} className="flex flex-col gap-2">
+                <input type="hidden" name="event" value={id} />
+                <input type="hidden" name="seat" value={s.key} />
+                <select name="step" className="field text-sm" defaultValue="" aria-label={`Give a job to ${seatLabel(b.seats, s.key)}`}>
+                  <option value="">Give a job to this role&hellip;</option>
+                  {shouldBeHere.length > 0 ? (
+                    <optgroup label="Should be this role's, and is not">
+                      {shouldBeHere.map((x) => (
+                        <option key={x.id} value={`move|${x.id}`}>
+                          {x.title} &middot; now on {seatLabel(b.seats, x.seatKey)}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ) : null}
+                  {rest.length > 0 ? (
+                    <optgroup label="Anything else on this event">
+                      {rest.map((x) => (
+                        <option key={x.id} value={`move|${x.id}`}>
+                          {x.title} &middot; {seatLabel(b.seats, x.seatKey)} &middot; {dueLabel(x.dueDay, b.event.date)}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ) : null}
+                </select>
+                <span className="flex items-center gap-3">
+                  <button className="btn btn-sm" type="submit">Give it</button>
+                  <Link href={`${base}/seats#role-${s.key}`} scroll={false} className="text-xs underline underline-offset-4">Never mind</Link>
+                </span>
+              </AutoSaveForm>
+            </div>
+          ) : (
+            <Link
+              href={`${base}/seats?give=${s.key}#role-${s.key}`}
+              scroll={false}
+              className="mt-3 inline-block text-xs text-muted underline underline-offset-4 hover:text-ink"
+            >
+              Give a job to this role
+            </Link>
+          )
         ) : null}
       </td>
     </tr>
   );
 }
 
-export default async function Seats({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ find?: string; sure?: string }> }) {
+export default async function Seats({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ find?: string; sure?: string; give?: string }> }) {
   const { id } = await params;
-  const { find, sure } = await searchParams;
+  const { find, sure, give } = await searchParams;
   const b = await loadEvent(id);
   const canEdit = !b.readOnly && b.isOwner;
   // Every job Jollimo knows, and which role each usually belongs to. Read once for the page: the list
@@ -385,7 +396,7 @@ export default async function Seats({ params, searchParams }: { params: Promise<
           </thead>
           <tbody>
             {rows.map((s) => (
-              <RoleRow key={s.key} s={s} b={b} id={id} canEdit={canEdit} sure={sure ?? null} extras={cat.others.filter((t) => t.seat === s.key)} usualSeat={usualSeat} />
+              <RoleRow key={s.key} s={s} b={b} id={id} canEdit={canEdit} sure={sure ?? null} giving={give === s.key} usualSeat={usualSeat} />
             ))}
           </tbody>
         </table>

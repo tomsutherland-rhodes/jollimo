@@ -1,16 +1,18 @@
 import { addDays, dateRange, daySpan, lastDay } from "@/lib/dates";
 import { seatLabel } from "@/lib/seats";
+import { dayOf } from "@/lib/order";
 import { appUrl } from "@/lib/mail";
 import type { CalEntry } from "@/lib/ics";
-import type { Event, Meeting, Seat, SeatKey, Step } from "@/lib/types";
+import type { Event, Meeting, Phase, RunningOrderItem, Seat, SeatKey, Step } from "@/lib/types";
 
 // Everything on an event that carries a date, in one list, for the page and for the feed.
 //
-// Three kinds of thing are dated: the day itself, the meetings, and the deadlines that come out of
-// the steps — a step knows how many days before the event it is due, which becomes a date as soon
-// as the event has one. Finished steps are left out: a calendar of work already done is not a plan.
+// Four kinds of thing are dated: the day itself, the meetings, the deadlines that come out of the
+// steps — a step knows how many days before the event it is due, which becomes a date as soon as the
+// event has one — and the running order. Finished steps are left out: a calendar of work already
+// done is not a plan.
 
-export type EntryKind = "event" | "meeting" | "replies" | "deadline";
+export type EntryKind = "event" | "meeting" | "replies" | "deadline" | "order";
 
 export interface DatedEntry extends CalEntry {
   kind: EntryKind;
@@ -26,6 +28,18 @@ export interface DatedEntry extends CalEntry {
 
 /** How much of the day the event itself takes up in a calendar. Nobody writes down an end time. */
 const EVENT_MINUTES = 240;
+
+/**
+ * How long one line of a running order takes.
+ *
+ * Nobody writes down how long a speech is, so this is a length to be seen rather than a claim about
+ * the schedule: long enough to read on a phone, short enough that the next line is not hidden behind
+ * it. A line at 18:30 shows as 18:30 to 19:00.
+ */
+const ORDER_MINUTES = 30;
+
+/** The phase of a running order line, in the words the page uses. */
+const PHASE_WORD: Record<Phase, string> = { setup: "Setting up", main: "The event", packdown: "Packing down" };
 
 export function eventEntry(event: Event): DatedEntry {
   const days = daySpan(event.date, event.endDate);
@@ -51,8 +65,9 @@ export function eventEntry(event: Event): DatedEntry {
   };
 }
 
-/** The whole committee's calendar: the day, the meetings, the reply-by date and every open deadline. */
-export function committeeEntries(event: Event, steps: Step[], meetings: Meeting[], seats: Seat[]): DatedEntry[] {
+/** The whole committee's calendar: the day, the meetings, the reply-by date, every open deadline,
+ *  and the running order. */
+export function committeeEntries(event: Event, steps: Step[], meetings: Meeting[], seats: Seat[], runningOrder: RunningOrderItem[] = []): DatedEntry[] {
   const out: DatedEntry[] = [eventEntry(event)];
 
   if (event.rsvpBy) {
@@ -98,7 +113,32 @@ export function committeeEntries(event: Event, steps: Step[], meetings: Meeting[
     });
   }
 
-  return out.sort((a, z) => a.date.localeCompare(z.date) || a.title.localeCompare(z.title));
+  // The running order, each line on the day it is on. A committee's calendar without "doors at six"
+  // is missing the only thing on the plan that has a time on it. A one-day event puts every line on
+  // its own date; a show over three nights puts each night's lines on that night.
+  const span = daySpan(event.date, event.endDate);
+  for (const r of runningOrder) {
+    const day = dayOf(r, span);
+    const date = addDays(event.date, day - 1);
+    // A line can name a role the committee made up. Anybody whose name was typed in by hand rather
+    // than picked from the seats is shown as typed, the same way the page does it.
+    const who = seats.some((s) => s.key === r.who) ? (r.who as SeatKey) : undefined;
+    out.push({
+      kind: "order",
+      uid: `order-${r.id}@jollimo`,
+      start: date,
+      date,
+      time: r.time,
+      minutes: ORDER_MINUTES,
+      title: r.what,
+      description: [who ? seatLabel(seats, who) : r.who, PHASE_WORD[r.phase]].filter(Boolean).join(" · ") || undefined,
+      seatKey: who,
+      url: `${appUrl()}/e/${event.id}/running-order${span > 1 ? `?day=${day}` : ""}`,
+    });
+  }
+
+  // By date, then by time within the day, so an all-day deadline comes before a six o'clock door.
+  return out.sort((a, z) => a.date.localeCompare(z.date) || (a.time ?? "").localeCompare(z.time ?? "") || a.title.localeCompare(z.title));
 }
 
 /** The address a calendar client subscribes to. https, because Google and Outlook refuse webcal. */
