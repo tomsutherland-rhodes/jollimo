@@ -83,7 +83,11 @@ export function knowledgeFor(type: EventTypeKey): EventTypeKnowledge {
 // the templates are a starting point, and this is where you argue with them.
 //
 // Deduped by title, in stage order, so it reads like the path rather than like a database.
-export function catalogue(type: EventTypeKey): { mine: StepTemplate[]; others: StepTemplate[] } {
+//
+// A committee that is not selling tickets is not offered the jobs that only exist to sell them, in
+// either list. A trip should never be invited to "set up the ticket types", and its organiser should
+// not have to read past it to find the jobs that are really theirs.
+export function catalogue(type: EventTypeKey, opts: { ticketingOff?: boolean } = {}): { mine: StepTemplate[]; others: StepTemplate[] } {
   const mine = knowledgeFor(type).steps;
   const have = new Set(mine.map((s) => s.title));
   const seen = new Set<string>();
@@ -101,7 +105,9 @@ export function catalogue(type: EventTypeKey): { mine: StepTemplate[]; others: S
     others.push(s);
   }
   others.sort((a, b) => STAGES.indexOf(a.stage) - STAGES.indexOf(b.stage) || b.dueDay - a.dueDay);
-  return { mine, others };
+  if (!opts.ticketingOff) return { mine, others };
+  const notTickets = (s: StepTemplate) => s.link !== "ticketing";
+  return { mine: mine.filter(notTickets), others: others.filter(notTickets) };
 }
 
 // Budget templates are written in Singapore dollar sized numbers. This turns them into Joe's currency.

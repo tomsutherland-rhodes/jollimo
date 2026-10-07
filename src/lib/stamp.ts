@@ -22,6 +22,9 @@ export interface StartInput {
   comped?: boolean; // the fee is waived, by a code
   /** For an event that runs over more than one day. The last of them. */
   endDate?: string | null;
+  /** The committee said, while making the event, that it is not selling tickets. Then the jobs that
+   *  only exist to sell them are never stamped at all, and the ticketing page never appears. */
+  notSellingTickets?: boolean;
 }
 
 export async function stampEvent(input: StartInput): Promise<Event> {
@@ -59,6 +62,10 @@ export async function stampEvent(input: StartInput): Promise<Event> {
     // whether or not anyone subscribes. It is also why creating an event never depends on the
     // calendar column existing: an insert that never mentions it cannot fail over it.
     calendarToken: null,
+    // A trip, a private party, anything where people pay the organiser directly: ticketing is off
+    // from the first moment, so there is no page in the navbar to wonder about. Written only when it
+    // is set, so an event that does sell tickets never mentions the column.
+    ...(input.notSellingTickets ? { ticketingOff: true } : {}),
     createdAt: t,
   };
   await store.insert("events", event);
@@ -82,6 +89,11 @@ export async function stampEvent(input: StartInput): Promise<Event> {
   const squeeze = toGo < maxDue ? toGo / maxDue : 1;
   const steps: Step[] = k.steps
     .filter((s) => on.has(s.seat))
+    // A committee that is not selling tickets never gets the job of setting up a ticket shop, in the
+    // same way it never gets a shop. The kinds that carry such a job are the gala, the festival and
+    // the show; for those, this is the difference between a plan with four irrelevant jobs in it and
+    // one without.
+    .filter((s) => !(input.notSellingTickets && s.link === "ticketing"))
     .map((s) => {
       // Two steps are already done the moment the event exists: the name and the date came from
       // the form, and the purpose did if it was filled in. Matched by their stable keys, so the

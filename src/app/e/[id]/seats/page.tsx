@@ -343,7 +343,7 @@ export default async function Seats({ params, searchParams }: { params: Promise<
   const canEdit = !b.readOnly && b.isOwner;
   // Every job Jollimo knows, and which role each usually belongs to. Read once for the page: the list
   // is the same for every row, and building it ten times would be silly.
-  const cat = catalogue(b.event.type);
+  const cat = catalogue(b.event.type, { ticketingOff: Boolean(b.event.ticketingOff) });
   const usualSeat = new Map(cat.mine.map((t) => [t.title, t.seat] as const));
   const term = (find ?? "").trim().toLowerCase();
   const found = term.length < 2 ? [] : cat.others.filter((t) => `${t.title} ${t.note}`.toLowerCase().includes(term)).slice(0, 12);

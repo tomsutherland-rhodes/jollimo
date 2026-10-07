@@ -26,6 +26,10 @@ async function start(formData: FormData) {
   const headcount = Math.max(1, parseInt(String(formData.get("headcount") ?? "0"), 10) || 1);
   const currency = String(formData.get("currency") ?? "SGD") as Currency;
   const hotWeather = formData.get("hot") === "on";
+  // Selling tickets is a decision, so it is asked rather than assumed. Unticking it is what an
+  // organiser of a trip, a private party or a collection does, and it keeps ticketing out of the
+  // plan from the first moment: no page in the navbar, no ticket jobs, no shop.
+  const notSellingTickets = formData.get("tickets") !== "on";
   const purpose = String(formData.get("purpose") ?? "").trim().slice(0, 300);
   const targetRaw = String(formData.get("target") ?? "").replace(/[^0-9.]/g, "");
   const target = targetRaw ? parseFloat(targetRaw) : null;
@@ -36,7 +40,7 @@ async function start(formData: FormData) {
   if (!name || !date || !EVENT_TYPE_KEYS.includes(type) || !CURRENCIES.includes(currency) || !agreed) {
     redirect("/start?err=1");
   }
-  const event = await stampEvent({ accountId: session.account.id, name, type, date, endDate, place, headcount, purpose, target, currency, hotWeather, comped });
+  const event = await stampEvent({ accountId: session.account.id, name, type, date, endDate, place, headcount, purpose, target, currency, hotWeather, comped, notSellingTickets });
   if (!comped && stripeConfigured() && !hasCard(session.account)) {
     const url = await cardSetupUrl(session.account, `/e/${event.id}`);
     redirect(url);
@@ -130,8 +134,19 @@ export default async function Start({ searchParams }: { searchParams: Promise<{ 
 
           <div className="card flex flex-col gap-3">
             <label className="flex items-start gap-3 cursor-pointer">
+              <input type="checkbox" name="tickets" className="w-5 h-5 mt-0.5" defaultChecked />
+              <span>
+                We are selling tickets.
+                <span className="block text-sm text-muted">
+                  Untick it for a trip, a private party, or anything where people pay you directly.
+                  Ticketing then stays out of the plan: no ticket jobs, no ticket page, and nothing
+                  about tickets for your guests to wonder about.
+                </span>
+              </span>
+            </label>
+            <label className="flex items-start gap-3 cursor-pointer">
               <input type="checkbox" name="agree" className="w-5 h-5 mt-0.5" required />
-              <span>One fee for this event, S$${FEE_FLAT_SGD}, charged when it goes live.</span>
+              <span>One fee for this event, S${FEE_FLAT_SGD}, charged when it goes live.</span>
             </label>
             <Why label="About the fee">
               S${FEE_FLAT_SGD}.

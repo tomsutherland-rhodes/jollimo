@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import { loadEvent } from "@/lib/events";
 import { PageTitle, Note, Notice } from "@/components/ui";
-import { saveTier, removeTier, startStripeConnect, refundTicketOrder } from "../actions";
+import { saveTier, removeTier, setTicketing, startStripeConnect, refundTicketOrder } from "../actions";
+import { Submit } from "@/components/Submit";
 import { ordersForEvent, ticketsForEvent, ticketsSellableIn } from "@/lib/ticketing";
 import { connectConfigured, platformFeeBps } from "@/lib/connect";
 import { appUrl } from "@/lib/mail";
@@ -46,6 +47,25 @@ export default async function Ticketing({ params }: { params: Promise<{ id: stri
       <Note lead={tiers.length === 0 ? "No ticket types yet. Add one below." : `${tiers.length} ticket type${tiers.length === 1 ? "" : "s"}, ${sold} sold.`}>
         Ticket types are what guests can buy. Name, price, and how many are available. Once a ticket type has sales, it cannot be deleted &mdash; only the organiser can see this page.
       </Note>
+
+      {/* The way out, on the page somebody opens when they realise they do not want any of this. The
+          way back on stays in Change the basics, because a page that has been hidden cannot be the way
+          back to itself - which is why this is the way off only. */}
+      <details className="why">
+        <summary>Not selling tickets?</summary>
+        <div className="why-body flex flex-col gap-3">
+          <p className="text-sm">
+            Turning ticketing off takes this page, the shop and the link your guests see, and the jobs
+            about selling tickets leave your plan with them. Nothing is deleted: turn it back on and
+            they all come back.
+          </p>
+          <form action={setTicketing}>
+            <input type="hidden" name="event" value={id} />
+            <input type="hidden" name="on" value="0" />
+            <Submit className="btn btn-sm" busy="Turning it off&hellip;">Turn ticketing off</Submit>
+          </form>
+        </div>
+      </details>
 
       {/* The currency comes before anything else on this page. A ticket priced in a currency this
           platform cannot take is a ticket nobody can buy, and saying so here is kinder than letting

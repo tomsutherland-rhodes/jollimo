@@ -53,7 +53,7 @@ export default async function TicketShop({ params, searchParams }: { params: Pro
   const allTiers = await store.list("ticket_tiers", { eventId: event.id });
   const tiers = allTiers.filter((t) => ticketsSellableIn(tierCurrency(t, event.currency)).ok);
   const blockedReason = event.ticketingOff
-    ? "Tickets are not on sale for this event."
+    ? "This event has no tickets — your invitation is all you need."
     : allTiers.length > 0 && tiers.length === 0
       ? ticketsSellableIn(tierCurrency(allTiers[0], event.currency)).reason
       : null;

@@ -331,7 +331,7 @@ export async function allocateStep(fd: FormData) {
   }
 
   if (how === "add") {
-    const t = catalogue(event.type).others.find((x) => x.title === what);
+    const t = catalogue(event.type, { ticketingOff: Boolean(event.ticketingOff) }).others.find((x) => x.title === what);
     if (!t) return;
     const step: Step = {
       id: newId(),
@@ -1462,9 +1462,18 @@ export async function startStripeConnect(fd: FormData) {
 // form. Off therefore means off in four places — the nav, the page, the public shop and beginOrder —
 // and beginOrder is the one that counts, because a form can be posted without the page.
 //
+// Turning ticketing off, and on again.
+//
+// Off means out of the plan, not just out of the navbar: the jobs that only exist to sell tickets
+// leave with the page and the shop, because "set up the ticket types" is not a job for a trip. They are
+// left out rather than deleted - the row is kept, with the reason, which is what lets turning tickets
+// back on bring them back, and what lets Jollimo notice later that committees drop the same things.
+//
 // The column arrives with migration 0026, so this is the only action that writes it, and it says so
 // politely if the migration has not been run. Tickets already sold are untouched: the door, the
 // check-in list and the orders on the ticket page all keep working.
+const TICKETS_OFF_REASON = "Tickets are off for this event";
+
 export async function setTicketing(fd: FormData) {
   const eventId = str(fd, "event");
   if (!isEventId(eventId)) return;
@@ -1478,7 +1487,22 @@ export async function setTicketing(fd: FormData) {
   } catch {
     return done(eventId, "settings", "Turning tickets off needs a database change that has not been run yet.");
   }
-  done(eventId, "settings", wanted ? "Tickets are on. The ticket page is back in More." : "Tickets are off. The page, the shop and the links to them are gone.");
+  // The jobs about selling tickets. A finished one stays where it is: that is history, not a plan.
+  const steps = await store.list("steps", { eventId });
+  const ticketJobs = steps.filter((s) => s.link === "ticketing" && !s.done);
+  let moved = 0;
+  for (const s of ticketJobs) {
+    if (!wanted && !s.droppedAt) {
+      if (await leaveOut(eventId, s.id, TICKETS_OFF_REASON)) moved++;
+    } else if (wanted && s.droppedAt && s.decision === TICKETS_OFF_REASON) {
+      await store.update("steps", s.id, { droppedAt: null });
+      moved++;
+    }
+  }
+  const jobs = `${moved} ticket job${moved === 1 ? "" : "s"}`;
+  done(eventId, "settings", wanted
+    ? `Tickets are on. The ticket page is back in More${moved ? `, and ${jobs} came back into the plan.` : "."}`
+    : `Tickets are off. The page, the shop and the links to them are gone${moved ? `, and ${jobs} left your plan.` : "."}`);
 }
 
 export async function refundTicketOrder(eventId: string, orderId: string) {
