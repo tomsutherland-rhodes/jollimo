@@ -7,6 +7,7 @@ import { PageTitle, SeatTag, Note, Why, Byline } from "@/components/ui";
 import { findWorker } from "@/lib/work";
 import { addStep, dropStep, removeStep, restoreStep, saveStepDecision, saveStepText, toggleStep } from "../actions";
 import { AutoSaveForm } from "@/components/AutoSaveForm";
+import { Submit } from "@/components/Submit";
 
 export default async function Steps({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ stage?: string; seat?: string }> }) {
   const { id } = await params;
@@ -110,7 +111,7 @@ export default async function Steps({ params, searchParams }: { params: Promise<
                           <input type="hidden" name="step" value={s.id} />
                           <p className="text-xs text-muted">It comes off every page and out of the calendar. It stays here, under its own heading, so you can put it back.</p>
                           <input name="reason" className="field text-sm" placeholder="Why, if it helps" maxLength={500} />
-                          <button className="btn btn-sm self-start" type="submit">Leave it out</button>
+                          <Submit className="btn btn-sm self-start" busy="Leaving it out&hellip;">Leave it out</Submit>
                         </form>
                       </details>
                     ) : null}
@@ -161,7 +162,7 @@ export default async function Steps({ params, searchParams }: { params: Promise<
                       <form action={restoreStep}>
                         <input type="hidden" name="event" value={id} />
                         <input type="hidden" name="step" value={s.id} />
-                        <button className="underline underline-offset-4" type="submit">put it back</button>
+                        <Submit className="underline underline-offset-4" busy="putting it back&hellip;">put it back</Submit>
                       </form>
                     ) : null}
                   </div>

@@ -2,6 +2,7 @@ import { loadEvent } from "@/lib/events";
 import { EVENT_TYPES, EVENT_TYPE_LIST, FEE_FLAT_SGD } from "@/lib/knowledge";
 import { CURRENCIES } from "@/lib/types";
 import { PageTitle, Note, Notice } from "@/components/ui";
+import { Submit } from "@/components/Submit";
 import { deleteEvent, saveEvent, sendWeeklyNow } from "../actions";
 
 export default async function Settings({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ sure?: string }> }) {
@@ -92,7 +93,7 @@ export default async function Settings({ params, searchParams }: { params: Promi
         <div className="text-sm text-muted">
           {EVENT_TYPES[b.event.type].name}. {FEE_FLAT_SGD ? `S$${FEE_FLAT_SGD}` : null}. Money in {b.event.currency}.
         </div>
-        {!b.readOnly ? <button className="btn btn-solid self-start" type="submit">Save</button> : null}
+        {!b.readOnly ? <Submit className="btn btn-solid self-start">Save</Submit> : null}
       </form>
       <section className="flex flex-col gap-3 pt-6 border-t border-rule">
         <span className="eyebrow">The Monday email</span>

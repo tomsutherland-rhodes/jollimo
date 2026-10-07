@@ -8,6 +8,7 @@ import { SEAT_KEYS, SEAT_MODES, type SeatKey, type SeatMode } from "@/lib/types"
 import { PageTitle, Note, Why } from "@/components/ui";
 import { CopyJoinLink } from "@/components/CopyJoinLink";
 import { SaveBar } from "@/components/SaveBar";
+import { Submit } from "@/components/Submit";
 import { AutoSaveForm } from "@/components/AutoSaveForm";
 import { allocateStep, fillSeat, leaveSeat, makeJoinLink, removeSeat, restoreSeat, saveSeats } from "../actions";
 
@@ -190,7 +191,7 @@ function RoleRow({ s, b, id, canEdit, sure, extras, usualSeat }: { s: Bundle["se
                 <form action={removeSeat}>
                   <input type="hidden" name="event" value={id} />
                   <input type="hidden" name="key" value={s.key} />
-                  <button className="btn btn-sm" type="submit">Yes, delete it</button>
+                  <Submit className="btn btn-sm" busy="Deleting&hellip;">Yes, delete it</Submit>
                 </form>
                 <Link href={`${base}/seats#role-${s.key}`} scroll={false} className="text-xs underline underline-offset-4">Keep it</Link>
               </span>
@@ -301,17 +302,19 @@ export default async function Seats({ params, searchParams }: { params: Promise<
         Rename any of them to what your committee calls it, set the ones this event does not need to Not needed, give a job to a different role with the dropdown on its row, or delete a role this committee simply does not have. Nothing here is fixed.
       </Note>
 
-      {/* One form for the sheet. The fields live in the table below and belong to it by its id, so
-          they can be inside table cells, where a form element cannot go. */}
-      {canEdit ? <form id="seats" action={saveSeats.bind(null, id)} /> : null}
+      {/* One form for the sheet, with the bar inside it so the bar can see the save in the air. The
+          fields live in the table below and belong to it by its id, so they can be inside table
+          cells, where a form element cannot go. */}
       {canEdit ? (
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <SaveBar />
-          <Why label="Renaming a role">
-            Type what your committee calls it and it changes everywhere the role is named: the to-do list, the budget, the running order, the day page, the briefs, and the invitation email.
-            Leave the box empty to go back to Jollimo&apos;s name for it. Changes save together, so change as many rows as you like and press Save once.
-          </Why>
-        </div>
+        <form id="seats" action={saveSeats.bind(null, id)}>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <SaveBar />
+            <Why label="Renaming a role">
+              Type what your committee calls it and it changes everywhere the role is named: the to-do list, the budget, the running order, the day page, the briefs, and the invitation email.
+              Leave the box empty to go back to Jollimo&apos;s name for it. Changes save together, so change as many rows as you like and press Save once.
+            </Why>
+          </div>
+        </form>
       ) : null}
 
       <div className="overflow-x-auto">

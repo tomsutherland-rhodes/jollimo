@@ -2,6 +2,7 @@ import { loadEvent, personName } from "@/lib/events";
 import { seatLabel, seatJob } from "@/lib/seats";
 import { SEAT_KEYS, type SeatKey } from "@/lib/types";
 import { PageTitle, SeatTag } from "@/components/ui";
+import { Submit } from "@/components/Submit";
 import { fmt } from "@/lib/money";
 import { dueLabel } from "@/lib/dates";
 import { notFound } from "next/navigation";
@@ -59,7 +60,7 @@ export default async function RoleBrief({ params, searchParams }: { params: Prom
               maxLength={2000}
               aria-label="What this role is for"
             />
-            <button className="btn btn-sm btn-solid self-start" type="submit">Save</button>
+            <Submit className="btn btn-sm btn-solid self-start">Save</Submit>
           </form>
         </details>
       ) : null}
