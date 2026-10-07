@@ -8,7 +8,7 @@ import { stampEvent } from "@/lib/stamp";
 import { cardSetupUrl, hasCard, isCompCode, stripeConfigured } from "@/lib/fee";
 import { addDays, todayISO } from "@/lib/dates";
 import { Note, Why } from "@/components/ui";
-import { SubmitButton } from "@/components/SubmitButton";
+import { SubmitReason } from "@/components/SubmitReason";
 
 export const dynamic = "force-dynamic";
 
@@ -146,7 +146,10 @@ export default async function Start({ searchParams }: { searchParams: Promise<{ 
             </label>
             <label className="flex items-start gap-3 cursor-pointer">
               <input type="checkbox" name="agree" className="w-5 h-5 mt-0.5" required />
-              <span>One fee for this event, S${FEE_FLAT_SGD}, charged when it goes live.</span>
+              {/* The box is an agreement, so it says so. It used to read as a notice about a fee,
+                  which is the one thing on this page a person would rather leave alone — and it is
+                  the box that starts the event. */}
+              <span>I agree to the fee — S${FEE_FLAT_SGD} for this event, charged when it goes live.</span>
             </label>
             <Why label="About the fee">
               S${FEE_FLAT_SGD}.
@@ -155,7 +158,7 @@ export default async function Start({ searchParams }: { searchParams: Promise<{ 
             </Why>
           </div>
           {err === "code" ? <p className="text-late">That code is not one Jollimo knows. Check it, or leave the box blank.</p> : err ? <p className="text-accent">Something is missing. Name, kind, date, people, and the fee box ticked.</p> : null}
-          <SubmitButton className="btn btn-accent text-lg px-8 py-4 self-start" busy="Laying it out, a few seconds…">Start</SubmitButton>
+          <SubmitReason className="btn btn-accent text-lg px-8 py-4" busy="Laying it out, a few seconds…">Start</SubmitReason>
         </form>
       </div>
     </main>
