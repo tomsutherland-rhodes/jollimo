@@ -1043,6 +1043,33 @@ export async function saveSeatBrief(fd: FormData) {
   done(eventId, "", brief ? "Saved" : "Jollimo's brief is back.");
 }
 
+// Leave out everything Jollimo put on this role, in one press.
+//
+// A committee that has turned a role into a person — the treasurer's seat is really Daniel — does not
+// want Jollimo's questions about floats and financial reports sitting underneath his name. Dropping
+// them rather than deleting them means every one waits under "not doing" on the to-do list and comes
+// back with a press, so this is a decision rather than a loss.
+export async function clearSeatJobs(fd: FormData) {
+  const eventId = str(fd, "event");
+  if (!isEventId(eventId)) return;
+  const { store } = await openAsOwner(eventId);
+  const key = str(fd, "key") as SeatKey;
+  if (!SEAT_KEYS.includes(key)) return;
+  const seat = await store.findOne("seats", { eventId, key });
+  const role = seat?.name?.trim() || SEATS[key].name;
+  const steps = await store.list("steps", { eventId });
+  const mine = steps.filter((s) => s.seatKey === key && !s.done && !s.droppedAt);
+  if (!mine.length) return done(eventId, "", `There was nothing left on ${role}.`);
+  for (const s of mine) {
+    try {
+      await store.update("steps", s.id, { droppedAt: now() });
+    } catch {
+      return done(eventId, "", "Leaving jobs out needs a database change that has not been run yet.");
+    }
+  }
+  done(eventId, "", `Left out ${mine.length} job${mine.length === 1 ? "" : "s"} on ${role}. Bring any of them back from the to-do list.`);
+}
+
 // Delete a role from this event for good.
 //
 // Three things can be in the way, and each is dealt with plainly rather than silently:

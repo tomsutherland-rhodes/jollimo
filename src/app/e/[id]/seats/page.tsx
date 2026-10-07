@@ -10,7 +10,7 @@ import { CopyJoinLink } from "@/components/CopyJoinLink";
 import { SaveBar } from "@/components/SaveBar";
 import { Submit } from "@/components/Submit";
 import { AutoSaveForm } from "@/components/AutoSaveForm";
-import { allocateStep, fillSeat, leaveSeat, makeJoinLink, removeSeat, restoreSeat, saveSeats } from "../actions";
+import { allocateStep, clearSeatJobs, fillSeat, leaveSeat, makeJoinLink, removeSeat, restoreSeat, saveSeats } from "../actions";
 
 // The ten roles as one sheet, the way a committee would draw them on a whiteboard: a name, who is in
 // it, where it stands and what is still open, so a row can be read across and the roles compared
@@ -175,6 +175,22 @@ function RoleRow({ s, b, id, canEdit, sure, extras, usualSeat }: { s: Bundle["se
           )}
         </div>
         {s.mode === "outsourced" ? <p className="mt-2 text-xs italic text-muted">Someone else&apos;s job, so its steps are off the to-do list. The role stays on the budgets and the lists.</p> : null}
+        {/* A role that has become a person — the treasurer's seat is really Daniel — should not still
+            be asking Jollimo's questions about floats and reports underneath his name. One press takes
+            them all off, and every one of them waits under "not doing". */}
+        {canEdit && mine.length > 0 ? (
+          <details className="mt-3 text-xs">
+            <summary className="cursor-pointer text-muted hover:text-ink">
+              Leave out its {mine.length} job{mine.length === 1 ? "" : "s"}
+            </summary>
+            <form action={clearSeatJobs} className="mt-2 flex flex-col gap-2">
+              <input type="hidden" name="event" value={id} />
+              <input type="hidden" name="key" value={s.key} />
+              <p className="text-muted">Everything Jollimo put on this role comes off the to-do list and out of the calendar. It waits under &ldquo;not doing&rdquo;, so any of it can be brought back.</p>
+              <Submit className="btn btn-sm self-start" busy="Leaving them out&hellip;">Leave them out</Submit>
+            </form>
+          </details>
+        ) : null}
         {/* Deleting a role is for the roles this committee simply does not have. Setting one to Not
             needed is the reversible way to say the same thing, so this asks twice and says plainly
             what goes with it. */}
