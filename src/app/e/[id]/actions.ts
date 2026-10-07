@@ -410,8 +410,9 @@ export async function saveSeats(eventId: string, fd: FormData) {
     if (!wanted) continue; // not part of this form; leave the row alone
     const mode = SEAT_MODES.includes(wanted as SeatMode) ? (wanted as SeatMode) : s.mode;
     const name = str(fd, `name-${s.key}`, 40) || null; // empty goes back to Jollimo's name for it
-    if (mode === s.mode && name === (s.name ?? null)) continue;
-    await store.update("seats", s.id, { mode, name });
+    const short = str(fd, `short-${s.key}`, 60) || null; // and the one line under it
+    if (mode === s.mode && name === (s.name ?? null) && short === (s.short ?? null)) continue;
+    await store.update("seats", s.id, { mode, name, short });
   }
   done(eventId);
 }

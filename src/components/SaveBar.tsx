@@ -14,7 +14,7 @@ export function SaveBar({ formId = "seats", label = "Save changes" }: { formId?:
     const form = document.getElementById(formId) as HTMLFormElement | null;
     if (!form) return;
     const fields = () =>
-      Array.from(form.elements).filter((el) => /^(name|mode)-/.test((el as HTMLInputElement).name ?? "")) as (HTMLInputElement | HTMLSelectElement)[];
+      Array.from(form.elements).filter((el) => /^(name|short|mode)-/.test((el as HTMLInputElement).name ?? "")) as (HTMLInputElement | HTMLSelectElement)[];
     // What each field said when the page arrived. A select has no defaultValue, so comparing to the
     // first reading is the only way that works for both.
     const was = new Map(fields().map((el) => [el, el.value]));

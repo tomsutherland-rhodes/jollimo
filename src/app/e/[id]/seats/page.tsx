@@ -2,7 +2,7 @@ import Link from "next/link";
 import { loadEvent, personName, STAGE_LABEL } from "@/lib/events";
 import { catalogue, SEATS, type StepTemplate } from "@/lib/knowledge";
 import { committeeTitle } from "@/lib/committee";
-import { seatLabel, seatJob } from "@/lib/seats";
+import { seatLabel, seatShort, seatJob } from "@/lib/seats";
 import { dueLabel } from "@/lib/dates";
 import { SEAT_KEYS, SEAT_MODES, type SeatKey, type SeatMode } from "@/lib/types";
 import { PageTitle, Note, Why } from "@/components/ui";
@@ -78,7 +78,22 @@ function RoleRow({ s, b, id, canEdit, sure, extras, usualSeat }: { s: Bundle["se
           ) : (
             <span className="display-md px-2 py-1 text-xl">{seatLabel(b.seats, s.key)}</span>
           )}
-          <span className="mt-1 text-xs text-muted">{d.short}</span>
+          {/* The one line under the name, editable in place like the name itself. The box starts
+              empty with Jollimo's line as its placeholder, so clearing it is how you hand the words
+              back rather than having to remember what they were. */}
+          {canEdit ? (
+            <input
+              form="seats"
+              name={`short-${s.key}`}
+              className="-mx-2 mt-1 w-full rounded-lg border border-transparent bg-transparent px-2 py-1 text-xs text-muted outline-none transition-colors hover:border-rule focus:border-ink focus:bg-paper focus:text-ink"
+              defaultValue={s.short ?? ""}
+              placeholder={d.short}
+              maxLength={60}
+              aria-label={`The one line under ${seatLabel(b.seats, s.key)}`}
+            />
+          ) : (
+            <span className="mt-1 text-xs text-muted">{seatShort(b.seats, s.key)}</span>
+          )}
           {quietAboutTheJob ? null : (
             <details className="mt-2">
               <summary className="cursor-pointer text-xs text-muted hover:text-ink">What the job is</summary>

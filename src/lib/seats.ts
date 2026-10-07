@@ -10,7 +10,7 @@ import type { Seat, SeatKey } from "@/lib/types";
 
 // Loosely typed on purpose: some callers pass the whole seat row, others pass just the key from a
 // component that was handed a trimmed-down list.
-type Named = { key: SeatKey; name?: string | null; brief?: string | null };
+type Named = { key: SeatKey; name?: string | null; short?: string | null; brief?: string | null };
 
 function custom(seats: Named[] | null | undefined, key: SeatKey): string | null {
   return seats?.find((s) => s.key === key)?.name?.trim() || null;
@@ -30,6 +30,16 @@ export function seatLabel(seats: Named[] | null | undefined, key: SeatKey): stri
  */
 export function seatLabelLower(seats: Named[] | null | undefined, key: SeatKey): string {
   return custom(seats, key) ?? SEATS[key].name.toLowerCase();
+}
+
+/**
+ * The same for the one line under the role's name — "Runs the whole thing", "Food and drink".
+ *
+ * Written per event, because the same role is a different thing at a different do: on a trip the ops
+ * seat is driving the van, not setting up a venue.
+ */
+export function seatShort(seats: Named[] | null | undefined, key: SeatKey): string {
+  return seats?.find((s) => s.key === key)?.short?.trim() || SEATS[key].short;
 }
 
 /**

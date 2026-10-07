@@ -113,6 +113,9 @@ export interface Seat {
   personIds: string[];
   mode: SeatMode;
   name: string | null; // per-event seat name override; null means use the global name
+  /** The one line under this role's name on this event, in the committee's words. Null means
+   *  Jollimo's line for the role. See migration 0024. */
+  short?: string | null;
   /** What this role is for on this event, in the committee's own words. Null means Jollimo's brief
    *  for the role. Arrived after the first events, so a row without it simply has not been written.
    *  See migration 0023. */
