@@ -10,6 +10,18 @@ WHERE THINGS ARE
 
 Code       C:\Users\south\Documents\Parent\20 Personal\26 Projects\Event Man Website\jollimo
 Live       https://jollimo.com   (Vercel, builds on every push to main)
+
+DEPLOYED 7 OCTOBER, commit 85dad70 and verified live rather than assumed: the per-amount currency
+model, the running order's own words and parts, Sage's five notes, and the day and running order
+becoming panels on the calendar. How it was checked, so the next session can repeat it: the committee
+feed changed its running order links to /calendar?...&panel=order about a minute after the push and
+stopped pointing at /running-order; every live event's fee line reads SGD 50; and on the two events
+that are live, every guest-facing line is on the public page with not one setup or pack-down line
+leaked. Sage's 30 Birthday is is_live false, so its public page is the invitation only - that is by
+design and not a fault. NOT verified, because it needs a login: how the money page draws the SGD block
+and how the calendar's two panels look with real data. MIGRATIONS 0029 and 0030 are both applied and
+verified (verify-migrations.mjs in the harness workspace, which asks the database rather than trusting
+"Success. No rows returned").
 Database   Supabase. Keys are in .env.local: SUPABASE_URL, NEXT_PUBLIC_SUPABASE_URL,
            SUPABASE_SERVICE_ROLE_KEY, NEXT_PUBLIC_SUPABASE_ANON_KEY.
            NEXT_PUBLIC_APP_URL in .env.local is http://localhost:3000; the real domain lives in
