@@ -4,13 +4,11 @@ import { PageTitle, Note, Why } from "@/components/ui";
 import { CopyField } from "@/components/CopyField";
 import { committeeEntries, eventEntry, feedUrl, type DatedEntry } from "@/lib/calendar";
 import { googleUrl, outlookUrl } from "@/lib/ics";
-import { addDays, addMonths, clockTime, dayMonth, dayNumber, lastDay, longDate, shortDate, startOfWeek, todayISO } from "@/lib/dates";
+import { addDays, addMonths, clockTime, dayNumber, lastDay, longDate, shortDate, startOfWeek, todayISO } from "@/lib/dates";
 import { seatLabel } from "@/lib/seats";
-import { dayDate, orderTitle } from "@/lib/order";
+import { orderTitle } from "@/lib/order";
 import { wordsFor } from "@/lib/words";
 import { committeeName } from "@/lib/committee";
-import { RunningOrderBody } from "@/components/RunningOrderBody";
-import { DayBody } from "@/components/DayBody";
 import { makeCalendarLink } from "../actions";
 
 // Everything on this event that has a date, read three ways.
@@ -48,9 +46,8 @@ const KIND_DOT: Record<DatedEntry["kind"], string> = {
   order: "bg-ink-soft",
 };
 
-// Where you go to do something about each kind of date, and what the button says. The day and the
-// running order are panels on this page now, so their button opens the panel for that date instead of
-// leaving: the one thing it must not do is reload the calendar and land somewhere else.
+// Where you go to do something about each kind of date, and what the button says. The running order and
+// the day are pages again, so these leave the calendar rather than opening a panel on it.
 const WHERE_WORD: Record<DatedEntry["kind"], string> = {
   event: "Open the day",
   meeting: "The meetings",
@@ -60,11 +57,11 @@ const WHERE_WORD: Record<DatedEntry["kind"], string> = {
 };
 
 const WHERE_TO: Record<DatedEntry["kind"], (base: string, date: string) => string> = {
-  event: (base, date) => `${base}/calendar?view=day&d=${date}&panel=day`,
+  event: (base) => `${base}/day`,
   meeting: (base) => `${base}/meetings`,
   deadline: (base) => `${base}/steps`,
   replies: (base) => `${base}/guests`,
-  order: (base, date) => `${base}/calendar?view=day&d=${date}&panel=order`,
+  order: (base) => `${base}/running-order`,
 };
 
 function isDay(v: string | undefined): v is string {
@@ -274,13 +271,6 @@ export default async function CalendarPage({ params, searchParams }: { params: P
   const coming = dates.filter((d) => d >= today);
   const gone = dates.filter((d) => d < today).reverse();
   const inDay = byDate.get(anchor) ?? [];
-  // Which day of the event the date being looked at is, counting from one, for the two panels below.
-  // A date outside the event's own days - browsing another month - falls back to the first.
-  const calDay = dayNumber(b.event.date, b.event.endDate, anchor) ?? 1;
-  // A panel can be asked for by name, which is how a link lands on the running order with it open
-  // rather than on a closed calendar. The hash in the navbar is no use for this: a # never reaches
-  // the server, so nothing could open the panel before the page was drawn.
-  const panel = sp.panel === "order" || sp.panel === "day" ? sp.panel : null;
 
   return (
     <div className="flex flex-col gap-10">
@@ -321,29 +311,6 @@ export default async function CalendarPage({ params, searchParams }: { params: P
           </span>
         ))}
       </div>
-
-      {/* The two pages that were pages. Both are about the date being looked at, which is why they are
-          here rather than in the navbar, and both start closed so the calendar stays a calendar until
-          somebody wants the detail. ?panel= opens one, which is what an old /running-order or /day
-          link turns into, and what the buttons above the fold point at. */}
-      <details id="running-order" open={panel === "order"} className="card scroll-mt-6">
-        <summary className="cursor-pointer font-medium">
-          {orderTitle(b.event)}
-          {b.dayCount > 1 ? ` · Day ${calDay} of ${b.dayCount} · ${dayMonth(dayDate(b.event, calDay))}` : ""}
-        </summary>
-        <div className="mt-6">
-          <RunningOrderBody b={b} day={calDay} />
-        </div>
-      </details>
-
-      <details id="the-day" open={panel === "day"} className="card scroll-mt-6">
-        <summary className="cursor-pointer font-medium">
-          The day{b.dayCount > 1 ? ` · Day ${calDay} of ${b.dayCount} · ${dayMonth(dayDate(b.event, calDay))}` : ""}
-        </summary>
-        <div className="mt-6">
-          <DayBody b={b} day={calDay} />
-        </div>
-      </details>
 
       {view === "day" ? null : (
         <section className="flex flex-col gap-4">
