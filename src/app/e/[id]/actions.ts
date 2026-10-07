@@ -1122,6 +1122,9 @@ export async function saveActivity(fd: FormData) {
   const place = str(fd, "place", 80);
   const signup = fd.get("signup") === "on";
   const cost = Math.max(0, num(fd, "cost"));
+  // Which day the panel was showing, so saving an activity leaves you on it. Without this the redirect
+  // lands on the event's first day, which is a nasty little jump when you are working on Sunday.
+  const shownDay = Math.round(num(fd, "day"));
   // Who is in, from the ticks in this same form. Only an optional activity keeps a list: for the
   // whole-group ones everybody coming is in, and a stale list would only be a way to be wrong.
   const goingIds = signup
@@ -1145,7 +1148,47 @@ export async function saveActivity(fd: FormData) {
   } catch {
     return done(eventId, "running-order", "An activity's own details need a database change that has not been run yet.");
   }
-  done(eventId, "running-order", "Saved");
+  done(eventId, shownDay > 1 ? `running-order?day=${shownDay}` : "running-order", "Saved");
+}
+
+// Moving an activity on the board: another day, another hour.
+//
+// The minutes are kept, so dragging the 10:30 tasting to the afternoon makes it 15:30 rather than
+// 15:00: the slot is where the block was let go of, and the minutes are the organiser's.
+export async function moveActivity(fd: FormData) {
+  const eventId = str(fd, "event");
+  if (!isEventId(eventId)) return;
+  const { store, event } = await open(eventId);
+  const item = await store.get("running_order", str(fd, "activity"));
+  if (!item || item.eventId !== eventId) return;
+  const dayCount = daySpan(event.date, event.endDate);
+  const day = Math.round(num(fd, "day"));
+  const hour = Math.round(num(fd, "hour"));
+  if (!Number.isFinite(day) || !Number.isFinite(hour) || day < 1 || day > dayCount || hour < 0 || hour > 23) return;
+  const time = `${String(hour).padStart(2, "0")}:${(item.time || "12:00").slice(3, 5)}`;
+  await store.update("running_order", item.id, { time, ...(dayCount > 1 ? { day } : {}) });
+  // No path, so no redirect: a drop must not move the page out from under the person doing it.
+  done(eventId);
+}
+
+// One tick: the organiser putting somebody into an optional activity from the board, without opening
+// the whole form. The traveller does the same from their own link, and both end up in the same list.
+export async function setActivityGoing(fd: FormData) {
+  const eventId = str(fd, "event");
+  if (!isEventId(eventId)) return;
+  const { store } = await open(eventId);
+  const item = await store.get("running_order", str(fd, "activity"));
+  if (!item || item.eventId !== eventId) return;
+  // Only an optional activity keeps a list of who is in. For the whole-group ones everybody coming
+  // counts as in, and a list would only be a way to be wrong.
+  if (!item.signup) return done(eventId);
+  const traveller = await store.get("guests", str(fd, "traveller"));
+  if (!traveller || traveller.eventId !== eventId) return;
+  const ids = new Set(item.goingIds ?? []);
+  if (str(fd, "on") === "1") ids.add(traveller.id);
+  else ids.delete(traveller.id);
+  await store.update("running_order", item.id, { goingIds: [...ids] });
+  done(eventId);
 }
 
 // The event itself

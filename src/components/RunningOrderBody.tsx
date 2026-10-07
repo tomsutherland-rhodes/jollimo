@@ -3,7 +3,7 @@ import { Fragment } from "react";
 import { type Bundle } from "@/lib/events";
 import { seatLabel } from "@/lib/seats";
 import { shortDate } from "@/lib/dates";
-import { activityGoing, dayBanner, dayDate, daysOf, goingLabel, itemsForSection, orderForDay, orderTitle, perHead, sectionsFor } from "@/lib/order";
+import { activityGoing, dayBanner, dayDate, dayOf, daysOf, goingLabel, itemsForSection, orderForDay, orderTitle, perHead, sectionsFor } from "@/lib/order";
 import { type Currency, type Guest, type RunningOrderItem, type SeatKey } from "@/lib/types";
 import { fmt } from "@/lib/money";
 import { Note } from "@/components/ui";
@@ -12,7 +12,8 @@ import { SaveBar } from "@/components/SaveBar";
 import { Submit } from "@/components/Submit";
 import { AutoSaveForm } from "@/components/AutoSaveForm";
 import { cap, wordsFor } from "@/lib/words";
-import { addOrderSection, moveOrderSection, removeOrderSection, removeRunningOrder, saveActivity, saveOrderHeadings, saveRunningOrder } from "@/app/e/[id]/actions";
+import { addOrderSection, moveActivity, moveOrderSection, removeOrderSection, removeRunningOrder, saveActivity, saveOrderHeadings, saveRunningOrder, setActivityGoing } from "@/app/e/[id]/actions";
+import { ActivityBoard } from "@/components/ActivityBoard";
 
 // The running order for one day of the event.
 //
@@ -42,7 +43,7 @@ export function orderHref(b: Bundle, day: number): string {
  * Collapsed, so a list of twelve activities still reads as a list. Opened, it is the one place an
  * organiser needs: the cost goes in, and the money line behind it is made or changed by the same save.
  */
-function ActivityDetails({ item, travellers, canEdit, id, currency, cost }: { item: RunningOrderItem; travellers: Guest[]; canEdit: boolean; id: string; currency: Currency; cost: number | null }) {
+function ActivityDetails({ item, travellers, canEdit, id, currency, cost, shownDay }: { item: RunningOrderItem; travellers: Guest[]; canEdit: boolean; id: string; currency: Currency; cost: number | null; shownDay: number }) {
   const { people } = activityGoing(item, travellers);
   const each = perHead(cost, people);
   const note = item.note?.trim();
@@ -59,6 +60,8 @@ function ActivityDetails({ item, travellers, canEdit, id, currency, cost }: { it
         <form action={saveActivity} className="mt-2 mb-3 ml-2 flex flex-col gap-2">
           <input type="hidden" name="event" value={id} />
           <input type="hidden" name="activity" value={item.id} />
+          {/* Which day the panel is on, so saving leaves you there rather than jumping to day one. */}
+          <input type="hidden" name="day" value={shownDay} />
           <input name="note" className="field" defaultValue={note ?? ""} placeholder="What it involves" maxLength={300} />
           <input name="place" className="field sm:w-72" defaultValue={place ?? ""} placeholder="Where it happens" maxLength={80} />
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -218,6 +221,38 @@ export function RunningOrderBody({ b, day }: { b: Bundle; day: number }) {
         </details>
       ) : null}
 
+      {/* The set as blocks on a calendar, for moving things around. The list below is still the way to
+          change the words, and it works with no JavaScript at all; this is the pleasant way, not the
+          required one. Open by default, because a calendar nobody opens is a calendar nobody has. */}
+      {canEdit ? (
+        <details className="card no-print" open>
+          <summary className="cursor-pointer text-sm font-medium">The set as blocks</summary>
+          <div className="mt-4">
+            <ActivityBoard
+              eventId={id}
+              days={daysOf(dayCount).map((n) => ({ day: n, label: dayCount > 1 ? `Day ${n} · ${shortDate(dayDate(b.event, n))}` : shortDate(dayDate(b.event, 1)) }))}
+              travellers={b.guests.filter((g) => g.coming !== false).map((g) => ({ id: g.id, name: g.name }))}
+              activities={b.runningOrder.map((r) => {
+                const cost = b.money.find((l) => l.activityId === r.id)?.budget ?? null;
+                return {
+                  id: r.id,
+                  day: dayOf(r, dayCount),
+                  time: r.time,
+                  what: r.what,
+                  signup: Boolean(r.signup),
+                  goingIds: r.goingIds ?? [],
+                  place: r.place ?? null,
+                  people: activityGoing(r, b.guests).people,
+                  cost: cost ? fmt(cost, b.event.currency) : null,
+                };
+              })}
+              move={moveActivity}
+              setGoing={setActivityGoing}
+            />
+          </div>
+        </details>
+      ) : null}
+
       <div className="grid md:grid-cols-12 gap-10">
         <div className="md:col-span-8 flex flex-col gap-8">
           {sections.map((s) => {
@@ -276,7 +311,7 @@ export function RunningOrderBody({ b, day }: { b: Bundle; day: number }) {
                     {/* An activity's own identity: what it involves, where, whether travellers choose
                         it, what it costs, and who is in. Outside the row's form, because a form cannot
                         nest - the same reason the part names belong to their own form above. */}
-                    <ActivityDetails item={r} travellers={b.guests} canEdit={canEdit} id={id} currency={b.event.currency} cost={b.money.find((l) => l.activityId === r.id)?.budget ?? null} />
+                    <ActivityDetails item={r} travellers={b.guests} canEdit={canEdit} id={id} currency={b.event.currency} cost={b.money.find((l) => l.activityId === r.id)?.budget ?? null} shownDay={day} />
                     </Fragment>
                   ))}
                 </div>

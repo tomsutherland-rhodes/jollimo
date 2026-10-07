@@ -1,0 +1,251 @@
+"use client";
+
+import { useState, startTransition } from "react";
+import { useToast } from "@/components/ui/toast";
+
+// The set as blocks on a calendar: days across, hours down, one block per activity.
+//
+// Two gestures, on purpose:
+//
+//   drag and drop, for a mouse. The block carries its id; the cell it is dropped on carries a day and
+//   an hour; the action does the rest.
+//   pick up, put down, for a phone. Tap a block and it lifts, tap a slot and it lands. Dragging a block
+//   across a scrolling grid on a touch screen fights the scroll, and this is a page people open on a
+//   phone in a car park.
+//
+// Nothing here is the only way to do anything: the list below the board still has the day menu and the
+// tick boxes, and those work with no JavaScript at all. This is the pleasant way, not the required one.
+
+export interface BoardActivity {
+  id: string;
+  day: number;
+  time: string;
+  what: string;
+  signup: boolean;
+  goingIds: string[];
+  place: string | null;
+  people: number;
+  cost: string | null;
+}
+
+export interface BoardTraveller {
+  id: string;
+  name: string;
+}
+
+const HOURS = Array.from({ length: 15 }, (_, i) => i + 8); // 08:00 to 22:00
+
+export function ActivityBoard({
+  eventId,
+  days,
+  activities,
+  travellers,
+  move,
+  setGoing,
+}: {
+  eventId: string;
+  days: { day: number; label: string }[];
+  activities: BoardActivity[];
+  travellers: BoardTraveller[];
+  move: (fd: FormData) => void | Promise<void>;
+  setGoing: (fd: FormData) => void | Promise<void>;
+}) {
+  const { say } = useToast();
+  // What is in the air, and what has just been put down but not yet confirmed by the server. The block
+  // shows the new slot straight away: a drag that appears to do nothing for a third of a second reads
+  // as a drag that failed.
+  const [lifted, setLifted] = useState<string | null>(null);
+  const [liftedPerson, setLiftedPerson] = useState<string | null>(null);
+  const [pending, setPending] = useState<{ id: string; day: number; hour: number } | null>(null);
+
+  const slotOf = (a: BoardActivity) => (pending?.id === a.id ? pending : { id: a.id, day: a.day, hour: Number(a.time.slice(0, 2)) });
+
+  function place(activityId: string, day: number, hour: number) {
+    setLifted(null);
+    const a = activities.find((x) => x.id === activityId);
+    if (!a) return;
+    const at = slotOf(a);
+    if (at.day === day && at.hour === hour) return;
+    setPending({ id: activityId, day, hour });
+    const fd = new FormData();
+    fd.set("event", eventId);
+    fd.set("activity", activityId);
+    fd.set("day", String(day));
+    fd.set("hour", String(hour));
+    startTransition(() => {
+      void Promise.resolve(move(fd)).then(() => {
+        setPending(null);
+        say(`Moved to ${String(hour).padStart(2, "0")}:${a.time.slice(3, 5)}`);
+      });
+    });
+  }
+
+  function put(personId: string, activityId: string, on: boolean) {
+    setLiftedPerson(null);
+    const fd = new FormData();
+    fd.set("event", eventId);
+    fd.set("activity", activityId);
+    fd.set("traveller", personId);
+    fd.set("on", on ? "1" : "0");
+    startTransition(() => {
+      void Promise.resolve(setGoing(fd)).then(() => say(on ? "In" : "Out"));
+    });
+  }
+
+  const nameOf = (id: string) => travellers.find((t) => t.id === id)?.name ?? "Someone";
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="eyebrow">Who is in what</span>
+        <span className="text-xs text-muted">
+          {liftedPerson || lifted ? "Now tap the slot you want it in." : "Drag a block to another slot, or tap it and then tap the slot. Drag a name onto an optional activity."}
+        </span>
+        {travellers.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            draggable
+            onDragStart={() => setLiftedPerson(t.id)}
+            onClick={() => setLiftedPerson(liftedPerson === t.id ? null : t.id)}
+            className={`btn btn-sm ${liftedPerson === t.id ? "btn-solid" : ""}`}
+            aria-pressed={liftedPerson === t.id}
+          >
+            {t.name}
+          </button>
+        ))}
+      </div>
+
+      <div className="overflow-x-auto">
+        <div className="min-w-[36rem] grid gap-1" style={{ gridTemplateColumns: `3.5rem repeat(${days.length}, minmax(9rem, 1fr))` }}>
+          <span />
+          {days.map((d) => (
+            <span key={d.day} className="eyebrow text-center">
+              {d.label}
+            </span>
+          ))}
+          {HOURS.map((hour) => (
+            <HourRow key={hour} hour={hour} days={days} activities={activities} nameOf={nameOf} slotOf={slotOf} lifted={lifted} liftedPerson={liftedPerson} setLifted={setLifted} place={place} put={put} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// One hour, all the days: the row of the grid. Split out so the board itself stays readable.
+function HourRow({
+  hour,
+  days,
+  activities,
+  nameOf,
+  slotOf,
+  lifted,
+  liftedPerson,
+  setLifted,
+  place,
+  put,
+}: {
+  hour: number;
+  days: { day: number; label: string }[];
+  activities: BoardActivity[];
+  nameOf: (id: string) => string;
+  slotOf: (a: BoardActivity) => { id: string; day: number; hour: number };
+  lifted: string | null;
+  liftedPerson: string | null;
+  setLifted: (id: string | null) => void;
+  place: (activityId: string, day: number, hour: number) => void;
+  put: (personId: string, activityId: string, on: boolean) => void;
+}) {
+  return (
+    <>
+      <span className="num text-xs text-muted pt-1 text-right pr-2">{String(hour).padStart(2, "0")}:00</span>
+      {days.map((d) => {
+        const here = activities.filter((a) => {
+          const at = slotOf(a);
+          return at.day === d.day && at.hour === hour;
+        });
+        const armed = Boolean(lifted || liftedPerson);
+        return (
+          <div
+            key={`${d.day}-${hour}`}
+            onDragOver={(e) => {
+              if (lifted || liftedPerson) e.preventDefault();
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              // A block is let go of here, so this slot is where it goes. A person is dropped on a
+              // block rather than on a slot, because a slot can hold two activities and "into which
+              // one" would be a guess.
+              if (lifted) place(lifted, d.day, hour);
+            }}
+            onClick={() => {
+              if (lifted) place(lifted, d.day, hour);
+            }}
+            className={`min-h-[2.6rem] rounded-lg border p-1 flex flex-col gap-1 ${armed ? "border-accent bg-accent/5" : "border-rule"}`}
+          >
+            {here.map((a) => (
+              <div
+                key={a.id}
+                draggable
+                onDragStart={() => {
+                  setLifted(a.id);
+                }}
+                onDragOver={(e) => {
+                  if (liftedPerson) e.preventDefault();
+                }}
+                onDrop={(e) => {
+                  // A person dropped on a block goes into that block. Only an optional one takes names:
+                  // everybody coming is in the others, and the action refuses them anyway.
+                  if (!liftedPerson) return;
+                  e.preventDefault();
+                  e.stopPropagation();
+                  if (a.signup) put(liftedPerson, a.id, true);
+                }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (liftedPerson) {
+                    put(liftedPerson, a.id, true);
+                    return;
+                  }
+                  setLifted(lifted === a.id ? null : a.id);
+                }}
+                className={`rounded-md px-2 py-1 text-xs cursor-grab ${lifted === a.id ? "bg-accent text-white" : a.signup ? "bg-shade" : "bg-paper border border-rule"}`}
+                title={a.place ?? undefined}
+              >
+                <span className="flex items-baseline gap-1.5">
+                  <span className="num text-[10px] opacity-70">{a.time}</span>
+                  <span className="font-medium">{a.what}</span>
+                </span>
+                {a.signup ? (
+                  <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 pt-0.5">
+                    <span className="opacity-80">
+                      {a.goingIds.length === 0 ? "nobody yet" : a.goingIds.map(nameOf).join(", ")}
+                      {a.cost ? ` · ${a.cost}` : ""}
+                    </span>
+                    {a.goingIds.map((id) => (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          put(id, a.id, false);
+                        }}
+                        className="opacity-60 hover:opacity-100"
+                        aria-label={`Take ${nameOf(id)} out of ${a.what}`}
+                      >
+                        ×
+                      </button>
+                    ))}
+                  </span>
+                ) : (
+                  <span className="block opacity-70">everyone · {a.people}</span>
+                )}
+              </div>
+            ))}
+          </div>
+        );
+      })}
+    </>
+  );
+}
