@@ -3,10 +3,13 @@ import lisbonPorto from "./lisbon-porto/trip";
 
 // Every trip the app knows about.
 //
-// To add one: copy trips/_template/ to trips/<slug>/, change the slug inside it, import it below.
-// That is the whole of it. No other file in the app names a trip or knows how many there are, which
-// is the property the prototype enforced with a test — and tests/planner-engine.test.ts still does,
-// by failing if the engine source mentions a destination.
+// To add one: `npm run new-trip -- "Kyoto in Spring"`. It copies the template into trips/<slug>/,
+// sets the slug and the name, adds the two lines below, and runs the pack checks. By hand it is the
+// same thing: copy trips/_template/ to trips/<slug>/, change the slug inside, import it below.
+//
+// No other file in the app names a trip or knows how many there are. tests/planner-pack.test.ts
+// walks this folder and fails if a trip exists here and is not registered, if a folder and its slug
+// disagree, or if a pack is missing from this list.
 //
 // The prototype kept a separate registry of { slug, name, tagline, default } entries beside the
 // packs. This is derived from the packs instead: two lists that must agree are two lists that

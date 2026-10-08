@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
 import { PACKS } from "@trips/index";
 import { checkAccess, canSee } from "@/lib/planner/access";
@@ -111,9 +114,64 @@ describe("the registry", () => {
   });
 });
 
+/* ----------------------------------------------------------------- the folder */
+
+// A pack lives at trips/<slug>/trip.ts, and the registry is what makes it reachable. Nothing links
+// those three facts at runtime — the import path is written by hand — so this walks the folder and
+// checks the agreement. Without it, a trip in a folder called `kyoto` that calls itself `my-trip`
+// is served at /planner/my-trip and looks fine until somebody goes looking for the file.
+//
+// This is also what feeds the folder name into the contract's own slug check. The check has always
+// existed in validatePack; until now nothing passed it a folder to compare against.
+
+const TRIPS_DIR = path.resolve(fileURLToPath(new URL(".", import.meta.url)), "..", "trips");
+
+function tripFolders(): string[] {
+  return fs
+    .readdirSync(TRIPS_DIR, { withFileTypes: true })
+    .filter((e) => e.isDirectory() && !e.name.startsWith("_"))
+    .map((e) => e.name)
+    .sort();
+}
+
+async function loadPack(folder: string): Promise<TripPack> {
+  const mod = await import(pathToFileURL(path.join(TRIPS_DIR, folder, "trip.ts")).href);
+  return mod.default as TripPack;
+}
+
+describe("the trips folder", () => {
+  it("has a trip.ts in every trip folder", () => {
+    const missing = tripFolders().filter((f) => !fs.existsSync(path.join(TRIPS_DIR, f, "trip.ts")));
+    expect(missing).toEqual([]);
+  });
+
+  it("has every folder registered, and every registered pack in a folder", () => {
+    const folders = tripFolders();
+    expect(folders.length).toBeGreaterThan(0);
+    // The registry is derived from the imports, so a folder nobody imported is a trip that exists
+    // on disk and nowhere else — which is exactly the mistake worth catching.
+    expect([...folders].sort()).toEqual([...PACKS.map((p) => p.slug)].sort());
+  });
+
+  it("has the folder name, the slug and the registry agreeing", async () => {
+    for (const folder of tripFolders()) {
+      const pack = await loadPack(folder);
+      const problems = errorsOnly(validatePack(pack, { slug: folder }));
+      expect(problems.map((p) => `${p.where}: ${p.message}`).join("\n"), folder).toBe("");
+    }
+  });
+
+  it("does not register the template", () => {
+    expect(PACKS.some((p) => p.slug === "my-trip" || p.slug === "_template")).toBe(false);
+  });
+});
+
 describe.each(PACKS.map((p) => [p.slug, p] as const))("contract: %s", (slug, pack) => {
   it("passes every pack rule with no errors", () => {
-    const problems = errorsOnly(validatePack(pack, { slug }));
+    // The folder-vs-slug half of this check needs a folder, and this has only the pack, so it is
+    // checked in "the trips folder" below — which passes the folder name in and would catch a
+    // mismatch. Everything else is checked here.
+    const problems = errorsOnly(validatePack(pack));
     expect(problems.map((p) => `${p.where}: ${p.message}`).join("\n")).toBe("");
   });
 
