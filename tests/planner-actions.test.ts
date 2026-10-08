@@ -139,7 +139,11 @@ describe("saving a day", () => {
     expect(table).toBe("events");
     expect(id).toBe("e1");
 
-    const days = (patch.data as { days: Record<string, unknown>[] }).days;
+    const days = (
+      patch.data as {
+        days: { items: { id?: string; label?: string }[]; title?: string; lodging?: unknown }[];
+      }
+    ).days;
     expect(days).toHaveLength(3);
     expect(days[0]).toMatchObject({ city: "Osaka", title: "Arrive in Osaka", note: "Nothing ambitious today." });
     // A room with no basis said is shared, which is the default that stops accommodation being
@@ -170,7 +174,7 @@ describe("saving a day", () => {
         form({ eventId: "e1", day: "0", title: "One", city: "A", itemId: ["block-keep-me"], itemLabel: ["Renamed"] }),
       ),
     );
-    const days = (h.updates[0].patch.data as { days: { items: { id?: string; label: string }[] }[] }).days;
+    const days = (h.updates[0].patch.data as { days: { items: { id?: string; label?: string }[] }[] }).days;
     expect(days[0].items[0]).toMatchObject({ id: "block-keep-me", label: "Renamed" });
   });
 

@@ -19,8 +19,8 @@ import type { TripItem, TripPack } from "@/lib/planner/types";
 // The board's one operation, without a browser and without a gesture.
 //
 // A move is the thing every gesture ends up doing, so this is where the rules live: what keeps its
-// identity, what keeps its time, where a block lands when it is let go, and â€” the one that would be
-// expensive to get wrong â€” that a block in the tray is counted by nothing.
+// identity, what keeps its time, where a block lands when it is let go, and â€?the one that would be
+// expensive to get wrong â€?that a block in the tray is counted by nothing.
 
 const block = (label: string, over: Partial<TripItem> = {}): TripItem => ({ id: `id-${label}`, label, ...over });
 
@@ -66,6 +66,9 @@ function moved(p: TripPack, from: BlockRef, to: BlockTarget): TripPack {
 
 const labels = (items: readonly TripItem[] | undefined) => (items ?? []).map((item) => item.label);
 
+/** The blocks on a day. A day always has a list, which the tests should not have to keep saying. */
+const itemsOf = (p: TripPack, day: number): TripItem[] => p.days[day]?.items ?? [];
+
 /* ------------------------------------------------------------------------ rows */
 
 describe("the rows of a day", () => {
@@ -106,24 +109,23 @@ describe("the rows of a day", () => {
 describe("moving a block", () => {
   it("moves it to another day and the row it was let go of", () => {
     const after = moved(pack(), { day: 0, index: 0 }, { day: 1, slot: "afternoon" });
-    expect(labels(after.days[0].items)).toEqual([]);
-    expect(labels(after.days[1].items)).toEqual(["The long walk", "Wine tasting", "Arrive"]);
-    expect(after.days[1].items[2].slot).toBe("afternoon");
+    expect(labels(itemsOf(after, 0))).toEqual([]);
+    expect(labels(itemsOf(after, 1))).toEqual(["The long walk", "Wine tasting", "Arrive"]);
+    expect(itemsOf(after, 1)[2].slot).toBe("afternoon");
   });
 
   it("keeps the day's own order, and lands the block at the end of the row it joined", () => {
     const after = moved(pack(), { day: 0, index: 0 }, { day: 1, slot: "morning" });
-    // Arrive joined Saturday's morning, so it lands after the walk â€” the last block of that row â€”
-    // rather than at the bottom of the day. The wine tasting has no slot and keeps its place.
-    expect(labels(after.days[1].items)).toEqual(["The long walk", "Arrive", "Wine tasting"]);
-    expect(blocksIn(after.days[1].items, "morning").map((b) => b.label)).toEqual(["The long walk", "Arrive"]);
+    // Arrive joined Saturday's morning, so it lands after the walk â€?the last block of that row â€?    // rather than at the bottom of the day. The wine tasting has no slot and keeps its place.
+    expect(labels(itemsOf(after, 1))).toEqual(["The long walk", "Arrive", "Wine tasting"]);
+    expect(blocksIn(itemsOf(after, 1), "morning").map((b) => b.label)).toEqual(["The long walk", "Arrive"]);
   });
 
   it("lands it in front of the block it was dropped on, when the drop says which", () => {
     const after = moved(pack(), { day: 0, index: 0 }, { day: 1, slot: "evening", at: 0 });
-    expect(labels(after.days[1].items)).toEqual(["The long walk", "Wine tasting", "Arrive"]);
+    expect(labels(itemsOf(after, 1))).toEqual(["The long walk", "Wine tasting", "Arrive"]);
     // â€¦and at the front of that row, which is the same as the end here because the row was empty.
-    expect(after.days[1].items[2].slot).toBe("evening");
+    expect(itemsOf(after, 1)[2].slot).toBe("evening");
   });
 
   it("reorders inside one day without losing or duplicating the block", () => {
@@ -138,34 +140,34 @@ describe("moving a block", () => {
       ],
     };
     const after = moved(withTwo, { day: 0, index: 2 }, { day: 0, slot: "morning", at: 0 });
-    expect(labels(after.days[0].items)).toEqual(["C", "A", "B"]);
-    expect(after.days[0].items).toHaveLength(3);
+    expect(labels(itemsOf(after, 0))).toEqual(["C", "A", "B"]);
+    expect(itemsOf(after, 0)).toHaveLength(3);
   });
 
   it("keeps the time written on it, because the row is not the time", () => {
     // Somebody who drags the 09:30 walk into the afternoon has said two things, and the app does not
     // get to decide which of them they meant. The board points the disagreement out instead.
     const after = moved(pack(), { day: 1, index: 0 }, { day: 1, slot: "evening" });
-    const walk = after.days[1].items.find((item) => item.label === "The long walk");
+    const walk = itemsOf(after, 1).find((item) => item.label === "The long walk");
     expect(walk?.time).toBe("09:30");
     expect(walk?.slot).toBe("evening");
   });
 
   it("keeps a block's identity, and gives one to a block that never had any", () => {
     const after = moved(pack(), { day: 1, index: 0 }, { day: 0, slot: "morning" });
-    expect(after.days[0].items.find((item) => item.label === "The long walk")?.id).toBe("id-The long walk");
+    expect(itemsOf(after, 0).find((item) => item.label === "The long walk")?.id).toBe("id-The long walk");
 
     const nameless: TripPack = {
       ...pack(),
       days: [{ city: "x", title: "one", items: [{ label: "No id" }] }],
     };
     const given = moved(nameless, { day: 0, index: 0 }, { day: 0, slot: "morning" });
-    expect(given.days[0].items[0].id).toMatch(/^block-/);
+    expect(itemsOf(given, 0)[0].id).toMatch(/^block-/);
   });
 
   it("takes a block off the plan and into the tray, remembering nothing about the row", () => {
     const after = moved(pack(), { day: 1, index: 0 }, { day: "pool" });
-    expect(labels(after.days[1].items)).toEqual(["Wine tasting"]);
+    expect(labels(itemsOf(after, 1))).toEqual(["Wine tasting"]);
     expect(labels(poolOf(after))).toEqual(["The long walk"]);
     expect(poolOf(after)[0].slot).toBeUndefined();
   });
@@ -174,9 +176,9 @@ describe("moving a block", () => {
     const withTray = { ...pack(), pool: [block("A swim", { cost: 50 })] };
     const after = moved(withTray, { day: "pool", index: 0 }, { day: 1, slot: "afternoon" });
     expect(poolOf(after)).toEqual([]);
-    expect(labels(after.days[1].items)).toEqual(["The long walk", "Wine tasting", "A swim"]);
-    expect(after.days[1].items[2].slot).toBe("afternoon");
-    expect(blocksIn(after.days[1].items, "afternoon").map((b) => b.label)).toEqual(["A swim"]);
+    expect(labels(itemsOf(after, 1))).toEqual(["The long walk", "Wine tasting", "A swim"]);
+    expect(itemsOf(after, 1)[2].slot).toBe("afternoon");
+    expect(blocksIn(itemsOf(after, 1), "afternoon").map((b) => b.label)).toEqual(["A swim"]);
   });
 
   it("says why it did nothing rather than moving the wrong block", () => {

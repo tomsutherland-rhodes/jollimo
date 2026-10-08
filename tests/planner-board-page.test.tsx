@@ -124,8 +124,32 @@ describe("the board", () => {
     expect(shown).toContain("Day 1");
     expect(shown).toContain("Day 2");
     expect(shown).toContain("Christmas Eve");
-    // Two days, four rows each: Anytime, Morning, Afternoon, Evening.
-    expect(shown.match(/class="pl-row"/g)?.length).toBe(8);
+    // Two days, four rows each, plus the tray — which is a drop target too.
+    expect(shown.match(/class="pl-row"/g)?.length).toBe(9);
+    expect(shown).toContain('data-to-day="pool"');
+  });
+
+  it("carries what a drag needs: a handle, and where each thing is", async () => {
+    const shown = await render();
+    // One grip per block, named so a screen reader says what it moves.
+    for (const label of ["The long walk", "Dinner", "Market", "A swim"]) {
+      expect(shown, label).toContain(`aria-label="Move ${label}"`);
+    }
+    // Every draggable says where it is, and every row says where a block can land — the same two
+    // positions the menu posts, so the gesture and the form cannot disagree about what they mean.
+    expect(shown).toContain('data-from-day="0" data-from-index="0"');
+    expect(shown).toContain('data-from-day="0" data-from-index="1"');
+    expect(shown).toContain('data-from-day="pool" data-from-index="0"');
+    expect(shown).toContain('data-to-day="0" data-to-slot="morning"');
+    expect(shown).toContain('data-to-day="1" data-to-slot="evening"');
+  });
+
+  it("says nothing about dragging until the scripts have run", async () => {
+    // A grip that does nothing is worse than no grip, so it is hidden in CSS until the client has
+    // mounted and marked the board ready. Nothing is marked ready in a static render.
+    const shown = await render();
+    expect(shown).not.toContain('data-drag-ready="1"');
+    expect(shown).toContain("Move to…");
   });
 
   it("puts every block in the row its slot names, and the unslotted one in Anytime", async () => {

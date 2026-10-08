@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { EventTabs } from "@/components/planner/EventTabs";
+import { BoardCanvas, DraggableBlock, DroppableRow } from "@/components/planner/board-drag";
 import { PageHero, Section } from "@/components/planner/shell";
 import { openForEdit } from "@/lib/planner/edit";
 import { ROWS, blockSlot, blocksIn, poolOf, rowName, slotForTime } from "@/lib/planner/blocks";
@@ -85,77 +86,91 @@ export default async function BoardPage({
 
         <Section
           title="Arrange it"
-          desc="Drag is not the only way: open Move to on any block and say where it should go. Every one of these is a form, so it works on a phone, on a keyboard, and with the scripts off."
+          desc="Drag a block by its grip, or open Move to on any block and say where it should go. The menu, the grip and the form beside it all do the same thing, so this works on a phone, on a keyboard, and with the scripts off."
         >
-          <div className="pl-board">
-            <div className="pl-board-col is-tray">
-              <div className="pl-board-head">
-                <h3>Tray</h3>
-                <p className="text-sm text-muted">
-                  {pool.length === 0
-                    ? "Ideas with no day yet. Nothing here is counted."
-                    : `${pool.length} ${pool.length === 1 ? "idea" : "ideas"}, counted in nothing.`}
-                </p>
+          <BoardCanvas eventId={event.id}>
+            <div className="pl-board">
+              <div className="pl-board-col is-tray">
+                <div className="pl-board-head">
+                  <h3>Tray</h3>
+                  <p className="text-sm text-muted">
+                    {pool.length === 0
+                      ? "Ideas with no day yet. Nothing here is counted."
+                      : `${pool.length} ${pool.length === 1 ? "idea" : "ideas"}, counted in nothing.`}
+                  </p>
+                </div>
+
+                <DroppableRow toDay="pool" label="the tray">
+                  {pool.length === 0 ? (
+                    <p className="pl-row-empty">Drop something here to take it off the plan.</p>
+                  ) : null}
+
+                  {pool.map((block, index) => (
+                    <DraggableBlock
+                      key={block.id ?? `pool-${index}`}
+                      label={block.label}
+                      fromDay="pool"
+                      fromIndex={index}
+                    >
+                      <BlockCard
+                        trip={trip}
+                        block={block}
+                        from={{ day: "pool", index }}
+                        days={days}
+                        scope={scope}
+                        eventId={event.id}
+                      />
+                    </DraggableBlock>
+                  ))}
+                </DroppableRow>
+
+                <form action={addToPool} className="pl-tray-add">
+                  <input type="hidden" name="eventId" value={event.id} />
+                  <div style={{ flex: "1 1 100%" }}>
+                    <label className="label" htmlFor="blockLabel">
+                      An idea
+                    </label>
+                    <input
+                      className="field"
+                      id="blockLabel"
+                      name="blockLabel"
+                      placeholder="Something you might do"
+                      maxLength={120}
+                    />
+                  </div>
+                  <div style={{ flex: "1 1 6rem" }}>
+                    <label className="label" htmlFor="blockCost">
+                      Each, if it costs
+                    </label>
+                    <input
+                      className="field"
+                      id="blockCost"
+                      name="blockCost"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder="Optional"
+                    />
+                  </div>
+                  <button className="btn btn-sm" type="submit" style={{ minHeight: 40 }}>
+                    Put it in the tray
+                  </button>
+                </form>
               </div>
 
-              {pool.map((block, index) => (
-                <BlockCard
-                  key={block.id ?? `pool-${index}`}
+              {days.map((day, i) => (
+                <DayColumn
+                  key={i}
                   trip={trip}
-                  block={block}
-                  from={{ day: "pool", index }}
-                  days={days}
+                  day={day}
+                  index={i}
                   scope={scope}
+                  days={days}
                   eventId={event.id}
                 />
               ))}
-
-              <form action={addToPool} className="pl-tray-add">
-                <input type="hidden" name="eventId" value={event.id} />
-                <div style={{ flex: "1 1 100%" }}>
-                  <label className="label" htmlFor="blockLabel">
-                    An idea
-                  </label>
-                  <input
-                    className="field"
-                    id="blockLabel"
-                    name="blockLabel"
-                    placeholder="Something you might do"
-                    maxLength={120}
-                  />
-                </div>
-                <div style={{ flex: "1 1 6rem" }}>
-                  <label className="label" htmlFor="blockCost">
-                    Each, if it costs
-                  </label>
-                  <input
-                    className="field"
-                    id="blockCost"
-                    name="blockCost"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    placeholder="Optional"
-                  />
-                </div>
-                <button className="btn btn-sm" type="submit" style={{ minHeight: 40 }}>
-                  Put it in the tray
-                </button>
-              </form>
             </div>
-
-            {days.map((day, i) => (
-              <DayColumn
-                key={i}
-                trip={trip}
-                day={day}
-                index={i}
-                scope={scope}
-                days={days}
-                eventId={event.id}
-              />
-            ))}
-          </div>
+          </BoardCanvas>
         </Section>
 
         <p className="text-sm text-muted" style={{ maxWidth: "44rem" }}>
@@ -208,7 +223,12 @@ function DayColumn({
           const rowCost = row.reduce((sum, item) => sum + itemCost(item, scope), 0);
 
           return (
-            <div className="pl-row" key={slot ?? "anytime"}>
+            <DroppableRow
+              key={slot ?? "anytime"}
+              toDay={index}
+              toSlot={slot}
+              label={`Day ${index + 1}, ${rowName(slot).toLowerCase()}`}
+            >
               <div className="pl-row-head">
                 <span>{rowName(slot)}</span>
                 <span>{rowCost ? trip.money(rowCost) : row.length ? "free" : ""}</span>
@@ -217,19 +237,25 @@ function DayColumn({
               {row.length === 0 ? <p className="pl-row-empty">Nothing yet.</p> : null}
 
               {row.map((block) => (
-                <BlockCard
+                <DraggableBlock
                   key={block.id ?? `at-${items.indexOf(block)}`}
-                  trip={trip}
-                  block={block}
+                  label={block.label}
                   // A position in the day's own list, which is what the move action addresses. The row
                   // it is drawn in is a filter over that list, not a second place things live.
-                  from={{ day: index, index: items.indexOf(block) }}
-                  days={days}
-                  scope={scope}
-                  eventId={eventId}
-                />
+                  fromDay={index}
+                  fromIndex={items.indexOf(block)}
+                >
+                  <BlockCard
+                    trip={trip}
+                    block={block}
+                    from={{ day: index, index: items.indexOf(block) }}
+                    days={days}
+                    scope={scope}
+                    eventId={eventId}
+                  />
+                </DraggableBlock>
               ))}
-            </div>
+            </DroppableRow>
           );
         })}
       </div>
