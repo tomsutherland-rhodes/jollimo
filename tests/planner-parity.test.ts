@@ -71,9 +71,14 @@ describe.skipIf(!available)("the port against the prototype", () => {
   });
 
   it("agrees on the cost of every single day", () => {
+    // One deliberate difference, and it is not a drift. The prototype's dayTotal() sums the items and
+    // the room and leaves the daily buffer out, while its own budget page adds the buffer to every
+    // day — so the same day cost two different amounts on two pages of the same trip. The port puts
+    // the buffer in the day, which means the day figure and the budget page agree. Take it back off
+    // and the days match the prototype exactly.
     expect(mine.days.length).toBe(old.days.length);
     mine.days.forEach((day, i) => {
-      expect(mine.dayTotal(day), `day ${i + 1} total`).toBe(old.dayTotal(old.days[i]));
+      expect(mine.dayTotal(day) - mine.bufferPerDay, `day ${i + 1} total`).toBe(old.dayTotal(old.days[i]));
     });
   });
 

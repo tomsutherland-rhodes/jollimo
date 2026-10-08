@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PlannerEvent } from "@/lib/events";
 import { packFor, tripFor } from "@/lib/planner/fromEvent";
+import { buildTrip } from "@/lib/planner/trip";
 import { travelPlan, type TravelSeedInput } from "@/lib/planner/template";
 import { errorsOnly, validatePack } from "@/lib/planner/validate";
 import lisbon from "@trips/lisbon-porto/trip";
@@ -150,6 +151,62 @@ const event = (over: Partial<PlannerEvent> = {}): PlannerEvent => ({
   data: null,
   createdAt: "2026-01-01T00:00:00.000Z",
   ...over,
+});
+
+describe("what an event says about who is coming", () => {
+  it("takes the headcount from the event, not from the plan's copy of it", () => {
+    // Same reasoning as the dates: somebody typing a different number in the editor must move every
+    // per-person figure, and the plan's own copy would have gone stale.
+    expect(buildTrip(packFor(event({ headcount: 2 }))).people).toBe(2);
+    expect(buildTrip(packFor(event({ headcount: 5 }))).people).toBe(5);
+  });
+
+  it("counts one person as one person", () => {
+    // A solo trip used to become two: the floor of one friend in buildTrip() meant a party of one
+    // was a party of two, and a shared room was halved for somebody travelling alone.
+    const alone = buildTrip(packFor(event({ headcount: 1 })));
+    expect(alone.people).toBe(1);
+    expect(alone.totalGroup).toBe(alone.perPerson);
+  });
+
+  it("says nobody rather than dividing by nobody", () => {
+    // A headcount that has not been filled in yet must not put NaN in every figure.
+    const unsaid = buildTrip(packFor(event({ headcount: 0 })));
+    expect(unsaid.people).toBe(0);
+    expect(Number.isFinite(unsaid.perPerson)).toBe(true);
+  });
+
+  it("divides a room between however many the event says", () => {
+    const stored = {
+      slug: "x",
+      name: "x",
+      year: 2026,
+      startMonth: 4,
+      startDay: 2,
+      days: [
+        {
+          city: "Osaka",
+          title: "One",
+          items: [],
+          // A shared room says so, because that is what the editor writes when you tell it one.
+          lodging: { place: "Hotel", cost: 1000, basis: "once" },
+        },
+      ],
+      budget: {
+        categories: [{ id: "stay", label: "Accommodation", color: "#17756b", source: "lodging" }],
+      },
+    };
+
+    // Two people: the room is 1000 for the room, so 500 each.
+    const two = buildTrip(packFor(event({ headcount: 2, data: stored })));
+    expect(two.perPerson).toBe(500);
+    expect(two.totalGroup).toBe(1000);
+
+    // Four: 250 each, and the same 1000 for the party.
+    const four = buildTrip(packFor(event({ headcount: 4, data: stored })));
+    expect(four.perPerson).toBe(250);
+    expect(four.totalGroup).toBe(1000);
+  });
 });
 
 describe("an event, as the renderers want it", () => {

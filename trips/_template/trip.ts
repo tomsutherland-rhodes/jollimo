@@ -97,8 +97,11 @@ export default {
   /* ===================================================================== */
   /*  THE DAYS — the only required content                                 */
   /* ===================================================================== */
-  /*  All costs are PER PERSON.                                             */
-  /*  day.lodging.cost is the per-person share of the whole room.           */
+  /*  All costs are PER PERSON unless they say basis: 'once', which means   */
+  /*  the figure is the whole price and gets divided between the party — a  */
+  /*  room, a taxi, a guide. No basis means 'each', which is what a figure  */
+  /*  meant before the option existed; the app's editor proposes 'once' for */
+  /*  a new room, because that is usually what a room is.                   */
   /*  item.kind drives the timeline dot:                                    */
   /*      activity | food | transport | rest                                */
   /*  item.cat (optional) overrides which budget category it lands in.      */

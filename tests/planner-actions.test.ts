@@ -124,6 +124,7 @@ describe("saving a day", () => {
           note: "Nothing ambitious today.",
           lodgingPlace: "Hotel Grape",
           lodgingCost: "120",
+          lodgingBasis: "once",
           itemTime: ["11:00"],
           itemLabel: ["Land"],
           itemDetail: ["Terminal 1"],
@@ -141,8 +142,12 @@ describe("saving a day", () => {
     const days = (patch.data as { days: Record<string, unknown>[] }).days;
     expect(days).toHaveLength(3);
     expect(days[0]).toMatchObject({ city: "Osaka", title: "Arrive in Osaka", note: "Nothing ambitious today." });
-    expect(days[0].lodging).toEqual({ place: "Hotel Grape", cost: 120 });
-    expect(days[0].items).toEqual([{ time: "11:00", label: "Land", detail: "Terminal 1", cost: 0, kind: "transport" }]);
+    // A room with no basis said is shared, which is the default that stops accommodation being
+    // counted once per head.
+    expect(days[0].lodging).toEqual({ place: "Hotel Grape", cost: 120, basis: "once" });
+    expect(days[0].items).toEqual([
+      { time: "11:00", label: "Land", detail: "Terminal 1", cost: 0, basis: "each", kind: "transport" },
+    ]);
     // The other two days are the ones that were there.
     expect(days[1].title).toBeDefined();
     expect(days[2].title).toBeDefined();

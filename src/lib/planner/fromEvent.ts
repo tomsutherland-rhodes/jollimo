@@ -18,11 +18,19 @@ import type { Trip, TripPack } from "./types";
 //   people and emergency are dropped. Access belongs to the event, not to a blob inside it, and a
 //   template is copied into everybody's event — so neither block is ever allowed to travel in one.
 
-/** The plan a travel event renders from. */
+/**
+ * The plan a travel event renders from.
+ *
+ * The name, the dates, the length and how many people are coming all come from the event, because
+ * those are the event's and the plan's copy of them would go stale the moment somebody changed one.
+ * The length matters for how many days there are; the headcount matters for every per-person figure,
+ * and for how a shared cost is divided.
+ */
 export function packFor(event: PlannerEvent): TripPack {
   const stored = storedPlan(event);
   const c = currencyFor(event.currency);
   const [year, month, day] = event.date.split("-").map(Number);
+  const people = Math.max(0, Math.floor(event.headcount) || 0);
 
   return {
     ...stored,
@@ -34,6 +42,10 @@ export function packFor(event: PlannerEvent): TripPack {
     // The event's length wins. buildTrip() clamps this to the days that actually exist, so a plan
     // shorter than its dates shows the days it has rather than inventing any.
     dayCount: event.days,
+    // And its headcount. One of the people is you; the rest are the friends. A headcount of zero
+    // means nobody has said yet, and money.ts divides by one rather than by zero.
+    you: people > 0 ? 1 : 0,
+    friends: Math.max(0, people - 1),
     currency: { code: c.code, symbol: c.symbol, name: c.name },
     people: undefined,
     emergency: undefined,

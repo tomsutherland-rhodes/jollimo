@@ -22,6 +22,7 @@ export interface Problem {
 export const VALID_KINDS = ["activity", "food", "transport", "rest"] as const;
 export const VALID_OWNERS = ["all", "you", "friend", "shared"] as const;
 export const VALID_SOURCES = ["flights", "lodging", "buffer"] as const;
+export const VALID_BASES = ["each", "once"] as const;
 
 /** Lowers as it goes, so the check is the same for "Tom@Example.com" and "tom@example.com". */
 const looksLikeEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s).trim());
@@ -105,10 +106,22 @@ export function validatePack(pack: TripPack, opts: { slug?: string } = {}): Prob
     if (d.lodging?.place && places.size && !places.has(d.lodging.place)) {
       unknownPlaces.add(d.lodging.place);
     }
+    if (d.lodging?.basis && !(VALID_BASES as readonly string[]).includes(d.lodging.basis)) {
+      error(
+        `days[${i}].lodging.basis`,
+        `"${d.lodging.basis}" is not a basis. Use one of: ${VALID_BASES.join(", ")}. Omit it for a room, which is shared.`,
+      );
+    }
     (d.items || []).forEach((it, j) => {
       if (!it.label) error(`days[${i}].items[${j}]`, `Day ${n} item ${j + 1} has no label.`);
       if (it.cost != null && typeof it.cost !== "number") {
         error(`days[${i}].items[${j}].cost`, `Day ${n} item ${j + 1} has a cost that is not a number.`);
+      }
+      if (it.basis && !(VALID_BASES as readonly string[]).includes(it.basis)) {
+        error(
+          `days[${i}].items[${j}].basis`,
+          `Day ${n} item ${j + 1} has basis "${it.basis}". Use one of: ${VALID_BASES.join(", ")}.`,
+        );
       }
       if (it.kind && !(VALID_KINDS as readonly string[]).includes(it.kind)) {
         badKinds.push(`day ${n}: "${it.kind}"`);
@@ -151,6 +164,20 @@ export function validatePack(pack: TripPack, opts: { slug?: string } = {}): Prob
     }
     if (!cats.some((c) => !c.source)) {
       error("budget.categories", "Every category claims a source, so an item's own cost has nowhere to land. One category must have no source.");
+    }
+
+    // A fixed cost with no category claiming its source is money computeBudget() leaves out entirely:
+    // it is in the pack, the trip's total quietly does not include it, and nothing else would say so.
+    for (const [source, field] of [
+      ["flights", "flightsPerPerson"],
+      ["buffer", "bufferPerDay"],
+    ] as const) {
+      if (Number(pack.budget?.[field]) > 0 && !cats.some((c) => c.source === source)) {
+        error(
+          `budget.${field}`,
+          `There is ${field} to pay but no category with source "${source}", so the budget page would leave it out.`,
+        );
+      }
     }
   }
 

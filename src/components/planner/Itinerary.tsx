@@ -1,3 +1,4 @@
+import { isShared, itemBasis, lodgingBasis } from "@/lib/planner/money";
 import { citySpan } from "@/lib/planner/summary";
 import type { Trip, TripItem } from "@/lib/planner/types";
 import { DayControls } from "./DayControls";
@@ -93,6 +94,10 @@ export function Itinerary({ trip }: { trip: Trip }) {
                     <ul className="pl-tl">
                       {(day.items || []).map((it, j) => {
                         const cost = Number(it.cost) || 0;
+                        // A shared cost shows the price that was actually paid, marked, rather than
+                        // one person's share: the reader is looking at what the thing costs, and the
+                        // budget page is where it gets divided.
+                        const shared = isShared(itemBasis(it));
                         return (
                           <li key={j}>
                             <div className="pl-tl-time">{it.time || ""}</div>
@@ -104,6 +109,7 @@ export function Itinerary({ trip }: { trip: Trip }) {
                                 {it.label}
                                 <span className={`pl-tl-cost${cost > 0 ? "" : " is-free"}`}>
                                   {cost > 0 ? trip.money(cost) : "free"}
+                                  {cost > 0 && shared ? <span className="pl-tl-shared"> shared</span> : null}
                                 </span>
                               </div>
                               {it.detail ? <div className="pl-tl-detail">{it.detail}</div> : null}
@@ -122,7 +128,13 @@ export function Itinerary({ trip }: { trip: Trip }) {
                   {day.lodging ? (
                     <span>
                       Sleep: <b>{day.lodging.place}</b>
-                      {day.lodging.cost ? ` · ${trip.money(day.lodging.cost)} per person` : ""}
+                      {day.lodging.cost
+                        ? isShared(lodgingBasis(day.lodging))
+                          ? ` · ${trip.money(day.lodging.cost)} a night${
+                              trip.people > 1 ? `, split ${trip.people} ways` : ""
+                            }`
+                          : ` · ${trip.money(day.lodging.cost)} each a night`
+                        : ""}
                     </span>
                   ) : null}
                   <span style={{ marginLeft: "auto" }}>{(day.items || []).length} stops</span>

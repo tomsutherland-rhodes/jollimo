@@ -48,9 +48,27 @@ describe("the rows of a day", () => {
       }),
     );
     expect(items).toHaveLength(2);
-    expect(items[0]).toEqual({ time: "09:00", label: "Breakfast", detail: "Somewhere near", cost: 12, kind: "food" });
+    expect(items[0]).toEqual({
+      time: "09:00",
+      label: "Breakfast",
+      detail: "Somewhere near",
+      cost: 12,
+      // No basis field in the form means each, which is what every cost used to be.
+      basis: "each",
+      kind: "food",
+    });
     expect(items[1].detail).toBeUndefined();
     expect(items[1].cost).toBe(20);
+  });
+
+  it("reads who pays a cost, and treats anything else as each", () => {
+    const items = itemsFromForm(
+      form({
+        itemLabel: ["Room", "Dinner", "Taxi"],
+        itemBasis: ["once", "nonsense"],
+      }),
+    );
+    expect(items.map((i) => i.basis)).toEqual(["once", "each", "each"]);
   });
 
   it("treats a cleared label as a removed row", () => {

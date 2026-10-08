@@ -1,4 +1,5 @@
 import { DEFAULT_COPY } from "./copy";
+import { dayShare } from "./money";
 import type {
   DateStyle,
   Owner,
@@ -62,7 +63,10 @@ export function buildTrip(pack: TripPack): Trip {
   const name = pack.name || "Trip";
   const friendName = pack.friendName || "friend";
 
-  const friends = Math.max(1, pack.friends || 1);
+  // How many are coming. A pack that names nobody is one person rather than two: the old floor of
+  // one friend meant an event for one person counted as two, and with shared costs divided between
+  // them, that halved the price of every room.
+  const friends = Math.max(0, Math.floor(Number(pack.friends) || 0));
   const you = pack.you === 0 ? 0 : 1;
   const people = friends + you;
 
@@ -137,17 +141,19 @@ export function buildTrip(pack: TripPack): Trip {
   // Where an item's cost lands when neither its `cat` nor its `kind` names a real category.
   const defaultCat = (categories.filter((c) => !c.source)[0] || categories[0]).id;
 
-  const dayTotal = (day: TripDay): number => {
-    let sum = 0;
-    (day.items || []).forEach((i) => {
-      sum += Number(i.cost) || 0;
-    });
-    if (day.lodging && day.lodging.cost) sum += Number(day.lodging.cost) || 0;
-    return sum;
-  };
+  // What a day costs one person, with anything shared divided and the daily buffer included.
+  //
+  // money.ts decides the division, not this file: a room entered as its whole price must not be
+  // counted once per head here and once again on the budget page.
+  //
+  // The buffer is in here because the budget page's day-by-day figure has always included it, and
+  // leaving it out here made the same day cost two different amounts on two pages of the same trip.
+  // The trip total was right either way — it adds the buffer for the whole trip separately — which is
+  // exactly why nobody noticed.
+  const dayTotal = (day: TripDay): number => dayShare(day, people) + bufferPerDay;
 
   const perPerson = (() => {
-    let sum = flightsPerPerson + bufferPerDay * dayCount;
+    let sum = flightsPerPerson;
     days.forEach((d) => {
       sum += dayTotal(d);
     });

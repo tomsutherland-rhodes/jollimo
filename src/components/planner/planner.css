@@ -165,6 +165,9 @@
   padding: 0.05rem 0.42rem; border-radius: 6px; white-space: nowrap;
 }
 .pl-tl-cost.is-free { color: var(--color-accent-deep); background: var(--color-accent-soft); }
+/* The word after the figure on a shared cost. Not a badge: it qualifies the number, it is not a
+   separate thing. */
+.pl-tl-shared { color: var(--color-muted); font-weight: 500; }
 
 @media (max-width: 560px) {
   .pl-tl li { grid-template-columns: 58px 20px 1fr; gap: 0.2rem 0.5rem; }

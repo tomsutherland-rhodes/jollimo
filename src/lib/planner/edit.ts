@@ -4,9 +4,10 @@ import { moduleFor } from "@/lib/modules";
 import { getStore, type Event } from "@/lib/store";
 import { addDays, dayCountBetween, isDate } from "@/lib/dates";
 import { isCurrency } from "@/lib/currencies";
+import { isBasis } from "./money";
 import { storedPlan } from "./fromEvent";
 import { VALID_KINDS } from "./validate";
-import type { TripDay, TripItem, TripPack } from "./types";
+import type { ItemBasis, TripDay, TripItem, TripPack } from "./types";
 
 // Changing an event's plan.
 //
@@ -75,6 +76,7 @@ export function itemsFromForm(formData: FormData): TripItem[] {
   const details = formData.getAll("itemDetail").map(String);
   const costs = formData.getAll("itemCost").map(String);
   const kinds = formData.getAll("itemKind").map(String);
+  const bases = formData.getAll("itemBasis").map(String);
   const removed = new Set(formData.getAll("removeItem").map(Number));
 
   return labels
@@ -86,6 +88,9 @@ export function itemsFromForm(formData: FormData): TripItem[] {
       label,
       detail: details[i]?.trim() || undefined,
       cost: Number(costs[i]) || 0,
+      // Absent means "each", which is what every cost used to be, so a row written before this
+      // existed keeps meaning what it meant.
+      basis: isBasis(bases[i]) ? (bases[i] as ItemBasis) : "each",
       kind: (VALID_KINDS as readonly string[]).includes(kinds[i])
         ? (kinds[i] as TripItem["kind"])
         : "activity",
@@ -133,4 +138,24 @@ export function eventFields(formData: FormData, event: PlannerEvent): { patch: P
 /** The last day of a trip that runs for `days` from `date`. */
 export function endDateFor(date: string, days: number): string {
   return addDays(date, Math.max(0, days - 1));
+}
+
+/**
+ * The room, as a form gives it.
+ *
+ * The basis is the point of it: a room is one price for the room, so the editor offers "once" for a
+ * line that is being filled in — and "each" is there for the places that really do charge per head,
+ * a hostel bed or a per-person resort fee, and for every line that was here before this existed.
+ *
+ * An absent basis reads as "each" here, matching lodgingBasis(), so a form that somehow omits the
+ * field cannot quietly change what a price means.
+ */
+export function lodgingFromForm(formData: FormData, place: string): TripDay["lodging"] {
+  if (!place) return undefined;
+  const asked = String(formData.get("lodgingBasis") ?? "");
+  return {
+    place: place.slice(0, 160),
+    cost: Math.max(0, Math.round(Number(formData.get("lodgingCost") ?? 0)) || 0),
+    basis: isBasis(asked) ? (asked as ItemBasis) : "each",
+  };
 }

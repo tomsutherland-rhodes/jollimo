@@ -193,8 +193,11 @@ describe.each(PACKS.map((p) => [p.slug, p] as const))("contract: %s", (slug, pac
 
   it("adds the per-person total up the same way twice", () => {
     const T = buildTrip(pack);
+    // The daily buffer is inside dayTotal() rather than added on top of it: the itinerary's day
+    // figure and the budget page's day figure are the same number, and this test used to add the
+    // buffer a second time to compensate for the one place that left it out.
     const fromDays = T.days.reduce((sum, d) => sum + T.dayTotal(d), 0);
-    const expected = Math.round(T.flightsPerPerson + T.bufferPerDay * T.totalDays + fromDays);
+    const expected = Math.round(T.flightsPerPerson + fromDays);
     expect(T.perPerson).toBe(expected);
     expect(T.totalGroup).toBe(Math.round(T.perPerson * T.people));
   });

@@ -114,7 +114,7 @@ export function Budget({ trip }: { trip: Trip }) {
                   <tr>
                     <th scope="col">Travellers</th>
                     <th scope="col" className="pl-num">
-                      {b.lodgingCat?.label} (per person)
+                      {b.lodgingCat?.label} (per person, room divided)
                     </th>
                     <th scope="col" className="pl-num">
                       Everything else
@@ -324,7 +324,9 @@ function DayTable({ trip, b, cols, ground }: { trip: Trip; b: BudgetMath; cols: 
         <p style={{ fontSize: "0.85rem", color: "var(--color-muted)", marginTop: "0.8rem" }}>
           {b.flightsCat.label} ({trip.money(b.totals[b.flightsCat.id])} per person) sit outside the daily table.{" "}
           {b.lodgingCat
-            ? `Accommodation is the per-person share of the whole room, already divided by ${b.people}.`
+            ? `A room is priced for the room, so accommodation is the whole price divided by ${
+                b.people > 1 ? `${b.people} — one person's share of it` : "one"
+              }.`
             : ""}
         </p>
       ) : null}

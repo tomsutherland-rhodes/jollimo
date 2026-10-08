@@ -7,6 +7,7 @@ import {
   eventFields,
   fitDays,
   itemsFromForm,
+  lodgingFromForm,
   openForEdit,
   savePlan,
 } from "@/lib/planner/edit";
@@ -27,7 +28,6 @@ const edit = (id: string) => `/e/${id}/edit`;
 /** A day, as the form has it — with an optional row appended for "add". */
 function dayFromForm(formData: FormData, current: TripDay, extra?: TripItem): TripDay {
   const lodgingPlace = String(formData.get("lodgingPlace") ?? "").trim();
-  const lodgingCost = Math.round(Number(formData.get("lodgingCost") ?? 0)) || 0;
   const items = itemsFromForm(formData);
   if (extra) items.push(extra);
 
@@ -36,7 +36,7 @@ function dayFromForm(formData: FormData, current: TripDay, extra?: TripItem): Tr
     city: String(formData.get("city") ?? "").trim().slice(0, 80) || current.city,
     title: String(formData.get("title") ?? "").trim().slice(0, 120) || current.title,
     note: String(formData.get("note") ?? "").trim().slice(0, 600) || undefined,
-    lodging: lodgingPlace ? { place: lodgingPlace.slice(0, 160), cost: lodgingCost } : undefined,
+    lodging: lodgingFromForm(formData, lodgingPlace),
     items,
   };
 }
@@ -78,7 +78,7 @@ export async function addItem(formData: FormData) {
   if (!current) redirect(edit(eventId));
 
   const days = [...(pack.days ?? [])];
-  days[index] = dayFromForm(formData, current, { time: "", label: "", detail: "", cost: 0, kind: "activity" });
+  days[index] = dayFromForm(formData, current, { time: "", label: "", detail: "", cost: 0, basis: "each", kind: "activity" });
 
   await savePlan(eventId, { ...pack, days });
   redirect(`${edit(eventId)}#day-${index + 1}`);

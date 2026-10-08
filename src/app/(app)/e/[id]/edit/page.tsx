@@ -179,7 +179,7 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
                 </div>
                 <div className="flex-1 min-w-[8rem]">
                   <label className="label" htmlFor={`lodgingcost-${i}`}>
-                    Each, a night
+                    A night, the room
                   </label>
                   <input
                     className="field"
@@ -188,7 +188,25 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
                     type="number"
                     min="0"
                     defaultValue={day.lodging?.cost ?? ""}
+                    placeholder="The whole room"
                   />
+                </div>
+                <div className="flex-1 min-w-[8rem]">
+                  <label className="label" htmlFor={`lodgingbasis-${i}`}>
+                    Who pays
+                  </label>
+                  <select
+                    className="field"
+                    id={`lodgingbasis-${i}`}
+                    name="lodgingBasis"
+                    // A line that already has a price keeps the meaning it was given: no basis means
+                    // each, and this is not the place to change somebody's number behind their back.
+                    // A line being filled in for the first time gets the answer that is usually right.
+                    defaultValue={day.lodging?.basis ?? (day.lodging?.cost ? "each" : "once")}
+                  >
+                    <option value="once">shared</option>
+                    <option value="each">each</option>
+                  </select>
                 </div>
               </div>
 
@@ -237,7 +255,7 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
                     />
                     <select
                       className="field"
-                      style={{ minHeight: 40, width: "8.5rem", flex: "0 0 auto" }}
+                      style={{ minHeight: 40, width: "6.5rem", flex: "0 0 auto" }}
                       name="itemKind"
                       defaultValue={it.kind ?? "activity"}
                       aria-label={`Day ${i + 1}, item ${j + 1}, kind`}
@@ -247,6 +265,16 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
                           {k}
                         </option>
                       ))}
+                    </select>
+                    <select
+                      className="field"
+                      style={{ minHeight: 40, width: "6.5rem", flex: "0 0 auto" }}
+                      name="itemBasis"
+                      defaultValue={it.basis ?? "each"}
+                      aria-label={`Day ${i + 1}, item ${j + 1}, who pays: each of us, or shared`}
+                    >
+                      <option value="each">each</option>
+                      <option value="once">shared</option>
                     </select>
                     <button
                       className="btn btn-sm"
@@ -273,8 +301,10 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
                 <button className="btn" type="submit" formAction={deleteDay}>
                   Delete this day
                 </button>
-                <span className="text-sm text-muted ml-auto">
-                  Costs are per person, in {event.currency}. Leave one empty and it reads as free.
+                <span className="text-sm text-muted ml-auto" style={{ maxWidth: "34rem" }}>
+                  In {event.currency}. A cost marked <strong>each</strong> is paid by everybody; one
+                  marked <strong>shared</strong> is paid once and divided between you, which is what a
+                  room is. Leave one empty and it reads as free.
                 </span>
               </div>
             </form>

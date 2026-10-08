@@ -1,15 +1,19 @@
+import { itemShare, lodgingShare } from "./money";
 import type { CategorySource, Trip, TripCategory, TripDay } from "./types";
 
 // The budget maths, ported from computeBudget() in the prototype's engine/pages.js.
 //
 // Four rules decide where money lands, and they are the whole of it:
 //   source: 'flights'  -> budget.flightsPerPerson, a one-off, not attached to any day
-//   source: 'lodging'  -> the sum of day.lodging.cost
+//   source: 'lodging'  -> the sum of day.lodging.cost, divided between the party
 //   source: 'buffer'   -> budget.bufferPerDay, every day
 //   no source          -> itinerary items whose `cat` (or failing that `kind`) matches the id,
 //                         and anything unrecognised falls to the pack's default category
 //
 // An item with no cost, or a cost of zero, contributes nothing and never creates a category column.
+//
+// Every figure that comes out of here is per person, and a cost marked "once" is divided before it
+// is counted. So `total * people` is still the group total — see money.ts for the division.
 
 export interface BudgetDay {
   day: number;
@@ -65,15 +69,16 @@ export function computeBudget(T: Trip): Budget {
     });
 
     (day.items || []).forEach((it) => {
-      const cost = Number(it.cost) || 0;
+      // Per person, with a shared cost divided here rather than by whoever typed it in. See money.ts.
+      const cost = itemShare(it, T.people);
       if (!cost) return;
       let id = it.cat || it.kind || T.defaultCat;
       if (!Object.prototype.hasOwnProperty.call(bycat, id)) id = T.defaultCat;
       bycat[id] += cost;
     });
 
-    if (lodgingCat && day.lodging && day.lodging.cost) {
-      bycat[lodgingCat.id] += Number(day.lodging.cost) || 0;
+    if (lodgingCat && day.lodging) {
+      bycat[lodgingCat.id] += lodgingShare(day.lodging, T.people);
     }
     if (bufferCat && T.bufferPerDay) {
       bycat[bufferCat.id] += T.bufferPerDay;

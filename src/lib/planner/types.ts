@@ -12,6 +12,22 @@ export type Owner = "all" | "you" | "friend" | "shared";
 export type CategorySource = "flights" | "lodging" | "buffer";
 export type DateStyle = "long" | "medium" | "short" | "iso" | "weekday";
 
+/**
+ * Who pays a cost.
+ *
+ *   "each"  everybody pays it: a flight seat, a dinner, a ticket
+ *   "once"  paid once between everybody: a room, a taxi, a guide
+ *
+ * A shared cost is divided between the party the moment it is attributed, so every figure the app
+ * shows stays per person and the group total is still per person × people.
+ *
+ * Absent means "each", for an item and for a room alike. That is not an opinion about rooms — it is
+ * what a cost with no basis has always meant, and every figure stored before this existed was typed
+ * into a field labelled "each". Reading those as shared would quietly cut a price in five. The
+ * editor proposes "once" for a new room, which is usually right, and writes it down explicitly.
+ */
+export type ItemBasis = "each" | "once";
+
 export interface TripCategory {
   id: string;
   label: string;
@@ -24,8 +40,10 @@ export interface TripItem {
   time?: string;
   label: string;
   detail?: string;
-  /** Per person. */
+  /** The whole amount. Per person when basis is "each", shared when it is "once". */
   cost?: number;
+  /** Who pays it. Omitted means "each". See ItemBasis. */
+  basis?: ItemBasis;
   /** Drives the timeline dot, and the budget category when `cat` is absent. */
   kind?: ItemKind;
   /** Overrides which budget category this cost lands in. */
@@ -34,8 +52,10 @@ export interface TripItem {
 
 export interface TripLodging {
   place: string;
-  /** Per person, per night: your share of the whole room. */
+  /** The room, per night — the whole price, not one person's share of it. */
   cost?: number;
+  /** Omitted means "once", so the room is divided between the party rather than counted per head. */
+  basis?: ItemBasis;
 }
 
 export interface TripDay {

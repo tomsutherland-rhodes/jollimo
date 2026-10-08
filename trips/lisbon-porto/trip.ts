@@ -101,8 +101,12 @@ export default {
   /* ===================================================================== */
   /*  THE DAYS                                                             */
   /* ===================================================================== */
-  /*  All costs are PER PERSON.                                             */
-  /*  day.lodging.cost is the per-person share of the whole room.           */
+  /*  All costs are PER PERSON unless they say basis: 'once', which means   */
+  /*  the figure is the whole price and gets divided between the party.     */
+  /*  These lodging figures are one person's share of the room, so they say */
+  /*  basis: 'each' — which is also what a missing basis means. Write the   */
+  /*  room's real price and say 'once' instead, and the division is done    */
+  /*  for you.                                                              */
   /*  item.kind drives the timeline dot: activity | food | transport | rest  */
   /*  item.cat (optional) overrides which budget category it lands in.      */
   /* ===================================================================== */
@@ -114,7 +118,7 @@ export default {
       city: 'Lisbon',
       title: 'Land, drop bags, breathe',
       tags: ['Arrival', 'Slow start'],
-      lodging: { place: 'Alfama River Rooms', cost: 45 },
+      lodging: { place: 'Alfama River Rooms', cost: 45, basis: 'each' },
       note: 'Nothing ambitious today on purpose. Jet lag plus over-scheduling is how trips get ruined on day one.',
       items: [
         { time: '11:20', label: 'Land at Humberto Delgado Airport', detail: 'Terminal 1. Passport control has been running ~25 min lately.', cost: 0, kind: 'transport' },
@@ -130,7 +134,7 @@ export default {
       city: 'Lisbon',
       title: 'Bel\u00e9m and the river',
       tags: ['Museums', 'Pastries'],
-      lodging: { place: 'Alfama River Rooms', cost: 45 },
+      lodging: { place: 'Alfama River Rooms', cost: 45, basis: 'each' },
       note: 'Buy the Past\u00e9is de Bel\u00e9m at the counter inside and eat them standing up \u2014 the sit-down queue is 40 minutes longer.',
       items: [
         { time: '08:30', label: 'Tram 28 east to Bel\u00e9m', detail: 'Or the 15E from Pra\u00e7a da Figueira \u2014 faster and far less crowded than the 28.', cost: 2, kind: 'transport' },
@@ -146,7 +150,7 @@ export default {
       city: 'Sintra',
       title: 'Palaces in the hills',
       tags: ['Day trip', 'Big walking day'],
-      lodging: { place: 'Alfama River Rooms', cost: 45 },
+      lodging: { place: 'Alfama River Rooms', cost: 45, basis: 'each' },
       note: 'Book Pena Palace and Quinta da Regaleira online the week before \u2014 timed entry sells out in April. Trains run every 30 min from Rossio.',
       items: [
         { time: '07:40', label: 'Train from Rossio to Sintra', detail: '\u20ac4.80 return, 40 minutes, and it fills up \u2014 be on the platform early for a seat.', cost: 5, kind: 'transport' },
@@ -162,7 +166,7 @@ export default {
       city: 'Lisbon',
       title: 'South bank and the good seafood',
       tags: ['Food day', 'Ferry'],
-      lodging: { place: 'Alfama River Rooms', cost: 45 },
+      lodging: { place: 'Alfama River Rooms', cost: 45, basis: 'each' },
       note: 'This is the day the group will talk about afterwards. Say yes to whatever whole fish the waiter recommends.',
       items: [
         { time: '09:30', label: 'Slow morning, coffee at A Brasileira', detail: 'Nothing scheduled before 09:30 and that is deliberate.', cost: 4, kind: 'food' },
@@ -180,7 +184,7 @@ export default {
       city: 'Lisbon \u2192 Porto',
       title: 'Travel north',
       tags: ['Travel day'],
-      lodging: { place: 'Ribeira Loft Apartments', cost: 41 },
+      lodging: { place: 'Ribeira Loft Apartments', cost: 41, basis: 'each' },
       note: 'Train tickets on CP open 60 days out and the cheap fares vanish quickly \u2014 book them before anything else on this trip.',
       items: [
         { time: '08:30', label: 'Breakfast and pack', detail: 'Checkout is 11:00. Leave the bags at reception and go for a last walk.', cost: 7, kind: 'food' },
@@ -196,7 +200,7 @@ export default {
       city: 'Porto',
       title: 'The old town and the river',
       tags: ['Walking', 'Views'],
-      lodging: { place: 'Ribeira Loft Apartments', cost: 41 },
+      lodging: { place: 'Ribeira Loft Apartments', cost: 41, basis: 'each' },
       note: 'Buy a Livraria Lello ticket online \u2014 it includes a book credit and it is the only way to skip the street queue.',
       items: [
         { time: '09:00', label: 'S\u00e3o Bento Station azulejos', detail: 'Twenty thousand tiles in the entrance hall. Go early \u2014 by 10:00 it is a scrum of tour groups.', cost: 0, kind: 'activity' },
@@ -212,7 +216,7 @@ export default {
       city: 'Douro Valley',
       title: 'Vineyards and the river road',
       tags: ['Day trip', 'Wine'],
-      lodging: { place: 'Ribeira Loft Apartments', cost: 41 },
+      lodging: { place: 'Ribeira Loft Apartments', cost: 41, basis: 'each' },
       note: 'No driving after the tastings \u2014 the tour handles transport, and this is the one day not to try to do it cheaply yourself.',
       items: [
         { time: '08:15', label: 'Pickup from Ribeira', detail: 'Small-group van, eight people max. Confirm the meeting point the night before.', cost: 0, kind: 'transport' },
@@ -228,7 +232,7 @@ export default {
       city: 'Porto',
       title: 'Cellars, coast, and one last long dinner',
       tags: ['Port wine', 'Coast'],
-      lodging: { place: 'Ribeira Loft Apartments', cost: 41 },
+      lodging: { place: 'Ribeira Loft Apartments', cost: 41, basis: 'each' },
       note: 'Book the cellar tour a few days ahead. The last dinner is the one worth reserving properly \u2014 do it before you leave home.',
       items: [
         { time: '09:30', label: 'Slow breakfast, no alarm', detail: 'The last full day. Do not overfill it.', cost: 8, kind: 'food' },
@@ -244,7 +248,7 @@ export default {
       city: 'Porto',
       title: 'Slow last day in Porto',
       tags: ['No alarms', 'Last dinner'],
-      lodging: { place: 'Ribeira Loft Apartments', cost: 41 },
+      lodging: { place: 'Ribeira Loft Apartments', cost: 41, basis: 'each' },
       note: 'The only day with nothing booked before 11:00. If the weather turns, swap the afternoon for the Foz promenade and a long lunch instead.',
       items: [
         { time: '09:30', label: 'Coffee and a pastry, no plan', detail: 'A confeitaria in Ribeira. Sit outside even if it is cold \u2014 that is what the heaters are for.', cost: 7, kind: 'food' },
@@ -260,7 +264,7 @@ export default {
       city: 'Porto \u2192 Lisbon',
       title: 'The last morning, then home',
       tags: ['Departure'],
-      lodging: { place: 'Airport Hotel (final night)', cost: 30 },
+      lodging: { place: 'Airport Hotel (final night)', cost: 30, basis: 'each' },
       note: 'Nothing on this day is optional, so the plan is deliberately thin. The train to Lisbon is the one hard deadline.',
       items: [
         { time: '08:00', label: 'Breakfast at the apartment', detail: 'Finish whatever is left in the fridge. The airport is expensive for a sad sandwich.', cost: 6, kind: 'food' },

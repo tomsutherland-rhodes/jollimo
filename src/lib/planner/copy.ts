@@ -24,7 +24,7 @@ export const DEFAULT_COPY: TripCopy = {
     rules: null,
   },
   route: { title: "The route", desc: "Where you sleep, and for how long." },
-  cost: { title: "What it costs", desc: "Per person, split across everything." },
+  cost: { title: "What it costs", desc: "Per person. Anything shared — a room, a taxi — is divided between you first." },
   peek: { title: "The first few days", desc: "A taste of the plan.", count: 3 },
   itinerary: {
     title: "Day by day",
