@@ -1,0 +1,180 @@
+import { isSlot, type Slot, type TripItem, type TripPack } from "./types";
+
+// Blocks, rows and the one operation that moves one.
+//
+// A block is a thing on the plan: an activity, a meal, a train. Where it sits is two separate facts —
+// which day, and which part of that day — and either can be "not yet", which is what the tray is for.
+//
+// This file is the whole vocabulary of that, and the board and the drag are the only callers. Nothing
+// here does arithmetic: a block costs what money.ts says it costs, and where it sits does not change
+// that. The one thing it does change is which day's total it lands in, because that comes from the
+// day it is on.
+
+/** The rows of a day, in the order the board draws them. Null is a block on the day but at no time. */
+export const ROWS: (Slot | null)[] = [null, "morning", "afternoon", "evening"];
+
+/** Where a slot sits in that order. Anything unrecognised — and a missing slot — is the first row. */
+export function rowOrder(slot?: Slot | null): number {
+  const at = ROWS.indexOf(isSlot(slot) ? slot : null);
+  return at === -1 ? 0 : at;
+}
+
+/** What a row is called. Used by the board and by the move menu, so they cannot disagree. */
+export function rowName(slot: Slot | null): string {
+  if (slot === "morning") return "Morning";
+  if (slot === "afternoon") return "Afternoon";
+  if (slot === "evening") return "Evening";
+  return "Anytime";
+}
+
+/** A block's row. An unrecognised slot reads as no slot, the same way an unknown basis reads as each. */
+export function blockSlot(item: TripItem): Slot | null {
+  return isSlot(item.slot) ? item.slot : null;
+}
+
+/** The blocks of one row, in the order the day holds them. */
+export function blocksIn(items: readonly TripItem[] | undefined, slot: Slot | null): TripItem[] {
+  return (items ?? []).filter((item) => blockSlot(item) === slot);
+}
+
+/** The tray: blocks written down and not placed. Not a row of any day, and counted by nothing. */
+export function poolOf(pack: TripPack): TripItem[] {
+  return Array.isArray(pack.pool) ? pack.pool : [];
+}
+
+/** Where a block is, addressed by position rather than by id. See the note on TripItem.id. */
+export interface BlockRef {
+  day: number | "pool";
+  index: number;
+}
+
+export interface LocatedBlock {
+  block: TripItem;
+  day: number | "pool";
+  index: number;
+}
+
+/** The block at a position, or null when there is nothing there — the only way to address one. */
+export function locateBlock(pack: TripPack, ref: BlockRef): LocatedBlock | null {
+  if (ref.day === "pool") {
+    const block = poolOf(pack)[ref.index];
+    return block ? { block, day: "pool", index: ref.index } : null;
+  }
+  const day = (pack.days ?? [])[ref.day];
+  const block = day?.items?.[ref.index];
+  return block ? { block, day: ref.day, index: ref.index } : null;
+}
+
+/** Where a block is going: a day and a row, or the tray. `at` is a position within that row. */
+export interface BlockTarget {
+  day: number | "pool";
+  slot?: Slot | null;
+  /** Which block of the target row to land in front of. Missing means the end of the row. */
+  at?: number;
+}
+
+export type MoveOutcome =
+  | { ok: true; pack: TripPack; block: TripItem; from: LocatedBlock; to: BlockRef }
+  | { ok: false; why: "no-block" | "no-day" };
+
+/**
+ * One block, moved.
+ *
+ * The only operation the board performs, and it is deliberately the same one for every gesture: a
+ * menu, a drag, a tap-and-tap and a form all end up here. It moves rather than copying, keeps the
+ * block's identity and its time, and gives it one if it never had any — so a plan written before
+ * blocks had ids acquires them one move at a time.
+ *
+ * A day's blocks are kept in row order, so the itinerary below the board reads morning to evening
+ * rather than in whatever order somebody dragged things around.
+ */
+export function moveBlockInPack(pack: TripPack, from: BlockRef, to: BlockTarget): MoveOutcome {
+  const found = locateBlock(pack, from);
+  if (!found) return { ok: false, why: "no-block" };
+
+  const days = [...(pack.days ?? [])];
+  if (to.day !== "pool" && !days[to.day]) return { ok: false, why: "no-day" };
+
+  const block: TripItem = { ...found.block, id: found.block.id ?? newBlockId() };
+
+  // Out of where it was. The removal happens first so that the target position is a position in the
+  // list the block is no longer in — which is the fiddly case, and the same day is when it bites.
+  if (found.day === "pool") {
+    pack = { ...pack, pool: poolOf(pack).filter((_, i) => i !== found.index) };
+  } else {
+    const items = days[found.day].items ?? [];
+    days[found.day] = { ...days[found.day], items: items.filter((_, i) => i !== found.index) };
+    pack = { ...pack, days };
+  }
+
+  // In where it is going. The tray keeps no slot: a block taken off the plan remembers nothing about
+  // the row it was in, so putting it back is a decision rather than a default.
+  if (to.day === "pool") {
+    delete block.slot;
+    const pool = [...poolOf(pack), block];
+    pack = { ...pack, pool };
+    return { ok: true, pack, block, from: found, to: { day: "pool", index: pool.length - 1 } };
+  }
+
+  // The slot is decided by the row it was let go of, not by the time written on it. Rewriting
+  // somebody's 10:30 because the block landed in the afternoon would be the app editing their plan.
+  if (to.slot) block.slot = to.slot;
+  else delete block.slot;
+
+  const rest = days[to.day].items ?? [];
+  const at = insertAt(rest, to.slot ?? null, to.at);
+  const placed = [...rest.slice(0, at), block, ...rest.slice(at)];
+  days[to.day] = { ...days[to.day], items: placed };
+  pack = { ...pack, days };
+
+  return { ok: true, pack, block, from: found, to: { day: to.day, index: placed.indexOf(block) } };
+}
+
+/**
+ * Where a block lands in an array: in front of the row's nth block, or at the end of that row.
+ *
+ * "The end of the row" is after its LAST block in the day's own order rather than at the bottom of the
+ * day, so moving something into a row whose blocks are further down the list does not carry it past
+ * them. A day whose rows are interleaved is left interleaved: tidying somebody's order is not what
+ * they asked for by moving one block.
+ */
+function insertAt(items: readonly TripItem[], slot: Slot | null, at?: number): number {
+  const row = blocksIn(items, slot);
+  const anchor = at == null ? undefined : row[at];
+  if (anchor) {
+    const found = items.indexOf(anchor);
+    if (found !== -1) return found;
+  }
+
+  const last = row[row.length - 1];
+  if (last) return items.indexOf(last) + 1;
+
+  // An empty row has nothing to sit after, so it goes where that row belongs: in front of the first
+  // row that comes later in the day, or at the end when there is none.
+  const order = rowOrder(slot);
+  const firstLater = items.findIndex((item) => rowOrder(blockSlot(item)) > order);
+  return firstLater === -1 ? items.length : firstLater;
+}
+
+/** The slot an exact time falls in, so a block whose time and slot disagree can be pointed at. */
+export function slotForTime(time?: string | null): Slot | null {
+  const match = /^(\d{1,2}):(\d{2})/.exec(String(time ?? "").trim());
+  if (!match) return null;
+  const hour = Number(match[1]);
+  if (!Number.isFinite(hour) || hour > 23) return null;
+  if (hour < 12) return "morning";
+  if (hour < 17) return "afternoon";
+  return "evening";
+}
+
+/**
+ * A block's identity.
+ *
+ * Not derived from its position or its label: a block that is renamed or moved is the same block, and
+ * anything that has been said about it — who is in it, what it costs — stays with it. Only ever
+ * minted where there is no id, which is why the model tolerates a plan that predates them.
+ */
+export function newBlockId(): string {
+  const uuid = globalThis.crypto?.randomUUID?.();
+  return `block-${uuid ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`}`;
+}

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { EventTabs } from "@/components/planner/EventTabs";
 import { CURRENCIES } from "@/lib/currencies";
 import { VALID_KINDS } from "@/lib/planner/validate";
+import { ROWS, rowName } from "@/lib/planner/blocks";
 import { openForEdit } from "@/lib/planner/edit";
 import { eventMetadata } from "@/lib/planner/meta";
 import { rosterFor } from "@/lib/planner/sets";
@@ -369,6 +370,9 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
 
                 {(day.items ?? []).map((it, j) => (
                   <div key={j} className="flex gap-2 flex-wrap items-start mb-2">
+                    {/* The block's own identity, carried through the form so that renaming it or
+                        repricing it does not make it a different block. */}
+                    <input type="hidden" name="itemId" value={it.id ?? ""} />
                     <input
                       className="field"
                       style={{ minHeight: 40, width: "6rem", flex: "0 0 auto" }}
@@ -377,6 +381,19 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
                       placeholder="09:00"
                       aria-label={`Day ${i + 1}, item ${j + 1}, time`}
                     />
+                    <select
+                      className="field"
+                      style={{ minHeight: 40, width: "7rem", flex: "0 0 auto" }}
+                      name="itemSlot"
+                      defaultValue={it.slot ?? ""}
+                      aria-label={`Day ${i + 1}, item ${j + 1}, which part of the day`}
+                    >
+                      {ROWS.map((row) => (
+                        <option key={row ?? "anytime"} value={row ?? ""}>
+                          {rowName(row)}
+                        </option>
+                      ))}
+                    </select>
                     <input
                       className="field"
                       style={{ minHeight: 40, flex: "3 1 14rem" }}
@@ -463,8 +480,8 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
                 <span className="text-sm text-muted ml-auto" style={{ maxWidth: "34rem" }}>
                   In {event.currency}. A cost marked <strong>each</strong> is paid by everybody; one
                   marked <strong>shared</strong> is paid once and divided between them, which is what a
-                  room is. Open <strong>who it is for</strong> to put a line on some of the trip only.
-                  Leave a cost empty and it reads as free.
+                  room is. <strong>Anytime</strong> is a thing on the day with no time of its own.
+                  Open <strong>who it is for</strong> to put a line on some of the trip only.
                 </span>
               </div>
             </form>

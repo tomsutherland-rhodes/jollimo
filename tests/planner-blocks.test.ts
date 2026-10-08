@@ -1,0 +1,283 @@
+import { describe, expect, it } from "vitest";
+import {
+  ROWS,
+  blockSlot,
+  blocksIn,
+  locateBlock,
+  moveBlockInPack,
+  poolOf,
+  rowName,
+  slotForTime,
+  type BlockRef,
+  type BlockTarget,
+} from "@/lib/planner/blocks";
+import { computeBudget } from "@/lib/planner/budget";
+import { buildTrip } from "@/lib/planner/trip";
+import { validatePack } from "@/lib/planner/validate";
+import type { TripItem, TripPack } from "@/lib/planner/types";
+
+// The board's one operation, without a browser and without a gesture.
+//
+// A move is the thing every gesture ends up doing, so this is where the rules live: what keeps its
+// identity, what keeps its time, where a block lands when it is let go, and — the one that would be
+// expensive to get wrong — that a block in the tray is counted by nothing.
+
+const block = (label: string, over: Partial<TripItem> = {}): TripItem => ({ id: `id-${label}`, label, ...over });
+
+const pack = (over: Partial<TripPack> = {}): TripPack => ({
+  slug: "weekend",
+  name: "A weekend away",
+  year: 2026,
+  startMonth: 5,
+  startDay: 15,
+  friends: 3,
+  you: 1,
+  currency: { code: "ZAR", symbol: "R", name: "rand" },
+  budget: {
+    categories: [
+      { id: "stay", label: "Accommodation", color: "#17756b", source: "lodging" },
+      { id: "fun", label: "Fun", color: "#654321" },
+    ],
+  },
+  days: [
+    {
+      city: "First base",
+      title: "Friday",
+      items: [block("Arrive", { time: "17:00", slot: "evening", cost: 100, kind: "transport" })],
+    },
+    {
+      city: "First base",
+      title: "Saturday",
+      items: [
+        block("The long walk", { time: "09:30", slot: "morning", cost: 200, kind: "activity" }),
+        block("Wine tasting", { cost: 300, kind: "food", basis: "once" }),
+      ],
+    },
+  ],
+  ...over,
+});
+
+/** A move that must work, so the tests below are about what it did rather than whether it did it. */
+function moved(p: TripPack, from: BlockRef, to: BlockTarget): TripPack {
+  const outcome = moveBlockInPack(p, from, to);
+  if (!outcome.ok) throw new Error(`refused: ${outcome.why}`);
+  return outcome.pack;
+}
+
+const labels = (items: readonly TripItem[] | undefined) => (items ?? []).map((item) => item.label);
+
+/* ------------------------------------------------------------------------ rows */
+
+describe("the rows of a day", () => {
+  it("puts a block in the row its slot names, and an unknown slot in Anytime", () => {
+    const items = [
+      block("Walk", { slot: "morning" }),
+      block("Lunch", { slot: "afternoon" }),
+      block("Dinner", { slot: "evening" }),
+      block("Firewood"),
+      block("Odd", { slot: "nonsense" as never }),
+    ];
+    expect(labels(blocksIn(items, "morning"))).toEqual(["Walk"]);
+    expect(labels(blocksIn(items, "afternoon"))).toEqual(["Lunch"]);
+    expect(labels(blocksIn(items, null))).toEqual(["Firewood", "Odd"]);
+    expect(blockSlot(items[3])).toBeNull();
+  });
+
+  it("names its rows, in the order the board draws them", () => {
+    expect(ROWS.map(rowName)).toEqual(["Anytime", "Morning", "Afternoon", "Evening"]);
+  });
+
+  it("reads which row a time falls in, and refuses to guess at one it cannot read", () => {
+    expect(slotForTime("09:30")).toBe("morning");
+    expect(slotForTime("11:59")).toBe("morning");
+    expect(slotForTime("12:00")).toBe("afternoon");
+    expect(slotForTime("16:59")).toBe("afternoon");
+    expect(slotForTime("17:00")).toBe("evening");
+    expect(slotForTime("23:45")).toBe("evening");
+    expect(slotForTime("")).toBeNull();
+    expect(slotForTime(undefined)).toBeNull();
+    expect(slotForTime("sometime")).toBeNull();
+    expect(slotForTime("99:00")).toBeNull();
+  });
+});
+
+/* ----------------------------------------------------------------------- moves */
+
+describe("moving a block", () => {
+  it("moves it to another day and the row it was let go of", () => {
+    const after = moved(pack(), { day: 0, index: 0 }, { day: 1, slot: "afternoon" });
+    expect(labels(after.days[0].items)).toEqual([]);
+    expect(labels(after.days[1].items)).toEqual(["The long walk", "Wine tasting", "Arrive"]);
+    expect(after.days[1].items[2].slot).toBe("afternoon");
+  });
+
+  it("keeps the day's own order, and lands the block at the end of the row it joined", () => {
+    const after = moved(pack(), { day: 0, index: 0 }, { day: 1, slot: "morning" });
+    // Arrive joined Saturday's morning, so it lands after the walk — the last block of that row —
+    // rather than at the bottom of the day. The wine tasting has no slot and keeps its place.
+    expect(labels(after.days[1].items)).toEqual(["The long walk", "Arrive", "Wine tasting"]);
+    expect(blocksIn(after.days[1].items, "morning").map((b) => b.label)).toEqual(["The long walk", "Arrive"]);
+  });
+
+  it("lands it in front of the block it was dropped on, when the drop says which", () => {
+    const after = moved(pack(), { day: 0, index: 0 }, { day: 1, slot: "evening", at: 0 });
+    expect(labels(after.days[1].items)).toEqual(["The long walk", "Wine tasting", "Arrive"]);
+    // …and at the front of that row, which is the same as the end here because the row was empty.
+    expect(after.days[1].items[2].slot).toBe("evening");
+  });
+
+  it("reorders inside one day without losing or duplicating the block", () => {
+    const withTwo = {
+      ...pack(),
+      days: [
+        {
+          city: "First base",
+          title: "Saturday",
+          items: [block("A", { slot: "morning" }), block("B", { slot: "morning" }), block("C", { slot: "morning" })],
+        },
+      ],
+    };
+    const after = moved(withTwo, { day: 0, index: 2 }, { day: 0, slot: "morning", at: 0 });
+    expect(labels(after.days[0].items)).toEqual(["C", "A", "B"]);
+    expect(after.days[0].items).toHaveLength(3);
+  });
+
+  it("keeps the time written on it, because the row is not the time", () => {
+    // Somebody who drags the 09:30 walk into the afternoon has said two things, and the app does not
+    // get to decide which of them they meant. The board points the disagreement out instead.
+    const after = moved(pack(), { day: 1, index: 0 }, { day: 1, slot: "evening" });
+    const walk = after.days[1].items.find((item) => item.label === "The long walk");
+    expect(walk?.time).toBe("09:30");
+    expect(walk?.slot).toBe("evening");
+  });
+
+  it("keeps a block's identity, and gives one to a block that never had any", () => {
+    const after = moved(pack(), { day: 1, index: 0 }, { day: 0, slot: "morning" });
+    expect(after.days[0].items.find((item) => item.label === "The long walk")?.id).toBe("id-The long walk");
+
+    const nameless: TripPack = {
+      ...pack(),
+      days: [{ city: "x", title: "one", items: [{ label: "No id" }] }],
+    };
+    const given = moved(nameless, { day: 0, index: 0 }, { day: 0, slot: "morning" });
+    expect(given.days[0].items[0].id).toMatch(/^block-/);
+  });
+
+  it("takes a block off the plan and into the tray, remembering nothing about the row", () => {
+    const after = moved(pack(), { day: 1, index: 0 }, { day: "pool" });
+    expect(labels(after.days[1].items)).toEqual(["Wine tasting"]);
+    expect(labels(poolOf(after))).toEqual(["The long walk"]);
+    expect(poolOf(after)[0].slot).toBeUndefined();
+  });
+
+  it("puts a tray block back on a day", () => {
+    const withTray = { ...pack(), pool: [block("A swim", { cost: 50 })] };
+    const after = moved(withTray, { day: "pool", index: 0 }, { day: 1, slot: "afternoon" });
+    expect(poolOf(after)).toEqual([]);
+    expect(labels(after.days[1].items)).toEqual(["The long walk", "Wine tasting", "A swim"]);
+    expect(after.days[1].items[2].slot).toBe("afternoon");
+    expect(blocksIn(after.days[1].items, "afternoon").map((b) => b.label)).toEqual(["A swim"]);
+  });
+
+  it("says why it did nothing rather than moving the wrong block", () => {
+    expect(moveBlockInPack(pack(), { day: 5, index: 0 }, { day: 0, slot: null })).toEqual({
+      ok: false,
+      why: "no-block",
+    });
+    expect(moveBlockInPack(pack(), { day: 0, index: 9 }, { day: 0, slot: null })).toEqual({
+      ok: false,
+      why: "no-block",
+    });
+    expect(moveBlockInPack(pack(), { day: "pool", index: 0 }, { day: 0, slot: null })).toEqual({
+      ok: false,
+      why: "no-block",
+    });
+    expect(moveBlockInPack(pack(), { day: 0, index: 0 }, { day: 7, slot: "morning" })).toEqual({
+      ok: false,
+      why: "no-day",
+    });
+  });
+
+  it("finds a block where it says it is", () => {
+    const p = pack();
+    expect(locateBlock(p, { day: 1, index: 1 })?.block.label).toBe("Wine tasting");
+    expect(locateBlock(p, { day: "pool", index: 0 })).toBeNull();
+  });
+});
+
+/* ----------------------------------------------------------------------- money */
+
+describe("what the tray costs", () => {
+  it("nothing at all, and the pages agree about it", () => {
+    // The whole point of a tray is that an idea can be written down before it is planned, so it must
+    // not move a single figure. If this ever fails, somebody's budget says something they did not
+    // agree to.
+    const without = buildTrip(pack());
+    const withTray = buildTrip({ ...pack(), pool: [block("A swim", { cost: 5000 }), block("A spa")] });
+
+    expect(withTray.perPerson).toBe(without.perPerson);
+    expect(withTray.totalGroup).toBe(without.totalGroup);
+    expect(withTray.people).toBe(without.people);
+    expect(computeBudget(withTray).total).toBe(computeBudget(without).total);
+    expect(computeBudget(withTray).groupTotal).toBe(computeBudget(without).groupTotal);
+    expect(withTray.days.map(without.dayTotal)).toEqual(without.days.map(without.dayTotal));
+  });
+
+  it("costs what it says the moment it is placed, and not a cent before", () => {
+    const base = pack();
+    const before = computeBudget(buildTrip(base)).total;
+
+    const placed = moved(base, { day: 1, index: 1 }, { day: "pool" });
+    const withTrayOnly = computeBudget(buildTrip(placed)).total;
+    // Moving the wine tasting off the plan takes its 300 with it: it was shared between four.
+    expect(withTrayOnly).toBeLessThan(before);
+
+    const back = moved(placed, { day: "pool", index: 0 }, { day: 1, slot: "afternoon" });
+    expect(computeBudget(buildTrip(back)).total).toBe(before);
+  });
+});
+
+/* -------------------------------------------------------------------- validity */
+
+describe("what validate says about blocks", () => {
+  it("accepts a tray of unpriced ideas", () => {
+    const quiet = { ...pack(), pool: [block("Maybe a swim"), block("Maybe a spa", { cost: 0 })] };
+    expect(validatePack(quiet).filter((p) => p.level === "error")).toEqual([]);
+  });
+
+  it("refuses a tray block with no label, a bad slot, or a cost that is not a number", () => {
+    const bad: TripPack = {
+      ...pack(),
+      pool: [
+        { id: "a", label: "" },
+        { id: "b", label: "Swim", slot: "dawn" as never },
+        { id: "c", label: "Spa", cost: "lots" as never },
+        { id: "d", label: "Sauna", kind: "nonsense" as never },
+      ],
+    };
+    const said = validatePack(bad).map((p) => `${p.where}: ${p.message}`).join("\n");
+    expect(said).toContain("pool[0]: A block in the tray has no label.");
+    expect(said).toContain("pool[1].slot");
+    expect(said).toContain("pool[2].cost");
+    expect(said).toContain("pool[3].kind");
+  });
+
+  it("refuses the same block being in two places", () => {
+    const twice: TripPack = {
+      ...pack(),
+      pool: [block("Arrive", { cost: 0 })],
+    };
+    const said = validatePack(twice).map((p) => `${p.where}: ${p.message}`).join("\n");
+    expect(said).toContain("the same id as");
+  });
+
+  it("points out a time that disagrees with the row it sits in, without calling it wrong", () => {
+    const crossed: TripPack = {
+      ...pack(),
+      days: [{ city: "x", title: "one", items: [block("Walk", { time: "09:30", slot: "evening" })] }],
+    };
+    const problems = validatePack(crossed);
+    expect(problems.filter((p) => p.level === "error")).toEqual([]);
+    expect(problems.map((p) => p.message).join("\n")).toContain("which is in the morning, but it sits in the evening");
+  });
+});

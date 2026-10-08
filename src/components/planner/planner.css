@@ -287,3 +287,34 @@
   .pl-link-list .lk-main a::after { content: " (" attr(href) ")"; font-weight: 400; font-size: 0.85em; color: #555; }
   .pl-tl li { break-inside: avoid; }
 }
+
+/* ------------------------------------------------------------------- the board
+ *
+ * A tray of blocks that are not on the plan yet, then a column per day. Days across, rows down the
+ * column, and the unit is "Saturday afternoon" rather than an hour ¡ª see lib/planner/blocks.ts for
+ * why. Every block is a card with one menu on it, which is where a move starts whether the person is
+ * dragging it, tapping it or filling the form in.
+ */
+.pl-board { display: flex; gap: 1rem; align-items: flex-start; overflow-x: auto; padding: 0.2rem 0.2rem 0.9rem; }
+.pl-board-col { flex: 0 0 290px; }
+.pl-board-col.is-tray { flex: 0 0 250px; }
+.pl-board-head { margin-bottom: 0.7rem; }
+.pl-board-head h3 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; font-size: 1.06rem; margin: 0 0 0.15rem; }
+.pl-board-rows { display: grid; gap: 0.6rem; }
+.pl-row { border: 1px solid var(--color-rule); border-radius: 12px; padding: 0.5rem 0.6rem 0.6rem; background: var(--color-surface); }
+.pl-row-head { display: flex; justify-content: space-between; gap: 0.5rem; align-items: baseline; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.11em; color: var(--color-muted); font-weight: 700; margin-bottom: 0.4rem; }
+.pl-row-empty { font-size: 0.85rem; color: var(--color-muted); margin: 0; }
+.pl-block { border: 1px solid var(--color-hairline); border-radius: 11px; background: var(--color-surface-lift); padding: 0.55rem 0.65rem; margin-bottom: 0.45rem; }
+.pl-block:last-child { margin-bottom: 0; }
+.pl-block-top { display: flex; gap: 0.6rem; align-items: baseline; }
+.pl-block-label { font-weight: 650; flex: 1; min-width: 0; }
+.pl-block-cost { font-variant-numeric: tabular-nums; font-weight: 650; color: var(--color-ink-soft); white-space: nowrap; }
+.pl-block-meta { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; margin-top: 0.35rem; font-size: 0.8rem; color: var(--color-muted); }
+.pl-block-move { margin-top: 0.45rem; }
+.pl-block-move > summary { font-size: 0.8rem; color: var(--color-muted); cursor: pointer; font-weight: 600; }
+.pl-block-move[open] > summary { color: var(--color-accent-deep); }
+.pl-move-form { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: flex-end; margin-top: 0.5rem; }
+.pl-move-form .field { min-height: 40px; font-size: 0.88rem; }
+.pl-move-form .label { font-size: 0.72rem; }
+.pl-tray-add { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: flex-end; margin-top: 0.8rem; border-top: 1px solid var(--color-rule); padding-top: 0.8rem; }
+.pl-tray-forget { margin-top: 0.45rem; }

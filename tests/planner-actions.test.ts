@@ -145,12 +145,43 @@ describe("saving a day", () => {
     // A room with no basis said is shared, which is the default that stops accommodation being
     // counted once per head.
     expect(days[0].lodging).toEqual({ place: "Hotel Grape", cost: 120, basis: "once" });
-    expect(days[0].items).toEqual([
-      { time: "11:00", label: "Land", detail: "Terminal 1", cost: 0, basis: "each", kind: "transport" },
-    ]);
+    expect(days[0].items).toHaveLength(1);
+    expect(days[0].items[0]).toMatchObject({
+      time: "11:00",
+      label: "Land",
+      detail: "Terminal 1",
+      cost: 0,
+      basis: "each",
+      kind: "transport",
+    });
+    // A block that never had an id is given one the moment its day is saved, which is how a plan
+    // written before blocks had identities acquires them.
+    expect(String(days[0].items[0].id)).toMatch(/^block-/);
     // The other two days are the ones that were there.
     expect(days[1].title).toBeDefined();
     expect(days[2].title).toBeDefined();
+  });
+
+  it("keeps a block's identity when its row is saved again", async () => {
+    // The id is what makes a move a move: without it, renaming a block here would make it a different
+    // block to the board, and everything the board knows about where it has been would go with it.
+    await landedOn(() =>
+      saveDay(
+        form({ eventId: "e1", day: "0", title: "One", city: "A", itemId: ["block-keep-me"], itemLabel: ["Renamed"] }),
+      ),
+    );
+    const days = (h.updates[0].patch.data as { days: { items: { id?: string; label: string }[] }[] }).days;
+    expect(days[0].items[0]).toMatchObject({ id: "block-keep-me", label: "Renamed" });
+  });
+
+  it("puts a block in the part of the day the form says", async () => {
+    await landedOn(() =>
+      saveDay(
+        form({ eventId: "e1", day: "0", title: "One", city: "A", itemLabel: ["Walk"], itemSlot: ["morning"] }),
+      ),
+    );
+    const days = (h.updates[0].patch.data as { days: { items: { slot?: string }[] }[] }).days;
+    expect(days[0].items[0].slot).toBe("morning");
   });
 
   it("does not touch the event's own columns when only a day changed", async () => {

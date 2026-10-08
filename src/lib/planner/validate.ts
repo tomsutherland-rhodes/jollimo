@@ -1,4 +1,5 @@
-import type { TripPack } from "./types";
+import { SLOTS, type TripItem, type TripPack } from "./types";
+import { slotForTime } from "./blocks";
 
 // What a pack must get right, as a function rather than as assertions buried in a test file.
 //
@@ -23,6 +24,7 @@ export const VALID_KINDS = ["activity", "food", "transport", "rest"] as const;
 export const VALID_OWNERS = ["all", "you", "friend", "shared"] as const;
 export const VALID_SOURCES = ["flights", "lodging", "buffer"] as const;
 export const VALID_BASES = ["each", "once"] as const;
+export const VALID_SLOTS = SLOTS;
 
 /** Lowers as it goes, so the check is the same for "Tom@Example.com" and "tom@example.com". */
 const looksLikeEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s).trim());
@@ -183,6 +185,21 @@ export function validatePack(pack: TripPack, opts: { slug?: string } = {}): Prob
           `Day ${n} item ${j + 1} has basis "${it.basis}". Use one of: ${VALID_BASES.join(", ")}.`,
         );
       }
+      if (it.slot && !(VALID_SLOTS as readonly string[]).includes(it.slot)) {
+        error(
+          `days[${i}].items[${j}].slot`,
+          `Day ${n} item ${j + 1} has slot "${it.slot}". Use one of: ${VALID_SLOTS.join(", ")}, or leave it out for a thing on the day with no time of its own.`,
+        );
+      }
+      // A time and a slot are two answers to the same question, and a plan can hold both. The board
+      // shows the disagreement rather than picking one, so this says it out loud too.
+      const belongs = slotForTime(it.time);
+      if (it.slot && belongs && belongs !== it.slot) {
+        warn(
+          `days[${i}].items[${j}].slot`,
+          `Day ${n} item ${j + 1} is at ${it.time}, which is in the ${belongs}, but it sits in the ${it.slot}.`,
+        );
+      }
       checkScope(`days[${i}].items[${j}].participants`, it.participants);
       if (it.kind && !(VALID_KINDS as readonly string[]).includes(it.kind)) {
         badKinds.push(`day ${n}: "${it.kind}"`);
@@ -193,6 +210,45 @@ export function validatePack(pack: TripPack, opts: { slug?: string } = {}): Prob
         warn(`days[${i}].items[${j}].cat`, `"${it.cat}" is not one of the pack's categories, so this cost falls to the default one.`);
       }
     });
+  });
+
+  /* ------------------------------------------------------------------ the tray */
+  //
+  // Blocks written down and not placed. Held to the same standard as a block on a day — a label, a
+  // cost that is a number, a slot the app knows — because they become one the moment somebody moves
+  // them. What is deliberately not checked is that they cost anything: an unpriced idea is what a
+  // tray is for.
+  (pack.pool ?? []).forEach((block, i) => {
+    if (!block.label) error(`pool[${i}]`, "A block in the tray has no label.");
+    if (block.cost != null && typeof block.cost !== "number") {
+      error(`pool[${i}].cost`, "A block in the tray has a cost that is not a number.");
+    }
+    if (block.slot && !(VALID_SLOTS as readonly string[]).includes(block.slot)) {
+      error(`pool[${i}].slot`, `"${block.slot}" is not a slot. Use one of: ${VALID_SLOTS.join(", ")}.`);
+    }
+    if (block.kind && !(VALID_KINDS as readonly string[]).includes(block.kind)) {
+      error(`pool[${i}].kind`, `"${block.kind}" is not a kind. Use one of: ${VALID_KINDS.join(", ")}.`);
+    }
+    checkScope(`pool[${i}].participants`, block.participants);
+  });
+
+  // One block, one place. An id that appears twice means a move would take the wrong one, and the
+  // board addresses blocks by position precisely because a plan can predate ids — so a duplicate is
+  // a mistake worth catching rather than a state worth tolerating.
+  const blockIds: { id: string; where: string }[] = [];
+  days.forEach((d, i) => {
+    (d.items ?? []).forEach((it: TripItem, j) => {
+      if (it.id) blockIds.push({ id: it.id, where: `days[${i}].items[${j}]` });
+    });
+  });
+  (pack.pool ?? []).forEach((block, i) => {
+    if (block.id) blockIds.push({ id: block.id, where: `pool[${i}]` });
+  });
+  const firstSeen = new Map<string, string>();
+  blockIds.forEach(({ id, where }) => {
+    const seen = firstSeen.get(id);
+    if (seen) error(where, `This block has the same id as ${seen}, so the two are one block as far as a move is concerned.`);
+    else firstSeen.set(id, where);
   });
 
   (pack.packing ?? []).forEach((category, i) => category.items.forEach((item, j) =>

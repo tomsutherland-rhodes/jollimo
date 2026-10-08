@@ -1,0 +1,353 @@
+import type { Metadata } from "next";
+import { EventTabs } from "@/components/planner/EventTabs";
+import { PageHero, Section } from "@/components/planner/shell";
+import { openForEdit } from "@/lib/planner/edit";
+import { ROWS, blockSlot, blocksIn, poolOf, rowName, slotForTime } from "@/lib/planner/blocks";
+import { tripFor } from "@/lib/planner/fromEvent";
+import { eventMetadata } from "@/lib/planner/meta";
+import { itemCost } from "@/lib/planner/money";
+import { scopeFor } from "@/lib/planner/sets";
+import { moduleFor } from "@/lib/modules";
+import type { Trip, TripDay, TripItem } from "@/lib/planner/types";
+import { addToPool, forgetBlock, moveBlock } from "../edit/actions";
+
+// The board: the plan as blocks you can move around.
+//
+// Days across, rows down — Anytime, Morning, Afternoon, Evening — and a tray on the left for the
+// ideas that have no day yet. A block is a thing in its own right: it has an id, it keeps its cost and
+// the people it is for wherever it goes, and moving it is one operation with one implementation
+// (lib/planner/blocks.ts) whichever gesture asks for it.
+//
+// What this page is NOT is the only way to do anything. Every move it offers is a form, so it works
+// with no JavaScript, on a keyboard, and with a single pointer — which is WCAG 2.5.7's requirement
+// and also the thing that made this page testable. The drag that will sit on top of it is a shortcut
+// over these forms, not a replacement for them.
+//
+// Nothing here does arithmetic. A block costs what money.ts says it costs, in the day it is on; a
+// block in the tray is on no day, so it is in no total, and the tray says so rather than leaving
+// somebody to wonder.
+
+const ERRORS: Record<string, string> = {
+  "no-block":
+    "That block is not where this page thought it was, so nothing was moved. Somebody may have moved it, or the page may be out of date.",
+  "no-day": "That day is not on this event any more, so nothing was moved.",
+  "nothing-to-add": "An idea needs a name before it can go in the tray.",
+};
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  return eventMetadata(id, "board");
+}
+
+export default async function BoardPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ err?: string }>;
+}) {
+  const { id } = await params;
+  const { err } = await searchParams;
+
+  const { event, pack } = await openForEdit(id);
+  const mod = moduleFor(event.module);
+  // The stored plan is what the forms address by position; the trip is where the money and the dates
+  // come from. They are the same days — packFor() folds the event's own name and dates over the plan
+  // — so a block's position means the same thing to both.
+  const trip = tripFor(event);
+  const scope = scopeFor(pack);
+  const days = pack.days ?? [];
+  const pool = poolOf(pack);
+
+  return (
+    <>
+      <EventTabs event={event} mod={mod} current="board" />
+
+      <PageHero
+        eyebrow="The plan"
+        title="Blocks"
+        lede={
+          <>
+            Everything on the trip is a block. Move one to another day or another part of the day, or
+            leave it in the tray until you know.{" "}
+            {trip.money(trip.perPerson)} each so far, across {trip.totalDays}{" "}
+            {trip.totalDays === 1 ? "day" : "days"}.
+          </>
+        }
+      />
+
+      <div className="pl-wrap" style={{ paddingTop: "1.8rem", paddingBottom: "5rem" }}>
+        {err ? (
+          <div className="pl-note pl-note-warn" role="alert" style={{ marginBottom: "1.4rem" }}>
+            <p>{ERRORS[err] ?? "That did not go through. Nothing was changed."}</p>
+          </div>
+        ) : null}
+
+        <Section
+          title="Arrange it"
+          desc="Drag is not the only way: open Move to on any block and say where it should go. Every one of these is a form, so it works on a phone, on a keyboard, and with the scripts off."
+        >
+          <div className="pl-board">
+            <div className="pl-board-col is-tray">
+              <div className="pl-board-head">
+                <h3>Tray</h3>
+                <p className="text-sm text-muted">
+                  {pool.length === 0
+                    ? "Ideas with no day yet. Nothing here is counted."
+                    : `${pool.length} ${pool.length === 1 ? "idea" : "ideas"}, counted in nothing.`}
+                </p>
+              </div>
+
+              {pool.map((block, index) => (
+                <BlockCard
+                  key={block.id ?? `pool-${index}`}
+                  trip={trip}
+                  block={block}
+                  from={{ day: "pool", index }}
+                  days={days}
+                  scope={scope}
+                  eventId={event.id}
+                />
+              ))}
+
+              <form action={addToPool} className="pl-tray-add">
+                <input type="hidden" name="eventId" value={event.id} />
+                <div style={{ flex: "1 1 100%" }}>
+                  <label className="label" htmlFor="blockLabel">
+                    An idea
+                  </label>
+                  <input
+                    className="field"
+                    id="blockLabel"
+                    name="blockLabel"
+                    placeholder="Something you might do"
+                    maxLength={120}
+                  />
+                </div>
+                <div style={{ flex: "1 1 6rem" }}>
+                  <label className="label" htmlFor="blockCost">
+                    Each, if it costs
+                  </label>
+                  <input
+                    className="field"
+                    id="blockCost"
+                    name="blockCost"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    placeholder="Optional"
+                  />
+                </div>
+                <button className="btn btn-sm" type="submit" style={{ minHeight: 40 }}>
+                  Put it in the tray
+                </button>
+              </form>
+            </div>
+
+            {days.map((day, i) => (
+              <DayColumn
+                key={i}
+                trip={trip}
+                day={day}
+                index={i}
+                scope={scope}
+                days={days}
+                eventId={event.id}
+              />
+            ))}
+          </div>
+        </Section>
+
+        <p className="text-sm text-muted" style={{ maxWidth: "44rem" }}>
+          The board arranges; it does not price or name anything. Costs, who each block is for, and the
+          words on the days are the editor&apos;s, and everything here can also be done there.
+        </p>
+      </div>
+    </>
+  );
+}
+
+function DayColumn({
+  trip,
+  day,
+  index,
+  scope,
+  days,
+  eventId,
+}: {
+  trip: Trip;
+  day: TripDay;
+  index: number;
+  scope: ReturnType<typeof scopeFor>;
+  days: TripDay[];
+  eventId: string;
+}) {
+  const items = day.items ?? [];
+
+  return (
+    <div className="pl-board-col">
+      <div className="pl-board-head">
+        <h3>
+          Day {index + 1}
+          {day.city ? <span className="text-muted"> · {day.city}</span> : null}
+        </h3>
+        <p className="pl-day-date">
+          {trip.fmt(trip.dateForDay(index + 1), "medium")}
+          {day.title ? ` · ${day.title}` : ""}
+        </p>
+        <p className="text-sm text-muted">
+          {items.length === 0
+            ? "Nothing on it yet."
+            : `${trip.money(trip.dayTotal(day))} each for the day`}
+        </p>
+      </div>
+
+      <div className="pl-board-rows">
+        {ROWS.map((slot) => {
+          const row = blocksIn(items, slot);
+          const rowCost = row.reduce((sum, item) => sum + itemCost(item, scope), 0);
+
+          return (
+            <div className="pl-row" key={slot ?? "anytime"}>
+              <div className="pl-row-head">
+                <span>{rowName(slot)}</span>
+                <span>{rowCost ? trip.money(rowCost) : row.length ? "free" : ""}</span>
+              </div>
+
+              {row.length === 0 ? <p className="pl-row-empty">Nothing yet.</p> : null}
+
+              {row.map((block) => (
+                <BlockCard
+                  key={block.id ?? `at-${items.indexOf(block)}`}
+                  trip={trip}
+                  block={block}
+                  // A position in the day's own list, which is what the move action addresses. The row
+                  // it is drawn in is a filter over that list, not a second place things live.
+                  from={{ day: index, index: items.indexOf(block) }}
+                  days={days}
+                  scope={scope}
+                  eventId={eventId}
+                />
+              ))}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function BlockCard({
+  trip,
+  block,
+  from,
+  days,
+  scope,
+  eventId,
+}: {
+  trip: Trip;
+  block: TripItem;
+  from: { day: number | "pool"; index: number };
+  days: TripDay[];
+  scope: ReturnType<typeof scopeFor>;
+  eventId: string;
+}) {
+  const time = block.time?.trim() || "";
+  const slot = blockSlot(block);
+  const belongs = slotForTime(time);
+  // Said, not fixed. A block whose time and row disagree is the organiser's own two answers, and the
+  // app editing one of them on their behalf is exactly what it must not do.
+  const mismatch = time && belongs && belongs !== slot ? belongs : null;
+  const who = block.participants ? `${block.participants.participantIds.length} of ${trip.people}` : "";
+  const cost = itemCost(block, scope);
+  // A price on a card in the tray is a price that is not in anybody's total, and the card has to say
+  // so: an idea that quietly cost money would be a figure nobody could explain.
+  const placed = from.day !== "pool";
+  const where = `${from.day}-${from.index}`;
+
+  return (
+    <article className="pl-block">
+      <div className="pl-block-top">
+        <span className="pl-block-label">{block.label}</span>
+        {cost ? <span className="pl-block-cost">{trip.money(cost)}</span> : null}
+      </div>
+
+      {time || who || block.basis === "once" || mismatch || !placed ? (
+        <div className="pl-block-meta">
+          {time ? <span>{time}</span> : null}
+          {who ? <span className="pl-badge pl-badge-muted">{who}</span> : null}
+          {block.basis === "once" ? <span className="pl-badge pl-badge-muted">shared</span> : null}
+          {!placed ? <span className="pl-badge pl-badge-muted">not counted</span> : null}
+          {mismatch ? (
+            <span className="pl-badge pl-badge-late">
+              {time} is {rowName(mismatch).toLowerCase()}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+
+      <details className="pl-block-move">
+        <summary>Move to…</summary>
+
+        <form action={moveBlock} className="pl-move-form">
+          <input type="hidden" name="eventId" value={eventId} />
+          <input type="hidden" name="fromDay" value={from.day} />
+          <input type="hidden" name="fromIndex" value={from.index} />
+
+          <div>
+            <label className="label" htmlFor={`day-${where}`}>
+              Day
+            </label>
+            <select className="field" id={`day-${where}`} name="toDay" defaultValue={from.day === "pool" ? "pool" : String(from.day)}>
+              <option value="pool">In the tray</option>
+              {days.map((day, i) => (
+                <option key={i} value={i}>
+                  Day {i + 1}
+                  {day.city ? ` · ${day.city}` : ""}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="label" htmlFor={`slot-${where}`}>
+              When
+            </label>
+            <select className="field" id={`slot-${where}`} name="toSlot" defaultValue={slot ?? ""}>
+              {ROWS.map((row) => (
+                <option key={row ?? "anytime"} value={row ?? ""}>
+                  {rowName(row)}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <button className="btn btn-sm" type="submit" style={{ minHeight: 40 }}>
+            Move
+          </button>
+        </form>
+
+        {from.day === "pool" ? (
+          <form action={forgetBlock} className="pl-tray-forget">
+            <input type="hidden" name="eventId" value={eventId} />
+            <input type="hidden" name="fromDay" value="pool" />
+            <input type="hidden" name="fromIndex" value={from.index} />
+            <button className="btn btn-sm" type="submit" style={{ minHeight: 40 }}>
+              Forget it
+            </button>
+          </form>
+        ) : (
+          <form action={moveBlock} className="pl-tray-forget">
+            <input type="hidden" name="eventId" value={eventId} />
+            <input type="hidden" name="fromDay" value={from.day} />
+            <input type="hidden" name="fromIndex" value={from.index} />
+            <input type="hidden" name="toDay" value="pool" />
+            <button className="btn btn-sm" type="submit" style={{ minHeight: 40 }}>
+              Take it off the plan
+            </button>
+          </form>
+        )}
+      </details>
+    </article>
+  );
+}

@@ -13,6 +13,24 @@ export type CategorySource = "flights" | "lodging" | "buffer";
 export type DateStyle = "long" | "medium" | "short" | "iso" | "weekday";
 
 /**
+ * The part of a day a block sits in.
+ *
+ * Three, and not an hour: this is a weekend away, and "Saturday afternoon" is the unit people plan
+ * in. A block with no slot is on the day but not at a time, which is an answer rather than a gap —
+ * the board has a row for it under the day's name.
+ *
+ * A slot is coarser than `time`, which stays as the optional exact moment on a block. The board shows
+ * both: the slot decides which row, the time decides where in it.
+ */
+export type Slot = "morning" | "afternoon" | "evening";
+
+export const SLOTS: Slot[] = ["morning", "afternoon", "evening"];
+
+export function isSlot(value: unknown): value is Slot {
+  return value === "morning" || value === "afternoon" || value === "evening";
+}
+
+/**
  * Who pays a cost.
  *
  *   "each"  everybody pays it: a flight seat, a dinner, a ticket
@@ -58,6 +76,14 @@ export interface TripCategory {
 }
 
 export interface TripItem {
+  /**
+   * Stable identity, minted when a block is first saved and kept for as long as it exists.
+   *
+   * This is what makes a MOVE a move rather than a delete and a re-create: the board carries this id
+   * in a drag, and the renderer keys on it. An item without one is a plan written before blocks had
+   * identities — it is given an id the next time its day is saved, or the first time it is moved.
+   */
+  id?: string;
   time?: string;
   label: string;
   detail?: string;
@@ -69,6 +95,8 @@ export interface TripItem {
   participants?: ParticipantSet;
   /** Equal divides a shared total over the participant set; per-person charges each member the amount. */
   allocation?: CostAllocation;
+  /** Which part of the day it sits in. Omitted means the day, with no time of its own. */
+  slot?: Slot;
   /** Drives the timeline dot, and the budget category when `cat` is absent. */
   kind?: ItemKind;
   /** Overrides which budget category this cost lands in. */
@@ -289,6 +317,15 @@ export interface TripPack {
   emergency?: TripEmergency;
   /** The only required content. */
   days: TripDay[];
+  /**
+   * Blocks that are not on the plan yet.
+   *
+   * The tray beside the board: an idea somebody has written down and not placed. A block in here is
+   * on no day, so no page shows it and NO FIGURE COUNTS IT — which is the point, and is asserted in
+   * the tests, because a tray that quietly cost money would be a total nobody could explain. Moving a
+   * block out of the tray is the same operation as moving one between days.
+   */
+  pool?: TripItem[];
   packing?: TripPackingCategory[];
   bookings?: TripBooking[];
   links?: TripLinkGroup[];
@@ -326,6 +363,8 @@ export interface Trip {
 
   allDays: TripDay[];
   days: TripDay[];
+  /** The tray, as stored. Never counted: nothing in the money reads it. */
+  pool: TripItem[];
   dayCount: number;
   totalDays: number;
   nights: number;

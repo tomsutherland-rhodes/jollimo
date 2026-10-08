@@ -1,17 +1,22 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
   blankDay,
+  blockFromForm,
   endDateFor,
   eventFields,
   fitDays,
   itemsFromForm,
   lodgingFromForm,
   openForEdit,
+  refFromForm,
   rosterFromForm,
   savePlan,
+  targetFromForm,
 } from "@/lib/planner/edit";
+import { locateBlock, moveBlockInPack, newBlockId, poolOf } from "@/lib/planner/blocks";
 import { newPerson, rosterFor, withRoster } from "@/lib/planner/sets";
 import type { TripDay, TripItem, TripPack } from "@/lib/planner/types";
 
@@ -26,6 +31,7 @@ import type { TripDay, TripItem, TripPack } from "@/lib/planner/types";
 // without it. No client-side state anywhere.
 
 const edit = (id: string) => `/e/${id}/edit`;
+const board = (id: string) => `/e/${id}/board`;
 
 /** A day, as the form has it — with an optional row appended for "add". */
 function dayFromForm(formData: FormData, current: TripDay, extra?: TripItem): TripDay {
@@ -80,7 +86,15 @@ export async function addItem(formData: FormData) {
   if (!current) redirect(edit(eventId));
 
   const days = [...(pack.days ?? [])];
-  days[index] = dayFromForm(formData, current, { time: "", label: "", detail: "", cost: 0, basis: "each", kind: "activity" });
+  days[index] = dayFromForm(formData, current, {
+    id: newBlockId(),
+    time: "",
+    label: "",
+    detail: "",
+    cost: 0,
+    basis: "each",
+    kind: "activity",
+  });
 
   await savePlan(eventId, { ...pack, days });
   redirect(`${edit(eventId)}#day-${index + 1}`);
@@ -134,7 +148,97 @@ export async function saveDetails(formData: FormData) {
   redirect(edit(eventId));
 }
 
-/* ------------------------------------------------------------- who is coming */
+/* ------------------------------------------------------------------- the board */
+
+/** What a move came to. The quiet entry point hands this back; the form one is answered with a page. */
+export type MoveWord = "ok" | "no-block" | "no-day";
+
+/** The move itself, whichever entry point asked for it. */
+async function applyMove(formData: FormData): Promise<MoveWord> {
+  const eventId = String(formData.get("eventId") ?? "");
+  const ref = refFromForm(formData);
+  const target = targetFromForm(formData);
+  if (!ref || !target) return "no-block";
+
+  const { pack } = await openForEdit(eventId);
+  const outcome = moveBlockInPack(pack, ref, target);
+  if (!outcome.ok) return outcome.why;
+
+  await savePlan(eventId, outcome.pack);
+  revalidatePath(board(eventId));
+  return "ok";
+}
+
+/**
+ * One block, moved — the form's way in.
+ *
+ * This is the path every gesture has to be able to fall back on: a menu on a card, a phone with no
+ * JavaScript, a keyboard, or a pointer that cannot drag. It answers with a page, because a browser is
+ * what asked, and a failure comes back as a page that says what went wrong rather than as a block
+ * sitting where it was with nothing said.
+ */
+export async function moveBlock(formData: FormData): Promise<void> {
+  const eventId = String(formData.get("eventId") ?? "");
+  const word = await applyMove(formData);
+  redirect(word === "ok" ? board(eventId) : `${board(eventId)}?err=${word}`);
+}
+
+/**
+ * The same move, for a gesture — the way in for the drag and the tap.
+ *
+ * It revalidates and hands back the word instead of redirecting, because a redirect in the middle of
+ * a drag moves the page out from under the person doing it. Everything it does is applyMove(), so
+ * there is no second implementation of a move for a second kind of caller to drift away from.
+ */
+export async function moveBlockQuiet(formData: FormData): Promise<MoveWord> {
+  return applyMove(formData);
+}
+
+/**
+ * An idea for the tray, written down before it has a day.
+ *
+ * Nothing is placed: a block with no day is on no page and in no total, which is what makes a tray
+ * safe to fill in. Placing it is a move, and it is the same move as any other.
+ */
+export async function addToPool(formData: FormData) {
+  const eventId = String(formData.get("eventId") ?? "");
+  const block = blockFromForm(formData);
+  const { pack } = await openForEdit(eventId);
+
+  if (!block) redirect(`${board(eventId)}?err=nothing-to-add`);
+
+  await savePlan(eventId, { ...pack, pool: [...poolOf(pack), block] });
+  revalidatePath(board(eventId));
+  redirect(board(eventId));
+}
+
+/** An idea nobody wants after all. Only the tray offers this: a planned block is the editor's to cut. */
+export async function forgetBlock(formData: FormData) {
+  const eventId = String(formData.get("eventId") ?? "");
+  const ref = refFromForm(formData);
+  const { pack } = await openForEdit(eventId);
+
+  if (!ref) redirect(`${board(eventId)}?err=no-block`);
+
+  const found = locateBlock(pack, ref);
+  if (!found) redirect(`${board(eventId)}?err=no-block`);
+
+  const next: TripPack =
+    ref.day === "pool"
+      ? { ...pack, pool: poolOf(pack).filter((_, i) => i !== ref.index) }
+      : {
+          ...pack,
+          days: (pack.days ?? []).map((day, i) =>
+            i === ref.day ? { ...day, items: (day.items ?? []).filter((_, j) => j !== ref.index) } : day,
+          ),
+        };
+
+  await savePlan(eventId, next);
+  revalidatePath(board(eventId));
+  redirect(board(eventId));
+}
+
+/* ----------------------------------------------------------------------------- who is coming */
 
 /**
  * The plan's roster — who the money is divided between.

@@ -21,10 +21,18 @@ describe("the event types", () => {
     expect(moduleFor("")).toBeNull();
   });
 
-  it("describes its own pages, the editor among them", () => {
-    // The editor is a page like any other, which is how it reached the tabs without anything
-    // generic having to learn that editing exists.
-    expect(TRAVEL.pages.map((p) => p.segment)).toEqual(["", "itinerary", "budget", "packing", "links", "edit"]);
+  it("describes its own pages, the two that write among them", () => {
+    // The editor and the board are pages like any other, which is how they reached the tabs without
+    // anything generic having to learn that writing exists.
+    expect(TRAVEL.pages.map((p) => p.segment)).toEqual([
+      "",
+      "itinerary",
+      "budget",
+      "packing",
+      "links",
+      "board",
+      "edit",
+    ]);
     expect(new Set(TRAVEL.pages.map((p) => p.key)).size).toBe(TRAVEL.pages.length);
   });
 

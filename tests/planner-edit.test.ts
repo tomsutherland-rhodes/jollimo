@@ -56,7 +56,7 @@ describe("the rows of a day", () => {
       }),
     );
     expect(items).toHaveLength(2);
-    expect(items[0]).toEqual({
+    expect(items[0]).toMatchObject({
       time: "09:00",
       label: "Breakfast",
       detail: "Somewhere near",
@@ -65,8 +65,23 @@ describe("the rows of a day", () => {
       basis: "each",
       kind: "food",
     });
+    // Every block is given an identity the first time it is saved through a form, and keeps it after.
+    expect(items[0].id).toMatch(/^block-/);
     expect(items[1].detail).toBeUndefined();
     expect(items[1].cost).toBe(20);
+  });
+
+  it("keeps the identity a row was posted with, rather than minting a new one", () => {
+    const items = itemsFromForm(form({ itemId: ["block-abc"], itemLabel: ["Walk"] }));
+    expect(items[0].id).toBe("block-abc");
+    expect(itemsFromForm(form({ itemLabel: ["Walk"] }))[0].id).toMatch(/^block-/);
+  });
+
+  it("reads which part of the day a row sits in, and reads anything else as no time at all", () => {
+    const items = itemsFromForm(
+      form({ itemLabel: ["Walk", "Dinner", "Sleep"], itemSlot: ["morning", "evening", "nonsense"] }),
+    );
+    expect(items.map((i) => i.slot)).toEqual(["morning", "evening", undefined]);
   });
 
   it("reads who pays a cost, and treats anything else as each", () => {

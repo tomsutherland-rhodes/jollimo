@@ -23,6 +23,10 @@ export const TRAVEL: EventModule = {
     { key: "budget", label: "Budget", segment: "budget" },
     { key: "packing", label: "Packing", segment: "packing" },
     { key: "links", label: "Bookings", segment: "links" },
+    // The board: the same plan as blocks you can move around, days across and rows down. It writes,
+    // so it sits with the editor rather than with the four pages that only read — and like the
+    // editor, everything it does is a form.
+    { key: "board", label: "Board", segment: "board" },
     // The editor is a page of the module like any other, which is why it appears in the tabs by
     // itself and why nothing generic had to learn that editing exists.
     { key: "edit", label: "Edit", segment: "edit" },

@@ -88,6 +88,10 @@ export function buildTrip(pack: TripPack): Trip {
     : allDays.length;
   const days = allDays.slice(0, dayCount);
 
+  // The tray. Carried through so the board can draw it, and read by nothing else: a block nobody has
+  // placed is on no day, so it is in no total. See the pool's comment in types.ts.
+  const pool = Array.isArray(pack.pool) ? pack.pool : [];
+
   const year = pack.year || new Date().getFullYear();
   const startDate = utcDate(year, pack.startMonth || 1, pack.startDay || 1);
   const endDate = new Date(startDate.getTime() + Math.max(0, dayCount - 1) * MS_DAY);
@@ -226,6 +230,7 @@ export function buildTrip(pack: TripPack): Trip {
 
     allDays,
     days,
+    pool,
     dayCount,
     totalDays,
     nights,

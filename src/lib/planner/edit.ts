@@ -5,6 +5,7 @@ import { getStore, type Event } from "@/lib/store";
 import { addDays, dayCountBetween, isDate } from "@/lib/dates";
 import { isCurrency } from "@/lib/currencies";
 import { isBasis } from "./money";
+import { newBlockId, type BlockRef, type BlockTarget } from "./blocks";
 import { storedPlan } from "./fromEvent";
 import { newPerson, removeParticipant, rosterFor, withRoster } from "./sets";
 import { VALID_KINDS } from "./validate";
@@ -12,11 +13,13 @@ import type {
   CostAllocation,
   ItemBasis,
   ParticipantSet,
+  Slot,
   TripDay,
   TripItem,
   TripPack,
   TripParticipant,
 } from "./types";
+import { isSlot } from "./types";
 
 // Changing an event's plan.
 //
@@ -80,7 +83,9 @@ export function fitDays(pack: TripPack, count: number): TripDay[] {
 
 /** Reads a day's worth of item fields out of a form. Arrays, so the rows line up by position. */
 export function itemsFromForm(formData: FormData): TripItem[] {
+  const ids = formData.getAll("itemId").map(String);
   const times = formData.getAll("itemTime").map(String);
+  const slots = formData.getAll("itemSlot").map(String);
   const labels = formData.getAll("itemLabel").map(String);
   const details = formData.getAll("itemDetail").map(String);
   const costs = formData.getAll("itemCost").map(String);
@@ -97,7 +102,13 @@ export function itemsFromForm(formData: FormData): TripItem[] {
     // A row whose label was cleared is a row somebody emptied, which means the same as removing it.
     .filter(({ label, i }) => label && !removed.has(i))
     .map(({ label, i }) => ({
+      // Carried through the form so that renaming a block does not make it a different block: who is
+      // in it, and everything the board knows about where it has been, hangs off this.
+      id: ids[i]?.trim() || newBlockId(),
       time: times[i]?.trim() || undefined,
+      // An unknown or missing slot reads as no slot, which is a block on the day at no particular
+      // time — the row the board calls Anytime.
+      slot: isSlot(slots[i]) ? (slots[i] as Slot) : undefined,
       label,
       detail: details[i]?.trim() || undefined,
       cost: Number(costs[i]) || 0,
@@ -171,6 +182,63 @@ export function rosterFromForm(formData: FormData, pack: TripPack): { pack: Trip
   });
 
   return { pack: next, headcount: people.length };
+}
+
+/* -------------------------------------------------------------------- the board
+ *
+ * Where a block is, as the board's forms and gestures describe it: by position, not by id. A plan
+ * written before blocks had ids still has positions, so the board works on every event rather than
+ * only on the ones somebody has moved something on. The id is minted by the move that first needs it.
+ */
+
+/** Where a block is now. Two hidden fields, and the tray is the day called "pool". */
+export function refFromForm(formData: FormData, prefix = "from"): BlockRef | null {
+  const index = Number(formData.get(`${prefix}Index`) ?? "");
+  if (!Number.isInteger(index) || index < 0) return null;
+
+  const day = String(formData.get(`${prefix}Day`) ?? "");
+  if (day === "pool") return { day: "pool", index };
+
+  const n = Number(day);
+  return Number.isInteger(n) && n >= 0 ? { day: n, index } : null;
+}
+
+/** Where a block is going: a day and a row of it, or the tray. */
+export function targetFromForm(formData: FormData, prefix = "to"): BlockTarget | null {
+  const day = String(formData.get(`${prefix}Day`) ?? "");
+  if (day === "pool") return { day: "pool" };
+
+  const n = Number(day);
+  if (!Number.isInteger(n) || n < 0) return null;
+
+  const slot = String(formData.get(`${prefix}Slot`) ?? "");
+  const at = Number(formData.get(`${prefix}At`) ?? "");
+  return {
+    day: n,
+    // "anytime" and anything else the app does not recognise both mean no slot, which is the row the
+    // board draws first. A block that lands there has no position within the day's times, and says so.
+    slot: isSlot(slot) ? slot : null,
+    at: Number.isInteger(at) && at >= 0 ? at : undefined,
+  };
+}
+
+/**
+ * A block written down and not placed.
+ *
+ * Only a label is asked for, and an empty one is nothing: an idea with a name and no price yet is the
+ * whole point of a tray, so the cost is optional and means "not priced" rather than zero.
+ */
+export function blockFromForm(formData: FormData): TripItem | null {
+  const label = String(formData.get("blockLabel") ?? "").trim().slice(0, 120);
+  if (!label) return null;
+
+  const kind = String(formData.get("blockKind") ?? "");
+  return {
+    id: newBlockId(),
+    label,
+    cost: Number(formData.get("blockCost")) || 0,
+    kind: (VALID_KINDS as readonly string[]).includes(kind) ? (kind as TripItem["kind"]) : "activity",
+  };
 }
 
 /* ----------------------------------------------------------------- the event */
