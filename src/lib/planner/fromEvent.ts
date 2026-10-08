@@ -20,7 +20,7 @@ import type { Trip, TripPack } from "./types";
 
 /** The plan a travel event renders from. */
 export function packFor(event: PlannerEvent): TripPack {
-  const stored = storedPack(event);
+  const stored = storedPlan(event);
   const c = currencyFor(event.currency);
   const [year, month, day] = event.date.split("-").map(Number);
 
@@ -51,8 +51,13 @@ export function tripFor(event: PlannerEvent): Trip {
  * An event with nothing stored — one made before 0032, or by a module that builds nothing — gets the
  * travel skeleton for its own length rather than an empty page. It is a starting point, not a claim
  * about the trip: every cost in it is zero.
+ *
+ * The editor edits this, and writes it back. packFor() is the render view: the same plan with the
+ * event's own name and dates folded over the top. Two functions because they answer two questions —
+ * "what should this look like" and "what is actually stored" — and confusing them would write the
+ * event's name into the plan on the first save.
  */
-function storedPack(event: PlannerEvent): TripPack {
+export function storedPlan(event: PlannerEvent): TripPack {
   const data = event.data;
   if (data && typeof data === "object" && Array.isArray((data as TripPack).days) && (data as TripPack).days.length) {
     return data as TripPack;

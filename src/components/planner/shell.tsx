@@ -1,119 +1,12 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
-import { PAGES, type PageKey } from "@/lib/planner/trip";
-import type { Trip, TripKv, TripRegistryEntry } from "@/lib/planner/types";
-import { pagePath, plannerIndex } from "@/lib/planner/routes";
-import { TripSwitcher } from "./TripSwitcher";
+import type { Trip, TripKv } from "@/lib/planner/types";
 
-// The chrome every planner page wears: the nav, the footer, the two heroes, and the small pieces —
-// badges, chips, stat cards, key/value lists, the donut.
+// The quiet parts of the travel skin: a line you can see, the reason one tap away, and the pieces
+// the five pages are built from — badges, chips, stat cards, key/value lists, the donut.
 //
-// These replace the prototype's renderShell() and its partials. The markup is the prototype's; only
-// the classes changed, from base.css to the app's tokens.
-
-/** The nav. This is the app's header while you are inside a trip — the app has none of its own. */
-export function PlannerNav({
-  trip,
-  current,
-  trips,
-}: {
-  trip: Trip;
-  current: PageKey;
-  trips: TripRegistryEntry[];
-}) {
-  const initials = (() => {
-    const parts = trip.name.replace(/[^\w\s]/g, " ").trim().split(/\s+/);
-    if (!parts[0]) return " ";
-    return (parts[0][0] + (parts[1] ? parts[1][0] : "")).toUpperCase();
-  })();
-
-  return (
-    <nav className="pl-nav no-print" aria-label="Main">
-      <div className="pl-wrap pl-nav-inner">
-        <Link className="pl-brand" href={pagePath(trip.slug, "overview")}>
-          <span className="pl-badge pl-badge-ink" aria-hidden="true">{initials}</span>
-          <span>
-            {trip.name}
-            {trip.pack.toCity ? <span className="pl-brand-sub"> · {trip.pack.toCity}</span> : null}
-          </span>
-        </Link>
-
-        <ul className="pl-nav-links">
-          {PAGES.map((p) => (
-            <li key={p.key}>
-              <Link href={pagePath(trip.slug, p.key)} aria-current={p.key === current ? "page" : undefined}>
-                {trip.copy.nav[p.key] || p.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-
-        {trips.length > 1 ? <TripSwitcher trips={trips} slug={trip.slug} /> : null}
-      </div>
-    </nav>
-  );
-}
-
-export function PlannerFooter({ trip, current }: { trip: Trip; current: PageKey }) {
-  const author = trip.pack.footer?.author || `Built for ${trip.friendName}`;
-  const updated = trip.pack.footer?.lastUpdated || "";
-
-  return (
-    <footer className="pl-footer no-print">
-      <div className="pl-wrap pl-footer-inner">
-        <div>
-          <p>
-            <strong>{author}</strong> · {trip.rangeShort} · {trip.people} travelling
-          </p>
-          <p>
-            {updated ? `Last updated ${updated}. ` : ""}
-            Costs are per person{trip.currencyName ? ` in ${trip.currencyName}` : ""} and are estimates.
-          </p>
-        </div>
-        <nav className="pl-footer-nav" aria-label="Footer">
-          {PAGES.map((p) => (
-            <Link key={p.key} href={pagePath(trip.slug, p.key)} aria-current={p.key === current ? "page" : undefined}>
-              {trip.copy.nav[p.key] || p.label}
-            </Link>
-          ))}
-          <Link href={plannerIndex()}>All trips</Link>
-        </nav>
-      </div>
-    </footer>
-  );
-}
-
-/** The overview's hero. The prototype ran a dark navy gradient here; the app is cream and ink. */
-export function Hero({ trip, children }: { trip: Trip; children?: ReactNode }) {
-  return (
-    <header className="pl-hero">
-      <div className="pl-wrap">
-        <p className="eyebrow" dangerouslySetInnerHTML={{ __html: trip.t(trip.copy.overview.eyebrow) }} />
-        <h1>
-          {trip.name}
-          <br />
-          <em>{trip.rangeShort}</em>
-        </h1>
-        {trip.copy.overview.lede ? (
-          <p className="pl-hero-lede" dangerouslySetInnerHTML={{ __html: trip.t(trip.copy.overview.lede) }} />
-        ) : null}
-        {children}
-      </div>
-    </header>
-  );
-}
-
-export function PageHero({ eyebrow, title, lede }: { eyebrow: ReactNode; title: ReactNode; lede?: ReactNode }) {
-  return (
-    <header className="pl-page-hero">
-      <div className="pl-wrap">
-        <p className="eyebrow">{eyebrow}</p>
-        <h1>{title}</h1>
-        {lede ? <p>{lede}</p> : null}
-      </div>
-    </header>
-  );
-}
+// These were the prototype's partials. The nav and the footer that used to live here are gone: an
+// event's tabs are EventTabs, because its pages are its module's and not a fixed five, and the app's
+// own header is the shell's.
 
 export function Chip({ label, value }: { label: string; value: string }) {
   return (
@@ -195,6 +88,40 @@ export function Note({ tone = "info", children }: { tone?: "info" | "warn"; chil
 /** Authored HTML in a pack's copy. Token values are escaped in t(); the template is the pack's own. */
 export function Copy({ html }: { html: string }) {
   return <span dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+/* -------------------------------------------------------------------- heroes */
+
+/** The overview's hero. The prototype ran a dark navy gradient here; the app is cream and ink. */
+export function Hero({ trip, children }: { trip: Trip; children?: ReactNode }) {
+  return (
+    <header className="pl-hero">
+      <div className="pl-wrap">
+        <p className="eyebrow" dangerouslySetInnerHTML={{ __html: trip.t(trip.copy.overview.eyebrow) }} />
+        <h1>
+          {trip.name}
+          <br />
+          <em>{trip.rangeShort}</em>
+        </h1>
+        {trip.copy.overview.lede ? (
+          <p className="pl-hero-lede" dangerouslySetInnerHTML={{ __html: trip.t(trip.copy.overview.lede) }} />
+        ) : null}
+        {children}
+      </div>
+    </header>
+  );
+}
+
+export function PageHero({ eyebrow, title, lede }: { eyebrow: ReactNode; title: ReactNode; lede?: ReactNode }) {
+  return (
+    <header className="pl-page-hero">
+      <div className="pl-wrap">
+        <p className="eyebrow">{eyebrow}</p>
+        <h1>{title}</h1>
+        {lede ? <p>{lede}</p> : null}
+      </div>
+    </header>
+  );
 }
 
 /* ------------------------------------------------------------------- charts */
@@ -315,3 +242,6 @@ export function Bar({ pct, over = false }: { pct: number; over?: boolean }) {
 export function Empty({ children }: { children: ReactNode }) {
   return <p className="pl-empty">{children}</p>;
 }
+
+/** Kept for the pages that take a whole trip and want to name it in a heading. */
+export type { Trip };

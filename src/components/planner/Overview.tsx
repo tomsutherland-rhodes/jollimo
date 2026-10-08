@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { computeBudget, groundTotal } from "@/lib/planner/budget";
-import { tripPath } from "@/lib/planner/routes";
+import { eventPath } from "@/lib/modules";
 import { buildRouteStops, tripSummary } from "@/lib/planner/summary";
 import type { Trip } from "@/lib/planner/types";
 import { Badge, Chip, Donut, Hero, Kv, Legend, Section, StatCard, kvItems } from "./shell";
@@ -146,7 +146,9 @@ export function Overview({ trip }: { trip: Trip }) {
             </div>
           ))}
           <p style={{ marginTop: "1rem" }}>
-            <Link href={tripPath(trip.slug, "itinerary")} style={{ fontWeight: 650 }}>
+            {/* The trip's slug IS the event's id — packFor() sets it — so the address comes from the
+                same helper every other link to an event's page uses. */}
+            <Link href={eventPath(trip.slug, "itinerary")} style={{ fontWeight: 650 }}>
               See all {trip.totalDays} days →
             </Link>
           </p>

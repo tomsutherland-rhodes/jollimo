@@ -23,7 +23,7 @@ export default async function EventsPage() {
   const today = todayISO();
 
   return (
-    <>
+    <div className="px-6 md:px-12 py-10 w-full max-w-5xl mx-auto">
       <h1 className="display text-5xl md:text-6xl mb-8">Your events</h1>
 
       {events.length === 0 ? (
@@ -73,6 +73,6 @@ export default async function EventsPage() {
           </Link>
         </>
       )}
-    </>
+    </div>
   );
 }

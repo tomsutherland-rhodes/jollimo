@@ -8,7 +8,9 @@ import { Itinerary } from "@/components/planner/Itinerary";
 import { Links } from "@/components/planner/Links";
 import { Overview } from "@/components/planner/Overview";
 import { Packing } from "@/components/planner/Packing";
-import { PlannerNav } from "@/components/planner/shell";
+import { EventTabs } from "@/components/planner/EventTabs";
+import type { PlannerEvent } from "@/lib/events";
+import { TRAVEL } from "@/lib/planner/module";
 import { computeBudget } from "@/lib/planner/budget";
 import { buildTrip } from "@/lib/planner/trip";
 import type { Trip, TripPack } from "@/lib/planner/types";
@@ -114,7 +116,8 @@ describe("the overview", () => {
   it("shows the first few days and links to the rest", () => {
     expect(html).toContain(lisbon.days[0].title);
     expect(html).toContain(`See all ${lisbon.totalDays} days`);
-    expect(html).toContain(`/planner/${lisbon.slug}/itinerary`);
+    // An event's pages hang off the event's id, which packFor() puts in the trip's slug.
+    expect(html).toContain(`/e/${lisbon.slug}/itinerary`);
   });
 
   it("gives a target card only when the pack sets a target", () => {
@@ -263,16 +266,31 @@ describe("bookings & links", () => {
 
 /* ------------------------------------------------------------------------- nav */
 
-describe("the nav", () => {
-  const raw = renderToStaticMarkup(
-    <PlannerNav trip={lisbon} current="budget" trips={[{ slug: lisbon.slug, name: lisbon.name }]} />,
-  );
+describe("the event tabs", () => {
+  const event: PlannerEvent = {
+    id: "abc-123",
+    name: "Kyoto in spring",
+    module: "travel",
+    date: "2026-04-02",
+    endDate: "2026-04-04",
+    days: 3,
+    place: "",
+    headcount: 4,
+    currency: "ZAR",
+    data: null,
+    createdAt: "2026-01-01T00:00:00.000Z",
+  };
+  const raw = renderToStaticMarkup(<EventTabs event={event} mod={TRAVEL} current="budget" />);
 
-  it("links every page with the trip in the path", () => {
-    for (const segment of ["", "itinerary", "budget", "packing", "links"]) {
-      const href = segment ? `/planner/${lisbon.slug}/${segment}` : `/planner/${lisbon.slug}`;
+  it("links every page the module declares, with the event in the path", () => {
+    for (const page of TRAVEL.pages) {
+      const href = page.segment ? `/e/${event.id}/${page.segment}` : `/e/${event.id}`;
       expect(raw, href).toContain(`href="${href}"`);
     }
+  });
+
+  it("includes the editor, because the module declares it as a page", () => {
+    expect(raw).toContain(`/e/${event.id}/edit`);
   });
 
   it("marks where you are, once", () => {

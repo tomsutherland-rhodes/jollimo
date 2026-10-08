@@ -30,7 +30,7 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
 
   if (MODULES.length === 0) {
     return (
-      <>
+      <div className="px-6 md:px-12 py-10 w-full max-w-5xl mx-auto">
         <p className="eyebrow text-accent">Day 1</p>
         <h1 className="display text-5xl md:text-6xl mb-6">Nothing to start yet.</h1>
         <div className="max-w-xl">
@@ -43,14 +43,14 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
             Back to your events
           </Link>
         </div>
-      </>
+      </div>
     );
   }
 
   const only = MODULES.length === 1 ? MODULES[0] : null;
 
   return (
-    <>
+    <div className="px-6 md:px-12 py-10 w-full max-w-5xl mx-auto">
       <p className="eyebrow text-accent">Day 1</p>
       <h1 className="display text-5xl md:text-6xl mb-6">What is it?</h1>
 
@@ -129,6 +129,6 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
           </Why>
         </div>
       </div>
-    </>
+    </div>
   );
 }

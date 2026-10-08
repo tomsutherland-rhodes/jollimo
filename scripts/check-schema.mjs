@@ -44,7 +44,7 @@ const sb = createClient(url, key, { auth: { persistSession: false } });
 let bad = 0;
 
 for (const [table, columns] of Object.entries(NEEDED)) {
-  const { data, error } = await sb.from(table).select(columns.join(", ")).limit(1);
+  const { error } = await sb.from(table).select(columns.join(", ")).limit(1);
   if (error) {
     bad++;
     console.log(`MISSING  ${table}  — ${error.message}`);

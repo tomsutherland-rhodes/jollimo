@@ -1,24 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { EventTabs } from "@/components/planner/EventTabs";
+import { Overview } from "@/components/planner/Overview";
 import { getSession } from "@/lib/auth";
 import { dayLabel, daysToGo, longDate, shortDate, todayISO } from "@/lib/dates";
 import { getEvent } from "@/lib/events";
 import { moduleFor } from "@/lib/modules";
+import { tripFor } from "@/lib/planner/fromEvent";
+import { eventMetadata } from "@/lib/planner/meta";
 
 // One event.
 //
-// The event itself is general — a name, a date, a module — and the module owns everything below
-// that. This page is the module's front door: it says what the event is and what the module holds.
-//
-// Reading it needs the account that owns it. getEvent() cannot be asked for an event without one, so
-// somebody else's event is indistinguishable from one that does not exist, which is how it should be.
+// The event itself is general — a name, a date, a type — and the type owns everything below it. So
+// this page has two jobs: hand off to the module when there is one, and explain itself when there
+// is not. The old product's events name types that no longer exist, and a 404 would be a lie about
+// data that is still there.
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
-  const session = await getSession();
-  const event = session ? await getEvent(id, session.account.id) : null;
-  return { title: event ? event.name : "Event" };
+  return eventMetadata(id, "");
 }
 
 export default async function EventPage({ params }: { params: Promise<{ id: string }> }) {
@@ -30,50 +31,45 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   if (!event) notFound();
 
   const mod = moduleFor(event.module);
+
+  if (mod) {
+    return (
+      <>
+        <EventTabs event={event} mod={mod} current="" />
+        <Overview trip={tripFor(event)} />
+      </>
+    );
+  }
+
+  return <NoModule event={event} />;
+}
+
+/** An event whose type is not registered — the old product's rows, and any row written by hand. */
+function NoModule({
+  event,
+}: {
+  event: Awaited<ReturnType<typeof getEvent>> & object;
+}) {
   const toGo = daysToGo(event.date, todayISO());
 
   return (
-    <>
-      <p className="eyebrow text-accent">{mod ? mod.name : event.module}</p>
-      <h1 className="display text-5xl md:text-6xl mb-4">{event.name}</h1>
-
+    <div className="pl-wrap" style={{ padding: "3rem 0 4rem", maxWidth: "42rem" }}>
+      <p className="eyebrow text-accent">No event type</p>
+      <h1 className="display" style={{ fontSize: "clamp(1.9rem, 1.3rem + 2.4vw, 2.7rem)", marginBottom: "0.6rem" }}>
+        {event.name}
+      </h1>
       <p className="text-lg text-ink-soft mb-2">
         {event.days > 1
           ? `${shortDate(event.date)} – ${shortDate(event.endDate)} · ${event.days} days`
           : longDate(event.date)}
         {event.place ? `, ${event.place}` : ""}
-        {event.headcount ? ` · about ${event.headcount} people` : ""}
       </p>
-      <p className="text-sm font-semibold text-accent mb-10">{dayLabel(toGo)}</p>
+      <p className="text-sm font-semibold text-accent mb-8">{dayLabel(toGo)}</p>
 
-      <div className="card max-w-2xl">
-        <h2 className="display-md text-2xl mb-3">What this holds</h2>
-        {mod ? (
-          <>
-            <p className="text-muted mb-4">{mod.blurb}</p>
-            <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
-              {mod.pages.map((page) => (
-                <li
-                  key={page.key}
-                  className="flex justify-between gap-4 py-2 border-b border-rule last:border-b-0 text-sm"
-                >
-                  <span>{page.label}</span>
-                  <span className="text-muted">empty</span>
-                </li>
-              ))}
-            </ul>
-            <p className="text-sm text-muted mt-5">
-              This event exists, and the {mod.name.toLowerCase()} planner&rsquo;s pages are being moved onto
-              it now. Until they land, the finished example is at{" "}
-              <Link href="/planner/lisbon-porto">the travel example</Link>.
-            </p>
-          </>
-        ) : (
-          <p className="text-muted">
-            This event names a module called <code>{event.module}</code>, which does not exist any more.
-            Nothing can be shown for it.
-          </p>
-        )}
+      <div className="pl-note">
+        This event was made as <code>{event.module}</code>, which is not an event type any more, so
+        there is nothing to show for it. Its name, its date and its numbers are all still here — it is
+        only the plan that has no module behind it.
       </div>
 
       <p className="mt-8">
@@ -81,6 +77,6 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
           Back to your events
         </Link>
       </p>
-    </>
+    </div>
   );
 }

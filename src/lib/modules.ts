@@ -1,24 +1,22 @@
 // The event types Jollimo knows.
 //
-// THIS LIST IS EMPTY ON PURPOSE. Travel is written and working, and it is not registered here —
-// starting from scratch means the set of event types is a decision rather than an inheritance.
+// Travel is registered. It is the first one and, for now, the only one — the set was emptied and
+// this is the decision to start it again with the module that is finished.
 //
 // An event belongs to exactly one type, and the type decides what the event's pages are. Everything
 // above this file — the landing page, Your events, the create form, one event's page — knows only
-// that an event *has* a type. None of them names travel, and none of them names a kind of event.
+// that an event *has* a type.
 //
-// To add one:
+// To add another:
 //
 //   1. the module describes itself, next to its own code. Travel's is in src/lib/planner/module.ts,
 //      and it is the shape to copy: a key, a name, a one-line blurb, and its pages.
 //   2. import it here and put it in the list below.
 //
-// Two things happen the moment there is one entry: /start stops saying there is nothing to make,
-// and events made from it open on that module's pages.
-//
-// While the list is empty, /start will not make an event. That is deliberate: the `type` column
-// cannot be null, so an event with no type is a row that can never be opened and never be rendered
-// — exactly the state the old product's events are in now.
+// Adding travel made one thing true that was not before: /start now offers a form, so events can be
+// made. The type's `build()` decides what a new one starts as.
+
+import { TRAVEL } from "@/lib/planner/module";
 
 export interface ModulePage {
   key: string;
@@ -55,7 +53,7 @@ export interface EventModule {
   build?(input: EventSeedInput): unknown;
 }
 
-export const MODULES: EventModule[] = [];
+export const MODULES: EventModule[] = [TRAVEL];
 
 /** The event type an event belongs to, or null if it names one that is not registered. */
 export function moduleFor(key: string): EventModule | null {

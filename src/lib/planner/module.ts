@@ -22,6 +22,9 @@ export const TRAVEL: EventModule = {
     { key: "budget", label: "Budget", segment: "budget" },
     { key: "packing", label: "Packing", segment: "packing" },
     { key: "links", label: "Bookings", segment: "links" },
+    // The editor is a page of the module like any other, which is why it appears in the tabs by
+    // itself and why nothing generic had to learn that editing exists.
+    { key: "edit", label: "Edit", segment: "edit" },
   ],
 
   // Lisbon & Porto is the model, and this is its shape rather than its content: the same six

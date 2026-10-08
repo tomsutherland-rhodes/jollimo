@@ -85,28 +85,34 @@ export function Itinerary({ trip }: { trip: Trip }) {
                     </div>
                   ) : null}
 
-                  <ul className="pl-tl">
-                    {(day.items || []).map((it, j) => {
-                      const cost = Number(it.cost) || 0;
-                      return (
-                        <li key={j}>
-                          <div className="pl-tl-time">{it.time || ""}</div>
-                          <div className="pl-tl-dot" aria-hidden="true">
-                            <i style={{ background: dotColour(it) }} />
-                          </div>
-                          <div className="pl-tl-main">
-                            <div className="pl-tl-label">
-                              {it.label}
-                              <span className={`pl-tl-cost${cost > 0 ? "" : " is-free"}`}>
-                                {cost > 0 ? trip.money(cost) : "free"}
-                              </span>
+                  {(day.items ?? []).length === 0 ? (
+                    <p className="text-muted" style={{ padding: "0.8rem 0" }}>
+                      Nothing planned for this day yet.
+                    </p>
+                  ) : (
+                    <ul className="pl-tl">
+                      {(day.items || []).map((it, j) => {
+                        const cost = Number(it.cost) || 0;
+                        return (
+                          <li key={j}>
+                            <div className="pl-tl-time">{it.time || ""}</div>
+                            <div className="pl-tl-dot" aria-hidden="true">
+                              <i style={{ background: dotColour(it) }} />
                             </div>
-                            {it.detail ? <div className="pl-tl-detail">{it.detail}</div> : null}
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
+                            <div className="pl-tl-main">
+                              <div className="pl-tl-label">
+                                {it.label}
+                                <span className={`pl-tl-cost${cost > 0 ? "" : " is-free"}`}>
+                                  {cost > 0 ? trip.money(cost) : "free"}
+                                </span>
+                              </div>
+                              {it.detail ? <div className="pl-tl-detail">{it.detail}</div> : null}
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
                 </div>
 
                 <footer className="pl-day-foot">

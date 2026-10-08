@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { signOut } from "@/app/actions";
@@ -8,19 +9,25 @@ import { getSession } from "@/lib/auth";
 // Everything you can only see signed in.
 //
 // The session is checked here, once, so no page below has to: a page under (app) either has somebody
-// signed in or it never renders. The `next` it remembers is where they were going, so the emailed
-// link brings them back to it rather than to the front page.
+// signed in or it never renders. The `next` it remembers is the page they actually asked for, read
+// off the header the middleware sets — a layout cannot see the url, and sending everybody to
+// /events after signing in is the one papercut a new user meets first.
 
 export const dynamic = "force-dynamic";
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const session = await getSession();
-  if (!session) redirect("/login?next=/events");
+  if (!session) {
+    const asked = (await headers()).get("x-pathname") ?? "/events";
+    // Only ever our own paths, never a whole url: an open redirect is a gift to a phishing email.
+    const next = asked.startsWith("/") ? asked : "/events";
+    redirect(`/login?next=${encodeURIComponent(next)}`);
+  }
 
   return (
     <div className="min-h-screen flex flex-col">
       <header className="border-b border-rule">
-        <div className="px-6 md:px-12 py-4 flex items-center gap-6 max-w-5xl mx-auto w-full">
+        <div className="px-6 md:px-12 py-4 flex items-center gap-6 max-w-[1120px] mx-auto w-full">
           <Logo href="/events" />
           <nav className="ml-auto flex items-center gap-5 text-sm">
             <Link className="btn btn-accent btn-sm" href="/start">
@@ -35,10 +42,13 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="flex-1 px-6 md:px-12 py-10 w-full max-w-5xl mx-auto">{children}</main>
+      {/* No width or padding here on purpose. A module's pages are full-bleed — a travel page has its
+          own hero and its own 1120px wrap — while Your events and the create form read better narrow.
+          Each page decides, rather than every page inheriting one answer. */}
+      <main className="flex-1">{children}</main>
 
       <footer className="border-t border-rule mt-10">
-        <div className="px-6 md:px-12 py-6 flex flex-wrap gap-2 justify-between text-sm text-muted max-w-5xl mx-auto w-full">
+        <div className="px-6 md:px-12 py-6 flex flex-wrap gap-2 justify-between text-sm text-muted max-w-[1120px] mx-auto w-full">
           <span>{session.email}</span>
           <span>Stuck? Reply to any email from us and a person answers.</span>
         </div>
