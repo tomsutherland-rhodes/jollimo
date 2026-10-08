@@ -61,9 +61,13 @@ const EVENT = {
   createdAt: "2026-01-01T00:00:00.000Z",
 };
 
-const form = (fields: Record<string, string | string[]>) => {
+// A one-line FormData. Numbers are allowed because a hidden field for an index is naturally written
+// as one, and FormData would have coerced it anyway — the type said no and was right to.
+const form = (fields: Record<string, string | number | (string | number)[]>) => {
   const fd = new FormData();
-  for (const [k, v] of Object.entries(fields)) for (const one of Array.isArray(v) ? v : [v]) fd.append(k, one);
+  for (const [k, v] of Object.entries(fields)) {
+    for (const one of Array.isArray(v) ? v : [v]) fd.append(k, String(one));
+  }
   return fd;
 };
 

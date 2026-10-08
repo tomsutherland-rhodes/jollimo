@@ -8,12 +8,17 @@ import { Why } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
-// A link that did not work lands back here carrying a code rather than a sentence. These are the two
-// the callback can send, and the third is the page's own.
+// A link that did not work lands back here carrying a code rather than a sentence.
+//
+// Three of these are the app's own: what the callback sends, and what this page sends. The last two
+// are Supabase's, and they arrive on the front page rather than on the callback — a link that was
+// already opened, or opened too late, is sent to the project's Site URL with its reason attached.
 const MESSAGES: Record<string, string> = {
   email: "Type your email first.",
   expired: "That link has expired, or it has already been used once. Send yourself another one.",
   link: "That link was not complete. Send yourself another one.",
+  otp_expired: "That link has expired, or it has already been used once. A link works once, and they do not last for ever.",
+  access_denied: "That link was refused. Send yourself a new one.",
 };
 
 async function sendLink(formData: FormData) {
@@ -57,7 +62,14 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           <input type="hidden" name="next" value={safeNext} />
           <label className="label text-base" htmlFor="email">Type your email address</label>
           <input id="email" name="email" type="email" required className="field text-xl py-4" autoComplete="email" placeholder="you@example.com" autoFocus />
-          {err ? <p className="text-late">{MESSAGES[err] ?? err}</p> : null}
+          {err ? (
+            <p className="text-late">
+              {MESSAGES[err] ?? "That link did not work. Send yourself another one."}
+              {/* A code nobody has translated yet still says which one it was: this is a product
+                  with one user, and "access_denied" is worth more to him than a shrug. */}
+              {MESSAGES[err] ? null : <span className="text-sm text-muted"> ({err})</span>}
+            </p>
+          ) : null}
           <button className="btn btn-solid text-lg px-6 py-4 self-start" type="submit">Send me the link</button>
           <Why label="No password?">Jollimo emails you a link. Press it and you are in. Nothing to make up or remember.</Why>
         </form>
