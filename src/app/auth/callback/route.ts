@@ -13,8 +13,13 @@ export async function GET(req: NextRequest) {
   const failure = url.searchParams.get("error_description") ?? url.searchParams.get("error");
   const jar = await cookies();
   const remembered = jar.get("jollimo_next")?.value;
-  // `next` now rides on the link itself as well as in the cookie: the cookie only exists in the
-  // browser that asked, and email is read somewhere else.
+  // Where to land: the cookie the login page set when the address was typed.
+  //
+  // It used to be on the link as well, as ?next=..., so that opening the email in a different
+  // browser still landed in the right place. That is why every live sign-in link was dead: Supabase
+  // matches the redirect address exactly, and one extra character makes it send the email to its own
+  // Site URL instead. The query is still read if it is there — an old link in somebody's inbox
+  // should still work — but nothing new puts one there.
   const asked = url.searchParams.get("next") ?? (remembered && remembered.startsWith("/") ? remembered : "/");
   const next = asked.startsWith("/") ? asked : "/";
   if (remembered) jar.delete("jollimo_next");

@@ -28,3 +28,23 @@ export function appUrl(): string {
 export function isLocalhost(url: string): boolean {
   return /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(:\d+)?(\/|$)/i.test(url);
 }
+
+/**
+ * Where a sign-in link comes back to.
+ *
+ * Exactly the address in Supabase's redirect allowlist and nothing else — not one character more.
+ *
+ * That list is an EXACT match, and appending anything to it makes Supabase refuse the redirect. It
+ * does not refuse it loudly: it sends the email to the project's Site URL instead, which is how
+ * every live sign-in link came back to http://localhost:3000. The failure looks like an expired
+ * link, because the token is thrown away by the round trip.
+ *
+ * When this was written the destination was carried on the address as ?next=..., which broke it for
+ * every link that had one. It travels in the jollimo_next cookie now. That costs the case of opening
+ * the email in a different browser than the one that asked — those land on your events rather than
+ * on the page you wanted — and it is worth it, because a link that always works beats one that lands
+ * in the right place when it does not.
+ */
+export function emailRedirectUrl(): string {
+  return `${appUrl()}/auth/callback`;
+}

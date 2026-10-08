@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { appUrl, isLocalhost } from "@/lib/url";
+import { appUrl, emailRedirectUrl, isLocalhost } from "@/lib/url";
 
 // The address the app believes it has.
 //
@@ -68,5 +68,29 @@ describe("the app's address", () => {
   it("falls back to a laptop when it is one", () => {
     setEnv({ NEXT_PUBLIC_APP_URL: undefined, VERCEL: undefined, VERCEL_URL: undefined });
     expect(appUrl()).toBe("http://localhost:3000");
+  });
+});
+
+describe("where a sign-in link comes back to", () => {
+  // Supabase matches the redirect address EXACTLY. Appending so much as a query string makes it
+  // refuse the redirect silently and send the email to its own Site URL — which is how every live
+  // sign-in link came back to localhost:3000, and why this is asserted rather than commented.
+
+  it("is the app's address and the callback path, with nothing appended", () => {
+    setEnv({ NEXT_PUBLIC_APP_URL: "https://jollimo.com", VERCEL: "1" });
+    expect(emailRedirectUrl()).toBe("https://jollimo.com/auth/callback");
+  });
+
+  it("has no query string, and no trailing anything", () => {
+    setEnv({ NEXT_PUBLIC_APP_URL: "https://jollimo.com", VERCEL: "1" });
+    const url = emailRedirectUrl();
+    expect(url).not.toContain("?");
+    expect(url).not.toContain("#");
+    expect(url.endsWith("/auth/callback")).toBe(true);
+  });
+
+  it("rides on the app's own address, wherever that is", () => {
+    setEnv({ NEXT_PUBLIC_APP_URL: "http://localhost:3000", VERCEL: undefined, VERCEL_URL: undefined });
+    expect(emailRedirectUrl()).toBe("http://localhost:3000/auth/callback");
   });
 });

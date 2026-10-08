@@ -3,7 +3,7 @@ import { Logo } from "@/components/Logo";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { getSession, supabaseServer } from "@/lib/auth";
-import { appUrl } from "@/lib/url";
+import { emailRedirectUrl } from "@/lib/url";
 import { Why } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
@@ -34,9 +34,9 @@ async function sendLink(formData: FormData) {
   const sb = await supabaseServer();
   const { error } = await sb.auth.signInWithOtp({
     email,
-    // Carry the destination on the link itself as well as in the cookie above, so opening the
-    // email in a different browser still lands in the right place.
-    options: { emailRedirectTo: `${appUrl()}/auth/callback?next=${encodeURIComponent(next)}` },
+    // The address, exactly — see emailRedirectUrl(). Nothing may be appended to it, and the journey
+    // to finding that out is recorded there.
+    options: { emailRedirectTo: emailRedirectUrl() },
   });
   if (error) redirect(`/login?err=${encodeURIComponent(error.message)}&next=${encodeURIComponent(next)}`);
   redirect(`/login?sent=${encodeURIComponent(email)}`);
