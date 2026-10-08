@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { createServerClient } from "@supabase/ssr";
+import { createClient } from "@supabase/supabase-js";
 import { getStore, type Account } from "@/lib/store";
 
 // Who is here: whoever signed in by email link. There is no other way in, and nothing to fall back on.
@@ -29,6 +30,16 @@ export async function supabaseServer() {
       },
     },
   });
+}
+
+// The service-role client. It is for the few things that are not about who is asking: making an
+// invitation link for somebody who is not here yet, for instance. It must never be handed to a
+// browser and it must never be used to answer "may this person do this".
+export function supabaseAdmin() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL;
+  const service = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !service) throw new Error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are needed");
+  return createClient(url, service, { auth: { persistSession: false } });
 }
 
 // Our canonical person id. The Supabase auth uid (user.id) is NOT the same thing: an account row may

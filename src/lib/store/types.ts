@@ -60,8 +60,35 @@ export interface Event {
   createdAt: string;
 }
 
-export type Tables = { accounts: Account; events: Event };
+export type Tables = { accounts: Account; events: Event; people: Person };
 export type TableName = keyof Tables;
+
+/**
+ * Somebody who is working on an event, or was asked to.
+ *
+ * This is the deleted product's `people` table, and it is used again because it was already the
+ * right shape: which event, which address, and which login has claimed it. `role` is free text and
+ * the old product used it for a committee seat, which meant the same thing this means — a person
+ * whose job this event partly is.
+ *
+ *   role: "member"   somebody who can see and change the whole plan
+ *   userId           set the first time they sign in with that address. Until then the invitation
+ *                    is matched on the address alone, which is what lets it be sent before they
+ *                    have ever been here.
+ */
+export interface Person {
+  id: string;
+  eventId: string;
+  name: string;
+  email: string;
+  role: string;
+  userId: string | null;
+  /** No default on the column, so every insert supplies one. Nothing reads it back. */
+  token: string;
+  phone: string;
+  isAdmin: boolean;
+  createdAt: string;
+}
 
 export type Row<T extends TableName> = Tables[T];
 export type Where<T extends TableName> = Partial<Row<T>>;

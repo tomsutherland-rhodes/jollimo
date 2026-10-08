@@ -64,3 +64,18 @@ export function moduleFor(key: string): EventModule | null {
 export function eventPath(id: string, segment = ""): string {
   return segment ? `/e/${id}/${segment}` : `/e/${id}`;
 }
+
+/**
+ * The pages every event has, whatever its type.
+ *
+ * Who is working on an event is not the plan's business — a wedding has people on it, and so does a
+ * trip — so these are the app's pages and they are not declared by a module. They come after the
+ * module's own in the tabs, and they are here rather than in the component because the page titles
+ * need the same list and a component must not be imported by a library.
+ */
+export const EVENT_TABS = [{ segment: "people", label: "People" }];
+
+/** What to call one of those pages, or null if the segment is not one of them. */
+export function eventTabLabel(segment: string): string | null {
+  return EVENT_TABS.find((tab) => tab.segment === segment)?.label ?? null;
+}

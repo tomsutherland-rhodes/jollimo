@@ -1,21 +1,29 @@
 import Link from "next/link";
 import type { PlannerEvent } from "@/lib/events";
-import { eventPath, type EventModule } from "@/lib/modules";
+import { EVENT_TABS, eventPath, type EventModule } from "@/lib/modules";
 
-// The tabs along the top of an event: the module's own pages, in the module's own order.
+// The tabs along the top of an event: the module's own pages, in the module's own order, and then
+// the ones that belong to every event whatever its type.
 //
 // The app's header says who you are; this says where you are inside one event. Which tab is marked
 // comes from the page rather than from the url, because a layout cannot see the url and passing the
 // answer in is simpler than inferring it.
+
 export function EventTabs({
   event,
   mod,
   current,
 }: {
   event: PlannerEvent;
-  mod: EventModule;
+  /** Null for an event whose type is not registered. It still has people on it. */
+  mod: EventModule | null;
   current: string;
 }) {
+  const tabs = [
+    ...(mod?.pages ?? []).map((page) => ({ segment: page.segment, label: page.label, key: page.key })),
+    ...EVENT_TABS.map((tab) => ({ ...tab, key: tab.segment })),
+  ];
+
   return (
     <nav className="pl-nav no-print" aria-label="This event">
       <div className="pl-wrap pl-nav-inner">
@@ -23,13 +31,13 @@ export function EventTabs({
           {event.name}
         </Link>
         <ul className="pl-nav-links">
-          {mod.pages.map((page) => (
-            <li key={page.key}>
+          {tabs.map((tab) => (
+            <li key={tab.key}>
               <Link
-                href={eventPath(event.id, page.segment)}
-                aria-current={page.segment === current ? "page" : undefined}
+                href={eventPath(event.id, tab.segment)}
+                aria-current={tab.segment === current ? "page" : undefined}
               >
-                {page.label}
+                {tab.label}
               </Link>
             </li>
           ))}

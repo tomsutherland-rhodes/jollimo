@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
-import { getEvent, type PlannerEvent } from "@/lib/events";
+import { openEvent, type PlannerEvent } from "@/lib/events";
 import { moduleFor } from "@/lib/modules";
 import { getStore, type Event } from "@/lib/store";
 import { addDays, dayCountBetween, isDate } from "@/lib/dates";
@@ -24,11 +23,9 @@ export interface OpenForEdit {
 
 /** The event, its plan, and the right to change both. Redirects rather than throwing. */
 export async function openForEdit(eventId: string): Promise<OpenForEdit> {
-  const session = await getSession();
-  if (!session) redirect("/login");
-
-  const event = await getEvent(eventId, session.account.id);
-  if (!event) redirect("/events");
+  // Entitlement is openEvent's job, and it is the same rule everywhere: the account that made the
+  // event, or anybody on its list of people.
+  const { event } = await openEvent(eventId);
 
   // The editor is travel's, so an event of another type goes back to its own page.
   if (moduleFor(event.module)?.key !== "travel") redirect(`/e/${eventId}`);

@@ -1,19 +1,18 @@
+import { redirect } from "next/navigation";
+import { getSession, type Session } from "@/lib/auth";
 import { getStore, newId, now, type Event } from "@/lib/store";
 import { dayCountBetween } from "./dates";
 import { DEFAULT_CURRENCY, currencyFor } from "./currencies";
+import { membership } from "./members";
 import { moduleFor } from "./modules";
 
 // Events, as the app thinks of them.
 //
-// The row on the database is the deleted product's, and two of its habits are worth knowing:
+// Two things about the row are worth knowing: the type is stored in a column called `type`, and an
+// event can only be read by somebody entitled to it. There is no read without an account, and no way
+// to ask for one that skips the check.
 //
-//   - the type is stored in a column called `type`. This file maps it, so every other file says
-//     `module` and means it.
-//   - an event can only be read by the account that owns it. There is no read without an accountId,
-//     and no way to ask for one that skips it.
-//
-// The plan itself lives in `data`, and this file never looks inside it. The module that wrote it is
-// the module that reads it back.
+// Entitled means the account that made it, or anybody on its list of people. See lib/members.ts.
 
 /** An event, in the app's own words. */
 export interface PlannerEvent {
@@ -53,18 +52,67 @@ export function toPlannerEvent(row: Event): PlannerEvent {
   };
 }
 
-/** Yours, soonest first. The order the deck's front page used. */
-export async function listEvents(accountId: string): Promise<PlannerEvent[]> {
+/**
+ * Yours, and the ones you were asked to help with. Soonest first.
+ *
+ * The two are found differently — one by the events table, one by the people table — and then the
+ * event is fetched once for each share. There are a handful of events; this is not the place to
+ * invent a join.
+ */
+export async function eventsFor(accountId: string, email: string): Promise<PlannerEvent[]> {
   const store = await getStore();
-  const rows = await store.list("events", { accountId });
-  return rows.map(toPlannerEvent).sort((a, b) => a.date.localeCompare(b.date));
+
+  const owned = await store.list("events", { accountId });
+  const seen = new Set(owned.map((e) => e.id));
+
+  const shares = [
+    ...(await store.list("people", { email: email.trim().toLowerCase() })),
+    ...(await store.list("people", { userId: accountId })),
+  ];
+
+  const shared: Event[] = [];
+  for (const id of new Set(shares.map((p) => p.eventId))) {
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const event = await store.get("events", id);
+    if (event) shared.push(event);
+  }
+
+  return [...owned, ...shared].map(toPlannerEvent).sort((a, b) => a.date.localeCompare(b.date));
 }
 
-/** One event, if it is yours. Returns null for somebody else's, which is the same as not existing. */
-export async function getEvent(id: string, accountId: string): Promise<PlannerEvent | null> {
+/**
+ * One event, if you own it or you are on it.
+ *
+ * Returns null for somebody else's, which is deliberately the same answer as one that does not
+ * exist: a page that says "not yours" tells the person asking that it is there.
+ */
+export async function eventFor(id: string, accountId: string, email: string): Promise<PlannerEvent | null> {
   const store = await getStore();
-  const row = await store.findOne("events", { id, accountId });
-  return row ? toPlannerEvent(row) : null;
+  const row = await store.findOne("events", { id });
+  if (!row) return null;
+
+  if (row.accountId === accountId) return toPlannerEvent(row);
+
+  const person = await membership(id, accountId, email);
+  return person ? toPlannerEvent(row) : null;
+}
+
+/**
+ * The event, or a redirect.
+ *
+ * The one way a page or an action under /e/[id] should reach an event, so that the entitlement check
+ * cannot be forgotten. (app)/layout.tsx has already turned "not signed in" into the login page; this
+ * is the second half of the same rule.
+ */
+export async function openEvent(id: string): Promise<{ event: PlannerEvent; session: Session }> {
+  const session = await getSession();
+  if (!session) redirect("/login");
+
+  const event = await eventFor(id, session.account.id, session.email);
+  if (!event) redirect("/events");
+
+  return { event, session };
 }
 
 export interface NewEvent {

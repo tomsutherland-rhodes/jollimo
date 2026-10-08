@@ -25,6 +25,7 @@ vi.mock("@/lib/store", () => ({
       h.rows.filter((r) => Object.entries(where).every(([k, v]) => r[k] === v)),
     findOne: async (_table: string, where: Record<string, unknown>) =>
       h.rows.find((r) => Object.entries(where).every(([k, v]) => r[k] === v)) ?? null,
+    get: async (_table: string, id: string) => h.rows.find((r) => r.id === id) ?? null,
   }),
   newId: () => "11111111-2222-4333-8444-555555555555",
   now: () => "2026-10-08T00:00:00.000Z",
@@ -32,7 +33,7 @@ vi.mock("@/lib/store", () => ({
 
 const { addDays, dayCountBetween, dayLabel, daysToGo, isDate, longDate, shortDate, todayISO } =
   await import("@/lib/dates");
-const { createEvent, getEvent, listEvents, toPlannerEvent } = await import("@/lib/events");
+const { createEvent, eventFor, eventsFor, toPlannerEvent } = await import("@/lib/events");
 
 beforeEach(() => {
   h.inserted.length = 0;
@@ -169,14 +170,14 @@ describe("creating an event", () => {
 describe("reading events back", () => {
   it("only ever asks for the account's own events", async () => {
     h.rows.push(row, { ...row, id: "bbbbbbbb-2222-4222-8222-222222222222", accountId: "somebody-else" });
-    const mine = await listEvents("acct-1");
+    const mine = await eventsFor("acct-1", "me@example.com");
     expect(mine.map((e) => e.id)).toEqual([row.id]);
   });
 
   it("cannot be asked for somebody else's event without their account", async () => {
     h.rows.push(row);
-    expect(await getEvent(row.id, "somebody-else")).toBeNull();
-    expect(await getEvent(row.id, "acct-1")).not.toBeNull();
+    expect(await eventFor(row.id, "somebody-else", "them@example.com")).toBeNull();
+    expect(await eventFor(row.id, "acct-1", "me@example.com")).not.toBeNull();
   });
 
   it("hands back the soonest first", async () => {
@@ -185,6 +186,6 @@ describe("reading events back", () => {
       { ...row, id: "a", date: "2026-10-08" },
       { ...row, id: "b", date: "2026-11-01" },
     );
-    expect((await listEvents("acct-1")).map((e) => e.id)).toEqual(["a", "b", "c"]);
+    expect((await eventsFor("acct-1", "me@example.com")).map((e) => e.id)).toEqual(["a", "b", "c"]);
   });
 });

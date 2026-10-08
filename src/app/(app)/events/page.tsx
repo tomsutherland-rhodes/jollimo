@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getSession } from "@/lib/auth";
 import { dayLabel, daysToGo, longDate, shortDate, todayISO } from "@/lib/dates";
-import { listEvents } from "@/lib/events";
+import { eventsFor } from "@/lib/events";
 import { moduleFor } from "@/lib/modules";
 
 // My events — where everybody lands, always.
@@ -19,7 +19,9 @@ export default async function EventsPage() {
   const session = await getSession();
   if (!session) return null;
 
-  const events = await listEvents(session.account.id);
+  // Yours, and the ones somebody has asked you to help with. Both are yours to work on, so both are
+  // here; which is which is a word on the row rather than a different page.
+  const events = await eventsFor(session.account.id, session.email);
   const today = todayISO();
 
   return (

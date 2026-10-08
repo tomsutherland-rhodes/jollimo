@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { EventTabs } from "@/components/planner/EventTabs";
 import { Overview } from "@/components/planner/Overview";
-import { getSession } from "@/lib/auth";
+import { openEvent, type PlannerEvent } from "@/lib/events";
 import { dayLabel, daysToGo, longDate, shortDate, todayISO } from "@/lib/dates";
-import { getEvent } from "@/lib/events";
 import { moduleFor } from "@/lib/modules";
 import { tripFor } from "@/lib/planner/fromEvent";
 import { eventMetadata } from "@/lib/planner/meta";
@@ -24,11 +22,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function EventPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const session = await getSession();
-  if (!session) return null;
-
-  const event = await getEvent(id, session.account.id);
-  if (!event) notFound();
+  // Redirects when it is not yours and not one you are on. No session can reach this page.
+  const { event } = await openEvent(id);
 
   const mod = moduleFor(event.module);
 
@@ -45,11 +40,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
 }
 
 /** An event whose type is not registered — the old product's rows, and any row written by hand. */
-function NoModule({
-  event,
-}: {
-  event: Awaited<ReturnType<typeof getEvent>> & object;
-}) {
+function NoModule({ event }: { event: PlannerEvent }) {
   const toGo = daysToGo(event.date, todayISO());
 
   return (
