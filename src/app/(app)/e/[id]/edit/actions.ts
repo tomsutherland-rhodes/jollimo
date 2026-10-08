@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import {
   blankDay,
   blockFromForm,
+  budgetFromForm,
   endDateFor,
   eventFields,
   fitDays,
@@ -16,6 +17,7 @@ import {
   savePlan,
   scopeIdsFromForm,
   targetFromForm,
+  withMoneyCategories,
 } from "@/lib/planner/edit";
 import { locateBlock, moveBlockInPack, newBlockId, poolOf, withScope } from "@/lib/planner/blocks";
 import { newPerson, rosterFor, withRoster } from "@/lib/planner/sets";
@@ -33,6 +35,7 @@ import type { TripDay, TripItem, TripPack } from "@/lib/planner/types";
 
 const edit = (id: string) => `/e/${id}/edit`;
 const board = (id: string) => `/e/${id}/board`;
+const budgetPage = (id: string) => `/e/${id}/budget`;
 
 /** A day, as the form has it — with an optional row appended for "add". */
 function dayFromForm(formData: FormData, current: TripDay, extra?: TripItem): TripDay {
@@ -211,6 +214,27 @@ export async function addToPool(formData: FormData) {
   await savePlan(eventId, { ...pack, pool: [...poolOf(pack), block] });
   revalidatePath(board(eventId));
   redirect(board(eventId));
+}
+
+/* ------------------------------------------------------------------ the money */
+
+/**
+ * The three numbers the budget page is judged against: a target a person, the flights, the daily pad.
+ *
+ * Until now nothing in the app could set any of them. They arrived from the template as zero and no
+ * page or action could change them, which meant the verdicts the budget page renders — under target,
+ * over target, the target marker on every bar — could never fire on a real event. This is the write
+ * side of all three, and it writes only those: the categories and the people a flight estimate is for
+ * are the plan's shape, and a form about three numbers must not disturb them.
+ */
+export async function saveBudget(formData: FormData): Promise<void> {
+  const eventId = String(formData.get("eventId") ?? "");
+  const { pack } = await openForEdit(eventId);
+
+  const money = withMoneyCategories(budgetFromForm(formData, pack.budget));
+  await savePlan(eventId, { ...pack, budget: money });
+  revalidatePath(budgetPage(eventId));
+  redirect(budgetPage(eventId));
 }
 
 /* ------------------------------------------------------------------ who is in */

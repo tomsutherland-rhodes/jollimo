@@ -1,14 +1,20 @@
 import { computeBudget, groundTotal, isHeavyDay, scalingRows, tableColumns, type Budget as BudgetMath } from "@/lib/planner/budget";
+import type { ReactNode } from "react";
 import type { Trip } from "@/lib/planner/types";
 import { Bar, Donut, Legend, Note, PageHero, Section, StatCard, Table } from "./shell";
 
-// The money. Ported from renderBudget() in the prototype's engine/pages.js.
+// The money. Ported from renderBudget() in the prototype's engine/pages.js, and since grown the one
+// thing the prototype never had: a way to set the numbers this page is judged against.
 //
-// The rule that shapes this page: with no target there is nothing to judge. The verdict line, the
-// target stat card, the per-category target markers and the "heavy day" badges are all absent
+// `numbers` is that form, handed in by the page — the component stays presentational and the action
+// stays in the route, which is how the board does it too. It arrives as a CLOSED disclosure, so the
+// page somebody prints or shares is still just the money.
+//
+// The other rule that shapes this page: with no target there is nothing to judge. The verdict line,
+// the target stat card, the per-category target markers and the "heavy day" badges are all absent
 // rather than showing zeroes, because a target of nothing is not a target.
 
-export function Budget({ trip }: { trip: Trip }) {
+export function Budget({ trip, numbers }: { trip: Trip; numbers?: ReactNode }) {
   const C = trip.copy;
   const b = computeBudget(trip);
   const cols = tableColumns(trip);
@@ -74,6 +80,23 @@ export function Budget({ trip }: { trip: Trip }) {
             />
           ) : null}
         </div>
+
+        {/* What the page is judged against, and the only place any of it can be set. Closed, so the
+            plan somebody prints or shares is the money and not a form — and a disclosure rather than a
+            mode, so it works with no scripts, on a keyboard, and on a pointer that cannot drag. */}
+        {numbers ? (
+          <details className="pl-change no-print">
+            <summary>{trip.target ? "Change the target and the estimates" : "Set a target, and the estimates"}</summary>
+            <p className="text-sm text-muted" style={{ margin: "0.6rem 0 0", maxWidth: "46rem" }}>
+              All three are per person and all three are optional. Leave the target empty and this page
+              stops judging: no verdict, no marker on the bars. The flight estimate is counted once for
+              whoever is on the trip, and the daily pad is added to every day. If this plan has no
+              Flights or Buffer line in its budget, saving adds one, so a figure you type is counted
+              rather than lost.
+            </p>
+            {numbers}
+          </details>
+        ) : null}
 
         <section className="pl-section pl-grid pl-grid-2" style={{ alignItems: "start" }}>
           <div className="card">

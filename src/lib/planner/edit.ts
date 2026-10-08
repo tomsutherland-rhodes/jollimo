@@ -14,6 +14,7 @@ import type {
   ItemBasis,
   ParticipantSet,
   Slot,
+  TripBudget,
   TripDay,
   TripItem,
   TripPack,
@@ -282,6 +283,75 @@ export function scopeIdsFromForm(formData: FormData, prefix = "who"): string[] |
   const mode = String(formData.get(`${prefix}Mode`) ?? "all");
   if (mode !== "some") return null;
   return [...new Set(formData.getAll(`${prefix}Id`).map(String).filter(Boolean))];
+}
+
+/**
+ * The three numbers the budget page is judged against, as a form gives them.
+ *
+ * All three are optional, and a field the form does not mention is LEFT ALONE rather than zeroed: a
+ * page that shows two of the three must not clear the third by saying nothing about it. A field that
+ * is there and empty is zero, which is the same as not set — the budget page already treats a target
+ * of nothing as no target and hides the verdict that would judge against it.
+ *
+ * The categories and the flight scope ride along untouched. They belong to the plan's shape rather
+ * than to this form, and a parse that dropped them would take the donut's colours with it.
+ */
+export function budgetFromForm(formData: FormData, current: TripBudget = {}): TripBudget {
+  const out: TripBudget = { ...current };
+
+  const fields = [
+    ["target", "targetPerPerson"],
+    ["flights", "flightsPerPerson"],
+    ["buffer", "bufferPerDay"],
+  ] as const;
+
+  for (const [field, key] of fields) {
+    const raw = formData.get(field);
+    if (raw === null) continue;
+    const value = Number(String(raw).trim());
+    // A minus, a word, or nothing at all reads as zero rather than as "leave it as it was": somebody
+    // typed in that box, and a figure nobody meant is worse than no figure.
+    out[key] = Number.isFinite(value) && value > 0 ? Math.round(value * 100) / 100 : 0;
+  }
+
+  return out;
+}
+
+/**
+ * Make sure the money the budget now holds has somewhere to land.
+ *
+ * computeBudget() counts flights and the daily buffer ONLY into a category that claims their source.
+ * Without one the figure is in the pack, absent from every total, and nothing says so — which is the
+ * failure this project calls money with nowhere to land, and it is one this app can now cause from a
+ * form: a plan whose budget lists no Flights line, and somebody typing a flight estimate into it.
+ *
+ * So the save carries the line with the number. It is the app adding a category to somebody's budget,
+ * which it does not do lightly, and the page says so where the numbers are entered. An existing
+ * category whose id happens to be taken is left alone: the new one gets a free id rather than a
+ * duplicate, because two rows with one id is a worse state than an ugly second label.
+ */
+export function withMoneyCategories(budget: TripBudget): TripBudget {
+  const categories = [...(budget.categories ?? [])];
+  const claims = (source: "flights" | "buffer") => categories.some((c) => c.source === source);
+  const free = (base: string) => {
+    const taken = new Set(categories.map((c) => c.id));
+    if (!taken.has(base)) return base;
+    for (let n = 2; ; n++) if (!taken.has(`${base}-${n}`)) return `${base}-${n}`;
+  };
+
+  if (Number(budget.flightsPerPerson) > 0 && !claims("flights")) {
+    categories.push({
+      id: free("flights"),
+      label: "Flights and getting there",
+      color: "#12212e",
+      source: "flights",
+    });
+  }
+  if (Number(budget.bufferPerDay) > 0 && !claims("buffer")) {
+    categories.push({ id: free("buffer"), label: "Buffer", color: "#8ea1b1", source: "buffer" });
+  }
+
+  return { ...budget, categories };
 }
 
 /* ----------------------------------------------------------------- the event */

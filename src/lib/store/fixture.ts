@@ -38,10 +38,12 @@ const PLAN: TripPack = {
   currency: { code: "ZAR", symbol: "R", name: "rand" },
   budget: {
     categories: [
+      { id: "flights", label: "Flights and getting there", color: "#12212e", source: "flights" },
       { id: "stay", label: "Accommodation", color: "#17756b", source: "lodging" },
       { id: "food", label: "Food & drink", color: "#d9a441" },
       { id: "activity", label: "Activities", color: "#e2603f" },
       { id: "transport", label: "Transport", color: "#5b7fa6" },
+      { id: "buffer", label: "Buffer", color: "#8ea1b1", source: "buffer" },
     ],
   },
   days: [

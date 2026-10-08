@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   blankDay,
+  budgetFromForm,
   endDateFor,
   eventFields,
   fitDays,
@@ -10,6 +11,7 @@ import {
   rosterFromForm,
   scopeIdsFromForm,
   targetFromForm,
+  withMoneyCategories,
 } from "@/lib/planner/edit";
 import { travelPlan } from "@/lib/planner/template";
 import type { PlannerEvent } from "@/lib/events";
@@ -412,6 +414,87 @@ describe("where a block is, and where it is going", () => {
     expect(scopeIdsFromForm(form({ whoMode: "some" }))).toEqual([]);
     expect(scopeIdsFromForm(form({ whoId: ["p1"] }))).toBeNull();
     expect(scopeIdsFromForm(form({ whoMode: "some", whoId: ["p1", "p1", ""] }))).toEqual(["p1"]);
+  });
+});
+
+/* ------------------------------------------------------------------- the money */
+
+describe("the numbers the budget is judged against", () => {
+  it("reads a target, a flight estimate and a daily pad", () => {
+    expect(budgetFromForm(form({ target: "2500", flights: "4800", buffer: "120" }))).toMatchObject({
+      targetPerPerson: 2500,
+      flightsPerPerson: 4800,
+      bufferPerDay: 120,
+    });
+  });
+
+  it("leaves a number the form does not mention exactly as it was", () => {
+    // A page that shows two of the three, or a form that grows a field later, must not clear the third
+    // by saying nothing about it.
+    const current = { targetPerPerson: 2500, flightsPerPerson: 4800, bufferPerDay: 120 };
+    expect(budgetFromForm(form({ buffer: "200" }), current)).toMatchObject({
+      targetPerPerson: 2500,
+      flightsPerPerson: 4800,
+      bufferPerDay: 200,
+    });
+  });
+
+  it("reads a cleared box as nothing, which is what no target means", () => {
+    const current = { targetPerPerson: 2500, flightsPerPerson: 4800 };
+    expect(budgetFromForm(form({ target: "" }), current).targetPerPerson).toBe(0);
+    expect(budgetFromForm(form({ target: "   " }), current).targetPerPerson).toBe(0);
+  });
+
+  it("refuses a negative or a word rather than storing it", () => {
+    expect(budgetFromForm(form({ target: "-100" })).targetPerPerson).toBe(0);
+    expect(budgetFromForm(form({ flights: "lots" })).flightsPerPerson).toBe(0);
+    expect(budgetFromForm(form({ buffer: "12.345" })).bufferPerDay).toBe(12.35);
+  });
+
+  it("keeps the categories and the flight scope, which are not its business", () => {
+    const current = {
+      categories: [{ id: "fun", label: "Fun", color: "#654321" }],
+      flightsParticipants: { participantIds: ["p1"] },
+      targetPerPerson: 100,
+    };
+    const after = budgetFromForm(form({ target: "200" }), current);
+    expect(after.categories).toEqual(current.categories);
+    expect(after.flightsParticipants).toEqual({ participantIds: ["p1"] });
+    expect(after.targetPerPerson).toBe(200);
+  });
+
+  it("gives a flight estimate somewhere to land when the budget has no Flights line", () => {
+    // computeBudget() counts flights only into a category claiming their source. Without one the
+    // figure sits in the pack and appears in no total, which is the one failure this project refuses
+    // to allow quietly — and a form can now cause it.
+    const after = withMoneyCategories({ flightsPerPerson: 4800, categories: [{ id: "fun", label: "Fun", color: "#654321" }] });
+    expect(after.categories?.map((c) => c.id)).toEqual(["fun", "flights"]);
+    expect(after.categories?.find((c) => c.id === "flights")?.source).toBe("flights");
+  });
+
+  it("does not add a line that is already claimed, or a second one on the next save", () => {
+    const already = {
+      flightsPerPerson: 100,
+      categories: [{ id: "air", label: "Air", color: "#111111", source: "flights" as const }],
+    };
+    expect(withMoneyCategories(already).categories).toEqual(already.categories);
+
+    const buffer = withMoneyCategories({ bufferPerDay: 50, categories: [] });
+    expect(withMoneyCategories(buffer).categories).toHaveLength(1);
+  });
+
+  it("takes a free id rather than making two categories with one id", () => {
+    const taken = withMoneyCategories({
+      bufferPerDay: 50,
+      categories: [{ id: "buffer", label: "A category somebody named buffer", color: "#222222" }],
+    });
+    expect(taken.categories?.map((c) => c.id)).toEqual(["buffer", "buffer-2"]);
+    expect(taken.categories?.[1].source).toBe("buffer");
+  });
+
+  it("leaves an empty budget exactly as it found it", () => {
+    const quiet = { targetPerPerson: 100, categories: [{ id: "fun", label: "Fun", color: "#654321" }] };
+    expect(withMoneyCategories(quiet)).toEqual(quiet);
   });
 });
 
