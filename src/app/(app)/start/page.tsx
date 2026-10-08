@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { todayISO } from "@/lib/dates";
-import { DEFAULT_MODULE, MODULES } from "@/lib/modules";
+import { MODULES } from "@/lib/modules";
 import { Note, Why } from "@/components/ui";
 import { startEvent } from "./actions";
 
@@ -10,19 +10,43 @@ import { startEvent } from "./actions";
 // The deck's copy for this page, kept: the eyebrow is "Day 1", the heading is a question, and the
 // line under it is the promise — four things, and any of it can change later.
 //
-// The module question is only asked when there is more than one to choose from. With one module, a
+// The event-type question is only asked when there is more than one to choose from. With one, a
 // dropdown with one option is a control that cannot do anything, so the form says what you will get
-// instead. The moment a second module exists, the field appears.
+// instead. The moment a second type exists, the field appears.
+//
+// With none, there is no form. An event has to belong to a type, and a row with no type can never be
+// opened, so this page says where to add one rather than offering to make something broken.
 
 export const metadata: Metadata = { title: "Start an event" };
 
 const ERRORS: Record<string, string> = {
   name: "Give it a name first — anything you will recognise later.",
   date: "That date did not look like a date. Try again.",
+  type: "That is not an event type Jollimo knows.",
 };
 
 export default async function StartPage({ searchParams }: { searchParams: Promise<{ err?: string }> }) {
   const { err } = await searchParams;
+
+  if (MODULES.length === 0) {
+    return (
+      <>
+        <p className="eyebrow text-accent">Day 1</p>
+        <h1 className="display text-5xl md:text-6xl mb-6">Nothing to start yet.</h1>
+        <div className="max-w-xl">
+          <p className="text-lg text-ink-soft mb-3">No event types exist.</p>
+          <p className="text-muted mb-8">
+            An event belongs to one, so there is nothing to make until there is one. Adding one to{" "}
+            <code>src/lib/modules.ts</code> puts it here.
+          </p>
+          <Link className="text-sm text-muted hover:text-ink" href="/events">
+            Back to your events
+          </Link>
+        </div>
+      </>
+    );
+  }
+
   const only = MODULES.length === 1 ? MODULES[0] : null;
 
   return (
@@ -67,7 +91,7 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
           {only ? (
             <p className="text-sm text-muted">
               This will be a <strong>{only.name.toLowerCase()}</strong> event — {only.blurb.toLowerCase()} The
-              other modules are being written.
+              other types are being written.
               <input type="hidden" name="module" value={only.key} />
             </p>
           ) : (
@@ -75,7 +99,7 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
               <label className="label" htmlFor="module">
                 What kind of event
               </label>
-              <select className="field" id="module" name="module" defaultValue={DEFAULT_MODULE}>
+              <select className="field" id="module" name="module">
                 {MODULES.map((m) => (
                   <option key={m.key} value={m.key}>
                     {m.name} — {m.blurb}

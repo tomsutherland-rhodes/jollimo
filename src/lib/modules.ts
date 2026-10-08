@@ -1,10 +1,24 @@
-// The event modules.
+// The event types Jollimo knows.
 //
-// An event belongs to exactly one module, and the module decides what the event's pages are. This is
-// the seam the whole app is built around: the landing page, My Events and the create form know only
-// that an event *has* a module. They never name travel.
+// THIS LIST IS EMPTY ON PURPOSE. Travel is written and working, and it is not registered here —
+// starting from scratch means the set of event types is a decision rather than an inheritance.
 //
-// Adding one is an entry here and a folder of pages under /e/[id]. Nothing else in the app changes.
+// An event belongs to exactly one type, and the type decides what the event's pages are. Everything
+// above this file — the landing page, Your events, the create form, one event's page — knows only
+// that an event *has* a type. None of them names travel, and none of them names a kind of event.
+//
+// To add one:
+//
+//   1. the module describes itself, next to its own code. Travel's is in src/lib/planner/module.ts,
+//      and it is the shape to copy: a key, a name, a one-line blurb, and its pages.
+//   2. import it here and put it in the list below.
+//
+// Two things happen the moment there is one entry: /start stops saying there is nothing to make,
+// and events made from it open on that module's pages.
+//
+// While the list is empty, /start will not make an event. That is deliberate: the `type` column
+// cannot be null, so an event with no type is a row that can never be opened and never be rendered
+// — exactly the state the old product's events are in now.
 
 export interface ModulePage {
   key: string;
@@ -21,24 +35,9 @@ export interface EventModule {
   pages: ModulePage[];
 }
 
-export const TRAVEL: EventModule = {
-  key: "travel",
-  name: "Travel",
-  blurb: "Days, places, what it costs and what to pack.",
-  pages: [
-    { key: "overview", label: "Overview", segment: "" },
-    { key: "itinerary", label: "Itinerary", segment: "itinerary" },
-    { key: "budget", label: "Budget", segment: "budget" },
-    { key: "packing", label: "Packing", segment: "packing" },
-    { key: "links", label: "Bookings", segment: "links" },
-  ],
-};
+export const MODULES: EventModule[] = [];
 
-export const MODULES: EventModule[] = [TRAVEL];
-
-export const DEFAULT_MODULE = TRAVEL.key;
-
-/** The module an event belongs to, or null if the row names one that no longer exists. */
+/** The event type an event belongs to, or null if it names one that is not registered. */
 export function moduleFor(key: string): EventModule | null {
   return MODULES.find((m) => m.key === key) ?? null;
 }

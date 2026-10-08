@@ -1,6 +1,5 @@
 import { getStore, newId, now, type Event } from "@/lib/store";
 import { dayCountBetween } from "./dates";
-import { DEFAULT_MODULE } from "./modules";
 
 // Events, as the app thinks of them.
 //
@@ -64,9 +63,14 @@ export interface NewEvent {
   accountId: string;
   name: string;
   date: string;
+  /**
+   * Which event type owns it. Required, and it has to be a real one: the column cannot be null, and
+   * an event naming a type that does not exist is a row that can never be opened. The caller checks
+   * it with moduleFor() before getting here.
+   */
+  module: string;
   /** Last day inclusive. Defaults to the first day, which is a one-day event. */
   endDate?: string;
-  module?: string;
   place?: string;
   headcount?: number;
   currency?: string;
@@ -84,7 +88,7 @@ export async function createEvent(input: NewEvent): Promise<PlannerEvent> {
     accountId: input.accountId,
     name: input.name,
     // The module, in the column called type.
-    type: input.module || DEFAULT_MODULE,
+    type: input.module,
     date: input.date,
     endDate,
     place: input.place ?? "",

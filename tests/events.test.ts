@@ -121,7 +121,7 @@ describe("an event row", () => {
 
 describe("creating an event", () => {
   it("writes every column the table cannot do without", async () => {
-    await createEvent({ accountId: "acct-1", name: "Weekend away", date: "2026-10-08" });
+    await createEvent({ accountId: "acct-1", name: "Weekend away", date: "2026-10-08", module: "travel" });
     const written = h.inserted[0];
 
     // public_token is the one column with no default, and the failure it causes is a 500 on the
@@ -134,7 +134,7 @@ describe("creating an event", () => {
   });
 
   it("makes a one-day event unless it is told otherwise", async () => {
-    const event = await createEvent({ accountId: "acct-1", name: "Dinner", date: "2026-10-08" });
+    const event = await createEvent({ accountId: "acct-1", name: "Dinner", date: "2026-10-08", module: "travel" });
     expect(event.endDate).toBe("2026-10-08");
     expect(event.days).toBe(1);
   });
@@ -145,15 +145,23 @@ describe("creating an event", () => {
       name: "Backwards",
       date: "2026-10-08",
       endDate: "2026-10-01",
+      module: "travel",
     });
     expect(event.endDate).toBe("2026-10-08");
   });
 
-  it("defaults the module to travel and keeps one it is given", async () => {
-    expect((await createEvent({ accountId: "a", name: "n", date: "2026-10-08" })).module).toBe("travel");
-    expect(
-      (await createEvent({ accountId: "a", name: "n", date: "2026-10-08", module: "travel" })).module,
-    ).toBe("travel");
+  it("keeps the event type it is given, and has no default", async () => {
+    // There is no default any more: the set of event types is empty and being decided from scratch,
+    // so a caller has to name a real one. The create action checks it with moduleFor() first; this
+    // asserts only that whatever it is given is what lands in the row's `type`.
+    const event = await createEvent({
+      accountId: "a",
+      name: "n",
+      date: "2026-10-08",
+      module: "travel",
+    });
+    expect(event.module).toBe("travel");
+    expect(h.inserted[0].type).toBe("travel");
   });
 });
 
