@@ -1,9 +1,11 @@
-// What this app stores. One table, because all that is left of it is who is signed in.
+// What this app stores.
 //
-// Everything else the product held — events, seats, people, money, guests, tickets — went with the
-// product. Those tables are still on the database and nothing here reads them. If a new thing needs
-// a table, it goes in this map, and the field names are camelCase here and snake_case in Postgres:
-// the store below does that translation, which is why nothing above it knows the difference.
+// The product this used to be held twenty tables. Nineteen of them are still on the database and
+// nothing here reads them. Two are read now: `accounts`, because the login creates one, and
+// `events`, because an event is the unit this app is built around.
+//
+// Field names are camelCase here and snake_case in Postgres: the store below does that translation,
+// which is why nothing above it knows the difference.
 
 export interface Account {
   id: string;
@@ -13,7 +15,47 @@ export interface Account {
   createdAt: string;
 }
 
-export type Tables = { accounts: Account };
+/**
+ * One event — the columns this app actually uses, out of the twenty-odd on the table.
+ *
+ * Two things are worth knowing before you read it.
+ *
+ * `type` is the deleted product's "kind of event", and it now holds the **module**: travel, and
+ * whatever comes next. lib/events.ts maps it to a field called `module`, so every other file says
+ * what it means and the column keeps its name until a migration says otherwise.
+ *
+ * `endDate` is how long the event runs: the last day, inclusive. Equal to `date` for a one-day
+ * event, which is n = 0. Migration 0020 added it for the deleted product's multi-day events, and it
+ * is exactly the column this app needs.
+ *
+ * The rest of the row — fee_tier, trial_state, is_live, comped, icon, header, header_focus,
+ * rsvp_by, start_time, committee_name, ticketing_off, running_order_name, running_order_sections,
+ * calendar_token — belongs to the deleted product. None of it is read here. Most of it has a
+ * default, so an insert does not have to mention it; where this app does write one, it is because
+ * the column has no default and would otherwise be null.
+ */
+export interface Event {
+  id: string;
+  accountId: string;
+  name: string;
+  /** The module that owns this event. The column is called `type`. */
+  type: string;
+  /** First day, YYYY-MM-DD. */
+  date: string;
+  /** Last day, inclusive. The same as `date` for a single-day event. */
+  endDate: string | null;
+  place: string;
+  headcount: number;
+  purpose: string;
+  target: number | null;
+  currency: string;
+  hotWeather: boolean;
+  /** No default on the column, so every insert supplies one. */
+  publicToken: string;
+  createdAt: string;
+}
+
+export type Tables = { accounts: Account; events: Event };
 export type TableName = keyof Tables;
 
 export type Row<T extends TableName> = Tables[T];

@@ -1,0 +1,181 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+// Events and dates, without a database.
+//
+// The store is mocked rather than faked with a real connection, because these tests are about the
+// shape of the row this app writes and the arithmetic it does with dates — not about Postgres. The
+// one thing a mock cannot prove is that the live table accepts the row, and that is called out
+// where it matters.
+
+const h = vi.hoisted(() => ({
+  inserted: [] as Record<string, unknown>[],
+  rows: [] as Record<string, unknown>[],
+}));
+
+vi.mock("@/lib/store", () => ({
+  getStore: async () => ({
+    insert: async (_table: string, row: Record<string, unknown>) => {
+      h.inserted.push(row);
+      return row;
+    },
+    // The real store applies `where` as a database filter, so this one has to as well. A mock that
+    // returns everything would make the "only your own events" test pass while proving nothing —
+    // and the first version of this file did exactly that.
+    list: async (_table: string, where: Record<string, unknown> = {}) =>
+      h.rows.filter((r) => Object.entries(where).every(([k, v]) => r[k] === v)),
+    findOne: async (_table: string, where: Record<string, unknown>) =>
+      h.rows.find((r) => Object.entries(where).every(([k, v]) => r[k] === v)) ?? null,
+  }),
+  newId: () => "11111111-2222-4333-8444-555555555555",
+  now: () => "2026-10-08T00:00:00.000Z",
+}));
+
+const { addDays, dayCountBetween, dayLabel, daysToGo, isDate, longDate, shortDate, todayISO } =
+  await import("@/lib/dates");
+const { createEvent, getEvent, listEvents, toPlannerEvent } = await import("@/lib/events");
+
+beforeEach(() => {
+  h.inserted.length = 0;
+  h.rows.length = 0;
+});
+
+/* ---------------------------------------------------------------------- dates */
+
+describe("dates", () => {
+  it("treats a date as a calendar date and not an instant", () => {
+    // The failure this prevents: an event on the 8th becoming the 7th for anybody east of UTC.
+    expect(todayISO(new Date("2026-10-07T20:00:00Z"))).toBe("2026-10-08");
+    expect(todayISO(new Date("2026-10-07T15:59:00Z"))).toBe("2026-10-07");
+  });
+
+  it("counts whole days between dates, in both directions", () => {
+    expect(daysToGo("2026-10-08", "2026-10-08")).toBe(0);
+    expect(daysToGo("2026-10-09", "2026-10-08")).toBe(1);
+    expect(daysToGo("2026-11-01", "2026-10-08")).toBe(24);
+    expect(daysToGo("2026-10-01", "2026-10-08")).toBe(-7);
+  });
+
+  it("is not confused by a month boundary or a leap year", () => {
+    expect(daysToGo("2026-11-01", "2026-10-31")).toBe(1);
+    expect(daysToGo("2028-03-01", "2028-02-28")).toBe(2);
+    expect(addDays("2028-02-28", 2)).toBe("2028-03-01");
+  });
+
+  it("counts a one-day event as one day, not zero", () => {
+    expect(dayCountBetween("2026-10-08", "2026-10-08")).toBe(1);
+    expect(dayCountBetween("2026-10-08", "2026-10-17")).toBe(10);
+  });
+
+  it("knows a real date from a plausible one", () => {
+    expect(isDate("2026-10-08")).toBe(true);
+    expect(isDate("2026-02-30")).toBe(false);
+    expect(isDate("2026-13-01")).toBe(false);
+    expect(isDate("08/10/2026")).toBe(false);
+    expect(isDate("")).toBe(false);
+  });
+
+  it("says it in words", () => {
+    expect(longDate("2026-11-27")).toBe("Friday, 27 November 2026");
+    expect(shortDate("2026-11-27")).toBe("27 Nov 2026");
+    expect(dayLabel(0)).toBe("Today");
+    expect(dayLabel(1)).toBe("Tomorrow");
+    expect(dayLabel(24)).toBe("24 days to go");
+    expect(dayLabel(-3)).toBe("3 days ago");
+  });
+});
+
+/* --------------------------------------------------------------------- events */
+
+const row = {
+  id: "aaaaaaaa-1111-4111-8111-111111111111",
+  accountId: "acct-1",
+  name: "Weekend away",
+  type: "travel",
+  date: "2026-10-08",
+  endDate: "2026-10-10",
+  place: "The coast",
+  headcount: 4,
+  purpose: "",
+  target: null,
+  currency: "SGD",
+  hotWeather: false,
+  publicToken: "abc123",
+  createdAt: "2026-10-01T00:00:00.000Z",
+};
+
+describe("an event row", () => {
+  it("reads the module out of the column called type", () => {
+    expect(toPlannerEvent(row).module).toBe("travel");
+  });
+
+  it("counts the days it runs, inclusive of both ends", () => {
+    expect(toPlannerEvent(row).days).toBe(3);
+  });
+
+  it("treats a missing end date as a one-day event", () => {
+    const one = toPlannerEvent({ ...row, endDate: null });
+    expect(one.endDate).toBe(one.date);
+    expect(one.days).toBe(1);
+  });
+});
+
+describe("creating an event", () => {
+  it("writes every column the table cannot do without", async () => {
+    await createEvent({ accountId: "acct-1", name: "Weekend away", date: "2026-10-08" });
+    const written = h.inserted[0];
+
+    // public_token is the one column with no default, and the failure it causes is a 500 on the
+    // create, so it is the one worth asserting by name.
+    expect(typeof written.publicToken).toBe("string");
+    expect(String(written.publicToken).length).toBeGreaterThan(0);
+    for (const key of ["id", "accountId", "name", "type", "date", "endDate", "currency", "createdAt"]) {
+      expect(written[key], key).toBeTruthy();
+    }
+  });
+
+  it("makes a one-day event unless it is told otherwise", async () => {
+    const event = await createEvent({ accountId: "acct-1", name: "Dinner", date: "2026-10-08" });
+    expect(event.endDate).toBe("2026-10-08");
+    expect(event.days).toBe(1);
+  });
+
+  it("refuses an end date before the start", async () => {
+    const event = await createEvent({
+      accountId: "acct-1",
+      name: "Backwards",
+      date: "2026-10-08",
+      endDate: "2026-10-01",
+    });
+    expect(event.endDate).toBe("2026-10-08");
+  });
+
+  it("defaults the module to travel and keeps one it is given", async () => {
+    expect((await createEvent({ accountId: "a", name: "n", date: "2026-10-08" })).module).toBe("travel");
+    expect(
+      (await createEvent({ accountId: "a", name: "n", date: "2026-10-08", module: "travel" })).module,
+    ).toBe("travel");
+  });
+});
+
+describe("reading events back", () => {
+  it("only ever asks for the account's own events", async () => {
+    h.rows.push(row, { ...row, id: "bbbbbbbb-2222-4222-8222-222222222222", accountId: "somebody-else" });
+    const mine = await listEvents("acct-1");
+    expect(mine.map((e) => e.id)).toEqual([row.id]);
+  });
+
+  it("cannot be asked for somebody else's event without their account", async () => {
+    h.rows.push(row);
+    expect(await getEvent(row.id, "somebody-else")).toBeNull();
+    expect(await getEvent(row.id, "acct-1")).not.toBeNull();
+  });
+
+  it("hands back the soonest first", async () => {
+    h.rows.push(
+      { ...row, id: "c", date: "2026-12-01" },
+      { ...row, id: "a", date: "2026-10-08" },
+      { ...row, id: "b", date: "2026-11-01" },
+    );
+    expect((await listEvents("acct-1")).map((e) => e.id)).toEqual(["a", "b", "c"]);
+  });
+});

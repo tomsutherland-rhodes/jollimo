@@ -1,0 +1,78 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getSession } from "@/lib/auth";
+import { dayLabel, daysToGo, longDate, shortDate, todayISO } from "@/lib/dates";
+import { listEvents } from "@/lib/events";
+import { moduleFor } from "@/lib/modules";
+
+// My events — where everybody lands, always.
+//
+// The deck called this page "Your events" and this keeps its wording, because the voice is Jollimo
+// talking to Joe and "My events" would be Joe talking about himself in the third person.
+//
+// An event row is a link, and the only thing the row has to say is what it is, when it is, and how
+// long there is to go. Everything else is the module's business.
+
+export const metadata: Metadata = { title: "Your events" };
+
+export default async function EventsPage() {
+  const session = await getSession();
+  if (!session) return null;
+
+  const events = await listEvents(session.account.id);
+  const today = todayISO();
+
+  return (
+    <>
+      <h1 className="display text-5xl md:text-6xl mb-8">Your events</h1>
+
+      {events.length === 0 ? (
+        <div className="max-w-2xl">
+          <p className="text-2xl leading-relaxed text-ink-soft mb-3">Nothing here yet.</p>
+          <p className="text-lg text-muted mb-8">
+            Say what it is and when, and I lay out the rest. A trip, a party, a match, a meeting —
+            anything with a date, and however many days it runs.
+          </p>
+          <Link className="btn btn-accent text-lg px-6 py-4" href="/start">
+            Start an event
+          </Link>
+        </div>
+      ) : (
+        <>
+          <p className="text-muted mb-6">
+            {events.length === 1 ? "One event." : `${events.length} events.`} Soonest first.
+          </p>
+
+          <div className="rule-top">
+            {events.map((event) => {
+              const toGo = daysToGo(event.date, today);
+              const mod = moduleFor(event.module);
+              return (
+                <Link key={event.id} className="row no-underline" href={`/e/${event.id}`}>
+                  <span className="flex flex-col gap-1">
+                    <span className="text-xl font-medium flex items-center gap-3">
+                      {event.name}
+                      {mod ? <span className="eyebrow-pill">{mod.name}</span> : null}
+                    </span>
+                    <span className="text-sm text-muted">
+                      {event.days > 1
+                        ? `${shortDate(event.date)} – ${shortDate(event.endDate)} · ${event.days} days`
+                        : longDate(event.date)}
+                      {event.place ? `, ${event.place}` : ""}
+                      {event.headcount ? ` · about ${event.headcount} people` : ""}
+                    </span>
+                  </span>
+                  <span className="text-sm font-semibold text-accent whitespace-nowrap">{dayLabel(toGo)}</span>
+                </Link>
+              );
+            })}
+          </div>
+
+          <Link className="btn btn-accent mt-8" href="/start">
+            Start another
+          </Link>
+        </>
+      )}
+    </>
+  );
+}

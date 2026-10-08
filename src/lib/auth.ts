@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { createServerClient } from "@supabase/ssr";
 import { getStore, type Account } from "@/lib/store";
 
@@ -47,7 +48,18 @@ export async function accountFor(userId: string, email: string, name: string, is
   });
 }
 
-export async function getSession(): Promise<Session | null> {
+/**
+ * Who is here.
+ *
+ * Wrapped in React's cache() because a layout and the page inside it both need the answer, and
+ * without this each one asks Supabase separately — a session refresh and an account lookup each
+ * time. Per request, it is asked once; across requests, nothing is remembered, so signing out takes
+ * effect immediately.
+ */
+export const getSession = cache(async (): Promise<Session | null> => {
+  const dev = devLogin();
+  if (dev) return { userId: DEV_LOGIN_ID, email: dev, account: await accountFor(DEV_LOGIN_ID, dev, dev.split("@")[0]) };
+
   const sb = await supabaseServer();
   const { data } = await sb.auth.getUser();
   const user = data.user;
@@ -55,7 +67,28 @@ export async function getSession(): Promise<Session | null> {
   const name = (user.user_metadata?.name as string | undefined) ?? user.email.split("@")[0];
   const account = await accountFor(user.id, user.email, name);
   return { userId: user.id, email: user.email, account };
+});
+
+/**
+ * Signing in needs a link in an inbox, which makes every signed-in page impossible to look at on a
+ * machine with no inbox. Put
+ *
+ *   JOLLIMO_DEV_LOGIN=you@example.com
+ *
+ * in .env.local and this returns that account instead of asking Supabase.
+ *
+ * Two things keep this from being a way in on a real site: it needs an environment variable to be
+ * set, and it refuses to run in a production build. `next dev` only — `next start` sets
+ * NODE_ENV=production, so even a local production build ignores it.
+ */
+function devLogin(): string | null {
+  if (process.env.NODE_ENV === "production") return null;
+  const email = process.env.JOLLIMO_DEV_LOGIN?.trim().toLowerCase();
+  return email ? email : null;
 }
+
+/** A stable id for the dev account, so its events survive a restart. A real uuid: the column is one. */
+const DEV_LOGIN_ID = "00000000-0000-4000-8000-0000000000de";
 
 // For a page that cannot be read without somebody being here. The middleware keeps the session fresh;
 // this is what turns "no session" into the login page rather than a page rendered for nobody.

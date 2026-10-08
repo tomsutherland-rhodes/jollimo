@@ -1,0 +1,110 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { todayISO } from "@/lib/dates";
+import { DEFAULT_MODULE, MODULES } from "@/lib/modules";
+import { Note, Why } from "@/components/ui";
+import { startEvent } from "./actions";
+
+// Start an event.
+//
+// The deck's copy for this page, kept: the eyebrow is "Day 1", the heading is a question, and the
+// line under it is the promise — four things, and any of it can change later.
+//
+// The module question is only asked when there is more than one to choose from. With one module, a
+// dropdown with one option is a control that cannot do anything, so the form says what you will get
+// instead. The moment a second module exists, the field appears.
+
+export const metadata: Metadata = { title: "Start an event" };
+
+const ERRORS: Record<string, string> = {
+  name: "Give it a name first — anything you will recognise later.",
+  date: "That date did not look like a date. Try again.",
+};
+
+export default async function StartPage({ searchParams }: { searchParams: Promise<{ err?: string }> }) {
+  const { err } = await searchParams;
+  const only = MODULES.length === 1 ? MODULES[0] : null;
+
+  return (
+    <>
+      <p className="eyebrow text-accent">Day 1</p>
+      <h1 className="display text-5xl md:text-6xl mb-6">What is it?</h1>
+
+      <div className="max-w-xl">
+        <Note lead="Four things.">Change any of it later.</Note>
+
+        <form action={startEvent} className="flex flex-col gap-5 mt-8">
+          <div>
+            <label className="label" htmlFor="name">
+              Name
+            </label>
+            <input
+              className="field"
+              id="name"
+              name="name"
+              placeholder="Gran&rsquo;s 80th"
+              autoComplete="off"
+              autoFocus
+              required
+            />
+          </div>
+
+          <div className="flex gap-4 flex-wrap">
+            <div className="flex-1 min-w-[12rem]">
+              <label className="label" htmlFor="date">
+                First day
+              </label>
+              <input className="field" id="date" name="date" type="date" defaultValue={todayISO()} required />
+            </div>
+            <div className="flex-1 min-w-[10rem]">
+              <label className="label" htmlFor="headcount">
+                Roughly how many people
+              </label>
+              <input className="field" id="headcount" name="headcount" type="number" min="0" max="100000" placeholder="40" />
+            </div>
+          </div>
+
+          {only ? (
+            <p className="text-sm text-muted">
+              This will be a <strong>{only.name.toLowerCase()}</strong> event — {only.blurb.toLowerCase()} The
+              other modules are being written.
+              <input type="hidden" name="module" value={only.key} />
+            </p>
+          ) : (
+            <div>
+              <label className="label" htmlFor="module">
+                What kind of event
+              </label>
+              <select className="field" id="module" name="module" defaultValue={DEFAULT_MODULE}>
+                {MODULES.map((m) => (
+                  <option key={m.key} value={m.key}>
+                    {m.name} — {m.blurb}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {err ? <p className="text-late">{ERRORS[err] ?? err}</p> : null}
+
+          <div className="flex items-center gap-4">
+            <button className="btn btn-accent text-lg px-8 py-4" type="submit">
+              Start
+            </button>
+            <Link className="text-sm text-muted hover:text-ink" href="/events">
+              Back to your events
+            </Link>
+          </div>
+        </form>
+
+        <div className="mt-10">
+          <Why label="Why four things?">
+            A name, a date and a rough number of people is enough. From that I work out the days, what it
+            costs, who is doing what and what to bring. Everything else can be filled in any time, and
+            nothing here is fixed.
+          </Why>
+        </div>
+      </div>
+    </>
+  );
+}
