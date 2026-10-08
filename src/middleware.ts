@@ -31,7 +31,12 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  // Everything that renders, and nothing that is a file. There are no public pages left to exempt:
-  // the two that exist both want a fresh session, and an asset does not want a round trip to Supabase.
-  matcher: ["/((?!_next/static|_next/image|.*\\.(?:ico|png|jpg|jpeg|svg|css|js|woff|woff2)$).*)"],
+  // Everything that renders, and nothing that is a file.
+  //
+  // `auth/` is out, and that is not an optimisation. The callback verifies its own token and writes
+  // its own cookies, and two Supabase clients writing cookies in one request is how a fresh session
+  // gets clobbered by a stale refresh. The product this was ported from left it out for exactly this
+  // reason, the comment explaining it went with the product, and the exclusion went with it — which
+  // is a thing that was working before and stopped.
+  matcher: ["/((?!_next/static|_next/image|auth/|.*\\.(?:ico|png|jpg|jpeg|svg|css|js|woff|woff2)$).*)"],
 };

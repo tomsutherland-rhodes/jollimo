@@ -15,6 +15,12 @@ export const dynamic = "force-dynamic";
 //
 // The reason is in the hash as well, and a server cannot see a hash. It is in the query too, which
 // is the half that can be read.
+//
+// It also forwards a code. Supabase matches the address it was given against its redirect allowlist
+// exactly, and when it does not match it sends the sign-in to the project's Site URL instead — which
+// is this page. So when the Site URL is the app itself, a refused redirect arrives here as
+// /?code=... rather than at /auth/callback. Passing it on costs three lines and turns the Site URL
+// from the thing that breaks sign-in into the thing that saves it.
 export default async function Home({
   searchParams,
 }: {
@@ -24,6 +30,13 @@ export default async function Home({
   const code = one(params.error_code) ?? one(params.error);
 
   if (code) redirect(`/login?err=${encodeURIComponent(code)}`);
+
+  const arrived = one(params.code);
+  if (arrived) {
+    const next = one(params.next);
+    const to = next && next.startsWith("/") ? `&next=${encodeURIComponent(next)}` : "";
+    redirect(`/auth/callback?code=${encodeURIComponent(arrived)}${to}`);
+  }
 
   return redirect("/events");
 }
