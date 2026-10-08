@@ -1,21 +1,25 @@
 import { getStore, newId, now, type Event } from "@/lib/store";
 import { dayCountBetween } from "./dates";
+import { DEFAULT_CURRENCY, currencyFor } from "./currencies";
+import { moduleFor } from "./modules";
 
 // Events, as the app thinks of them.
 //
-// The row on the database is the deleted product's, and three of its habits are worth knowing:
+// The row on the database is the deleted product's, and two of its habits are worth knowing:
 //
-//   - the module is stored in a column called `type`. This file maps it, so every other file says
+//   - the type is stored in a column called `type`. This file maps it, so every other file says
 //     `module` and means it.
-//   - five columns are NOT NULL and mean nothing. Every insert writes an honest no-op into them.
 //   - an event can only be read by the account that owns it. There is no read without an accountId,
-//     and there is no way to ask for one that skips it.
+//     and no way to ask for one that skips it.
+//
+// The plan itself lives in `data`, and this file never looks inside it. The module that wrote it is
+// the module that reads it back.
 
 /** An event, in the app's own words. */
 export interface PlannerEvent {
   id: string;
   name: string;
-  /** Which module owns it. Travel, for now. */
+  /** Which event type owns it. Empty while none is registered. */
   module: string;
   /** YYYY-MM-DD. A calendar date, not an instant. */
   date: string;
@@ -25,7 +29,10 @@ export interface PlannerEvent {
   days: number;
   place: string;
   headcount: number;
+  /** A code, e.g. "SGD". */
   currency: string;
+  /** The module's own plan. Opaque here on purpose. */
+  data: unknown;
   createdAt: string;
 }
 
@@ -41,6 +48,7 @@ export function toPlannerEvent(row: Event): PlannerEvent {
     place: row.place,
     headcount: row.headcount,
     currency: row.currency,
+    data: row.data ?? null,
     createdAt: row.createdAt,
   };
 }
@@ -82,6 +90,15 @@ export async function createEvent(input: NewEvent): Promise<PlannerEvent> {
   // A new event is one day until something says otherwise. n = 0 is the smallest thing that is
   // still a real event, and a module grows it from there.
   const endDate = input.endDate && input.endDate >= input.date ? input.endDate : input.date;
+  const days = Math.max(1, dayCountBetween(input.date, endDate));
+  const headcount = Math.max(0, input.headcount ?? 0);
+  const currency = currencyFor(input.currency ?? DEFAULT_CURRENCY).code;
+
+  // The module says what a new event of its type starts as. Travel returns a trip pack shaped to
+  // however many days this event runs; a module that returns nothing leaves the event empty, which
+  // is a legitimate choice rather than a failure.
+  const mod = moduleFor(input.module);
+  const data = mod?.build ? (mod.build({ name: input.name, date: input.date, days, headcount, currency }) ?? null) : null;
 
   const row: Event = {
     id: newId(),
@@ -92,11 +109,12 @@ export async function createEvent(input: NewEvent): Promise<PlannerEvent> {
     date: input.date,
     endDate,
     place: input.place ?? "",
-    headcount: input.headcount ?? 0,
+    headcount,
     purpose: "",
     target: null,
-    currency: input.currency ?? "SGD",
+    currency,
     hotWeather: false,
+    data,
     // The one column with no default that an insert has to fill. Nothing reads it back yet.
     publicToken: newId().replace(/-/g, ""),
     createdAt: now(),

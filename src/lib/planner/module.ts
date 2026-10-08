@@ -1,13 +1,16 @@
 import type { EventModule } from "@/lib/modules";
+import { travelPlan } from "./template";
 
 // The travel module, describing itself.
 //
 // This lives with the travel code rather than in the registry, because it is the module's own shape:
-// what it is called, what it holds, and what its pages are. The registry in src/lib/modules.ts is
-// the list of which of these are switched on, and travel is deliberately not in it — the set of
-// event types is being decided from scratch, so this definition sits here ready and unregistered.
+// what it is called, what it holds, what its pages are, and what a new event of its type starts
+// life as. The registry in src/lib/modules.ts is the list of which of these are switched on, and
+// travel is deliberately not in it — the set of event types is being decided from scratch, so this
+// definition sits here ready and unregistered.
 //
-// To make travel an event type again: import this in src/lib/modules.ts and put it in MODULES.
+// To make travel an event type: import this in src/lib/modules.ts and put it in MODULES. Its pages
+// have to exist under /e/[id] first, or an event of this type would open onto nothing.
 
 export const TRAVEL: EventModule = {
   key: "travel",
@@ -20,4 +23,9 @@ export const TRAVEL: EventModule = {
     { key: "packing", label: "Packing", segment: "packing" },
     { key: "links", label: "Bookings", segment: "links" },
   ],
+
+  // Lisbon & Porto is the model, and this is its shape rather than its content: the same six
+  // categories, the same kinds of day, the same packing, and none of Portugal. It is a function of
+  // the length, so a one-day event gets one day rather than the first day of a holiday.
+  build: (input) => travelPlan(input),
 };

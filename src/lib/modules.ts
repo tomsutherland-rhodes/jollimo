@@ -27,12 +27,32 @@ export interface ModulePage {
   segment: string;
 }
 
+/** What a module is told when an event of its type is made. Enough to build a plan from. */
+export interface EventSeedInput {
+  name: string;
+  /** First day, YYYY-MM-DD. */
+  date: string;
+  /** How many days it runs, inclusive of both ends. 1 or more. */
+  days: number;
+  headcount: number;
+  /** A currency code, e.g. "SGD". */
+  currency: string;
+}
+
 export interface EventModule {
   key: string;
   name: string;
   /** One line, for the create form and the event's own page. */
   blurb: string;
   pages: ModulePage[];
+  /**
+   * The plan a new event of this type starts with.
+   *
+   * The registry does not know what a module puts here — it is stored as it comes and read back by
+   * the module that wrote it. Travel returns a trip pack. A module that returns nothing leaves its
+   * events empty, which is a legitimate choice.
+   */
+  build?(input: EventSeedInput): unknown;
 }
 
 export const MODULES: EventModule[] = [];

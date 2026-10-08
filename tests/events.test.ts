@@ -99,6 +99,7 @@ const row = {
   target: null,
   currency: "SGD",
   hotWeather: false,
+  data: null,
   publicToken: "abc123",
   createdAt: "2026-10-01T00:00:00.000Z",
 };

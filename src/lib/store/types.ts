@@ -50,6 +50,11 @@ export interface Event {
   target: number | null;
   currency: string;
   hotWeather: boolean;
+  /**
+   * The event's plan, in whatever shape its module writes. Migration 0032. The app never reads
+   * inside it: only the module that wrote it does, through src/lib/planner/fromEvent.ts for travel.
+   */
+  data: unknown | null;
   /** No default on the column, so every insert supplies one. */
   publicToken: string;
   createdAt: string;
