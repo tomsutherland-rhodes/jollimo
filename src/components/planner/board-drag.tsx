@@ -20,7 +20,7 @@ import {
 } from "@dnd-kit/core";
 import { GripVertical } from "lucide-react";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
-import { moveBlockQuiet } from "@/app/(app)/e/[id]/edit/actions";
+import { addToBlockQuiet, moveBlockQuiet } from "@/app/(app)/e/[id]/edit/actions";
 
 // Dragging the blocks, on top of the forms that already move them.
 //
@@ -61,23 +61,51 @@ function place(data: unknown): string {
 }
 
 /**
- * Which row a block is over: the one under the pointer, and the nearest one when there is no pointer.
+ * Which target a thing is over: the one under the pointer, and the nearest one when there is no
+ * pointer — and only the ones that will have it.
  *
- * The row under the pointer is what somebody dropping a block means, and it has to be the rule rather
- * than "nearest row centre" — the grip is at the LEFT of a card, so a card dragged by it sits about
- * eighty pixels to the right of the finger or cursor, which is enough to hand the drop to the next
- * column along. A keyboard drag has no pointer at all, so that case falls back to the nearest centre.
+ * Three rules in one, and each is needed. The row under the POINTER is what somebody dropping a block
+ * means, rather than "nearest row centre": the grip is at the LEFT of a card, so a card dragged by it
+ * sits about eighty pixels to the right of the finger or cursor, which is enough to hand the drop to
+ * the next column along. A board has two kinds of target on it — rows take blocks, cards take people —
+ * so every droppable says what it accepts and the wrong kind is not a candidate at all. And a keyboard
+ * drag has no pointer, so that case falls back to the nearest accepting target.
  */
 const overThePointer: CollisionDetection = (args) => {
-  const within = pointerWithin(args);
-  return within.length ? within : closestCenter(args);
+  const kind = (args.active.data.current as { kind?: string } | undefined)?.kind;
+
+  // What each droppable accepts comes from the droppable itself, through the ref it registered with —
+  // NOT from `collision.data`, which is dnd-kit's own bookkeeping about the hit rather than the data
+  // the droppable was created with. Reading the wrong one is a filter that rejects everything, which
+  // looks exactly like a board where nothing can be dropped on anything.
+  const accepts = new Map(
+    args.droppableContainers.map((container) => [
+      container.id,
+      (container.data.current as { accepts?: string } | undefined)?.accepts,
+    ]),
+  );
+  const takes = (collision: { id: string | number }) => accepts.get(collision.id) === kind;
+
+  const within = pointerWithin(args).filter(takes);
+  return within.length ? within : closestCenter(args).filter(takes);
 };
 
-/** What a gesture answers with when it did not work. The words match the action's, not a new set. */
+/** What a gesture answers with when it did not work. The words match the actions', not a new set. */
 const WORD: Record<string, string> = {
-  "no-block": "That block is not on the plan any more, so nothing was moved. Reload the page to see where things are.",
+  "no-block": "That block is not on the plan any more, so nothing was changed. Reload the page to see where things are.",
   "no-day": "That day is not on this event any more, so nothing was moved.",
+  everyone:
+    "Everybody is already on that one, so there is nobody to add. Open Who's in on the card to put it on some of us instead.",
 };
+
+/** What is being carried: a block, or a person on their way onto one. */
+interface Carried {
+  kind: "block" | "person";
+  label: string;
+  fromDay?: number | "pool";
+  fromIndex?: number;
+  personId?: string;
+}
 
 export function BoardCanvas({ eventId, children }: { eventId: string; children: ReactNode }) {
   const [carrying, setCarrying] = useState<string | null>(null);
@@ -106,21 +134,48 @@ export function BoardCanvas({ eventId, children }: { eventId: string; children: 
     setCarrying(name(event.active.data.current));
   }
 
+  /** One place where a gesture's answer is turned into something the board says. */
+  function say(word: string) {
+    setSaid(word === "ok" ? "" : (WORD[word] ?? "That did not go through. Nothing was changed."));
+  }
+
   function onDragEnd(event: DragEndEvent) {
-    const from = event.active.data.current as
-      | { fromDay?: number | "pool"; fromIndex?: number }
-      | undefined;
-    const to = event.over?.data.current as
-      | { toDay?: number | "pool"; toSlot?: string | null }
+    const carried = event.active.data.current as Carried | undefined;
+    const over = event.over?.data.current as
+      | { accepts?: string; toDay?: number | "pool"; toSlot?: string | null; fromDay?: number | "pool"; fromIndex?: number }
       | undefined;
 
     setCarrying(null);
 
-    if (from?.fromDay === undefined || from.fromIndex === undefined) {
+    // A person, on their way onto a block. The card they land on is the block; the person is added to
+    // whoever is already on it.
+    if (carried?.kind === "person") {
+      if (over?.accepts !== "person" || over.fromDay === undefined || over.fromIndex === undefined) {
+        setSaid("A name goes onto a block. Nothing was changed.");
+        return;
+      }
+
+      const form = new FormData();
+      form.set("eventId", eventId);
+      form.set("fromDay", String(over.fromDay));
+      form.set("fromIndex", String(over.fromIndex));
+      form.set("personId", String(carried.personId));
+
+      startTransition(async () => {
+        try {
+          say(await addToBlockQuiet(form));
+        } catch {
+          setSaid("That did not go through. Reload the page and try again.");
+        }
+      });
+      return;
+    }
+
+    if (carried?.fromDay === undefined || carried.fromIndex === undefined) {
       setSaid("That block cannot be moved from here.");
       return;
     }
-    if (to?.toDay === undefined) {
+    if (over?.toDay === undefined) {
       setSaid("That is not somewhere a block can go, so nothing was moved.");
       return;
     }
@@ -130,15 +185,14 @@ export function BoardCanvas({ eventId, children }: { eventId: string; children: 
     // reordered.
     const form = new FormData();
     form.set("eventId", eventId);
-    form.set("fromDay", String(from.fromDay));
-    form.set("fromIndex", String(from.fromIndex));
-    form.set("toDay", String(to.toDay));
-    form.set("toSlot", to.toSlot ?? "");
+    form.set("fromDay", String(carried.fromDay));
+    form.set("fromIndex", String(carried.fromIndex));
+    form.set("toDay", String(over.toDay));
+    form.set("toSlot", over.toSlot ?? "");
 
     startTransition(async () => {
       try {
-        const word = await moveBlockQuiet(form);
-        setSaid(word === "ok" ? "" : (WORD[word] ?? "That did not go through. Nothing was moved."));
+        say(await moveBlockQuiet(form));
       } catch {
         // A dropped call — a page left open across a deployment, a connection that went away — rejects
         // rather than answering, and an unhandled rejection here would look exactly like a block that
@@ -176,7 +230,13 @@ export function BoardCanvas({ eventId, children }: { eventId: string; children: 
   );
 }
 
-/** A block, pickable. The card itself is the children — this only adds something to grab. */
+/**
+ * A block: something to pick up, and somewhere a name can land.
+ *
+ * Both hooks on one element rather than two wrappers, because that is what a card is — a thing that
+ * moves, and a place that accepts a person. They cannot be confused with each other: the draggable
+ * says `kind`, the droppable says what it `accepts`, and the collision rule matches the two.
+ */
 export function DraggableBlock({
   label,
   fromDay,
@@ -188,15 +248,22 @@ export function DraggableBlock({
   fromIndex: number;
   children: ReactNode;
 }) {
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
+  const drag = useDraggable({
     id: `block-${fromDay}-${fromIndex}`,
-    data: { label, fromDay, fromIndex },
+    data: { kind: "block", label, fromDay, fromIndex },
+  });
+  const drop = useDroppable({
+    id: `onto-${fromDay}-${fromIndex}`,
+    data: { accepts: "person", fromDay, fromIndex, label },
   });
 
   return (
     <div
-      ref={setNodeRef}
-      className={`pl-drag${isDragging ? " is-dragging" : ""}`}
+      ref={(node) => {
+        drag.setNodeRef(node);
+        drop.setNodeRef(node);
+      }}
+      className={`pl-drag${drag.isDragging ? " is-dragging" : ""}${drop.isOver ? " is-over" : ""}`}
       data-block={label}
       data-from-day={String(fromDay)}
       data-from-index={String(fromIndex)}
@@ -205,8 +272,8 @@ export function DraggableBlock({
         type="button"
         className="pl-drag-handle"
         aria-label={`Move ${label}`}
-        {...listeners}
-        {...attributes}
+        {...drag.listeners}
+        {...drag.attributes}
       >
         <GripVertical size={16} aria-hidden />
       </button>
@@ -229,7 +296,7 @@ export function DroppableRow({
 }) {
   const { setNodeRef, isOver } = useDroppable({
     id: `row-${toDay}-${toSlot ?? "anytime"}`,
-    data: { toDay, toSlot: toSlot ?? null, label },
+    data: { accepts: "block", toDay, toSlot: toSlot ?? null, label },
   });
 
   return (
@@ -242,5 +309,30 @@ export function DroppableRow({
     >
       {children}
     </div>
+  );
+}
+
+/**
+ * A person, on their way onto a block.
+ *
+ * The name itself is what is picked up — there is no grip to find on something this small — and the
+ * card's own Who's in form is the path that works with no scripts and on a keyboard.
+ */
+export function DraggablePerson({ id, name }: { id: string; name: string }) {
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
+    id: `person-${id}`,
+    data: { kind: "person", label: name, personId: id },
+  });
+
+  return (
+    <span
+      ref={setNodeRef}
+      className={`pl-person${isDragging ? " is-dragging" : ""}`}
+      data-person={name}
+      {...listeners}
+      {...attributes}
+    >
+      {name}
+    </span>
   );
 }

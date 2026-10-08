@@ -271,6 +271,19 @@ export function blockFromForm(formData: FormData): TripItem | null {
   };
 }
 
+/**
+ * Who a block is for, as the card's form gives it.
+ *
+ * "Everyone" is null — the absence of a set rather than a list of everybody — and the mode field is
+ * what tells the two apart. Without it, a form with every box unticked would be indistinguishable from
+ * one where nobody was asked, and the second of those means nobody is on the block.
+ */
+export function scopeIdsFromForm(formData: FormData, prefix = "who"): string[] | null {
+  const mode = String(formData.get(`${prefix}Mode`) ?? "all");
+  if (mode !== "some") return null;
+  return [...new Set(formData.getAll(`${prefix}Id`).map(String).filter(Boolean))];
+}
+
 /* ----------------------------------------------------------------- the event */
 
 /**

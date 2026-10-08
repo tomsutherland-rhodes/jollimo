@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import { EventTabs } from "@/components/planner/EventTabs";
-import { BoardCanvas, DraggableBlock, DroppableRow } from "@/components/planner/board-drag";
+import { BoardCanvas, DraggableBlock, DraggablePerson, DroppableRow } from "@/components/planner/board-drag";
 import { PageHero, Section } from "@/components/planner/shell";
 import { openForEdit } from "@/lib/planner/edit";
 import { ROWS, blockSlot, blocksIn, poolOf, rowName, slotForTime } from "@/lib/planner/blocks";
 import { tripFor } from "@/lib/planner/fromEvent";
 import { eventMetadata } from "@/lib/planner/meta";
 import { itemCost } from "@/lib/planner/money";
-import { scopeFor } from "@/lib/planner/sets";
+import { rosterFor, scopeFor } from "@/lib/planner/sets";
 import { moduleFor } from "@/lib/modules";
-import type { Trip, TripDay, TripItem } from "@/lib/planner/types";
-import { addToPool, forgetBlock, moveBlock } from "../edit/actions";
+import type { Trip, TripDay, TripItem, TripParticipant } from "@/lib/planner/types";
+import { addToPool, forgetBlock, moveBlock, setBlockScope } from "../edit/actions";
 
 // The board: the plan as blocks you can move around.
 //
@@ -34,7 +34,6 @@ const ERRORS: Record<string, string> = {
   "no-day": "That day is not on this event any more, so nothing was moved.",
   "nothing-to-add": "An idea needs a name before it can go in the tray.",
 };
-
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   return eventMetadata(id, "board");
@@ -59,6 +58,10 @@ export default async function BoardPage({
   const scope = scopeFor(pack);
   const days = pack.days ?? [];
   const pool = poolOf(pack);
+  // The names that can be put on a block. Only a plan that names its people has any: a pack carrying a
+  // headcount has anonymous slots, and offering to drag "Person 3" onto something would be the app
+  // showing its working.
+  const roster = Array.isArray(pack.participants) ? rosterFor(pack) : [];
 
   return (
     <>
@@ -87,8 +90,19 @@ export default async function BoardPage({
         <Section
           title="Arrange it"
           desc="Drag a block by its grip, or open Move to on any block and say where it should go. The menu, the grip and the form beside it all do the same thing, so this works on a phone, on a keyboard, and with the scripts off."
-        >
-          <BoardCanvas eventId={event.id}>
+        >          <BoardCanvas eventId={event.id}>
+            {roster.length ? (
+              <div className="pl-people">
+                <span className="pl-people-label">Who is coming</span>
+                {roster.map((person) => (
+                  <DraggablePerson key={person.id} id={person.id} name={person.name} />
+                ))}
+                <span className="text-sm text-muted">
+                  Drag a name onto a block to put them on it. The block&rsquo;s own form does the rest.
+                </span>
+              </div>
+            ) : null}
+
             <div className="pl-board">
               <div className="pl-board-col is-tray">
                 <div className="pl-board-head">
@@ -118,6 +132,7 @@ export default async function BoardPage({
                         from={{ day: "pool", index }}
                         days={days}
                         scope={scope}
+                        roster={roster}
                         eventId={event.id}
                       />
                     </DraggableBlock>
@@ -166,6 +181,7 @@ export default async function BoardPage({
                   index={i}
                   scope={scope}
                   days={days}
+                  roster={roster}
                   eventId={event.id}
                 />
               ))}
@@ -188,6 +204,7 @@ function DayColumn({
   index,
   scope,
   days,
+  roster,
   eventId,
 }: {
   trip: Trip;
@@ -195,6 +212,7 @@ function DayColumn({
   index: number;
   scope: ReturnType<typeof scopeFor>;
   days: TripDay[];
+  roster: TripParticipant[];
   eventId: string;
 }) {
   const items = day.items ?? [];
@@ -251,6 +269,7 @@ function DayColumn({
                     from={{ day: index, index: items.indexOf(block) }}
                     days={days}
                     scope={scope}
+                    roster={roster}
                     eventId={eventId}
                   />
                 </DraggableBlock>
@@ -269,6 +288,7 @@ function BlockCard({
   from,
   days,
   scope,
+  roster,
   eventId,
 }: {
   trip: Trip;
@@ -276,6 +296,7 @@ function BlockCard({
   from: { day: number | "pool"; index: number };
   days: TripDay[];
   scope: ReturnType<typeof scopeFor>;
+  roster: TripParticipant[];
   eventId: string;
 }) {
   const time = block.time?.trim() || "";
@@ -314,7 +335,6 @@ function BlockCard({
 
       <details className="pl-block-move">
         <summary>Move to…</summary>
-
         <form action={moveBlock} className="pl-move-form">
           <input type="hidden" name="eventId" value={eventId} />
           <input type="hidden" name="fromDay" value={from.day} />
@@ -370,6 +390,56 @@ function BlockCard({
             <input type="hidden" name="toDay" value="pool" />
             <button className="btn btn-sm" type="submit" style={{ minHeight: 40 }}>
               Take it off the plan
+            </button>
+          </form>
+        )}
+      </details>
+
+      {/* Who is on it. The lego half of the idea: not everybody does every activity, so a block names
+          the people it is for — and the money follows them, because a cost was never per block. */}
+      <details className="pl-block-move">
+        <summary>Who&rsquo;s in</summary>
+
+        {roster.length === 0 ? (
+          <p className="text-sm text-muted" style={{ margin: "0.5rem 0 0" }}>
+            Nobody is named on this plan yet.{" "}
+            <a href={`/e/${eventId}/edit#who`} style={{ fontWeight: 650 }}>
+              Name who is coming
+            </a>{" "}
+            and this is where you put them on a block.
+          </p>
+        ) : (
+          <form action={setBlockScope} className="pl-who-form">
+            <input type="hidden" name="eventId" value={eventId} />
+            <input type="hidden" name="fromDay" value={from.day} />
+            <input type="hidden" name="fromIndex" value={from.index} />
+
+            <select
+              className="field"
+              name="whoMode"
+              defaultValue={block.participants ? "some" : "all"}
+              aria-label={`${block.label}, who it is for`}
+            >
+              <option value="all">Everyone</option>
+              <option value="some">Only some of us</option>
+            </select>
+
+            <div className="pl-who-list">
+              {roster.map((person) => (
+                <label key={person.id} className="pl-who-one">
+                  <input
+                    type="checkbox"
+                    name="whoId"
+                    value={person.id}
+                    defaultChecked={block.participants?.participantIds.includes(person.id) ?? false}
+                  />
+                  {person.name}
+                </label>
+              ))}
+            </div>
+
+            <button className="btn btn-sm" type="submit" style={{ minHeight: 40 }}>
+              Save who is in
             </button>
           </form>
         )}

@@ -65,6 +65,46 @@ export function locateBlock(pack: TripPack, ref: BlockRef): LocatedBlock | null 
   return block ? { block, day: ref.day, index: ref.index } : null;
 }
 
+/** The same pack with one block replaced where it sits. Positions do not move: this is not a move. */
+function replaceBlock(pack: TripPack, ref: BlockRef, block: TripItem): TripPack {
+  if (ref.day === "pool") {
+    return { ...pack, pool: poolOf(pack).map((item, i) => (i === ref.index ? block : item)) };
+  }
+  return {
+    ...pack,
+    days: (pack.days ?? []).map((day, i) =>
+      i === ref.day
+        ? { ...day, items: (day.items ?? []).map((item, j) => (j === ref.index ? block : item)) }
+        : day,
+    ),
+  };
+}
+
+export type ScopeOutcome = { ok: true; pack: TripPack; block: TripItem } | { ok: false; why: "no-block" };
+
+/**
+ * Who a block is for, set.
+ *
+ * `null` is EVERYBODY, and it is stored as the absence of a set rather than a list of everybody: a
+ * block with no set is live, so somebody added to the trip tomorrow is on it, while a list written
+ * today is a snapshot that stays one. An empty list is nobody, which is a real answer — validate.ts
+ * warns about it and the board says "for nobody, so it costs nothing" on the card.
+ *
+ * This is the whole of "lego block style participation": not everybody does every activity, and the
+ * money follows whoever is on it, because the cost was never per block — it is per person, divided
+ * between the people the block names.
+ */
+export function withScope(pack: TripPack, ref: BlockRef, ids: readonly string[] | null): ScopeOutcome {
+  const found = locateBlock(pack, ref);
+  if (!found) return { ok: false, why: "no-block" };
+
+  const block: TripItem = { ...found.block };
+  if (ids === null) delete block.participants;
+  else block.participants = { participantIds: [...new Set(ids)] };
+
+  return { ok: true, pack: replaceBlock(pack, ref, block), block };
+}
+
 /** Where a block is going: a day and a row, or the tray. `at` is a position within that row. */
 export interface BlockTarget {
   day: number | "pool";

@@ -8,6 +8,7 @@ import {
   lodgingFromForm,
   refFromForm,
   rosterFromForm,
+  scopeIdsFromForm,
   targetFromForm,
 } from "@/lib/planner/edit";
 import { travelPlan } from "@/lib/planner/template";
@@ -401,6 +402,16 @@ describe("where a block is, and where it is going", () => {
     expect(targetFromForm(form({ toDay: "0", toSlot: "nonsense" }))).toMatchObject({ slot: null });
     expect(targetFromForm(form({ toDay: "0", toSlot: "evening" }))).toMatchObject({ slot: "evening" });
     expect(targetFromForm(form({}))).toBeNull();
+  });
+
+  it("reads a block's people, and tells everybody apart from nobody", () => {
+    // The mode is what tells them apart. Without it, a form with every box unticked would read the
+    // same as one that was never asked, and the second of those means nobody is on the block.
+    expect(scopeIdsFromForm(form({ whoMode: "all", whoId: ["p1", "p2"] }))).toBeNull();
+    expect(scopeIdsFromForm(form({ whoMode: "some", whoId: ["p1", "p2"] }))).toEqual(["p1", "p2"]);
+    expect(scopeIdsFromForm(form({ whoMode: "some" }))).toEqual([]);
+    expect(scopeIdsFromForm(form({ whoId: ["p1"] }))).toBeNull();
+    expect(scopeIdsFromForm(form({ whoMode: "some", whoId: ["p1", "p1", ""] }))).toEqual(["p1"]);
   });
 });
 

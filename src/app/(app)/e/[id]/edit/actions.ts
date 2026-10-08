@@ -14,9 +14,10 @@ import {
   refFromForm,
   rosterFromForm,
   savePlan,
+  scopeIdsFromForm,
   targetFromForm,
 } from "@/lib/planner/edit";
-import { locateBlock, moveBlockInPack, newBlockId, poolOf } from "@/lib/planner/blocks";
+import { locateBlock, moveBlockInPack, newBlockId, poolOf, withScope } from "@/lib/planner/blocks";
 import { newPerson, rosterFor, withRoster } from "@/lib/planner/sets";
 import type { TripDay, TripItem, TripPack } from "@/lib/planner/types";
 
@@ -210,6 +211,59 @@ export async function addToPool(formData: FormData) {
   await savePlan(eventId, { ...pack, pool: [...poolOf(pack), block] });
   revalidatePath(board(eventId));
   redirect(board(eventId));
+}
+
+/* ------------------------------------------------------------------ who is in */
+
+/** What setting who is on a block came to. */
+export type ScopeWord = "ok" | "no-block" | "everyone";
+
+/**
+ * Who a block is for, as the card's form gives it.
+ *
+ * This is the lego half of the idea and it is one field: not everybody does every activity, so a block
+ * names the people it is for, and the money follows them — the cost was never per block, it is per
+ * person divided between whoever the block names.
+ */
+export async function setBlockScope(formData: FormData): Promise<void> {
+  const eventId = String(formData.get("eventId") ?? "");
+  const ref = refFromForm(formData);
+  const { pack } = await openForEdit(eventId);
+
+  if (!ref) redirect(`${board(eventId)}?err=no-block`);
+
+  const outcome = withScope(pack, ref, scopeIdsFromForm(formData));
+  if (!outcome.ok) redirect(`${board(eventId)}?err=${outcome.why}`);
+
+  await savePlan(eventId, outcome.pack);
+  revalidatePath(board(eventId));
+  redirect(board(eventId));
+}
+
+/**
+ * Somebody put on a block by dragging their name onto it.
+ *
+ * A block that names nobody is EVERYBODY, and "everybody plus one" is not something this model can
+ * say — so that is refused with a word rather than quietly turning a whole-group braai into a
+ * two-person one. Taking somebody off is the card's form: a drag can add, and it cannot subtract.
+ */
+export async function addToBlockQuiet(formData: FormData): Promise<ScopeWord> {
+  const eventId = String(formData.get("eventId") ?? "");
+  const ref = refFromForm(formData);
+  const person = String(formData.get("personId") ?? "");
+  if (!ref || !person) return "no-block";
+
+  const { pack } = await openForEdit(eventId);
+  const found = locateBlock(pack, ref);
+  if (!found) return "no-block";
+  if (!found.block.participants) return "everyone";
+
+  const outcome = withScope(pack, ref, [...found.block.participants.participantIds, person]);
+  if (!outcome.ok) return "no-block";
+
+  await savePlan(eventId, outcome.pack);
+  revalidatePath(board(eventId));
+  return "ok";
 }
 
 /** An idea nobody wants after all. Only the tray offers this: a planned block is the editor's to cut. */

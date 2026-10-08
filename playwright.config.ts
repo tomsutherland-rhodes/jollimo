@@ -31,13 +31,15 @@ export default defineConfig({
     // localhost, not 127.0.0.1: Next treats a request whose host it does not recognise as
     // cross-origin, and a server action posted from another origin is not answered properly.
     baseURL: ORIGIN,
-    viewport: { width: 1600, height: 1000 },
+    // Tall enough that the whole board is reachable by a pointer: a drag to something below the window
+    // is a drag to nowhere, and a test that cannot reach its target looks exactly like a broken feature.
+    viewport: { width: 1600, height: 1200 },
     trace: "retain-on-failure",
   },
   // Wide enough for the tray and three day columns, which is what the board is: a browser that cannot
   // show the whole board would test a scrolled board instead.
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"], viewport: { width: 1600, height: 1000 } } },
+    { name: "chromium", use: { ...devices["Desktop Chrome"], viewport: { width: 1600, height: 1200 } } },
   ],
   webServer: {
     command: `npx next dev --port ${PORT}`,

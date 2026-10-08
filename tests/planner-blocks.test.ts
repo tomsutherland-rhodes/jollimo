@@ -8,6 +8,7 @@ import {
   poolOf,
   rowName,
   slotForTime,
+  withScope,
   type BlockRef,
   type BlockTarget,
 } from "@/lib/planner/blocks";
@@ -19,8 +20,8 @@ import type { TripItem, TripPack } from "@/lib/planner/types";
 // The board's one operation, without a browser and without a gesture.
 //
 // A move is the thing every gesture ends up doing, so this is where the rules live: what keeps its
-// identity, what keeps its time, where a block lands when it is let go, and â€?the one that would be
-// expensive to get wrong â€?that a block in the tray is counted by nothing.
+// identity, what keeps its time, where a block lands when it is let go, and â€”the one that would be
+// expensive to get wrong â€”that a block in the tray is counted by nothing.
 
 const block = (label: string, over: Partial<TripItem> = {}): TripItem => ({ id: `id-${label}`, label, ...over });
 
@@ -32,6 +33,16 @@ const pack = (over: Partial<TripPack> = {}): TripPack => ({
   startDay: 15,
   friends: 3,
   you: 1,
+  // Named people, because the board is about who is on a block: without a roster there is no id for a
+  // scope to name, and every one of these tests would be passing for the wrong reason.
+  rosterModel: "sets-v1",
+  participants: [
+    { id: "p1", name: "Sage" },
+    { id: "p2", name: "Tom" },
+    { id: "p3", name: "Dev" },
+    { id: "p4", name: "Ada" },
+  ],
+  party: { participantIds: ["p1", "p2", "p3", "p4"] },
   currency: { code: "ZAR", symbol: "R", name: "rand" },
   budget: {
     categories: [
@@ -116,7 +127,7 @@ describe("moving a block", () => {
 
   it("keeps the day's own order, and lands the block at the end of the row it joined", () => {
     const after = moved(pack(), { day: 0, index: 0 }, { day: 1, slot: "morning" });
-    // Arrive joined Saturday's morning, so it lands after the walk â€?the last block of that row â€?    // rather than at the bottom of the day. The wine tasting has no slot and keeps its place.
+    // Arrive joined Saturday's morning, so it lands after the walk â€”the last block of that row â€”    // rather than at the bottom of the day. The wine tasting has no slot and keeps its place.
     expect(labels(itemsOf(after, 1))).toEqual(["The long walk", "Arrive", "Wine tasting"]);
     expect(blocksIn(itemsOf(after, 1), "morning").map((b) => b.label)).toEqual(["The long walk", "Arrive"]);
   });
@@ -236,6 +247,72 @@ describe("what the tray costs", () => {
 
     const back = moved(placed, { day: "pool", index: 0 }, { day: 1, slot: "afternoon" });
     expect(computeBudget(buildTrip(back)).total).toBe(before);
+  });
+});
+
+/* ------------------------------------------------------------- who is on a block */
+
+describe("who a block is for", () => {
+  it("names the people it is put on, and they stay on it when it moves", () => {
+    const withTwo = withScope(pack(), { day: 1, index: 1 }, ["p2", "p4"]);
+    if (!withTwo.ok) throw new Error(`refused: ${withTwo.why}`);
+    expect(itemsOf(withTwo.pack, 1)[1].participants).toEqual({ participantIds: ["p2", "p4"] });
+
+    const movedIt = moved(withTwo.pack, { day: 1, index: 1 }, { day: 0, slot: "evening" });
+    const wine = itemsOf(movedIt, 0).find((item) => item.label === "Wine tasting");
+    expect(wine?.participants).toEqual({ participantIds: ["p2", "p4"] });
+  });
+
+  it("gives everybody back when the set is cleared, rather than listing them", () => {
+    // Absent means everybody, and it stays live: somebody added to the trip tomorrow is on every block
+    // that never named anybody. A list of today's everybody would be a snapshot instead.
+    const scoped = withScope(pack(), { day: 1, index: 1 }, ["p1"]);
+    if (!scoped.ok) throw new Error("refused");
+    const cleared = withScope(scoped.pack, { day: 1, index: 1 }, null);
+    if (!cleared.ok) throw new Error("refused");
+    expect(itemsOf(cleared.pack, 1)[1].participants).toBeUndefined();
+  });
+
+  it("can leave a block on nobody, which is a real answer rather than an error", () => {
+    const nobody = withScope(pack(), { day: 1, index: 1 }, []);
+    if (!nobody.ok) throw new Error("refused");
+    expect(itemsOf(nobody.pack, 1)[1].participants).toEqual({ participantIds: [] });
+  });
+
+  it("does not repeat somebody put on twice", () => {
+    const twice = withScope(pack(), { day: 1, index: 1 }, ["p1", "p1", "p2"]);
+    if (!twice.ok) throw new Error("refused");
+    expect(itemsOf(twice.pack, 1)[1].participants).toEqual({ participantIds: ["p1", "p2"] });
+  });
+
+  it("reaches a block in the tray as readily as one on a day", () => {
+    const withTray = { ...pack(), pool: [block("A swim", { cost: 50 })] };
+    const scoped = withScope(withTray, { day: "pool", index: 0 }, ["p3"]);
+    if (!scoped.ok) throw new Error("refused");
+    expect(poolOf(scoped.pack)[0].participants).toEqual({ participantIds: ["p3"] });
+  });
+
+  it("says why rather than changing the wrong block", () => {
+    expect(withScope(pack(), { day: 4, index: 0 }, ["p1"])).toEqual({ ok: false, why: "no-block" });
+    expect(withScope(pack(), { day: "pool", index: 0 }, ["p1"])).toEqual({ ok: false, why: "no-block" });
+  });
+
+  it("moves the money with them, because a cost was never per block", () => {
+    // The wine tasting is 300 and starts on two of the four. Put it on all four: the two who were on
+    // it owe less, the two who were not owe more, and the group total is exactly what it was.
+    const two = withScope(pack(), { day: 1, index: 1 }, ["p1", "p2"]);
+    if (!two.ok) throw new Error("refused");
+    const four = withScope(two.pack, { day: 1, index: 1 }, ["p1", "p2", "p3", "p4"]);
+    if (!four.ok) throw new Error("refused");
+
+    const before = computeBudget(buildTrip(two.pack)).byParticipant;
+    const after = computeBudget(buildTrip(four.pack)).byParticipant;
+    const sum = (ledger: Record<string, number>) =>
+      Object.values(ledger).reduce((total, amount) => total + amount, 0);
+
+    expect(sum(after)).toBeCloseTo(sum(before), 6);
+    expect(after.p4).toBeGreaterThan(before.p4);
+    expect(after.p1).toBeLessThan(before.p1);
   });
 });
 
