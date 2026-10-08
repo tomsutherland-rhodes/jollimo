@@ -227,4 +227,11 @@ describe("saving the event's own fields", () => {
     await landedOn(() => saveDetails(form({ eventId: "e1", name: "Kyoto", date: "2026-04-02", endDate: "2026-04-02" })));
     expect((h.updates[0].patch.data as { days: unknown[] }).days).toHaveLength(1);
   });
+
+  it("writes the currency, which is what every figure on the plan is read in", async () => {
+    await landedOn(() =>
+      saveDetails(form({ eventId: "e1", name: "Shanghai", date: "2026-12-24", endDate: "2026-12-27", currency: "CNY" })),
+    );
+    expect(h.updates[0].patch.currency).toBe("CNY");
+  });
 });

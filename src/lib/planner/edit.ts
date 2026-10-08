@@ -3,6 +3,7 @@ import { openEvent, type PlannerEvent } from "@/lib/events";
 import { moduleFor } from "@/lib/modules";
 import { getStore, type Event } from "@/lib/store";
 import { addDays, dayCountBetween, isDate } from "@/lib/dates";
+import { isCurrency } from "@/lib/currencies";
 import { storedPlan } from "./fromEvent";
 import { VALID_KINDS } from "./validate";
 import type { TripDay, TripItem, TripPack } from "./types";
@@ -99,6 +100,10 @@ export function itemsFromForm(formData: FormData): TripItem[] {
  * Returns the patch for the row plus the day count, so the caller can keep the plan's days in step.
  * Refuses a date that is not a date and an end before the start, quietly: the fields come back as
  * they were rather than as an error, because a mistyped date should not lose the rest of the form.
+ *
+ * The currency is the same bargain: a code the app offers, or the one the event already had. A
+ * currency nobody recognises would print figures with no symbol at all, which is worse than ignoring
+ * the field.
  */
 export function eventFields(formData: FormData, event: PlannerEvent): { patch: Partial<Event>; days: number } {
   const name = String(formData.get("name") ?? "").trim().slice(0, 120) || event.name;
@@ -109,6 +114,9 @@ export function eventFields(formData: FormData, event: PlannerEvent): { patch: P
   const askedEnd = String(formData.get("endDate") ?? "").trim();
   const endDate = isDate(askedEnd) && askedEnd >= date ? askedEnd : date;
 
+  const askedCurrency = String(formData.get("currency") ?? "").trim().toUpperCase();
+  const currency = isCurrency(askedCurrency) ? askedCurrency : event.currency;
+
   return {
     patch: {
       name,
@@ -116,6 +124,7 @@ export function eventFields(formData: FormData, event: PlannerEvent): { patch: P
       endDate,
       place: String(formData.get("place") ?? "").trim().slice(0, 160),
       headcount: Math.max(0, Math.min(100_000, Math.round(Number(formData.get("headcount") ?? 0)) || 0)),
+      currency,
     },
     days: Math.max(1, dayCountBetween(date, endDate)),
   };

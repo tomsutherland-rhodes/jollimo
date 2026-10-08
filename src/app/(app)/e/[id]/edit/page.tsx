@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EventTabs } from "@/components/planner/EventTabs";
+import { CURRENCIES } from "@/lib/currencies";
 import { VALID_KINDS } from "@/lib/planner/validate";
 import { openForEdit } from "@/lib/planner/edit";
 import { eventMetadata } from "@/lib/planner/meta";
@@ -83,12 +84,31 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
               </div>
             </div>
 
-            <div>
-              <label className="label" htmlFor="place">
-                Where
-              </label>
-              <input className="field" id="place" name="place" defaultValue={event.place} placeholder="Optional" />
+            <div className="flex gap-4 flex-wrap">
+              <div className="flex-[2] min-w-[14rem]">
+                <label className="label" htmlFor="place">
+                  Where
+                </label>
+                <input className="field" id="place" name="place" defaultValue={event.place} placeholder="Optional" />
+              </div>
+              <div className="flex-1 min-w-[11rem]">
+                <label className="label" htmlFor="currency">
+                  Currency
+                </label>
+                <select className="field" id="currency" name="currency" defaultValue={event.currency}>
+                  {CURRENCIES.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.code} — {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
+
+            <p className="text-sm text-muted">
+              Every figure on this plan is in this currency. Changing it changes what the budget and
+              the itinerary say, not the numbers themselves.
+            </p>
 
             <div>
               <button className="btn btn-accent self-start" type="submit">

@@ -154,6 +154,19 @@ describe("the event's own fields", () => {
     expect(eventFields(form({ headcount: ["999999999"] }), event).patch.headcount).toBe(100_000);
     expect(eventFields(form({ headcount: ["not a number"] }), event).patch.headcount).toBe(0);
   });
+
+  it("takes a currency the app offers, however it was written", () => {
+    expect(eventFields(form({ currency: "CNY" }), event).patch.currency).toBe("CNY");
+    expect(eventFields(form({ currency: "cny" }), event).patch.currency).toBe("CNY");
+  });
+
+  it("keeps the currency it had rather than storing one nobody knows", () => {
+    // An unknown code would print figures with no symbol at all, which reads as a bug rather than as
+    // a currency. Same bargain as a mistyped date: the field is ignored, the rest of the form is not.
+    expect(eventFields(form({ currency: "XYZ" }), event).patch.currency).toBe(event.currency);
+    expect(eventFields(form({ currency: "" }), event).patch.currency).toBe(event.currency);
+    expect(eventFields(form({}), event).patch.currency).toBe(event.currency);
+  });
 });
 
 /* ------------------------------------------------------------------- sanity */
