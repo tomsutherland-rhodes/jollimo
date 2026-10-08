@@ -6,7 +6,9 @@ import {
   fitDays,
   itemsFromForm,
   lodgingFromForm,
+  refFromForm,
   rosterFromForm,
+  targetFromForm,
 } from "@/lib/planner/edit";
 import { travelPlan } from "@/lib/planner/template";
 import type { PlannerEvent } from "@/lib/events";
@@ -356,6 +358,49 @@ describe("the event's own fields", () => {
     expect(eventFields(form({ currency: "XYZ" }), event).patch.currency).toBe(event.currency);
     expect(eventFields(form({ currency: "" }), event).patch.currency).toBe(event.currency);
     expect(eventFields(form({}), event).patch.currency).toBe(event.currency);
+  });
+});
+
+/* ------------------------------------------------------------------- the board */
+
+describe("where a block is, and where it is going", () => {
+  it("reads the position a card was drawn at", () => {
+    expect(refFromForm(form({ fromDay: "2", fromIndex: "1" }))).toEqual({ day: 2, index: 1 });
+    expect(refFromForm(form({ fromDay: "pool", fromIndex: "0" }))).toEqual({ day: "pool", index: 0 });
+  });
+
+  it("refuses a position that is not there rather than reading it as the first one", () => {
+    // `Number("")` is zero. A missing index read as zero does not fail — it moves the wrong block,
+    // which is worse, so a position that was not posted is refused.
+    expect(refFromForm(form({ fromDay: "2" }))).toBeNull();
+    expect(refFromForm(form({ fromDay: "2", fromIndex: "" }))).toBeNull();
+    expect(refFromForm(form({ fromIndex: "1" }))).toBeNull();
+    expect(refFromForm(form({ fromDay: "kitchen", fromIndex: "1" }))).toBeNull();
+    expect(refFromForm(form({ fromDay: "2", fromIndex: "-1" }))).toBeNull();
+  });
+
+  it("reads an absent position as the end of the row, not the front of it", () => {
+    // The bug a browser found: every Move to in the menu put its block at the TOP of the row, because
+    // a missing `toAt` field arrived as the number zero. Zero and absent are different answers.
+    expect(targetFromForm(form({ toDay: "1", toSlot: "morning" }))).toEqual({
+      day: 1,
+      slot: "morning",
+      at: undefined,
+    });
+    expect(targetFromForm(form({ toDay: "1", toSlot: "morning", toAt: "" }))).toMatchObject({ at: undefined });
+    expect(targetFromForm(form({ toDay: "1", toSlot: "morning", toAt: "0" }))).toMatchObject({ at: 0 });
+    expect(targetFromForm(form({ toDay: "1", toSlot: "morning", toAt: "2" }))).toMatchObject({ at: 2 });
+    expect(targetFromForm(form({ toDay: "1", toSlot: "morning", toAt: "halfway" }))).toMatchObject({
+      at: undefined,
+    });
+  });
+
+  it("reads the tray and the rows, and an unknown row as no row at all", () => {
+    expect(targetFromForm(form({ toDay: "pool" }))).toEqual({ day: "pool" });
+    expect(targetFromForm(form({ toDay: "0" }))).toMatchObject({ slot: null });
+    expect(targetFromForm(form({ toDay: "0", toSlot: "nonsense" }))).toMatchObject({ slot: null });
+    expect(targetFromForm(form({ toDay: "0", toSlot: "evening" }))).toMatchObject({ slot: "evening" });
+    expect(targetFromForm(form({}))).toBeNull();
   });
 });
 

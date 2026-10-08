@@ -1,0 +1,97 @@
+import { seed } from "./fixture";
+import type { Row, Store, TableName, Where } from "./types";
+
+// A store that lives in the server process.
+//
+// Three tables, one process, no network. It exists so the app can be run — and driven by a browser —
+// with no database and no account, which is the difference between being able to test the board's
+// gestures and being able to describe them. The product this replaced had something similar (a JSON
+// file on disk) and it was deleted with the rest of that product, for a good reason: a store in a
+// process is not a product, because in production two requests are two processes and neither sees the
+// other's writes. So this one is refused in a production build, the same way the dev login is, and it
+// holds only the tables this app actually reads.
+//
+// It answers the same interface as Postgres, including the two things above it depend on: rows come
+// out in created_at order, and they are COPIES — a caller that mutates what it was handed does not
+// reach into the store, which is what a database gives you for free and what a plain object would not.
+
+type Database = { [T in TableName]: Row<T>[] };
+
+let database: Database | null = null;
+
+function db(): Database {
+  if (!database) database = seed() as Database;
+  return database;
+}
+
+/** Back to the fixture. The dev-only reset route calls this so one test is not the next test's start. */
+export function resetMemoryStore(): void {
+  database = seed() as Database;
+}
+
+function matches<T extends TableName>(row: Row<T>, where: Where<T>): boolean {
+  return Object.entries(where).every(
+    ([key, value]) => (row as unknown as Record<string, unknown>)[key] === value,
+  );
+}
+
+/** Oldest first, which is what every list in the app is written against. */
+function byCreatedAt<T extends TableName>(rows: readonly Row<T>[]): Row<T>[] {
+  return [...rows].sort((a, b) => {
+    const left = String((a as { createdAt?: string }).createdAt ?? "");
+    const right = String((b as { createdAt?: string }).createdAt ?? "");
+    return left < right ? -1 : left > right ? 1 : 0;
+  });
+}
+
+export const memoryStore: Store = {
+  async list(table, where) {
+    const rows = db()[table] as Row<typeof table>[];
+    const found = where ? rows.filter((row) => matches(row, where)) : rows;
+    return byCreatedAt(found).map((row) => structuredClone(row)) as never;
+  },
+
+  async get(table, id) {
+    const rows = db()[table] as { id: string }[];
+    const row = rows.find((candidate) => candidate.id === id);
+    return row ? (structuredClone(row) as never) : null;
+  },
+
+  async findOne(table, where) {
+    const rows = db()[table] as Row<typeof table>[];
+    const row = rows.find((candidate) => matches(candidate, where));
+    return row ? (structuredClone(row) as never) : null;
+  },
+
+  async insert(table, row) {
+    const rows = db()[table] as { id: string }[];
+    const id = (row as { id: string }).id;
+    // The column is a primary key, so this is the database refusing rather than the store being
+    // careful — and a second row with an id that is already there is always a bug above.
+    if (rows.some((candidate) => candidate.id === id)) {
+      throw new Error(`${table}: a row with id ${id} is already there`);
+    }
+    rows.push(structuredClone(row) as never);
+    return structuredClone(row) as never;
+  },
+
+  async insertMany(table, rowsIn) {
+    const out: Row<typeof table>[] = [];
+    for (const row of rowsIn) out.push(await this.insert(table, row));
+    return out as never;
+  },
+
+  async update(table, id, patch) {
+    const rows = db()[table] as { id: string }[];
+    const at = rows.findIndex((candidate) => candidate.id === id);
+    if (at === -1) throw new Error(`${table}: no row with id ${id}`);
+    rows[at] = { ...rows[at], ...structuredClone(patch) } as never;
+    return structuredClone(rows[at]) as never;
+  },
+
+  async remove(table, id) {
+    const rows = db()[table] as { id: string }[];
+    const at = rows.findIndex((candidate) => candidate.id === id);
+    if (at !== -1) rows.splice(at, 1);
+  },
+};

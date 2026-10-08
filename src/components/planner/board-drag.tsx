@@ -7,11 +7,13 @@ import {
   MouseSensor,
   TouchSensor,
   closestCenter,
+  pointerWithin,
   useDraggable,
   useDroppable,
   useSensor,
   useSensors,
   type Announcements,
+  type CollisionDetection,
   type DragEndEvent,
   type DragStartEvent,
   type ScreenReaderInstructions,
@@ -57,6 +59,19 @@ function place(data: unknown): string {
   const label = (data as { label?: string } | undefined)?.label;
   return label ?? "a place";
 }
+
+/**
+ * Which row a block is over: the one under the pointer, and the nearest one when there is no pointer.
+ *
+ * The row under the pointer is what somebody dropping a block means, and it has to be the rule rather
+ * than "nearest row centre" — the grip is at the LEFT of a card, so a card dragged by it sits about
+ * eighty pixels to the right of the finger or cursor, which is enough to hand the drop to the next
+ * column along. A keyboard drag has no pointer at all, so that case falls back to the nearest centre.
+ */
+const overThePointer: CollisionDetection = (args) => {
+  const within = pointerWithin(args);
+  return within.length ? within : closestCenter(args);
+};
 
 /** What a gesture answers with when it did not work. The words match the action's, not a new set. */
 const WORD: Record<string, string> = {
@@ -142,9 +157,8 @@ export function BoardCanvas({ eventId, children }: { eventId: string; children: 
       <DndContext
         id="board"
         sensors={sensors}
-        // The nearest row centre to what is being carried, which works for a mouse, a finger and the
-        // keyboard without three different notions of where the pointer is.
-        collisionDetection={closestCenter}
+        // The row under the pointer, falling back to the nearest one for the keyboard.
+        collisionDetection={overThePointer}
         accessibility={{ announcements: ANNOUNCEMENTS, screenReaderInstructions: { draggable: HANDLE_HINT } as ScreenReaderInstructions }}
         onDragStart={onDragStart}
         onDragEnd={onDragEnd}

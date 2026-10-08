@@ -43,3 +43,8 @@ next-env.d.ts
 # Jollimo's own data when running on one machine
 .data/
 !.env.example
+
+# Browser tests: the run's own output, kept out of the tree because `next dev` watches it and rebuilds
+# in the middle of a test when it changes.
+test-results/
+playwright-report/

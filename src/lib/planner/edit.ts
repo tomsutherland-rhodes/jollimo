@@ -191,34 +191,64 @@ export function rosterFromForm(formData: FormData, pack: TripPack): { pack: Trip
  * only on the ones somebody has moved something on. The id is minted by the move that first needs it.
  */
 
+/**
+ * A whole number out of a form, or null when the field is not there.
+ *
+ * The distinction is the whole point: `Number("")` is 0, so a missing position read as the number
+ * zero puts a block at the TOP of a row rather than at the end of it. That is not a hypothetical —
+ * it is what every Move to in the menu did until a browser was pointed at it.
+ */
+function fieldNumber(formData: FormData, name: string): number | null {
+  const raw = formData.get(name);
+  if (raw === null) return null;
+  const text = String(raw).trim();
+  if (!text) return null;
+  const value = Number(text);
+  return Number.isInteger(value) ? value : null;
+}
+
+/**
+ * Which day a form names, the tray included, or null when it does not name one.
+ *
+ * The same distinction as fieldNumber() and for the same reason: a day that is not there is not day
+ * zero, and a form that posts neither must be refused rather than quietly moving something on the
+ * first day of the trip.
+ */
+function dayFromForm(formData: FormData, name: string): number | "pool" | null {
+  const raw = formData.get(name);
+  if (raw === null) return null;
+  const text = String(raw).trim();
+  if (text === "pool") return "pool";
+  const value = Number(text);
+  return Number.isInteger(value) && value >= 0 ? value : null;
+}
+
 /** Where a block is now. Two hidden fields, and the tray is the day called "pool". */
 export function refFromForm(formData: FormData, prefix = "from"): BlockRef | null {
-  const index = Number(formData.get(`${prefix}Index`) ?? "");
-  if (!Number.isInteger(index) || index < 0) return null;
+  const day = dayFromForm(formData, `${prefix}Day`);
+  if (day === null) return null;
 
-  const day = String(formData.get(`${prefix}Day`) ?? "");
-  if (day === "pool") return { day: "pool", index };
+  const index = fieldNumber(formData, `${prefix}Index`);
+  if (index === null || index < 0) return null;
 
-  const n = Number(day);
-  return Number.isInteger(n) && n >= 0 ? { day: n, index } : null;
+  return { day, index };
 }
 
 /** Where a block is going: a day and a row of it, or the tray. */
 export function targetFromForm(formData: FormData, prefix = "to"): BlockTarget | null {
-  const day = String(formData.get(`${prefix}Day`) ?? "");
+  const day = dayFromForm(formData, `${prefix}Day`);
+  if (day === null) return null;
   if (day === "pool") return { day: "pool" };
 
-  const n = Number(day);
-  if (!Number.isInteger(n) || n < 0) return null;
-
   const slot = String(formData.get(`${prefix}Slot`) ?? "");
-  const at = Number(formData.get(`${prefix}At`) ?? "");
+  const at = fieldNumber(formData, `${prefix}At`);
   return {
-    day: n,
+    day,
     // "anytime" and anything else the app does not recognise both mean no slot, which is the row the
     // board draws first. A block that lands there has no position within the day's times, and says so.
     slot: isSlot(slot) ? slot : null,
-    at: Number.isInteger(at) && at >= 0 ? at : undefined,
+    // Absent means the end of the row. Zero means the front of it, and the two are not the same thing.
+    at: at !== null && at >= 0 ? at : undefined,
   };
 }
 
