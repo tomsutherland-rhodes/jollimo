@@ -3,10 +3,10 @@ import { createServerClient } from "@supabase/ssr";
 
 // Keeps the Supabase session fresh on every request, and tells the app which page was asked for.
 //
-// The pathname header exists because a layout cannot see the url. Two things need it: the sign-in
-// redirect, so somebody who asks for an event and signs in lands on that event rather than on the
-// front page; and an event's tabs, so the page you are on is marked. Both are things a layout does
-// once, rather than every page doing badly.
+// The pathname header exists because a layout cannot see the url, and the sign-in redirect needs it:
+// somebody who asks for an event and signs in should land on that event rather than on the front
+// page. It is set once here rather than every page working it out badly. (An event's tabs used to read
+// it too; they take the current page as a prop now.)
 export async function middleware(req: NextRequest) {
   const headers = new Headers(req.headers);
   headers.set("x-pathname", req.nextUrl.pathname);

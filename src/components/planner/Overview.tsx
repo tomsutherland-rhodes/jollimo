@@ -93,6 +93,25 @@ export function Overview({ trip }: { trip: Trip }) {
           </div>
 
           <div className="pl-grid" style={{ gap: "1.1rem" }}>
+            {/* Only when the plan actually names somebody. A pack that carries a headcount has a
+                roster too — anonymous slots, made so the arithmetic has ids to divide between — and
+                printing "Person 2, Person 3" back at the reader would be the app showing its working
+                rather than their trip. */}
+            {trip.pack.participants?.length ? (
+              <div className="card">
+                <h3>Who is coming</h3>
+                <ul style={{ margin: 0, paddingLeft: "1.2rem" }}>
+                  {trip.participants.map((person) => (
+                    <li key={person.id}>{person.name}</li>
+                  ))}
+                </ul>
+                <p style={{ fontSize: "0.85rem", color: "var(--color-muted)", marginTop: "0.7rem" }}>
+                  Every shared cost is divided between them, and the budget page says what each one
+                  owes.
+                </p>
+              </div>
+            ) : null}
+
             {weather.length ? (
               <div className="card">
                 <h3>{C.overview.weatherTitle}</h3>

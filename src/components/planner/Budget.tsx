@@ -15,6 +15,14 @@ export function Budget({ trip }: { trip: Trip }) {
   const ground = groundTotal(b);
   const scaling = scalingRows(trip, b);
 
+  // What each person owes, and whether that is worth a table at all.
+  //
+  // Only when it says something the per-person figure does not: if everybody is on every line, the
+  // list is five copies of one number, and the stat cards above already say it. A trip where somebody
+  // joined for two days of it is exactly the case this exists for.
+  const shares = Object.entries(b.byParticipant).map(([id, amount]) => ({ id, amount }));
+  const uneven = shares.length > 1 && shares.some((s) => Math.abs(s.amount - shares[0].amount) > 0.005);
+
   const heroLede = (
     <>
       {trip.bufferPerDay
@@ -103,6 +111,17 @@ export function Budget({ trip }: { trip: Trip }) {
           <DayTable trip={trip} b={b} cols={cols} ground={ground} />
         </Section>
 
+        {uneven ? (
+          <Section
+            title="What each person pays"
+            desc="Every line charged to the people it is for. Somebody who was on fewer things owes less, and this is the list the money is collected against."
+          >
+            <div className="card">
+              <WhoPays trip={trip} b={b} />
+            </div>
+          </Section>
+        ) : null}
+
         {scaling.length ? (
           <Section title={C.budget.scalingTitle} desc={C.budget.scalingDesc}>
             <div className="card">
@@ -160,6 +179,61 @@ export function Budget({ trip }: { trip: Trip }) {
 }
 
 /* --------------------------------------------------------------- partials */
+
+/**
+ * The ledger: what each person owes, and how far that is from the even share.
+ *
+ * The figure is money somebody actually pays rather than a share of a headline number — a room for
+ * three of five people puts two-thirds of it on those three and nothing on the other two — and the
+ * third column is what makes that legible, because "R325 against R236 each" says what happened and
+ * two bare amounts do not.
+ */
+function WhoPays({ trip, b }: { trip: Trip; b: BudgetMath }) {
+  const names = new Map(trip.participants.map((person) => [person.id, person.name]));
+  const rows = Object.entries(b.byParticipant)
+    .map(([id, amount]) => ({ id, name: names.get(id) ?? id, amount }))
+    .sort((a, z) => z.amount - a.amount);
+  const collected = rows.reduce((sum, row) => sum + row.amount, 0);
+
+  return (
+    <Table>
+      <thead>
+        <tr>
+          <th scope="col">Who</th>
+          <th scope="col" className="pl-num">
+            Their share
+          </th>
+          <th scope="col" className="pl-num">
+            Against even
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => {
+          const diff = row.amount - b.total;
+          return (
+            <tr key={row.id}>
+              <td>{row.name}</td>
+              <td className="pl-num">
+                <strong>{trip.money(row.amount)}</strong>
+              </td>
+              <td className="pl-num">
+                {Math.abs(diff) < 0.005 ? "—" : `${diff > 0 ? "+" : ""}${trip.money(diff)}`}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td>Between them</td>
+          <td className="pl-num">{trip.money(collected)}</td>
+          <td className="pl-num">{trip.money(b.total)} each if it were even</td>
+        </tr>
+      </tfoot>
+    </Table>
+  );
+}
 
 function PerCategory({ trip, b }: { trip: Trip; b: BudgetMath }) {
   const target = trip.target ? Math.round(trip.target / (b.rows.length || 1)) : 0;

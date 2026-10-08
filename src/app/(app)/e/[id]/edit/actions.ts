@@ -9,8 +9,10 @@ import {
   itemsFromForm,
   lodgingFromForm,
   openForEdit,
+  rosterFromForm,
   savePlan,
 } from "@/lib/planner/edit";
+import { newPerson, rosterFor, withRoster } from "@/lib/planner/sets";
 import type { TripDay, TripItem, TripPack } from "@/lib/planner/types";
 
 // The editor's actions.
@@ -130,4 +132,41 @@ export async function saveDetails(formData: FormData) {
   const { patch, days } = eventFields(formData, event);
   await savePlan(eventId, { ...pack, days: fitDays(pack, days) }, patch);
   redirect(edit(eventId));
+}
+
+/* ------------------------------------------------------------- who is coming */
+
+/**
+ * The plan's roster — who the money is divided between.
+ *
+ * Not the People tab, which is who may work on the event: those are two different questions and the
+ * app keeps two different lists, because the treasurer is on one and is not coming. The headcount on
+ * the row goes with this list, since the events page shows that number and it should not disagree
+ * with the list this page is editing.
+ */
+export async function saveRoster(formData: FormData) {
+  const eventId = String(formData.get("eventId") ?? "");
+  const { pack } = await openForEdit(eventId);
+
+  const { pack: next, headcount } = rosterFromForm(formData, pack);
+  await savePlan(eventId, next, { headcount });
+  redirect(`${edit(eventId)}#who`);
+}
+
+/**
+ * One more person, at the end of the list.
+ *
+ * It saves the form first, so a name typed on another row is not thrown away by asking for one more —
+ * the same bargain addItem() makes on a day.
+ */
+export async function addPerson(formData: FormData) {
+  const eventId = String(formData.get("eventId") ?? "");
+  const { pack } = await openForEdit(eventId);
+
+  const { pack: saved } = rosterFromForm(formData, pack);
+  const people = rosterFor(saved);
+  const next = withRoster(saved, [...people, newPerson(people.length + 1)]);
+
+  await savePlan(eventId, next, { headcount: people.length + 1 });
+  redirect(`${edit(eventId)}#who`);
 }

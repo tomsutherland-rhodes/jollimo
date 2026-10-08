@@ -4,13 +4,14 @@ import { travelPlan } from "./template";
 // The travel module, describing itself.
 //
 // This lives with the travel code rather than in the registry, because it is the module's own shape:
-// what it is called, what it holds, what its pages are, and what a new event of its type starts
-// life as. The registry in src/lib/modules.ts is the list of which of these are switched on, and
-// travel is deliberately not in it — the set of event types is being decided from scratch, so this
-// definition sits here ready and unregistered.
+// what it is called, what it holds, what its pages are, and what a new event of its type starts life
+// as. The registry in src/lib/modules.ts is the list of which of these are switched on, and travel is
+// the one that is: the set was emptied on purpose and started again with the module that was
+// finished, which is this one.
 //
-// To make travel an event type: import this in src/lib/modules.ts and put it in MODULES. Its pages
-// have to exist under /e/[id] first, or an event of this type would open onto nothing.
+// To add another: describe it next to its own code the way this file does, import it in
+// src/lib/modules.ts and put it in MODULES. Its pages have to exist under /e/[id] first, or an event
+// of that type would open onto nothing.
 
 export const TRAVEL: EventModule = {
   key: "travel",

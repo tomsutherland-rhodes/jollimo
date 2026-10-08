@@ -298,6 +298,83 @@ describe("the event tabs", () => {
   });
 });
 
+/* ----------------------------------------------------------- who pays what */
+
+describe("a trip where the lines are not all for everybody", () => {
+  // Five people, a room for three of them, and a ticket one person buys for themselves. This is the
+  // case the per-person ledger exists for: two people on the trip owe less than the other three, and
+  // the page has to say so with figures that add up.
+  const scoped = buildTrip({
+    slug: "scoped",
+    name: "Scoped Trip",
+    year: 2026,
+    startMonth: 4,
+    startDay: 3,
+    friends: 4,
+    you: 1,
+    participants: [
+      { id: "p1", name: "Sage" },
+      { id: "p2", name: "Tom" },
+      { id: "p3", name: "Dev" },
+      { id: "p4", name: "Ada" },
+      { id: "p5", name: "Sam" },
+    ],
+    party: { participantIds: ["p1", "p2", "p3", "p4", "p5"] },
+    currency: { symbol: "R", code: "ZAR", name: "rand" },
+    budget: {
+      categories: [
+        { id: "stay", label: "Accommodation", color: "#17756b", source: "lodging" },
+        { id: "fun", label: "Fun", color: "#654321" },
+      ],
+    },
+    days: [
+      {
+        city: "Somewhere",
+        title: "Day one",
+        items: [{ label: "Solo ticket", cost: 80, cat: "fun", participants: { participantIds: ["p5"] } }],
+        lodging: {
+          place: "House",
+          cost: 600,
+          basis: "once",
+          participants: { participantIds: ["p1", "p2", "p3"] },
+        },
+      },
+    ],
+  });
+
+  it("lists what each of them owes, and adds up to the group", () => {
+    const shown = txt(PAGES[2].render(scoped));
+    expect(shown).toContain("What each person pays");
+    // 600 between three is 200 each, and 80 on the one who bought the ticket.
+    expect(shown).toContain("R200");
+    expect(shown).toContain("R80");
+    expect(shown).toContain(scoped.money(scoped.totalGroup));
+    // The two who were not in the room owe less than the three who were.
+    expect(shown).toContain("Ada");
+    expect(shown).toContain("Sam");
+  });
+
+  it("shows who is coming, when the plan names somebody", () => {
+    const shown = txt(PAGES[0].render(scoped));
+    expect(shown).toContain("Who is coming");
+    for (const person of scoped.participants) expect(shown, person.name).toContain(person.name);
+  });
+
+  it("keeps the headline a per-person figure rather than a group total wearing those words", () => {
+    const shown = txt(PAGES[2].render(scoped));
+    expect(scoped.perPerson).toBe(Math.round(computeBudget(scoped).total));
+    expect(shown).toContain(`${scoped.money(scoped.perPerson)} per person`);
+  });
+
+  it("does not print names a pack never wrote down", () => {
+    // Lisbon carries a headcount and no roster. Its anonymous slots still divide the money — that is
+    // what keeps an old pack costing what it always cost — and printing "Person 2" back at the reader
+    // would be the app showing its working rather than their trip.
+    expect(txt(PAGES[0].render(lisbon))).not.toContain("Who is coming");
+    expect(txt(PAGES[2].render(lisbon))).not.toContain("What each person pays");
+  });
+});
+
 /* ------------------------------------------------------------- the pack boundary */
 
 describe("the pack boundary", () => {

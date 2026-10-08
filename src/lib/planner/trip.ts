@@ -1,5 +1,6 @@
 import { DEFAULT_COPY } from "./copy";
-import { dayShare } from "./money";
+import { dayCost } from "./money";
+import { rosterFor, scopeFor } from "./sets";
 import type {
   DateStyle,
   Owner,
@@ -63,12 +64,22 @@ export function buildTrip(pack: TripPack): Trip {
   const name = pack.name || "Trip";
   const friendName = pack.friendName || "friend";
 
-  // How many are coming. A pack that names nobody is one person rather than two: the old floor of
-  // one friend meant an event for one person counted as two, and with shared costs divided between
-  // them, that halved the price of every room.
-  const friends = Math.max(0, Math.floor(Number(pack.friends) || 0));
+  // Who is coming, and who the money is divided between.
+  //
+  // The roster is the canonical list, and sets.ts is the one place that answers what it is: the
+  // stored participants when the plan has them, and anonymous slots for the headcount when it does
+  // not. A legacy pack therefore costs exactly what it always cost — one id each — while a pack that
+  // names people, and narrows them with `party`, divides only between those.
+  //
+  // A pack that names nobody is nobody rather than two: the old floor of one friend meant an event
+  // for one person counted as two, and with shared costs divided between them, that halved the price
+  // of every room.
+  const participants = rosterFor(pack);
+  const participantIds = participants.map((person) => person.id);
+  const scope = scopeFor(pack);
   const you = pack.you === 0 ? 0 : 1;
-  const people = friends + you;
+  const people = scope.partyIds.length;
+  const friends = Math.max(0, people - (you ? 1 : 0));
 
   // The trip length comes from the data, so the header can never disagree with the itinerary.
   const allDays = Array.isArray(pack.days) ? pack.days : [];
@@ -143,22 +154,23 @@ export function buildTrip(pack: TripPack): Trip {
 
   // What a day costs one person, with anything shared divided and the daily buffer included.
   //
-  // money.ts decides the division, not this file: a room entered as its whole price must not be
-  // counted once per head here and once again on the budget page.
+  // money.ts decides both halves of that, not this file: a room entered as its whole price must not
+  // be counted once per head here and once again on the budget page. This used to be its own copy of
+  // the arithmetic, and the copy is how the two pages came to disagree.
   //
   // The buffer is in here because the budget page's day-by-day figure has always included it, and
   // leaving it out here made the same day cost two different amounts on two pages of the same trip.
   // The trip total was right either way — it adds the buffer for the whole trip separately — which is
   // exactly why nobody noticed.
-  const dayTotal = (day: TripDay): number => dayShare(day, people) + bufferPerDay;
+  const dayTotal = (day: TripDay): number => dayCost(day, scope) + bufferPerDay;
 
-  const perPerson = (() => {
-    let sum = flightsPerPerson;
-    days.forEach((d) => {
-      sum += dayTotal(d);
-    });
-    return Math.round(sum);
-  })();
+  // EVERY FIGURE HERE IS PER PERSON, and this line is the one that has to stay that way. A cost
+  // scoped to two of five people is spread across the five (see money.ts), so multiplying by the
+  // party is what turns it back into money the group actually spends — and multiplying twice is how
+  // the overview came to show a group total where it said "per person", with the target verdict
+  // flipped along with it. The budget page does the same arithmetic per head, and a test asserts the
+  // two agree on every day and on the whole trip.
+  const perPerson = Math.round(flightsPerPerson + days.reduce((sum, d) => sum + dayTotal(d), 0));
 
   const totalGroup = Math.round(perPerson * people);
   const perPersonPerDay = totalDays ? Math.round(perPerson / totalDays) : 0;
@@ -209,6 +221,8 @@ export function buildTrip(pack: TripPack): Trip {
     friends,
     you,
     people,
+    participants,
+    participantIds,
 
     allDays,
     days,

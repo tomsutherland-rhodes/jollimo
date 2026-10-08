@@ -1,4 +1,13 @@
-import { itemShare, lodgingShare } from "./money";
+import {
+  addShares,
+  itemCost,
+  itemShares,
+  lodgingCost,
+  lodgingShares,
+  scopedParticipantIds,
+  scopedPerPersonAmount,
+} from "./money";
+import { scopeFor } from "./sets";
 import type { CategorySource, Trip, TripCategory, TripDay } from "./types";
 
 // The budget maths, ported from computeBudget() in the prototype's engine/pages.js.
@@ -47,10 +56,19 @@ export interface Budget {
   bufferCat?: TripCategory;
   /** The tallest day, so the stacked chart can scale to it. */
   maxDay: number;
+  /** Spend attributed to each canonical participant. */
+  byParticipant: Record<string, number>;
 }
 
 export function computeBudget(T: Trip): Budget {
   const cats = T.categories;
+  // Who the money is divided between, decided once, in the one place the itinerary also asks. A cost
+  // scoped to a subset is spread across the party (see money.ts), so every figure here is per person
+  // and the ledger below is the same money kept per head.
+  const scope = scopeFor(T.pack);
+  const partyIds = scope.partyIds;
+  const partySize = partyIds.length;
+  const flightIds = scopedParticipantIds(partyIds, T.pack.budget?.flightsParticipants);
 
   const srcCat = (src: CategorySource) => cats.filter((c) => c.source === src)[0];
   const lodgingCat = srcCat("lodging");
@@ -58,6 +76,7 @@ export function computeBudget(T: Trip): Budget {
   const flightsCat = srcCat("flights");
 
   const totals: Record<string, number> = {};
+  const byParticipant: Record<string, number> = Object.fromEntries(partyIds.map((id) => [id, 0]));
   cats.forEach((c) => {
     totals[c.id] = 0;
   });
@@ -69,19 +88,28 @@ export function computeBudget(T: Trip): Budget {
     });
 
     (day.items || []).forEach((it) => {
-      // Per person, with a shared cost divided here rather than by whoever typed it in. See money.ts.
-      const cost = itemShare(it, T.people);
+      const cost = itemCost(it, scope);
+      addShares(byParticipant, itemShares(it, scope));
       if (!cost) return;
       let id = it.cat || it.kind || T.defaultCat;
       if (!Object.prototype.hasOwnProperty.call(bycat, id)) id = T.defaultCat;
       bycat[id] += cost;
     });
 
+    // The room, counted once and divided between the people it names. Only when a category claims
+    // lodging, because that is when the money lands in the total at all — and money with nowhere to
+    // land is an error in validate.ts rather than a quiet omission, so the ledger cannot drift from
+    // the total it belongs to.
     if (lodgingCat && day.lodging) {
-      bycat[lodgingCat.id] += lodgingShare(day.lodging, T.people);
+      bycat[lodgingCat.id] += lodgingCost(day.lodging, scope);
+      addShares(byParticipant, lodgingShares(day.lodging, scope));
     }
+
     if (bufferCat && T.bufferPerDay) {
       bycat[bufferCat.id] += T.bufferPerDay;
+      partyIds.forEach((id) => {
+        byParticipant[id] = (byParticipant[id] ?? 0) + T.bufferPerDay;
+      });
     }
 
     let total = 0;
@@ -94,7 +122,14 @@ export function computeBudget(T: Trip): Budget {
   });
 
   // Flights are a one-off cost, so they are in the total but on no day.
-  if (flightsCat) totals[flightsCat.id] += T.flightsPerPerson;
+  if (flightsCat) {
+    totals[flightsCat.id] += scopedPerPersonAmount(T.flightsPerPerson, flightIds, partySize, {
+      allocation: "per-person",
+    });
+    flightIds.forEach((id) => {
+      byParticipant[id] = (byParticipant[id] ?? 0) + T.flightsPerPerson;
+    });
+  }
 
   let total = 0;
   cats.forEach((c) => {
@@ -118,13 +153,14 @@ export function computeBudget(T: Trip): Budget {
     perDay,
     total,
     target: T.target,
-    people: T.people,
-    groupTotal: total * T.people,
+    people: partySize,
+    groupTotal: total * partySize,
     diff: T.target - total,
     lodgingCat,
     flightsCat,
     bufferCat,
     maxDay: perDay.reduce((m, r) => Math.max(m, r.total), 0),
+    byParticipant,
   };
 }
 

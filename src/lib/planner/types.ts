@@ -28,6 +28,27 @@ export type DateStyle = "long" | "medium" | "short" | "iso" | "weekday";
  */
 export type ItemBasis = "each" | "once";
 
+/** A stable participant identity. Membership and costs refer to ids, never display names. */
+export interface TripParticipant {
+  id: string;
+  name: string;
+  email?: string;
+}
+
+/** A reusable, named set of participants, e.g. "Room 1" or "Saturday hikers". */
+export interface TripGroup {
+  id: string;
+  name: string;
+  participantIds: string[];
+}
+
+/** Explicit participant set for an item. Missing means the live set of all trip members. */
+export interface ParticipantSet {
+  participantIds: string[];
+}
+
+export type CostAllocation = "equal" | "per-person";
+
 export interface TripCategory {
   id: string;
   label: string;
@@ -44,6 +65,10 @@ export interface TripItem {
   cost?: number;
   /** Who pays it. Omitted means "each". See ItemBasis. */
   basis?: ItemBasis;
+  /** The set of people this cost applies to. Missing preserves the historical whole-trip scope. */
+  participants?: ParticipantSet;
+  /** Equal divides a shared total over the participant set; per-person charges each member the amount. */
+  allocation?: CostAllocation;
   /** Drives the timeline dot, and the budget category when `cat` is absent. */
   kind?: ItemKind;
   /** Overrides which budget category this cost lands in. */
@@ -56,6 +81,10 @@ export interface TripLodging {
   cost?: number;
   /** Omitted means "once", so the room is divided between the party rather than counted per head. */
   basis?: ItemBasis;
+  /** Who sleeps here. Missing preserves historical whole-trip scope. */
+  participants?: ParticipantSet;
+  /** Equal divides the whole stay price over its participants; per-person charges each one. */
+  allocation?: CostAllocation;
 }
 
 export interface TripDay {
@@ -91,6 +120,8 @@ export interface TripBudget {
   /** Zero or omitted hides the target and the verdict that judges against it. */
   targetPerPerson?: number;
   flightsPerPerson?: number;
+  /** Who the flight estimate is for. Omitted means the live whole-trip set. */
+  flightsParticipants?: ParticipantSet;
   /** Per-person daily padding for the small stuff. */
   bufferPerDay?: number;
   categories?: TripCategory[];
@@ -106,6 +137,8 @@ export interface TripCurrency {
 export interface TripPackingItem {
   text: string;
   owner?: Owner;
+  /** Omitted means the live set of everyone; a list means exactly these people. */
+  participants?: string[];
 }
 
 export interface TripPackingCategory {
@@ -119,6 +152,8 @@ export interface TripBooking {
   done?: boolean;
   cost?: number;
   note?: string;
+  /** Omitted means the live set of everyone; a list means exactly these people. */
+  participants?: string[];
 }
 
 export interface TripLinkItem {
@@ -126,6 +161,8 @@ export interface TripLinkItem {
   /** Empty renders as plain text with a "no link yet" badge rather than a dead link. */
   url?: string;
   note?: string;
+  /** Omitted means the live set of everyone; a list means exactly these people. */
+  participants?: string[];
 }
 
 export interface TripLinkGroup {
@@ -235,6 +272,14 @@ export interface TripPack {
   friends?: number;
   /** N + you travel in total. 0 for an all-friends trip. */
   you?: number;
+  /** Named participants are the canonical roster. Legacy packs may omit these and use friends + you. */
+  participants?: TripParticipant[];
+  /** Marks a roster migrated to the dynamic set model, including a deliberately empty roster. */
+  rosterModel?: "sets-v1" | "legacy";
+  /** Named reusable subsets. Groups may overlap. */
+  groups?: TripGroup[];
+  /** The current whole-trip set for planning, independent of account/access contacts. */
+  party?: ParticipantSet;
   fromCity?: string;
   toCity?: string;
   currency?: TripCurrency;
@@ -276,6 +321,8 @@ export interface Trip {
   friends: number;
   you: number;
   people: number;
+  participants: TripParticipant[];
+  participantIds: string[];
 
   allDays: TripDay[];
   days: TripDay[];

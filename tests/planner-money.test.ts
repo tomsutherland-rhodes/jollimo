@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { computeBudget, scalingRows } from "@/lib/planner/budget";
-import { dayShare, headcount, isShared, itemBasis, lodgingBasis, perPersonShare } from "@/lib/planner/money";
+import { dayShare, headcount, isShared, itemBasis, lodgingBasis, participantShares, perPersonShare, scopedParticipantIds } from "@/lib/planner/money";
 import { buildTrip } from "@/lib/planner/trip";
 import { validatePack } from "@/lib/planner/validate";
 import type { TripPack } from "@/lib/planner/types";
+import { addParticipants, allMembers, intersectMembers, membershipOf, removeParticipant, resolveMembers, resizeRoster, selectedMembers, subtractMembers, unionMembers } from "@/lib/planner/sets";
 
 // Who pays what.
 //
@@ -137,6 +138,152 @@ describe("the defaults", () => {
   });
 });
 
+describe("set-scoped allocation", () => {
+  const participants = [
+    { id: "p1", name: "A" },
+    { id: "p2", name: "B" },
+    { id: "p3", name: "C" },
+    { id: "p4", name: "D" },
+    { id: "p5", name: "E" },
+  ];
+
+  it("splits a fixed shared amount only across its explicit subset", () => {
+    const result = participantShares(900, ["p1", "p2", "p3"], { allocation: "equal" });
+    expect(result).toEqual({ p1: 300, p2: 300, p3: 300 });
+    expect(Object.keys(result)).not.toContain("p4");
+  });
+
+  it("charges a per-person amount only to set members", () => {
+    expect(participantShares(120, ["p2", "p5"], { allocation: "per-person" })).toEqual({ p2: 120, p5: 120 });
+  });
+
+  it("deduplicates memberships and safely ignores ids outside the universe", () => {
+    expect(scopedParticipantIds(participants.map((p) => p.id), { participantIds: ["p1", "p1", "stranger"] })).toEqual(["p1"]);
+  });
+
+  // Five people with overlapping scopes: a meal shared by four, a room shared by three, and a ticket
+  // one person buys for themselves.
+  const fivePeople = () =>
+    pack({
+      participants,
+      party: { participantIds: participants.map((p) => p.id) },
+      friends: 4,
+      you: 1,
+      budget: {
+        // A room needs a category claiming lodging before it reaches the total at all — validate.ts
+        // says so out loud now — and the ledger is built from the same figures as the total, so the
+        // same is true of who owes what.
+        categories: [
+          { id: "stay", label: "Accommodation", color: "#17756b", source: "lodging" },
+          { id: "fun", label: "Fun", color: "#654321" },
+        ],
+      },
+      days: [{
+        city: "Somewhere",
+        title: "Day one",
+        items: [
+          { label: "Shared meal", cost: 500, cat: "fun", allocation: "equal", participants: { participantIds: ["p1", "p2", "p3", "p4"] } },
+          { label: "Solo ticket", cost: 80, cat: "fun", allocation: "per-person", participants: { participantIds: ["p5"] } },
+        ],
+        lodging: { place: "House", cost: 600, allocation: "equal", participants: { participantIds: ["p1", "p2", "p3"] } },
+      }],
+    });
+
+  it("charges each of them only for the lines they are on", () => {
+    const b = computeBudget(buildTrip(fivePeople()));
+    expect(b.byParticipant).toEqual({ p1: 500 / 4 + 600 / 3, p2: 500 / 4 + 600 / 3, p3: 500 / 4 + 600 / 3, p4: 500 / 4, p5: 80 });
+  });
+
+  it("keeps the ledger, the group total and the figure the pages print the same money", () => {
+    // The ledger is the total kept per head, so the three have to agree. This is the assertion that
+    // fails the moment one of them divides by a different number of people, or multiplies twice —
+    // which is exactly how the overview came to print a group total under the words "per person".
+    const T = buildTrip(fivePeople());
+    const b = computeBudget(T);
+    const ledger = Object.values(b.byParticipant).reduce((sum, amount) => sum + amount, 0);
+
+    expect(ledger).toBeCloseTo(b.groupTotal, 6);
+    expect(b.groupTotal).toBeCloseTo(b.total * b.people, 6);
+    expect(b.people).toBe(T.people);
+    expect(T.perPerson).toBe(Math.round(b.total));
+    // The group total is the rounded per-person figure times the party, which is what gets printed:
+    // 236 each for five people is 1,180, and every page says one of those two numbers.
+    expect(T.totalGroup).toBe(Math.round(b.total) * b.people);
+  });
+
+  it("agrees with the budget on every day of a scoped trip", () => {
+    // trip.ts and budget.ts are different code doing the same arithmetic, which is the arrangement
+    // that drifts. The scoped case is where it drifted: trip.ts scoped against the whole roster and
+    // then multiplied the result by it, so a subset's line was counted whole and the trip was
+    // multiplied twice.
+    const T = buildTrip(fivePeople());
+    const b = computeBudget(T);
+    T.days.forEach((day, i) => {
+      expect(T.dayTotal(day), `day ${i + 1}`).toBeCloseTo(b.perDay[i].total, 6);
+    });
+  });
+});
+
+describe("dynamic set membership", () => {
+  const roster = [
+    { id: "p1", name: "Alex" },
+    { id: "p2", name: "Bea" },
+    { id: "p3", name: "Chris" },
+  ];
+
+  it("distinguishes a live all-members set from a selected snapshot", () => {
+    const joined = [...roster, { id: "p4", name: "Dev" }];
+    expect(resolveMembers(joined, allMembers()).map((p) => p.id)).toEqual(["p1", "p2", "p3", "p4"]);
+    expect(resolveMembers(joined, selectedMembers(["p1", "p2", "p3"])).map((p) => p.id)).toEqual(["p1", "p2", "p3"]);
+    expect(membershipOf().mode).toBe("all");
+  });
+
+  it("supports union, intersection, and difference over stable ids", () => {
+    expect(unionMembers(["p1", "p2"], ["p2", "p3"])).toEqual({ mode: "selected", participantIds: ["p1", "p2", "p3"] });
+    expect(intersectMembers(["p1", "p2"], ["p2", "p3"])).toEqual({ mode: "selected", participantIds: ["p2"] });
+    expect(subtractMembers(["p1", "p2", "p3"], ["p2"])).toEqual({ mode: "selected", participantIds: ["p1", "p3"] });
+  });
+
+  it("keeps roster size and editable names dynamic while preserving IDs", () => {
+    let plan = resizeRoster({ slug: "x", name: "x", year: 2026, startMonth: 1, startDay: 1, days: [], friends: 2, you: 1 }, 3);
+    const ids = plan.participants!.map((p) => p.id);
+    plan.participants![1].name = "Bea";
+    plan = resizeRoster(plan, 4);
+    expect(plan.participants).toHaveLength(4);
+    expect(plan.participants![1]).toEqual({ id: ids[1], name: "Bea" });
+    expect(plan.participants).toHaveLength(4);
+  });
+
+  it("purges a removed person from every explicit set but keeps empty planning blocks", () => {
+    const plan: TripPack = {
+      slug: "x", name: "x", year: 2026, startMonth: 1, startDay: 1,
+      participants: roster,
+      groups: [{ id: "g", name: "pair", participantIds: ["p1", "p2"] }, { id: "empty", name: "solo", participantIds: ["p3"] }],
+      days: [{
+        city: "x", title: "day", items: [{ label: "walk", participants: { participantIds: ["p3"] } }],
+        lodging: { place: "inn", participants: { participantIds: ["p3"] } },
+      }],
+      bookings: [{ what: "train", participants: ["p3"] }],
+      packing: [{ category: "bags", items: [{ text: "hat", participants: ["p3"] }] }],
+      links: [{ label: "links", items: [{ title: "ticket", participants: ["p3"] }] }],
+    };
+    const removed = removeParticipant(plan, "p3");
+    expect(removed.participants?.map((p) => p.id)).toEqual(["p1", "p2"]);
+    expect(removed.groups?.[1].participantIds).toEqual([]);
+    expect(removed.days[0].items?.[0].participants?.participantIds).toEqual([]);
+    expect(removed.days[0].lodging?.participants?.participantIds).toEqual([]);
+    expect(removed.bookings?.[0].participants).toEqual([]);
+    expect(removed.packing?.[0].items[0].participants).toEqual([]);
+    expect(removed.links?.[0].items[0].participants).toEqual([]);
+  });
+
+  it("adding a participant expands live-all sets but leaves explicit groups alone", () => {
+    const plan = addParticipants({ slug: "x", name: "x", year: 2026, startMonth: 1, startDay: 1, days: [], participants: roster, groups: [{ id: "g", name: "pair", participantIds: ["p1", "p2"] }] }, [{ id: "p4", name: "Dev" }]);
+    expect(resolveMembers(plan.participants!, allMembers())).toHaveLength(4);
+    expect(plan.groups?.[0].participantIds).toEqual(["p1", "p2"]);
+  });
+});
+
 describe("the two places that add money up agree", () => {
   // trip.ts answers "what does a day cost" for the pages; budget.ts answers it for the budget page.
   // They are different code doing the same arithmetic, which is exactly the arrangement that drifts.
@@ -237,10 +384,71 @@ describe("money with nowhere to land", () => {
   });
 
   it("is not an error when there are no such costs", () => {
+    // No room and no flights, so there is no money without a category to land in. The day is spelled
+    // out rather than inherited from pack(), whose default day has a room on it — which is itself the
+    // case the next test covers.
     const quiet: TripPack = {
-      ...pack(),
+      ...pack({
+        days: [
+          {
+            city: "Cape Town",
+            title: "Day one",
+            items: [{ label: "Dinner", cost: 300, kind: "food", cat: "fun" }],
+          },
+        ],
+      }),
       budget: { categories: [{ id: "fun", label: "Fun", color: "#654321" }] },
     };
     expect(validatePack(quiet).filter((p) => p.level === "error")).toEqual([]);
+  });
+
+  it("is happy when the room does have a category to land in", () => {
+    const withStay: TripPack = {
+      ...pack(),
+      budget: {
+        categories: [
+          { id: "stay", label: "Accommodation", color: "#17756b", source: "lodging" },
+          { id: "fun", label: "Fun", color: "#654321" },
+        ],
+      },
+    };
+    expect(validatePack(withStay).filter((p) => p.level === "error")).toEqual([]);
+  });
+
+  it("says so for a room as well, because the ledger goes quiet with the total", () => {
+    // The room had no such rule until the per-person ledger was built on the same figures. A test
+    // asserting a share nobody was charged is what found it: five people, one room, and the money
+    // missing from the total and from who owes what, with nothing said.
+    const noStayCat: TripPack = {
+      ...pack(),
+      budget: { categories: [{ id: "fun", label: "Fun", color: "#654321" }] },
+    };
+    const problems = validatePack(noStayCat).map((p) => `${p.where}: ${p.message}`);
+    expect(problems.join("\n")).toContain('no category with source "lodging"');
+  });
+
+  it("warns about a line scoped to nobody, which looks priced and costs nothing", () => {
+    const nobodyOnIt: TripPack = {
+      ...pack({
+        participants: [{ id: "p1", name: "A" }],
+        party: { participantIds: ["p1"] },
+      }),
+      budget: {
+        categories: [
+          { id: "stay", label: "Accommodation", color: "#17756b", source: "lodging" },
+          { id: "fun", label: "Fun", color: "#654321" },
+        ],
+      },
+      days: [
+        {
+          city: "Somewhere",
+          title: "Day one",
+          items: [{ label: "Ticket", cost: 50, participants: { participantIds: [] } }],
+        },
+      ],
+    };
+    const said = validatePack(nobodyOnIt).map((p) => `${p.level} ${p.where}: ${p.message}`).join("\n");
+    expect(said).toContain("scoped to nobody");
+    expect(computeBudget(buildTrip(nobodyOnIt)).total).toBe(0);
   });
 });

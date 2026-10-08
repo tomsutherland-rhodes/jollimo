@@ -153,9 +153,9 @@ describe("creating an event", () => {
   });
 
   it("keeps the event type it is given, and has no default", async () => {
-    // There is no default any more: the set of event types is empty and being decided from scratch,
-    // so a caller has to name a real one. The create action checks it with moduleFor() first; this
-    // asserts only that whatever it is given is what lands in the row's `type`.
+    // There is no default: the store writes whatever type it is handed, and the caller is the one that
+    // checks it against the registry with moduleFor() first. Travel is registered — see
+    // tests/modules.test.ts — so this asserts only that the name it is given is the name in the row.
     const event = await createEvent({
       accountId: "a",
       name: "n",

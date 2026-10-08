@@ -1,4 +1,4 @@
-import type { ItemBasis, TripDay, TripItem, TripLodging } from "./types";
+import type { ItemBasis, ParticipantSet, TripDay, TripItem, TripLodging } from "./types";
 
 // What a cost comes to for one person.
 //
@@ -52,20 +52,173 @@ export function perPersonShare(cost: number | null | undefined, basis: ItemBasis
   return basis === "once" ? amount / headcount(people) : amount;
 }
 
+/* ---------------------------------------------------- the same two, in the old form
+ *
+ * These are the arithmetic above asked with nothing but a headcount, which is what a pack written
+ * before identities existed can answer. They exist for the callers that still ask that way — an older
+ * test, a summary — so that there is one implementation rather than two to keep agreeing.
+ */
+
 export function itemShare(item: TripItem, people: number): number {
-  return perPersonShare(item.cost, itemBasis(item), people);
+  return itemCost(item, legacyScope(people));
 }
 
 export function lodgingShare(lodging: TripLodging | undefined, people: number): number {
-  return lodging ? perPersonShare(lodging.cost, lodgingBasis(lodging), people) : 0;
+  return lodgingCost(lodging, legacyScope(people));
 }
 
-/** What one day comes to for one person. The one place that answers it. */
-export function dayShare(day: TripDay, people: number): number {
+/**
+ * Who a trip's money is divided between.
+ *
+ * `participantIds` is the whole roster: everybody the organiser has written down. `partyIds` is the
+ * set the trip is actually being costed for, which is the same list until somebody narrows it with
+ * `pack.party`. Every per-person figure divides by the party and never by the roster — somebody who
+ * dropped out is not paying for the room.
+ */
+export interface PartyScope {
+  participantIds: readonly string[];
+  partyIds: readonly string[];
+}
+
+/**
+ * A scope for a pack that names nobody.
+ *
+ * Older packs carry a headcount and no identities at all, so they are costed as that many anonymous
+ * people — which is exactly what they meant. One id each, so a shared cost divides by the count and
+ * an "each" cost stays one person's price.
+ */
+export function legacyScope(people: number): PartyScope {
+  const n = headcount(people);
+  const ids = Array.from({ length: n }, (_, i) => `person-${i + 1}`);
+  return { participantIds: ids, partyIds: ids };
+}
+
+/**
+ * Per-participant shares for a cost block.
+ *
+ * An explicit participant set scopes the item. `once`/`equal` divides the whole amount over just
+ * those members; `each`/`per-person` charges the amount to every member. The two-way basis decides
+ * the allocation when none is written, which is what every pack written before `allocation` existed
+ * says. Nobody on the set means nothing is charged — see the warning in validate.ts, because that is
+ * a line that looks priced and costs nothing.
+ */
+export function participantShares(
+  cost: number | null | undefined,
+  participantIds: readonly string[],
+  options: { basis?: ItemBasis; allocation?: "equal" | "per-person" } = {},
+): Record<string, number> {
+  const amount = Number(cost) || 0;
+  const shares: Record<string, number> = {};
+  const ids = [...new Set(participantIds)];
+  if (!amount || !ids.length) return shares;
+
+  const equal = options.allocation ? options.allocation === "equal" : options.basis === "once";
+  const share = equal ? amount / ids.length : amount;
+  ids.forEach((id) => {
+    shares[id] = share;
+  });
+  return shares;
+}
+
+/**
+ * The same cost, as the per-person figure every page shows.
+ *
+ * A cost scoped to a subset — two of five sharing one room — is not one person's price, so the
+ * subset's total is spread across the whole party. Two things fall out of that, and both are the
+ * point: every figure in the app stays per person, and multiplying it back by the party size gives
+ * the money that actually leaves the group. budget.ts's ledger is the same arithmetic kept per head,
+ * and `Σ ledger === total × party size` is asserted rather than hoped for.
+ */
+export function scopedPerPersonAmount(
+  cost: number | null | undefined,
+  participants: readonly string[],
+  tripSize: number,
+  options: { basis?: ItemBasis; allocation?: "equal" | "per-person" } = {},
+): number {
+  const shares = participantShares(cost, participants, options);
   let sum = 0;
-  for (const item of day.items ?? []) sum += itemShare(item, people);
-  sum += lodgingShare(day.lodging, people);
-  return sum;
+  Object.values(shares).forEach((amount) => {
+    sum += amount;
+  });
+  return sum / headcount(tripSize);
+}
+
+/** Resolve a stored participant set against a universe of ids, dropping strangers and repeats. */
+export function scopedParticipantIds(
+  universe: readonly string[],
+  scope?: { participantIds: string[] },
+): string[] {
+  const allowed = new Set(universe);
+  return scope
+    ? [...new Set(scope.participantIds ?? [])].filter((id) => allowed.has(id))
+    : [...universe];
+}
+
+/** The ids a cost block applies to: the people it names, or the whole party when it names none. */
+export function scopedIds(scope: PartyScope, set?: ParticipantSet): string[] {
+  return scopedParticipantIds(scope.partyIds, set);
+}
+
+/** What each participant pays of one item. Empty when nobody is on it. */
+export function itemShares(item: TripItem, scope: PartyScope): Record<string, number> {
+  return participantShares(item.cost, scopedIds(scope, item.participants), {
+    basis: item.basis,
+    allocation: item.allocation,
+  });
+}
+
+/** What each participant pays of a room. */
+export function lodgingShares(lodging: TripLodging | undefined, scope: PartyScope): Record<string, number> {
+  if (!lodging) return {};
+  return participantShares(lodging.cost, scopedIds(scope, lodging.participants), {
+    basis: lodging.basis,
+    allocation: lodging.allocation,
+  });
+}
+
+/** One item, for one person. The per-person figure the itinerary and the budget both use. */
+export function itemCost(item: TripItem, scope: PartyScope): number {
+  return scopedPerPersonAmount(item.cost, scopedIds(scope, item.participants), scope.partyIds.length, {
+    basis: item.basis,
+    allocation: item.allocation,
+  });
+}
+
+/** The room, for one person. */
+export function lodgingCost(lodging: TripLodging | undefined, scope: PartyScope): number {
+  if (!lodging) return 0;
+  return scopedPerPersonAmount(lodging.cost, scopedIds(scope, lodging.participants), scope.partyIds.length, {
+    basis: lodging.basis,
+    allocation: lodging.allocation,
+  });
+}
+
+/**
+ * A day's items and its room, for one person. The buffer is not in here: it belongs to the trip, and
+ * both callers add it in the same place so a day cannot cost two different amounts on two pages.
+ */
+export function dayCost(day: TripDay, scope: PartyScope): number {
+  let sum = 0;
+  for (const item of day.items ?? []) sum += itemCost(item, scope);
+  return sum + lodgingCost(day.lodging, scope);
+}
+
+/** Add one block's shares into a running per-participant ledger. */
+export function addShares(ledger: Record<string, number>, shares: Record<string, number>): void {
+  Object.entries(shares).forEach(([id, amount]) => {
+    ledger[id] = (ledger[id] ?? 0) + amount;
+  });
+}
+
+/* ------------------------------------------------------------- the old two-arg forms
+ *
+ * The per-person helpers the pages used before scopes existed. They are the same arithmetic with an
+ * anonymous scope, so a caller with a headcount and nothing else still gets one implementation.
+ */
+
+/** What one day comes to for one person. */
+export function dayShare(day: TripDay, people: number): number {
+  return dayCost(day, legacyScope(people));
 }
 
 /** True when this cost is split rather than paid by each. For saying so on the page. */

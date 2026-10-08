@@ -73,12 +73,71 @@ export function validatePack(pack: TripPack, opts: { slug?: string } = {}): Prob
     }
   }
 
-  if (pack.friends != null && (!Number.isInteger(pack.friends) || pack.friends < 1)) {
-    error("friends", `friends is a whole number, 1 or more, not ${String(pack.friends)}.`);
+  // A pack either names its people or counts them. Both are legitimate; which one it is decides
+  // whether "friends" is a count of anything at all.
+  const hasRoster = Array.isArray(pack.participants);
+
+  if (pack.friends != null && (!Number.isInteger(pack.friends) || pack.friends < (hasRoster ? 0 : 1))) {
+    error(
+      "friends",
+      hasRoster
+        ? `friends is a whole number, 0 or more, not ${String(pack.friends)}. A pack with a roster counts its people there.`
+        : `friends is a whole number, 1 or more, not ${String(pack.friends)}.`,
+    );
   }
   if (pack.you != null && pack.you !== 0 && pack.you !== 1) {
     error("you", `you is 0 (an all-friends trip) or 1, not ${String(pack.you)}.`);
   }
+
+  const participantIds = (pack.participants ?? []).map((p) => p.id);
+  const participantUniverse = new Set(participantIds);
+  if (participantIds.some((id, i) => !id || participantIds.indexOf(id) !== i)) {
+    error("participants", "Participant ids must be non-empty and unique.");
+  }
+  (pack.participants ?? []).forEach((person, i) => {
+    if (!person.name?.trim()) error(`participants[${i}].name`, "Give each participant a display name.");
+    if (person.email && !looksLikeEmail(person.email)) {
+      error(`participants[${i}].email`, `\"${person.email}\" is not an email address.`);
+    }
+  });
+  const groupIds = (pack.groups ?? []).map((group) => group.id);
+  if (groupIds.some((id, i) => !id || groupIds.indexOf(id) !== i)) {
+    error("groups", "Group ids must be non-empty and unique.");
+  }
+  (pack.groups ?? []).forEach((group, i) => {
+    if (!group.name?.trim()) error(`groups[${i}].name`, "Give each group a name.");
+    if (participantUniverse.size && (group.participantIds ?? []).some((id) => !participantUniverse.has(id))) {
+      error(`groups[${i}].participantIds`, "A group refers to a participant outside the trip set.");
+    }
+  });
+
+  const validateExplicitIds = (where: string, ids?: string[]) => {
+    if (!Array.isArray(ids)) return;
+    if (new Set(ids).size !== ids.length) error(where, "A participant may appear only once in a set.");
+    if (participantUniverse.size && ids.some((id) => !participantUniverse.has(id))) {
+      error(where, "This set refers to a participant outside the trip roster.");
+    }
+  };
+
+  /**
+   * One cost block's participant set, checked against the roster.
+   *
+   * Nobody-on-the-line is a WARNING and not an error, because it is not wrong so much as invisible:
+   * the price stays on the page, the money reaches no one's total, and it reads as free. Clearing the
+   * set means everybody, which is what the editor offers and what a pack written before sets meant.
+   */
+  const checkScope = (where: string, set: { participantIds?: string[] } | undefined) => {
+    const ids = set?.participantIds;
+    if (!Array.isArray(ids)) return;
+    validateExplicitIds(where, ids);
+    if (!hasRoster) {
+      warn(where, "This line names people, but the pack has no roster, so the cost lands on nobody.");
+      return;
+    }
+    if (participantUniverse.size && !ids.some((id) => participantUniverse.has(id))) {
+      warn(where, "This line is scoped to nobody on the trip, so it costs nothing. Give it somebody, or clear the set.");
+    }
+  };
 
   /* ------------------------------------------------------------------ money */
   const anyCost =
@@ -112,6 +171,7 @@ export function validatePack(pack: TripPack, opts: { slug?: string } = {}): Prob
         `"${d.lodging.basis}" is not a basis. Use one of: ${VALID_BASES.join(", ")}. Omit it for a room, which is shared.`,
       );
     }
+    checkScope(`days[${i}].lodging.participants`, d.lodging?.participants);
     (d.items || []).forEach((it, j) => {
       if (!it.label) error(`days[${i}].items[${j}]`, `Day ${n} item ${j + 1} has no label.`);
       if (it.cost != null && typeof it.cost !== "number") {
@@ -123,6 +183,7 @@ export function validatePack(pack: TripPack, opts: { slug?: string } = {}): Prob
           `Day ${n} item ${j + 1} has basis "${it.basis}". Use one of: ${VALID_BASES.join(", ")}.`,
         );
       }
+      checkScope(`days[${i}].items[${j}].participants`, it.participants);
       if (it.kind && !(VALID_KINDS as readonly string[]).includes(it.kind)) {
         badKinds.push(`day ${n}: "${it.kind}"`);
       }
@@ -133,6 +194,14 @@ export function validatePack(pack: TripPack, opts: { slug?: string } = {}): Prob
       }
     });
   });
+
+  (pack.packing ?? []).forEach((category, i) => category.items.forEach((item, j) =>
+    validateExplicitIds(`packing[${i}].items[${j}].participants`, item.participants),
+  ));
+  (pack.bookings ?? []).forEach((booking, i) => validateExplicitIds(`bookings[${i}].participants`, booking.participants));
+  (pack.links ?? []).forEach((group, i) => group.items.forEach((item, j) =>
+    validateExplicitIds(`links[${i}].items[${j}].participants`, item.participants),
+  ));
 
   if (badKinds.length) {
     error("days[].items[].kind", `Unknown kind${badKinds.length > 1 ? "s" : ""} (${badKinds.join(", ")}). Use one of: ${VALID_KINDS.join(", ")}.`);
@@ -178,6 +247,18 @@ export function validatePack(pack: TripPack, opts: { slug?: string } = {}): Prob
           `There is ${field} to pay but no category with source "${source}", so the budget page would leave it out.`,
         );
       }
+    }
+
+    // The room is the same bargain, and it was the one still missing. A day with a price on its
+    // accommodation and no category claiming lodging loses that money from the total — and therefore
+    // from the per-person ledger that is built from the same figures, so the one line an organiser
+    // would look at to see who owes what is the line that goes quiet.
+    const roomMoney = days.reduce((sum, d) => sum + (Number(d.lodging?.cost) || 0), 0);
+    if (roomMoney > 0 && !cats.some((c) => c.source === "lodging")) {
+      error(
+        "budget.categories",
+        'There is accommodation to pay for but no category with source "lodging", so the budget page would leave it out.',
+      );
     }
   }
 

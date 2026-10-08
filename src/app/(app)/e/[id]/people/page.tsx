@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { EventTabs } from "@/components/planner/EventTabs";
 import { openEvent } from "@/lib/events";
 import { joinLink, membersOf, ownerForEvent } from "@/lib/members";
-import { moduleFor } from "@/lib/modules";
+import { eventPath, moduleFor } from "@/lib/modules";
 import { eventMetadata } from "@/lib/planner/meta";
 import { invite, remove } from "./actions";
 
@@ -14,6 +15,9 @@ import { invite, remove } from "./actions";
 // There are no read-only people. Somebody on this list can see the whole plan and change anything on
 // it, which is the point — a trip two people are planning is not improved by one of them being
 // unable to fix a restaurant booking.
+//
+// This is NOT the plan's roster. That one is who is coming, it lives in the plan, and the editor is
+// where it is written; the two lists are usually not the same people, which is why they are two.
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -45,9 +49,16 @@ export default async function PeoplePage({
       <div className="pl-wrap" style={{ paddingTop: "1.8rem", paddingBottom: "5rem" }}>
         <p className="eyebrow text-accent">This event</p>
         <h1 className="display text-5xl md:text-6xl mb-4">Who is planning it</h1>
-        <p className="text-lg text-ink-soft mb-10" style={{ maxWidth: "38rem" }}>
+        <p className="text-lg text-ink-soft mb-3" style={{ maxWidth: "38rem" }}>
           Everybody here can see the whole plan and change anything on it. There is no half-way
           version of being on this list.
+        </p>
+        <p className="text-sm text-muted mb-10" style={{ maxWidth: "38rem" }}>
+          Who can work on the event, which is not the same question as who is coming.{" "}
+          <Link href={`${eventPath(event.id, "edit")}#who`} style={{ fontWeight: 650 }}>
+            Who is coming
+          </Link>{" "}
+          is the plan&rsquo;s own list, and it is what the trip&rsquo;s costs are divided between.
         </p>
 
         {justAdded ? (

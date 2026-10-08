@@ -5,9 +5,10 @@ import { CURRENCIES } from "@/lib/currencies";
 import { VALID_KINDS } from "@/lib/planner/validate";
 import { openForEdit } from "@/lib/planner/edit";
 import { eventMetadata } from "@/lib/planner/meta";
+import { rosterFor } from "@/lib/planner/sets";
 import { moduleFor } from "@/lib/modules";
-import type { TripItem } from "@/lib/planner/types";
-import { addDay, addItem, deleteDay, saveDay, saveDetails } from "./actions";
+import type { TripItem, TripParticipant } from "@/lib/planner/types";
+import { addDay, addItem, addPerson, deleteDay, saveDay, saveDetails, saveRoster } from "./actions";
 
 // The editor.
 //
@@ -16,10 +17,82 @@ import { addDay, addItem, deleteDay, saveDay, saveDetails } from "./actions";
 // slower than an editor that patched in the browser and it is much harder to get into a state the
 // plan is not actually in — which, for a document somebody is relying on, is the trade worth making.
 //
-// What it edits so far: the event's own name and dates, and every day with everything on it. Money,
-// packing, bookings and links are next, in the same shape.
+// What it edits so far: the event's own name and dates, who is coming, and every day with everything
+// on it. Money, packing, bookings and links are next, in the same shape.
 
 const KINDS: TripItem["kind"][] = [...VALID_KINDS];
+
+/** What a line's scope reads as, in the summary the row shows closed. */
+function scopeLabel(set: TripItem["participants"], roster: TripParticipant[]): string {
+  if (!set) return "For everyone";
+  const count = set.participantIds.length;
+  if (count === 0) return "For nobody, so it costs nothing";
+  if (count === 1) {
+    const one = roster.find((person) => person.id === set.participantIds[0]);
+    return `For ${one?.name ?? "one person"} only`;
+  }
+  return `For ${count} of ${roster.length}`;
+}
+
+/**
+ * Who one cost is for.
+ *
+ * Closed it says what the line means; opened it is a choice of everyone or some, and a box each.
+ * There is no JavaScript in it, so it is part of the form it sits in like every other control here.
+ *
+ * "Everyone" is the absence of a set rather than a list of everybody, which is what sets.ts keeps
+ * apart: a line with no set is live, so somebody added tomorrow is on it, and a list written today is
+ * a snapshot that stays one.
+ */
+function ScopeFields({
+  prefix,
+  index,
+  label,
+  set,
+  roster,
+}: {
+  prefix: "itemScope" | "lodgingScope";
+  index: number;
+  label: string;
+  set: TripItem["participants"];
+  roster: TripParticipant[];
+}) {
+  // A day posts one row of items, so an item's fields are addressed by position. A day has one room,
+  // so lodging's are not.
+  const idsName = prefix === "itemScope" ? `${prefix}-${index}` : prefix;
+  const modeName = prefix === "itemScope" ? `${prefix}Mode-${index}` : `${prefix}Mode`;
+
+  return (
+    <details className="w-full">
+      <summary className="text-sm text-muted" style={{ cursor: "pointer" }}>
+        {scopeLabel(set, roster)}
+      </summary>
+      <div className="flex gap-3 flex-wrap items-center mt-2">
+        <select
+          className="field"
+          style={{ minHeight: 40, width: "auto", flex: "0 0 auto" }}
+          name={modeName}
+          defaultValue={set ? "some" : "all"}
+          aria-label={`${label}, who it is for`}
+        >
+          <option value="all">Everyone</option>
+          <option value="some">Only some of us</option>
+        </select>
+        {roster.map((person) => (
+          <label key={person.id} className="flex items-center gap-1 text-sm">
+            <input
+              type="checkbox"
+              name={idsName}
+              value={person.id}
+              defaultChecked={set?.participantIds.includes(person.id) ?? false}
+            />
+            {person.name}
+          </label>
+        ))}
+      </div>
+    </details>
+  );
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -34,6 +107,12 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
   if (!mod) notFound();
 
   const days = pack.days ?? [];
+
+  // Who the money is divided between. A pack that has never named anybody still has a roster: the
+  // headcount it was written with, as anonymous slots. Saving this card is what turns one into the
+  // other, which is why the event's own headcount field goes away once the list exists.
+  const roster = rosterFor(pack);
+  const planOwnsRoster = Array.isArray(pack.participants);
 
   return (
     <>
@@ -69,20 +148,30 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
                 </label>
                 <input className="field" id="endDate" name="endDate" type="date" defaultValue={event.endDate} />
               </div>
-              <div className="flex-1 min-w-[8rem]">
-                <label className="label" htmlFor="headcount">
-                  How many people
-                </label>
-                <input
-                  className="field"
-                  id="headcount"
-                  name="headcount"
-                  type="number"
-                  min="0"
-                  defaultValue={event.headcount || ""}
-                />
-              </div>
+              {/* Once the plan has a roster, the list below is the count. Two places to say how many
+                  people are coming is one place too many, and the list is the one the money uses. */}
+              {planOwnsRoster ? null : (
+                <div className="flex-1 min-w-[8rem]">
+                  <label className="label" htmlFor="headcount">
+                    How many people
+                  </label>
+                  <input
+                    className="field"
+                    id="headcount"
+                    name="headcount"
+                    type="number"
+                    min="0"
+                    defaultValue={event.headcount || ""}
+                  />
+                </div>
+              )}
             </div>
+
+            <p className="text-sm text-muted">
+              {planOwnsRoster
+                ? "Who is coming is the list below, and every shared cost is divided between it."
+                : "Name the people who are coming below and the plan stops counting them."}
+            </p>
 
             <div className="flex gap-4 flex-wrap">
               <div className="flex-[2] min-w-[14rem]">
@@ -115,6 +204,60 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
                 Save this event
               </button>
             </div>
+          </form>
+        </section>
+
+        {/* Who is on it.
+            The plan's roster, not the People tab: the People tab is who may work on the event, and
+            this is who the money is divided between. They are deliberately two lists — a treasurer
+            works on events they are not coming to — and this is the one a shared cost divides by. */}
+        <section className="card mb-10" id="who">
+          <h2 className="display-md text-2xl mb-1">Who is coming</h2>
+          <p className="text-sm text-muted mb-4">
+            {roster.length === 0
+              ? "Nobody yet. Add somebody, and every shared cost is divided between them."
+              : `${roster.length} ${roster.length === 1 ? "person" : "people"}. A shared cost is divided between them, and a line can be for only some of them.`}
+          </p>
+
+          <form action={saveRoster} className="flex flex-col gap-3">
+            <input type="hidden" name="eventId" value={event.id} />
+
+            {roster.map((person, i) => (
+              <div key={person.id} className="flex gap-2 flex-wrap items-center">
+                <input type="hidden" name="participantId" value={person.id} />
+                <input
+                  className="field"
+                  style={{ flex: "1 1 14rem" }}
+                  name="participantName"
+                  defaultValue={person.name}
+                  placeholder={`Person ${i + 1}`}
+                  aria-label={`Person ${i + 1}, name`}
+                />
+                <button
+                  className="btn btn-sm"
+                  type="submit"
+                  name="removeParticipant"
+                  value={i}
+                  aria-label={`Take ${person.name} off the trip`}
+                >
+                  Remove
+                </button>
+              </div>
+            ))}
+
+            <div className="flex gap-3 flex-wrap items-center rule-top pt-4">
+              <button className="btn" type="submit" formAction={addPerson}>
+                Add somebody
+              </button>
+              <button className="btn btn-accent" type="submit">
+                Save who is coming
+              </button>
+            </div>
+
+            <p className="text-sm text-muted">
+              Taking somebody off takes them out of every group and every line they were on, rather
+              than leaving their name on a cost nobody is paying.
+            </p>
           </form>
         </section>
 
@@ -208,6 +351,14 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
                     <option value="each">each</option>
                   </select>
                 </div>
+                <ScopeFields
+                  prefix="lodgingScope"
+                  index={0}
+                  label={`Day ${i + 1}, where you sleep`}
+                  set={day.lodging?.participants}
+                  roster={roster}
+                />
+                <input type="hidden" name="lodgingAllocation" value={day.lodging?.allocation ?? ""} />
               </div>
 
               <div className="rule-top pt-4">
@@ -276,6 +427,14 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
                       <option value="each">each</option>
                       <option value="once">shared</option>
                     </select>
+                    <ScopeFields
+                      prefix="itemScope"
+                      index={j}
+                      label={`Day ${i + 1}, item ${j + 1}`}
+                      set={it.participants}
+                      roster={roster}
+                    />
+                    <input type="hidden" name="itemAllocation" value={it.allocation ?? ""} />
                     <button
                       className="btn btn-sm"
                       style={{ minHeight: 40 }}
@@ -303,8 +462,9 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
                 </button>
                 <span className="text-sm text-muted ml-auto" style={{ maxWidth: "34rem" }}>
                   In {event.currency}. A cost marked <strong>each</strong> is paid by everybody; one
-                  marked <strong>shared</strong> is paid once and divided between you, which is what a
-                  room is. Leave one empty and it reads as free.
+                  marked <strong>shared</strong> is paid once and divided between them, which is what a
+                  room is. Open <strong>who it is for</strong> to put a line on some of the trip only.
+                  Leave a cost empty and it reads as free.
                 </span>
               </div>
             </form>

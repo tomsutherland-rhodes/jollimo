@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { blankDay, endDateFor, eventFields, fitDays, itemsFromForm } from "@/lib/planner/edit";
+import {
+  blankDay,
+  endDateFor,
+  eventFields,
+  fitDays,
+  itemsFromForm,
+  lodgingFromForm,
+  rosterFromForm,
+} from "@/lib/planner/edit";
 import { travelPlan } from "@/lib/planner/template";
 import type { PlannerEvent } from "@/lib/events";
 import type { TripPack } from "@/lib/planner/types";
@@ -104,6 +112,147 @@ describe("the rows of a day", () => {
   });
 });
 
+/* ------------------------------------------------------------- who a line is for */
+
+describe("the lines that are only for some of them", () => {
+  it("reads a set of people, and reads Everyone as no set at all", () => {
+    const items = itemsFromForm(
+      form({
+        itemLabel: ["Room", "Dinner"],
+        itemKind: ["rest", "food"],
+        "itemScopeMode-0": ["some"],
+        "itemScope-0": ["p1", "p2"],
+        "itemScopeMode-1": ["all"],
+        "itemScope-1": ["p3"],
+      }),
+    );
+    expect(items[0].participants).toEqual({ participantIds: ["p1", "p2"] });
+    // Everyone is the absence of a set rather than a list of everybody: a line with no set is live,
+    // so somebody added to the trip tomorrow is on it. sets.ts keeps that distinction and this is
+    // where the form has to honour it.
+    expect(items[1].participants).toBeUndefined();
+  });
+
+  it("keeps a set with nobody in it, which is a line that costs nothing", () => {
+    const items = itemsFromForm(form({ itemLabel: ["Ticket"], "itemScopeMode-0": ["some"] }));
+    expect(items[0].participants).toEqual({ participantIds: [] });
+  });
+
+  it("does not repeat a person who was ticked twice", () => {
+    const items = itemsFromForm(
+      form({ itemLabel: ["Taxi"], "itemScopeMode-0": ["some"], "itemScope-0": ["p1", "p1", "p2"] }),
+    );
+    expect(items[0].participants).toEqual({ participantIds: ["p1", "p2"] });
+  });
+
+  it("carries an allocation through a save rather than dropping it", () => {
+    // A hand-written pack can say how a set divides. The editor does not offer it — basis already
+    // answers that for everybody the form can express — so the least it can do is not lose it.
+    expect(itemsFromForm(form({ itemLabel: ["Taxi"], itemAllocation: ["equal"] }))[0].allocation).toBe("equal");
+    expect(itemsFromForm(form({ itemLabel: ["Taxi"] }))[0].allocation).toBeUndefined();
+    expect(itemsFromForm(form({ itemLabel: ["Taxi"], itemAllocation: ["nonsense"] }))[0].allocation).toBeUndefined();
+  });
+
+  it("reads the room's people from the same form as its price", () => {
+    const room = lodgingFromForm(
+      form({ lodgingCost: ["2400"], lodgingBasis: ["once"], lodgingScopeMode: ["some"], lodgingScope: ["p1", "p2"] }),
+      "The house",
+    );
+    expect(room).toMatchObject({
+      place: "The house",
+      cost: 2400,
+      basis: "once",
+      participants: { participantIds: ["p1", "p2"] },
+    });
+    expect(lodgingFromForm(form({}), "The house")?.participants).toBeUndefined();
+  });
+});
+
+/* ------------------------------------------------------------------- the roster */
+
+describe("who is coming", () => {
+  const pack: TripPack = {
+    ...travelPlan({ name: "x", date: "2026-04-02", days: 2, headcount: 3, currency: "SGD" }),
+    participants: [
+      { id: "p1", name: "Sage" },
+      { id: "p2", name: "Tom" },
+      { id: "p3", name: "Dev" },
+    ],
+    party: { participantIds: ["p1", "p2", "p3"] },
+    groups: [{ id: "g", name: "pair", participantIds: ["p1", "p2"] }],
+    days: [
+      {
+        city: "Somewhere",
+        title: "Day one",
+        items: [{ label: "The room", cost: 900, basis: "once", participants: { participantIds: ["p1", "p2"] } }],
+      },
+    ],
+  };
+
+  it("renames somebody without changing who they are", () => {
+    const { pack: next, headcount } = rosterFromForm(
+      form({ participantId: ["p1", "p2", "p3"], participantName: ["Sage", "Thomas", "Dev"] }),
+      pack,
+    );
+    expect(next.participants?.map((p) => p.id)).toEqual(["p1", "p2", "p3"]);
+    expect(next.participants?.[1].name).toBe("Thomas");
+    // And the line that named p2 still names p2, which is the whole reason costs refer to ids.
+    expect(next.days[0].items?.[0].participants?.participantIds).toEqual(["p1", "p2"]);
+    expect(headcount).toBe(3);
+  });
+
+  it("keeps a name that was only cleared of its spaces", () => {
+    const { pack: next } = rosterFromForm(form({ participantId: ["p1"], participantName: ["   "] }), pack);
+    expect(next.participants?.[0].name).toBe("Sage");
+  });
+
+  it("takes a removed person out of every set they were in", () => {
+    const { pack: next, headcount } = rosterFromForm(
+      form({ participantId: ["p1", "p2", "p3"], participantName: ["Sage", "Tom", "Dev"], removeParticipant: ["1"] }),
+      pack,
+    );
+    expect(next.participants?.map((p) => p.id)).toEqual(["p1", "p3"]);
+    expect(next.party?.participantIds).toEqual(["p1", "p3"]);
+    expect(next.groups?.[0].participantIds).toEqual(["p1"]);
+    expect(next.days[0].items?.[0].participants?.participantIds).toEqual(["p1"]);
+    expect(headcount).toBe(2);
+  });
+
+  it("gives a row that has just been added an identity of its own", () => {
+    const { pack: next, headcount } = rosterFromForm(
+      form({ participantId: ["p1", ""], participantName: ["Sage", "New"] }),
+      pack,
+    );
+    expect(headcount).toBe(2);
+    expect(next.participants?.[1]).toMatchObject({ name: "New" });
+    expect(next.participants?.[1].id).toMatch(/^person-/);
+  });
+
+  it("allows a trip with nobody on it, which is a plan rather than a mistake", () => {
+    const { pack: next, headcount } = rosterFromForm(
+      form({ participantId: ["p1"], removeParticipant: ["0"] }),
+      pack,
+    );
+    expect(next.participants).toEqual([]);
+    expect(next.party?.participantIds).toEqual([]);
+    expect(headcount).toBe(0);
+    expect(next.rosterModel).toBe("sets-v1");
+  });
+
+  it("turns a pack that only had a headcount into one that names people", () => {
+    // What the editor does the first time somebody saves the card on an event made before sets: the
+    // anonymous slots it was showing become the roster, keeping the ids it was already dividing by.
+    const legacy = travelPlan({ name: "x", date: "2026-04-02", days: 2, headcount: 3, currency: "SGD" });
+    const { pack: next, headcount } = rosterFromForm(
+      form({ participantId: ["legacy-person-1"], participantName: ["Me"] }),
+      legacy,
+    );
+    expect(next.rosterModel).toBe("sets-v1");
+    expect(next.participants).toEqual([{ id: "legacy-person-1", name: "Me" }]);
+    expect(headcount).toBe(1);
+  });
+});
+
 /* --------------------------------------------------------------------- days */
 
 describe("the plan's days and the event's dates", () => {
@@ -171,6 +320,14 @@ describe("the event's own fields", () => {
     expect(eventFields(form({ headcount: ["-5"] }), event).patch.headcount).toBe(0);
     expect(eventFields(form({ headcount: ["999999999"] }), event).patch.headcount).toBe(100_000);
     expect(eventFields(form({ headcount: ["not a number"] }), event).patch.headcount).toBe(0);
+  });
+
+  it("leaves the count alone when the form has no headcount field at all", () => {
+    // The field goes away once the plan has a roster, because the list decides who is coming — and a
+    // missing field read as a number is how saving a new name would quietly empty the trip.
+    const { patch } = eventFields(form({ name: "Kyoto" }), event);
+    expect("headcount" in patch).toBe(false);
+    expect(eventFields(form({ headcount: [""] }), event).patch.headcount).toBe(0);
   });
 
   it("takes a currency the app offers, however it was written", () => {

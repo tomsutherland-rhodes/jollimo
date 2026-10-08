@@ -6,8 +6,17 @@ import { addDays, dayCountBetween, isDate } from "@/lib/dates";
 import { isCurrency } from "@/lib/currencies";
 import { isBasis } from "./money";
 import { storedPlan } from "./fromEvent";
+import { newPerson, removeParticipant, rosterFor, withRoster } from "./sets";
 import { VALID_KINDS } from "./validate";
-import type { ItemBasis, TripDay, TripItem, TripPack } from "./types";
+import type {
+  CostAllocation,
+  ItemBasis,
+  ParticipantSet,
+  TripDay,
+  TripItem,
+  TripPack,
+  TripParticipant,
+} from "./types";
 
 // Changing an event's plan.
 //
@@ -77,6 +86,10 @@ export function itemsFromForm(formData: FormData): TripItem[] {
   const costs = formData.getAll("itemCost").map(String);
   const kinds = formData.getAll("itemKind").map(String);
   const bases = formData.getAll("itemBasis").map(String);
+  const allocations = formData.getAll("itemAllocation").map(String);
+  // One scope control per row, addressed by the row's position rather than by its name, because a
+  // form that posts twelve items posts twelve sets of the same fields in the same order.
+  const modes = labels.map((_, i) => String(formData.get(`itemScopeMode-${i}`) ?? "all"));
   const removed = new Set(formData.getAll("removeItem").map(Number));
 
   return labels
@@ -94,7 +107,70 @@ export function itemsFromForm(formData: FormData): TripItem[] {
       kind: (VALID_KINDS as readonly string[]).includes(kinds[i])
         ? (kinds[i] as TripItem["kind"])
         : "activity",
+      participants: scopeFromForm(modes[i], formData.getAll(`itemScope-${i}`).map(String)),
+      allocation: isAllocation(allocations[i]) ? (allocations[i] as CostAllocation) : undefined,
     }));
+}
+
+/**
+ * The people a line is for, as a form gives them.
+ *
+ * "Everyone" clears the set rather than writing everybody into it, and that is the whole point of the
+ * distinction sets.ts keeps: a line with no set is live, so somebody added to the trip tomorrow is on
+ * it, while a set written down today is a snapshot and stays one. A set with nobody in it is a line
+ * that costs nothing — validate.ts warns about it, and the editor says so on the row.
+ */
+function scopeFromForm(mode: string, ids: readonly string[]): ParticipantSet | undefined {
+  if (mode !== "some") return undefined;
+  return { participantIds: [...new Set(ids)] };
+}
+
+function isAllocation(value: string | undefined): value is CostAllocation {
+  return value === "equal" || value === "per-person";
+}
+
+/* --------------------------------------------------------------- who is coming */
+
+/**
+ * The roster, as the editor's form gives it.
+ *
+ * A row carries the id of the person it is, so renaming somebody keeps their identity and every set
+ * that names them — which is the reason costs refer to ids rather than to names. Removing a row goes
+ * through removeParticipant(), so the person also comes out of every group, every scoped line and
+ * every packing item rather than lingering as an id nothing displays. An empty roster is allowed: the
+ * trip is still a plan, it just has nobody on it, and every shared cost divides by one.
+ */
+export function rosterFromForm(formData: FormData, pack: TripPack): { pack: TripPack; headcount: number } {
+  const ids = formData.getAll("participantId").map(String);
+  const names = formData.getAll("participantName").map(String);
+  const removed = new Set(formData.getAll("removeParticipant").map(Number));
+  const known = new Map(rosterFor(pack).map((person) => [person.id, person]));
+
+  const dropped = new Set<string>();
+  ids.forEach((id, i) => {
+    if (removed.has(i) && id) dropped.add(id);
+  });
+
+  const people: TripParticipant[] = [];
+  ids.forEach((id, i) => {
+    if (removed.has(i)) return;
+    const name = (names[i] ?? "").trim().slice(0, 60);
+    const person = id ? known.get(id) : undefined;
+    if (person) {
+      people.push({ ...person, name: name || person.name });
+      return;
+    }
+    // A row with no id is somebody just added. A blank name is still a person — the count is the
+    // thing the money needs, and "Person 3" is what every pack that names nobody already says.
+    people.push({ ...newPerson(people.length + 1), ...(name ? { name } : {}) });
+  });
+
+  let next = withRoster(pack, people);
+  dropped.forEach((id) => {
+    if (!people.some((person) => person.id === id)) next = removeParticipant(next, id);
+  });
+
+  return { pack: next, headcount: people.length };
 }
 
 /* ----------------------------------------------------------------- the event */
@@ -122,13 +198,20 @@ export function eventFields(formData: FormData, event: PlannerEvent): { patch: P
   const askedCurrency = String(formData.get("currency") ?? "").trim().toUpperCase();
   const currency = isCurrency(askedCurrency) ? askedCurrency : event.currency;
 
+  // A form with no headcount field leaves the count alone rather than setting it to zero. The field
+  // is not rendered once the plan has a roster — the list decides who is coming — and a missing field
+  // read as a number is how a saved name would silently empty the trip.
+  const askedHeadcount = formData.get("headcount");
+
   return {
     patch: {
       name,
       date,
       endDate,
       place: String(formData.get("place") ?? "").trim().slice(0, 160),
-      headcount: Math.max(0, Math.min(100_000, Math.round(Number(formData.get("headcount") ?? 0)) || 0)),
+      ...(askedHeadcount === null
+        ? {}
+        : { headcount: Math.max(0, Math.min(100_000, Math.round(Number(askedHeadcount)) || 0)) }),
       currency,
     },
     days: Math.max(1, dayCountBetween(date, endDate)),
@@ -153,9 +236,12 @@ export function endDateFor(date: string, days: number): string {
 export function lodgingFromForm(formData: FormData, place: string): TripDay["lodging"] {
   if (!place) return undefined;
   const asked = String(formData.get("lodgingBasis") ?? "");
+  const allocation = String(formData.get("lodgingAllocation") ?? "");
   return {
     place: place.slice(0, 160),
     cost: Math.max(0, Math.round(Number(formData.get("lodgingCost") ?? 0)) || 0),
     basis: isBasis(asked) ? (asked as ItemBasis) : "each",
+    participants: scopeFromForm(String(formData.get("lodgingScopeMode") ?? "all"), formData.getAll("lodgingScope").map(String)),
+    allocation: isAllocation(allocation) ? allocation : undefined,
   };
 }
