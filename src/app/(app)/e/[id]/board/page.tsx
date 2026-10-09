@@ -12,7 +12,7 @@ import { pressPath } from "@/lib/planner/press";
 import { eventPath, moduleFor } from "@/lib/modules";
 import { getSession } from "@/lib/auth";
 import type { BlockAnswer, ParticipantSet, Trip, TripDay, TripItem, TripParticipant } from "@/lib/planner/types";
-import { addToPool, agreePlan, forgetBlock, moveBlock, setBlockScope, withdrawAgreement } from "../edit/actions";
+import { addToPool, agreePlan, forgetBlock, moveBlock, setBlockScope, setBlockTime, withdrawAgreement } from "../edit/actions";
 
 // The Plan: the heartbeat of the event.
 //
@@ -449,19 +449,63 @@ function BlockCard({
         {cost ? <span className="pl-block-cost">{trip.money(cost)}</span> : null}
       </div>
 
-      {time || who || block.basis === "once" || mismatch || !placed ? (
-        <div className="pl-block-meta">
-          {time ? <span>{time}</span> : null}
-          {who ? <span className="pl-badge pl-badge-muted">{who}</span> : null}
-          {block.basis === "once" ? <span className="pl-badge pl-badge-muted">shared</span> : null}
-          {!placed ? <span className="pl-badge pl-badge-muted">not counted</span> : null}
-          {mismatch ? (
-            <span className="pl-badge pl-badge-late">
-              {time} is {rowName(mismatch).toLowerCase()}
-            </span>
-          ) : null}
-        </div>
-      ) : null}
+      {/* When it is, as the thing you press to change it — and only for a block that is ON a day,
+          because a row is what the time moves it to and the tray has no rows. A closed disclosure like
+          everything else here: no script, works on a keyboard, prints as nothing. What it saves is the
+          time AND the row, because the app reads 09:30 as morning — which is the difference between a
+          time somebody typed and a time the plan believes. */}
+      <div className="pl-block-meta">
+        {placed ? (
+          <details className="pl-block-time">
+            <summary
+              aria-label={
+                time
+                  ? `Change the time of ${block.label}, now ${time}`
+                  : `Give ${block.label} a time`
+              }
+            >
+              {time || "Add a time"}
+            </summary>
+            <form action={setBlockTime} className="pl-time-form">
+              <input type="hidden" name="eventId" value={eventId} />
+              <input type="hidden" name="fromDay" value={from.day} />
+              <input type="hidden" name="fromIndex" value={from.index} />
+              <input type="hidden" name="block" value={block.id ?? ""} />
+              <div style={{ flex: "0 0 8rem" }}>
+                <label className="label" htmlFor={`time-${where}`}>
+                  When it is
+                </label>
+                <input
+                  className="field"
+                  id={`time-${where}`}
+                  name="time"
+                  defaultValue={time}
+                  placeholder="09:30"
+                  style={{ minHeight: 40 }}
+                />
+              </div>
+              <button className="btn btn-sm btn-accent" type="submit" style={{ minHeight: 40 }}>
+                Set the time
+              </button>
+              <p className="text-sm text-muted" style={{ flex: "1 1 14rem", margin: 0 }}>
+                The row follows the time: before noon is the morning, before five the afternoon, after
+                that the evening. Clear it and the block goes to Anytime.
+              </p>
+            </form>
+          </details>
+        ) : time ? (
+          <span>{time}</span>
+        ) : null}
+
+        {who ? <span className="pl-badge pl-badge-muted">{who}</span> : null}
+        {block.basis === "once" ? <span className="pl-badge pl-badge-muted">shared</span> : null}
+        {!placed ? <span className="pl-badge pl-badge-muted">not counted</span> : null}
+        {mismatch ? (
+          <span className="pl-badge pl-badge-late">
+            {time} is {rowName(mismatch).toLowerCase()}
+          </span>
+        ) : null}
+      </div>
 
       <details className="pl-block-move">
         <summary>Move to…</summary>

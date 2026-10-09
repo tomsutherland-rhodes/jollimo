@@ -116,7 +116,10 @@ test("with JavaScript off, the menu on a card still moves the block", async ({ b
   // is offered that would do nothing.
   await expect(noScripts.getByLabel("Move Pack up")).toBeHidden();
 
-  await card.locator("summary").first().click();
+  // The menu by its name rather than by being the first disclosure on the card: the card has two now —
+  // the time at the top and this one below — and a test that depended on their order would break every
+  // time the card gained something.
+  await card.locator("summary", { hasText: "Move to" }).click();
   await card.locator('select[name="toDay"]').selectOption("0");
   await card.locator('select[name="toSlot"]').selectOption("evening");
   await card.getByRole("button", { name: "Move", exact: true }).click();

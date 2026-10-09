@@ -5,11 +5,13 @@ import {
   blocksIn,
   locateBlock,
   moveBlockInPack,
+  normaliseTime,
   poolOf,
   rowName,
   slotForTime,
   withAnswer,
   withScope,
+  withTime,
   type BlockRef,
   type BlockTarget,
 } from "@/lib/planner/blocks";
@@ -316,6 +318,82 @@ describe("who a block is for", () => {
     expect(sum(after)).toBeCloseTo(sum(before), 6);
     expect(after.p4).toBeGreaterThan(before.p4);
     expect(after.p1).toBeLessThan(before.p1);
+  });
+});
+
+/* -------------------------------------------------------------------- timing */
+
+describe("when a block is, and the row that follows", () => {
+  it("puts the block in the row its time falls in", () => {
+    // The boundaries, because they are the whole rule: before noon is the morning, before five the
+    // afternoon, after that the evening.
+    const at = (time: string) => {
+      const done = withTime(pack(), { day: 1, index: 0 }, time, "id-The long walk");
+      if (!done.ok) throw new Error(`refused: ${done.why}`);
+      return done.slot;
+    };
+    expect(at("08:00")).toBe("morning");
+    expect(at("11:59")).toBe("morning");
+    expect(at("12:00")).toBe("afternoon");
+    expect(at("16:59")).toBe("afternoon");
+    expect(at("17:00")).toBe("evening");
+    expect(at("23:30")).toBe("evening");
+  });
+
+  it("moves the block, rather than only writing the time down", () => {
+    // The walk is at 09:30 in the morning. Tell the board it is at seven and it belongs to the evening.
+    const done = withTime(pack(), { day: 1, index: 0 }, "19:00", "id-The long walk");
+    if (!done.ok) throw new Error(`refused: ${done.why}`);
+    expect(done.block.time).toBe("19:00");
+    expect(blockSlot(done.block)).toBe("evening");
+    // And it is where the board looks for it: the evening row of that day, and not the morning one.
+    expect(blocksIn(done.pack.days[1].items, "evening").map((b) => b.label)).toEqual(["The long walk"]);
+    expect(blocksIn(done.pack.days[1].items, "morning")).toEqual([]);
+  });
+
+  it("pads the hour, so two times in one plan look like each other", () => {
+    const done = withTime(pack(), { day: 1, index: 0 }, " 9:30 ", "id-The long walk");
+    if (!done.ok) throw new Error(`refused: ${done.why}`);
+    expect(done.time).toBe("09:30");
+    // Which also means "9:30" and "09:30" are the same row, rather than one of them being unreadable.
+    expect(done.slot).toBe("morning");
+  });
+
+  it("normalises what it can read, and only that", () => {
+    expect(normaliseTime(" 9:30 ")).toBe("09:30");
+    expect(normaliseTime("09:30")).toBe("09:30");
+    expect(normaliseTime("17:00")).toBe("17:00");
+    // Not a time this app understands: left exactly as somebody wrote it.
+    expect(normaliseTime("after lunch")).toBe("after lunch");
+    expect(normaliseTime("25:00")).toBe("25:00");
+    expect(normaliseTime("")).toBe("");
+  });
+
+  it("clears the time and the row with it", () => {
+    const done = withTime(pack(), { day: 1, index: 0 }, "", "id-The long walk");
+    if (!done.ok) throw new Error(`refused: ${done.why}`);
+    expect(done.block.time).toBeUndefined();
+    expect(blockSlot(done.block)).toBeNull();
+    expect(blocksIn(done.pack.days[1].items, null).map((b) => b.label)).toContain("The long walk");
+  });
+
+  it("keeps the words and leaves the row alone when it cannot read a time", () => {
+    // A plan is allowed to say "after lunch". The app is not the one to decide that means nothing and
+    // drop somebody's block into Anytime on the strength of it.
+    const done = withTime(pack(), { day: 1, index: 0 }, "after lunch", "id-The long walk");
+    if (!done.ok) throw new Error(`refused: ${done.why}`);
+    expect(done.block.time).toBe("after lunch");
+    expect(blockSlot(done.block)).toBe("morning");
+    expect(done.slot).toBeNull();
+  });
+
+  it("refuses when the block at that position is not the one the form was drawn for", () => {
+    const rearranged = moved(pack(), { day: 1, index: 0 }, { day: "pool" });
+    expect(withTime(rearranged, { day: 1, index: 0 }, "19:00", "id-The long walk")).toEqual({
+      ok: false,
+      why: "moved",
+    });
+    expect(withTime(pack(), { day: 9, index: 0 }, "19:00")).toEqual({ ok: false, why: "no-block" });
   });
 });
 

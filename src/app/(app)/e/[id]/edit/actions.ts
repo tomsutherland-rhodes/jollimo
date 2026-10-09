@@ -19,7 +19,7 @@ import {
   targetFromForm,
   withMoneyCategories,
 } from "@/lib/planner/edit";
-import { locateBlock, moveBlockInPack, newBlockId, poolOf, withScope } from "@/lib/planner/blocks";
+import { locateBlock, moveBlockInPack, newBlockId, poolOf, withScope, withTime } from "@/lib/planner/blocks";
 import { viewerParticipant, withAgreement } from "@/lib/planner/sets";
 import type { TripDay, TripItem, TripPack } from "@/lib/planner/types";
 
@@ -264,6 +264,35 @@ export async function saveBudget(formData: FormData): Promise<void> {
   await savePlan(eventId, { ...pack, budget: money });
   revalidatePath(budgetPage(eventId));
   redirect(budgetPage(eventId));
+}
+
+/* ----------------------------------------------------------------- when it is */
+
+/**
+ * The quick path: when is this block?
+ *
+ * The board asks one question and moves the block to the row the answer falls in — 09:30 puts it in the
+ * morning, 19:00 in the evening — which is what makes the time clickable rather than a field to fill in
+ * and then a drag to match. Clearing the time puts the block in Anytime, because that is what a thing
+ * with no time of its own is. A time the app cannot read ("after lunch") is kept and the row is left
+ * where it was: the plan is allowed to hold words, and the app is not the one to decide they mean
+ * nothing.
+ *
+ * The block's id rides along so a page that has gone stale cannot put somebody's time on whatever has
+ * been moved into that position since — the same guard the press links use.
+ */
+export async function setBlockTime(formData: FormData): Promise<void> {
+  const eventId = String(formData.get("eventId") ?? "");
+  const ref = refFromForm(formData);
+  if (!ref) redirect(`${board(eventId)}?err=no-block`);
+
+  const { pack } = await openForEdit(eventId);
+  const outcome = withTime(pack, ref, String(formData.get("time") ?? ""), String(formData.get("block") ?? ""));
+  if (!outcome.ok) redirect(`${board(eventId)}?err=${outcome.why}`);
+
+  await savePlan(eventId, outcome.pack);
+  revalidatePath(board(eventId));
+  redirect(board(eventId));
 }
 
 /* ------------------------------------------------------------------ who is in */

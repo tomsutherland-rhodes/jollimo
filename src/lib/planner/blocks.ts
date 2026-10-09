@@ -263,6 +263,61 @@ export function slotForTime(time?: string | null): Slot | null {
 }
 
 /**
+ * A time as the plan stores it: trimmed, with the hour padded.
+ *
+ * "9:30" is what somebody types; "09:30" is what every time already in the plan looks like, and what
+ * makes two blocks sort and compare the way a reader expects. Anything the app cannot read as a time
+ * is kept exactly as typed — a plan may well say "after lunch", and the app is not the one to decide
+ * that means nothing.
+ */
+export function normaliseTime(raw: string): string {
+  const text = String(raw ?? "").trim();
+  const match = /^(\d{1,2}):(\d{2})$/.exec(text);
+  if (!match) return text;
+  const hour = Number(match[1]);
+  return hour <= 23 ? `${String(hour).padStart(2, "0")}:${match[2]}` : text;
+}
+
+export type TimeOutcome =
+  | { ok: true; pack: TripPack; block: TripItem; time: string; slot: Slot | null }
+  | { ok: false; why: "no-block" | "moved" };
+
+/**
+ * When a block is, set — and the row it belongs in moved with it.
+ *
+ * This is the ONE place a time is allowed to decide a slot, and it is the quick path: somebody looking
+ * at the board says "that is at seven" and the block goes to the evening, because the time was the only
+ * question they were asked. The Days page asks both questions with both answers on screen, and there
+ * the slot somebody chose is honoured — an editor that quietly overrode a field the person can see
+ * would be the app arguing with its own form.
+ *
+ * Three cases, and the difference between them is the whole rule:
+ *   a time the app can read    → that time, and the row it falls in
+ *   no time at all             → Anytime, which is what "no time of its own" means here
+ *   a time it cannot read      → the words are kept and the row is left alone, because "after lunch"
+ *                                says nothing the app can use and guessing would move somebody's block
+ */
+export function withTime(pack: TripPack, ref: BlockRef, raw: string, expectId?: string): TimeOutcome {
+  const found = locateBlock(pack, ref);
+  if (!found) return { ok: false, why: "no-block" };
+  if (expectId && found.block.id !== expectId) return { ok: false, why: "moved" };
+
+  const time = normaliseTime(raw);
+  const slot = slotForTime(time);
+  const block: TripItem = { ...found.block };
+
+  if (!time) {
+    delete block.time;
+    delete block.slot;
+  } else {
+    block.time = time;
+    if (slot) block.slot = slot;
+  }
+
+  return { ok: true, pack: replaceBlock(pack, ref, block), block, time, slot };
+}
+
+/**
  * A block's identity.
  *
  * Not derived from its position or its label: a block that is renamed or moved is the same block, and
