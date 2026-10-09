@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import stored from "../scripts/christmas-plan.json";
+import { Budget } from "@/components/planner/Budget";
 import { errorsOnly, validatePack } from "@/lib/planner/validate";
 import { tripFor } from "@/lib/planner/fromEvent";
 import { computeBudget, groupBudgets } from "@/lib/planner/budget";
@@ -116,5 +119,16 @@ describe("the Christmas in Shanghai plan", () => {
     const words = JSON.stringify(pack).toLowerCase();
     expect(words).not.toContain("disney");
     expect(items(2).some((i) => i.cost === 720)).toBe(false);
+  });
+
+  it("shows no even number on the money page — the comparison is not this plan's", () => {
+    // Written down as a decision, not left as an absence: this trip's lines are charged to the
+    // people they are for, and nobody is measured against a split nobody agreed to.
+    const trip = tripFor(event);
+    expect(trip.pack.budget?.evenSplit).toBe(false);
+
+    const shown = renderToStaticMarkup(createElement(Budget, { trip }));
+    expect(shown).not.toContain("Against even");
+    expect(shown).not.toContain("if it were even");
   });
 });

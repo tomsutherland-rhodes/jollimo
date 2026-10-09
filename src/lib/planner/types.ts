@@ -152,6 +152,15 @@ export interface TripBudget {
   flightsParticipants?: ParticipantSet;
   /** Per-person daily padding for the small stuff. */
   bufferPerDay?: number;
+  /**
+   * Compare each person against an even split, on the money page.
+   *
+   * Off unless it is asked for, because a split nobody agreed to is nobody's yardstick: the lines
+   * are charged to the people they are for, and that is the whole of it. On for the plans where
+   * even IS the agreement — a house split between its residents, say — and then the ledger says
+   * how far each person stands from it.
+   */
+  evenSplit?: boolean;
   categories?: TripCategory[];
 }
 

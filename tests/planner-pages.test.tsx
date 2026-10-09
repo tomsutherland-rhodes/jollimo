@@ -169,6 +169,53 @@ describe("the budget", () => {
     expect(bare).not.toContain("under target");
     expect(bare).not.toContain("over target");
     expect(bare).not.toContain("heavy");
+    expect(bare).not.toContain("Against even");
+  });
+
+  it("compares each person against an even split only when the plan asks for it", () => {
+    // Lisbon does not ask, so nobody is measured against a split nobody agreed to.
+    expect(html).not.toContain("Against even");
+    expect(html).not.toContain("if it were even");
+
+    // The same trip, asking: four people, a room on two of them, so the shares differ and the
+    // ledger renders — with the comparison beside it.
+    const judged = (evenSplit: boolean) =>
+      buildTrip({
+        ...lisbonPorto,
+        you: 1,
+        friends: 3,
+        rosterModel: "sets-v1",
+        participants: [
+          { id: "tom", name: "Tom" },
+          { id: "sage", name: "Sage" },
+          { id: "daniel", name: "Daniel" },
+          { id: "nikki", name: "Nikki" },
+        ],
+        party: { participantIds: ["tom", "sage", "daniel", "nikki"] },
+        budget: { ...lisbonPorto.budget, evenSplit },
+        days: [
+          {
+            ...lisbonPorto.days[0],
+            items: [{ time: "19:00", label: "Welcome dinner", cost: 40, kind: "food" }],
+            lodging: {
+              place: lisbonPorto.stays![0].place,
+              cost: 200,
+              basis: "once",
+              participants: { participantIds: ["tom", "sage"] },
+            },
+          },
+        ],
+      } as TripPack);
+
+    const asking = txt(renderToStaticMarkup(<Budget trip={judged(true)} />));
+    expect(asking).toContain("What each person pays");
+    expect(asking).toContain("Against even");
+    expect(asking).toContain("if it were even");
+
+    const notAsking = txt(renderToStaticMarkup(<Budget trip={judged(false)} />));
+    expect(notAsking).toContain("What each person pays");
+    expect(notAsking).not.toContain("Against even");
+    expect(notAsking).not.toContain("if it were even");
   });
 
   it("shows a breakaway budget for a named set of people, and none when no set is named", () => {

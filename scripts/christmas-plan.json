@@ -36,6 +36,7 @@
     "targetPerPerson": 0,
     "flightsPerPerson": 0,
     "bufferPerDay": 50,
+    "evenSplit": false,
     "categories": [
       { "id": "trains",    "label": "Trains there and back", "color": "#12212e" },
       { "id": "stay",      "label": "Accommodation",         "color": "#17756b", "source": "lodging" },

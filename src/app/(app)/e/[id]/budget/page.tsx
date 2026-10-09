@@ -72,6 +72,28 @@ export default async function BudgetPage({ params }: { params: Promise<{ id: str
         />
       </div>
 
+      {/* The comparison against an even split. A hidden "off" under a box that adds "on", so an
+          unticked box posts an answer rather than an absence — and the parse can tell "off" from
+          "this form never asked". Off unless it is asked for: a split nobody agreed to is nobody's
+          yardstick. */}
+      <div className="pl-change-field" style={{ flexBasis: "100%" }}>
+        <label className="pl-who-one" htmlFor="evenSplit" style={{ display: "inline-flex", gap: "0.5rem" }}>
+          <input type="hidden" name="evenSplit" value="off" />
+          <input
+            type="checkbox"
+            id="evenSplit"
+            name="evenSplit"
+            value="on"
+            defaultChecked={trip.pack.budget?.evenSplit === true}
+          />
+          Compare each person against an even split
+        </label>
+        <p className="text-sm text-muted" style={{ marginTop: "0.4rem" }}>
+          Off unless you turn it on. For the plans where even is the agreement — a house split
+          between its residents — and nobody else.
+        </p>
+      </div>
+
       <button className="btn btn-accent" type="submit">
         Save these numbers
       </button>

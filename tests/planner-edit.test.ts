@@ -523,6 +523,16 @@ describe("the numbers the budget is judged against", () => {
     expect(taken.categories?.[1].source).toBe("buffer");
   });
 
+  it("takes the even-split comparison as a choice, and leaves it alone when the form says nothing", () => {
+    // The form always says which way the box stands: a hidden "off" under a box that adds "on",
+    // so an unticked box is an answer rather than an absence.
+    expect(budgetFromForm(form({ evenSplit: ["off", "on"] }))).toMatchObject({ evenSplit: true });
+    expect(budgetFromForm(form({ evenSplit: ["off"] }))).toMatchObject({ evenSplit: false });
+    // And a form that does not ask at all leaves the plan's own answer exactly as it was.
+    expect(budgetFromForm(form({}), { evenSplit: true }).evenSplit).toBe(true);
+    expect(budgetFromForm(form({}), { evenSplit: false }).evenSplit).toBe(false);
+  });
+
   it("leaves an empty budget exactly as it found it", () => {
     const quiet = { targetPerPerson: 100, categories: [{ id: "fun", label: "Fun", color: "#654321" }] };
     expect(withMoneyCategories(quiet)).toEqual(quiet);

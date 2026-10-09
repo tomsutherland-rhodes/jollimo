@@ -92,11 +92,12 @@ export function Budget({ trip, numbers }: { trip: Trip; numbers?: ReactNode }) {
           <details className="pl-change no-print">
             <summary>{trip.target ? "Change the target and the estimates" : "Set a target, and the estimates"}</summary>
             <p className="text-sm text-muted" style={{ margin: "0.6rem 0 0", maxWidth: "46rem" }}>
-              All three are per person and all three are optional. Leave the target empty and this page
-              stops judging: no verdict, no marker on the bars. The flight estimate is counted once for
+              All three numbers are per person and all three are optional. Leave the target empty and this
+              page stops judging: no verdict, no marker on the bars. The flight estimate is counted once for
               whoever is on the trip, and the daily pad is added to every day. If this plan has no
               Flights or Buffer line in its budget, saving adds one, so a figure you type is counted
-              rather than lost.
+              rather than lost. The comparison against an even split is off unless it is asked for —
+              this page says what people pay, and an even split is an agreement, not a default.
             </p>
             {numbers}
           </details>
@@ -264,12 +265,13 @@ function GroupCard({ trip, group }: { trip: Trip; group: GroupBudget }) {
  * The ledger: what each person actually pays.
  *
  * Money that leaves their pocket, not a share of a headline number — a room for three of five
- * people puts the room on those three and nothing on the other two. Nothing here is judged
- * against an even split: every line is charged to the people it is for, and that is the whole
- * of it.
+ * people puts the room on those three and nothing on the other two. The comparison against an
+ * even split is the plan's choice rather than a default: the column appears only when the plan
+ * asks for it, because a split nobody agreed to is nobody's yardstick.
  */
 function WhoPays({ trip, b }: { trip: Trip; b: BudgetMath }) {
   const names = new Map(trip.participants.map((person) => [person.id, person.name]));
+  const even = trip.pack.budget?.evenSplit === true;
   const rows = Object.entries(b.byParticipant)
     .map(([id, amount]) => ({ id, name: names.get(id) ?? id, amount }))
     .sort((a, z) => z.amount - a.amount);
@@ -283,22 +285,36 @@ function WhoPays({ trip, b }: { trip: Trip; b: BudgetMath }) {
           <th scope="col" className="pl-num">
             What they pay
           </th>
+          {even ? (
+            <th scope="col" className="pl-num">
+              Against even
+            </th>
+          ) : null}
         </tr>
       </thead>
       <tbody>
-        {rows.map((row) => (
-          <tr key={row.id}>
-            <td>{row.name}</td>
-            <td className="pl-num">
-              <strong>{trip.money(row.amount)}</strong>
-            </td>
-          </tr>
-        ))}
+        {rows.map((row) => {
+          const diff = row.amount - b.total;
+          return (
+            <tr key={row.id}>
+              <td>{row.name}</td>
+              <td className="pl-num">
+                <strong>{trip.money(row.amount)}</strong>
+              </td>
+              {even ? (
+                <td className="pl-num">
+                  {Math.abs(diff) < 0.005 ? "—" : `${diff > 0 ? "+" : ""}${trip.money(diff)}`}
+                </td>
+              ) : null}
+            </tr>
+          );
+        })}
       </tbody>
       <tfoot>
         <tr>
           <td>Between them</td>
           <td className="pl-num">{trip.money(collected)}</td>
+          {even ? <td className="pl-num">{trip.money(b.total)} each if it were even</td> : null}
         </tr>
       </tfoot>
     </Table>

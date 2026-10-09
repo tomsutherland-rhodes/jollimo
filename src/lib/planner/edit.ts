@@ -297,12 +297,18 @@ export function scopeIdsFromForm(formData: FormData, prefix = "who"): string[] |
 }
 
 /**
- * The three numbers the budget page is judged against, as a form gives them.
+ * The three numbers the budget page is judged against, and the one comparison it can make, as a
+ * form gives them.
  *
  * All three are optional, and a field the form does not mention is LEFT ALONE rather than zeroed: a
  * page that shows two of the three must not clear the third by saying nothing about it. A field that
  * is there and empty is zero, which is the same as not set — the budget page already treats a target
  * of nothing as no target and hides the verdict that would judge against it.
+ *
+ * The comparison against an even split is a choice rather than a number, and the form always says
+ * which way it stands: a hidden "off" under a box that adds "on" when it is ticked, so an unticked
+ * box is an answer rather than an absence. A form that says nothing about it at all leaves the
+ * plan's own answer exactly as it was — the same leave-alone rule the numbers follow.
  *
  * The categories and the flight scope ride along untouched. They belong to the plan's shape rather
  * than to this form, and a parse that dropped them would take the donut's colours with it.
@@ -324,6 +330,9 @@ export function budgetFromForm(formData: FormData, current: TripBudget = {}): Tr
     // typed in that box, and a figure nobody meant is worse than no figure.
     out[key] = Number.isFinite(value) && value > 0 ? Math.round(value * 100) / 100 : 0;
   }
+
+  const evenSaid = formData.getAll("evenSplit").map(String);
+  if (evenSaid.length) out.evenSplit = evenSaid.includes("on");
 
   return out;
 }
