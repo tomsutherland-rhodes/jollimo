@@ -12,7 +12,7 @@ export const DEFAULT_COPY: TripCopy = {
     itinerary: "Itinerary",
     budget: "Budget",
     packing: "Packing",
-    links: "Bookings",
+    links: "Links",
   },
   overview: {
     eyebrow: "A trip for {friend}",
@@ -34,10 +34,10 @@ export const DEFAULT_COPY: TripCopy = {
   budget: {
     splitTitle: "Where it goes",
     splitDesc: "per person",
-    perCategoryTitle: "Against an even split",
+    perCategoryTitle: "Each category against the target",
     perCategoryDesc:
-      "The target split evenly across the {categories} categories. Bars past the " +
-      "line are eating more than their share \u2014 fine, as long as the total holds.",
+      "The target, divided across the {categories} categories. Bars past the " +
+      "line are eating more than that \u2014 fine, as long as the total holds.",
     perCategoryTargetLabel: "target",
     dayChartTitle: "Day by day",
     dayChartDesc: "Each bar is one day, stacked by category.",

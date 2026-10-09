@@ -1,7 +1,7 @@
-import { computeBudget, groundTotal, isHeavyDay, scalingRows, tableColumns, type Budget as BudgetMath } from "@/lib/planner/budget";
+import { computeBudget, groundTotal, groupBudgets, isHeavyDay, scalingRows, tableColumns, type Budget as BudgetMath, type GroupBudget } from "@/lib/planner/budget";
 import type { ReactNode } from "react";
 import type { Trip } from "@/lib/planner/types";
-import { Bar, Donut, Legend, Note, PageHero, Section, StatCard, Table } from "./shell";
+import { Bar, Donut, Kv, Legend, Note, PageHero, Section, StatCard, Table } from "./shell";
 
 // The money. Ported from renderBudget() in the prototype's engine/pages.js, and since grown the one
 // thing the prototype never had: a way to set the numbers this page is judged against.
@@ -21,13 +21,17 @@ export function Budget({ trip, numbers }: { trip: Trip; numbers?: ReactNode }) {
   const ground = groundTotal(b);
   const scaling = scalingRows(trip, b);
 
-  // What each person owes, and whether that is worth a table at all.
+  // What each person pays, and whether that is worth a table at all.
   //
-  // Only when it says something the per-person figure does not: if everybody is on every line, the
-  // list is five copies of one number, and the stat cards above already say it. A trip where somebody
-  // joined for two days of it is exactly the case this exists for.
+  // Not a judgement — a redundancy check. If everybody is on every line, the list is five copies
+  // of one number and the stat cards above already say it. A trip where somebody joined for two
+  // days of it is exactly the case this exists for.
   const shares = Object.entries(b.byParticipant).map(([id, amount]) => ({ id, amount }));
-  const uneven = shares.length > 1 && shares.some((s) => Math.abs(s.amount - shares[0].amount) > 0.005);
+  const sharesDiffer = shares.length > 1 && shares.some((s) => Math.abs(s.amount - shares[0].amount) > 0.005);
+
+  // The breakaway budgets: named sets of people whose per-person elements add up to a budget of
+  // their own. Empty when the plan names no groups, which is why the section is not shown then.
+  const groups = groupBudgets(trip, b);
 
   const heroLede = (
     <>
@@ -134,13 +138,26 @@ export function Budget({ trip, numbers }: { trip: Trip; numbers?: ReactNode }) {
           <DayTable trip={trip} b={b} cols={cols} ground={ground} />
         </Section>
 
-        {uneven ? (
+        {sharesDiffer ? (
           <Section
             title="What each person pays"
             desc="Every line charged to the people it is for. Somebody who was on fewer things owes less, and this is the list the money is collected against."
           >
             <div className="card">
               <WhoPays trip={trip} b={b} />
+            </div>
+          </Section>
+        ) : null}
+
+        {groups.length ? (
+          <Section
+            title="Breakaway budgets"
+            desc="Every line on this plan is per person underneath. A named set of people — a couple, a room, the ones who travelled — has a budget of its own: their lines, added together. The groups are made on the editor."
+          >
+            <div className="pl-grid pl-grid-2" style={{ alignItems: "start" }}>
+              {groups.map((group) => (
+                <GroupCard key={group.id} trip={trip} group={group} />
+              ))}
             </div>
           </Section>
         ) : null}
@@ -204,12 +221,52 @@ export function Budget({ trip, numbers }: { trip: Trip; numbers?: ReactNode }) {
 /* --------------------------------------------------------------- partials */
 
 /**
- * The ledger: what each person owes, and how far that is from the even share.
+ * One breakaway budget: a named configuration of people, and what their per-person elements
+ * come to between them.
  *
- * The figure is money somebody actually pays rather than a share of a headline number — a room for
- * three of five people puts two-thirds of it on those three and nothing on the other two — and the
- * third column is what makes that legible, because "R325 against R236 each" says what happened and
- * two bare amounts do not.
+ * The combined figure is the headline — it is what the group itself has to find — and each
+ * member's own amount sits under it rather than being averaged into it, because the members of
+ * a couple do not pay the same just because they are a couple. No even split is computed and
+ * none is shown: the combined figure and the members' own amounts are the whole of it.
+ */
+function GroupCard({ trip, group }: { trip: Trip; group: GroupBudget }) {
+  const names = new Map(trip.participants.map((person) => [person.id, person.name]));
+
+  return (
+    <div className="card">
+      <div className="pl-card-head">
+        <h3 style={{ margin: 0, fontSize: "1.15rem" }}>{group.name}</h3>
+        <span className="pl-badge">
+          {group.members.length} {group.members.length === 1 ? "person" : "people"}
+        </span>
+      </div>
+
+      <div style={{ padding: "0.6rem 0 0.9rem" }}>
+        <div className="pl-stat-k">Between them, the whole trip</div>
+        <div style={{ fontSize: "2rem", fontWeight: 700, lineHeight: 1.2 }}>{trip.money(group.combined)}</div>
+      </div>
+
+      <Kv
+        items={group.members.map((member) => ({
+          k: names.get(member.id) ?? member.id,
+          v: trip.money(member.amount),
+        }))}
+      />
+
+      <div style={{ marginTop: "0.9rem" }}>
+        <Legend money={trip.money} rows={group.rows} />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The ledger: what each person actually pays.
+ *
+ * Money that leaves their pocket, not a share of a headline number — a room for three of five
+ * people puts the room on those three and nothing on the other two. Nothing here is judged
+ * against an even split: every line is charged to the people it is for, and that is the whole
+ * of it.
  */
 function WhoPays({ trip, b }: { trip: Trip; b: BudgetMath }) {
   const names = new Map(trip.participants.map((person) => [person.id, person.name]));
@@ -224,34 +281,24 @@ function WhoPays({ trip, b }: { trip: Trip; b: BudgetMath }) {
         <tr>
           <th scope="col">Who</th>
           <th scope="col" className="pl-num">
-            Their share
-          </th>
-          <th scope="col" className="pl-num">
-            Against even
+            What they pay
           </th>
         </tr>
       </thead>
       <tbody>
-        {rows.map((row) => {
-          const diff = row.amount - b.total;
-          return (
-            <tr key={row.id}>
-              <td>{row.name}</td>
-              <td className="pl-num">
-                <strong>{trip.money(row.amount)}</strong>
-              </td>
-              <td className="pl-num">
-                {Math.abs(diff) < 0.005 ? "—" : `${diff > 0 ? "+" : ""}${trip.money(diff)}`}
-              </td>
-            </tr>
-          );
-        })}
+        {rows.map((row) => (
+          <tr key={row.id}>
+            <td>{row.name}</td>
+            <td className="pl-num">
+              <strong>{trip.money(row.amount)}</strong>
+            </td>
+          </tr>
+        ))}
       </tbody>
       <tfoot>
         <tr>
           <td>Between them</td>
           <td className="pl-num">{trip.money(collected)}</td>
-          <td className="pl-num">{trip.money(b.total)} each if it were even</td>
         </tr>
       </tfoot>
     </Table>

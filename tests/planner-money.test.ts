@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeBudget, scalingRows } from "@/lib/planner/budget";
+import { computeBudget, groupBudgets, scalingRows } from "@/lib/planner/budget";
 import { dayShare, headcount, isShared, itemBasis, lodgingBasis, participantShares, perPersonShare, scopedParticipantIds } from "@/lib/planner/money";
 import { buildTrip } from "@/lib/planner/trip";
 import { validatePack } from "@/lib/planner/validate";
@@ -450,5 +450,123 @@ describe("money with nowhere to land", () => {
     const said = validatePack(nobodyOnIt).map((p) => `${p.level} ${p.where}: ${p.message}`).join("\n");
     expect(said).toContain("scoped to nobody");
     expect(computeBudget(buildTrip(nobodyOnIt)).total).toBe(0);
+  });
+});
+
+/* ------------------------------------------------------------ breakaway budgets
+ *
+ * A budget line was never per block — it is per person underneath. A named set of people, a
+ * group, has a budget of its own: their elements, added together. Nothing is re-priced and
+ * nothing is scoped by the grouping, which is what these assert from both sides.
+ */
+
+describe("breakaway budgets for named groups", () => {
+  // Four people. A dinner for everybody (100 each), a train for two of them (400, shared), and a
+  // room for the same two (200, shared):
+  //   tom / sage   100 + 200 + 100 = 400
+  //   daniel/nikki 100
+  const grouped = (over: Partial<TripPack> = {}): TripPack =>
+    pack({
+      you: 1,
+      friends: 3,
+      rosterModel: "sets-v1",
+      participants: [
+        { id: "tom", name: "Tom" },
+        { id: "sage", name: "Sage" },
+        { id: "daniel", name: "Daniel" },
+        { id: "nikki", name: "Nikki" },
+      ],
+      party: { participantIds: ["tom", "sage", "daniel", "nikki"] },
+      groups: [
+        { id: "g-pair", name: "The pair", participantIds: ["tom", "sage"] },
+        { id: "g-overlap", name: "Across the middle", participantIds: ["sage", "daniel"] },
+      ],
+      days: [
+        {
+          city: "Somewhere",
+          title: "Day one",
+          items: [
+            { label: "Dinner", cost: 100, kind: "food", cat: "fun" },
+            { label: "Train", cost: 400, basis: "once", kind: "transport", cat: "fun", participants: { participantIds: ["tom", "sage"] } },
+          ],
+          lodging: { place: "Hotel", cost: 200, basis: "once", participants: { participantIds: ["tom", "sage"] } },
+        },
+      ],
+      ...over,
+    });
+
+  it("holds the per-person ledger by category, agreeing with the ledger it comes from", () => {
+    const T = buildTrip(grouped());
+    const b = computeBudget(T);
+
+    expect(b.byParticipant).toEqual({ tom: 400, sage: 400, daniel: 100, nikki: 100 });
+
+    // The elements by category add back to each person's own total: the two ledgers are the same
+    // money, kept two ways, and this is the invariant a breakaway budget is built on.
+    for (const id of ["tom", "sage", "daniel", "nikki"]) {
+      const byCat = Object.values(b.byCatParticipant).reduce((sum, perCat) => sum + (perCat[id] ?? 0), 0);
+      expect(byCat).toBe(b.byParticipant[id]);
+    }
+  });
+
+  it("adds a group's elements into a combined budget of its own", () => {
+    const T = buildTrip(grouped());
+    const b = computeBudget(T);
+    const byName = new Map(groupBudgets(T, b).map((group) => [group.name, group]));
+
+    const pair = byName.get("The pair")!;
+    expect(pair.members.map((member) => member.id)).toEqual(["tom", "sage"]);
+    expect(pair.combined).toBe(800);
+    // No even-split figure exists on a group, and none ever did anything but judge: the combined
+    // budget and the members' own amounts are the whole of it. The shape is pinned so an even
+    // column cannot come back without this line being read.
+    expect(Object.keys(pair)).toEqual(["id", "name", "members", "combined", "rows"]);
+
+    // The pair's own split: 600 of fun (two dinners and two train shares) over 200 of stay.
+    const fun = pair.rows.find((row) => row.id === "fun");
+    const stay = pair.rows.find((row) => row.id === "stay");
+    expect(fun?.amount).toBe(600);
+    expect(stay?.amount).toBe(200);
+  });
+
+  it("lets a person be in more than one configuration at once", () => {
+    const T = buildTrip(grouped());
+    const b = computeBudget(T);
+    const across = groupBudgets(T, b).find((group) => group.name === "Across the middle")!;
+
+    // Sage's 400 and Daniel's 100 — the same lines read a second way, not counted twice anywhere.
+    expect(across.combined).toBe(500);
+    expect(across.members.map((member) => member.amount)).toEqual([400, 100]);
+  });
+
+  it("groups against the party, not the roster, and drops a group nobody is in", () => {
+    const T = buildTrip(
+      grouped({
+        party: { participantIds: ["tom", "sage", "daniel", "nikki", "grace"] },
+        participants: [
+          { id: "tom", name: "Tom" },
+          { id: "sage", name: "Sage" },
+          { id: "daniel", name: "Daniel" },
+          { id: "nikki", name: "Nikki" },
+          { id: "grace", name: "Grace" },
+        ],
+        groups: [
+          { id: "g-strangers", name: "Strangers", participantIds: ["someone-else"] },
+          { id: "g-pair", name: "The pair", participantIds: ["tom", "sage"] },
+        ],
+      }),
+    );
+    const b = computeBudget(T);
+
+    const groups = groupBudgets(T, b);
+    expect(groups.map((group) => group.name)).toEqual(["The pair"]);
+    // Grace is on the roster and in no group: her lines are in the party's figures and in no
+    // group's, which is the difference between a configuration and the trip.
+    expect(groups[0].combined).toBe(800);
+  });
+
+  it("shows nothing when the plan names no groups", () => {
+    const T = buildTrip(grouped({ groups: undefined }));
+    expect(groupBudgets(T, computeBudget(T))).toEqual([]);
   });
 });

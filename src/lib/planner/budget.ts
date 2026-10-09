@@ -58,6 +58,14 @@ export interface Budget {
   maxDay: number;
   /** Spend attributed to each canonical participant. */
   byParticipant: Record<string, number>;
+  /**
+   * The same ledger, kept per category: what each participant's money is made of.
+   *
+   * A budget line was never per block — it is per person underneath (see participantShares), and
+   * this is those individual elements held by category, so a set of people can be picked out and
+   * their elements added up into a budget of their own. groupBudgets() is the only reader.
+   */
+  byCatParticipant: Record<string, Record<string, number>>;
 }
 
 export function computeBudget(T: Trip): Budget {
@@ -77,8 +85,15 @@ export function computeBudget(T: Trip): Budget {
 
   const totals: Record<string, number> = {};
   const byParticipant: Record<string, number> = Object.fromEntries(partyIds.map((id) => [id, 0]));
+  // The per-person elements by category, added to everywhere the ledger above is.
+  const byCatParticipant: Record<string, Record<string, number>> = {};
+  const catShares = (catId: string, shares: Record<string, number>) => {
+    const perCat = (byCatParticipant[catId] ??= {});
+    addShares(perCat, shares);
+  };
   cats.forEach((c) => {
     totals[c.id] = 0;
+    byCatParticipant[c.id] = Object.fromEntries(partyIds.map((id) => [id, 0]));
   });
 
   const perDay: BudgetDay[] = T.days.map((day, idx) => {
@@ -89,11 +104,13 @@ export function computeBudget(T: Trip): Budget {
 
     (day.items || []).forEach((it) => {
       const cost = itemCost(it, scope);
-      addShares(byParticipant, itemShares(it, scope));
+      const shares = itemShares(it, scope);
+      addShares(byParticipant, shares);
       if (!cost) return;
       let id = it.cat || it.kind || T.defaultCat;
       if (!Object.prototype.hasOwnProperty.call(bycat, id)) id = T.defaultCat;
       bycat[id] += cost;
+      catShares(id, shares);
     });
 
     // The room, counted once and divided between the people it names. Only when a category claims
@@ -103,13 +120,14 @@ export function computeBudget(T: Trip): Budget {
     if (lodgingCat && day.lodging) {
       bycat[lodgingCat.id] += lodgingCost(day.lodging, scope);
       addShares(byParticipant, lodgingShares(day.lodging, scope));
+      catShares(lodgingCat.id, lodgingShares(day.lodging, scope));
     }
 
     if (bufferCat && T.bufferPerDay) {
       bycat[bufferCat.id] += T.bufferPerDay;
-      partyIds.forEach((id) => {
-        byParticipant[id] = (byParticipant[id] ?? 0) + T.bufferPerDay;
-      });
+      const bufferShares = Object.fromEntries(partyIds.map((id) => [id, T.bufferPerDay as number]));
+      addShares(byParticipant, bufferShares);
+      catShares(bufferCat.id, bufferShares);
     }
 
     let total = 0;
@@ -126,9 +144,9 @@ export function computeBudget(T: Trip): Budget {
     totals[flightsCat.id] += scopedPerPersonAmount(T.flightsPerPerson, flightIds, partySize, {
       allocation: "per-person",
     });
-    flightIds.forEach((id) => {
-      byParticipant[id] = (byParticipant[id] ?? 0) + T.flightsPerPerson;
-    });
+    const flightShares = Object.fromEntries(flightIds.map((id) => [id, T.flightsPerPerson as number]));
+    addShares(byParticipant, flightShares);
+    catShares(flightsCat.id, flightShares);
   }
 
   let total = 0;
@@ -161,7 +179,70 @@ export function computeBudget(T: Trip): Budget {
     bufferCat,
     maxDay: perDay.reduce((m, r) => Math.max(m, r.total), 0),
     byParticipant,
+    byCatParticipant,
   };
+}
+
+/* ------------------------------------------------------------ the breakaway budgets */
+
+export interface GroupBudgetMember {
+  id: string;
+  /** That person's own total — their per-person elements, wherever the lines were scoped. */
+  amount: number;
+}
+
+export interface GroupBudget {
+  id: string;
+  name: string;
+  /** Members resolved against the party, in roster order. Strangers are not carried. */
+  members: GroupBudgetMember[];
+  /** What the members pay between them: the group's combined budget. */
+  combined: number;
+  /** The group's money by category, sorted as the trip's own rows are. Empty ones dropped. */
+  rows: BudgetRow[];
+}
+
+/**
+ * A budget for a named set of people — a couple, a room, the ones who took the train.
+ *
+ * Every line on the plan is per person underneath, so any configuration of persons has a budget
+ * already: their elements, added up. Nothing is re-priced and nothing is scoped here — a group is a
+ * way of reading the same money, not a second set of costs — which is why this is a derivation from
+ * the ledger rather than a walk over the days. No even split is computed and none is shown: the
+ * combined figure and the members' own amounts are the whole of it.
+ *
+ * Groups may overlap, and a member of no group is still in the party's own figures. A group that
+ * resolves to nobody is not shown, because an empty configuration has no budget to read.
+ */
+export function groupBudgets(T: Trip, b: Budget): GroupBudget[] {
+  const groups = T.pack.groups ?? [];
+  if (!groups.length) return [];
+
+  const partyIds = scopeFor(T.pack).partyIds;
+  const party = new Set(partyIds);
+
+  return groups
+    .map((group) => {
+      const memberIds = [...new Set(group.participantIds)].filter((id) => party.has(id));
+      const members = memberIds.map((id) => ({ id, amount: b.byParticipant[id] ?? 0 }));
+      const combined = members.reduce((sum, member) => sum + member.amount, 0);
+
+      const rows = b.rows
+        .map((row) => {
+          const amount = memberIds.reduce((sum, id) => sum + (b.byCatParticipant[row.id]?.[id] ?? 0), 0);
+          return { ...row, amount, pct: combined ? (amount / combined) * 100 : 0 };
+        })
+        .filter((row) => row.amount > 0);
+
+      return {
+        id: group.id,
+        name: group.name,
+        members,
+        combined,
+        rows,
+      };
+    })
+    .filter((group) => group.members.length > 0);
 }
 
 export interface ScalingRow {

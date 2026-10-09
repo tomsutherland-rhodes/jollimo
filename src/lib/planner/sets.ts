@@ -223,6 +223,43 @@ export function withRoster(pack: TripPack, people: readonly TripParticipant[]): 
   };
 }
 
+/* ----------------------------------------------------------------- the groups
+ *
+ * A named configuration of persons — a couple, a room, the ones who took the train — whose
+ * per-person budget lines combine into a budget of their own on the money page. Groups may
+ * overlap, because a person is in more than one configuration at once, and nobody is removed
+ * from anything here: that is removeParticipant's job, and it already cleans every group.
+ */
+
+/** A group, written. A stable id, a name, and no member twice. */
+export function withGroup(pack: TripPack, name: string, memberIds: readonly string[]): TripPack {
+  const trimmed = name.trim().slice(0, 60);
+  if (!trimmed) return pack;
+  return {
+    ...pack,
+    groups: [
+      ...(pack.groups ?? []),
+      { id: newGroupId(), name: trimmed, participantIds: [...new Set(memberIds)] },
+    ],
+  };
+}
+
+/** A group, struck off. The plan's own blocks and costs are not the group's to change. */
+export function withoutGroup(pack: TripPack, groupId: string): TripPack {
+  return { ...pack, groups: (pack.groups ?? []).filter((group) => group.id !== groupId) };
+}
+
+/** The groups as they resolve against the roster: strangers dropped, roster order kept. */
+export function groupMembers(pack: TripPack, groupId: string): string[] {
+  const group = (pack.groups ?? []).find((g) => g.id === groupId);
+  const roster = rosterFor(pack).map((person) => person.id);
+  return group ? scopedParticipantIds(roster, { participantIds: group.participantIds }) : [];
+}
+
+function newGroupId(): string {
+  return `group-${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`}`;
+}
+
 function newParticipantId(): string {
   return `person-${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`}`;
 }
