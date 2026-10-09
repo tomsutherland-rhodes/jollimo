@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { EventTabs } from "@/components/planner/EventTabs";
 import { Overview } from "@/components/planner/Overview";
+import { NextUp, planIsPriced } from "@/components/planner/NextUp";
 import { openEvent, type PlannerEvent } from "@/lib/events";
+import { membersOf } from "@/lib/members";
 import { dayLabel, daysToGo, longDate, shortDate, todayISO } from "@/lib/dates";
 import { moduleFor } from "@/lib/modules";
 import { tripFor } from "@/lib/planner/fromEvent";
@@ -28,10 +30,18 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   const mod = moduleFor(event.module);
 
   if (mod) {
+    const trip = tripFor(event);
+    // The three things a plan that has not got going yet is waiting on, derived from the plan
+    // itself and from who can get in — never stored, so there is nothing to keep in step.
+    const named = Array.isArray(trip.pack.participants);
+    const priced = planIsPriced(trip.pack);
+    const shared = (await membersOf(event.id)).length > 0;
+
     return (
       <>
         <EventTabs event={event} mod={mod} current="" />
-        <Overview trip={tripFor(event)} />
+        <NextUp eventId={event.id} named={named} priced={priced} shared={shared} />
+        <Overview trip={trip} />
       </>
     );
   }

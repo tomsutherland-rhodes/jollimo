@@ -117,22 +117,9 @@ const SCOPE = {
 };
 
 describe("the editor page", () => {
-  it("shows a pack that only had a headcount as rows somebody can name", async () => {
-    const shown = await render(null);
-    expect(shown).toContain("Who is coming");
-    // Four people, as the anonymous slots the arithmetic was already dividing between.
-    expect(shown).toContain("Person 4");
-    // And the event's own count, because the plan does not own a roster yet.
-    expect(shown).toContain("How many people");
-  });
-
-  it("draws the roster a plan already has, and lets the count field go", async () => {
-    const shown = await render(SCOPE);
-    for (const name of ["Sage", "Tom", "Dev", "Ada"]) expect(shown, name).toContain(name);
-    expect(shown).toContain("4 people");
-    // Two places to say how many are coming is one too many, and the list is the one the money uses.
-    expect(shown).not.toContain("How many people");
-  });
+  // The roster card moved to the People page, with everything else about people — its tests moved
+  // with it (tests/planner-people-page.test.tsx). What is asserted here is what stayed: the day
+  // forms, which still name who each line is for.
 
   it("says on each line who it is for", async () => {
     const shown = await render(SCOPE);
@@ -149,18 +136,5 @@ describe("the editor page", () => {
     expect(shown).toContain('name="itemScope-0" value="p3"');
     expect(shown).toContain('name="lodgingScope" value="p4"');
     expect(shown).toContain("Only some of us");
-  });
-
-  it("carries a name and an id for every row it draws", async () => {
-    const shown = await render(SCOPE);
-    for (const id of ["p1", "p2", "p3", "p4"]) {
-      expect(shown, id).toContain(`name="participantId" value="${id}"`);
-    }
-    expect(shown).toContain('name="participantName"');
-  });
-
-  it("tells the reader what taking somebody off does", async () => {
-    const shown = await render(SCOPE);
-    expect(shown).toContain("takes them out of every group and every line");
   });
 });

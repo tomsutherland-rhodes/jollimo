@@ -2,22 +2,25 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { EventTabs } from "@/components/planner/EventTabs";
 import { openEvent } from "@/lib/events";
-import { joinLink, membersOf, ownerForEvent } from "@/lib/members";
+import { joinLink, looksLikeEmail, membersOf, normaliseEmail, ownerForEvent } from "@/lib/members";
 import { eventPath, moduleFor } from "@/lib/modules";
 import { eventMetadata } from "@/lib/planner/meta";
-import { invite, remove } from "./actions";
+import { openForEdit } from "@/lib/planner/edit";
+import { groupMembers, rosterFor } from "@/lib/planner/sets";
+import { qrSvg } from "@/lib/qr";
+import { addGroup, addPerson, invite, inviteFromRoster, remove, removeGroup, saveRoster } from "./actions";
 
-// Who is planning this.
+// The people page — one page, three cards, in answering order: who is coming, how the money
+// groups them, and who can get in.
 //
-// Not one of the travel module's pages: who is working on an event is true of every event, whatever
-// its type, so this page is the app's and it works for an event whose type is not registered at all.
+// These used to live in two places — the roster and the groups on the editor, the access here —
+// which made "who is on this trip" a tour of the app. They are three questions about the same
+// people, so they share a page now; the roster and group cards belong to the travel plan and
+// appear only for an event that has one, because an event of another type has neither.
 //
-// There are no read-only people. Somebody on this list can see the whole plan and change anything on
-// it, which is the point — a trip two people are planning is not improved by one of them being
+// There are no read-only people. Somebody on this list can see the whole plan and change anything
+// on it, which is the point — a trip two people are planning is not improved by one of them being
 // unable to fix a restaurant booking.
-//
-// This is NOT the plan's roster. That one is who is coming, it lives in the plan, and the editor is
-// where it is written; the two lists are usually not the same people, which is why they are two.
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -35,30 +38,40 @@ export default async function PeoplePage({
   const { invited, err } = await searchParams;
 
   const { event } = await openEvent(id);
+  const mod = moduleFor(event.module);
+
+  // The travel plan, when there is one. openForEdit re-makes the entitlement check openEvent just
+  // made, which is harmless, and redirects an event of another type — so it is only asked for a
+  // travel event, never for one it would refuse.
+  const plan = mod?.key === "travel" ? (await openForEdit(id)).pack : null;
+  const roster = plan ? rosterFor(plan) : [];
+  const planOwnsRoster = plan ? Array.isArray(plan.participants) : false;
+  const names = new Map(roster.map((person) => [person.id, person.name]));
+  const groups = plan?.groups ?? [];
+
   const [members, owner] = await Promise.all([membersOf(event.id), ownerForEvent(event.id)]);
 
-  // The link for whoever was just added, made here rather than in the action so that a failure to
-  // make one cannot lose the membership. See lib/members.ts.
-  const justAdded = invited ? members.find((m) => m.id === invited) : null;
+  // Roster rows that are already on the event, matched by address — the two lists agreeing is
+  // what this page is for, and this is where it is visible.
+  const memberEmails = new Set(members.map((person) => normaliseEmail(person.email)));
+
+  // The link for whoever was just added — or whose link was asked for — made here rather than in
+  // the action so that a failure to make one cannot lose the membership. See lib/members.ts.
+  const justAdded = invited ? members.find((person) => person.id === invited) : null;
   const link = justAdded ? await joinLink(event.id, justAdded.email) : null;
+  const code = link ? await qrSvg(link) : null;
 
   return (
     <>
-      <EventTabs event={event} mod={moduleFor(event.module)} current="people" />
+      <EventTabs event={event} mod={mod} current="people" />
 
       <div className="pl-wrap" style={{ paddingTop: "1.8rem", paddingBottom: "5rem" }}>
         <p className="eyebrow text-accent">This event</p>
-        <h1 className="display text-5xl md:text-6xl mb-4">Who is planning it</h1>
+        <h1 className="display text-5xl md:text-6xl mb-4">The people</h1>
         <p className="text-lg text-ink-soft mb-3" style={{ maxWidth: "38rem" }}>
-          Everybody here can see the whole plan and change anything on it. There is no half-way
-          version of being on this list.
-        </p>
-        <p className="text-sm text-muted mb-10" style={{ maxWidth: "38rem" }}>
-          Who can work on the event, which is not the same question as who is coming.{" "}
-          <Link href={`${eventPath(event.id, "edit")}#who`} style={{ fontWeight: 650 }}>
-            Who is coming
-          </Link>{" "}
-          is the plan&rsquo;s own list, and it is what the trip&rsquo;s costs are divided between.
+          {plan
+            ? "Who is coming, how the money groups them, and who can get in. Everybody who can get in can see the whole plan and change anything on it — there is no half-way version of being on this list."
+            : "Who can get in. Everybody on this list can see the whole plan and change anything on it — there is no half-way version of being on it."}
         </p>
 
         {justAdded ? (
@@ -68,26 +81,35 @@ export default async function PeoplePage({
             </h2>
 
             {link ? (
-              <>
-                <p className="text-ink-soft mb-4" style={{ maxWidth: "38rem" }}>
-                  Send them this link. Pressing it signs them in, makes their account if they have
-                  never been here, and lands them on this event. Copy the whole thing — it is one
-                  long line.
-                </p>
-                <input
-                  className="field"
-                  readOnly
-                  defaultValue={link}
-                  aria-label={`The link to send ${justAdded.name}`}
-                  style={{ fontFamily: "ui-monospace, monospace", fontSize: "0.82rem" }}
-                />
-                <p className="text-sm text-muted mt-3" style={{ maxWidth: "38rem" }}>
-                  It works in whatever browser it is opened in, including a phone, and it is good
-                  until it is used once. <strong>Jollimo cannot email it for you yet</strong> — there
-                  is no mail service wired up, which is why this is a link to hand over rather than a
-                  button that sends it.
-                </p>
-              </>
+              <div style={{ display: "flex", gap: "1.6rem", flexWrap: "wrap", alignItems: "flex-start" }}>
+                {code ? (
+                  <div
+                    style={{ flex: "0 0 auto", width: 176, height: 176 }}
+                    aria-label={`The square code for ${justAdded.name}'s link`}
+                    role="img"
+                    dangerouslySetInnerHTML={{ __html: code }}
+                  />
+                ) : null}
+                <div style={{ flex: "1 1 260px", minWidth: 0 }}>
+                  <p className="text-ink-soft mb-3" style={{ maxWidth: "38rem" }}>
+                    Hold the square up to their phone and let them scan it — that is the whole
+                    invitation. Or send them the link under it.
+                  </p>
+                  <input
+                    className="field"
+                    readOnly
+                    defaultValue={link}
+                    aria-label={`The link to send ${justAdded.name}`}
+                    style={{ fontFamily: "ui-monospace, monospace", fontSize: "0.82rem" }}
+                  />
+                  <p className="text-sm text-muted mt-3" style={{ maxWidth: "38rem" }}>
+                    It works in whatever browser it is opened in, including a phone, and it is good
+                    until it is used once. <strong>Jollimo cannot email it for you yet</strong> — there
+                    is no mail service wired up, which is why this is a link to hand over rather
+                    than a button that sends it.
+                  </p>
+                </div>
+              </div>
             ) : (
               <p className="text-ink-soft">
                 {justAdded.email} is on the event, so they will see it as soon as they sign in with
@@ -98,8 +120,171 @@ export default async function PeoplePage({
           </section>
         ) : null}
 
-        <section className="card mb-8">
-          <h2 className="display-md text-2xl mb-4">On this event</h2>
+        {/* Who is coming — the plan's roster, and what every shared cost divides between. */}
+        {plan ? (
+          <section className="card mb-8" id="who">
+            <h2 className="display-md text-2xl mb-1">Who is coming</h2>
+            <p className="text-sm text-muted mb-4">
+              {roster.length === 0
+                ? "Nobody yet. Add somebody, and every shared cost is divided between them."
+                : `${roster.length} ${roster.length === 1 ? "person" : "people"}. A shared cost is divided between them, and a line can be for only some of them.`}
+            </p>
+
+            <form action={saveRoster} className="flex flex-col gap-3">
+              <input type="hidden" name="eventId" value={event.id} />
+
+              {roster.map((person, i) => {
+                const onEvent = person.email ? memberEmails.has(normaliseEmail(person.email)) : false;
+                return (
+                  <div key={person.id} className="flex gap-2 flex-wrap items-center">
+                    <input type="hidden" name="participantId" value={person.id} />
+                    <input
+                      className="field"
+                      style={{ flex: "1 1 10rem" }}
+                      name="participantName"
+                      defaultValue={person.name}
+                      placeholder={`Person ${i + 1}`}
+                      aria-label={`Person ${i + 1}, name`}
+                    />
+                    <input
+                      className="field"
+                      style={{ flex: "1 1 15rem" }}
+                      name="participantEmail"
+                      type="email"
+                      defaultValue={person.email ?? ""}
+                      placeholder="Email, to let them in"
+                      aria-label={`Person ${i + 1}, email`}
+                    />
+                    {person.email && looksLikeEmail(person.email) && !onEvent ? (
+                      <button
+                        className="btn btn-sm"
+                        type="submit"
+                        formAction={inviteFromRoster}
+                        name="invite"
+                        value={person.id}
+                      >
+                        Put them on the event
+                      </button>
+                    ) : null}
+                    {onEvent ? <span className="pl-badge pl-badge-accent">On the event</span> : null}
+                    <button
+                      className="btn btn-sm"
+                      type="submit"
+                      name="removeParticipant"
+                      value={i}
+                      aria-label={`Take ${person.name} off the trip`}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                );
+              })}
+
+              <div className="flex gap-3 flex-wrap items-center rule-top pt-4">
+                <button className="btn" type="submit" formAction={addPerson}>
+                  Add somebody
+                </button>
+                <button className="btn btn-accent" type="submit">
+                  Save who is coming
+                </button>
+              </div>
+
+              <p className="text-sm text-muted">
+                Taking somebody off takes them out of every group and every line they were on, rather
+                than leaving their name on a cost nobody is paying. An email on a row is optional —
+                it is what the <strong>Put them on the event</strong> button needs, and nothing else
+                reads it.
+              </p>
+            </form>
+          </section>
+        ) : null}
+
+        {/* Groups of people — custom configurations of the roster, whose lines on the money page
+            add up to a budget of their own. Only a plan that names its people can have groups. */}
+        {plan && planOwnsRoster ? (
+          <section className="card mb-8" id="groups">
+            <h2 className="display-md text-2xl mb-1">Groups of people</h2>
+            <p className="text-sm text-muted mb-4">
+              A named set of people — a couple, a room, the ones who travelled. On the money page,
+              their lines add up to a budget of their own, combined. A person can be in more than
+              one group.
+            </p>
+
+            {err === "group" ? (
+              <p className="text-late mb-4">A group needs a name and at least one person.</p>
+            ) : null}
+
+            {groups.length ? (
+              <ul className="flex flex-col gap-3 mb-6">
+                {groups.map((group) => {
+                  const memberIds = groupMembers(plan, group.id);
+                  return (
+                    <li key={group.id} className="flex items-baseline gap-3 flex-wrap">
+                      <span className="pl-badge">
+                        {memberIds.length} {memberIds.length === 1 ? "person" : "people"}
+                      </span>
+                      <span className="font-semibold">{group.name}</span>
+                      <span className="text-sm text-muted">
+                        {memberIds.map((memberId) => names.get(memberId) ?? memberId).join(", ")}
+                      </span>
+                      <form action={removeGroup} className="ml-auto">
+                        <input type="hidden" name="eventId" value={event.id} />
+                        <input type="hidden" name="groupId" value={group.id} />
+                        <button className="btn btn-sm" type="submit">
+                          Remove
+                        </button>
+                      </form>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted mb-6">
+                None yet. The people are above; this is where they get combined.
+              </p>
+            )}
+
+            <form action={addGroup} className="flex flex-col gap-4">
+              <input type="hidden" name="eventId" value={event.id} />
+
+              <div>
+                <label className="label" htmlFor="groupName">
+                  Name
+                </label>
+                <input
+                  className="field"
+                  id="groupName"
+                  name="groupName"
+                  placeholder="Room 1"
+                  required
+                  maxLength={60}
+                />
+              </div>
+
+              <div>
+                <span className="label">Who is in it</span>
+                <div className="pl-who-list">
+                  {roster.map((person) => (
+                    <label key={person.id} className="pl-who-one">
+                      <input type="checkbox" name="memberId" value={person.id} />
+                      {person.name}
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <button className="btn btn-accent self-start" type="submit">
+                  Add this group
+                </button>
+              </div>
+            </form>
+          </section>
+        ) : null}
+
+        {/* Who can get in. */}
+        <section className="card">
+          <h2 className="display-md text-2xl mb-4">Who can get in</h2>
 
           <ul className="flex flex-col gap-3">
             {owner ? (
@@ -115,6 +300,12 @@ export default async function PeoplePage({
                 <span className="pl-badge">{person.userId ? "Signed in" : "Invited"}</span>
                 <span className="font-semibold">{person.name}</span>
                 <span className="text-sm text-muted">{person.email}</span>
+                <Link
+                  className="text-sm text-muted hover:text-ink"
+                  href={`${eventPath(event.id, "people")}?invited=${person.id}`}
+                >
+                  Show their link
+                </Link>
                 <form action={remove} className="ml-auto">
                   <input type="hidden" name="eventId" value={event.id} />
                   <input type="hidden" name="personId" value={person.id} />
@@ -129,49 +320,49 @@ export default async function PeoplePage({
               <li className="text-muted">Nobody else yet. It is just you.</li>
             ) : null}
           </ul>
-        </section>
 
-        <section className="card">
-          <h2 className="display-md text-2xl mb-2">Add somebody</h2>
-          <p className="text-ink-soft mb-4" style={{ maxWidth: "38rem" }}>
-            They do not need an account. Type the address they will use, and you will get a link to
-            send them.
-          </p>
+          <div className="rule-top mt-6 pt-6">
+            <h3 className="display-md text-2xl mb-2">Add somebody</h3>
+            <p className="text-ink-soft mb-4" style={{ maxWidth: "38rem" }}>
+              They do not need an account. Type the address they will use, and you will get a link
+              and a square code to hand over.
+            </p>
 
-          <form action={invite} className="flex gap-3 flex-wrap items-end">
-            <input type="hidden" name="eventId" value={event.id} />
+            <form action={invite} className="flex gap-3 flex-wrap items-end">
+              <input type="hidden" name="eventId" value={event.id} />
 
-            <div className="flex-[3] min-w-[16rem]">
-              <label className="label" htmlFor="email">
-                Their email address
-              </label>
-              <input
-                className="field"
-                id="email"
-                name="email"
-                type="email"
-                required
-                placeholder="them@example.com"
-                aria-describedby={err === "email" ? "email-err" : undefined}
-              />
-              {err === "email" ? (
-                <p className="text-sm text-late mt-1" id="email-err">
-                  That does not look like an email address.
-                </p>
-              ) : null}
-            </div>
+              <div className="flex-[3] min-w-[16rem]">
+                <label className="label" htmlFor="email">
+                  Their email address
+                </label>
+                <input
+                  className="field"
+                  id="email"
+                  name="email"
+                  type="email"
+                  required
+                  placeholder="them@example.com"
+                  aria-describedby={err === "email" ? "email-err" : undefined}
+                />
+                {err === "email" ? (
+                  <p className="text-sm text-late mt-1" id="email-err">
+                    That does not look like an email address.
+                  </p>
+                ) : null}
+              </div>
 
-            <div className="flex-[2] min-w-[11rem]">
-              <label className="label" htmlFor="name">
-                What to call them
-              </label>
-              <input className="field" id="name" name="name" placeholder="Optional" />
-            </div>
+              <div className="flex-[2] min-w-[11rem]">
+                <label className="label" htmlFor="name">
+                  What to call them
+                </label>
+                <input className="field" id="name" name="name" placeholder="Optional" />
+              </div>
 
-            <button className="btn btn-accent" type="submit">
-              Add them
-            </button>
-          </form>
+              <button className="btn btn-accent" type="submit">
+                Add them
+              </button>
+            </form>
+          </div>
         </section>
       </div>
     </>

@@ -226,6 +226,37 @@ describe("who is coming", () => {
     expect(next.participants?.[0].name).toBe("Sage");
   });
 
+  it("keeps an email only when it looks like one", () => {
+    // p1 gets a good address, p2 a typo that cannot be one, p3 an empty field.
+    const { pack: next } = rosterFromForm(
+      form({
+        participantId: ["p1", "p2", "p3"],
+        participantName: ["Sage", "Tom", "Dev"],
+        participantEmail: ["sage@example.com", "not-an-email", ""],
+      }),
+      pack,
+    );
+    expect(next.participants?.[0].email).toBe("sage@example.com");
+    // A field that cannot be an address is a typo, not a decision: the row keeps what it had.
+    expect(next.participants?.[1].email).toBeUndefined();
+    expect(next.participants?.[2].email).toBeUndefined();
+  });
+
+  it("clears an email by clearing the field, and takes one on a brand new row", () => {
+    const withEmail = { ...pack, participants: [{ id: "p1", name: "Sage", email: "old@example.com" }] };
+    const { pack: cleared } = rosterFromForm(
+      form({ participantId: ["p1"], participantName: ["Sage"], participantEmail: [""] }),
+      withEmail,
+    );
+    expect(cleared.participants?.[0].email).toBeUndefined();
+
+    const { pack: added } = rosterFromForm(
+      form({ participantId: ["p1", ""], participantName: ["Sage", "New"], participantEmail: ["", "new@example.com"] }),
+      withEmail,
+    );
+    expect(added.participants?.[1].email).toBe("new@example.com");
+  });
+
   it("takes a removed person out of every set they were in", () => {
     const { pack: next, headcount } = rosterFromForm(
       form({ participantId: ["p1", "p2", "p3"], participantName: ["Sage", "Tom", "Dev"], removeParticipant: ["1"] }),

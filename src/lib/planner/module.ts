@@ -22,14 +22,17 @@ export const TRAVEL: EventModule = {
     { key: "itinerary", label: "Itinerary", segment: "itinerary" },
     { key: "budget", label: "Budget", segment: "budget" },
     { key: "packing", label: "Packing", segment: "packing" },
-    { key: "links", label: "Bookings", segment: "links" },
+    // The links directory. The tab once said "Bookings", which sent somebody looking for the
+    // booking checklist (that lives on Packing, under "Book it or lose it") into a page of
+    // websites. The label now says what the page is.
+    { key: "links", label: "Links", segment: "links" },
     // The board: the same plan as blocks you can move around, days across and rows down. It writes,
     // so it sits with the editor rather than with the four pages that only read — and like the
     // editor, everything it does is a form.
     { key: "board", label: "Board", segment: "board" },
-    // The editor is a page of the module like any other, which is why it appears in the tabs by
-    // itself and why nothing generic had to learn that editing exists.
-    { key: "edit", label: "Edit", segment: "edit" },
+    // The event's own fields and its days. Who is coming lives on the People page with everything
+    // else about people, so this is the plan's shapes: the event card, one form per day.
+    { key: "edit", label: "Days", segment: "edit" },
   ],
 
   // Lisbon & Porto is the model, and this is its shape rather than its content: the same six

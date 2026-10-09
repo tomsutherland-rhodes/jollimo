@@ -7,18 +7,19 @@ import { openForEdit } from "@/lib/planner/edit";
 import { eventMetadata } from "@/lib/planner/meta";
 import { rosterFor } from "@/lib/planner/sets";
 import { moduleFor } from "@/lib/modules";
-import { addDay, addPerson, saveDetails, saveRoster } from "./actions";
+import { addDay, saveDetails } from "./actions";
 
-// The editor.
+// The day editor.
 //
 // One form per day, and one for the event itself. Nothing here has client-side state: adding a row,
 // removing one, adding a day and deleting one are all submits, and the server re-renders. That is
 // slower than an editor that patched in the browser and it is much harder to get into a state the
 // plan is not actually in — which, for a document somebody is relying on, is the trade worth making.
 //
-// What is left here is what is nobody else's: the event's own columns, and who is coming. A DAY is
-// edited by DayForm, which the itinerary uses too — one implementation with two homes — and the money
-// is edited on the budget page, beside the verdicts that judge it.
+// The people moved to the People page, with everything else about people. What is left here is the
+// plan's shapes: the event's own fields, and a form per day. The roster still matters to a day —
+// a line can be for only some of the people coming — so it is read here and handed to DayForm,
+// and edited where it lives.
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -34,9 +35,7 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
 
   const days = pack.days ?? [];
 
-  // Who the money is divided between. A pack that has never named anybody still has a roster: the
-  // headcount it was written with, as anonymous slots. Saving this card is what turns one into the
-  // other, which is why the event's own headcount field goes away once the list exists.
+  // Who the money is divided between, read for the day forms: a line can be for only some of them.
   const roster = rosterFor(pack);
   const planOwnsRoster = Array.isArray(pack.participants);
 
@@ -46,7 +45,7 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
 
       <div className="pl-wrap" style={{ paddingTop: "1.8rem", paddingBottom: "5rem" }}>
         <p className="eyebrow text-accent">Editing</p>
-        <h1 className="display text-5xl md:text-6xl mb-6">The plan</h1>
+        <h1 className="display text-5xl md:text-6xl mb-6">The days</h1>
 
         {/* The event's own fields. These are columns on the row, not part of the plan. */}
         <section className="card mb-10">
@@ -74,8 +73,8 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
                 </label>
                 <input className="field" id="endDate" name="endDate" type="date" defaultValue={event.endDate} />
               </div>
-              {/* Once the plan has a roster, the list below is the count. Two places to say how many
-                  people are coming is one place too many, and the list is the one the money uses. */}
+              {/* Once the plan has a roster, the People page's list is the count. Two places to
+                  say how many are coming is one too many, and the list is the one the money uses. */}
               {planOwnsRoster ? null : (
                 <div className="flex-1 min-w-[8rem]">
                   <label className="label" htmlFor="headcount">
@@ -95,8 +94,8 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
 
             <p className="text-sm text-muted">
               {planOwnsRoster
-                ? "Who is coming is the list below, and every shared cost is divided between it."
-                : "Name the people who are coming below and the plan stops counting them."}
+                ? "Who is coming is the People page's list, and every shared cost is divided between it."
+                : "Name the people who are coming on the People page and the plan stops counting them."}
             </p>
 
             <div className="flex gap-4 flex-wrap">
@@ -130,60 +129,6 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
                 Save this event
               </button>
             </div>
-          </form>
-        </section>
-
-        {/* Who is on it.
-            The plan's roster, not the People tab: the People tab is who may work on the event, and
-            this is who the money is divided between. They are deliberately two lists — a treasurer
-            works on events they are not coming to — and this is the one a shared cost divides by. */}
-        <section className="card mb-10" id="who">
-          <h2 className="display-md text-2xl mb-1">Who is coming</h2>
-          <p className="text-sm text-muted mb-4">
-            {roster.length === 0
-              ? "Nobody yet. Add somebody, and every shared cost is divided between them."
-              : `${roster.length} ${roster.length === 1 ? "person" : "people"}. A shared cost is divided between them, and a line can be for only some of them.`}
-          </p>
-
-          <form action={saveRoster} className="flex flex-col gap-3">
-            <input type="hidden" name="eventId" value={event.id} />
-
-            {roster.map((person, i) => (
-              <div key={person.id} className="flex gap-2 flex-wrap items-center">
-                <input type="hidden" name="participantId" value={person.id} />
-                <input
-                  className="field"
-                  style={{ flex: "1 1 14rem" }}
-                  name="participantName"
-                  defaultValue={person.name}
-                  placeholder={`Person ${i + 1}`}
-                  aria-label={`Person ${i + 1}, name`}
-                />
-                <button
-                  className="btn btn-sm"
-                  type="submit"
-                  name="removeParticipant"
-                  value={i}
-                  aria-label={`Take ${person.name} off the trip`}
-                >
-                  Remove
-                </button>
-              </div>
-            ))}
-
-            <div className="flex gap-3 flex-wrap items-center rule-top pt-4">
-              <button className="btn" type="submit" formAction={addPerson}>
-                Add somebody
-              </button>
-              <button className="btn btn-accent" type="submit">
-                Save who is coming
-              </button>
-            </div>
-
-            <p className="text-sm text-muted">
-              Taking somebody off takes them out of every group and every line they were on, rather
-              than leaving their name on a cost nobody is paying.
-            </p>
           </form>
         </section>
 

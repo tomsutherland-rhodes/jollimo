@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { openEvent, type PlannerEvent } from "@/lib/events";
+import { looksLikeEmail } from "@/lib/members";
 import { moduleFor } from "@/lib/modules";
 import { getStore, type Event } from "@/lib/store";
 import { addDays, dayCountBetween, isDate } from "@/lib/dates";
@@ -151,10 +152,15 @@ function isAllocation(value: string | undefined): value is CostAllocation {
  * through removeParticipant(), so the person also comes out of every group, every scoped line and
  * every packing item rather than lingering as an id nothing displays. An empty roster is allowed: the
  * trip is still a plan, it just has nobody on it, and every shared cost divides by one.
+ *
+ * A row may carry an email. It is optional and nothing in the money reads it — it exists so the
+ * People page can put the person on the event with one press, and it is kept only when it looks
+ * like an address, because an email field that will not parse is a typo rather than a decision.
  */
 export function rosterFromForm(formData: FormData, pack: TripPack): { pack: TripPack; headcount: number } {
   const ids = formData.getAll("participantId").map(String);
   const names = formData.getAll("participantName").map(String);
+  const emails = formData.getAll("participantEmail").map(String);
   const removed = new Set(formData.getAll("removeParticipant").map(Number));
   const known = new Map(rosterFor(pack).map((person) => [person.id, person]));
 
@@ -167,14 +173,19 @@ export function rosterFromForm(formData: FormData, pack: TripPack): { pack: Trip
   ids.forEach((id, i) => {
     if (removed.has(i)) return;
     const name = (names[i] ?? "").trim().slice(0, 60);
+    const email = (emails[i] ?? "").trim().toLowerCase();
     const person = id ? known.get(id) : undefined;
     if (person) {
-      people.push({ ...person, name: name || person.name });
+      people.push({
+        ...person,
+        name: name || person.name,
+        email: looksLikeEmail(email) ? email : email ? person.email : undefined,
+      });
       return;
     }
     // A row with no id is somebody just added. A blank name is still a person — the count is the
     // thing the money needs, and "Person 3" is what every pack that names nobody already says.
-    people.push({ ...newPerson(people.length + 1), ...(name ? { name } : {}) });
+    people.push({ ...newPerson(people.length + 1), ...(name ? { name } : {}), ...(looksLikeEmail(email) ? { email } : {}) });
   });
 
   let next = withRoster(pack, people);

@@ -6,12 +6,13 @@ import { describe, expect, it } from "vitest";
 import { Budget } from "@/components/planner/Budget";
 import { Itinerary } from "@/components/planner/Itinerary";
 import { Links } from "@/components/planner/Links";
+import { NextUp, planIsPriced } from "@/components/planner/NextUp";
 import { Overview } from "@/components/planner/Overview";
 import { Packing } from "@/components/planner/Packing";
 import { EventTabs } from "@/components/planner/EventTabs";
 import type { PlannerEvent } from "@/lib/events";
 import { TRAVEL } from "@/lib/planner/module";
-import { computeBudget } from "@/lib/planner/budget";
+import { computeBudget, groupBudgets } from "@/lib/planner/budget";
 import { buildTrip } from "@/lib/planner/trip";
 import type { Trip, TripPack } from "@/lib/planner/types";
 import { PACKS } from "@trips/index";
@@ -168,6 +169,86 @@ describe("the budget", () => {
     expect(bare).not.toContain("under target");
     expect(bare).not.toContain("over target");
     expect(bare).not.toContain("heavy");
+  });
+
+  it("shows a breakaway budget for a named set of people, and none when no set is named", () => {
+    // Lisbon names no groups, so its budget page has no breakaway section to show.
+    expect(html).not.toContain("Breakaway budgets");
+
+    // The same trip with two configurations of people: their per-person elements, combined.
+    const grouped = buildTrip({
+      ...lisbonPorto,
+      participants: [
+        { id: "tom", name: "Tom" },
+        { id: "sage", name: "Sage" },
+        { id: "daniel", name: "Daniel" },
+        { id: "nikki", name: "Nikki" },
+      ],
+      party: { participantIds: ["tom", "sage", "daniel", "nikki"] },
+      rosterModel: "sets-v1",
+      you: 1,
+      friends: 3,
+      groups: [{ id: "g-pair", name: "From Beijing", participantIds: ["tom", "sage"] }],
+    } as TripPack);
+    const gb = groupBudgets(grouped, computeBudget(grouped));
+    const shown = txt(renderToStaticMarkup(<Budget trip={grouped} />));
+
+    expect(shown).toContain("Breakaway budgets");
+    expect(shown).toContain("From Beijing");
+    expect(shown).toContain("Between them, the whole trip");
+    // The pair's combined figure, and each of their own — never an average pretending to be one.
+    for (const group of gb) {
+      expect(shown).toContain(grouped.money(group.combined));
+      for (const member of group.members) {
+        expect(shown).toContain(grouped.money(member.amount));
+      }
+    }
+  });
+});
+
+/* ----------------------------------------------------------------- what's next */
+
+describe("what's next, on a plan that has not got going yet", () => {
+  const up = (over: { named?: boolean; priced?: boolean; shared?: boolean }) =>
+    txt(
+      renderToStaticMarkup(
+        <NextUp
+          eventId="e1"
+          named={over.named ?? true}
+          priced={over.priced ?? true}
+          shared={over.shared ?? true}
+        />,
+      ),
+    );
+
+  it("says nothing when the three are done", () => {
+    expect(up({})).toBe("");
+  });
+
+  it("names the remaining things, each where it is done", () => {
+    const shown = up({ named: false, priced: false, shared: false });
+    expect(shown).toContain("Name who is coming");
+    expect(shown).toContain("Put a price on something");
+    expect(shown).toContain("Let the others in");
+    expect(shown).toContain("/e/e1/people#who");
+    expect(shown).toContain("/e/e1/board");
+    expect(shown).toContain("/e/e1/people");
+  });
+
+  it("shows only what is left", () => {
+    const shown = up({ shared: false });
+    expect(shown).not.toContain("Name who is coming");
+    expect(shown).not.toContain("Put a price on something");
+    expect(shown).toContain("Let the others in");
+  });
+
+  it("judges a plan priced by anything on it carrying money", () => {
+    const bare = { days: [{ items: [{ cost: 0 }] }] };
+    expect(planIsPriced(bare)).toBe(false);
+    expect(planIsPriced({ budget: { targetPerPerson: 100 }, ...bare })).toBe(true);
+    expect(planIsPriced({ budget: { bufferPerDay: 12 }, ...bare })).toBe(true);
+    expect(planIsPriced({ days: [{ items: [{ cost: 40 }] }] })).toBe(true);
+    expect(planIsPriced({ days: [{ lodging: { cost: 250 } }] })).toBe(true);
   });
 });
 

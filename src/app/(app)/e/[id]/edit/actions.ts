@@ -13,14 +13,12 @@ import {
   lodgingFromForm,
   openForEdit,
   refFromForm,
-  rosterFromForm,
   savePlan,
   scopeIdsFromForm,
   targetFromForm,
   withMoneyCategories,
 } from "@/lib/planner/edit";
 import { locateBlock, moveBlockInPack, newBlockId, poolOf, withScope } from "@/lib/planner/blocks";
-import { newPerson, rosterFor, withRoster } from "@/lib/planner/sets";
 import type { TripDay, TripItem, TripPack } from "@/lib/planner/types";
 
 // The editor's actions.
@@ -345,39 +343,10 @@ export async function forgetBlock(formData: FormData) {
   redirect(board(eventId));
 }
 
-/* ----------------------------------------------------------------------------- who is coming */
-
-/**
- * The plan's roster — who the money is divided between.
+/* ------------------------------------------------------------------- a note on people
  *
- * Not the People tab, which is who may work on the event: those are two different questions and the
- * app keeps two different lists, because the treasurer is on one and is not coming. The headcount on
- * the row goes with this list, since the events page shows that number and it should not disagree
- * with the list this page is editing.
+ * The roster, the groups and the bridge between them and the event's access list moved to the
+ * People page — people/actions.ts — where the three cards they belong to now live. They still
+ * write through rosterFromForm(), withGroup() and the same savePlan() as everything here; only
+ * their home changed.
  */
-export async function saveRoster(formData: FormData) {
-  const eventId = String(formData.get("eventId") ?? "");
-  const { pack } = await openForEdit(eventId);
-
-  const { pack: next, headcount } = rosterFromForm(formData, pack);
-  await savePlan(eventId, next, { headcount });
-  redirect(`${edit(eventId)}#who`);
-}
-
-/**
- * One more person, at the end of the list.
- *
- * It saves the form first, so a name typed on another row is not thrown away by asking for one more —
- * the same bargain addItem() makes on a day.
- */
-export async function addPerson(formData: FormData) {
-  const eventId = String(formData.get("eventId") ?? "");
-  const { pack } = await openForEdit(eventId);
-
-  const { pack: saved } = rosterFromForm(formData, pack);
-  const people = rosterFor(saved);
-  const next = withRoster(saved, [...people, newPerson(people.length + 1)]);
-
-  await savePlan(eventId, next, { headcount: people.length + 1 });
-  redirect(`${edit(eventId)}#who`);
-}

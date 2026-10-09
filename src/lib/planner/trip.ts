@@ -39,7 +39,7 @@ export const PAGES = [
   { key: "itinerary", label: "Itinerary", segment: "itinerary" },
   { key: "budget", label: "Budget", segment: "budget" },
   { key: "packing", label: "Packing", segment: "packing" },
-  { key: "links", label: "Bookings", segment: "links" },
+  { key: "links", label: "Links", segment: "links" },
 ] as const;
 
 export type PageKey = (typeof PAGES)[number]["key"];

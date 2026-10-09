@@ -403,7 +403,7 @@ function BlockCard({
         {roster.length === 0 ? (
           <p className="text-sm text-muted" style={{ margin: "0.5rem 0 0" }}>
             Nobody is named on this plan yet.{" "}
-            <a href={`/e/${eventId}/edit#who`} style={{ fontWeight: 650 }}>
+            <a href={`/e/${eventId}/people#who`} style={{ fontWeight: 650 }}>
               Name who is coming
             </a>{" "}
             and this is where you put them on a block.

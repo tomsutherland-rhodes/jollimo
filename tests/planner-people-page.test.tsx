@@ -1,0 +1,192 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+
+// The People page, rendered.
+//
+// One page, three cards, in answering order: who is coming, how the money groups them, and who
+// can get in. The store and the session are faked exactly as tests/planner-editor-page.test.tsx
+// fakes them, and lib/members is faked too — its link-making talks to Supabase, which a page
+// rendered in a test has none of. The square code is the real thing, which is the point: it is
+// generated on the server and needs no script.
+
+const h = vi.hoisted(() => ({
+  event: null as Record<string, unknown> | null,
+  members: [] as Record<string, unknown>[],
+}));
+
+vi.mock("@/lib/auth", () => ({
+  getSession: async () => ({ account: { id: "acct-1" }, email: "tom@example.com", userId: "acct-1" }),
+}));
+
+vi.mock("@/lib/store", () => ({
+  getStore: async () => ({
+    findOne: async () => h.event,
+    list: async () => (h.event ? [h.event] : []),
+    update: async (_table: string, _id: string, patch: Record<string, unknown>) => patch,
+    insert: async (_table: string, row: unknown) => row,
+  }),
+}));
+
+vi.mock("@/lib/members", () => ({
+  membersOf: async () => h.members,
+  ownerForEvent: async () => ({ name: "Tom", email: "tom@example.com" }),
+  joinLink: async () => "https://jollimo.example/join?token_hash=abc&type=magiclink&next=%2Fe%2Fe1",
+  normaliseEmail: (email: unknown) => String(email ?? "").trim().toLowerCase(),
+  looksLikeEmail: (value: unknown) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value ?? "").trim()),
+  inviteMember: async () => ({}),
+  removeMember: async () => true,
+  membership: async () => null,
+  claimInvitations: async () => 0,
+}));
+
+vi.mock("next/navigation", () => ({
+  redirect: (url: string) => {
+    throw new Error(`REDIRECT ${url}`);
+  },
+  notFound: () => {
+    throw new Error("NOT FOUND");
+  },
+}));
+
+const { default: PeoplePage } = await import("@/app/(app)/e/[id]/people/page");
+
+/** What a reader sees: React's node separators and entity escapes are markup, not prose. */
+const txt = (html: string) =>
+  html
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#x27;|&#39;/g, "'");
+
+const event = (data: unknown, type = "travel"): Record<string, unknown> => ({
+  id: "e1",
+  accountId: "acct-1",
+  name: "Christmas in Shanghai",
+  module: type,
+  type,
+  date: "2026-12-23",
+  endDate: "2026-12-27",
+  days: 5,
+  place: "Shanghai",
+  headcount: 4,
+  currency: "CNY",
+  data,
+  createdAt: "2026-01-01T00:00:00.000Z",
+});
+
+const PLAN = {
+  slug: "e1",
+  name: "Christmas in Shanghai",
+  year: 2026,
+  startMonth: 12,
+  startDay: 23,
+  rosterModel: "sets-v1",
+  you: 1,
+  friends: 3,
+  participants: [
+    { id: "p1", name: "Sage", email: "sage@example.com" },
+    { id: "p2", name: "Tom" },
+    { id: "p3", name: "Dev" },
+    { id: "p4", name: "Ada" },
+  ],
+  party: { participantIds: ["p1", "p2", "p3", "p4"] },
+  currency: { code: "CNY", symbol: "¥", name: "yuan" },
+  budget: {
+    categories: [{ id: "stay", label: "Accommodation", color: "#17756b", source: "lodging" }],
+  },
+  days: [{ city: "Shanghai", title: "Day one", items: [{ label: "Dinner", cost: 100, kind: "food" }] }],
+  groups: [{ id: "g1", name: "From Beijing", participantIds: ["p1", "p2"] }],
+};
+
+async function render(data: unknown, search: Record<string, string> = {}, type = "travel"): Promise<string> {
+  h.event = event(data, type);
+  const ui = await PeoplePage({
+    params: Promise.resolve({ id: "e1" }),
+    searchParams: Promise.resolve(search),
+  });
+  return txt(renderToStaticMarkup(ui));
+}
+
+describe("the people page", () => {
+  it("holds the three cards, in answering order", async () => {
+    const shown = await render(PLAN);
+    expect(shown.indexOf("Who is coming")).toBeGreaterThan(-1);
+    expect(shown.indexOf("Groups of people")).toBeGreaterThan(shown.indexOf("Who is coming"));
+    expect(shown.indexOf("Who can get in")).toBeGreaterThan(shown.indexOf("Groups of people"));
+  });
+
+  it("draws the roster with a name and an email on every row", async () => {
+    const shown = await render(PLAN);
+    for (const id of ["p1", "p2", "p3", "p4"]) {
+      expect(shown, id).toContain(`name="participantId" value="${id}"`);
+    }
+    expect(shown).toContain('name="participantEmail"');
+    expect(shown).toContain('value="sage@example.com"');
+  });
+
+  it("offers the bridge only where it can be taken — an email, and not on the event already", async () => {
+    h.members = [
+      {
+        id: "m1",
+        eventId: "e1",
+        name: "Sage",
+        email: "sage@example.com",
+        role: "member",
+        userId: null,
+        token: "t",
+        phone: "",
+        isAdmin: false,
+        createdAt: "2026-01-01T00:00:00.000Z",
+      },
+    ];
+    const shown = await render(PLAN);
+    // Sage is on the event, so her row says so and offers nothing.
+    expect(shown).toContain("On the event");
+    expect(shown).not.toContain('name="invite" value="p1"');
+    // Tom has no email on his row, so there is no button for him either.
+    expect(shown).not.toContain('name="invite" value="p2"');
+    // And the member row offers her link again, any time.
+    expect(shown).toContain("Show their link");
+    h.members = [];
+  });
+
+  it("draws the groups it has, and the form for another", async () => {
+    const shown = await render(PLAN);
+    expect(shown).toContain("From Beijing");
+    expect(shown).toContain("2 people");
+    expect(shown).toContain('name="groupName"');
+  });
+
+  it("shows the invitation as a square code and a link, for whoever was just added", async () => {
+    h.members = [
+      {
+        id: "m1",
+        eventId: "e1",
+        name: "Sage",
+        email: "sage@example.com",
+        role: "member",
+        userId: null,
+        token: "t",
+        phone: "",
+        isAdmin: false,
+        createdAt: "2026-01-01T00:00:00.000Z",
+      },
+    ];
+    const shown = await render(PLAN, { invited: "m1" });
+    expect(shown).toContain("Sage is on the event");
+    // The square code, drawn by the real generator: an svg with something in it.
+    expect(shown).toContain("<svg");
+    expect(shown).toContain("jollimo.example/join");
+    expect(shown).toContain("Hold the square up to their phone");
+    h.members = [];
+  });
+
+  it("has no plan cards for an event whose type is not registered", async () => {
+    const shown = await render(null, {}, "birthday");
+    expect(shown).not.toContain("Who is coming");
+    expect(shown).not.toContain("Groups of people");
+    expect(shown).toContain("Who can get in");
+  });
+});
