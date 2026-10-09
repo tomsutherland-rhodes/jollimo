@@ -23,16 +23,10 @@ describe("the event types", () => {
 
   it("describes its own pages, the two that write among them", () => {
     // The editor and the board are pages like any other, which is how they reached the tabs without
-    // anything generic having to learn that writing exists.
-    expect(TRAVEL.pages.map((p) => p.segment)).toEqual([
-      "",
-      "itinerary",
-      "budget",
-      "packing",
-      "links",
-      "board",
-      "edit",
-    ]);
+    // anything generic having to learn that writing exists. The itinerary is deliberately not
+    // among them — it is the printed artifact at the end — and neither is the links directory,
+    // which went altogether.
+    expect(TRAVEL.pages.map((p) => p.segment)).toEqual(["", "budget", "packing", "board", "edit"]);
     expect(new Set(TRAVEL.pages.map((p) => p.key)).size).toBe(TRAVEL.pages.length);
   });
 

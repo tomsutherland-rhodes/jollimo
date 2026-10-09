@@ -5,7 +5,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Budget } from "@/components/planner/Budget";
 import { Itinerary } from "@/components/planner/Itinerary";
-import { Links } from "@/components/planner/Links";
 import { NextUp, planIsPriced } from "@/components/planner/NextUp";
 import { Overview } from "@/components/planner/Overview";
 import { Packing } from "@/components/planner/Packing";
@@ -50,7 +49,6 @@ const PAGES: { name: string; render: (trip: Trip) => string }[] = [
   { name: "itinerary", render: (t) => renderToStaticMarkup(<Itinerary trip={t} />) },
   { name: "budget", render: (t) => renderToStaticMarkup(<Budget trip={t} />) },
   { name: "packing", render: (t) => renderToStaticMarkup(<Packing trip={t} />) },
-  { name: "links", render: (t) => renderToStaticMarkup(<Links trip={t} />) },
 ];
 
 const MINIMAL: TripPack = {
@@ -119,6 +117,29 @@ describe("the overview", () => {
     expect(html).toContain(`See all ${lisbon.totalDays} days`);
     // An event's pages hang off the event's id, which packFor() puts in the trip's slug.
     expect(html).toContain(`/e/${lisbon.slug}/itinerary`);
+  });
+
+  it("holds the first few days back while the plan is still being agreed", () => {
+    // Lisbon names nobody, so it is settled and its peek shows. The same trip with a named roster
+    // and nobody agreed yet is a plan in motion, and the peek says where the moving parts are.
+    const moving = buildTrip({
+      ...lisbonPorto,
+      you: 1,
+      friends: 3,
+      rosterModel: "sets-v1",
+      participants: [
+        { id: "tom", name: "Tom" },
+        { id: "sage", name: "Sage" },
+        { id: "daniel", name: "Daniel" },
+        { id: "nikki", name: "Nikki" },
+      ],
+      party: { participantIds: ["tom", "sage", "daniel", "nikki"] },
+    } as TripPack);
+    const held = txt(renderToStaticMarkup(<Overview trip={moving} />));
+
+    expect(held).toContain("still being arranged and agreed");
+    expect(held).toContain("Go to The Plan");
+    expect(held).not.toContain(`See all ${moving.totalDays} days`);
   });
 
   it("gives a target card only when the pack sets a target", () => {
@@ -256,7 +277,7 @@ describe("the budget", () => {
 /* ----------------------------------------------------------------- what's next */
 
 describe("what's next, on a plan that has not got going yet", () => {
-  const up = (over: { named?: boolean; priced?: boolean; shared?: boolean }) =>
+  const up = (over: { named?: boolean; priced?: boolean; shared?: boolean; pack?: TripPack }) =>
     txt(
       renderToStaticMarkup(
         <NextUp
@@ -264,16 +285,18 @@ describe("what's next, on a plan that has not got going yet", () => {
           named={over.named ?? true}
           priced={over.priced ?? true}
           shared={over.shared ?? true}
+          pack={over.pack}
         />,
       ),
     );
 
-  it("says nothing when the three are done", () => {
+  it("says nothing when everything is done", () => {
     expect(up({})).toBe("");
   });
 
   it("names the remaining things, each where it is done", () => {
     const shown = up({ named: false, priced: false, shared: false });
+    expect(shown).toContain("3 things, when you are ready");
     expect(shown).toContain("Name who is coming");
     expect(shown).toContain("Put a price on something");
     expect(shown).toContain("Let the others in");
@@ -284,9 +307,23 @@ describe("what's next, on a plan that has not got going yet", () => {
 
   it("shows only what is left", () => {
     const shown = up({ shared: false });
+    expect(shown).toContain("One thing, when you are ready");
     expect(shown).not.toContain("Name who is coming");
     expect(shown).not.toContain("Put a price on something");
     expect(shown).toContain("Let the others in");
+  });
+
+  it("asks for the agreement last, because that is what publishes the itinerary", () => {
+    // Everything else is done; the plan still waits on its people.
+    const waiting = { participants: [{ id: "a", name: "A" }], agreed: [] } as unknown as TripPack;
+    const shown = up({ pack: waiting });
+    expect(shown).toContain("One thing, when you are ready");
+    expect(shown).toContain("Get everybody to agree");
+    expect(shown).toContain("The itinerary prints when they do");
+
+    // And once everybody has agreed, there is nothing left to say.
+    const settled = { participants: [{ id: "a", name: "A" }], agreed: ["a"] } as unknown as TripPack;
+    expect(up({ pack: settled })).toBe("");
   });
 
   it("judges a plan priced by anything on it carrying money", () => {
@@ -356,39 +393,6 @@ describe("packing", () => {
     const bare = txt(renderToStaticMarkup(<Packing trip={buildTrip(MINIMAL)} />));
     expect(bare).not.toContain("Book it or lose it");
     expect(bare).not.toContain("Check all");
-  });
-});
-
-/* ----------------------------------------------------------------------- links */
-
-describe("bookings & links", () => {
-  const html = txt(renderToStaticMarkup(<Links trip={lisbon} />));
-
-  it("lists where you sleep", () => {
-    for (const stay of lisbon.pack.stays ?? []) {
-      expect(html, stay.place).toContain(stay.place);
-    }
-  });
-
-  it("shows the emergency contacts, and says where they come from", () => {
-    expect(html).toContain("If something goes wrong");
-    expect(html).toContain("112");
-    expect(html).toContain("trips/lisbon-porto/trip.ts");
-  });
-
-  it("marks a link with no address instead of rendering a dead one", () => {
-    const withEmpty: TripPack = {
-      ...MINIMAL,
-      links: [{ label: "Transport", blurb: "One line.", items: [{ title: "CP", url: "", note: "Why it matters." }] }],
-    };
-    const bare = txt(renderToStaticMarkup(<Links trip={buildTrip(withEmpty)} />));
-    expect(bare).toContain("no link yet");
-    expect(bare).not.toContain('href=""');
-  });
-
-  it("hides the stays table when there are no stays", () => {
-    const bare = txt(renderToStaticMarkup(<Links trip={buildTrip(MINIMAL)} />));
-    expect(bare).not.toContain("Where you are sleeping");
   });
 });
 

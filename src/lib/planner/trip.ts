@@ -28,23 +28,6 @@ import {
 // because nothing mutates a pack after it is defined.
 
 /**
- * The pages in the module, in nav order.
- *
- * `segment` is the route under /planner/<slug>/ — empty for the overview, so the trip's own address
- * is its overview rather than /planner/<slug>/overview. The prototype used file names
- * (index.html, itinerary.html, ...) because it had no router; this is the same list for a router.
- */
-export const PAGES = [
-  { key: "overview", label: "Overview", segment: "" },
-  { key: "itinerary", label: "Itinerary", segment: "itinerary" },
-  { key: "budget", label: "Budget", segment: "budget" },
-  { key: "packing", label: "Packing", segment: "packing" },
-  { key: "links", label: "Links", segment: "links" },
-] as const;
-
-export type PageKey = (typeof PAGES)[number]["key"];
-
-/**
  * Used when a pack names no categories of its own.
  *
  * Six rather than four: the prototype's default carried Activities and Transport separately, and

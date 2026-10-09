@@ -40,7 +40,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
     return (
       <>
         <EventTabs event={event} mod={mod} current="" />
-        <NextUp eventId={event.id} named={named} priced={priced} shared={shared} />
+        <NextUp eventId={event.id} named={named} priced={priced} shared={shared} pack={trip.pack} />
         <Overview trip={trip} />
       </>
     );

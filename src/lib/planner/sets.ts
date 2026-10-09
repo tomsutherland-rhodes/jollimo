@@ -1,3 +1,4 @@
+import { normaliseEmail } from "@/lib/members";
 import { scopedParticipantIds, type PartyScope } from "./money";
 import type { ParticipantSet, TripPack, TripParticipant } from "./types";
 
@@ -65,6 +66,7 @@ export function removeParticipant(pack: TripPack, participantId: string): TripPa
     participants,
     rosterModel: "sets-v1",
     party: { participantIds: participants.map((person) => person.id) },
+    agreed: pack.agreed?.filter((id) => id !== participantId),
     groups: pack.groups?.map((group) => ({
       ...group,
       participantIds: group.participantIds.filter((id) => id !== participantId),
@@ -258,6 +260,56 @@ export function groupMembers(pack: TripPack, groupId: string): string[] {
 
 function newGroupId(): string {
   return `group-${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`}`;
+}
+
+/* ------------------------------------------------------------------ the agreement
+ *
+ * The plan is settled when everybody named on it has agreed to it, and the itinerary publishes
+ * only then. Agreement is a person's own press on The Plan — found by the email on their roster
+ * row, so nobody agrees for somebody else — and it can be taken back while the plan still moves.
+ */
+
+export interface Consensus {
+  /** True when the itinerary is published: everybody named has agreed, or nobody is named to ask. */
+  settled: boolean;
+  /** The participant ids that have agreed. */
+  agreed: string[];
+  /** The participant ids still to agree. */
+  waiting: string[];
+}
+
+/**
+ * Where the plan stands.
+ *
+ * A pack that names nobody — a headcount, a plan written before sets — is settled by default: it
+ * has no people to ask and no consensus to reach, and its itinerary has always been visible.
+ * Strangers in the agreement list are ignored rather than counted, because an id that is on
+ * nobody's row agrees with nothing.
+ */
+export function consensusOf(pack: TripPack): Consensus {
+  const named = Array.isArray(pack.participants) ? pack.participants : null;
+  if (!named) return { settled: true, agreed: [], waiting: [] };
+
+  const namedIds = new Set(named.map((person) => person.id));
+  const agreed = [...new Set(pack.agreed ?? [])].filter((id) => namedIds.has(id));
+  const agreedSet = new Set(agreed);
+  const waiting = named.filter((person) => !agreedSet.has(person.id)).map((person) => person.id);
+
+  return { settled: waiting.length === 0, agreed, waiting };
+}
+
+/**
+ * The roster person whose email this is — the one whose agreement this viewer can give.
+ *
+ * Null for an anonymous roster, for a viewer with no address, and for a viewer whose address is on
+ * no row: agreeing belongs to the people coming, and it is not the app's place to guess which of
+ * them is at the keyboard.
+ */
+export function viewerParticipant(pack: TripPack, email: string | null | undefined): TripParticipant | null {
+  const named = Array.isArray(pack.participants) ? pack.participants : null;
+  if (!named || !email) return null;
+  const wanted = normaliseEmail(email);
+  return named.find((person) => person.email && normaliseEmail(person.email) === wanted) ?? null;
 }
 
 function newParticipantId(): string {

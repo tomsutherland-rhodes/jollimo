@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { getSession } from "@/lib/auth";
 import {
   blankDay,
   blockFromForm,
@@ -19,6 +20,7 @@ import {
   withMoneyCategories,
 } from "@/lib/planner/edit";
 import { locateBlock, moveBlockInPack, newBlockId, poolOf, withScope } from "@/lib/planner/blocks";
+import { viewerParticipant } from "@/lib/planner/sets";
 import type { TripDay, TripItem, TripPack } from "@/lib/planner/types";
 
 // The editor's actions.
@@ -350,3 +352,39 @@ export async function forgetBlock(formData: FormData) {
  * write through rosterFromForm(), withGroup() and the same savePlan() as everything here; only
  * their home changed.
  */
+
+/* ----------------------------------------------------------------- the agreement */
+
+/**
+ * One person's own press on The Plan: this is the plan, and I am on it.
+ *
+ * The press is matched by the email on a roster row, so it cannot be given for somebody else and
+ * it cannot be given by somebody who is not coming. A viewer no row recognises is sent back with
+ * a word rather than a button that would record nothing.
+ */
+export async function agreePlan(formData: FormData): Promise<void> {
+  const eventId = String(formData.get("eventId") ?? "");
+  const { pack } = await openForEdit(eventId);
+  const session = await getSession();
+
+  const person = session ? viewerParticipant(pack, session.email) : null;
+  if (!person) redirect(`${board(eventId)}?err=consensus`);
+
+  await savePlan(eventId, { ...pack, agreed: [...new Set([...(pack.agreed ?? []), person.id])] });
+  revalidatePath(board(eventId));
+  redirect(board(eventId));
+}
+
+/** The same press, taken back. Consensus that cannot be withdrawn is not consensus. */
+export async function withdrawAgreement(formData: FormData): Promise<void> {
+  const eventId = String(formData.get("eventId") ?? "");
+  const { pack } = await openForEdit(eventId);
+  const session = await getSession();
+
+  const person = session ? viewerParticipant(pack, session.email) : null;
+  if (!person) redirect(`${board(eventId)}?err=consensus`);
+
+  await savePlan(eventId, { ...pack, agreed: (pack.agreed ?? []).filter((id) => id !== person.id) });
+  revalidatePath(board(eventId));
+  redirect(board(eventId));
+}

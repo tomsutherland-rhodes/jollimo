@@ -121,6 +121,10 @@ export function validatePack(pack: TripPack, opts: { slug?: string } = {}): Prob
     }
   };
 
+  // The agreement list is a set of roster ids: a stranger on it has agreed to nothing, and a
+  // duplicate has agreed twice, which is no more meaningful than it sounds.
+  if (Array.isArray(pack.agreed)) validateExplicitIds("agreed", pack.agreed);
+
   /**
    * One cost block's participant set, checked against the roster.
    *

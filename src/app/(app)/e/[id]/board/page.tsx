@@ -7,17 +7,22 @@ import { ROWS, blockSlot, blocksIn, poolOf, rowName, slotForTime } from "@/lib/p
 import { tripFor } from "@/lib/planner/fromEvent";
 import { eventMetadata } from "@/lib/planner/meta";
 import { itemCost } from "@/lib/planner/money";
-import { rosterFor, scopeFor } from "@/lib/planner/sets";
-import { moduleFor } from "@/lib/modules";
+import { consensusOf, rosterFor, scopeFor, viewerParticipant } from "@/lib/planner/sets";
+import { eventPath, moduleFor } from "@/lib/modules";
+import { getSession } from "@/lib/auth";
 import type { Trip, TripDay, TripItem, TripParticipant } from "@/lib/planner/types";
-import { addToPool, forgetBlock, moveBlock, setBlockScope } from "../edit/actions";
+import { addToPool, agreePlan, forgetBlock, moveBlock, setBlockScope, withdrawAgreement } from "../edit/actions";
 
-// The board: the plan as blocks you can move around.
+// The Plan: the heartbeat of the event.
 //
 // Days across, rows down — Anytime, Morning, Afternoon, Evening — and a tray on the left for the
 // ideas that have no day yet. A block is a thing in its own right: it has an id, it keeps its cost and
 // the people it is for wherever it goes, and moving it is one operation with one implementation
 // (lib/planner/blocks.ts) whichever gesture asks for it.
+//
+// This is also where the plan is AGREED, person by person, and the itinerary is published only when
+// everybody coming has pressed their own agreement here. Until then the itinerary says so and shows
+// nothing else — the moving parts live on this page, which is the point of calling it The Plan.
 //
 // What this page is NOT is the only way to do anything. Every move it offers is a form, so it works
 // with no JavaScript, on a keyboard, and with a single pointer — which is WCAG 2.5.7's requirement
@@ -33,6 +38,8 @@ const ERRORS: Record<string, string> = {
     "That block is not where this page thought it was, so nothing was moved. Somebody may have moved it, or the page may be out of date.",
   "no-day": "That day is not on this event any more, so nothing was moved.",
   "nothing-to-add": "An idea needs a name before it can go in the tray.",
+  consensus:
+    "Agreeing is for the people coming, and it finds you by the email on your roster row. Nothing was changed — put your address on your row on the People page and the press is yours.",
 };
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -62,20 +69,30 @@ export default async function BoardPage({
   // headcount has anonymous slots, and offering to drag "Person 3" onto something would be the app
   // showing its working.
   const roster = Array.isArray(pack.participants) ? rosterFor(pack) : [];
+  const consensus = consensusOf(pack);
+  const session = await getSession();
+  const viewer = session ? viewerParticipant(pack, session.email) : null;
 
   return (
     <>
       <EventTabs event={event} mod={mod} current="board" />
 
       <PageHero
-        eyebrow="The plan"
-        title="Blocks"
+        eyebrow="This event"
+        title="The plan"
         lede={
           <>
             Everything on the trip is a block. Move one to another day or another part of the day, or
             leave it in the tray until you know.{" "}
             {trip.money(trip.perPerson)} each so far, across {trip.totalDays}{" "}
             {trip.totalDays === 1 ? "day" : "days"}.
+            {roster.length ? (
+              consensus.settled ? (
+                " Everybody coming has agreed, and the itinerary is ready to print."
+              ) : (
+                " The itinerary prints when everybody coming has agreed."
+              )
+            ) : null}
           </>
         }
       />
@@ -85,6 +102,78 @@ export default async function BoardPage({
           <div className="pl-note pl-note-warn" role="alert" style={{ marginBottom: "1.4rem" }}>
             <p>{ERRORS[err] ?? "That did not go through. Nothing was changed."}</p>
           </div>
+        ) : null}
+
+        {/* Is this the plan? The agreement, person by person — and the gate the itinerary waits on.
+            Only a plan that names its people can be agreed: a headcount has nobody to ask, and its
+            itinerary has always been visible. When everybody has agreed, the Print button appears:
+            the itinerary is the artifact this page produces at the end, not a place to work. */}
+        {roster.length ? (
+          <Section
+            title="Is this the plan?"
+            desc="The itinerary prints when everybody coming has agreed to it here. The press is your own — nobody agrees for you — and you can take it back while the plan still moves."
+          >
+            <div className="card">
+              <ul className="flex flex-col gap-3 mb-4">
+                {roster.map((person) => {
+                  const isAgreed = consensus.agreed.includes(person.id);
+                  return (
+                    <li key={person.id} className="flex items-baseline gap-3 flex-wrap">
+                      <span className={`pl-badge ${isAgreed ? "pl-badge-accent" : ""}`}>
+                        {isAgreed ? "Agreed" : "Waiting"}
+                      </span>
+                      <span className="font-semibold">{person.name}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <p className="text-sm text-muted mb-4">
+                {consensus.settled
+                  ? "Everybody has agreed. This is the plan, and the itinerary is ready to print."
+                  : `${consensus.agreed.length} of ${roster.length} have agreed. The itinerary is waiting on ${consensus.waiting
+                      .map((id) => roster.find((person) => person.id === id)?.name ?? id)
+                      .join(", ")}.`}
+              </p>
+
+              <div className="flex gap-3 flex-wrap items-center">
+                {consensus.settled ? (
+                  <a className="btn btn-accent" href={eventPath(event.id, "itinerary")}>
+                    Print the itinerary
+                  </a>
+                ) : null}
+
+                {viewer ? (
+                  consensus.agreed.includes(viewer.id) ? (
+                    <form action={withdrawAgreement}>
+                      <input type="hidden" name="eventId" value={event.id} />
+                      <button className="btn" type="submit">
+                        Take it back
+                      </button>
+                    </form>
+                  ) : (
+                    <form action={agreePlan}>
+                      <input type="hidden" name="eventId" value={event.id} />
+                      <button className="btn btn-accent" type="submit">
+                        I agree with this plan
+                      </button>
+                    </form>
+                  )
+                ) : null}
+              </div>
+
+              {!viewer ? (
+                <p className="text-sm text-muted mt-3">
+                  There is no press here for you: agreeing belongs to the people coming, and it
+                  finds them by the email on their roster row. Put your address on your row on the{" "}
+                  <a href={`/e/${event.id}/people#who`} style={{ fontWeight: 650 }}>
+                    People page
+                  </a>{" "}
+                  and it is yours.
+                </p>
+              ) : null}
+            </div>
+          </Section>
         ) : null}
 
         <Section
@@ -190,8 +279,8 @@ export default async function BoardPage({
         </Section>
 
         <p className="text-sm text-muted" style={{ maxWidth: "44rem" }}>
-          The board arranges; it does not price or name anything. Costs, who each block is for, and the
-          words on the days are the editor&apos;s, and everything here can also be done there.
+          The plan arranges; it does not price or name anything. Costs, who each block is for, and the
+          words on the days are the Days page&rsquo;s, and everything here can also be done there.
         </p>
       </div>
     </>

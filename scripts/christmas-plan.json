@@ -376,31 +376,7 @@
     }
   ],
 
-  "links": [
-    {
-      "label": "Transport",
-      "blurb": "Trains are the one part with a real deadline.",
-      "items": [
-        { "title": "12306", "url": "https://www.12306.cn/index/", "note": "The 15-day window. Beijing–Shanghai and Nikki's legs." },
-        { "title": "Shanghai Metro", "url": "https://service.shmetro.com/", "note": "Lines 10, 11 and 17 are the trip's spine." }
-      ]
-    },
-    {
-      "label": "Do",
-      "blurb": "Worth knowing about before the week.",
-      "items": [
-        { "title": "Old Jesse (老吉士)", "url": "", "note": "Tianping Road. Book by phone or Dianping — no site of its own." },
-        { "title": "Meet in Shanghai", "url": "https://www.meet-in-shanghai.net/", "note": "The city's own tourism site — museum hours, exhibitions, what is open on the day." }
-      ]
-    },
-    {
-      "label": "Practical",
-      "blurb": "Set up before the week, not during it.",
-      "items": [
-        { "title": "China Weather", "url": "http://www.weather.com.cn/", "note": "Check three days out for the Zhujiajiao day and the West Bund walk." }
-      ]
-    }
-  ],
+  "links": [],
 
   "copy": {
     "overview": {

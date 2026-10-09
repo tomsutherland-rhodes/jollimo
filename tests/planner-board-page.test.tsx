@@ -56,7 +56,7 @@ const PLAN = {
   rosterModel: "sets-v1",
   participants: [
     { id: "p1", name: "Sage" },
-    { id: "p2", name: "Tom" },
+    { id: "p2", name: "Tom", email: "tom@example.com" },
     { id: "p3", name: "Dev" },
     { id: "p4", name: "Ada" },
   ],
@@ -95,7 +95,7 @@ const PLAN = {
   pool: [{ id: "b4", label: "A swim", cost: 500, kind: "activity" }],
 };
 
-async function render(search = ""): Promise<string> {
+async function render(search = "", data: unknown = PLAN): Promise<string> {
   h.event = {
     id: "e1",
     accountId: "acct-1",
@@ -108,7 +108,7 @@ async function render(search = ""): Promise<string> {
     place: "Shanghai",
     headcount: 4,
     currency: "ZAR",
-    data: PLAN,
+    data,
     createdAt: "2026-01-01T00:00:00.000Z",
   };
   const ui = await BoardPage({
@@ -225,8 +225,36 @@ describe("the board", () => {
     expect(shown).toContain("Put it in the tray");
   });
 
-  it("says that the board arranges rather than prices", async () => {
+  it("says that the plan arranges rather than prices", async () => {
     const shown = await render();
-    expect(shown).toContain("The board arranges; it does not price or name anything.");
+    expect(shown).toContain("The plan arranges; it does not price or name anything.");
+  });
+
+  it("asks whether this is the plan, and waits on everybody coming", async () => {
+    const shown = await render();
+    expect(shown).toContain("Is this the plan?");
+    expect(shown).toContain("The itinerary prints when everybody coming has agreed");
+    // Nobody has agreed yet, so all four are waiting and the itinerary is held.
+    expect(shown).toContain("0 of 4 have agreed");
+    expect(shown).toContain("The itinerary is waiting on Sage, Tom, Dev, Ada");
+    // And there is nothing to print yet.
+    expect(shown).not.toContain("Print the itinerary");
+  });
+
+  it("offers the viewer their own press, and nobody else's", async () => {
+    const shown = await render();
+    // The signed-in address is on Tom's row, so the press is his.
+    expect(shown).toContain("I agree with this plan");
+    expect(shown).not.toContain("Take it back");
+  });
+
+  it("grows the Print button when everybody has agreed", async () => {
+    const agreed = { ...PLAN, agreed: ["p1", "p2", "p3", "p4"] };
+    const shown = await render("", agreed);
+    expect(shown).toContain("Everybody has agreed. This is the plan, and the itinerary is ready to print.");
+    expect(shown).toContain("Print the itinerary");
+    expect(shown).toContain("/e/e1/itinerary");
+    expect(shown).toContain("Take it back");
+    expect(shown).not.toContain("I agree with this plan");
   });
 });

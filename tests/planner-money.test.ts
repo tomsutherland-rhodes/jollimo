@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { computeBudget, groupBudgets, scalingRows } from "@/lib/planner/budget";
 import { dayShare, headcount, isShared, itemBasis, lodgingBasis, participantShares, perPersonShare, scopedParticipantIds } from "@/lib/planner/money";
 import { buildTrip } from "@/lib/planner/trip";
-import { validatePack } from "@/lib/planner/validate";
+import { errorsOnly, validatePack } from "@/lib/planner/validate";
 import type { TripPack } from "@/lib/planner/types";
-import { addParticipants, allMembers, intersectMembers, membershipOf, removeParticipant, resolveMembers, resizeRoster, selectedMembers, subtractMembers, unionMembers } from "@/lib/planner/sets";
+import { addParticipants, allMembers, consensusOf, intersectMembers, membershipOf, removeParticipant, resolveMembers, resizeRoster, selectedMembers, subtractMembers, unionMembers, viewerParticipant } from "@/lib/planner/sets";
 
 // Who pays what.
 //
@@ -568,5 +568,86 @@ describe("breakaway budgets for named groups", () => {
   it("shows nothing when the plan names no groups", () => {
     const T = buildTrip(grouped({ groups: undefined }));
     expect(groupBudgets(T, computeBudget(T))).toEqual([]);
+  });
+});
+
+/* ------------------------------------------------------------------ the agreement
+ *
+ * The plan is settled when everybody named on it has agreed, and the itinerary publishes only
+ * then. A pack that names nobody has nobody to ask, and is settled the moment it exists — which
+ * is what keeps every plan written before this existed behaving exactly as it always did.
+ */
+
+describe("the agreement", () => {
+  const named = (over: Partial<TripPack> = {}): TripPack =>
+    pack({
+      you: 1,
+      friends: 3,
+      rosterModel: "sets-v1",
+      participants: [
+        { id: "tom", name: "Tom", email: "tom@example.com" },
+        { id: "sage", name: "Sage" },
+        { id: "daniel", name: "Daniel" },
+        { id: "nikki", name: "Nikki" },
+      ],
+      party: { participantIds: ["tom", "sage", "daniel", "nikki"] },
+      ...over,
+    });
+
+  it("settles a plan that names nobody, because there is nobody to ask", () => {
+    expect(consensusOf(pack())).toEqual({ settled: true, agreed: [], waiting: [] });
+  });
+
+  it("waits on everybody named, and only on them", () => {
+    // A stranger in the agreement list has agreed to nothing, and is not counted either way.
+    const c = consensusOf(named({ agreed: ["tom", "sage", "stranger"] }));
+    expect(c.settled).toBe(false);
+    expect(c.agreed).toEqual(["tom", "sage"]);
+    expect(c.waiting).toEqual(["daniel", "nikki"]);
+  });
+
+  it("publishes when the last person agrees", () => {
+    expect(consensusOf(named({ agreed: ["tom", "sage", "daniel", "nikki"] })).settled).toBe(true);
+  });
+
+  it("finds the viewer by the email on their row, and nobody else", () => {
+    expect(viewerParticipant(named(), "Tom@Example.com")?.id).toBe("tom");
+    // Sage has no email on her row, so there is no press that is hers.
+    expect(viewerParticipant(named(), "sage@example.com")).toBeNull();
+    // An anonymous roster has no rows to find anybody on.
+    expect(viewerParticipant(pack(), "tom@example.com")).toBeNull();
+  });
+
+  it("takes an agreement back with the person it belonged to", () => {
+    const after = removeParticipant(named({ agreed: ["tom", "sage"] }), "tom");
+    expect(after.agreed).toEqual(["sage"]);
+    // Sage's agreement survived him; the two who never agreed are still waiting.
+    expect(consensusOf(after).waiting).toEqual(["daniel", "nikki"]);
+  });
+
+  it("holds the plan again when somebody new joins it, because they have agreed to nothing", () => {
+    const everybody = named({ agreed: ["tom", "sage", "daniel", "nikki"] });
+    expect(consensusOf(everybody).settled).toBe(true);
+
+    const plusOne = addParticipants(everybody, [{ id: "grace", name: "Grace" }]);
+    expect(consensusOf(plusOne).settled).toBe(false);
+    expect(consensusOf(plusOne).waiting).toEqual(["grace"]);
+    // Nobody else's agreement is disturbed by somebody arriving: the plan is held for the newcomer,
+    // not re-opened for everybody.
+    expect(consensusOf(plusOne).agreed).toEqual(["tom", "sage", "daniel", "nikki"]);
+  });
+
+  it("refuses an agreement from somebody who is not on the plan, or the same person twice", () => {
+    // consensusOf() ignores both, so nothing on the page would look wrong — which is exactly why the
+    // pack validator has to say it: an id that is on no row agreed to nothing, and a list that says
+    // otherwise is a plan claiming a consensus it does not have.
+    const stranger = validatePack(named({ agreed: ["tom", "ghost"] })).map((p) => `${p.where}: ${p.message}`);
+    expect(stranger.join("\n")).toContain("agreed");
+    expect(stranger.join("\n")).toContain("outside the trip roster");
+
+    const twice = validatePack(named({ agreed: ["tom", "tom"] })).map((p) => p.message);
+    expect(twice.join("\n")).toContain("only once in a set");
+
+    expect(errorsOnly(validatePack(named({ agreed: ["tom", "sage"] })))).toEqual([]);
   });
 });

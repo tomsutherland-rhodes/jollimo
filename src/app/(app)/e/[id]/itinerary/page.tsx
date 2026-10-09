@@ -1,57 +1,69 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { EventTabs } from "@/components/planner/EventTabs";
-import { DayForm } from "@/components/planner/DayForms";
 import { Itinerary } from "@/components/planner/Itinerary";
-import { travelPage } from "@/lib/planner/eventPage";
+import { openEvent } from "@/lib/events";
+import { storedPlan, tripFor } from "@/lib/planner/fromEvent";
 import { eventMetadata } from "@/lib/planner/meta";
-import { rosterFor } from "@/lib/planner/sets";
+import { consensusOf, rosterFor } from "@/lib/planner/sets";
+import { moduleFor, eventPath } from "@/lib/modules";
 
-// Day by day, and editable here.
+// The itinerary: what The Plan becomes at the end.
 //
-// The day form is the editor's own — one implementation, lifted into DayForms so this page and the
-// editor cannot drift apart. What this page adds is WHERE it appears: inside the day it changes, and
-// behind a closed disclosure, so the itinerary somebody reads, prints or shares is still just the
-// itinerary. The `back` it passes is what stops a save from throwing the reader into the editor.
+// There is no tab for this page, on purpose. The Plan is where the trip is arranged and agreed,
+// the Days page is where its words and prices are written, and this is the artifact that comes
+// out: a read-only view, held until everybody coming has agreed, reached by the Print button The
+// Plan grows when they have. A plan that names nobody has nobody to ask and has always been
+// visible.
+//
+// It is not travelPage() that opens it, because the module no longer declares this page — an
+// undeclared page is a 404 there, and this one is deliberately undeclared and deliberately alive.
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   return eventMetadata(id, "itinerary");
 }
 
-export default async function ItineraryPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ id: string }>;
-  searchParams: Promise<{ day?: string }>;
-}) {
+export default async function ItineraryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { day } = await searchParams;
-  const { event, mod, trip } = await travelPage(id, "itinerary");
+  const { event } = await openEvent(id);
 
-  // A plan that names its people can put a line on some of them; one carrying only a headcount has
-  // anonymous slots, and the scope control then offers no names — exactly as it does in the editor.
-  const roster = Array.isArray(trip.pack.participants) ? rosterFor(trip.pack) : [];
-  const openDay = Number(day) > 0 ? Number(day) : null;
+  const mod = moduleFor(event.module);
+  const pack = storedPlan(event);
+  const consensus = consensusOf(pack);
 
+  if (!consensus.settled) {
+    const roster = Array.isArray(pack.participants) ? rosterFor(pack) : [];
+    const names = (ids: string[]) =>
+      ids.map((participantId) => roster.find((person) => person.id === participantId)?.name ?? participantId);
+
+    return (
+      <>
+        <EventTabs event={event} mod={mod} current="itinerary" />
+        <div className="pl-wrap" style={{ paddingTop: "1.8rem", paddingBottom: "5rem" }}>
+          <p className="eyebrow text-accent">The itinerary</p>
+          <h1 className="display text-5xl md:text-6xl mb-4">Not printed yet</h1>
+          <p className="text-lg text-ink-soft mb-3" style={{ maxWidth: "38rem" }}>
+            The plan is still moving — blocks being dragged, prices being argued — and this is what
+            it becomes when everybody coming has agreed to it.
+          </p>
+          <p className="text-sm text-muted mb-8" style={{ maxWidth: "38rem" }}>
+            {consensus.agreed.length} of {roster.length} have agreed so far. Waiting on{" "}
+            {names(consensus.waiting).join(", ")}.
+          </p>
+          <Link className="btn btn-accent" href={eventPath(event.id, "board")}>
+            Go to The Plan
+          </Link>
+        </div>
+      </>
+    );
+  }
+
+  // Settled: the plan as it was agreed, ready to read and print.
   return (
     <>
       <EventTabs event={event} mod={mod} current="itinerary" />
-      <Itinerary
-        trip={trip}
-        openDay={openDay}
-        dayEditor={(dayToEdit, index) => (
-          <DayForm
-            eventId={event.id}
-            day={dayToEdit}
-            index={index}
-            roster={roster}
-            currency={event.currency}
-            back={`/e/${event.id}/itinerary`}
-            focus={openDay === index + 1}
-          />
-        )}
-      />
+      <Itinerary trip={tripFor(event)} />
     </>
   );
 }
