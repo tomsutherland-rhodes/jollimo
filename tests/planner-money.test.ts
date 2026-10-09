@@ -787,6 +787,26 @@ describe("the agreement", () => {
     expect(consensusOf(after).waiting).toEqual(["daniel", "nikki"]);
   });
 
+  it("leaves the work they were looking after with nobody, rather than with a ghost", () => {
+    // Being taken off the roster takes the agreement AND the jobs: a block that still says Tom is
+    // looking after it would be a plan naming somebody who is not coming to do something.
+    const withWork = named({
+      days: [
+        {
+          city: "Cape Town",
+          title: "Day one",
+          items: [
+            { id: "b1", label: "Book the boat", owner: "tom" },
+            { id: "b2", label: "Bring the wine", owner: "sage" },
+          ],
+        },
+      ],
+    });
+    const after = removeParticipant(withWork, "tom");
+    expect(after.days[0].items?.[0].owner).toBeUndefined();
+    expect(after.days[0].items?.[1].owner).toBe("sage");
+  });
+
   it("holds the plan again when somebody new joins it, because they have agreed to nothing", () => {
     const everybody = named({ agreed: ["tom", "sage", "daniel", "nikki"] });
     expect(consensusOf(everybody).settled).toBe(true);

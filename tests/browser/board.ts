@@ -47,29 +47,65 @@ export async function point(page: Page, target: Locator): Promise<{ x: number; y
 }
 
 /**
- * Drag one thing onto another, the way a hand does it: press, move in steps, let go.
+ * Put something in the middle of the window, rather than merely on screen.
+ *
+ * `scrollIntoViewIfNeeded` leaves an element wherever it first fits, which on a tall board is often the
+ * very top of the viewport — underneath the sticky header, where a press lands on the navigation and
+ * does nothing at all. That failure looks exactly like a broken drag, and it cost an afternoon.
+ */
+export async function bringIntoView(page: Page, target: Locator): Promise<void> {
+  await target.evaluate((element) => element.scrollIntoView({ block: "center", inline: "center" }));
+  await page.waitForTimeout(80);
+}
+
+/**
+ * Drag one thing onto another, the way a hand does it: press, move, let go.
  *
  * The steps matter. The sensors start a drag once the pointer has moved a few pixels, and the board
  * decides what it is over from where the pointer is — a single jump from one place to another is not
  * the same gesture as a drag across.
+ *
+ * AND IT ROLLS THE BOARD WHEN THE TARGET IS OFF SCREEN, because a plan is taller than a window: the
+ * name chips live near the top and the block somebody wants is often three days down. A wheel event
+ * with the button still held moves the page under the pointer, which is what a hand does, and dnd-kit
+ * follows the scroll — so the drop lands on the card rather than on whatever happens to be beside it.
  */
 export async function dragOnto(page: Page, from: Locator, to: Locator): Promise<void> {
-  await to.scrollIntoViewIfNeeded();
-  await from.scrollIntoViewIfNeeded();
-
+  await bringIntoView(page, from);
   const start = await point(page, from);
-  const end = await point(page, to);
 
   await page.mouse.move(start.x, start.y);
   await page.mouse.down();
-  for (let step = 1; step <= 12; step++) {
-    await page.mouse.move(
-      start.x + ((end.x - start.x) * step) / 12,
-      start.y + ((end.y - start.y) * step) / 12,
-    );
-    await page.waitForTimeout(16);
+
+  const viewport = page.viewportSize() ?? { width: 1600, height: 1200 };
+  const header = 90;
+
+  for (let leg = 0; leg < 8; leg++) {
+    const box = await to.boundingBox();
+    const onScreen =
+      box && box.y > header && box.y + box.height < viewport.height - 20 && box.x + box.width > 0 && box.x < viewport.width;
+
+    if (onScreen) {
+      const end = await point(page, to);
+      for (let step = 1; step <= 12; step++) {
+        await page.mouse.move(
+          start.x + ((end.x - start.x) * step) / 12,
+          start.y + ((end.y - start.y) * step) / 12,
+        );
+        await page.waitForTimeout(16);
+      }
+      await page.mouse.up();
+      return;
+    }
+
+    // Off screen: roll the board under the held pointer and look again.
+    const beyond = !box || box.y >= viewport.height - 20;
+    await page.mouse.wheel(0, beyond ? 500 : -500);
+    await page.waitForTimeout(120);
   }
+
   await page.mouse.up();
+  throw new Error("could not bring the drop target into view while dragging");
 }
 
 /** Drag a block by its grip onto a row. */

@@ -82,6 +82,16 @@ function replaceBlock(pack: TripPack, ref: BlockRef, block: TripItem): TripPack 
 
 export type ScopeOutcome = { ok: true; pack: TripPack; block: TripItem } | { ok: false; why: "no-block" };
 
+/** What came of setting a block's time. The failures are the same two every block edit has. */
+export type TimeOutcome =
+  | { ok: true; pack: TripPack; block: TripItem; time: string; slot: Slot | null }
+  | { ok: false; why: "no-block" | "moved" };
+
+/** What came of saying who is looking after a block. */
+export type OwnerOutcome =
+  | { ok: true; pack: TripPack; block: TripItem; owner: string }
+  | { ok: false; why: "no-block" | "moved" };
+
 /**
  * Where a person's answer is going: a block on a day, a block in the tray, or the room on a day.
  *
@@ -278,9 +288,26 @@ export function normaliseTime(raw: string): string {
   return hour <= 23 ? `${String(hour).padStart(2, "0")}:${match[2]}` : text;
 }
 
-export type TimeOutcome =
-  | { ok: true; pack: TripPack; block: TripItem; time: string; slot: Slot | null }
-  | { ok: false; why: "no-block" | "moved" };
+/**
+ * Who is looking after a block, set — or nobody, when the answer is a blank.
+ *
+ * The owner is a pair of hands rather than a payer, so this touches no money and no scope: the block
+ * stays on the same day, in the same row, costing the same to the same people, with one name attached
+ * to the question "who is doing something about this". An empty id MEANS nobody rather than "leave it
+ * as it was", because un-assigning somebody is a real thing to want when they drop out.
+ */
+export function withOwner(pack: TripPack, ref: BlockRef, ownerId: string, expectId?: string): OwnerOutcome {
+  const found = locateBlock(pack, ref);
+  if (!found) return { ok: false, why: "no-block" };
+  if (expectId && found.block.id !== expectId) return { ok: false, why: "moved" };
+
+  const block: TripItem = { ...found.block };
+  const owner = String(ownerId ?? "").trim();
+  if (owner) block.owner = owner;
+  else delete block.owner;
+
+  return { ok: true, pack: replaceBlock(pack, ref, block), block, owner };
+}
 
 /**
  * When a block is, set — and the row it belongs in moved with it.

@@ -12,7 +12,7 @@ import { pressPath } from "@/lib/planner/press";
 import { eventPath, moduleFor } from "@/lib/modules";
 import { getSession } from "@/lib/auth";
 import type { BlockAnswer, ParticipantSet, Trip, TripDay, TripItem, TripParticipant } from "@/lib/planner/types";
-import { addToPool, agreePlan, forgetBlock, moveBlock, setBlockScope, setBlockTime, withdrawAgreement } from "../edit/actions";
+import { addToPool, agreePlan, forgetBlock, moveBlock, setBlockOwner, setBlockScope, setBlockTime, withdrawAgreement } from "../edit/actions";
 
 // The Plan: the heartbeat of the event.
 //
@@ -83,6 +83,11 @@ export default async function BoardPage({
   const waitingBlocks = answerable.filter(
     (block) => stillToAnswer(scope, scopedIds(scope, block.participants), block.answers).length > 0,
   ).length;
+
+  // The other gap the plan should not be quiet about: things nobody has taken on. An ownerless activity
+  // is the one that does not happen, and it costs nothing to say so — which is why it is a count here
+  // and a name on the card rather than a badge on all twenty-nine of them.
+  const unowned = days.flatMap((day) => day.items ?? []).filter((item) => !item.owner).length;
 
   return (
     <>
@@ -174,6 +179,9 @@ export default async function BoardPage({
                       .join(", ")}.`}
                 {waitingBlocks
                   ? ` ${waitingBlocks} ${waitingBlocks === 1 ? "thing on the plan has" : "things on the plan have"} somebody who has not said whether they are in, so the money on those is still moving.`
+                  : ""}
+                {unowned
+                  ? ` ${unowned} ${unowned === 1 ? "thing has" : "things have"} nobody looking after them yet.`
                   : ""}
               </p>
 
@@ -441,6 +449,9 @@ function BlockCard({
   // so: an idea that quietly cost money would be a figure nobody could explain.
   const placed = from.day !== "pool";
   const where = `${from.day}-${from.index}`;
+  // Who is looking after it, as a person rather than an id — the card shows a name or says nobody has
+  // it, and the id is only ever for the form.
+  const owner = block.owner ? roster.find((person) => person.id === block.owner) : undefined;
 
   return (
     <article className="pl-block">
@@ -504,6 +515,50 @@ function BlockCard({
           <span className="pl-badge pl-badge-late">
             {time} is {rowName(mismatch).toLowerCase()}
           </span>
+        ) : null}
+
+        {/* Who is looking after it. A different question from who is IN it — everybody is in on the
+            boat and somebody has to book it — so it gets its own control rather than a line in the
+            who's-in form. A plan that names nobody has nobody to give the job to, and then this is not
+            offered at all: the app does not ask a question it has no answer for. */}
+        {roster.length ? (
+          <details className="pl-block-owner">
+            <summary
+              aria-label={
+                owner
+                  ? `${owner.name} is looking after ${block.label}. Change who`
+                  : `Nobody is looking after ${block.label} yet. Say who`
+              }
+            >
+              {owner ? owner.name : "Nobody looking after it"}
+            </summary>
+            <form action={setBlockOwner} className="pl-owner-form">
+              <input type="hidden" name="eventId" value={eventId} />
+              <input type="hidden" name="fromDay" value={from.day} />
+              <input type="hidden" name="fromIndex" value={from.index} />
+              <input type="hidden" name="block" value={block.id ?? ""} />
+              <div>
+                <label className="label" htmlFor={`owner-${where}`}>
+                  Looking after it
+                </label>
+                <select className="field" id={`owner-${where}`} name="owner" defaultValue={block.owner ?? ""}>
+                  <option value="">Nobody yet</option>
+                  {roster.map((person) => (
+                    <option key={person.id} value={person.id}>
+                      {person.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <button className="btn btn-sm btn-accent" type="submit" style={{ minHeight: 40 }}>
+                Save
+              </button>
+              <p className="text-sm text-muted" style={{ flex: "1 1 14rem", margin: 0 }}>
+                One person, because two owners is a meeting. It changes no money: whoever is looking
+                after it pays exactly what they were paying.
+              </p>
+            </form>
+          </details>
         ) : null}
       </div>
 

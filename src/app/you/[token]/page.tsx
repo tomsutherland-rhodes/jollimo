@@ -224,6 +224,10 @@ export default async function YouPage({ params, searchParams }: Params) {
       .map((item, j) => ({ index, j, item }))
       .filter(({ item }) => !onIt(item.participants)),
   );
+  // What the plan says this person is looking after — a different question from what they are in on.
+  const lookingAfter = days.flatMap(({ day, index }) =>
+    (day.items ?? []).map((item, j) => ({ item, j, index, day })).filter(({ item }) => item.owner === person.id),
+  );
 
   return frame(
     <>
@@ -257,6 +261,39 @@ export default async function YouPage({ params, searchParams }: Params) {
         <p className="card mb-6" style={{ borderColor: "var(--color-accent)" }}>
           {ERRORS[err]}
         </p>
+      ) : null}
+
+      {/* The other thing this page is for: what this person has taken on. Being in on something and
+          being the one who sorts it out are different jobs, and the plan keeps both — so the person
+          doing the sorting is told, on the page they were already sent. Read-only: who looks after what
+          is the organiser's call, and handing it back is a conversation rather than a button. */}
+      {lookingAfter.length ? (
+        <section className="card mb-6" id="looking-after">
+          <h2 className="display-md text-2xl mb-2">
+            You&apos;re looking after {lookingAfter.length === 1 ? "one thing" : `${lookingAfter.length} things`}
+          </h2>
+          <p className="text-ink-soft mb-2" style={{ maxWidth: "36rem" }}>
+            These are yours to sort out — booking it, bringing it, or chasing it. Everybody else is
+            still in on them, and this changes nobody&apos;s money.
+          </p>
+          <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
+            {lookingAfter.map(({ item, j, index, day }) => (
+              <li
+                key={`${index}-${j}`}
+                className="flex flex-wrap items-baseline gap-3"
+                style={{ padding: "0.5rem 0", borderTop: "1px solid var(--color-rule)" }}
+              >
+                <span className="text-sm text-muted" style={{ minWidth: "3.6rem" }}>
+                  {item.time || rowName(blockSlot(item))}
+                </span>
+                <span style={{ fontWeight: 650 }}>{item.label}</span>
+                <span className="text-sm text-muted">
+                  Day {index + 1} · {day.title}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
 
       {/* The agreement, at the person's own door. The same write as the button on The Plan. */}

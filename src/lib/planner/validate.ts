@@ -171,6 +171,24 @@ export function validatePack(pack: TripPack, opts: { slug?: string } = {}): Prob
     });
   };
 
+  /**
+   * Who is looking after a block, checked against the roster.
+   *
+   * An owner who is not on the trip is an error for the same reason a stranger's answer is: the page
+   * would show a name against the work while the roster says that person is not coming, and the plan
+   * would have nobody to chase. It costs no money either way, which is exactly why it has to be said
+   * out loud rather than noticed later.
+   */
+  const checkOwner = (where: string, owner?: string) => {
+    if (!owner) return;
+    if (participantUniverse.size && !participantUniverse.has(owner)) {
+      error(where, `The person looking after this is not on the trip roster ("${owner}").`);
+    }
+    if (!hasRoster) {
+      warn(where, "This line names somebody to look after it, but the pack has no roster, so nobody can be shown as on the job.");
+    }
+  };
+
   /* ------------------------------------------------------------------ money */
   const anyCost =
     days.some(
@@ -233,6 +251,7 @@ export function validatePack(pack: TripPack, opts: { slug?: string } = {}): Prob
       }
       checkScope(`days[${i}].items[${j}].participants`, it.participants);
       checkAnswers(`days[${i}].items[${j}].answers`, it.answers);
+      checkOwner(`days[${i}].items[${j}].owner`, it.owner);
       if (it.kind && !(VALID_KINDS as readonly string[]).includes(it.kind)) {
         badKinds.push(`day ${n}: "${it.kind}"`);
       }

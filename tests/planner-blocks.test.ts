@@ -10,6 +10,7 @@ import {
   rowName,
   slotForTime,
   withAnswer,
+  withOwner,
   withScope,
   withTime,
   type BlockRef,
@@ -394,6 +395,63 @@ describe("when a block is, and the row that follows", () => {
       why: "moved",
     });
     expect(withTime(pack(), { day: 9, index: 0 }, "19:00")).toEqual({ ok: false, why: "no-block" });
+  });
+});
+
+/* ------------------------------------------------------------- who looks after it */
+
+describe("who is looking after a block", () => {
+  it("attaches a name, and moves nothing", () => {
+    const before = pack();
+    const done = withOwner(before, { day: 1, index: 1 }, "p3", "id-Wine tasting");
+    if (!done.ok) throw new Error(`refused: ${done.why}`);
+
+    expect(done.owner).toBe("p3");
+    expect(done.block.owner).toBe("p3");
+    // Still the same day, the same row, the same people, the same price: an owner is a pair of hands.
+    expect(done.pack.days[1].items?.[1].slot).toBe(before.days[1].items?.[1].slot);
+    expect(done.pack.days[1].items?.[1].participants).toEqual(before.days[1].items?.[1].participants);
+    expect(done.pack.days[1].items?.[1].cost).toBe(before.days[1].items?.[1].cost);
+  });
+
+  it("changes no money at all, which is the promise the form makes on its face", () => {
+    const before = buildTrip(pack());
+    const done = withOwner(pack(), { day: 1, index: 1 }, "p3", "id-Wine tasting");
+    if (!done.ok) throw new Error(`refused: ${done.why}`);
+    const after = buildTrip(done.pack);
+
+    expect(after.perPerson).toBe(before.perPerson);
+    expect(after.totalGroup).toBe(before.totalGroup);
+    expect(computeBudget(after).byParticipant).toEqual(computeBudget(before).byParticipant);
+  });
+
+  it("takes the name off again, because somebody dropping out is a real thing", () => {
+    const withOne = withOwner(pack(), { day: 1, index: 1 }, "p3", "id-Wine tasting");
+    if (!withOne.ok) throw new Error(`refused: ${withOne.why}`);
+    const cleared = withOwner(withOne.pack, { day: 1, index: 1 }, "", "id-Wine tasting");
+    if (!cleared.ok) throw new Error(`refused: ${cleared.why}`);
+
+    expect(cleared.block.owner).toBeUndefined();
+    expect(cleared.pack.days[1].items?.[1].owner).toBeUndefined();
+  });
+
+  it("refuses when the block at that position is not the one the form was drawn for", () => {
+    const rearranged = moved(pack(), { day: 1, index: 0 }, { day: "pool" });
+    expect(withOwner(rearranged, { day: 1, index: 0 }, "p1", "id-The long walk")).toEqual({
+      ok: false,
+      why: "moved",
+    });
+    expect(withOwner(pack(), { day: 9, index: 0 }, "p1")).toEqual({ ok: false, why: "no-block" });
+  });
+
+  it("refuses an owner who is not coming, rather than showing a name the roster denies", () => {
+    const stranger = withOwner(pack(), { day: 1, index: 1 }, "somebody-else", "id-Wine tasting");
+    if (!stranger.ok) throw new Error(`refused: ${stranger.why}`);
+    const messages = validatePack(stranger.pack)
+      .filter((problem) => problem.level === "error")
+      .map((problem) => problem.message)
+      .join("\n");
+    expect(messages).toContain("not on the trip roster");
   });
 });
 

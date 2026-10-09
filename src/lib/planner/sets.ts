@@ -67,6 +67,9 @@ export function removeParticipant(pack: TripPack, participantId: string): TripPa
     rosterModel: "sets-v1",
     party: { participantIds: participants.map((person) => person.id) },
     agreed: pack.agreed?.filter((id) => id !== participantId),
+    agreedBy: pack.agreedBy
+      ? Object.fromEntries(Object.entries(pack.agreedBy).filter(([id]) => id !== participantId))
+      : undefined,
     groups: pack.groups?.map((group) => ({
       ...group,
       participantIds: group.participantIds.filter((id) => id !== participantId),
@@ -77,7 +80,14 @@ export function removeParticipant(pack: TripPack, participantId: string): TripPa
     days: pack.days.map((day) => ({
       ...day,
       lodging: day.lodging ? { ...day.lodging, participants: pruneSet(day.lodging.participants) } : undefined,
-      items: day.items?.map((item) => ({ ...item, participants: pruneSet(item.participants) })),
+      items: day.items?.map((item) => ({
+        ...item,
+        participants: pruneSet(item.participants),
+        // Whoever was looking after it is gone, so nothing is looking after it. Leaving their id on the
+        // block would say a person who is not coming is still on the job — the same reason their
+        // agreement goes with them.
+        ...(item.owner === participantId ? { owner: undefined } : {}),
+      })),
     })),
     packing: pack.packing?.map((category) => ({
       ...category,

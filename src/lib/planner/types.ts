@@ -115,6 +115,18 @@ export interface TripItem {
    * because it is the person's own: see answeredIds() in money.ts.
    */
   answers?: Record<string, BlockAnswer>;
+  /**
+   * The person looking after this block, by participant id.
+   *
+   * Who is ON a thing and who is RESPONSIBLE for it are different questions and both matter: everybody
+   * is in on the boat, and somebody has to book it. ONE person, because two owners is a meeting rather
+   * than a holiday — and a participant id rather than a name, so renaming somebody does not orphan
+   * their responsibilities.
+   *
+   * It has nothing to do with money. An owner is a pair of hands, not a payer: assigning one moves no
+   * figure in the budget, and there is a test that says so.
+   */
+  owner?: string;
   /** Which part of the day it sits in. Omitted means the day, with no time of its own. */
   slot?: Slot;
   /** Drives the timeline dot, and the budget category when `cat` is absent. */

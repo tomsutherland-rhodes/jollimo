@@ -19,7 +19,7 @@ import {
   targetFromForm,
   withMoneyCategories,
 } from "@/lib/planner/edit";
-import { locateBlock, moveBlockInPack, newBlockId, poolOf, withScope, withTime } from "@/lib/planner/blocks";
+import { locateBlock, moveBlockInPack, newBlockId, poolOf, withOwner, withScope, withTime } from "@/lib/planner/blocks";
 import { viewerParticipant, withAgreement } from "@/lib/planner/sets";
 import type { TripDay, TripItem, TripPack } from "@/lib/planner/types";
 
@@ -288,6 +288,32 @@ export async function setBlockTime(formData: FormData): Promise<void> {
 
   const { pack } = await openForEdit(eventId);
   const outcome = withTime(pack, ref, String(formData.get("time") ?? ""), String(formData.get("block") ?? ""));
+  if (!outcome.ok) redirect(`${board(eventId)}?err=${outcome.why}`);
+
+  await savePlan(eventId, outcome.pack);
+  revalidatePath(board(eventId));
+  redirect(board(eventId));
+}
+
+/* ------------------------------------------------------------- who looks after it */
+
+/**
+ * Who is looking after one thing on the plan.
+ *
+ * The owner is a pair of hands rather than a payer, so this saves the block and nothing else: no money
+ * moves, no scope changes, and the block stays where it is. A blank means nobody, which is a real
+ * answer — somebody dropping out leaves their blocks needing somebody else.
+ *
+ * Like every other block edit, the id the form was drawn with rides along, so a stale page cannot put
+ * somebody's name on whatever has been moved into that position since.
+ */
+export async function setBlockOwner(formData: FormData): Promise<void> {
+  const eventId = String(formData.get("eventId") ?? "");
+  const ref = refFromForm(formData);
+  if (!ref) redirect(`${board(eventId)}?err=no-block`);
+
+  const { pack } = await openForEdit(eventId);
+  const outcome = withOwner(pack, ref, String(formData.get("owner") ?? ""), String(formData.get("block") ?? ""));
   if (!outcome.ok) redirect(`${board(eventId)}?err=${outcome.why}`);
 
   await savePlan(eventId, outcome.pack);
