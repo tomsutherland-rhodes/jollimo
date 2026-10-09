@@ -1,6 +1,7 @@
+import type { ReactNode } from "react";
 import { isShared, itemBasis, lodgingBasis } from "@/lib/planner/money";
 import { citySpan } from "@/lib/planner/summary";
-import type { Trip, TripItem } from "@/lib/planner/types";
+import type { Trip, TripDay, TripItem } from "@/lib/planner/types";
 import { DayControls } from "./DayControls";
 import { Badge, PageHero, Note } from "./shell";
 
@@ -10,8 +11,22 @@ import { Badge, PageHero, Note } from "./shell";
 // from a hardcoded table of four kinds. It now comes from the pack's own category of the same name,
 // so "transport" is the same hue in the timeline as in the donut. A pack that names no such
 // category falls back to a neutral dot rather than to a colour that means nothing.
+//
+// `dayEditor` is the second: this page can edit. It is a FUNCTION the page hands in rather than a
+// component imported here, so this file stays presentational and knows nothing about actions — and it
+// is called per day, so the form for a day sits inside that day rather than in a panel somewhere else.
+// The disclosure is closed, so a printed or shared itinerary is still an itinerary.
 
-export function Itinerary({ trip }: { trip: Trip }) {
+export function Itinerary({
+  trip,
+  dayEditor,
+  openDay,
+}: {
+  trip: Trip;
+  dayEditor?: (day: TripDay, index: number) => ReactNode;
+  /** The day whose form should be open on arrival — the one somebody just saved. */
+  openDay?: number | null;
+}) {
   const C = trip.copy;
 
   const dotColour = (it: TripItem) =>
@@ -58,7 +73,7 @@ export function Itinerary({ trip }: { trip: Trip }) {
                 </div>
               ) : null}
 
-              <article className="pl-day" data-day={n}>
+              <article className="pl-day" data-day={n} id={`day-${n}`}>
                 <header className="pl-day-head">
                   <div className="pl-day-num">
                     <small>DAY</small>
@@ -119,6 +134,16 @@ export function Itinerary({ trip }: { trip: Trip }) {
                       })}
                     </ul>
                   )}
+
+                  {dayEditor ? (
+                    // Open on the day somebody has just saved. A save re-renders this page, and a
+                    // `<details>` that closed itself every time would make "add a thing, then fill it
+                    // in" two separate jobs — so the server decides, from the day in the address.
+                    <details className="pl-change no-print" open={openDay === n}>
+                      <summary>Change this day</summary>
+                      <div style={{ marginTop: "1rem" }}>{dayEditor(day, i)}</div>
+                    </details>
+                  ) : null}
                 </div>
 
                 <footer className="pl-day-foot">

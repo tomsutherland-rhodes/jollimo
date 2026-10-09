@@ -58,6 +58,33 @@ function dayAt(pack: TripPack, index: number): TripDay | null {
   return index >= 0 && index < days.length ? days[index] : null;
 }
 
+/**
+ * Where a save should send the person afterwards, or null when the form did not say.
+ *
+ * The same day form is used by the editor and by the itinerary, so it cannot decide this for itself: a
+ * save on the itinerary that landed in the editor would be the page throwing the reader out of the
+ * place they were working. The form says where it came from, and only a path of this site is honoured.
+ */
+function cameFrom(formData: FormData): string | null {
+  const asked = String(formData.get("back") ?? "").trim();
+  return asked.startsWith("/") ? asked : null;
+}
+
+/**
+ * Where saving a day lands: the day, on the page it was saved from.
+ *
+ * `?day=` as well as `#day-` because they do different jobs. The anchor scrolls to the day; the query
+ * is what the itinerary reads to open that day's form again. Without it, a page re-render closes the
+ * form somebody is working in — which turns "add a thing, then fill it in" into two jobs and a
+ * scroll hunt — and a redirect to the page you are already on can drop an anchor entirely.
+ */
+function backToDay(formData: FormData, eventId: string, index: number): string {
+  const day = index + 1;
+  const back = cameFrom(formData);
+  if (!back) return `${edit(eventId)}#day-${day}`;
+  return `${back}${back.includes("?") ? "&" : "?"}day=${day}#day-${day}`;
+}
+
 /** Save one day: its words, where you sleep, and everything on it. */
 export async function saveDay(formData: FormData) {
   const eventId = String(formData.get("eventId") ?? "");
@@ -71,7 +98,7 @@ export async function saveDay(formData: FormData) {
   days[index] = dayFromForm(formData, current);
 
   await savePlan(eventId, { ...pack, days });
-  redirect(`${edit(eventId)}#day-${index + 1}`);
+  redirect(backToDay(formData, eventId, index));
 }
 
 /**
@@ -101,7 +128,7 @@ export async function addItem(formData: FormData) {
   });
 
   await savePlan(eventId, { ...pack, days });
-  redirect(`${edit(eventId)}#day-${index + 1}`);
+  redirect(backToDay(formData, eventId, index));
 }
 
 /** Another day at the end, and the event's last day moved out to meet it. */
@@ -133,7 +160,9 @@ export async function deleteDay(formData: FormData) {
     { ...pack, days: days.length ? days : [blankDay("First base", 1)] },
     { endDate: endDateFor(event.date, count) },
   );
-  redirect(edit(eventId));
+  // No anchor: the day that was deleted is not there to scroll to, so this lands at the top of
+  // wherever the person was — the editor, or the itinerary they were reading.
+  redirect(cameFrom(formData) ?? edit(eventId));
 }
 
 /**

@@ -17,16 +17,27 @@ import type { Row, Store, TableName, Where } from "./types";
 
 type Database = { [T in TableName]: Row<T>[] };
 
-let database: Database | null = null;
+// THE DATA LIVES ON globalThis, and that is not a trick for its own sake.
+//
+// `next dev` gives routes their own module registries, so a module-level store can be one store PER
+// ROUTE — a page that reads an event and the action that writes it looking at two different fixtures,
+// a save that appears to work and is gone by the next navigation, and a reset route that resets a copy
+// nothing else is using. That is the same reason the deleted product kept its local mode in a FILE on
+// disk, and the same reason Prisma clients are parked on globalThis in development. One process, one
+// store, whichever module graph asks for it.
+const KEY = "__jollimoMemoryStore";
+
+type Holder = typeof globalThis & { [KEY]?: Database };
 
 function db(): Database {
-  if (!database) database = seed() as Database;
-  return database;
+  const holder = globalThis as Holder;
+  if (!holder[KEY]) holder[KEY] = seed() as Database;
+  return holder[KEY];
 }
 
 /** Back to the fixture. The dev-only reset route calls this so one test is not the next test's start. */
 export function resetMemoryStore(): void {
-  database = seed() as Database;
+  (globalThis as Holder)[KEY] = seed() as Database;
 }
 
 function matches<T extends TableName>(row: Row<T>, where: Where<T>): boolean {
