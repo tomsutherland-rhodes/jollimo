@@ -8,11 +8,14 @@ import {
   poolOf,
   rowName,
   slotForTime,
+  withAnswer,
   withScope,
   type BlockRef,
   type BlockTarget,
 } from "@/lib/planner/blocks";
 import { computeBudget } from "@/lib/planner/budget";
+import { itemShares } from "@/lib/planner/money";
+import { scopeFor } from "@/lib/planner/sets";
 import { buildTrip } from "@/lib/planner/trip";
 import { validatePack } from "@/lib/planner/validate";
 import type { TripItem, TripPack } from "@/lib/planner/types";
@@ -313,6 +316,73 @@ describe("who a block is for", () => {
     expect(sum(after)).toBeCloseTo(sum(before), 6);
     expect(after.p4).toBeGreaterThan(before.p4);
     expect(after.p1).toBeLessThan(before.p1);
+  });
+});
+
+/* ------------------------------------------------------------------ answering */
+
+describe("one person's answer about one block", () => {
+  it("writes the answer where the block sits, and leaves everything else alone", () => {
+    const before = pack();
+    const done = withAnswer(before, { day: 1, index: 1 }, "p3", { in: false, by: "self" }, "id-Wine tasting");
+    if (!done.ok) throw new Error(`refused: ${done.why}`);
+
+    expect(done.pack.days[1].items?.[1].answers).toEqual({ p3: { in: false, by: "self" } });
+    expect(done.label).toBe("Wine tasting");
+    // The block it was not about is untouched, and the pack it was given is not modified in place.
+    expect(done.pack.days[1].items?.[0].answers).toBeUndefined();
+    expect(before.days[1].items?.[1].answers).toBeUndefined();
+  });
+
+  it("REFUSES when the block at that position is not the one the form was drawn for", () => {
+    // This is the guard that matters: a press link is answered on a phone days later, and the organiser
+    // may have rearranged the plan in between. Somebody's "no" must not land on whatever is there now.
+    const rearranged = moved(pack(), { day: 1, index: 0 }, { day: "pool" });
+    const done = withAnswer(rearranged, { day: 1, index: 0 }, "p3", { in: false, by: "self" }, "id-The long walk");
+    expect(done).toEqual({ ok: false, why: "moved" });
+  });
+
+  it("answers about the room by its day, because there is one room a day and no id to check", () => {
+    const withRoom = pack({
+      days: [
+        {
+          city: "First base",
+          title: "Friday",
+          items: [block("Arrive")],
+          lodging: { place: "The cottage", cost: 900, basis: "once" },
+        },
+      ],
+    });
+    const done = withAnswer(withRoom, { day: 0, lodging: true }, "p2", { in: true, by: "proxy" });
+    if (!done.ok) throw new Error(`refused: ${done.why}`);
+    expect(done.label).toBe("The cottage");
+    expect(done.pack.days[0].lodging?.answers).toEqual({ p2: { in: true, by: "proxy" } });
+  });
+
+  it("refuses a block, or a room, that is not there", () => {
+    expect(withAnswer(pack(), { day: 9, index: 0 }, "p1", { in: true, by: "self" })).toEqual({
+      ok: false,
+      why: "no-block",
+    });
+    expect(withAnswer(pack(), { day: 0, lodging: true }, "p1", { in: true, by: "self" })).toEqual({
+      ok: false,
+      why: "no-block",
+    });
+  });
+
+  it("carries the answer through to the money", () => {
+    const done = withAnswer(pack(), { day: 1, index: 1 }, "p1", { in: false, by: "self" }, "id-Wine tasting");
+    if (!done.ok) throw new Error(`refused: ${done.why}`);
+
+    // The wine is 300 shared between the four. With Sage out of it the three who are left pay 100 each
+    // and she pays none of it — which is the whole point of her answer.
+    const wine = done.pack.days[1].items?.[1];
+    if (!wine) throw new Error("the wine went missing");
+    expect(itemShares({ ...wine, cost: 300, basis: "once" }, scopeFor(done.pack))).toEqual({
+      p2: 100,
+      p3: 100,
+      p4: 100,
+    });
   });
 });
 

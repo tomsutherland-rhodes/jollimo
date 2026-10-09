@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { computeBudget, groupBudgets, scalingRows } from "@/lib/planner/budget";
-import { dayShare, headcount, isShared, itemBasis, lodgingBasis, participantShares, perPersonShare, scopedParticipantIds } from "@/lib/planner/money";
+import { answeredIds, dayShare, headcount, isShared, itemBasis, itemShares, lodgingBasis, participantShares, perPersonShare, scopedParticipantIds, stillToAnswer } from "@/lib/planner/money";
 import { buildTrip } from "@/lib/planner/trip";
 import { errorsOnly, validatePack } from "@/lib/planner/validate";
 import type { TripPack } from "@/lib/planner/types";
-import { addParticipants, allMembers, consensusOf, intersectMembers, membershipOf, removeParticipant, resolveMembers, resizeRoster, selectedMembers, subtractMembers, unionMembers, viewerParticipant } from "@/lib/planner/sets";
+import { addParticipants, allMembers, consensusOf, intersectMembers, membershipOf, removeParticipant, resolveMembers, resizeRoster, scopeFor, selectedMembers, subtractMembers, unionMembers, viewerParticipant, withAgreement } from "@/lib/planner/sets";
 
 // Who pays what.
 //
@@ -571,6 +571,150 @@ describe("breakaway budgets for named groups", () => {
   });
 });
 
+/* ------------------------------------------------------------------ who's in
+ *
+ * A proposal and an answer are two different facts. The plan says who a thing is FOR — the room is for
+ * the two of them — and each person says whether they are in. The answer wins, because it is theirs.
+ * These are the money's half of that: what happens to a figure when somebody answers.
+ */
+
+describe("what people say about their own place on a block", () => {
+  const named = (over: Partial<TripPack> = {}): TripPack =>
+    pack({
+      friends: 1,
+      you: 1,
+      rosterModel: "sets-v1",
+      participants: [
+        { id: "tom", name: "Tom" },
+        { id: "sage", name: "Sage" },
+      ],
+      party: { participantIds: ["tom", "sage"] },
+      ...over,
+    });
+
+  const withDinner = (answers?: Record<string, { in: boolean; by: "self" | "proxy" }>): TripPack =>
+    named({
+      days: [
+        {
+          city: "Cape Town",
+          title: "Day one",
+          items: [{ label: "Dinner", cost: 300, kind: "food", cat: "fun", answers }],
+          lodging: { place: "Hotel", cost: 2000, basis: "once" },
+        },
+      ],
+    });
+
+  it("changes nothing at all until somebody answers", () => {
+    // The bargain every backwards-compatible thing in this app makes: a plan written before people
+    // could answer behaves exactly as it did.
+    const one = withDinner();
+    const T = buildTrip(one);
+    expect(itemShares({ cost: 300, label: "Dinner" }, scopeFor(one))).toEqual({ tom: 300, sage: 300 });
+    expect(T.perPerson).toBe(1300);
+  });
+
+  it("takes somebody out of a cost when they say they are out", () => {
+    const packWith = withDinner({ sage: { in: false, by: "self" } });
+    const T = buildTrip(packWith);
+    // Sage is out of the dinner, so Tom pays it alone. The number that matters is that the money
+    // follows the answer rather than the proposal.
+    expect(
+      itemShares({ cost: 300, label: "Dinner", answers: { sage: { in: false, by: "self" } } }, scopeFor(packWith)),
+    ).toEqual({ tom: 300 });
+    // 1000 of the room each, 300 of dinner for Tom alone.
+    expect(computeBudget(T).byParticipant.tom).toBe(1300);
+    expect(computeBudget(T).byParticipant.sage).toBe(1000);
+  });
+
+  it("puts somebody in a cost nobody proposed them for, when they say they are in", () => {
+    // The other direction of the same rule. A thing proposed for Tom alone, and Sage says she is in:
+    // she is in, and the money splits.
+    const dinnerForTom = named({
+      days: [
+        {
+          city: "Cape Town",
+          title: "Day one",
+          items: [
+            {
+              label: "Dinner",
+              cost: 300,
+              kind: "food",
+              cat: "fun",
+              basis: "once",
+              participants: { participantIds: ["tom"] },
+              answers: { sage: { in: true, by: "self" } },
+            },
+          ],
+        },
+      ],
+    });
+    const shares = itemShares(
+      {
+        label: "Dinner",
+        cost: 300,
+        basis: "once",
+        participants: { participantIds: ["tom"] },
+        answers: { sage: { in: true, by: "self" } },
+      },
+      scopeFor(dinnerForTom),
+    );
+    expect(shares).toEqual({ tom: 150, sage: 150 });
+  });
+
+  it("is what was proposed plus what people put themselves in for, minus the outs", () => {
+    const scope = scopeFor(named());
+    const answers = { tom: { in: true, by: "self" as const }, sage: { in: false, by: "self" as const } };
+
+    expect(answeredIds(scope, ["tom", "sage"], answers)).toEqual(["tom"]);
+    // Proposed for Tom alone: Sage's "out" is about a thing she was never on, so it changes nothing.
+    expect(answeredIds(scope, ["tom"], answers)).toEqual(["tom"]);
+    // Nothing proposed at all, and somebody says they are in: they are on it. The rule runs both ways.
+    expect(answeredIds(scope, [], { sage: { in: true, by: "self" } })).toEqual(["sage"]);
+    // And an empty answer set is the proposal, unchanged — the old behaviour, exactly.
+    expect(answeredIds(scope, ["sage"], {})).toEqual(["sage"]);
+  });
+
+  it("ignores an answer from somebody who is not on the trip", () => {
+    // A stale id from a roster that changed must not conjure a share for somebody who is not coming.
+    const ghost = withDinner({ ghost: { in: true, by: "self" } });
+    const shares = itemShares(
+      { label: "Dinner", cost: 300, answers: { ghost: { in: true, by: "self" } } },
+      scopeFor(ghost),
+    );
+    expect(Object.keys(shares)).toEqual(["tom", "sage"]);
+  });
+
+  it("says who it is still waiting on, and counts a proxy's answer as an answer", () => {
+    const scope = scopeFor(named());
+    const proposed = ["tom", "sage"];
+    expect(stillToAnswer(scope, proposed, undefined)).toEqual(["tom", "sage"]);
+    expect(stillToAnswer(scope, proposed, { tom: { in: true, by: "proxy" } })).toEqual(["sage"]);
+    // Somebody who answered about a block they were not proposed for is not "waiting" on it.
+    expect(stillToAnswer(scope, ["tom"], { sage: { in: true, by: "self" } })).toEqual(["tom"]);
+  });
+
+  it("keeps a proxy's answer distinguishable from the person's own", () => {
+    // The plan is allowed to say "Sage is out, and Sage said so" — and to say when it was somebody
+    // holding her link instead. That is the whole reason an answer is an object.
+    const theirs = withDinner({ sage: { in: false, by: "self" } });
+    const byProxy = withDinner({ sage: { in: false, by: "proxy" } });
+    expect(errorsOnly(validatePack(theirs))).toEqual([]);
+    expect(errorsOnly(validatePack(byProxy))).toEqual([]);
+    expect(theirs.days?.[0].items?.[0].answers?.sage.by).toBe("self");
+    expect(byProxy.days?.[0].items?.[0].answers?.sage.by).toBe("proxy");
+  });
+
+  it("refuses an answer from somebody outside the roster, the same way money never lands nowhere", () => {
+    const messages = (p: TripPack) => errorsOnly(validatePack(p)).map((problem) => problem.message).join("\n");
+    // answeredIds() ignores a stranger, so nothing would LOOK wrong — the answer would simply count
+    // for nothing while the page appeared to have recorded it. That is why this is an error.
+    expect(messages(withDinner({ ghost: { in: true, by: "self" } }))).toContain("outside the trip roster");
+    expect(messages(withDinner({ sage: { in: true, by: "somebody" as "self" } }))).toContain(
+      "nobody can be said to have given",
+    );
+  });
+});
+
 /* ------------------------------------------------------------------ the agreement
  *
  * The plan is settled when everybody named on it has agreed, and the itinerary publishes only
@@ -595,7 +739,25 @@ describe("the agreement", () => {
     });
 
   it("settles a plan that names nobody, because there is nobody to ask", () => {
-    expect(consensusOf(pack())).toEqual({ settled: true, agreed: [], waiting: [] });
+    expect(consensusOf(pack())).toEqual({ settled: true, agreed: [], waiting: [], agreedBy: {} });
+  });
+
+  it("remembers that an agreement came through somebody's link rather than from the person", () => {
+    // The plan is allowed to say "everybody has agreed" and, when asked, "Sage's came from Tom".
+    const theirs = withAgreement(named(), "sage", true, "proxy");
+    expect(consensusOf(theirs).agreedBy.sage).toBe("proxy");
+    expect(consensusOf(withAgreement(named(), "sage", true)).agreedBy.sage).toBe("self");
+
+    // Taking it back takes the attribution with it, so a stale "by proxy" cannot outlive the agreement.
+    const back = withAgreement(theirs, "sage", false, "proxy");
+    expect(consensusOf(back).agreedBy.sage).toBeUndefined();
+    expect(back.agreed).toEqual([]);
+  });
+
+  it("refuses an agreement for somebody who is not on the plan at all", () => {
+    // withAgreement is the single write behind both doors, so this is where a stranger is stopped.
+    const untouched = withAgreement(named(), "ghost", true);
+    expect(untouched.agreed ?? []).toEqual([]);
   });
 
   it("waits on everybody named, and only on them", () => {

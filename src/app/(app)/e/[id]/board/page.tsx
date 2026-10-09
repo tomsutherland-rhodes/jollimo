@@ -6,11 +6,12 @@ import { openForEdit } from "@/lib/planner/edit";
 import { ROWS, blockSlot, blocksIn, poolOf, rowName, slotForTime } from "@/lib/planner/blocks";
 import { tripFor } from "@/lib/planner/fromEvent";
 import { eventMetadata } from "@/lib/planner/meta";
-import { itemCost } from "@/lib/planner/money";
+import { itemCost, scopedIds, stillToAnswer } from "@/lib/planner/money";
 import { consensusOf, rosterFor, scopeFor, viewerParticipant } from "@/lib/planner/sets";
+import { pressPath } from "@/lib/planner/press";
 import { eventPath, moduleFor } from "@/lib/modules";
 import { getSession } from "@/lib/auth";
-import type { Trip, TripDay, TripItem, TripParticipant } from "@/lib/planner/types";
+import type { BlockAnswer, ParticipantSet, Trip, TripDay, TripItem, TripParticipant } from "@/lib/planner/types";
 import { addToPool, agreePlan, forgetBlock, moveBlock, setBlockScope, withdrawAgreement } from "../edit/actions";
 
 // The Plan: the heartbeat of the event.
@@ -73,6 +74,16 @@ export default async function BoardPage({
   const session = await getSession();
   const viewer = session ? viewerParticipant(pack, session.email) : null;
 
+  // The other half of the press, and the half the people coming serve themselves: a block the plan has
+  // somebody down for, where that person has not said whether they are in. Until they do, the money on
+  // it is still moving — which is why this is on the page rather than in a report somewhere.
+  const answerable: { participants?: ParticipantSet; answers?: Record<string, BlockAnswer> }[] = days.flatMap(
+    (day) => [...(day.items ?? []), ...(day.lodging ? [day.lodging] : [])],
+  );
+  const waitingBlocks = answerable.filter(
+    (block) => stillToAnswer(scope, scopedIds(scope, block.participants), block.answers).length > 0,
+  ).length;
+
   return (
     <>
       <EventTabs event={event} mod={mod} current="board" />
@@ -111,18 +122,45 @@ export default async function BoardPage({
         {roster.length ? (
           <Section
             title="Is this the plan?"
-            desc="The itinerary prints when everybody coming has agreed to it here. The press is your own — nobody agrees for you — and you can take it back while the plan still moves."
+            desc="The itinerary prints when everybody coming has agreed to it here. The press is your own — nobody agrees for you, and you can take it back while the plan still moves. Send each person their own link below and they can answer from their phone, with no account to make."
           >
             <div className="card">
               <ul className="flex flex-col gap-3 mb-4">
                 {roster.map((person) => {
                   const isAgreed = consensus.agreed.includes(person.id);
+                  const link = pressPath(event.id, person.id);
                   return (
                     <li key={person.id} className="flex items-baseline gap-3 flex-wrap">
                       <span className={`pl-badge ${isAgreed ? "pl-badge-accent" : ""}`}>
                         {isAgreed ? "Agreed" : "Waiting"}
                       </span>
                       <span className="font-semibold">{person.name}</span>
+                      {consensus.agreedBy[person.id] === "proxy" ? (
+                        <span className="text-sm text-muted">
+                          agreed through their link, not by them
+                        </span>
+                      ) : null}
+
+                      {/* Their own link. This is how the press is served: one link, one page, and no
+                          account to make — which is the difference between asking people and asking
+                          them to sign up first. There is no link when the deployment has no secret to
+                          sign one with, in which case this says nothing rather than something broken. */}
+                      {link ? (
+                        <details className="ml-auto" style={{ minWidth: "10rem" }}>
+                          <summary className="text-sm text-muted" style={{ cursor: "pointer" }}>
+                            Their link
+                          </summary>
+                          <p className="text-sm mt-2 mb-1" style={{ wordBreak: "break-all" }}>
+                            <code>{link}</code>
+                          </p>
+                          <p className="text-sm text-muted" style={{ maxWidth: "28rem" }}>
+                            Send it to {person.name} however you talk to them. It opens one page — their
+                            own answers, and nothing else about the trip. If they would rather somebody
+                            answered for them, send them <code>{link}?as=proxy</code> instead, and the
+                            plan records that it was not their own press.
+                          </p>
+                        </details>
+                      ) : null}
                     </li>
                   );
                 })}
@@ -134,6 +172,9 @@ export default async function BoardPage({
                   : `${consensus.agreed.length} of ${roster.length} have agreed. The itinerary is waiting on ${consensus.waiting
                       .map((id) => roster.find((person) => person.id === id)?.name ?? id)
                       .join(", ")}.`}
+                {waitingBlocks
+                  ? ` ${waitingBlocks} ${waitingBlocks === 1 ? "thing on the plan has" : "things on the plan have"} somebody who has not said whether they are in, so the money on those is still moving.`
+                  : ""}
               </p>
 
               <div className="flex gap-3 flex-wrap items-center">

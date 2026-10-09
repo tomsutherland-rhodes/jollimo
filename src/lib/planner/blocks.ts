@@ -1,4 +1,4 @@
-import { isSlot, type Slot, type TripItem, type TripPack } from "./types";
+import { isSlot, type BlockAnswer, type Slot, type TripItem, type TripLodging, type TripPack } from "./types";
 
 // Blocks, rows and the one operation that moves one.
 //
@@ -81,6 +81,61 @@ function replaceBlock(pack: TripPack, ref: BlockRef, block: TripItem): TripPack 
 }
 
 export type ScopeOutcome = { ok: true; pack: TripPack; block: TripItem } | { ok: false; why: "no-block" };
+
+/**
+ * Where a person's answer is going: a block on a day, a block in the tray, or the room on a day.
+ *
+ * The room is not a block in the tray or in a row — it hangs off the day — but "are you sleeping here"
+ * is a who's-in question like any other, so it is addressed by the same kind of reference.
+ */
+export type AnswerRef = BlockRef | { day: number; lodging: true };
+
+export type AnswerOutcome =
+  | { ok: true; pack: TripPack; block: TripItem | TripLodging; label: string }
+  | { ok: false; why: "no-block" | "moved" };
+
+/**
+ * One person's answer about one block, written where the block sits.
+ *
+ * `expectId` is the id the form was rendered with. A press link is answered on a phone, minutes or
+ * days after the page was drawn, and the plan may have been rearranged in between — so a form that
+ * says "block 3 on day 2" can be pointing at a different thing by the time it arrives. When the id at
+ * that position is not the id the form claims, this REFUSES rather than writing somebody's "yes" onto
+ * whatever happens to be there now. A position with no id at either end is allowed: a plan written
+ * before blocks had ids is the one case where position is all there is.
+ */
+export function withAnswer(
+  pack: TripPack,
+  ref: AnswerRef,
+  participantId: string,
+  answer: BlockAnswer,
+  expectId?: string,
+): AnswerOutcome {
+  // A room is addressed by its day alone, and needs no id to be unambiguous: there is one room per day,
+  // so "the room on day 3" cannot come to mean a different room between the render and the press.
+  if ("lodging" in ref) {
+    const day = (pack.days ?? [])[ref.day];
+    const lodging = day?.lodging;
+    if (!lodging) return { ok: false, why: "no-block" };
+
+    const next: TripLodging = { ...lodging, answers: { ...(lodging.answers ?? {}), [participantId]: answer } };
+    return {
+      ok: true,
+      block: next,
+      label: lodging.place || `the room on day ${ref.day + 1}`,
+      pack: { ...pack, days: (pack.days ?? []).map((d, i) => (i === ref.day ? { ...d, lodging: next } : d)) },
+    };
+  }
+
+  const found = locateBlock(pack, ref);
+  if (!found) return { ok: false, why: "no-block" };
+  // The form says which block it was drawn for. A block that has an id and is not that one has moved
+  // into this position since; a block with no id at all means the plan was rewritten underneath it.
+  if (expectId && found.block.id !== expectId) return { ok: false, why: "moved" };
+
+  const next: TripItem = { ...found.block, answers: { ...(found.block.answers ?? {}), [participantId]: answer } };
+  return { ok: true, block: next, label: next.label, pack: replaceBlock(pack, ref, next) };
+}
 
 /**
  * Who a block is for, set.

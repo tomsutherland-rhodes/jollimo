@@ -20,7 +20,7 @@ import {
   withMoneyCategories,
 } from "@/lib/planner/edit";
 import { locateBlock, moveBlockInPack, newBlockId, poolOf, withScope } from "@/lib/planner/blocks";
-import { viewerParticipant } from "@/lib/planner/sets";
+import { viewerParticipant, withAgreement } from "@/lib/planner/sets";
 import type { TripDay, TripItem, TripPack } from "@/lib/planner/types";
 
 // The editor's actions.
@@ -370,7 +370,7 @@ export async function agreePlan(formData: FormData): Promise<void> {
   const person = session ? viewerParticipant(pack, session.email) : null;
   if (!person) redirect(`${board(eventId)}?err=consensus`);
 
-  await savePlan(eventId, { ...pack, agreed: [...new Set([...(pack.agreed ?? []), person.id])] });
+  await savePlan(eventId, withAgreement(pack, person.id, true));
   revalidatePath(board(eventId));
   redirect(board(eventId));
 }
@@ -384,7 +384,7 @@ export async function withdrawAgreement(formData: FormData): Promise<void> {
   const person = session ? viewerParticipant(pack, session.email) : null;
   if (!person) redirect(`${board(eventId)}?err=consensus`);
 
-  await savePlan(eventId, { ...pack, agreed: (pack.agreed ?? []).filter((id) => id !== person.id) });
+  await savePlan(eventId, withAgreement(pack, person.id, false));
   revalidatePath(board(eventId));
   redirect(board(eventId));
 }

@@ -276,6 +276,43 @@ export interface Consensus {
   agreed: string[];
   /** The participant ids still to agree. */
   waiting: string[];
+  /**
+   * Who gave each agreement, where it was given through somebody's press link rather than by the
+   * person. Absent means the person themselves, which is what every agreement made on The Plan is.
+   */
+  agreedBy: Record<string, "self" | "proxy">;
+}
+
+/**
+ * One person's agreement given, or taken back.
+ *
+ * The press has two doors — the button on The Plan, for somebody signed in, and the person's own press
+ * link, for somebody who may have no account at all — and both must write the same thing. So the write
+ * lives here rather than in either action, for the same reason every other plan edit does.
+ *
+ * A stranger's agreement is dropped rather than stored: `agreed` is a set of roster ids, and an id
+ * that is on nobody's row would sit in the list looking like a consensus. validate.ts calls that an
+ * error; this makes it impossible to write in the first place.
+ */
+export function withAgreement(
+  pack: TripPack,
+  participantId: string,
+  agreed: boolean,
+  by: "self" | "proxy" = "self",
+): TripPack {
+  const named = Array.isArray(pack.participants) ? pack.participants : null;
+  if (!named || !named.some((person) => person.id === participantId)) return pack;
+
+  const current = pack.agreed ?? [];
+  const agreedBy = { ...(pack.agreedBy ?? {}) };
+  if (agreed) agreedBy[participantId] = by;
+  else delete agreedBy[participantId];
+
+  return {
+    ...pack,
+    agreed: agreed ? [...new Set([...current, participantId])] : current.filter((id) => id !== participantId),
+    agreedBy,
+  };
 }
 
 /**
@@ -288,14 +325,21 @@ export interface Consensus {
  */
 export function consensusOf(pack: TripPack): Consensus {
   const named = Array.isArray(pack.participants) ? pack.participants : null;
-  if (!named) return { settled: true, agreed: [], waiting: [] };
+  if (!named) return { settled: true, agreed: [], waiting: [], agreedBy: {} };
 
   const namedIds = new Set(named.map((person) => person.id));
   const agreed = [...new Set(pack.agreed ?? [])].filter((id) => namedIds.has(id));
   const agreedSet = new Set(agreed);
   const waiting = named.filter((person) => !agreedSet.has(person.id)).map((person) => person.id);
 
-  return { settled: waiting.length === 0, agreed, waiting };
+  // Only the agreements that counted keep their attribution: an entry for somebody who is no longer on
+  // the roster is not an answer to anything, and the page asks this map about people, not about ids.
+  const agreedBy: Record<string, "self" | "proxy"> = {};
+  agreed.forEach((id) => {
+    agreedBy[id] = pack.agreedBy?.[id] === "proxy" ? "proxy" : "self";
+  });
+
+  return { settled: waiting.length === 0, agreed, waiting, agreedBy };
 }
 
 /**

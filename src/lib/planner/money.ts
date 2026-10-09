@@ -1,4 +1,4 @@
-import type { ItemBasis, ParticipantSet, TripDay, TripItem, TripLodging } from "./types";
+import type { BlockAnswer, ItemBasis, ParticipantSet, TripDay, TripItem, TripLodging } from "./types";
 
 // What a cost comes to for one person.
 //
@@ -159,9 +159,69 @@ export function scopedIds(scope: PartyScope, set?: ParticipantSet): string[] {
   return scopedParticipantIds(scope.partyIds, set);
 }
 
+/**
+ * The people actually ON a block: who it was proposed for, and what they have said about it.
+ *
+ * Two facts, deliberately kept apart. The plan says who a thing is FOR — the room is for four, the
+ * taxi is for three, the dinner is for everybody — and that is the organiser's business. What each
+ * person says about their own place is theirs, and it WINS: somebody who says out is out whatever the
+ * plan proposed, and somebody who says in is in even if nobody put them there. That is what "who's in
+ * is served by the person" means in money.
+ *
+ * With no answers at all this is exactly scopedIds(), which is what makes every plan written before
+ * anybody could answer behave precisely as it did — the same bargain the plan agreement makes.
+ *
+ * An answer from outside the party is ignored rather than counted: somebody who is not on the trip has
+ * no share to confirm, and a stale id from a roster that changed must not conjure one.
+ */
+export function answeredIds(
+  scope: PartyScope,
+  proposed: readonly string[],
+  answers?: Record<string, BlockAnswer>,
+): string[] {
+  const party = new Set(scope.partyIds);
+  const out = new Set<string>();
+  const putThemselvesIn: string[] = [];
+
+  for (const [id, answer] of Object.entries(answers ?? {})) {
+    if (!party.has(id)) continue;
+    if (answer?.in) putThemselvesIn.push(id);
+    else out.add(id);
+  }
+
+  const ids = new Set<string>();
+  proposed.forEach((id) => {
+    if (party.has(id) && !out.has(id)) ids.add(id);
+  });
+  putThemselvesIn.forEach((id) => ids.add(id));
+  return [...ids];
+}
+
+/**
+ * The people a block is proposed for who have said nothing yet.
+ *
+ * This is the number the organiser is waiting on, and the one the plan shows rather than deciding for
+ * them. Somebody who has answered about a block they were NOT proposed for is not counted here either
+ * way: they have said their piece, and what they said was "in", which answeredIds() has already taken.
+ */
+export function stillToAnswer(
+  scope: PartyScope,
+  proposed: readonly string[],
+  answers?: Record<string, BlockAnswer>,
+): string[] {
+  const answered = new Set(Object.keys(answers ?? {}));
+  const seen = new Set<string>();
+  return proposed.filter((id) => {
+    if (!scope.partyIds.includes(id) || answered.has(id) || seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+}
+
 /** What each participant pays of one item. Empty when nobody is on it. */
 export function itemShares(item: TripItem, scope: PartyScope): Record<string, number> {
-  return participantShares(item.cost, scopedIds(scope, item.participants), {
+  const onIt = answeredIds(scope, scopedIds(scope, item.participants), item.answers);
+  return participantShares(item.cost, onIt, {
     basis: item.basis,
     allocation: item.allocation,
   });
@@ -170,7 +230,8 @@ export function itemShares(item: TripItem, scope: PartyScope): Record<string, nu
 /** What each participant pays of a room. */
 export function lodgingShares(lodging: TripLodging | undefined, scope: PartyScope): Record<string, number> {
   if (!lodging) return {};
-  return participantShares(lodging.cost, scopedIds(scope, lodging.participants), {
+  const inIt = answeredIds(scope, scopedIds(scope, lodging.participants), lodging.answers);
+  return participantShares(lodging.cost, inIt, {
     basis: lodging.basis,
     allocation: lodging.allocation,
   });

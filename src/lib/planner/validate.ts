@@ -1,4 +1,4 @@
-import { SLOTS, type TripItem, type TripPack } from "./types";
+import { SLOTS, type BlockAnswer, type TripItem, type TripPack } from "./types";
 import { slotForTime } from "./blocks";
 
 // What a pack must get right, as a function rather than as assertions buried in a test file.
@@ -145,6 +145,32 @@ export function validatePack(pack: TripPack, opts: { slug?: string } = {}): Prob
     }
   };
 
+  /**
+   * What people have said about their own place on a block.
+   *
+   * An answer keyed by somebody who is not on the trip is an error rather than a warning, because
+   * answeredIds() ignores it: the plan would hold a person's "yes" that counts for nothing, and the
+   * money would quietly disagree with the page that looks like it recorded it. That is the one thing
+   * this app refuses to do with money — see the same rule on `agreed`.
+   */
+  const checkAnswers = (where: string, answers?: Record<string, BlockAnswer>) => {
+    if (!answers) return;
+    if (participantUniverse.size) {
+      const strangers = Object.keys(answers).filter((id) => !participantUniverse.has(id));
+      if (strangers.length) {
+        error(where, `An answer here is from somebody outside the trip roster (${strangers.join(", ")}).`);
+      }
+    }
+    Object.entries(answers).forEach(([id, answer]) => {
+      if (typeof answer?.in !== "boolean") {
+        error(where, `${id} has an answer that is neither in nor out.`);
+      }
+      if (answer?.by !== "self" && answer?.by !== "proxy") {
+        error(where, `${id} has an answer nobody can be said to have given: "${answer?.by}".`);
+      }
+    });
+  };
+
   /* ------------------------------------------------------------------ money */
   const anyCost =
     days.some(
@@ -178,6 +204,7 @@ export function validatePack(pack: TripPack, opts: { slug?: string } = {}): Prob
       );
     }
     checkScope(`days[${i}].lodging.participants`, d.lodging?.participants);
+    checkAnswers(`days[${i}].lodging.answers`, d.lodging?.answers);
     (d.items || []).forEach((it, j) => {
       if (!it.label) error(`days[${i}].items[${j}]`, `Day ${n} item ${j + 1} has no label.`);
       if (it.cost != null && typeof it.cost !== "number") {
@@ -205,6 +232,7 @@ export function validatePack(pack: TripPack, opts: { slug?: string } = {}): Prob
         );
       }
       checkScope(`days[${i}].items[${j}].participants`, it.participants);
+      checkAnswers(`days[${i}].items[${j}].answers`, it.answers);
       if (it.kind && !(VALID_KINDS as readonly string[]).includes(it.kind)) {
         badKinds.push(`day ${n}: "${it.kind}"`);
       }

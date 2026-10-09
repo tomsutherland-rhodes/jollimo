@@ -75,6 +75,18 @@ export interface TripCategory {
   source?: CategorySource;
 }
 
+/**
+ * What one person said about being in on one block.
+ *
+ * `in` is the answer and `by` is who gave it — them, or somebody they handed their link to. The
+ * distinction is why this is an object rather than a boolean: a plan that says "Sage is out" should be
+ * able to say whether Sage said so, because a proxy's "no" is a different fact from the person's.
+ */
+export interface BlockAnswer {
+  in: boolean;
+  by: "self" | "proxy";
+}
+
 export interface TripItem {
   /**
    * Stable identity, minted when a block is first saved and kept for as long as it exists.
@@ -95,6 +107,14 @@ export interface TripItem {
   participants?: ParticipantSet;
   /** Equal divides a shared total over the participant set; per-person charges each member the amount. */
   allocation?: CostAllocation;
+  /**
+   * What each person has said about their own place on this block, by participant id.
+   *
+   * A proposal and an answer are two different facts and the plan keeps both: `participants` says who
+   * the thing is FOR — the room is for four — and this says who has confirmed it. The answer wins,
+   * because it is the person's own: see answeredIds() in money.ts.
+   */
+  answers?: Record<string, BlockAnswer>;
   /** Which part of the day it sits in. Omitted means the day, with no time of its own. */
   slot?: Slot;
   /** Drives the timeline dot, and the budget category when `cat` is absent. */
@@ -113,6 +133,8 @@ export interface TripLodging {
   participants?: ParticipantSet;
   /** Equal divides the whole stay price over its participants; per-person charges each one. */
   allocation?: CostAllocation;
+  /** Who has confirmed they are sleeping here. A room is a who's-in question like any other. */
+  answers?: Record<string, BlockAnswer>;
 }
 
 export interface TripDay {
@@ -332,6 +354,14 @@ export interface TripPack {
    * off the roster takes it with them.
    */
   agreed?: string[];
+  /**
+   * Who gave each agreement: the person, or somebody holding their press link.
+   *
+   * Same distinction as BlockAnswer.by, and for the same reason — a plan that says "everybody has
+   * agreed" should be able to say which of them agreed through somebody else. Absent means self, which
+   * is what every agreement given before this existed was.
+   */
+  agreedBy?: Record<string, "self" | "proxy">;
   fromCity?: string;
   toCity?: string;
   currency?: TripCurrency;
