@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { EventTabs } from "@/components/planner/EventTabs";
 import { Itinerary } from "@/components/planner/Itinerary";
-import { openEvent } from "@/lib/events";
+import { Note } from "@/components/planner/shell";
+import { openEvent, isForOthers } from "@/lib/events";
 import { storedPlan, tripFor } from "@/lib/planner/fromEvent";
 import { eventMetadata } from "@/lib/planner/meta";
 import { consensusOf, rosterFor } from "@/lib/planner/sets";
@@ -31,8 +32,13 @@ export default async function ItineraryPage({ params }: { params: Promise<{ id: 
   const mod = moduleFor(event.module);
   const pack = storedPlan(event);
   const consensus = consensusOf(pack);
+  // Held until the last agreement — but only when the plan is OURS to agree. An event being arranged
+  // for other people is never held: those people never signed up to this app, and an artifact the
+  // organiser cannot open because a guest ignored a link is the app holding the work hostage. What
+  // they have said so far is said on the page instead, in a line that does not print.
+  const forOthers = isForOthers(event);
 
-  if (!consensus.settled) {
+  if (!consensus.settled && !forOthers) {
     const roster = Array.isArray(pack.participants) ? rosterFor(pack) : [];
     const names = (ids: string[]) =>
       ids.map((participantId) => roster.find((person) => person.id === participantId)?.name ?? participantId);
@@ -59,10 +65,18 @@ export default async function ItineraryPage({ params }: { params: Promise<{ id: 
     );
   }
 
-  // Settled: the plan as it was agreed, ready to read and print.
+  // Settled, or being arranged for other people: the plan as it stands, ready to read and print.
   return (
     <>
       <EventTabs event={event} mod={mod} current="itinerary" />
+      {forOthers && !consensus.settled ? (
+        <div className="pl-wrap no-print" style={{ paddingTop: "1.4rem" }}>
+          <Note tone="info">
+            {consensus.agreed.length} of {pack.participants?.length ?? 0} have agreed to this so far.
+            Nobody has to for you to share it — this line stays off the printed page.
+          </Note>
+        </div>
+      ) : null}
       <Itinerary trip={tripFor(event)} />
     </>
   );

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Budget } from "@/components/planner/Budget";
 import { EventTabs } from "@/components/planner/EventTabs";
+import { isForOthers } from "@/lib/events";
 import { travelPage } from "@/lib/planner/eventPage";
 import { eventMetadata } from "@/lib/planner/meta";
 import { saveBudget } from "../edit/actions";
@@ -103,7 +104,7 @@ export default async function BudgetPage({ params }: { params: Promise<{ id: str
   return (
     <>
       <EventTabs event={event} mod={mod} current="budget" />
-      <Budget trip={trip} numbers={numbers} />
+      <Budget trip={trip} numbers={numbers} forOthers={isForOthers(event)} />
     </>
   );
 }

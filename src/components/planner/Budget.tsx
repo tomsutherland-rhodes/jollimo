@@ -14,7 +14,7 @@ import { Bar, Donut, Kv, Legend, Note, PageHero, Section, StatCard, Table } from
 // the target stat card, the per-category target markers and the "heavy day" badges are all absent
 // rather than showing zeroes, because a target of nothing is not a target.
 
-export function Budget({ trip, numbers }: { trip: Trip; numbers?: ReactNode }) {
+export function Budget({ trip, numbers, forOthers }: { trip: Trip; numbers?: ReactNode; forOthers?: boolean }) {
   const C = trip.copy;
   const b = computeBudget(trip);
   const cols = tableColumns(trip);
@@ -33,7 +33,25 @@ export function Budget({ trip, numbers }: { trip: Trip; numbers?: ReactNode }) {
   // their own. Empty when the plan names no groups, which is why the section is not shown then.
   const groups = groupBudgets(trip, b);
 
-  const heroLede = (
+  // WHAT THE HEADLINE IS DEPENDS ON WHO THE EVENT IS FOR — the money's half of the first question.
+  // Planning it together, the figure everybody argues about is the per-person one ("can we do this for
+  // R2,500 each"). Arranging it FOR other people, the figure that matters is what the whole thing costs
+  // whoever is paying ("this trip is R12,400"). One ledger answers both; only the axis changes, and the
+  // per-person figure is still on every stat card and in every table below.
+  const headline = forOthers
+    ? `${trip.money(b.groupTotal)} in total`
+    : `${trip.money(b.total)} per person`;
+
+  const heroLede = forOthers ? (
+    <>
+      Everything counted: flights, rooms, food, activities, transport
+      {trip.bufferPerDay
+        ? `, and a ${trip.money(trip.bufferPerDay)}-a-day buffer for the things nobody predicts`
+        : ""}
+      . {b.people === 1 ? "One person" : `${b.people} people`}, which is {trip.money(b.total)} each.
+      {trip.target ? ` Target was ${trip.money(b.target)} each.` : ""}
+    </>
+  ) : (
     <>
       {trip.bufferPerDay
         ? `Everything counted: flights, rooms, food, activities, transport, and a ${trip.money(
@@ -46,7 +64,7 @@ export function Budget({ trip, numbers }: { trip: Trip; numbers?: ReactNode }) {
 
   return (
     <>
-      <PageHero eyebrow="The money" title={`${trip.money(b.total)} per person`} lede={heroLede} />
+      <PageHero eyebrow="The money" title={headline} lede={heroLede} />
 
       <div className="pl-wrap" style={{ paddingTop: "1.8rem" }}>
         {trip.target ? (

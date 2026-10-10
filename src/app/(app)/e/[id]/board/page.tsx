@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { EventTabs } from "@/components/planner/EventTabs";
 import { BoardCanvas, DraggableBlock, DraggablePerson, DroppableRow } from "@/components/planner/board-drag";
 import { PageHero, Section } from "@/components/planner/shell";
+import { isForOthers } from "@/lib/events";
 import { openForEdit } from "@/lib/planner/edit";
 import { ROWS, blockSlot, blocksIn, poolOf, rowName, slotForTime } from "@/lib/planner/blocks";
 import { tripFor } from "@/lib/planner/fromEvent";
@@ -71,6 +72,9 @@ export default async function BoardPage({
   // showing its working.
   const roster = Array.isArray(pack.participants) ? rosterFor(pack) : [];
   const consensus = consensusOf(pack);
+  // Arranging it FOR other people: agreement becomes information rather than a gate, because the people
+  // it would wait on never signed up to this app and cannot be made to press anything.
+  const forOthers = isForOthers(event);
   const session = await getSession();
   const viewer = session ? viewerParticipant(pack, session.email) : null;
 
@@ -127,7 +131,11 @@ export default async function BoardPage({
         {roster.length ? (
           <Section
             title="Is this the plan?"
-            desc="The itinerary prints when everybody coming has agreed to it here. The press is your own — nobody agrees for you, and you can take it back while the plan still moves. Send each person their own link below and they can answer from their phone, with no account to make."
+            desc={
+              forOthers
+                ? "You are arranging this for other people, so the itinerary is yours to share whenever you are ready. Sending somebody their link below lets them answer for themselves, and what they say is recorded — but nothing waits on them."
+                : "The itinerary prints when everybody coming has agreed to it here. The press is your own — nobody agrees for you, and you can take it back while the plan still moves. Send each person their own link below and they can answer from their phone, with no account to make."
+            }
           >
             <div className="card">
               <ul className="flex flex-col gap-3 mb-4">
@@ -172,11 +180,13 @@ export default async function BoardPage({
               </ul>
 
               <p className="text-sm text-muted mb-4">
-                {consensus.settled
-                  ? "Everybody has agreed. This is the plan, and the itinerary is ready to print."
-                  : `${consensus.agreed.length} of ${roster.length} have agreed. The itinerary is waiting on ${consensus.waiting
-                      .map((id) => roster.find((person) => person.id === id)?.name ?? id)
-                      .join(", ")}.`}
+                {forOthers
+                  ? `${consensus.agreed.length} of ${roster.length} have agreed so far. Nothing waits on anybody — the itinerary below is ready whenever you are.`
+                  : consensus.settled
+                    ? "Everybody has agreed. This is the plan, and the itinerary is ready to print."
+                    : `${consensus.agreed.length} of ${roster.length} have agreed. The itinerary is waiting on ${consensus.waiting
+                        .map((id) => roster.find((person) => person.id === id)?.name ?? id)
+                        .join(", ")}.`}
                 {waitingBlocks
                   ? ` ${waitingBlocks} ${waitingBlocks === 1 ? "thing on the plan has" : "things on the plan have"} somebody who has not said whether they are in, so the money on those is still moving.`
                   : ""}
@@ -186,9 +196,12 @@ export default async function BoardPage({
               </p>
 
               <div className="flex gap-3 flex-wrap items-center">
-                {consensus.settled ? (
+                {/* Ours: printing waits for the last agreement, because the plan is ours to agree. Theirs:
+                    the button is simply there. An artifact the organiser cannot produce because one
+                    guest never opened a link is the app holding the work hostage. */}
+                {consensus.settled || forOthers ? (
                   <a className="btn btn-accent" href={eventPath(event.id, "itinerary")}>
-                    Print the itinerary
+                    {forOthers ? "Open the itinerary" : "Print the itinerary"}
                   </a>
                 ) : null}
 
@@ -213,12 +226,22 @@ export default async function BoardPage({
 
               {!viewer ? (
                 <p className="text-sm text-muted mt-3">
-                  There is no press here for you: agreeing belongs to the people coming, and it
-                  finds them by the email on their roster row. Put your address on your row on the{" "}
-                  <a href={`/e/${event.id}/people#who`} style={{ fontWeight: 650 }}>
-                    People page
-                  </a>{" "}
-                  and it is yours.
+                  {forOthers ? (
+                    <>
+                      There is no press here for you — and there does not need to be. You are arranging
+                      this for other people, so the plan is yours to arrange and theirs to answer if you
+                      send them a link. Nothing on this page waits for you to be on the list.
+                    </>
+                  ) : (
+                    <>
+                      There is no press here for you: agreeing belongs to the people coming, and it
+                      finds them by the email on their roster row. Put your address on your row on the{" "}
+                      <a href={`/e/${event.id}/people#who`} style={{ fontWeight: 650 }}>
+                        People page
+                      </a>{" "}
+                      and it is yours.
+                    </>
+                  )}
                 </p>
               ) : null}
             </div>

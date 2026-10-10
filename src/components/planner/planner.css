@@ -462,3 +462,27 @@
 }
 .pl-owner-form .field { min-height: 40px; font-size: 0.9rem; }
 .pl-owner-form .label { font-size: 0.72rem; }
+
+/* The first question on the way in.
+ *
+ * Two taps that decide what the rest of the app means ¡ª is this for us, or am I arranging it for other
+ * people? Drawn as cards rather than a select, because a choice this consequential should look like one
+ * and should be reachable by a thumb: the whole card is the label, the radio inside it is the state, and
+ * it needs no script to work.
+ */
+.pl-choice {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 14px;
+  background: var(--color-surface);
+  cursor: pointer;
+  min-height: 44px;
+}
+.pl-choice:hover { border-color: var(--color-rule-strong); }
+.pl-choice:has(input:checked) { border-color: var(--color-accent); background: var(--color-accent-soft); }
+.pl-choice input { margin-top: 0.25rem; }
+.pl-choice strong { display: block; margin-bottom: 0.15rem; }
+.pl-choice span span { display: block; line-height: 1.45; }

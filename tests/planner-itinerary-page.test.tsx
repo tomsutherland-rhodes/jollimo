@@ -80,13 +80,14 @@ const PLAN = {
   ],
 };
 
-async function render(data: unknown): Promise<string> {
+async function render(data: unknown, audience = "us"): Promise<string> {
   h.event = {
     id: "e1",
     accountId: "acct-1",
     name: "Christmas in Shanghai",
     module: "travel",
     type: "travel",
+    audience,
     date: "2026-12-24",
     endDate: "2026-12-25",
     days: 2,
@@ -103,6 +104,19 @@ async function render(data: unknown): Promise<string> {
 }
 
 describe("the itinerary, held and printed", () => {
+  it("is never held when the event is being arranged FOR other people", async () => {
+    // The first question on the way in, and the failure it fixes: an artifact the organiser cannot
+    // produce because a guest never opened a link is the app holding the work hostage. Those people
+    // never signed up, so their silence may inform — it may not withhold.
+    const shown = await render(PLAN, "them");
+
+    expect(shown).not.toContain("Not printed yet");
+    expect(shown).toContain("Christmas Eve");
+    // What they have said so far is still said, in a line that stays off the printed page.
+    expect(shown).toContain("0 of 4 have agreed to this so far");
+    expect(shown).toContain("Nobody has to for you to share it");
+  });
+
   it("is not printed while anybody coming has yet to agree", async () => {
     const shown = await render(PLAN);
     expect(shown).toContain("Not printed yet");

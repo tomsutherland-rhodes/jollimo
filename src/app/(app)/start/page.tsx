@@ -55,9 +55,39 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
       <h1 className="display text-5xl md:text-6xl mb-6">What is it?</h1>
 
       <div className="max-w-xl">
-        <Note lead="Four things.">Change any of it later.</Note>
+        <Note lead="Five things.">One tap to say who it is for, four to fill in. Change any of it later.</Note>
 
         <form action={startEvent} className="flex flex-col gap-5 mt-8">
+          {/* THE FIRST QUESTION, and the one that changes what the event means rather than what it
+              contains: is this for us, or am I arranging it for other people? Two taps, no typing —
+              friction here would be paid by everybody, and the answer decides who may press and
+              whose money the figures are. */}
+          <fieldset>
+            <legend className="label mb-2">Who is this for?</legend>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="pl-choice">
+                <input type="radio" name="audience" value="us" defaultChecked />
+                <span>
+                  <strong>For us</strong>
+                  <span className="text-sm text-muted">
+                    Me and the people coming. We plan it together, and everybody says what they are in.
+                  </span>
+                </span>
+              </label>
+
+              <label className="pl-choice">
+                <input type="radio" name="audience" value="them" />
+                <span>
+                  <strong>For other people</strong>
+                  <span className="text-sm text-muted">
+                    I am arranging it for them — a school trip, a party for somebody else. I can send
+                    them a link to answer, but nothing waits on them.
+                  </span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
           <div>
             <label className="label" htmlFor="name">
               Name
@@ -68,7 +98,6 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
               name="name"
               placeholder="Gran&rsquo;s 80th"
               autoComplete="off"
-              autoFocus
               required
             />
           </div>
@@ -122,8 +151,10 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
         </form>
 
         <div className="mt-10">
-          <Why label="Why four things?">
-            A name, a date and a rough number of people is enough. From that I work out the days, what it
+          <Why label="Why five things?">
+            One tap to say whether this is for you and the people coming, or something you are
+            arranging for other people — that changes who can answer and what the figures mean. Then a
+            name, a date and a rough number of people, which is enough to work out the days, what it
             costs, who is doing what and what to bring. Everything else can be filled in any time, and
             nothing here is fixed.
           </Why>

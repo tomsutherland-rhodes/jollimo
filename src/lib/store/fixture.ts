@@ -105,6 +105,8 @@ const EVENT: Event = {
   accountId: ACCOUNT_ID,
   name: "A weekend away",
   type: "travel",
+  // Planned together — what every event in the table is until somebody says otherwise.
+  audience: "us",
   date: "2026-11-27",
   endDate: "2026-11-29",
   place: "Cape Town",

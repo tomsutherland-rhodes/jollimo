@@ -1,8 +1,11 @@
 import type { TripCopy } from "./types";
 
 // Generic wording. A pack overrides any of it via `copy`, and every string here can carry a token:
-// {name} {friend} {slug} {days} {nights} {people} {friendCount} {from} {to} {range} {year} {symbol}
-// {currencyName} {buffer} {target} {categories}.
+// {name} {friend} {slug} {days} {nights} {daysWord} {nightsWord} {people} {friendCount} {from} {to}
+// {range} {year} {symbol} {currencyName} {buffer} {target} {categories}.
+//
+// {daysWord} and {nightsWord} are the number's noun — "1 day", "2 days" — for sentences that follow the
+// number with a word. {days} alone is what a sentence that does not need one should use.
 //
 // A port of the prototype's DEFAULT_COPY, word for word. The voice is the prototype's and it is
 // deliberately plain: it explains rather than instructs, and it never says "simply".
@@ -16,7 +19,7 @@ export const DEFAULT_COPY: TripCopy = {
   },
   overview: {
     eyebrow: "A trip for {friend}",
-    lede: "{days} days, {nights} nights. Costs are per person.",
+    lede: "{days} {daysWord}, {nights} {nightsWord}. Costs are per person.",
     weatherTitle: "When you are going",
     weatherNote: "",
     summaryTitle: "The shape of the trip",

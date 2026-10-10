@@ -45,7 +45,11 @@ export const DEFAULT_CATEGORIES: TripCategory[] = [
 export function buildTrip(pack: TripPack): Trip {
   const slug = pack.slug;
   const name = pack.name || "Trip";
-  const friendName = pack.friendName || "friend";
+  // The person the trip is "for", when the pack names one. Falling back to the literal word "friend"
+  // put "A TRIP FOR FRIEND" at the top of every plan that had not named anybody — a template showing
+  // through on the first line a reader meets. "us" is true of every trip this app makes, and reads as
+  // English in the deck's own sentence: "A trip for us".
+  const friendName = pack.friendName || "us";
 
   // Who is coming, and who the money is divided between.
   //
@@ -171,6 +175,12 @@ export function buildTrip(pack: TripPack): Trip {
     slug,
     days: String(totalDays),
     nights: String(nights),
+    // The same numbers with their noun attached. A one-day event was reading "1 days, 0 nights" on the
+    // line under its own title — on a brand-new event, which is the first screen anybody sees. A deck
+    // that wants the bare number still has {days} and {nights}; these are for the sentence that follows
+    // the number with a word.
+    daysWord: totalDays === 1 ? "day" : "days",
+    nightsWord: nights === 1 ? "night" : "nights",
     people: String(people),
     friendCount: String(friends),
     from: pack.fromCity || "",

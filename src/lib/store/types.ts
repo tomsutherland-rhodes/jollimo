@@ -40,6 +40,12 @@ export interface Event {
   name: string;
   /** The module that owns this event. The column is called `type`. */
   type: string;
+  /**
+   * Who the event is for. Migration 0033. ABSENT MEANS "us", which is what every row was before the
+   * column existed and what the column's own default says — so a row read from a database that has not
+   * had the migration is not a row this app has to refuse.
+   */
+  audience?: string;
   /** First day, YYYY-MM-DD. */
   date: string;
   /** Last day, inclusive. The same as `date` for a single-day event. */

@@ -20,6 +20,15 @@ export interface PlannerEvent {
   name: string;
   /** Which event type owns it. Empty while none is registered. */
   module: string;
+  /**
+   * Who it is for: "us" is me and the people coming, planning it together; "them" is me arranging it
+   * FOR other people, who may never open this app at all.
+   *
+   * ABSENT MEANS "us" — the same default the column carries and the same answer for every event that
+   * existed before the question did. Read it through isForOthers() rather than comparing it, so there
+   * is one place that decides what absent means.
+   */
+  audience?: Audience;
   /** YYYY-MM-DD. A calendar date, not an instant. */
   date: string;
   /** Last day inclusive, so a one-day event has endDate === date and runs for 1 day. */
@@ -35,12 +44,29 @@ export interface PlannerEvent {
   createdAt: string;
 }
 
+/**
+ * Who an event is for.
+ *
+ * Two values and no third, deliberately. "Am I coming myself?" is a fact about the roster — a teacher
+ * leading a school trip is on the list *and* arranging it for other people — so it is not a third
+ * state here, and the app never has to reconcile the two.
+ */
+export type Audience = "us" | "them";
+
+/** True when this event is being arranged FOR other people rather than planned together. */
+export function isForOthers(event: { audience?: Audience } | null | undefined): boolean {
+  return event?.audience === "them";
+}
+
 export function toPlannerEvent(row: Event): PlannerEvent {
   const endDate = row.endDate || row.date;
   return {
     id: row.id,
     name: row.name,
     module: row.type,
+    // A row written before the column existed — or by anything that does not know about it — is ours,
+    // which is what every event in the table was until migration 0033.
+    audience: row.audience === "them" ? "them" : "us",
     date: row.date,
     endDate,
     days: Math.max(1, dayCountBetween(row.date, endDate)),
@@ -125,6 +151,11 @@ export interface NewEvent {
    * it with moduleFor() before getting here.
    */
   module: string;
+  /**
+   * Who it is for. Omitted means "us", which is what every event made before the question existed is
+   * — and what the create form will say for you when there is only one answer to give.
+   */
+  audience?: Audience;
   /** Last day inclusive. Defaults to the first day, which is a one-day event. */
   endDate?: string;
   place?: string;
@@ -154,6 +185,8 @@ export async function createEvent(input: NewEvent): Promise<PlannerEvent> {
     name: input.name,
     // The module, in the column called type.
     type: input.module,
+    // Who it is for. A caller that does not ask gets "us", which is the old behaviour exactly.
+    audience: input.audience === "them" ? "them" : "us",
     date: input.date,
     endDate,
     place: input.place ?? "",
