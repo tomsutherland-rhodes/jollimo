@@ -486,3 +486,23 @@
 .pl-choice input { margin-top: 0.25rem; }
 .pl-choice strong { display: block; margin-bottom: 0.15rem; }
 .pl-choice span span { display: block; line-height: 1.45; }
+
+/* The board on a phone.
+ *
+ * It was a row of 290px columns with a horizontal scroll, which on a 390px screen shows one column and
+ * a sliver of the next ¡ª a planning surface that only works on a laptop, for people who plan on
+ * laptops. Below this width the columns STACK: the tray first, then each day as its own full-width
+ * card, with the parts of the day (Anytime, Morning, Afternoon, Evening) as labelled sections inside
+ * it. Same markup, same rows, same drag targets ¡ª the matrix is a wide-screen luxury, not the model.
+ *
+ * The rule it follows is the one in PRODUCT.md: the tool works on the device real people hold.
+ */
+@media (max-width: 900px) {
+  .pl-board { display: block; overflow-x: visible; padding: 0.2rem 0 0.9rem; }
+  .pl-board-col,
+  .pl-board-col.is-tray { flex: none; width: auto; margin-bottom: 1.1rem; }
+  .pl-board-col.is-tray .pl-board-rows { margin-bottom: 0.4rem; }
+  /* A row inside a stacked day reads as a section, so its label earns the top of the section. */
+  .pl-board-col .pl-row { padding: 0.6rem 0.7rem 0.7rem; }
+  .pl-board-col .pl-row-head { font-size: 0.72rem; }
+}

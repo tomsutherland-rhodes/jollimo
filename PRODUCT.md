@@ -1,0 +1,55 @@
+# What Jollimo is
+
+A **planning tool**. Not a document, not a presentation, not a product you sign up for and admire.
+You open it and you work: arrange the days, decide who is in on what, know what it costs, hand out the
+parts. Everything else in the app is either the work or the output of it.
+
+Written down because it is the tie-breaker for every decision below it, and because it has already
+been lost once — this file exists so the next person (or the next session) does not have to rediscover
+it from the code.
+
+## Three rules
+
+**1. Tool first.** The planning surface is the product. When something has to give, it is the reading
+surface — the Overview, the printed itinerary, the front page — that waits. A plan nobody can arrange
+is not improved by a beautiful page describing it.
+
+**2. Easy to start, hard core to use.** These are not in tension; they belong to different phases, and
+both are requirements.
+
+- *Easy to start:* three fields, one tap, a seeded plan, and no account for the people you are
+  arranging for. The first five minutes decide whether a real person ever sees the second five.
+- *Hard core to use:* fast, dense, exact, forgiving. The money is per person down to the cent and it
+  is asserted, not hoped for. Depth where the work is — not friction everywhere, and never a form where
+  a press would do.
+
+The failure mode to watch for is "hard core" collapsing into **more forms**, and "easy" collapsing into
+**less truth**. Neither is allowed.
+
+**3. Output comes last.** The itinerary, the print styles, the packing list and the budget page are
+what the tool *produces*. They must be correct and readable, and they must never be the reason the
+working surface is unfinished.
+
+## Two audiences, and it is the first question
+
+Every event is either **for us** — me and the people coming, planning it together — or **for other
+people**, who are being arranged for and who may never open this app at all. The way in asks this
+before anything else because it decides who may press, whose money the figures are, and what gate the
+output waits on.
+
+Not a third state: whether the organiser is *on* the trip is a fact about the roster, not a mode.
+
+## What that means in practice
+
+- A change to the working surface beats a change to a reading surface, every time, when they compete.
+- The tool works on the device real people hold. A planning surface that only works on a laptop is a
+  planning surface for people who plan on laptops.
+- Every action has a way back. A tool that punishes a misfire is a tool people use timidly.
+- Plain words, exact numbers. "Who's in", "looking after it", "each" — and a figure that is right.
+- No accounts for participants, no enterprise ceremony, no dashboards about the planning rather than
+  the plan.
+
+## Deliberately not
+
+Not a marketplace, not a booking engine, not a social network, not a replacement for the group chat
+the trip already lives in. It arranges a thing and hands out the parts; the talking happens elsewhere.
