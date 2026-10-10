@@ -5,6 +5,10 @@ import type { ReactNode } from "react";
 import { signOut } from "@/app/actions";
 import { Logo } from "@/components/Logo";
 import { getSession } from "@/lib/auth";
+// The planner's own stylesheet, at the level of the whole signed-in app rather than of one event's
+// pages. It was imported by e/[id]/layout.tsx, which meant every `pl-` class used anywhere else —
+// the event list, the way in, the first question's cards — silently had no rules behind it.
+import "@/components/planner/planner.css";
 
 // Everything you can only see signed in.
 //

@@ -4,6 +4,7 @@ import { getSession } from "@/lib/auth";
 import { dayLabel, daysToGo, longDate, shortDate, todayISO } from "@/lib/dates";
 import { eventsFor } from "@/lib/events";
 import { moduleFor } from "@/lib/modules";
+import { plural } from "@/lib/planner/summary";
 
 // My events — where everybody lands, always.
 //
@@ -58,7 +59,7 @@ export default async function EventsPage() {
                     </span>
                     <span className="text-sm text-muted">
                       {event.days > 1
-                        ? `${shortDate(event.date)} – ${shortDate(event.endDate)} · ${event.days} days`
+                        ? `${shortDate(event.date)} – ${shortDate(event.endDate)} · ${plural(event.days, "day")}`
                         : longDate(event.date)}
                       {event.place ? `, ${event.place}` : ""}
                       {event.headcount ? ` · about ${event.headcount} people` : ""}
@@ -78,3 +79,4 @@ export default async function EventsPage() {
     </div>
   );
 }
+

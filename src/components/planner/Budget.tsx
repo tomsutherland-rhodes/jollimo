@@ -2,6 +2,7 @@ import { computeBudget, groundTotal, groupBudgets, isHeavyDay, scalingRows, tabl
 import type { ReactNode } from "react";
 import type { Trip } from "@/lib/planner/types";
 import { Bar, Donut, Kv, Legend, Note, PageHero, Section, StatCard, Table } from "./shell";
+import { plural } from "@/lib/planner/summary";
 
 // The money. Ported from renderBudget() in the prototype's engine/pages.js, and since grown the one
 // thing the prototype never had: a way to set the numbers this page is judged against.
@@ -91,7 +92,7 @@ export function Budget({ trip, numbers, forOthers }: { trip: Trip; numbers?: Rea
           <StatCard
             k="Per person / day"
             v={trip.money(Math.round(b.total / (trip.totalDays || 1)))}
-            n={`${trip.totalDays} days`}
+            n={plural(trip.totalDays, "day")}
           />
           <StatCard k="Group total" v={trip.money(b.groupTotal)} n={`${b.people} × ${trip.money(b.total)}`} />
           {trip.target ? (
@@ -511,3 +512,4 @@ function DayTable({ trip, b, cols, ground }: { trip: Trip; b: BudgetMath; cols: 
     </>
   );
 }
+

@@ -10,6 +10,7 @@ import { scopedIds } from "@/lib/planner/money";
 import { blockSlot, rowName } from "@/lib/planner/blocks";
 import type { ParticipantSet, TripDay, TripItem } from "@/lib/planner/types";
 import { answerBlock, answerPlan } from "./actions";
+import { plural } from "@/lib/planner/summary";
 
 // Whoever this link is for, and the one question it asks them.
 //
@@ -242,7 +243,7 @@ export default async function YouPage({ params, searchParams }: Params) {
           </>
         ) : (
           <>
-            You are on <strong>{event.name}</strong>, {trip.totalDays} days from{" "}
+            You are on <strong>{event.name}</strong>, {plural(trip.totalDays, "day")} from{" "}
             {trip.fmt(trip.startDate, "long")}. Everything shared is divided between the people on it,
             so what you are in on decides what you pay.
           </>
@@ -404,3 +405,4 @@ export default async function YouPage({ params, searchParams }: Params) {
     </>,
   );
 }
+

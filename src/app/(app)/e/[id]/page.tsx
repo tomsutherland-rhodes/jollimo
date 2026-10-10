@@ -9,6 +9,7 @@ import { dayLabel, daysToGo, longDate, shortDate, todayISO } from "@/lib/dates";
 import { moduleFor } from "@/lib/modules";
 import { tripFor } from "@/lib/planner/fromEvent";
 import { eventMetadata } from "@/lib/planner/meta";
+import { plural } from "@/lib/planner/summary";
 
 // One event.
 //
@@ -61,7 +62,7 @@ function NoModule({ event }: { event: PlannerEvent }) {
       </h1>
       <p className="text-lg text-ink-soft mb-2">
         {event.days > 1
-          ? `${shortDate(event.date)} – ${shortDate(event.endDate)} · ${event.days} days`
+          ? `${shortDate(event.date)} – ${shortDate(event.endDate)} · ${plural(event.days, "day")}`
           : longDate(event.date)}
         {event.place ? `, ${event.place}` : ""}
       </p>
@@ -81,3 +82,4 @@ function NoModule({ event }: { event: PlannerEvent }) {
     </div>
   );
 }
+

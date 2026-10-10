@@ -1,5 +1,5 @@
 import type { Trip, TripItem } from "@/lib/planner/types";
-import { citySpan } from "@/lib/planner/summary";
+import { citySpan, plural } from "@/lib/planner/summary";
 import { isShared, itemBasis, lodgingBasis } from "@/lib/planner/money";
 import { DayControls } from "./DayControls";
 import { Badge, PageHero, Note } from "./shell";
@@ -30,7 +30,7 @@ export function Itinerary({ trip }: { trip: Trip }) {
         title={trip.name}
         lede={
           <>
-            {trip.totalDays} days from {trip.fmt(trip.startDate, "long")} to {trip.fmt(trip.endDate, "long")}{" "}
+            {plural(trip.totalDays, "day")} from {trip.fmt(trip.startDate, "long")} to {trip.fmt(trip.endDate, "long")}{" "}
             {trip.year}. <span dangerouslySetInnerHTML={{ __html: trip.t(C.itinerary.lede) }} />
           </>
         }
@@ -141,7 +141,7 @@ export function Itinerary({ trip }: { trip: Trip }) {
                         : ""}
                     </span>
                   ) : null}
-                  <span style={{ marginLeft: "auto" }}>{(day.items || []).length} stops</span>
+                  <span style={{ marginLeft: "auto" }}>{plural((day.items || []).length, "stop")}</span>
                 </footer>
               </article>
             </div>
@@ -151,3 +151,5 @@ export function Itinerary({ trip }: { trip: Trip }) {
     </>
   );
 }
+
+

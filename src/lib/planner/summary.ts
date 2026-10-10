@@ -106,3 +106,15 @@ export function tripSummary(T: Trip): string {
 export function tripPeople(T: Trip): { email: string; name?: string }[] {
   return T.pack.people || [];
 }
+
+/**
+ * A count with its noun: "1 day", "3 days".
+ *
+ * Written because a brand-new one-day event read "1 days, 0 nights" under its own title, and the same
+ * sentence had been hand-written in six places that all got it wrong the same way. English is not going
+ * to get easier; there is one of these now.
+ */
+export function plural(count: number, singular: string, pluralForm?: string): string {
+  const n = Math.abs(Number(count) || 0);
+  return `${count} ${n === 1 ? singular : (pluralForm ?? `${singular}s`)}`;
+}
