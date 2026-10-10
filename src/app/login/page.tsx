@@ -74,6 +74,16 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           <Why label="No password?">Jollimo emails you a link. Press it and you are in. Nothing to make up or remember.</Why>
         </form>
       )}
+
+      {/* The one thing somebody can look at without an account. A sign-in box is a wall to a person who
+          has not decided yet, and the app is at its most convincing when you can see a plan. */}
+      <p className="text-sm text-muted mt-8">
+        Not sure yet?{" "}
+        <Link className="hover:text-ink font-semibold" href="/sample">
+          Look at a real plan first
+        </Link>
+        .
+      </p>
       </div>
     </main>
   );

@@ -40,6 +40,17 @@ export function resetMemoryStore(): void {
   (globalThis as Holder)[KEY] = seed() as Database;
 }
 
+/**
+ * Every table empty, which is the other thing a test has to be able to arrange.
+ *
+ * The fixture always has an event in it, so without this the app can never be met the way a new person
+ * meets it: nothing yet, and a front door with nothing to send them to. Only the dev reset route calls
+ * it, and only in memory mode.
+ */
+export function emptyMemoryStore(): void {
+  (globalThis as Holder)[KEY] = { events: [], people: [], accounts: [] } as Database;
+}
+
 function matches<T extends TableName>(row: Row<T>, where: Where<T>): boolean {
   return Object.entries(where).every(
     ([key, value]) => (row as unknown as Record<string, unknown>)[key] === value,
