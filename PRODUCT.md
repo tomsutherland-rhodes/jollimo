@@ -57,6 +57,24 @@ Not a third state: whether the organiser is *on* the trip is a fact about the ro
   planning surface for people who plan on laptops.
 - Every action has a way back. A tool that punishes a misfire is a tool people use timidly.
 - Plain words, exact numbers. "Who's in", "looking after it", "each" — and a figure that is right.
+
+## The order work is done in
+
+**Finish the engine's own surface before widening it.** Breadth on top of a tool that is not solid is
+how a planning tool becomes a pile of features. So, in order:
+
+1. **No ceremony gating the output.** The plan-agreement engine is being removed: the engine produces;
+   it does not wait for permission.
+2. **Undo.** An engine you cannot undo is one people use timidly — see above. This comes before any new
+   event type, because it is a property of the surface every type will sit on.
+3. **A second event type: a party.** A day, blocks, costs and owners it already has; what it adds is
+   **guests** — a list of who is invited, which is a different list from who the money divides between,
+   and the one thing travel never asked for.
+4. **Then a wedding**: the same plus suppliers, deposits and payment dates.
+
+A module is a **lens on the engine, never a second model** — pages, words, a seed, and which of the
+engine's parts it shows. If a new type needs its own money or its own answers, the abstraction is wrong
+and we want to find that out on the second type rather than the fifth.
 - No accounts for participants, no enterprise ceremony, no dashboards about the planning rather than
   the plan.
 
