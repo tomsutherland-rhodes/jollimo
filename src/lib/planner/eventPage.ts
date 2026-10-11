@@ -11,12 +11,14 @@ import type { Trip } from "./types";
 // name a module that exists, and that module has to declare the page being asked for. Anything else
 // is a 404 rather than a half-rendered page.
 //
+// The module check is the interesting half now that there are two types. `packing` is declared by
+// travel and not by party, so /e/[party-id]/packing is a 404 rather than a page showing a party an
+// empty packing list — which is the whole of what "a module is a lens" means in one line of code.
+// Nothing in here knows which types exist: it asks the module that owns the page.
+//
 // TWO PAGES ARE DELIBERATELY NOT DECLARED, and so not here. People is the app's own page, true of
 // every event whatever its type; and the itinerary is the artifact The Plan produces, reached from
 // The Plan rather than by a tab. Both do their own openEvent() and say so where they live.
-//
-// The travel assumption is deliberate and temporary. There is one module; when there is a second,
-// this is where a dispatch on `mod.key` goes, and nothing outside this file changes.
 
 export interface EventPage {
   event: PlannerEvent;
@@ -25,7 +27,7 @@ export interface EventPage {
   trip: Trip;
 }
 
-export async function travelPage(id: string, segment: string): Promise<EventPage> {
+export async function modulePage(id: string, segment: string): Promise<EventPage> {
   const { event } = await openEvent(id);
 
   const mod = moduleFor(event.module);

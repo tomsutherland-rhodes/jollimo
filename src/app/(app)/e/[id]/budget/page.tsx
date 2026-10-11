@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Budget } from "@/components/planner/Budget";
 import { EventTabs } from "@/components/planner/EventTabs";
 import { isForOthers } from "@/lib/events";
-import { travelPage } from "@/lib/planner/eventPage";
+import { modulePage } from "@/lib/planner/eventPage";
 import { eventMetadata } from "@/lib/planner/meta";
 import { saveBudget } from "../edit/actions";
 
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function BudgetPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { event, mod, trip } = await travelPage(id, "budget");
+  const { event, mod, trip } = await modulePage(id, "budget");
 
   const numbers = (
     <form action={saveBudget} className="pl-change-form">

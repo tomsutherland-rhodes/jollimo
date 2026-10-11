@@ -1,4 +1,4 @@
-import { SLOTS, type BlockAnswer, type TripItem, type TripPack } from "./types";
+import { GUEST_RSVPS, SLOTS, type BlockAnswer, type Guest, type TripItem, type TripPack } from "./types";
 import { slotForTime } from "./blocks";
 
 // What a pack must get right, as a function rather than as assertions buried in a test file.
@@ -25,9 +25,22 @@ export const VALID_OWNERS = ["all", "you", "friend", "shared"] as const;
 export const VALID_SOURCES = ["flights", "lodging", "buffer"] as const;
 export const VALID_BASES = ["each", "once"] as const;
 export const VALID_SLOTS = SLOTS;
+export const VALID_RSVPS = GUEST_RSVPS;
 
 /** Lowers as it goes, so the check is the same for "Tom@Example.com" and "tom@example.com". */
 const looksLikeEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s).trim());
+
+/**
+ * True for a real address, for a blank field, and for nothing at all.
+ *
+ * An absent or empty optional email is not a typo: it is the state of a guest whose address nobody
+ * has yet, or of a field somebody cleared, and the editor writes a blank back rather than deleting
+ * the key. So the check is "if there is one, it has to be one" — the same rule the People page
+ * follows when it decides whether to offer to put somebody on the event. A value that is neither
+ * blank nor a string ("undefined" spelled out, a number) falls through to the address check and is
+ * refused there, which is where it belongs: it is a value nothing meant to write.
+ */
+const isEmailOrBlank = (s: unknown) => s == null || !String(s).trim() || looksLikeEmail(String(s));
 
 export function validatePack(pack: TripPack, opts: { slug?: string } = {}): Problem[] {
   const out: Problem[] = [];
@@ -100,6 +113,39 @@ export function validatePack(pack: TripPack, opts: { slug?: string } = {}): Prob
     if (!person.name?.trim()) error(`participants[${i}].name`, "Give each participant a display name.");
     if (person.email && !looksLikeEmail(person.email)) {
       error(`participants[${i}].email`, `\"${person.email}\" is not an email address.`);
+    }
+  });
+
+  /**
+   * The guest list.
+   *
+   * A guest is somebody invited, not somebody the money divides between — see Guest in types.ts — so
+   * nothing here is checked against the roster and nothing here is checked against a cost. What is
+   * checked is what would make the page lie: a guest with no name to call them, an answer that is not
+   * one of the three a person can give, a negative number of plus-ones (which would eat into the
+   * heads the caterer is told about), and an address that will not parse.
+   *
+   * An address that is merely ABSENT is not a problem, and neither is a blank one: most of a guest
+   * list is names on a piece of paper, and "we have no email for them" is the ordinary state of an
+   * invitation rather than a fault in the data.
+   */
+  const guestIds = (pack.guests ?? []).map((guest) => guest.id);
+  if (guestIds.some((id, i) => !id || guestIds.indexOf(id) !== i)) {
+    error("guests", "Guest ids must be non-empty and unique.");
+  }
+  (pack.guests ?? []).forEach((guest: Guest, i) => {
+    if (!guest.name?.trim()) error(`guests[${i}].name`, "Give each guest a name, or take them off the list.");
+    if (!(VALID_RSVPS as readonly string[]).includes(guest.rsvp)) {
+      error(
+        `guests[${i}].rsvp`,
+        `"${String(guest.rsvp)}" is not an answer. Use one of: ${VALID_RSVPS.join(", ")}. Waiting is what nobody having answered means.`,
+      );
+    }
+    if (guest.plusOnes != null && (!Number.isInteger(guest.plusOnes) || guest.plusOnes < 0)) {
+      error(`guests[${i}].plusOnes`, `Plus-ones is a whole number, 0 or more, not ${String(guest.plusOnes)}.`);
+    }
+    if (!isEmailOrBlank(guest.email)) {
+      error(`guests[${i}].email`, `"${String(guest.email)}" is not an email address.`);
     }
   });
   const groupIds = (pack.groups ?? []).map((group) => group.id);
@@ -396,7 +442,9 @@ export function validatePack(pack: TripPack, opts: { slug?: string } = {}): Prob
   /* -------------------------------------------------------------- who can see it */
   const people = pack.people || [];
   people.forEach((p, i) => {
-    if (!looksLikeEmail(p.email)) {
+    // A blank address is a field somebody cleared rather than one they got wrong, and the same
+    // bargain the guests above make: if there is an address, it has to be an address.
+    if (!isEmailOrBlank(p.email)) {
       error(`people[${i}].email`, `"${String(p.email)}" is not an email address, and access is decided by matching one.`);
     }
   });

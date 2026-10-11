@@ -1,22 +1,27 @@
 // The event types Jollimo knows.
 //
-// Travel is registered. It is the first one and, for now, the only one — the set was emptied and
-// this is the decision to start it again with the module that is finished.
+// Two are registered: travel, which is finished, and party, which is the second type — and the first
+// real test of whether a type can be a lens on the engine rather than a second model of it. It could:
+// a party is a day with blocks on it, and the one thing it needed that travel never asked for was a
+// list of who is invited, which lives in the engine (see Guest in planner/types.ts) with the module
+// deciding whether there is a page for it.
 //
 // An event belongs to exactly one type, and the type decides what the event's pages are. Everything
 // above this file — the landing page, Your events, the create form, one event's page — knows only
-// that an event *has* a type.
+// that an event *has* a type, and /start asks which one the moment this list holds more than one.
 //
 // To add another:
 //
-//   1. the module describes itself, next to its own code. Travel's is in src/lib/planner/module.ts,
-//      and it is the shape to copy: a key, a name, a one-line blurb, and its pages.
+//   1. the module describes itself, next to its own code. Travel's is in src/lib/planner/module.ts
+//      and the party's in src/lib/party/module.ts, and they are the shape to copy: a key, a name, a
+//      one-line blurb, its pages, and what a new event of its type starts as.
 //   2. import it here and put it in the list below.
 //
 // Adding travel made one thing true that was not before: /start now offers a form, so events can be
 // made. The type's `build()` decides what a new one starts as.
 
 import { TRAVEL } from "@/lib/planner/module";
+import { PARTY } from "@/lib/party/module";
 
 export interface ModulePage {
   key: string;
@@ -53,7 +58,7 @@ export interface EventModule {
   build?(input: EventSeedInput): unknown;
 }
 
-export const MODULES: EventModule[] = [TRAVEL];
+export const MODULES: EventModule[] = [TRAVEL, PARTY];
 
 /** The event type an event belongs to, or null if it names one that is not registered. */
 export function moduleFor(key: string): EventModule | null {
@@ -78,4 +83,39 @@ export const EVENT_TABS = [{ segment: "people", label: "People" }];
 /** What to call one of those pages, or null if the segment is not one of them. */
 export function eventTabLabel(segment: string): string | null {
   return EVENT_TABS.find((tab) => tab.segment === segment)?.label ?? null;
+}
+
+/**
+ * The plan a new event of this type starts as, for something that only has the event.
+ *
+ * createEvent() calls a module's build() with the form's answers. This is the same call made from an
+ * event that already exists — the row holds the name, the dates, the count and the currency, which
+ * is exactly the seed — so a page can ask "what would a new one of these look like?" without knowing
+ * which module it is talking to.
+ *
+ * The one caller is the fallback in fromEvent.ts: a row with nothing stored in `data`, which is
+ * either an event made before modules built anything or one whose build() returned nothing. It used
+ * to get travel's skeleton whatever type it was, which is how a party would have opened onto six
+ * budget categories and a packing list. A module that builds nothing still gets nothing.
+ */
+export function seedFor(event: {
+  module: string;
+  name: string;
+  date: string;
+  days: number;
+  headcount: number;
+  currency: string;
+}): unknown {
+  const mod = moduleFor(event.module);
+  if (!mod?.build) return null;
+
+  return (
+    mod.build({
+      name: event.name,
+      date: event.date,
+      days: Math.max(1, event.days),
+      headcount: Math.max(0, event.headcount),
+      currency: event.currency,
+    }) ?? null
+  );
 }

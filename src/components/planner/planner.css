@@ -1,19 +1,19 @@
 /* ==========================================================================
    THE PLANNER'S DESIGN LAYER
    ==========================================================================
-   The prototype had its own stylesheet — 417 lines, its own palette, Segoe UI
+   The prototype had its own stylesheet 鈥?417 lines, its own palette, Segoe UI
    and a dark navy hero. This is that layer, restyled onto the app's skin: the
    same colours as the login page, Fraunces for headings, Instrument Sans for
    everything else, and light-dark() tokens so it follows the theme with no
    second palette to keep in step.
 
    Every class here is prefixed pl- so nothing can collide with the app's own
-   skin in globals.css. Where the app already has the thing — .card, .note,
-   .eyebrow, .display, .btn, .num, .why — the markup uses the app's class and
+   skin in globals.css. Where the app already has the thing 鈥?.card, .note,
+   .eyebrow, .display, .btn, .num, .why 鈥?the markup uses the app's class and
    this file stays out of the way.
 
    What is deliberately NOT restyled: the colours of a trip's own budget
-   categories. Those come from the pack and are data, not chrome — a donut needs
+   categories. Those come from the pack and are data, not chrome 鈥?a donut needs
    hues a reader can tell apart, and they are not the app's to choose.
    ========================================================================== */
 
@@ -248,7 +248,7 @@
 .pl-footer-nav a { color: var(--color-muted); text-decoration: none; font-weight: 600; }
 .pl-footer-nav a:hover { color: var(--color-accent); text-decoration: underline; }
 
-/* The nav bar. The app has no header of its own — the planner's is the header. */
+/* The nav bar. The app has no header of its own 鈥?the planner's is the header. */
 .pl-nav {
   position: sticky; top: 0; z-index: 40;
   background: color-mix(in srgb, var(--color-paper) 88%, transparent);
@@ -291,7 +291,7 @@
 /* ------------------------------------------------------------------- the board
  *
  * A tray of blocks that are not on the plan yet, then a column per day. Days across, rows down the
- * column, and the unit is "Saturday afternoon" rather than an hour �� see lib/planner/blocks.ts for
+ * column, and the unit is "Saturday afternoon" rather than an hour 锟斤拷 see lib/planner/blocks.ts for
  * why. Every block is a card with one menu on it, which is where a move starts whether the person is
  * dragging it, tapping it or filling the form in.
  */
@@ -322,7 +322,7 @@
 /* Dragging a block.
  *
  * The grip is hidden until the client has mounted, so a browser with no JavaScript never sees a
- * control that would do nothing �� the Move to menu on the card is the path that always works. While
+ * control that would do nothing 锟斤拷 the Move to menu on the card is the path that always works. While
  * something is being carried the card stays in its row, dimmed, and the server's answer moves it.
  */
 .pl-board-status { min-height: 1.5rem; margin: 0 0 0.7rem; font-size: 0.9rem; font-weight: 600; color: var(--color-late); }
@@ -376,7 +376,7 @@
 /* Changing the numbers a page is judged against.
  *
  * A closed disclosure rather than a mode: the plan somebody prints or shares is the plan, and the form
- * is one press away for anybody who can see the page �� which is the same bargain the board's cards
+ * is one press away for anybody who can see the page 锟斤拷 which is the same bargain the board's cards
  * make with their Move to menu.
  */
 .pl-change { margin: 1.6rem 0 0; padding: 0.9rem 1.1rem; border: 1px solid var(--color-rule); border-radius: 14px; background: var(--color-surface); }
@@ -388,7 +388,7 @@
 
 /* When a block is, as a thing you press.
  *
- * The time sits where it always did, in the card's meta line, but it is now the handle for changing it ��
+ * The time sits where it always did, in the card's meta line, but it is now the handle for changing it 锟斤拷
  * so it is drawn as a control rather than as a fact: underlined, 44px tall for a thumb, and with the
  * same closed-disclosure behaviour as the Move to menu beside it. The form that opens is the narrowest
  * one on the page: one field, because the row follows from the answer.
@@ -429,7 +429,7 @@
  *
  * The same shape as the time handle beside it, for the same reasons: drawn as a control, 44px for a
  * thumb, a closed disclosure so it costs no script and prints as nothing. It reads as a fact when it is
- * set �� a name �� and as a gap when it is not, because an activity nobody has taken on is the one that
+ * set — a name — and as a gap when it is not, because an activity nobody has taken on is the one that
  * does not happen.
  */
 .pl-block-owner { display: inline-block; }
@@ -465,7 +465,7 @@
 
 /* The first question on the way in.
  *
- * Two taps that decide what the rest of the app means �� is this for us, or am I arranging it for other
+ * Two taps that decide what the rest of the app means — is this for us, or am I arranging it for other
  * people? Drawn as cards rather than a select, because a choice this consequential should look like one
  * and should be reachable by a thumb: the whole card is the label, the radio inside it is the state, and
  * it needs no script to work.
@@ -490,10 +490,10 @@
 /* The board on a phone.
  *
  * It was a row of 290px columns with a horizontal scroll, which on a 390px screen shows one column and
- * a sliver of the next �� a planning surface that only works on a laptop, for people who plan on
+ * a sliver of the next — a planning surface that only works on a laptop, for people who plan on
  * laptops. Below this width the columns STACK: the tray first, then each day as its own full-width
  * card, with the parts of the day (Anytime, Morning, Afternoon, Evening) as labelled sections inside
- * it. Same markup, same rows, same drag targets �� the matrix is a wide-screen luxury, not the model.
+ * it. Same markup, same rows, same drag targets — the matrix is a wide-screen luxury, not the model.
  *
  * The rule it follows is the one in PRODUCT.md: the tool works on the device real people hold.
  */
@@ -505,4 +505,37 @@
   /* A row inside a stacked day reads as a section, so its label earns the top of the section. */
   .pl-board-col .pl-row { padding: 0.6rem 0.7rem 0.7rem; }
   .pl-board-col .pl-row-head { font-size: 0.72rem; }
+}
+
+/* The guest list: one row per guest, laid out as columns.
+ *
+ * A grid rather than a table, because a table cannot hold the forms this page needs -- and it needs
+ * them because of a fact about submits that cost an afternoon: a submit button's own name and value
+ * do NOT reach a server action, so a per-row Remove cannot say which row it is by carrying a value.
+ * It says it with a hidden field beside itself instead, and only the removal action reads that field,
+ * because a hidden field posts with every submit its form makes.
+ *
+ * The columns line up because each row repeats the same track sizes. Below this width it collapses to
+ * one field per line, which is how a list of names gets typed on a phone anyway.
+ */
+.pl-guest-list { display: flex; flex-direction: column; gap: 0.6rem; }
+.pl-guest-head { display: none; }
+.pl-guest-row {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: minmax(9rem, 1.1fr) minmax(11rem, 1.4fr) minmax(9rem, 1fr) 9rem 7rem auto auto;
+  align-items: center;
+}
+.pl-guest-row .field { min-height: 40px; font-size: 0.88rem; }
+.pl-guest-plus { display: flex; align-items: center; gap: 0.4rem; }
+/* The row's two buttons, in the row's last column. They are a span rather than plain grid items so
+   that the row stays a six-column grid whatever the buttons do. */
+.pl-guest-actions { display: flex; gap: 0.4rem; align-items: center; justify-content: flex-end; }
+@media (min-width: 1000px) {
+  .pl-guest-head {
+    display: grid;
+    gap: 0.5rem;
+    grid-template-columns: minmax(9rem, 1.1fr) minmax(11rem, 1.4fr) minmax(9rem, 1fr) 9rem 7rem auto auto;
+  }
+  .pl-guest-head span { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.11em; color: var(--color-muted); font-weight: 700; }
 }

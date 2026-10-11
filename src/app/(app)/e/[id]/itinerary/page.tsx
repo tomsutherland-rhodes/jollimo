@@ -13,7 +13,7 @@ import { moduleFor } from "@/lib/modules";
 // view, and one that is readable WHENEVER. Nothing holds it back: a plan is a plan while it is being
 // moved, and this is that plan said in order, so there is no ceremony to pass before reading it.
 //
-// It is not travelPage() that opens it, because the module no longer declares this page — an
+// It is not modulePage() that opens it, because the module no longer declares this page — an
 // undeclared page is a 404 there, and this one is deliberately undeclared and deliberately alive.
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {

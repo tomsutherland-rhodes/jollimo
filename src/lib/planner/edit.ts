@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import { openEvent, type PlannerEvent } from "@/lib/events";
 import { looksLikeEmail } from "@/lib/members";
-import { moduleFor } from "@/lib/modules";
 import { getStore, type Event } from "@/lib/store";
 import { addDays, dayCountBetween, isDate } from "@/lib/dates";
 import { isCurrency } from "@/lib/currencies";
@@ -45,14 +44,45 @@ export interface OpenForEdit {
   row: Event;
 }
 
-/** The event, its plan, the row, and the right to change all of it. Redirects rather than throwing. */
-export async function openForEdit(eventId: string): Promise<OpenForEdit> {
+/**
+ * Which surfaces of an event write a plan, and which event types own each one.
+ *
+ * This list is the only thing in the app that knows a page belongs to a particular type, and it is
+ * here rather than spread across the action files because it is a rule about WRITES. The pages
+ * themselves cannot be written to by an event whose type does not declare them — the planner page
+ * helper 404s on an undeclared segment — but a form is a post to an action, and an action has to
+ * refuse on its own account or an event of another type could be edited through a form it was never
+ * shown. `guests` is the one surface two types share, and it is spelled out here for exactly that
+ * reason: a party's page and a trip's page would be the same write, so the write accepts both.
+ *
+ * A default rather than a required argument at the call site, because every existing caller is the
+ * travel editor: the day editor, the board and the budget are travel's pages and stay travel's
+ * without anybody having to say so.
+ */
+export const EDIT_SURFACE: Record<"editor" | "guests", readonly string[]> = {
+  editor: ["travel", "party"],
+  guests: ["travel", "party"],
+};
+
+/** The surface a caller is writing, for the guard below. */
+export type EditSurface = keyof typeof EDIT_SURFACE;
+
+/**
+ * The event, its plan, the row, and the right to change all of it. Redirects rather than throwing.
+ *
+ * `surface` is which part of the plan is being written. It exists so that the check is "may THIS
+ * PART of the event be changed" rather than "is this event editable at all": the engine's parts —
+ * the day, the blocks on it — belong to every type, and a page a type does not declare has no form
+ * to reach them from anyway.
+ */
+export async function openForEdit(eventId: string, surface: EditSurface = "editor"): Promise<OpenForEdit> {
   // Entitlement is openEvent's job, and it is the same rule everywhere: the account that made the
   // event, or anybody on its list of people.
   const { event } = await openEvent(eventId);
 
-  // The editor is travel's, so an event of another type goes back to its own page.
-  if (moduleFor(event.module)?.key !== "travel") redirect(`/e/${eventId}`);
+  // The module that owns this surface's pages. An event of another type goes back to its own page,
+  // which is where its own pages are.
+  if (!EDIT_SURFACE[surface].includes(event.module)) redirect(`/e/${eventId}`);
 
   const store = await getStore();
   const row = await store.get("events", eventId);

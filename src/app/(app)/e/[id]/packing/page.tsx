@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { EventTabs } from "@/components/planner/EventTabs";
 import { Packing } from "@/components/planner/Packing";
-import { travelPage } from "@/lib/planner/eventPage";
+import { modulePage } from "@/lib/planner/eventPage";
 import { eventMetadata } from "@/lib/planner/meta";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function PackingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { event, mod, trip } = await travelPage(id, "packing");
+  const { event, mod, trip } = await modulePage(id, "packing");
 
   return (
     <>

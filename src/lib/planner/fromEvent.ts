@@ -1,6 +1,6 @@
 import type { PlannerEvent } from "@/lib/events";
 import { currencyFor } from "@/lib/currencies";
-import { travelPlan } from "./template";
+import { seedFor } from "@/lib/modules";
 import { buildTrip } from "./trip";
 import type { Trip, TripPack } from "./types";
 
@@ -69,9 +69,14 @@ export function tripFor(event: PlannerEvent): Trip {
 /**
  * What is stored in `data`, if it looks like a plan.
  *
- * An event with nothing stored — one made before 0032, or by a module that builds nothing — gets the
- * travel skeleton for its own length rather than an empty page. It is a starting point, not a claim
- * about the trip: every cost in it is zero.
+ * An event with nothing stored — one made before 0032, or by a module that builds nothing — gets a
+ * plan of its own type rather than an empty page: the module's own build(), asked with the event's
+ * own numbers, which is the same call createEvent() makes. It is a starting point, not a claim about
+ * the trip: every cost in it is what the module's template says it is.
+ *
+ * This used to hand every event the travel skeleton, which was harmless while travel was the only
+ * type and is not now — a party without a stored plan would have opened onto six categories with
+ * flights and a packing list.
  *
  * The editor edits this, and writes it back. packFor() is the render view: the same plan with the
  * event's own name and dates folded over the top. Two functions because they answer two questions —
@@ -83,11 +88,13 @@ export function storedPlan(event: PlannerEvent): TripPack {
   if (data && typeof data === "object" && Array.isArray((data as TripPack).days) && (data as TripPack).days.length) {
     return data as TripPack;
   }
-  return travelPlan({
-    name: event.name,
-    date: event.date,
-    days: event.days,
-    headcount: event.headcount,
-    currency: event.currency,
-  });
+
+  const seed = seedFor(event);
+  // A module that builds nothing leaves its events empty, which is a legitimate choice rather than a
+  // failure — but this function's callers all render a plan, so there has to be something shaped like
+  // one. An empty day, named for the decision that has not been made yet.
+  if (!seed || typeof seed !== "object" || !Array.isArray((seed as TripPack).days)) {
+    return { slug: event.id, name: event.name, year: 0, startMonth: 1, startDay: 1, days: [] };
+  }
+  return seed as TripPack;
 }

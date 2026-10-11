@@ -60,6 +60,47 @@ export interface TripGroup {
   participantIds: string[];
 }
 
+/**
+ * What somebody said about coming, when what they were asked was an invitation.
+ *
+ * "waiting" rather than "maybe", and it is the state a row starts in: nobody has answered yet, and
+ * everywhere else in this app an absent answer has to read honestly rather than as a silent yes.
+ */
+export type GuestRsvp = "yes" | "no" | "waiting";
+
+export const GUEST_RSVPS: GuestRsvp[] = ["yes", "no", "waiting"];
+
+export function isGuestRsvp(value: unknown): value is GuestRsvp {
+  return value === "yes" || value === "no" || value === "waiting";
+}
+
+/**
+ * Somebody who is invited.
+ *
+ * A GUEST IS NOT A PARTICIPANT, and the two lists have nothing to do with each other. Participants
+ * are who the money divides between — they are on the roster, a block can be scoped to them, and
+ * every shared cost is split across them. A guest is somebody who was asked to come: they have an
+ * RSVP, a dietary note and possibly a plus-one, and they have no share of anything. A party has
+ * forty guests and four people paying; a wedding has a hundred and fifty guests, four people paying
+ * and a very different figure on the invoice.
+ *
+ * Engine-level rather than a party's own: any event could have guests — a trip can invite people to
+ * the dinner on the last night — and it is the MODULE that decides whether the page is one of its
+ * own. Travel does not show it, and nothing about the model had to change for that.
+ */
+export interface Guest {
+  /** Stable identity, minted when the guest is first saved — the same bargain as a block's id. */
+  id: string;
+  name: string;
+  email?: string;
+  /** Omitted means nobody has asked yet, which reads as "waiting" rather than as a yes. */
+  rsvp: GuestRsvp;
+  /** Anything the caterer has to know: "vegetarian", "no nuts", "dairy makes it worse". */
+  diet?: string;
+  /** How many extra heads this guest is bringing. Omitted means none. */
+  plusOnes?: number;
+}
+
 /** Explicit participant set for an item. Missing means the live set of all trip members. */
 export interface ParticipantSet {
   participantIds: string[];
@@ -345,6 +386,14 @@ export interface TripPack {
   you?: number;
   /** Named participants are the canonical roster. Legacy packs may omit these and use friends + you. */
   participants?: TripParticipant[];
+  /**
+   * Who is invited. A different list from the roster, and never a second one of it — see Guest.
+   *
+   * Nothing in the money reads this. It is here because an invitation is a fact about an event
+   * rather than about a party, and because the counts a host wants (coming, waiting, heads to cater
+   * for) are derived from it rather than stored beside it.
+   */
+  guests?: Guest[];
   /** Marks a roster migrated to the dynamic set model, including a deliberately empty roster. */
   rosterModel?: "sets-v1" | "legacy";
   /** Named reusable subsets. Groups may overlap. */

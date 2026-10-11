@@ -1,0 +1,130 @@
+import { expect, test } from "@playwright/test";
+import { reset } from "./board";
+
+// The second event type, driven the way a person drives it.
+//
+// Two claims, and they are the two the party module exists to make.
+//
+// THE FIRST is that registering a type is all it takes for the question to appear. /start has always
+// said the event-type field only exists once there is more than one to choose from, and until now
+// there was exactly one — so this is the first test that can see the field at all. It creates a party
+// through the form and then reads the tabs the event came back with: the engine's pages, plus Guests,
+// and NO PACKING. That last absence is the whole of "a module is a lens on the engine": the same
+// engine, the same pages where they are wanted, and one of them not shown because a party has no
+// packing list.
+//
+// THE SECOND is the numbers a host actually wants off a guest list — coming, still to answer, and
+// heads to cater for — moving when a guest is added and answered. The heads count is the one that
+// matters: it is coming PLUS plus-ones, and it does not include anybody who has not answered.
+//
+// Every wait here is for an OUTCOME (an assertion that retries), never for a load state: a server
+// action answers with a redirect, and `load` belongs to the page being left.
+
+const NAV = (page: import("@playwright/test").Page) => page.getByRole("navigation", { name: "This event" });
+
+/** Just the tabs: the brand at the left of the nav is the event's name, not a page of it. */
+const TABS = (page: import("@playwright/test").Page) => NAV(page).locator(".pl-nav-links a");
+
+/** A guest row, addressed by the name it holds — which is how a person sees the list too. */
+const guestRow = (page: import("@playwright/test").Page, name: string) => page.locator(`[data-guest="${name}"]`);
+
+const count = (page: import("@playwright/test").Page, which: "coming" | "waiting" | "heads") =>
+  page.locator(`[data-count="${which}"] [data-count-value]`);
+
+/** Create a party through /start, and land on it. Returns its id. */
+async function startParty(page: import("@playwright/test").Page, name: string): Promise<string> {
+  await page.goto("/start");
+  await page.getByLabel("What kind of event").selectOption("party");
+  await page.locator("#name").fill(name);
+  await page.locator("#date").fill("2026-08-15");
+  await page.locator("#headcount").fill("4");
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+
+  await expect(page).toHaveURL(/\/e\/[0-9a-f-]{36}/, { timeout: 20_000 });
+  return page.url().replace(/\/$/, "").split("/").pop() as string;
+}
+
+test.beforeEach(async ({ page }) => {
+  await reset(page);
+});
+
+test("a second event type makes the question appear, and a party has guests and no packing", async ({ page }) => {
+  await page.goto("/start");
+
+  // The field this task brought into existence. With one type registered the form said what you
+  // would get instead; there are two now, and a dropdown with one option was the thing being avoided.
+  const kindField = page.getByLabel("What kind of event");
+  await expect(kindField).toBeVisible();
+  await expect(kindField.locator("option")).toHaveText([
+    "Travel — Days, places, what it costs and what to pack.",
+    "Party — One day, what it costs, and who is invited.",
+  ]);
+
+  const id = await startParty(page, "Gran's 80th");
+
+  // The tabs the event came back with, read off the nav in order: the module's four pages, its own
+  // fifth, and then the page every event has.
+  await expect(TABS(page)).toHaveText(["Overview", "Budget", "The Plan", "Days", "Guests", "People"]);
+
+  // NO PACKING — the absence that is the point. Not hidden, not empty: not a page this event has.
+  await expect(NAV(page).getByRole("link", { name: "Packing" })).toHaveCount(0);
+
+  // And the party's own page is there and is a page, not a link to nothing.
+  await page.goto(`/e/${id}/guests`);
+  await expect(page.getByRole("heading", { name: "The guests" })).toBeVisible();
+
+  // Travel still has its packing list, so this is the module deciding rather than the page going.
+  await page.goto("/e/22222222-2222-4222-8222-222222222222");
+  await expect(NAV(page).getByRole("link", { name: "Packing" })).toHaveCount(1);
+  await expect(NAV(page).getByRole("link", { name: "Guests" })).toHaveCount(0);
+});
+
+test("adding a guest and answering moves the counts a host reads", async ({ page }) => {
+  const id = await startParty(page, "Gran's 80th");
+  await page.goto(`/e/${id}/guests`);
+
+  // An empty list is all three numbers at nothing, and says so rather than showing a blank.
+  await expect(count(page, "coming")).toHaveText("0");
+  await expect(count(page, "waiting")).toHaveText("0");
+  await expect(count(page, "heads")).toHaveText("0");
+
+  // A guest, by the ordinary route: add a row, fill it in, save the row.
+  await page.getByRole("button", { name: "Add a guest" }).click();
+  await expect(page.getByLabel("Guest 1, name")).toBeVisible();
+  await page.getByLabel("Guest 1, name").fill("Susan");
+  await page.getByLabel("Guest 1, RSVP").selectOption("yes");
+  // The row is addressed by the name the page drew it with, which is the placeholder until this save.
+  await page.locator('[data-guest="Guest 1"]').getByRole("button", { name: "Save", exact: true }).click();
+
+  await expect(guestRow(page, "Susan")).toBeVisible();
+  await expect(count(page, "coming")).toHaveText("1");
+  await expect(count(page, "waiting")).toHaveText("0");
+  await expect(count(page, "heads")).toHaveText("1");
+
+  // Plus-ones are heads rather than guests: one name, two more people to cook for.
+  await page.getByLabel("Susan, plus-ones").fill("2");
+  await guestRow(page, "Susan").getByRole("button", { name: "Save", exact: true }).click();
+
+  await expect(count(page, "coming")).toHaveText("1");
+  await expect(count(page, "heads")).toHaveText("3");
+
+  // And a second guest who has not answered yet: invited, waiting, and NOT catered for.
+  await page.getByRole("button", { name: "Add a guest" }).click();
+  await page.getByLabel("Guest 2, name").fill("Ben");
+  await page.getByLabel("Guest 2, plus-ones").fill("3");
+  await page.locator('[data-guest="Guest 2"]').getByRole("button", { name: "Save", exact: true }).click();
+
+  await expect(guestRow(page, "Ben")).toBeVisible();
+  await expect(count(page, "coming")).toHaveText("1");
+  await expect(count(page, "waiting")).toHaveText("1");
+  // Two guests are on the list and five people would come if everybody said yes. The number a
+  // caterer is given is three, because somebody who has not answered is not a commitment.
+  await expect(count(page, "heads")).toHaveText("3");
+
+  // Taking somebody off moves the numbers back, and the row goes with them.
+  await guestRow(page, "Ben").getByRole("button", { name: "Take Ben off the guest list" }).click();
+  await expect(guestRow(page, "Ben")).toHaveCount(0);
+  await expect(count(page, "coming")).toHaveText("1");
+  await expect(count(page, "waiting")).toHaveText("0");
+  await expect(count(page, "heads")).toHaveText("3");
+});
