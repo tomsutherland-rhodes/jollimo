@@ -21,6 +21,9 @@ vi.mock("@/lib/auth", () => ({
 vi.mock("@/lib/store", () => ({
   getStore: async () => ({
     findOne: async () => h.event,
+    // The roster card is edited through openForEdit(), which reads the row itself — the undo point is
+    // one of its columns — so the fake store answers that read too.
+    get: async () => h.event,
     list: async () => (h.event ? [h.event] : []),
     update: async (_table: string, _id: string, patch: Record<string, unknown>) => patch,
     insert: async (_table: string, row: unknown) => row,

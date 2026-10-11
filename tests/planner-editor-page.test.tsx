@@ -18,6 +18,9 @@ vi.mock("@/lib/auth", () => ({
 vi.mock("@/lib/store", () => ({
   getStore: async () => ({
     findOne: async () => h.event,
+    // openForEdit() reads the row as well as the app's view of the event: the undo point is a column
+    // of it rather than a part of the plan, so every page that opens an event for editing needs this.
+    get: async () => h.event,
     list: async () => (h.event ? [h.event] : []),
     update: async (_table: string, _id: string, patch: Record<string, unknown>) => patch,
     insert: async (_table: string, row: unknown) => row,

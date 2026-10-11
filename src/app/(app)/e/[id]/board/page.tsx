@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { EventTabs } from "@/components/planner/EventTabs";
 import { BoardCanvas, DraggableBlock, DraggablePerson, DroppableRow } from "@/components/planner/board-drag";
 import { PageHero, Section } from "@/components/planner/shell";
-import { openForEdit } from "@/lib/planner/edit";
+import { openForEdit, undoPointOf } from "@/lib/planner/edit";
 import { ROWS, blockSlot, blocksIn, poolOf, rowName, slotForTime } from "@/lib/planner/blocks";
 import { tripFor } from "@/lib/planner/fromEvent";
 import { eventMetadata } from "@/lib/planner/meta";
@@ -10,7 +10,7 @@ import { itemCost, scopedIds, stillToAnswer } from "@/lib/planner/money";
 import { rosterFor, scopeFor } from "@/lib/planner/sets";
 import { eventPath, moduleFor } from "@/lib/modules";
 import type { BlockAnswer, ParticipantSet, Trip, TripDay, TripItem, TripParticipant } from "@/lib/planner/types";
-import { addToPool, forgetBlock, moveBlock, setBlockOwner, setBlockScope, setBlockTime } from "../edit/actions";
+import { addToPool, forgetBlock, moveBlock, setBlockOwner, setBlockScope, setBlockTime, undoPlan } from "../edit/actions";
 
 // The Plan: the heartbeat of the event.
 //
@@ -33,6 +33,9 @@ const ERRORS: Record<string, string> = {
     "That block is not where this page thought it was, so nothing was moved. Somebody may have moved it, or the page may be out of date.",
   "no-day": "That day is not on this event any more, so nothing was moved.",
   "nothing-to-add": "An idea needs a name before it can go in the tray.",
+  // The one a person reaches by pressing a button that was drawn on a stale page, or by pressing undo
+  // twice on a plan whose second change was never made. Nothing to put back is a fact, not a failure.
+  "nothing-to-undo": "There is nothing to undo yet. This plan has not been changed since it was made.",
 };
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -49,8 +52,12 @@ export default async function BoardPage({
   const { id } = await params;
   const { err } = await searchParams;
 
-  const { event, pack } = await openForEdit(id);
+  const { event, pack, row } = await openForEdit(id);
   const mod = moduleFor(event.module);
+  // Whether there is a way back, asked of the row rather than of the plan: the undo point is what the
+  // last write kept, and undoPointOf() is the same read the undo action makes, so the button is drawn
+  // exactly when pressing it would do something.
+  const undo = undoPointOf(row) !== null;
   // The stored plan is what the forms address by position; the trip is where the money and the dates
   // come from. They are the same days — packFor() folds the event's own name and dates over the plan
   // — so a block's position means the same thing to both.
@@ -122,6 +129,27 @@ export default async function BoardPage({
               </p>
             ) : null}
           </div>
+
+          {/* The way back, and it is here because this card is where the plan's own facts live rather
+              than because undo is a product of the itinerary: every change anybody makes to the plan —
+              theirs, a person answering a press link, the budget, the roster — left one of these
+              behind, and one press puts the last of them back. Drawn only when there is something to
+              put back, so nobody presses a button that can do nothing. */}
+          {undo ? (
+            <form
+              action={undoPlan}
+              className="flex gap-3 flex-wrap items-center rule-top mt-4 pt-4"
+            >
+              <input type="hidden" name="eventId" value={event.id} />
+              <button className="btn btn-sm" type="submit" style={{ minHeight: 40 }}>
+                Undo the last change
+              </button>
+              <p className="text-sm text-muted" style={{ flex: "1 1 22rem", margin: 0 }}>
+                The plan goes back to how it was before the last change. Press it again and the change
+                comes back.
+              </p>
+            </form>
+          ) : null}
         </div>
 
         <Section

@@ -18,6 +18,9 @@ vi.mock("@/lib/auth", () => ({
 vi.mock("@/lib/store", () => ({
   getStore: async () => ({
     findOne: async () => h.event,
+    // openForEdit() reads the row as well as the app's view of the event: the undo point is a column
+    // rather than a part of the plan, so the page that offers undo has to be able to see it.
+    get: async () => h.event,
     list: async () => (h.event ? [h.event] : []),
     update: async (_table: string, _id: string, patch: Record<string, unknown>) => patch,
     insert: async (_table: string, row: unknown) => row,
@@ -95,7 +98,7 @@ const PLAN = {
   pool: [{ id: "b4", label: "A swim", cost: 500, kind: "activity" }],
 };
 
-async function render(search = "", data: unknown = PLAN): Promise<string> {
+async function render(search = "", data: unknown = PLAN, extra: Record<string, unknown> = {}): Promise<string> {
   h.event = {
     id: "e1",
     accountId: "acct-1",
@@ -110,6 +113,7 @@ async function render(search = "", data: unknown = PLAN): Promise<string> {
     currency: "ZAR",
     data,
     createdAt: "2026-01-01T00:00:00.000Z",
+    ...extra,
   };
   const ui = await BoardPage({
     params: Promise.resolve({ id: "e1" }),
@@ -246,5 +250,24 @@ describe("the board", () => {
     // has taken on. Saying them costs nothing and is not a condition of anything.
     expect(shown).toContain("somebody who has not said whether they are in");
     expect(shown).toContain("nobody looking after them yet");
+  });
+
+  it("offers the way back when the last change left one, and says a second press undoes it", async () => {
+    // A row that has been changed once: the point the write kept is what the page reads to decide
+    // whether there is anything to press.
+    const shown = await render("", PLAN, {
+      undoPoint: { data: { days: [] }, endDate: "2026-12-24", headcount: 2 },
+    });
+    expect(shown).toContain("Undo the last change");
+    expect(shown).toContain("Press it again and the change comes back");
+  });
+
+  it("offers no way back for a plan nobody has changed", async () => {
+    // Absent undoPoint, which is every event until something is written to its plan — and every row
+    // on a database that has not had migration 0034.
+    const shown = await render();
+    expect(shown).not.toContain("Undo the last change");
+    // The card it lives in is still there, so what is missing is the button rather than the card.
+    expect(shown).toContain("Open the itinerary");
   });
 });

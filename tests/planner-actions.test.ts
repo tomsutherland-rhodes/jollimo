@@ -1,4 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { toPlannerEvent } from "@/lib/events";
+import { tripFor } from "@/lib/planner/fromEvent";
+import type { Event } from "@/lib/store";
+import type { TripPack } from "@/lib/planner/types";
 
 // The editor's actions, with the store and the session faked.
 //
@@ -25,6 +29,9 @@ vi.mock("@/lib/store", () => ({
       h.updates.push({ table, id, patch });
       return patch;
     },
+    // get() is what savePlan() reads the row through before it writes, and what openForEdit() hands
+    // the pages as the row. The same fake row answers both, which is what a store does.
+    get: async () => h.event,
     findOne: async () => h.event,
     list: async () => (h.event ? [h.event] : []),
     insert: async (_t: string, row: unknown) => row,
@@ -41,7 +48,14 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-const { addDay, deleteDay, saveDay, saveDetails } = await import("@/app/(app)/e/[id]/edit/actions");
+// The board actions revalidate the page they land on, which needs a request's static store and has
+// none here. It is a cache instruction rather than part of what an action does, so it is answered
+// with nothing — what these tests assert is the write and where the person is sent.
+vi.mock("next/cache", () => ({
+  revalidatePath: () => {},
+}));
+
+const { addDay, deleteDay, saveDay, saveDetails, undoPlan } = await import("@/app/(app)/e/[id]/edit/actions");
 
 const EVENT = {
   id: "e1",
@@ -80,6 +94,41 @@ async function landedOn(run: () => Promise<unknown>): Promise<string | null> {
     const message = err instanceof Error ? err.message : String(err);
     return message.startsWith("REDIRECT ") ? message.slice("REDIRECT ".length) : null;
   }
+}
+
+/**
+ * A plan with a price on it.
+ *
+ * The money is the point of it: "the plan came back" has to mean the arithmetic came back with it, so
+ * the figure a page would print is computed from the row after every press rather than assumed from
+ * the shape of the stored data. A room shared between four is a quarter each.
+ */
+const plan = (room: number): TripPack => ({
+  slug: "e1",
+  name: "Kyoto in spring",
+  year: 2026,
+  startMonth: 4,
+  startDay: 2,
+  friends: 3,
+  you: 1,
+  rosterModel: "legacy",
+  currency: { code: "ZAR", symbol: "R", name: "rand" },
+  days: [
+    {
+      city: "Kyoto",
+      title: "Day 1",
+      items: [{ id: "b-room", label: "The room", cost: room, basis: "once", kind: "rest" }],
+    },
+  ],
+});
+
+/** The per-person figure the pages would print for the row as it stands. */
+const figure = () => tripFor(toPlannerEvent(h.event as unknown as Event)).perPerson;
+
+/** What a real store does with a write: merges it over the row, so the next read sees it. */
+function applied(): void {
+  const patch = h.updates[h.updates.length - 1]?.patch;
+  if (patch) h.event = { ...h.event, ...patch };
 }
 
 beforeEach(() => {
@@ -190,7 +239,9 @@ describe("saving a day", () => {
 
   it("does not touch the event's own columns when only a day changed", async () => {
     await landedOn(() => saveDay(form({ eventId: "e1", day: "0", title: "One", city: "A", itemLabel: [] })));
-    expect(Object.keys(h.updates[0].patch)).toEqual(["data"]);
+    // The plan, and the point that puts it back — which is the one thing every write now carries
+    // besides what it was asked to change. No name, no dates, no count, no currency.
+    expect(Object.keys(h.updates[0].patch)).toEqual(["data", "undoPoint"]);
   });
 
   it("leaves lodging off a day that has none", async () => {
@@ -273,5 +324,113 @@ describe("saving the event's own fields", () => {
       saveDetails(form({ eventId: "e1", name: "Shanghai", date: "2026-12-24", endDate: "2026-12-27", currency: "CNY" })),
     );
     expect(h.updates[0].patch.currency).toBe("CNY");
+  });
+});
+
+/* --------------------------------------------------------------------- undo */
+
+describe("the way back", () => {
+  it("obeys the same entitlement as every other write", async () => {
+    h.session = null;
+    h.event = { ...EVENT, undoPoint: { data: plan(400), endDate: "2026-04-04", headcount: 4 } };
+    expect(await landedOn(() => undoPlan(form({ eventId: "e1" })))).toBe("/login");
+    expect(h.updates).toEqual([]);
+  });
+
+  it("keeps the plan, the last day and the count that a write replaced", async () => {
+    const before = plan(400);
+    h.event = { ...EVENT, data: before };
+
+    await landedOn(() =>
+      saveDay(form({ eventId: "e1", day: "0", title: "Day 1", city: "Kyoto", itemLabel: ["Dinner"], itemCost: ["200"] })),
+    );
+
+    // The three fields the write was about to replace, together, whatever the write touched.
+    expect(h.updates[0].patch.undoPoint).toEqual({ data: before, endDate: "2026-04-04", headcount: 4 });
+    // And it is kept BESIDE the new plan rather than instead of it.
+    expect((h.updates[0].patch.data as TripPack).days[0].items?.[0].label).toBe("Dinner");
+  });
+
+  it("puts the stored plan, the last day and the count back in one press", async () => {
+    const was = plan(400);
+    const now = plan(800);
+    h.event = {
+      ...EVENT,
+      data: now,
+      endDate: "2026-04-06",
+      headcount: 2,
+      undoPoint: { data: was, endDate: "2026-04-04", headcount: 4 },
+    };
+
+    expect(await landedOn(() => undoPlan(form({ eventId: "e1" })))).toBe("/e/e1/board");
+
+    expect(h.updates[0]).toMatchObject({ table: "events", id: "e1" });
+    expect(h.updates[0].patch).toEqual({
+      data: was,
+      endDate: "2026-04-04",
+      headcount: 4,
+      // The other half of the swap: what was just undone is what the next press puts back.
+      undoPoint: { data: now, endDate: "2026-04-06", headcount: 2 },
+    });
+  });
+
+  it("is its own inverse, and the money comes back with the plan", async () => {
+    const original = plan(400);
+    h.event = { ...EVENT, data: original };
+    const before = figure();
+    // One room shared between four, and one day, is a quarter of 400 each.
+    expect(before).toBe(100);
+
+    // A change, through the same door every other change goes through: a room to sleep in and a
+    // dinner on the day. The figure the page would print nearly quadruples.
+    await landedOn(() =>
+      saveDay(
+        form({
+          eventId: "e1",
+          day: "0",
+          title: "Day 1",
+          city: "Kyoto",
+          lodgingPlace: "Hotel",
+          lodgingCost: "800",
+          lodgingBasis: "once",
+          itemLabel: ["Dinner"],
+          itemCost: ["200"],
+          itemKind: ["food"],
+        }),
+      ),
+    );
+    applied();
+    const changed = h.event;
+    const after = figure();
+    expect(after).toBe(400); // the shared room at 200 each, and the dinner at 200
+
+    // One press: the plan as it was, and the arithmetic with it.
+    await landedOn(() => undoPlan(form({ eventId: "e1" })));
+    applied();
+    expect(h.event.data).toEqual(original);
+    expect(h.event.endDate).toBe("2026-04-04");
+    expect(h.event.headcount).toBe(4);
+    expect(figure()).toBe(before);
+
+    // The second press is the same press, so the change is back — exactly, down to the stored plan.
+    await landedOn(() => undoPlan(form({ eventId: "e1" })));
+    applied();
+    expect(h.event.data).toEqual(changed.data);
+    expect(h.event.endDate).toBe(changed.endDate);
+    expect(h.event.headcount).toBe(changed.headcount);
+    expect(figure()).toBe(after);
+  });
+
+  it("says there is nothing to undo rather than failing, when there is nothing", async () => {
+    expect(await landedOn(() => undoPlan(form({ eventId: "e1" })))).toBe("/e/e1/board?err=nothing-to-undo");
+    expect(h.updates).toEqual([]);
+  });
+
+  it("refuses a point it cannot read rather than writing half an event back", async () => {
+    // A column that holds something else — written by an older app, or by hand — is not a plan to
+    // put back, and half of one is worse than none.
+    h.event = { ...EVENT, undoPoint: { data: plan(400), headcount: 4 } };
+    expect(await landedOn(() => undoPlan(form({ eventId: "e1" })))).toBe("/e/e1/board?err=nothing-to-undo");
+    expect(h.updates).toEqual([]);
   });
 });

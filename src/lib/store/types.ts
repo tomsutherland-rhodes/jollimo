@@ -61,6 +61,17 @@ export interface Event {
    * inside it: only the module that wrote it does, through src/lib/planner/fromEvent.ts for travel.
    */
   data: unknown | null;
+  /**
+   * The plan as it was before the last write, so that write can be put back. Migration 0034.
+   *
+   * ABSENT OR NULL MEANS THERE IS NOTHING TO UNDO, which is every row until something is changed and
+   * every row on a database that has not had the migration. Written by savePlan() on its way past,
+   * which is why no action has to remember it, and read by the editor's undo.
+   *
+   * `unknown` for the same reason `data` is: what a module's undo point holds is the module's
+   * business. planner/edit.ts writes and reads it as {data, endDate, headcount}.
+   */
+  undoPoint?: unknown | null;
   /** No default on the column, so every insert supplies one. */
   publicToken: string;
   createdAt: string;

@@ -11,6 +11,8 @@ import {
   rosterFromForm,
   scopeIdsFromForm,
   targetFromForm,
+  undoPointOf,
+  undoSwap,
   withMoneyCategories,
 } from "@/lib/planner/edit";
 import { travelPlan } from "@/lib/planner/template";
@@ -549,5 +551,62 @@ describe("what the editor writes", () => {
     for (const key of ["days", "budget", "packing", "bookings"] as const) {
       expect(saved[key], key).toBeTruthy();
     }
+  });
+});
+
+/* --------------------------------------------------------------- the way back */
+
+describe("the way back", () => {
+  // A row a write has been through: the plan as it is, the plan as it was, and the two figures that
+  // move with a plan write. No form, no session, no database — this is the whole of undo.
+  const was = {
+    days: [{ city: "Kyoto", title: "Day 1", items: [{ id: "b-room", label: "The room", cost: 400 }] }],
+  };
+  const now = { days: [{ city: "Kyoto", title: "Day 1", items: [] }] };
+  const row = {
+    data: now,
+    endDate: "2026-04-06",
+    headcount: 6,
+    undoPoint: { data: was, endDate: "2026-04-04", headcount: 4 },
+  };
+
+  it("reads the point a row carries", () => {
+    expect(undoPointOf(row)).toEqual({ data: was, endDate: "2026-04-04", headcount: 4 });
+  });
+
+  it("has nothing to undo for a row carrying no point, or one it cannot read", () => {
+    expect(undoPointOf({ undoPoint: null })).toBeNull();
+    expect(undoPointOf({ undoPoint: undefined })).toBeNull();
+    expect(undoPointOf({})).toBeNull();
+    // A point with a field missing would be written back as an event with a hole in it, and a
+    // half-restored plan is worse than one nothing happened to.
+    expect(undoPointOf({ undoPoint: { endDate: "2026-04-04", headcount: 4 } })).toBeNull();
+    expect(undoPointOf({ undoPoint: { data: now, headcount: 4 } })).toBeNull();
+    expect(undoPointOf({ undoPoint: { data: now, endDate: "2026-04-04", headcount: "four" } })).toBeNull();
+    expect(undoPointOf({ undoPoint: "yesterday" })).toBeNull();
+  });
+
+  it("puts the plan, the last day and the count back, and keeps what it replaced", () => {
+    expect(undoSwap(row)).toEqual({
+      data: was,
+      endDate: "2026-04-04",
+      headcount: 4,
+      // The other half: the change that was just undone is now the thing to undo.
+      undoPoint: { data: now, endDate: "2026-04-06", headcount: 6 },
+    });
+  });
+
+  it("is its own inverse: applying it twice is exactly where you started", () => {
+    const once = { ...row, ...undoSwap(row) };
+    const twice = { ...once, ...undoSwap(once) };
+    // Without this, a swap that did nothing at all would pass the line below while proving nothing.
+    expect(once).not.toEqual(row);
+    // Not "the same plan" — the same row, down to the last key: there is no third state for a swap
+    // to leave anything in, which is what makes redo free rather than a second mechanism.
+    expect(twice).toEqual(row);
+  });
+
+  it("has nothing to put back for a plan nobody has changed", () => {
+    expect(undoSwap({ data: now, endDate: "2026-04-06", headcount: 6, undoPoint: null })).toBeNull();
   });
 });

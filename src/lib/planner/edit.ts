@@ -35,9 +35,17 @@ import { isSlot } from "./types";
 export interface OpenForEdit {
   event: PlannerEvent;
   pack: TripPack;
+  /**
+   * The row itself, which the app's own view of an event is not.
+   *
+   * The editor has one question that PlannerEvent cannot answer: whether there is anything to undo.
+   * The undo point is a column about the plan rather than a part of it, so it lives here — read once,
+   * in the one place that already decides what may be edited, rather than by each page that needs it.
+   */
+  row: Event;
 }
 
-/** The event, its plan, and the right to change both. Redirects rather than throwing. */
+/** The event, its plan, the row, and the right to change all of it. Redirects rather than throwing. */
 export async function openForEdit(eventId: string): Promise<OpenForEdit> {
   // Entitlement is openEvent's job, and it is the same rule everywhere: the account that made the
   // event, or anybody on its list of people.
@@ -46,13 +54,111 @@ export async function openForEdit(eventId: string): Promise<OpenForEdit> {
   // The editor is travel's, so an event of another type goes back to its own page.
   if (moduleFor(event.module)?.key !== "travel") redirect(`/e/${eventId}`);
 
-  return { event, pack: storedPlan(event) };
+  const store = await getStore();
+  const row = await store.get("events", eventId);
+  // openEvent() has just read this row to decide that this session may see it, so it is there. A row
+  // that has gone in between is the one case with nothing to edit, and it is answered the same way a
+  // row that was never there is.
+  if (!row) redirect("/events");
+
+  return { event, pack: storedPlan(event), row };
 }
 
-/** Writes the plan back, and optionally something about the event itself. */
+/**
+ * Writes the plan back, and optionally something about the event itself.
+ *
+ * The row is read first, and that read is the whole of undo: what this write is about to replace —
+ * the plan, the event's last day, the count — is kept in `undo_point` on the way past. Every write
+ * keeps its predecessor BECAUSE every write comes through here, so moving a block, answering a press
+ * link, giving somebody a job, setting a time, the budget, the roster and the dates are all one press
+ * back rather than a list of the ones somebody remembered to wire up.
+ */
 export async function savePlan(eventId: string, pack: TripPack, patch: Partial<Event> = {}): Promise<void> {
   const store = await getStore();
-  await store.update("events", eventId, { data: pack, ...patch });
+  const before = await store.get("events", eventId);
+
+  await store.update("events", eventId, {
+    data: pack,
+    ...patch,
+    // A row that has gone is not this write's business: there is nothing to keep, and the update
+    // below is the store's to refuse.
+    ...(before ? { undoPoint: undoPointFor(before) } : {}),
+  });
+}
+
+/* ---------------------------------------------------------------- the way back
+ *
+ * Undo is a swap rather than a copy, and that is the whole of it: the point a write left behind
+ * becomes the event, and the event becomes the point. So the second press is the first press applied
+ * to the row the first one left — redo costs nothing, needs no second column, no stack, and nothing
+ * kept in step. undoPlan() is the one place that writes it.
+ */
+
+/** The plan as it was: the fields a plan write can change, and therefore the fields undo puts back. */
+export interface UndoPoint {
+  data: unknown;
+  endDate: string | null;
+  headcount: number;
+}
+
+/** A row an undo can work on: the plan, the two figures that move with it, and the point beside them. */
+export interface UndoRow extends UndoPoint {
+  undoPoint?: unknown | null;
+}
+
+/**
+ * The four columns an undo writes: the stored plan back onto the event, and what the event held into
+ * the point, so the next press is a redo.
+ */
+export interface UndoWrite extends UndoPoint {
+  undoPoint: UndoPoint;
+}
+
+/** What a write is about to replace, as the point that will put it back. */
+export function undoPointFor(row: Pick<Event, "data" | "endDate" | "headcount">): UndoPoint {
+  return { data: row.data, endDate: row.endDate, headcount: row.headcount };
+}
+
+/**
+ * The point a row carries, or null when there is nothing to undo.
+ *
+ * Read rather than trusted, because the column is jsonb and holds whatever is in it: a point with a
+ * field missing would be written back as an event with a hole in it, and "there is nothing to undo"
+ * is the better answer for a row this app cannot read. All three fields, or none.
+ */
+export function undoPointOf(row: Pick<Event, "undoPoint">): UndoPoint | null {
+  const point = row.undoPoint;
+  if (!point || typeof point !== "object" || Array.isArray(point)) return null;
+
+  const held = point as Record<string, unknown>;
+  if (!("data" in held)) return null;
+  if (held.endDate !== null && typeof held.endDate !== "string") return null;
+  if (typeof held.headcount !== "number") return null;
+
+  return { data: held.data, endDate: held.endDate as string | null, headcount: held.headcount };
+}
+
+/**
+ * The write that puts a plan back, or null when there is nothing to put back.
+ *
+ * Both halves in one function because the two halves ARE the operation: the stored point becomes the
+ * event, and what the event held becomes the stored point. Applying it twice is therefore where you
+ * started, which is what makes the second press a redo.
+ *
+ * Written straight through the store rather than through savePlan(): this is not a plan edit, it is a
+ * swap of the row's own columns, and what goes back is exactly what was stored — whatever shape that
+ * is — rather than a plan the editor has parsed and would write again.
+ */
+export function undoSwap(row: UndoRow): UndoWrite | null {
+  const point = undoPointOf(row);
+  if (!point) return null;
+
+  return {
+    data: point.data,
+    endDate: point.endDate,
+    headcount: point.headcount,
+    undoPoint: undoPointFor(row),
+  };
 }
 
 /* ------------------------------------------------------------------ the days */

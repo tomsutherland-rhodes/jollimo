@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { getStore } from "@/lib/store";
 import {
   blankDay,
   blockFromForm,
@@ -16,6 +17,7 @@ import {
   savePlan,
   scopeIdsFromForm,
   targetFromForm,
+  undoSwap,
   withMoneyCategories,
 } from "@/lib/planner/edit";
 import { locateBlock, moveBlockInPack, newBlockId, poolOf, withOwner, withScope, withTime } from "@/lib/planner/blocks";
@@ -177,6 +179,37 @@ export async function saveDetails(formData: FormData) {
   const { patch, days } = eventFields(formData, event);
   await savePlan(eventId, { ...pack, days: fitDays(pack, days) }, patch);
   redirect(edit(eventId));
+}
+
+/* --------------------------------------------------------------- the way back */
+
+/**
+ * One press back: the plan as it was before the last change, with the change kept for the press after.
+ *
+ * A SWAP, which is the whole of undo and redo at once: what the event holds now becomes the undo
+ * point and what the point held becomes the event. The second press is the same press applied to the
+ * row the first one left — so there is no redo to keep in step with an undo, no stack, and no second
+ * column to go stale. undoSwap() holds both halves; this holds the permission, the write and the
+ * answer.
+ *
+ * An event with nothing to undo is not a failure: it goes back to The Plan with a word, which is the
+ * page's own error line, rather than doing nothing quietly or throwing. And it is not routed through
+ * savePlan(): that is the plan editor's door, and this is a swap of the row's own columns, whose
+ * value is exactly what was stored rather than a plan parsed and written again.
+ */
+export async function undoPlan(formData: FormData): Promise<void> {
+  const eventId = String(formData.get("eventId") ?? "");
+  // The same opening every action here makes: the session, the event, and that it is travel's.
+  const { row } = await openForEdit(eventId);
+
+  const swap = undoSwap(row);
+  if (!swap) redirect(`${board(eventId)}?err=nothing-to-undo`);
+
+  const store = await getStore();
+  await store.update("events", eventId, swap);
+
+  revalidatePath(board(eventId));
+  redirect(board(eventId));
 }
 
 /* ------------------------------------------------------------------- the board */
