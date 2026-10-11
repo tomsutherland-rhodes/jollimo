@@ -1,8 +1,14 @@
 # What Jollimo is
 
-A **planning tool**. Not a document, not a presentation, not a product you sign up for and admire.
+A **planning engine**. Not a document, not a presentation, not a product you sign up for and admire.
 You open it and you work: arrange the days, decide who is in on what, know what it costs, hand out the
-parts. Everything else in the app is either the work or the output of it.
+parts.
+
+**The engine is the plan itself** — the days and the blocks on them, who each thing is for, who is
+looking after it, when it is, and the money that follows. Everything else in this app is a **product of
+the engine**: the Overview, the budget page, the itinerary, the packing list, the print styles, the
+front page. A product of the engine is something the plan is *read through*. They matter and they must
+be right — and they are downstream. **None of them may ever drive a decision about the engine.**
 
 Written down because it is the tie-breaker for every decision below it, and because it has already
 been lost once — this file exists so the next person (or the next session) does not have to rediscover
@@ -10,9 +16,14 @@ it from the code.
 
 ## Three rules
 
-**1. Tool first.** The planning surface is the product. When something has to give, it is the reading
-surface — the Overview, the printed itinerary, the front page — that waits. A plan nobody can arrange
-is not improved by a beautiful page describing it.
+**1. Engine first, products follow.** The planning surface is the product. When something has to give,
+it is a reading surface that waits — the Overview, the printed itinerary, the front page. A plan nobody
+can arrange is not improved by a beautiful page describing it.
+
+Corollary, and it has already cost us once: **ceremony that gates the engine's output is a bug.** The
+engine produces; it does not wait for permission. The plan-agreement gate was removed for exactly this
+reason — the itinerary is a product of the plan, and a product that refuses to exist until five other
+people press something is the tail wagging the dog.
 
 **2. Easy to start, hard core to use.** These are not in tension; they belong to different phases, and
 both are requirements.
