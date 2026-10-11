@@ -35,11 +35,16 @@ import { addGuest, removeGuest, saveGuests } from "./actions";
 //   forbids, so it is reported rather than built.
 //
 // ONE FORM PER ROW, which looks like more markup than the page needs and is not. Two facts about
-// submits decide it and the first version of this page got both wrong: a submit button's own name and
-// value do NOT reach a server action, and a hidden field posts with EVERY submit the form it is in
-// makes. So a Remove button cannot say which row it is by carrying a value, and a hidden marker
-// inside a list-wide form would make Save take the first guest off. A form per row posts exactly one
-// guest and nothing else. The three writes underneath are the ordinary server-action idiom — the
+// submits decide it and the first version of this page got both wrong. A hidden field posts with
+// EVERY submit the form it is in makes, so a marker inside a list-wide form would make Save take the
+// first guest off. And a submit button cannot be relied on to name its own row: a button's own name
+// and value DO reach a server action, but React REPLACES the name of a button that also carries a
+// `formAction` — the name is how it encodes which action to run, and it says so in the console — so
+// `<button formAction={removeGuest} name="removeGuest" value={guest.id}>` arrives with no
+// `removeGuest` field at all and the press does nothing. A form per row posts exactly one guest and
+// nothing else, which is the one shape that says which row without ambiguity. (The rule was written
+// down too broadly the first time — "a button's name never reaches an action" — and that cost a
+// working Remove on the People page an afternoon of being thought broken. See people/page.tsx.) The three writes underneath are the ordinary server-action idiom — the
 // form's own action, no formAction overrides — and every one of them goes through openForEdit() and
 // savePlan(), which is what makes undo cover the guest list for free.
 //
@@ -234,10 +239,10 @@ export default async function GuestsPage({ params }: { params: Promise<{ id: str
 
                   {/* Save is the row's own action, so what it writes is that row and nothing else.
                       Remove is the same form sent somewhere else, and the guest it takes off is
-                      named by a hidden field — a button's own value does not reach a server action,
-                      which is the fact that shaped this whole section. It is the guest's ID rather
-                      than their position, so a page that has gone stale cannot take off the wrong
-                      person. */}
+                      named by a hidden field — a button CANNOT name its own row, because React
+                      replaces the name of a button that carries a formAction, which is the fact that
+                      shaped this whole section. It is the guest's ID rather than their position, so
+                      a page that has gone stale cannot take off the wrong person. */}
                   <span className="pl-guest-actions">
                     <input type="hidden" name="removeGuest" value={guest.id} />
                     <button className="btn btn-sm" type="submit">

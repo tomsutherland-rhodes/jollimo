@@ -12,6 +12,12 @@ const h = vi.hoisted(() => ({
   inserted: [] as Record<string, unknown>[],
   updated: [] as { id: string; patch: Record<string, unknown> }[],
   removed: [] as string[],
+  /**
+   * How the link-making goes. "missing" is a deployment with no admin keys — supabaseAdmin() throws
+   * for it rather than returning something that does not work — and "unreachable" is a call that
+   * failed on the way out. Both have to read as "no link", because the membership is already written.
+   */
+  admin: "ok" as "ok" | "missing" | "unreachable",
   // Unique per call, because a mock that hands out one id makes every row the same row — which is
   // how the "already claimed" invitation in the tests below silently matched all three.
   ids: 0,
@@ -48,16 +54,20 @@ vi.mock("@/lib/store", () => ({
 
 let n = 0;
 vi.mock("@/lib/auth", () => ({
-  supabaseAdmin: () => ({
-    auth: {
-      admin: {
-        generateLink: async () => {
-          n++;
-          return { data: { properties: { hashed_token: `tok-${n}` } }, error: null };
+  supabaseAdmin: () => {
+    if (h.admin === "missing") throw new Error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are needed");
+    return {
+      auth: {
+        admin: {
+          generateLink: async () => {
+            if (h.admin === "unreachable") throw new Error("fetch failed");
+            n++;
+            return { data: { properties: { hashed_token: `tok-${n}` } }, error: null };
+          },
         },
       },
-    },
-  }),
+    };
+  },
 }));
 
 const { eventFor } = await import("@/lib/events");
@@ -88,6 +98,7 @@ beforeEach(() => {
   h.inserted = [];
   h.updated = [];
   h.removed = [];
+  h.admin = "ok";
 });
 
 /* ------------------------------------------------------------------ the rules */
@@ -222,6 +233,21 @@ describe("the link to send them", () => {
     expect(link).toContain("type=magiclink");
     expect(link).toContain(encodeURIComponent("/e/e1"));
     expect(link).not.toContain("code=");
+  });
+
+  it("is nothing rather than a crash when no link can be made at all", async () => {
+    // Two ways for the making to fail and one answer for both. A deployment with no admin keys is a
+    // deployment that cannot make a link — supabaseAdmin() THROWS for it — and the People page has
+    // carried the words for "the link could not be made" all along. Letting the throw out took the
+    // whole render down instead, on the page somebody lands on the moment they are put on the event,
+    // and lost them the membership's own screen rather than the link. The membership is written
+    // before this is called: a link can be made again, a page that cannot render cannot.
+    h.admin = "missing";
+    expect(await joinLink("e1", "sam@example.com")).toBeNull();
+
+    // And the call failing on the way out is the same answer, not a different one.
+    h.admin = "unreachable";
+    expect(await joinLink("e1", "sam@example.com")).toBeNull();
   });
 });
 

@@ -206,9 +206,10 @@ export function clampPlusOnes(value: unknown): number {
  * point of a waiting count.
  *
  * WHAT A FORM HOLDS IS NOT ALWAYS THE WHOLE LIST, and which it is has to be said rather than guessed.
- * The page gives each guest a form of its own — because a submit button's own value does not reach a
- * server action, so a Remove button cannot name its row any other way — so a save arrives holding ONE
- * guest. Treating those rows as the list is how saving the second guest deleted the first. `mode`:
+ * The page gives each guest a form of its own — because a hidden marker inside a list-wide form would
+ * post with every submit that form makes, and because a submit button cannot name its own row when it
+ * also carries a `formAction` — so a save arrives holding ONE guest. Treating those rows as the list
+ * is how saving the second guest deleted the first. `mode`:
  *
  *   "list"  what the form held IS the list: guests not in it are gone.
  *   "row"   the form held some of the list: those guests are replaced by what arrived, and every

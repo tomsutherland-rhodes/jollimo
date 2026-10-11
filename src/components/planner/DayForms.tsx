@@ -307,6 +307,12 @@ export function DayForm({
               roster={roster}
             />
             <input type="hidden" name="itemAllocation" value={it.allocation ?? ""} />
+            {/* The row rides in the button's own name and value, which is how a Remove says WHICH row
+                without a field that every submit would carry. It works because this button is a plain
+                submit of the form it sits in: React replaces the `name` of a button that also carries
+                a `formAction`, to encode which action to run, and the row would arrive unnamed and
+                the press would do nothing. Adding a `formAction` here means giving the row a form of
+                its own as well — people/page.tsx has that shape, and the reason written out. */}
             <button
               className="btn btn-sm"
               style={{ minHeight: 40 }}

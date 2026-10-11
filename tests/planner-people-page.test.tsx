@@ -145,14 +145,41 @@ describe("the people page", () => {
       },
     ];
     const shown = await render(PLAN);
-    // Sage is on the event, so her row says so and offers nothing.
+    // Sage is on the event, so her row says so and offers nothing — no button naming a form, and no
+    // form for one to name. (The card's own copy says "Put them on the event" whatever happens, so
+    // the thing to count is the id, not the words.)
     expect(shown).toContain("On the event");
-    expect(shown).not.toContain('name="invite" value="p1"');
-    // Tom has no email on his row, so there is no button for him either.
-    expect(shown).not.toContain('name="invite" value="p2"');
+    expect(shown).not.toContain("put-on-event-");
     // And the member row offers her link again, any time.
     expect(shown).toContain("Show their link");
     h.members = [];
+  });
+
+  it("gives a row's bridge press a form of its own to name, and draws the form it names", async () => {
+    h.members = [];
+    const shown = await render(PLAN);
+
+    // THE BUTTON NAMES A FORM RATHER THAN CARRYING THE ROW ITSELF, and that is the whole fix. A
+    // submit button cannot say which row it is by carrying the row's id, because React replaces the
+    // `name` of a button that has a `formAction` with the action it is encoding — which is how this
+    // press came to do nothing at all: the action was handed no `invite` and always answered
+    // "nobody to invite". So the button names a form, and that form holds the one thing that says
+    // which person. `name="invite"` must not come back.
+    expect(shown).not.toContain('name="invite"');
+    expect(shown).toContain('form="put-on-event-p1"');
+
+    // AND THE FORM IT NAMES IS DRAWN. One row can take the bridge — Sage has an address and is not
+    // on the event yet — and a button naming a form that is not there is a press that does nothing,
+    // which is the same bug wearing a different hat. So the two ids are counted rather than trusted:
+    // one on the button, one on the form, and no third anywhere.
+    expect(shown).toContain('id="put-on-event-p1"');
+    expect(shown.match(/put-on-event-/g)).toHaveLength(2);
+
+    // Only the row that can take the bridge has one. Tom is invited by another road, if at all: he
+    // is the account this page is being read as, and the rows after him have no address at all.
+    expect(shown).not.toContain("put-on-event-p2");
+    expect(shown).not.toContain("put-on-event-p3");
+    expect(shown).not.toContain("put-on-event-p4");
   });
 
   it("draws the groups it has, and the form for another", async () => {

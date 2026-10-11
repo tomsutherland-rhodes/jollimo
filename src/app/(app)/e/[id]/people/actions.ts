@@ -91,12 +91,19 @@ export async function addPerson(formData: FormData): Promise<void> {
  * The roster already knows the address when it knows one, so the second list is one press away
  * rather than another form: this puts the person on the event with the name they already have,
  * and lands on their link.
+ *
+ * THE ROW IS NAMED BY A HIDDEN FIELD IN A FORM OF ITS OWN, and that shape is not a preference — it
+ * is what makes the press work at all. It used to be `<button formAction={inviteFromRoster}
+ * name="invite" value={person.id}>` inside the roster's list form, and that button did NOTHING: React
+ * replaces the `name` of a submit button that carries a `formAction` with the id of the action it is
+ * encoding, so `formData.get("invite")` was always empty and this function always answered "nobody
+ * to invite". A button without its own `formAction` keeps its name, and a hidden field would arrive
+ * from every row at once; a form per row is the only shape that says WHICH row, so the page gives
+ * each row with an address one, and only this action reads it.
  */
 export async function inviteFromRoster(formData: FormData): Promise<void> {
   const eventId = String(formData.get("eventId") ?? "");
-  // The button's own value, not the row's hidden id: every row carries one of those, and the
-  // first of them is not necessarily the person whose button was pressed.
-  const participantId = String(formData.get("invite") ?? "");
+  const participantId = String(formData.get("participantId") ?? "");
   const { pack } = await openForEdit(eventId);
 
   const person = rosterFor(pack).find((p) => p.id === participantId);

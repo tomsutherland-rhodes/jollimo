@@ -59,6 +59,30 @@ test("what is changed here is the plan: the budget page moves with it", async ({
   await expect(page.locator(".pl-page-hero h1")).not.toHaveText("R0 per person");
 });
 
+test("a thing can be taken off a day, and the rows around it are left in order", async ({ page }) => {
+  // Day two has three things on it, so the middle one is the press that says the Remove marker found
+  // its own row: a Remove that took the first, the last, or a shifted neighbour is what this catches.
+  const labels = day(page, 2).locator('input[name="itemLabel"]');
+  await expect(labels).toHaveCount(3);
+  await expect(labels.nth(1)).toHaveValue("Wine tasting");
+
+  await day(page, 2).getByLabel("Remove item 2 from day 2").click();
+
+  await expect(labels).toHaveCount(2);
+  await expect(labels.nth(0)).toHaveValue("The long walk");
+  await expect(labels.nth(1)).toHaveValue("Braai");
+
+  // The other day is untouched, and it is the plan that changed rather than the page.
+  await expect(day(page, 1).locator('input[name="itemLabel"]')).toHaveCount(2);
+  await page.reload();
+  await expect(day(page, 2).locator('input[name="itemLabel"]')).toHaveCount(2);
+  await expect(day(page, 2).locator('input[name="itemLabel"]').nth(1)).toHaveValue("Braai");
+
+  // And the block is off the plan the board reads, rather than only off this page.
+  await page.goto(BOARD);
+  await expect(page.locator('[data-block="Wine tasting"]')).toHaveCount(0);
+});
+
 test("with JavaScript off, a day can still be changed", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL: ORIGIN });
   const page = await context.newPage();

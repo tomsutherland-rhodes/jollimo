@@ -22,11 +22,25 @@ import { addGroup, addPerson, invite, inviteFromRoster, remove, removeGroup, sav
 // There are no read-only people. Somebody on this list can see the whole plan and change anything
 // on it, which is the point — a trip two people are planning is not improved by one of them being
 // unable to fix a restaurant booking.
+//
+// THE BUTTON THAT DOES NOTHING IS THIS PAGE'S OWN LESSON, and it is written down where the markup is
+// rather than here: React rewrites the `name` of a submit button that carries a `formAction`, so a
+// press has to be addressed by a form of its own and a hidden field, never by the button's own name.
+// See the note under the roster.
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   return eventMetadata(id, "people");
 }
+
+/**
+ * The id of the form one roster row's bridge press owns.
+ *
+ * A row's press needs a form of its own — the reason is under the roster's form — and a button can
+ * only name it by id, so the id has to be made in one place: the button and the form must agree, or
+ * the press is a button pointing at nothing.
+ */
+const putOnEventForm = (participantId: string) => `put-on-event-${participantId}`;
 
 export default async function PeoplePage({
   params,
@@ -55,6 +69,16 @@ export default async function PeoplePage({
   // Roster rows that are already on the event, matched by address — the two lists agreeing is
   // what this page is for, and this is where it is visible.
   const memberEmails = new Set(members.map((person) => normaliseEmail(person.email)));
+
+  // The rows with an address to put on the event and not already there: the bridge, and the one
+  // condition for it. Read once, because the button and the form that button submits have to agree
+  // about which rows have one — a button pointing at a form that was not drawn is a press that does
+  // nothing, which is the failure this whole card is written around.
+  const bridgeable = new Set(
+    roster
+      .filter((person) => person.email && looksLikeEmail(person.email) && !memberEmails.has(normaliseEmail(person.email)))
+      .map((person) => person.id),
+  );
 
   // The link for whoever was just added — or whose link was asked for — made here rather than in
   // the action so that a failure to make one cannot lose the membership. See lib/members.ts.
@@ -157,14 +181,8 @@ export default async function PeoplePage({
                       placeholder="Email, to let them in"
                       aria-label={`Person ${i + 1}, email`}
                     />
-                    {person.email && looksLikeEmail(person.email) && !onEvent ? (
-                      <button
-                        className="btn btn-sm"
-                        type="submit"
-                        formAction={inviteFromRoster}
-                        name="invite"
-                        value={person.id}
-                      >
+                    {bridgeable.has(person.id) ? (
+                      <button className="btn btn-sm" type="submit" form={putOnEventForm(person.id)}>
                         Put them on the event
                       </button>
                     ) : null}
@@ -224,6 +242,29 @@ export default async function PeoplePage({
                 reads it.
               </p>
             </form>
+
+            {/* THE ROW'S OWN FORM FOR THE ONE PRESS THAT BELONGS TO A SINGLE ROW.
+                Every other press on this card is about the list, so the list's form is the right home
+                for it. "Put them on the event" is about one person, and from inside that form it
+                cannot say which one. A submit button's own name and value DO reach an action — the
+                Remove above has always worked that way — but React REPLACES the name of a button that
+                also carries a `formAction`, because that name is how it encodes which action to run.
+                So `<button formAction={inviteFromRoster} name="invite" value={person.id}>` arrived
+                with no `invite` field at all, `formData.get("invite")` was always empty, and the press
+                did nothing — in a browser and with scripts off alike. A hidden marker is no better
+                either: it posts with EVERY submit the roster's form makes, and every row's would
+                arrive at once. So the row gets a form of its own, holding the one thing that
+                identifies it, and the button in the row names it with `form=`. The list's form cannot
+                hold it, because a form cannot be nested inside a form. One submitter per form here,
+                so nothing can be confused with anything. */}
+            {roster
+              .filter((person) => bridgeable.has(person.id))
+              .map((person) => (
+                <form key={person.id} id={putOnEventForm(person.id)} action={inviteFromRoster} hidden>
+                  <input type="hidden" name="eventId" value={event.id} />
+                  <input type="hidden" name="participantId" value={person.id} />
+                </form>
+              ))}
           </section>
         ) : null}
 

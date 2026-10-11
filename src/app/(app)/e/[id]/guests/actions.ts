@@ -20,11 +20,13 @@ import { guestsFromForm, guestsOf, newGuest } from "@/lib/planner/guests";
 //   guest, answering one, or taking one off is one press back on The Plan. Nothing about that is this
 //   file's business, which is exactly why it should not be reimplemented here.
 //
-// WHY A ROW IS A FORM OF ITS OWN, since it looks like more markup than it needs to be: a submit
-// button's own name and value do not reach a server action, and a hidden field posts with every
-// submit its form makes. One form with a Remove button on each row therefore cannot say which row was
-// pressed — every marker arrives at once, in DOM order — and the first version of this page removed
-// the wrong guest because of it. A form per row can say it, and says nothing else.
+// WHY A ROW IS A FORM OF ITS OWN, since it looks like more markup than it needs to be: a hidden field
+// posts with every submit its form makes, so one form with a Remove button on each row cannot say
+// which row was pressed — every marker arrives at once, in DOM order — and the first version of this
+// page removed the wrong guest because of it. The button cannot say it either: React replaces the
+// name of a submit button that carries a `formAction`, so `<button formAction={removeGuest}
+// name="removeGuest" value={guest.id}>` arrives with no `removeGuest` field at all. A form per row is
+// the one shape that says which row, and says nothing else. A form per row can say it, and says nothing else.
 //
 // No revalidatePath: an event's pages are dynamic, and the redirect re-renders the page that was
 // asked for. The People page's actions do the same.

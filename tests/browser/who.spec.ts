@@ -1,11 +1,15 @@
-import { expect, test } from "@playwright/test";
-import { BOARD, blockIn, dragNameOnto, perPerson, reset } from "./board";
+import { expect, test, type Page } from "@playwright/test";
+import { BOARD, blockIn, dragNameOnto, PEOPLE, perPerson, reset } from "./board";
 
-// Who is on a block, in a browser.
+// Who is on a block, in a browser — and, at the bottom, who is on the event.
 //
 // The lego half of the idea, and the reason it is one field: not everybody does every activity, so a
 // block names the people it is for and the money follows them. Two ways to say it — a form on the card
 // that works with no scripts, and a name dragged onto it — and both go through the same action.
+//
+// THE PEOPLE PAGE'S OWN PRESSES ARE HERE TOO, because they are the same question asked about the
+// other list: a block names who is in on it, and the roster names who the money divides between. The
+// beforeEach lands on the board, so those tests walk to the People page themselves.
 
 test.beforeEach(async ({ page }) => {
   await reset(page);
@@ -69,3 +73,99 @@ test("the card's own form does the same thing without a drag, and can take someb
   await again.getByRole("button", { name: "Save who is in" }).click();
   await expect(blockIn(page, 1, "afternoon", "Wine tasting")).toContainText("2 of 4");
 });
+
+/* ------------------------------------------------------------- who is coming
+ *
+ * The roster and the two lists it bridges to. Every one of these is an outcome assertion — the row
+ * is gone, the person is on the event, the other rows are untouched — and none of them waits for a
+ * load state: a server action answers with a redirect, and "load" belongs to the page being left.
+ */
+
+const rosterNames = (page: Page) => page.locator('#who input[name="participantName"]');
+
+/**
+ * The roster, as a reader sees it: the names on the rows, in the order the page drew them.
+ *
+ * Value by value rather than one `toHaveText`, because these ARE input values — an input has no text
+ * — and because each one retries on its own, which is what "wait for the outcome" means here. The
+ * count goes first so that a row appearing or going is waited for before its neighbours are read.
+ */
+async function expectRoster(page: Page, names: string[]): Promise<void> {
+  const rows = rosterNames(page);
+  await expect(rows).toHaveCount(names.length);
+  for (const [i, name] of names.entries()) await expect(rows.nth(i)).toHaveValue(name);
+}
+
+const accessCard = (page: Page) =>
+  page.locator("section.card").filter({ has: page.getByRole("heading", { name: "Who can get in" }) });
+
+test("a roster row's Remove takes that person off, and only that person", async ({ page }) => {
+  await page.goto(PEOPLE);
+  await expectRoster(page, ["Sage", "Tom", "Dev", "Ada"]);
+
+  // Dev is the third row, so this is the press that says the marker found the row it was on rather
+  // than the first row, the last row, or no row at all.
+  await page.getByLabel("Take Dev off the trip").click();
+
+  await expectRoster(page, ["Sage", "Tom", "Ada"]);
+  // And it is the plan that changed rather than the page.
+  await page.reload();
+  await expectRoster(page, ["Sage", "Tom", "Ada"]);
+});
+
+test("a person's way in can be taken off without touching the owner's own row", async ({ page }) => {
+  await page.goto(PEOPLE);
+  const access = accessCard(page);
+  const links = page.getByRole("link", { name: "Show their link" });
+  await expect(links).toHaveCount(1);
+
+  await access.getByRole("button", { name: "Remove" }).click();
+
+  await expect(links).toHaveCount(0);
+  await expect(access).toContainText("It is just you");
+  // The owner is not a membership and has no Remove of their own; the same card still names them.
+  await expect(access).toContainText("Owner");
+});
+
+test("a roster row's own press puts that person on the event, and leaves the roster alone", async ({ page }) => {
+  await page.goto(PEOPLE);
+
+  // Tom is the one row with an address that is not on the event yet, which is the one row the bridge
+  // is offered for — and so the one row with a form of its own behind its button.
+  const put = page.getByRole("button", { name: "Put them on the event" });
+  await expect(put).toHaveCount(1);
+
+  await put.click();
+
+  // He is on the event, with the address his row already carried. This is the press that did nothing
+  // at all: the button named its row with `name="invite" value={person.id}`, React rewrote the name
+  // to encode the action, and the action was handed no invite at all. (The link itself cannot be made
+  // in this suite — no Supabase admin keys — which is why the heading is matched loosely: the page
+  // saying "the link could not be made" is the page working.)
+  await expect(page.getByRole("heading", { name: /^Tom is on the event/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Show their link" })).toHaveCount(2);
+
+  // And the money still divides between the same four: putting somebody on the event is about their
+  // way in, not about who is coming.
+  await expectRoster(page, ["Sage", "Tom", "Dev", "Ada"]);
+});
+
+test("with JavaScript off, the same press still puts them on the event", async ({ browser }) => {
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    baseURL: "http://localhost:3210",
+    viewport: { width: 1600, height: 1200 },
+  });
+  const page = await context.newPage();
+  await page.goto(PEOPLE);
+
+  // The button owns a form rather than carrying the row itself, so this path is the browser's own
+  // form submission and has no React in it at all — which is the point of the shape: a press that
+  // only works once a script has hydrated is a press that does nothing on a bad connection.
+  await page.getByRole("button", { name: "Put them on the event" }).click();
+
+  await expect(page.getByRole("heading", { name: /^Tom is on the event/ })).toBeVisible();
+  await expectRoster(page, ["Sage", "Tom", "Dev", "Ada"]);
+  await context.close();
+});
+
