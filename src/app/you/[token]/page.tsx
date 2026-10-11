@@ -5,6 +5,7 @@ import { toPlannerEvent } from "@/lib/events";
 import { computeBudget } from "@/lib/planner/budget";
 import { storedPlan, tripFor } from "@/lib/planner/fromEvent";
 import { readPressToken } from "@/lib/planner/press";
+import { rolesHeldBy } from "@/lib/planner/roles";
 import { scopeFor } from "@/lib/planner/sets";
 import { scopedIds } from "@/lib/planner/money";
 import { blockSlot, rowName } from "@/lib/planner/blocks";
@@ -226,6 +227,10 @@ export default async function YouPage({ params, searchParams }: Params) {
   const lookingAfter = days.flatMap(({ day, index }) =>
     (day.items ?? []).map((item, j) => ({ item, j, index, day })).filter(({ item }) => item.owner === person.id),
   );
+  // And the areas they are on: one person, one area, for the whole event. A role nobody knows they
+  // have is not a role, so this is the first thing the page says after their own number — above what
+  // they are looking after, because an area is bigger than a block and they were told neither.
+  const onWhat = rolesHeldBy(pack, person.id);
 
   return frame(
     <>
@@ -258,6 +263,24 @@ export default async function YouPage({ params, searchParams }: Params) {
       {err && ERRORS[err] ? (
         <p className="card mb-6" style={{ borderColor: "var(--color-accent)" }}>
           {ERRORS[err]}
+        </p>
+      ) : null}
+
+      {/* WHAT THEY ARE ON. A role nobody knows they have is not a role: the person it names is told,
+          on the page they were already sent, before anything else is asked of them. Read-only like
+          the rest of this half of the page — who is answerable for an area is the organiser's call,
+          and handing it back is a conversation rather than a button. */}
+      {onWhat.length ? (
+        <p className="card mb-6" data-on-what style={{ borderColor: "var(--color-accent)" }}>
+          <strong>
+            {onWhat.length === 1 ? `You're on ${onWhat[0]}` : `You're on ${onWhat.slice(0, -1).join(", ")} and ${onWhat[onWhat.length - 1]}`}
+          </strong>
+          <span className="text-muted">
+            {" "}
+            — {onWhat.length === 1 ? "that is your area" : "those are your areas"} for {event.name}, so
+            it is you people ask. Nothing else changes: what you are in for is below, and being on an
+            area moves no figure.
+          </span>
         </p>
       ) : null}
 

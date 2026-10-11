@@ -5,19 +5,20 @@ import { openEvent } from "@/lib/events";
 import { joinLink, looksLikeEmail, membersOf, normaliseEmail, ownerForEvent } from "@/lib/members";
 import { eventPath, moduleFor } from "@/lib/modules";
 import { eventMetadata } from "@/lib/planner/meta";
-import { openForEdit } from "@/lib/planner/edit";
+import { openForEdit, EDIT_SURFACE } from "@/lib/planner/edit";
 import { pressPath } from "@/lib/planner/press";
+import { ROLE_LABELS, roleList, rolesHeldBy } from "@/lib/planner/roles";
 import { groupMembers, rosterFor } from "@/lib/planner/sets";
 import { qrSvg } from "@/lib/qr";
 import { addGroup, addPerson, invite, inviteFromRoster, remove, removeGroup, saveRoster } from "./actions";
 
-// The people page — one page, three cards, in answering order: who is coming, how the money
-// groups them, and who can get in.
+// The people page — one page, four cards, in answering order: who is coming, who is on what, how the
+// money groups them, and who can get in.
 //
 // These used to live in two places — the roster and the groups on the editor, the access here —
-// which made "who is on this trip" a tour of the app. They are three questions about the same
-// people, so they share a page now; the roster and group cards belong to the travel plan and
-// appear only for an event that has one, because an event of another type has neither.
+// which made "who is on this trip" a tour of the app. They are questions about the same people, so
+// they share a page now, and the roster, the areas and the groups belong to the plan: they are drawn
+// for an event whose type has one to draw them from, and the access card is every event's.
 //
 // There are no read-only people. Somebody on this list can see the whole plan and change anything
 // on it, which is the point — a trip two people are planning is not improved by one of them being
@@ -55,14 +56,21 @@ export default async function PeoplePage({
   const { event } = await openEvent(id);
   const mod = moduleFor(event.module);
 
-  // The travel plan, when there is one. openForEdit re-makes the entitlement check openEvent just
-  // made, which is harmless, and redirects an event of another type — so it is only asked for a
-  // travel event, never for one it would refuse.
-  const plan = mod?.key === "travel" ? (await openForEdit(id)).pack : null;
+  // The plan, when the event's type has one to write. openForEdit re-makes the entitlement check
+  // openEvent just made, which is harmless, and redirects an event whose type does not declare the
+  // editor surface — so it is only asked for where it would be answered. THIS IS NO LONGER TRAVEL'S
+  // ALONE: who is on what belongs to every type that has a roster, so the roster card and the areas
+  // beside it are drawn wherever there is a plan to draw them from. The list of types is
+  // EDIT_SURFACE in lib/planner/edit.ts, which is the one place that decides it, rather than a second
+  // copy of it here that would go stale the moment a fourth type was registered.
+  const plan = mod && EDIT_SURFACE.editor.includes(mod.key) ? (await openForEdit(id)).pack : null;
   const roster = plan ? rosterFor(plan) : [];
   const planOwnsRoster = plan ? Array.isArray(plan.participants) : false;
   const names = new Map(roster.map((person) => [person.id, person.name]));
   const groups = plan?.groups ?? [];
+  // Every role, in the order the app lists them, with whoever is on it: the thirteen the app knows
+  // about whether or not anybody has taken them, and anybody's own words after those. See roles.ts.
+  const roleHolders = plan ? roleList(plan, roster) : [];
 
   const [members, owner] = await Promise.all([membersOf(event.id), ownerForEvent(event.id)]);
 
@@ -161,6 +169,11 @@ export default async function PeoplePage({
               {roster.map((person, i) => {
                 const onEvent = person.email ? memberEmails.has(normaliseEmail(person.email)) : false;
                 const press = pressPath(event.id, person.id);
+                // What this person is on, and which of it the app has a word for. A role somebody
+                // wrote themselves goes in the text box rather than being kept as one of the app's
+                // own words, which is the whole reason the two controls are read as one answer.
+                const held = rolesHeldBy(plan!, person.id);
+                const own = held.filter((role) => !(ROLE_LABELS as readonly string[]).includes(role));
                 return (
                   <div key={person.id} className="flex gap-2 flex-wrap items-center">
                     <input type="hidden" name="participantId" value={person.id} />
@@ -196,6 +209,65 @@ export default async function PeoplePage({
                     >
                       Remove
                     </button>
+
+                    {/* WHAT THIS PERSON IS ON. The control sits on their row rather than on a card
+                        of its own, because a role belongs to a person and a person can hold several —
+                        the money AND the invitations is one ordinary pair of hands.
+
+                        IT IS A TICK PER AREA RATHER THAN A PICKER, and that is not a preference: a
+                        single select can only ever show one of the thirteen, so a person on two of
+                        them would come back with the one the picker happened to choose and the other
+                        would be silently dropped by the next save. A tick per area says exactly what
+                        the plan holds, and the summary is the thirteen's own words rather than the
+                        page's. Closed by default, the same disclosure the board opens for who's in
+                        on a block, because fifty people's worth of thirteen ticks is not a page.
+
+                        "Something else" is the door left open underneath, and it is the area of
+                        LAST resort: a family really does have a Chief of the tongs, and the box is
+                        what an app that only knew thirteen words could not say. */}
+                    <details className="w-full" data-roles-of={person.id}>
+                      <summary
+                        className="text-sm text-muted"
+                        style={{ cursor: "pointer" }}
+                        aria-label={`What ${person.name} is on`}
+                      >
+                        {held.length ? `On ${held.join(", ")}` : "Not on anything yet"}
+                      </summary>
+
+                      <div className="pl-who-list mt-2">
+                        {ROLE_LABELS.map((role) => (
+                          <label key={role} className="pl-who-one">
+                            <input
+                              type="checkbox"
+                              name={`role-${person.id}`}
+                              value={role}
+                              defaultChecked={held.includes(role)}
+                              aria-label={`${person.name}, ${role}`}
+                            />
+                            {role}
+                          </label>
+                        ))}
+                      </div>
+
+                      <div className="mt-2" style={{ maxWidth: "22rem" }}>
+                        <label className="label" htmlFor={`roleOther-${person.id}`}>
+                          Something else
+                        </label>
+                        <input
+                          className="field"
+                          id={`roleOther-${person.id}`}
+                          name={`roleOther-${person.id}`}
+                          defaultValue={own[0] ?? ""}
+                          placeholder="Chief of the tongs"
+                          maxLength={60}
+                        />
+                        <p className="text-sm text-muted mt-1" style={{ margin: 0 }}>
+                          {own.length > 1
+                            ? `Anything ticked above wins, and only one area can be in your own words. ${own.length} are written here now, so one of them would be lost by this save.`
+                            : "For the areas the app has no word for. Anything ticked above wins, and one of your own at a time."}
+                        </p>
+                      </div>
+                    </details>
 
                     {/* Their own link. This is how a block's who's-in question is served: one link,
                         one page, and no account to make — which is the difference between asking
@@ -236,10 +308,12 @@ export default async function PeoplePage({
               </div>
 
               <p className="text-sm text-muted">
-                Taking somebody off takes them out of every group and every line they were on, rather
-                than leaving their name on a cost nobody is paying. An email on a row is optional —
-                it is what the <strong>Put them on the event</strong> button needs, and nothing else
-                reads it.
+                Taking somebody off takes them out of every group, every line they were on and whatever
+                they were on an area for, rather than leaving their name against work nobody is doing.
+                An email on a row is optional — it is what the{" "}
+                <strong>Put them on the event</strong> button needs, and nothing else reads it. The
+                two boxes under each name are what that person is on: one of the app&rsquo;s own
+                words, or an area in your own words, and both are saved by the same press as the name.
               </p>
             </form>
 
@@ -265,6 +339,55 @@ export default async function PeoplePage({
                   <input type="hidden" name="participantId" value={person.id} />
                 </form>
               ))}
+          </section>
+        ) : null}
+
+        {/* Who is on what. A role is one person and one area for the whole event — Sue carries the
+            money, Pete runs the fire — and it sits ABOVE the blocks rather than beside them: the
+            blocks in an area have their own owners, one person each, on The Plan, and a role is who
+            to ask about the area. It is not a committee: no meetings, no terms, nobody seconding
+            anything, and no word in here that belongs to one.
+            EVERY ROLE IS DRAWN WHETHER OR NOT ANYBODY IS ON IT, because the ones nobody has taken
+            are the ones that go wrong — and "Nobody looking after it yet" is the same thing the board
+            already says about a block nobody has taken on. */}
+        {plan ? (
+          <section className="card mb-8" id="roles">
+            <h2 className="display-md text-2xl mb-1">Who&rsquo;s on what</h2>
+            <p className="text-sm text-muted mb-4">
+              {roster.length === 0
+                ? "Add somebody above, and this is where they are put on an area."
+                : "One person to an area, for the whole event — the person to ask. A person can be on more than one, and the things inside an area are looked after one at a time on The Plan. Nobody has to be on anything."}
+            </p>
+
+            <ul className="flex flex-col gap-2" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+              {roleHolders.map((held) => (
+                <li
+                  key={held.role}
+                  className="flex items-baseline gap-3 flex-wrap"
+                  data-role={held.role}
+                  data-on={held.person ? "somebody" : "nobody"}
+                >
+                  <span className="font-semibold" style={{ minWidth: "9rem" }}>
+                    {held.role}
+                  </span>
+                  {held.person ? (
+                    <>
+                      <span className="pl-badge pl-badge-accent">{held.person.name}</span>
+                      {held.fixed ? null : <span className="text-sm text-muted">their own words</span>}
+                    </>
+                  ) : (
+                    <span className="text-sm text-muted">Nobody looking after it yet</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+
+            <p className="text-sm text-muted mt-4" style={{ maxWidth: "44rem" }}>
+              A role is not a cost and not a block: putting somebody on one moves no figure and takes
+              nothing off anybody else. It is also not the only way to say who is doing something —
+              any block on The Plan can have somebody looking after it, and that is the pair of hands
+              for one thing rather than the person answerable for an area.
+            </p>
           </section>
         ) : null}
 

@@ -4,25 +4,31 @@ import { TRAVEL } from "@/lib/planner/module";
 import { travelPlan } from "@/lib/planner/template";
 import { PARTY } from "@/lib/party/module";
 import { partyPlan } from "@/lib/party/template";
+import { BBQ } from "@/lib/bbq/module";
+import { bbqPlan } from "@/lib/bbq/template";
 
 // The set of event types.
 //
-// Travel and party, and this list is asserted exactly on purpose: it is a tripwire, not a
-// description. A type that arrives by accident — an import that pulls a module into the registry, a
-// merge that keeps both sides of this file — fails here rather than turning up as a page nobody
-// meant to add. Adding one is a deliberate change to this test, which is what makes it worth having.
+// Three, and this list is asserted exactly on purpose: it is a tripwire, not a description. A type
+// that arrives by accident — an import that pulls a module into the registry, a merge that keeps both
+// sides of this file — fails here rather than turning up as a page nobody meant to add. Adding one is
+// a deliberate change to this test, which is what makes it worth having.
 //
 // The party is the second type and the first real test of the abstraction: it is registered beside
-// travel, it shares the engine's pages under its own key, and it is the one that brought guests.
+// travel, it shares the engine's pages under its own key, and it is the one that brought guests. The
+// BBQ is the third, and it brought nothing: it is the evidence for how much of the first two was the
+// engine rather than the type, and it was registered by writing a template and a module and adding
+// one line to the list below.
 
 describe("the event types", () => {
-  it("has travel and party, and only those two", () => {
-    expect(MODULES.map((m) => m.key)).toEqual(["travel", "party"]);
+  it("has travel, party and bbq, and only those three", () => {
+    expect(MODULES.map((m) => m.key)).toEqual(["travel", "party", "bbq"]);
   });
 
   it("finds travel, and nothing that is not registered", () => {
     expect(moduleFor("travel")?.name).toBe("Travel");
     expect(moduleFor("party")?.name).toBe("Party");
+    expect(moduleFor("bbq")?.name).toBe("BBQ");
     expect(moduleFor("birthday")).toBeNull();
     expect(moduleFor("trip")).toBeNull();
     expect(moduleFor("")).toBeNull();
@@ -85,6 +91,39 @@ describe("the event types", () => {
     expect((built as { days: unknown[] }).days).toHaveLength(1);
   });
 
+  it("gives a BBQ the engine's pages, the guests page, and no packing either", () => {
+    // The third type's pages are the second's, which is the finding this type exists to produce: the
+    // pages were the engine's all along and the module is only the list of which of them it shows.
+    expect(BBQ.pages.map((p) => p.segment)).toEqual(["", "budget", "board", "edit", "guests"]);
+    expect(new Set(BBQ.pages.map((p) => p.key)).size).toBe(BBQ.pages.length);
+    expect(BBQ.pages.some((p) => p.segment === "packing")).toBe(false);
+
+    // And the words are the engine's on all three, not a fourth set of them.
+    const words = (mod: typeof BBQ) => mod.pages.map((p) => `${p.segment}:${p.label}`);
+    for (const mod of [TRAVEL, PARTY, BBQ]) {
+      expect(words(mod)).toContain("board:The Plan");
+      expect(words(mod)).toContain("edit:Days");
+    }
+  });
+
+  it("builds one day for a BBQ, from the BBQ's own template", () => {
+    const built = BBQ.build?.({
+      name: "Fifty in the garden",
+      date: "2026-11-14",
+      days: 1,
+      headcount: 5,
+      currency: "ZAR",
+    });
+    expect(built).toEqual(
+      bbqPlan({ name: "Fifty in the garden", date: "2026-11-14", days: 1, headcount: 5, currency: "ZAR" }),
+    );
+    expect((built as { days: unknown[] }).days).toHaveLength(1);
+    // A template of its own rather than the party's under another name.
+    expect(built).not.toEqual(
+      PARTY.build?.({ name: "Fifty in the garden", date: "2026-11-14", days: 1, headcount: 5, currency: "ZAR" }),
+    );
+  });
+
   it("seeds a plan of the event's own type, for a row with nothing stored", () => {
     // The fallback in fromEvent.ts used to hand every event the travel skeleton. A party that had
     // never been saved would have opened onto flights, accommodation and a packing list.
@@ -110,6 +149,20 @@ describe("the event types", () => {
     }) as { days: unknown[] };
 
     expect(travel.days).toHaveLength(3);
+
+    // And the third type seeds itself rather than the first type's skeleton, which is the same
+    // question asked of a module that arrived after the fallback was fixed.
+    const bbq = seedFor({
+      module: "bbq",
+      name: "Fifty in the garden",
+      date: "2026-11-14",
+      days: 1,
+      headcount: 5,
+      currency: "ZAR",
+    }) as { days: unknown[]; budget?: { categories?: { id: string }[] } };
+
+    expect(bbq.days).toHaveLength(1);
+    expect(bbq.budget?.categories?.map((c) => c.id)).toEqual(["food", "fire", "setup"]);
   });
 
   it("seeds nothing for a module that builds nothing, and for a type nobody registered", () => {

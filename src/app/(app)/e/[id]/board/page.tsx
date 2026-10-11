@@ -7,6 +7,7 @@ import { ROWS, blockSlot, blocksIn, poolOf, rowName, slotForTime } from "@/lib/p
 import { tripFor } from "@/lib/planner/fromEvent";
 import { eventMetadata } from "@/lib/planner/meta";
 import { itemCost, scopedIds, stillToAnswer } from "@/lib/planner/money";
+import { roleList } from "@/lib/planner/roles";
 import { rosterFor, scopeFor } from "@/lib/planner/sets";
 import { eventPath, moduleFor } from "@/lib/modules";
 import type { BlockAnswer, ParticipantSet, Trip, TripDay, TripItem, TripParticipant } from "@/lib/planner/types";
@@ -85,6 +86,14 @@ export default async function BoardPage({
   // and a name on the card rather than a badge on all twenty-nine of them.
   const unowned = days.flatMap((day) => day.items ?? []).filter((item) => !item.owner).length;
 
+  // Who is on what, as names rather than ids. Only the areas somebody is actually on: a gap in an area
+  // is said in full on the People page, and repeating thirteen of them here would be a wall of nobody
+  // in the middle of the page people work in. What this is for is the other half of naming somebody —
+  // everybody can see who to ask.
+  const onWhat = roleList(pack, roster)
+    .filter((held) => held.person)
+    .map((held) => ({ role: held.role, name: held.person!.name }));
+
   return (
     <>
       <EventTabs event={event} mod={mod} current="board" />
@@ -149,6 +158,26 @@ export default async function BoardPage({
                 comes back.
               </p>
             </form>
+          ) : null}
+
+          {/* WHO IS ON WHAT. The whole point of putting somebody's name against an area is that
+              everybody can see who to ask, and this is where everybody already is — so the areas
+              somebody has taken are named here, and the ones nobody has are said in full on the
+              People page rather than as thirteen lines of nobody in the middle of the board. */}
+          {onWhat.length ? (
+            <div className="rule-top mt-4 pt-4" data-roles>
+              <p className="text-sm text-muted" style={{ margin: "0 0 0.5rem" }}>
+                Who&rsquo;s on what
+              </p>
+              <ul className="flex gap-2 flex-wrap" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+                {onWhat.map((held) => (
+                  <li key={held.role} className="flex items-baseline gap-2" data-role={held.role}>
+                    <span className="pl-badge pl-badge-accent">{held.name}</span>
+                    <span className="text-sm">{held.role}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ) : null}
         </div>
 

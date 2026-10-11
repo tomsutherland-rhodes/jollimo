@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { ROLE_LABELS } from "@/lib/planner/roles";
 
 // The People page, rendered.
 //
@@ -187,6 +188,56 @@ describe("the people page", () => {
     expect(shown).toContain("From Beijing");
     expect(shown).toContain("2 people");
     expect(shown).toContain('name="groupName"');
+  });
+
+  it("gives every person a tick per area on their own row, and nothing preselected but their own", async () => {
+    // A tick per area per person, named by that person's id: a role belongs to a person, and a person
+    // can hold several, so the control cannot be a picker — one select holds one of the thirteen, and
+    // the second area somebody was on would be dropped by the save meant to keep it.
+    const shown = await render({ ...PLAN, roles: { Money: "p1", Host: "p1" } });
+
+    for (const id of ["p1", "p2", "p3", "p4"]) {
+      expect(shown, id).toContain(`name="role-${id}"`);
+    }
+    // Thirteen areas offered on each of the four rows, and the two Sage is on come back ticked.
+    expect(shown.match(/name="role-p1"/g)).toHaveLength(ROLE_LABELS.length);
+    expect(shown.match(/checked=""/g)).toHaveLength(2);
+    expect(shown).toContain('aria-label="Sage, Money" name="role-p1" checked=""');
+    expect(shown).toContain('aria-label="Sage, Host" name="role-p1" checked=""');
+    // And the row says what they are on without being opened.
+    expect(shown).toContain("On Money, Host");
+  });
+
+  it("says who is on what, and says out loud which areas nobody has", async () => {
+    const shown = await render(PLAN);
+
+    // All thirteen are drawn, whether or not anybody has taken them: that is what makes a gap
+    // visible, and it is the same thing the board says about a block nobody has taken on.
+    expect(shown).toContain("Who’s on what");
+    for (const role of ROLE_LABELS) {
+      expect(shown, role).toContain(`data-role="${role}"`);
+    }
+    expect(shown.match(/Nobody looking after it yet/g)).toHaveLength(ROLE_LABELS.length);
+
+    const withRoles = await render({ ...PLAN, roles: { Money: "p1", "Runs the raffle": "p3" } });
+
+    // The person is shown as a name rather than as an id, and that area is no longer a gap.
+    expect(withRoles).toMatch(/data-role="Money" data-on="somebody"/);
+    expect(withRoles.match(/Nobody looking after it yet/g)).toHaveLength(ROLE_LABELS.length - 1);
+    // Somebody's own words are drawn after the thirteen and marked as theirs.
+    expect(withRoles).toMatch(/data-role="Runs the raffle" data-on="somebody"/);
+    expect(withRoles).toContain("their own words");
+  });
+
+  it("keeps somebody's own words in the box, and says what ticking one would do to them", async () => {
+    // A role the app has no word for is kept in the box rather than being the app's own word for
+    // something. The box is the area of last resort: a family really does have a Chief of the tongs,
+    // and a tick above it wins — which the page says in words rather than quietly dropping it.
+    const shown = await render({ ...PLAN, roles: { "Chief of the tongs": "p2" } });
+
+    expect(shown).toContain('name="roleOther-p2" value="Chief of the tongs"');
+    expect(shown).toContain("Anything ticked above wins");
+    expect(shown).toContain("On Chief of the tongs");
   });
 
   it("shows the invitation as a square code and a link, for whoever was just added", async () => {

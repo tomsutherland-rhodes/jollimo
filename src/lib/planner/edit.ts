@@ -52,16 +52,17 @@ export interface OpenForEdit {
  * themselves cannot be written to by an event whose type does not declare them — the planner page
  * helper 404s on an undeclared segment — but a form is a post to an action, and an action has to
  * refuse on its own account or an event of another type could be edited through a form it was never
- * shown. `guests` is the one surface two types share, and it is spelled out here for exactly that
- * reason: a party's page and a trip's page would be the same write, so the write accepts both.
+ * shown. `guests` is the one surface more than one type shares, and it is spelled out here for
+ * exactly that reason: a party's page, a BBQ's page and a trip's page are the same write, so the
+ * write accepts all three.
  *
  * A default rather than a required argument at the call site, because every existing caller is the
  * travel editor: the day editor, the board and the budget are travel's pages and stay travel's
  * without anybody having to say so.
  */
 export const EDIT_SURFACE: Record<"editor" | "guests", readonly string[]> = {
-  editor: ["travel", "party"],
-  guests: ["travel", "party"],
+  editor: ["travel", "party", "bbq"],
+  guests: ["travel", "party", "bbq"],
 };
 
 /** The surface a caller is writing, for the guard below. */

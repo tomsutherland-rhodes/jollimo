@@ -1,5 +1,6 @@
 import { GUEST_RSVPS, SLOTS, type BlockAnswer, type Guest, type TripItem, type TripPack } from "./types";
 import { slotForTime } from "./blocks";
+import { ROLE_LABELS } from "./roles";
 
 // What a pack must get right, as a function rather than as assertions buried in a test file.
 //
@@ -148,8 +149,42 @@ export function validatePack(pack: TripPack, opts: { slug?: string } = {}): Prob
       error(`guests[${i}].email`, `"${String(guest.email)}" is not an email address.`);
     }
   });
-  const groupIds = (pack.groups ?? []).map((group) => group.id);
-  if (groupIds.some((id, i) => !id || groupIds.indexOf(id) !== i)) {
+  /**
+   * The roles: who is answerable for each area of the event.
+   *
+   * A role pointing at somebody who is not on the roster is an ERROR, for exactly the reason a
+   * stranger's answer is one: the page would show a person's name against an area while the roster
+   * says that person is not coming, and the plan would have nobody to ask. It is the same check
+   * checkOwner() makes on a block, one level up — and, like that one, it can only be made against a
+   * pack that HAS a roster.
+   *
+   * Empty role text is an error too, because the key IS the role: a role called nothing cannot be
+   * shown, asked about or chased, and an empty name against a person is a line that looks like a job
+   * somebody has. (The seed's gaps are empty values, not empty names — see emptyRoles().)
+   *
+   * A pack with no roster gets a WARNING rather than an error, matching what checkOwner() says about
+   * a plan that names nobody: the roles are real, and there is nobody they can be shown against yet.
+   */
+  Object.entries(pack.roles ?? {}).forEach(([role, holder]) => {
+    if (!role.trim()) {
+      error("roles", `There is a role with no name, held by "${String(holder)}". A role is the area itself, so it has to be called something.`);
+      return;
+    }
+    if (hasRoster && !participantUniverse.has(String(holder))) {
+      error(
+        `roles["${role}"]`,
+        `The person on ${role} is not on the roster ("${String(holder)}"). A role names somebody who is coming, or it names nobody.`,
+      );
+    }
+  });
+  if (!hasRoster && Object.keys(pack.roles ?? {}).length) {
+    warn(
+      "roles",
+      `This pack sorts out who is on what (${ROLE_LABELS.filter((role) => role in (pack.roles ?? {})).length} of the areas it knows), but it has no roster, so nobody can be shown on any of them.`,
+    );
+  }
+
+  const groupIds = (pack.groups ?? []).map((group) => group.id);  if (groupIds.some((id, i) => !id || groupIds.indexOf(id) !== i)) {
     error("groups", "Group ids must be non-empty and unique.");
   }
   (pack.groups ?? []).forEach((group, i) => {

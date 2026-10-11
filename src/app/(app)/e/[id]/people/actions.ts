@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { openEvent } from "@/lib/events";
 import { inviteMember, looksLikeEmail, normaliseEmail, removeMember } from "@/lib/members";
 import { openForEdit, rosterFromForm, savePlan } from "@/lib/planner/edit";
+import { rolesFromForm, rolesOf } from "@/lib/planner/roles";
 import { newPerson, rosterFor, withGroup, withRoster, withoutGroup } from "@/lib/planner/sets";
 
 // Everything about people, in one place: who is coming, how the money groups them, and who can
@@ -52,17 +53,25 @@ export async function remove(formData: FormData) {
 /* ----------------------------------------------------------- who is coming */
 
 /**
- * The plan's roster — who the money is divided between.
+ * The plan's roster — who the money is divided between — and who is on what.
  *
  * Not who may work on the event: that is the list below, and the two are different questions — a
  * treasurer is on one and is not coming. The headcount on the event row goes with this list, since
  * the events page shows that number and it should not disagree with the list this form edits.
+ *
+ * THE ROLES RIDE THE SAME PRESS, because the control for one is on the row of the person who holds
+ * it — a role belongs to a person, and a person can hold several — and because a role and a name
+ * being written by two different presses is two chances for the page and the plan to disagree.
+ * rolesFromForm() reads the two role fields of the people the same submit LEFT on the roster, which
+ * is the half that matters: a row somebody pressed Remove on posts its role fields too, and a parse
+ * that read all of them would put an area back onto the person that press had just taken off.
  */
 export async function saveRoster(formData: FormData): Promise<void> {
   const eventId = String(formData.get("eventId") ?? "");
   const { pack } = await openForEdit(eventId);
 
-  const { pack: next, headcount } = rosterFromForm(formData, pack);
+  const { pack: rostered, headcount } = rosterFromForm(formData, pack);
+  const next = { ...rostered, roles: rolesFromForm(formData, rosterFor(rostered), rolesOf(rostered)) };
   await savePlan(eventId, next, { headcount });
   redirect(`${people(eventId)}#who`);
 }
@@ -70,15 +79,18 @@ export async function saveRoster(formData: FormData): Promise<void> {
 /**
  * One more person, at the end of the list.
  *
- * It saves the form first, so a name typed on another row is not thrown away by asking for one
- * more — the same bargain the day editor makes on a block.
+ * It saves the form first, so a name typed on another row — and a role chosen on one — is not thrown
+ * away by asking for one more: the same bargain the day editor makes on a block. The new row's role
+ * boxes are drawn blank, so the person just added is on nothing until somebody says otherwise, which
+ * is the honest answer about a person who has only just been written down.
  */
 export async function addPerson(formData: FormData): Promise<void> {
   const eventId = String(formData.get("eventId") ?? "");
   const { pack } = await openForEdit(eventId);
 
-  const { pack: saved } = rosterFromForm(formData, pack);
-  const list = rosterFor(saved);
+  const { pack: rostered } = rosterFromForm(formData, pack);
+  const list = rosterFor(rostered);
+  const saved = { ...rostered, roles: rolesFromForm(formData, list, rolesOf(rostered)) };
   const next = withRoster(saved, [...list, newPerson(list.length + 1)]);
 
   await savePlan(eventId, next, { headcount: list.length + 1 });

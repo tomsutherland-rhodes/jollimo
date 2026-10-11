@@ -1,10 +1,11 @@
 // The event types Jollimo knows.
 //
-// Two are registered: travel, which is finished, and party, which is the second type — and the first
-// real test of whether a type can be a lens on the engine rather than a second model of it. It could:
-// a party is a day with blocks on it, and the one thing it needed that travel never asked for was a
-// list of who is invited, which lives in the engine (see Guest in planner/types.ts) with the module
-// deciding whether there is a page for it.
+// Three are registered: travel, which is finished, party, which brought guests — the first thing the
+// engine needed that travel never asked for — and bbq, which brought nothing at all and is the
+// evidence for that claim rather than a restatement of it. A BBQ is the party's shape with a real
+// seed, and it needed no new concept: not a page, not a word, not a part of the engine. Two types
+// proved the abstraction could hold; the third is the one that says how much of it was the type and
+// how much was the engine, and the answer is that almost all of it was the engine.
 //
 // An event belongs to exactly one type, and the type decides what the event's pages are. Everything
 // above this file — the landing page, Your events, the create form, one event's page — knows only
@@ -12,9 +13,10 @@
 //
 // To add another:
 //
-//   1. the module describes itself, next to its own code. Travel's is in src/lib/planner/module.ts
-//      and the party's in src/lib/party/module.ts, and they are the shape to copy: a key, a name, a
-//      one-line blurb, its pages, and what a new event of its type starts as.
+//   1. the module describes itself, next to its own code. Travel's is in src/lib/planner/module.ts,
+//      the party's in src/lib/party/module.ts and the BBQ's in src/lib/bbq/module.ts, and they are
+//      the shape to copy: a key, a name, a one-line blurb, its pages, and what a new event of its
+//      type starts as.
 //   2. import it here and put it in the list below.
 //
 // Adding travel made one thing true that was not before: /start now offers a form, so events can be
@@ -22,6 +24,7 @@
 
 import { TRAVEL } from "@/lib/planner/module";
 import { PARTY } from "@/lib/party/module";
+import { BBQ } from "@/lib/bbq/module";
 
 export interface ModulePage {
   key: string;
@@ -58,7 +61,7 @@ export interface EventModule {
   build?(input: EventSeedInput): unknown;
 }
 
-export const MODULES: EventModule[] = [TRAVEL, PARTY];
+export const MODULES: EventModule[] = [TRAVEL, PARTY, BBQ];
 
 /** The event type an event belongs to, or null if it names one that is not registered. */
 export function moduleFor(key: string): EventModule | null {

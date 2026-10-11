@@ -1,4 +1,5 @@
 import { scopedParticipantIds, type PartyScope } from "./money";
+import { pruneRoles } from "./roles";
 import type { ParticipantSet, TripPack, TripParticipant } from "./types";
 
 /**
@@ -65,6 +66,11 @@ export function removeParticipant(pack: TripPack, participantId: string): TripPa
     participants,
     rosterModel: "sets-v1",
     party: { participantIds: participants.map((person) => person.id) },
+    // A role is an area somebody is answerable for, and the person answerable for it has just left.
+    // The role goes back to being nobody's rather than pointing at a person the roster does not have
+    // — which is what validate.ts refuses, and for the same reason: the page would show a name
+    // against the work while the plan had nobody to ask.
+    roles: pruneRoles(pack, participants.map((person) => person.id)),
     groups: pack.groups?.map((group) => ({
       ...group,
       participantIds: group.participantIds.filter((id) => id !== participantId),
@@ -216,14 +222,22 @@ export function newPerson(ordinal: number): TripParticipant {
  * `party` is the whole roster: the editor's list is who is coming, and a pack that narrows the party
  * further is doing something the editor does not offer yet, so it is not narrowed here. friends and
  * you are kept in step because validate.ts still reads them on a pack that has a roster.
+ *
+ * The ROLES are pruned against the list that was just written, for the same reason the blocks are:
+ * a role is an area somebody is answerable for, and the write that takes somebody off the roster has
+ * to take their area off them with it. Doing it here rather than at each call site is what makes that
+ * true of every roster write there will ever be — the People page's Save, the row's Remove, a
+ * template, a script — rather than of the ones somebody remembered.
  */
 export function withRoster(pack: TripPack, people: readonly TripParticipant[]): TripPack {
   const you = pack.you === 0 ? 0 : 1;
+  const ids = people.map((person) => person.id);
   return {
     ...pack,
     participants: people.map((person) => ({ ...person })),
     rosterModel: "sets-v1",
-    party: { participantIds: people.map((person) => person.id) },
+    party: { participantIds: ids },
+    roles: pruneRoles(pack, ids),
     you,
     friends: Math.max(0, people.length - you),
   };

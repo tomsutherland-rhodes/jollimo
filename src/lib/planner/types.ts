@@ -394,6 +394,24 @@ export interface TripPack {
    * for) are derived from it rather than stored beside it.
    */
   guests?: Guest[];
+  /**
+   * Who is answerable for each area of the event: the role, as it reads, to the participant on it.
+   *
+   * A role is ONE PERSON and ONE AREA, for the WHOLE event — Sue carries the money, Pete runs the
+   * fire — and it is not a committee and not a block owner. A block owner has a pair of hands on one
+   * thing; a role is who to ask about an area, and the blocks in that area have their own owners,
+   * who may be somebody else. See planner/roles.ts for the fixed list and the escape hatch.
+   *
+   * The KEY is the role's own text rather than an id, which is what makes one person per role true
+   * by construction and lets a person hold several by appearing more than once. The VALUE is a
+   * participant id, so renaming somebody does not orphan the area they are on.
+   *
+   * Engine-level rather than a module's own — like Guest, and for the same reason: a trip can have
+   * somebody carrying the money, and it is the MODULE that decides whether it shows them. A role
+   * with nobody on it is stored with an empty value in the seed, and reads as the gap the app should
+   * say out loud.
+   */
+  roles?: Record<string, string>;
   /** Marks a roster migrated to the dynamic set model, including a deliberately empty roster. */
   rosterModel?: "sets-v1" | "legacy";
   /** Named reusable subsets. Groups may overlap. */
