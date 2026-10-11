@@ -11,7 +11,7 @@ import { moduleFor } from "@/lib/modules";
 // FIVE things now: who it is for, then a name, a date, how many people, and which event type. The
 // first is a tap rather than a field, because it is not information to type — it is a choice about the
 // kind of thing this is, and it changes what the event means: who may press, whose money the figures
-// are, and what gates the printed artifact. See isForOthers() in lib/events.ts.
+// are, and which page the event opens on. See isForOthers() in lib/events.ts.
 //
 // Refusals come back as a query string rather than a thrown error, so the form can be re-rendered
 // with what was typed still in it. A 500 is not a thing to show somebody who mistyped a date.

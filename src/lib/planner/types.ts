@@ -351,29 +351,6 @@ export interface TripPack {
   groups?: TripGroup[];
   /** The current whole-trip set for planning, independent of account/access contacts. */
   party?: ParticipantSet;
-  /**
-   * The participant ids that have agreed to the plan, on The Plan.
-   *
-   * The itinerary publishes when everybody named on the roster has agreed — and a plan that names
-   * nobody has nobody to ask, so it is settled the moment it exists. Agreement is matched by the
-   * email on a roster row, which makes it the person's own press: nobody agrees for somebody else.
-   *
-   * An agreement OUTLIVES the version of the plan it was given to. Moving a block or repricing a day
-   * does not ask anybody again: a plan is agreed in spirit, and a gate that re-opened on every drag
-   * would be a gate nobody could pass. What does re-open it is a person who has not agreed — putting
-   * somebody new on the roster holds the itinerary until they press too, which is the same rule read
-   * the other way round. And an agreement goes back with the person it belonged to: taking somebody
-   * off the roster takes it with them.
-   */
-  agreed?: string[];
-  /**
-   * Who gave each agreement: the person, or somebody holding their press link.
-   *
-   * Same distinction as BlockAnswer.by, and for the same reason — a plan that says "everybody has
-   * agreed" should be able to say which of them agreed through somebody else. Absent means self, which
-   * is what every agreement given before this existed was.
-   */
-  agreedBy?: Record<string, "self" | "proxy">;
   fromCity?: string;
   toCity?: string;
   currency?: TripCurrency;

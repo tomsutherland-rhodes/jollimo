@@ -22,21 +22,19 @@ export const TRAVEL: EventModule = {
     { key: "budget", label: "Budget", segment: "budget" },
     { key: "packing", label: "Packing", segment: "packing" },
     // The board — The Plan. The working heart of the event: the same plan as blocks you can move
-    // around, days across and rows down, and where the plan is agreed before it prints as an
-    // itinerary. It writes, so it sits with the editor rather than with the pages that only read —
-    // and like the editor, everything it does is a form.
+    // around, days across and rows down. It writes, so it sits with the editor rather than with the
+    // pages that only read — and like the editor, everything it does is a form.
     { key: "board", label: "The Plan", segment: "board" },
     // The event's own fields and its days. Who is coming lives on the People page with everything
     // else about people, so this is the plan's shapes: the event card, one form per day.
     { key: "edit", label: "Days", segment: "edit" },
   ],
 
-  // No itinerary page and no links page, on purpose. The Plan is where the trip is arranged and
-  // agreed, and the itinerary is what that becomes at the end: a read-only view at /itinerary with
-  // no tab, reached by the Print button The Plan grows when everybody has agreed. The links
-  // directory went altogether — a group's links live in its chat, and the app holding a second
-  // copy of them was a page nobody needed. The days are edited on the Days page and moved on The
-  // Plan, and the printed artifact is the whole output.
+  // No itinerary page and no links page, on purpose. The Plan is where the trip is arranged, and
+  // the itinerary is what that becomes: a read-only view at /itinerary with no tab, readable
+  // whenever and reached from The Plan. The links directory went altogether — a group's links live
+  // in its chat, and the app holding a second copy of them was a page nobody needed. The days are
+  // edited on the Days page and moved on The Plan, and the printed artifact is the whole output.
 
   // Lisbon & Porto is the model, and this is its shape rather than its content: the same six
   // categories, the same kinds of day, the same packing, and none of Portugal. It is a function of

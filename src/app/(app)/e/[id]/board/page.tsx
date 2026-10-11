@@ -2,18 +2,15 @@ import type { Metadata } from "next";
 import { EventTabs } from "@/components/planner/EventTabs";
 import { BoardCanvas, DraggableBlock, DraggablePerson, DroppableRow } from "@/components/planner/board-drag";
 import { PageHero, Section } from "@/components/planner/shell";
-import { isForOthers } from "@/lib/events";
 import { openForEdit } from "@/lib/planner/edit";
 import { ROWS, blockSlot, blocksIn, poolOf, rowName, slotForTime } from "@/lib/planner/blocks";
 import { tripFor } from "@/lib/planner/fromEvent";
 import { eventMetadata } from "@/lib/planner/meta";
 import { itemCost, scopedIds, stillToAnswer } from "@/lib/planner/money";
-import { consensusOf, rosterFor, scopeFor, viewerParticipant } from "@/lib/planner/sets";
-import { pressPath } from "@/lib/planner/press";
+import { rosterFor, scopeFor } from "@/lib/planner/sets";
 import { eventPath, moduleFor } from "@/lib/modules";
-import { getSession } from "@/lib/auth";
 import type { BlockAnswer, ParticipantSet, Trip, TripDay, TripItem, TripParticipant } from "@/lib/planner/types";
-import { addToPool, agreePlan, forgetBlock, moveBlock, setBlockOwner, setBlockScope, setBlockTime, withdrawAgreement } from "../edit/actions";
+import { addToPool, forgetBlock, moveBlock, setBlockOwner, setBlockScope, setBlockTime } from "../edit/actions";
 
 // The Plan: the heartbeat of the event.
 //
@@ -21,10 +18,6 @@ import { addToPool, agreePlan, forgetBlock, moveBlock, setBlockOwner, setBlockSc
 // ideas that have no day yet. A block is a thing in its own right: it has an id, it keeps its cost and
 // the people it is for wherever it goes, and moving it is one operation with one implementation
 // (lib/planner/blocks.ts) whichever gesture asks for it.
-//
-// This is also where the plan is AGREED, person by person, and the itinerary is published only when
-// everybody coming has pressed their own agreement here. Until then the itinerary says so and shows
-// nothing else — the moving parts live on this page, which is the point of calling it The Plan.
 //
 // What this page is NOT is the only way to do anything. Every move it offers is a form, so it works
 // with no JavaScript, on a keyboard, and with a single pointer — which is WCAG 2.5.7's requirement
@@ -40,8 +33,6 @@ const ERRORS: Record<string, string> = {
     "That block is not where this page thought it was, so nothing was moved. Somebody may have moved it, or the page may be out of date.",
   "no-day": "That day is not on this event any more, so nothing was moved.",
   "nothing-to-add": "An idea needs a name before it can go in the tray.",
-  consensus:
-    "Agreeing is for the people coming, and it finds you by the email on your roster row. Nothing was changed — put your address on your row on the People page and the press is yours.",
 };
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -71,12 +62,6 @@ export default async function BoardPage({
   // headcount has anonymous slots, and offering to drag "Person 3" onto something would be the app
   // showing its working.
   const roster = Array.isArray(pack.participants) ? rosterFor(pack) : [];
-  const consensus = consensusOf(pack);
-  // Arranging it FOR other people: agreement becomes information rather than a gate, because the people
-  // it would wait on never signed up to this app and cannot be made to press anything.
-  const forOthers = isForOthers(event);
-  const session = await getSession();
-  const viewer = session ? viewerParticipant(pack, session.email) : null;
 
   // The other half of the press, and the half the people coming serve themselves: a block the plan has
   // somebody down for, where that person has not said whether they are in. Until they do, the money on
@@ -106,13 +91,6 @@ export default async function BoardPage({
             leave it in the tray until you know.{" "}
             {trip.money(trip.perPerson)} each so far, across {trip.totalDays}{" "}
             {trip.totalDays === 1 ? "day" : "days"}.
-            {roster.length ? (
-              consensus.settled ? (
-                " Everybody coming has agreed, and the itinerary is ready to print."
-              ) : (
-                " The itinerary prints when everybody coming has agreed."
-              )
-            ) : null}
           </>
         }
       />
@@ -124,129 +102,27 @@ export default async function BoardPage({
           </div>
         ) : null}
 
-        {/* Is this the plan? The agreement, person by person — and the gate the itinerary waits on.
-            Only a plan that names its people can be agreed: a headcount has nobody to ask, and its
-            itinerary has always been visible. When everybody has agreed, the Print button appears:
-            the itinerary is the artifact this page produces at the end, not a place to work. */}
-        {roster.length ? (
-          <Section
-            title="Is this the plan?"
-            desc={
-              forOthers
-                ? "You are arranging this for other people, so the itinerary is yours to share whenever you are ready. Sending somebody their link below lets them answer for themselves, and what they say is recorded — but nothing waits on them."
-                : "The itinerary prints when everybody coming has agreed to it here. The press is your own — nobody agrees for you, and you can take it back while the plan still moves. Send each person their own link below and they can answer from their phone, with no account to make."
-            }
-          >
-            <div className="card">
-              <ul className="flex flex-col gap-3 mb-4">
-                {roster.map((person) => {
-                  const isAgreed = consensus.agreed.includes(person.id);
-                  const link = pressPath(event.id, person.id);
-                  return (
-                    <li key={person.id} className="flex items-baseline gap-3 flex-wrap">
-                      <span className={`pl-badge ${isAgreed ? "pl-badge-accent" : ""}`}>
-                        {isAgreed ? "Agreed" : "Waiting"}
-                      </span>
-                      <span className="font-semibold">{person.name}</span>
-                      {consensus.agreedBy[person.id] === "proxy" ? (
-                        <span className="text-sm text-muted">
-                          agreed through their link, not by them
-                        </span>
-                      ) : null}
+        {/* The artifact this page produces, and the two things outstanding on the plan. The itinerary
+            is readable whenever — nothing here collects an agreement first — so the link is simply
+            there, and what is said beside it is information rather than a gate. */}
+        <div className="card" style={{ marginBottom: "1.4rem" }}>
+          <div className="flex gap-3 flex-wrap items-center">
+            <a className="btn btn-accent" href={eventPath(event.id, "itinerary")}>
+              Open the itinerary
+            </a>
 
-                      {/* Their own link. This is how the press is served: one link, one page, and no
-                          account to make — which is the difference between asking people and asking
-                          them to sign up first. There is no link when the deployment has no secret to
-                          sign one with, in which case this says nothing rather than something broken. */}
-                      {link ? (
-                        <details className="ml-auto" style={{ minWidth: "10rem" }}>
-                          <summary className="text-sm text-muted" style={{ cursor: "pointer" }}>
-                            Their link
-                          </summary>
-                          <p className="text-sm mt-2 mb-1" style={{ wordBreak: "break-all" }}>
-                            <code>{link}</code>
-                          </p>
-                          <p className="text-sm text-muted" style={{ maxWidth: "28rem" }}>
-                            Send it to {person.name} however you talk to them. It opens one page — their
-                            own answers, and nothing else about the trip. If they would rather somebody
-                            answered for them, send them <code>{link}?as=proxy</code> instead, and the
-                            plan records that it was not their own press.
-                          </p>
-                        </details>
-                      ) : null}
-                    </li>
-                  );
-                })}
-              </ul>
-
-              <p className="text-sm text-muted mb-4">
-                {forOthers
-                  ? `${consensus.agreed.length} of ${roster.length} have agreed so far. Nothing waits on anybody — the itinerary below is ready whenever you are.`
-                  : consensus.settled
-                    ? "Everybody has agreed. This is the plan, and the itinerary is ready to print."
-                    : `${consensus.agreed.length} of ${roster.length} have agreed. The itinerary is waiting on ${consensus.waiting
-                        .map((id) => roster.find((person) => person.id === id)?.name ?? id)
-                        .join(", ")}.`}
+            {waitingBlocks || unowned ? (
+              <p className="text-sm text-muted" style={{ flex: "1 1 22rem", margin: 0 }}>
                 {waitingBlocks
-                  ? ` ${waitingBlocks} ${waitingBlocks === 1 ? "thing on the plan has" : "things on the plan have"} somebody who has not said whether they are in, so the money on those is still moving.`
+                  ? `${waitingBlocks} ${waitingBlocks === 1 ? "thing on the plan has" : "things on the plan have"} somebody who has not said whether they are in, so the money on those is still moving.`
                   : ""}
                 {unowned
                   ? ` ${unowned} ${unowned === 1 ? "thing has" : "things have"} nobody looking after them yet.`
                   : ""}
               </p>
-
-              <div className="flex gap-3 flex-wrap items-center">
-                {/* Ours: printing waits for the last agreement, because the plan is ours to agree. Theirs:
-                    the button is simply there. An artifact the organiser cannot produce because one
-                    guest never opened a link is the app holding the work hostage. */}
-                {consensus.settled || forOthers ? (
-                  <a className="btn btn-accent" href={eventPath(event.id, "itinerary")}>
-                    {forOthers ? "Open the itinerary" : "Print the itinerary"}
-                  </a>
-                ) : null}
-
-                {viewer ? (
-                  consensus.agreed.includes(viewer.id) ? (
-                    <form action={withdrawAgreement}>
-                      <input type="hidden" name="eventId" value={event.id} />
-                      <button className="btn" type="submit">
-                        Take it back
-                      </button>
-                    </form>
-                  ) : (
-                    <form action={agreePlan}>
-                      <input type="hidden" name="eventId" value={event.id} />
-                      <button className="btn btn-accent" type="submit">
-                        I agree with this plan
-                      </button>
-                    </form>
-                  )
-                ) : null}
-              </div>
-
-              {!viewer ? (
-                <p className="text-sm text-muted mt-3">
-                  {forOthers ? (
-                    <>
-                      There is no press here for you — and there does not need to be. You are arranging
-                      this for other people, so the plan is yours to arrange and theirs to answer if you
-                      send them a link. Nothing on this page waits for you to be on the list.
-                    </>
-                  ) : (
-                    <>
-                      There is no press here for you: agreeing belongs to the people coming, and it
-                      finds them by the email on their roster row. Put your address on your row on the{" "}
-                      <a href={`/e/${event.id}/people#who`} style={{ fontWeight: 650 }}>
-                        People page
-                      </a>{" "}
-                      and it is yours.
-                    </>
-                  )}
-                </p>
-              ) : null}
-            </div>
-          </Section>
-        ) : null}
+            ) : null}
+          </div>
+        </div>
 
         <Section
           title="Arrange it"

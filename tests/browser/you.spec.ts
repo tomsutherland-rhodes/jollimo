@@ -1,20 +1,19 @@
 import { expect, test, type Page } from "@playwright/test";
-import { BOARD, reset } from "./board";
+import { PEOPLE, reset } from "./board";
 
 // Who's in, served by the person.
 //
-// The fixture's roster puts the development login's own address on Tom's row, and leaves Sage without
-// one, which is exactly the pair these tests need: Tom can be reached both ways (the button on The
-// Plan, and his own link), and Sage can only be reached through the link somebody sends her — which is
-// the case the whole feature exists for.
+// The fixture's roster has four people on it, and every one of them has a press link on the People
+// page — which is the case the whole feature exists for: somebody with no account, reached by a link
+// somebody handed them.
 //
 // What is being proved here is not "a page renders". It is that a person with no account can change
 // what they owe, that the change is real, and that a proxy's answer is recorded as a proxy's.
 
-/** The press link The Plan offers for one person, as the organiser would copy it. */
+/** The press link the People page offers for one person, as the organiser would copy it. */
 async function theirLink(page: Page, name: string): Promise<string> {
-  await page.goto(BOARD);
-  const row = page.locator("li", { hasText: name }).first();
+  await page.goto(PEOPLE);
+  const row = page.locator(`[data-person="${name}"]`);
   await row.locator("summary", { hasText: "Their link" }).click();
   const href = await row.locator("code").first().innerText();
   return href.trim();
@@ -69,17 +68,6 @@ test("somebody handed the link answers FOR the person, and it is recorded as the
   // The page says whose answers these are, and that they were given for her rather than by her — which
   // is the difference between a proxy and borrowing somebody's account.
   await expect(wine(page)).toContainText("answered for you");
-});
-
-test("the person's own door writes the same agreement as the button on The Plan", async ({ page }) => {
-  // The fixture arrives agreed, so Tom's own page offers to take it back — and taking it back there
-  // must hold the itinerary exactly as the button on The Plan does.
-  await page.goto(await theirLink(page, "Tom"));
-  await page.getByRole("button", { name: "Take my agreement back" }).click();
-  await expect(page.getByRole("button", { name: "I agree with this plan" })).toBeVisible();
-
-  await page.goto("/e/22222222-2222-4222-8222-222222222222/itinerary");
-  await expect(page.getByRole("heading", { name: "Not printed yet" })).toBeVisible();
 });
 
 test("a link that is not ours says so, rather than guessing", async ({ page }) => {

@@ -31,15 +31,12 @@ const PLAN: TripPack = {
   participants: [
     { id: "p1", name: "Sage" },
     // The development login's own row: with the address on it, the person running the app (and the
-    // browser tests) is one of the people coming, and can press their own agreement.
+    // browser tests) is one of the people coming, and their press link is the link the tests copy.
     { id: "p2", name: "Tom", email: DEV_EMAIL },
     { id: "p3", name: "Dev" },
     { id: "p4", name: "Ada" },
   ],
   party: { participantIds: ["p1", "p2", "p3", "p4"] },
-  // Everybody has agreed, so the fixture's itinerary is published and the browser tests can read
-  // it. The agreement itself is tested against plans that have not reached it.
-  agreed: ["p1", "p2", "p3", "p4"],
   currency: { code: "ZAR", symbol: "R", name: "rand" },
   budget: {
     categories: [

@@ -230,31 +230,21 @@ describe("the board", () => {
     expect(shown).toContain("The plan arranges; it does not price or name anything.");
   });
 
-  it("asks whether this is the plan, and waits on everybody coming", async () => {
+  it("offers the itinerary, with nothing to pass first", async () => {
     const shown = await render();
-    expect(shown).toContain("Is this the plan?");
-    expect(shown).toContain("The itinerary prints when everybody coming has agreed");
-    // Nobody has agreed yet, so all four are waiting and the itinerary is held.
-    expect(shown).toContain("0 of 4 have agreed");
-    expect(shown).toContain("The itinerary is waiting on Sage, Tom, Dev, Ada");
-    // And there is nothing to print yet.
-    expect(shown).not.toContain("Print the itinerary");
-  });
-
-  it("offers the viewer their own press, and nobody else's", async () => {
-    const shown = await render();
-    // The signed-in address is on Tom's row, so the press is his.
-    expect(shown).toContain("I agree with this plan");
-    expect(shown).not.toContain("Take it back");
-  });
-
-  it("grows the Print button when everybody has agreed", async () => {
-    const agreed = { ...PLAN, agreed: ["p1", "p2", "p3", "p4"] };
-    const shown = await render("", agreed);
-    expect(shown).toContain("Everybody has agreed. This is the plan, and the itinerary is ready to print.");
-    expect(shown).toContain("Print the itinerary");
+    expect(shown).toContain("Open the itinerary");
     expect(shown).toContain("/e/e1/itinerary");
-    expect(shown).toContain("Take it back");
-    expect(shown).not.toContain("I agree with this plan");
+    // There is no agreement to collect and no ceremony to pass: the artifact is one press away, and
+    // the page never asks anybody to sign the plan off.
+    expect(shown).not.toContain("Is this the plan?");
+    expect(shown.toLowerCase()).not.toContain("agree");
+  });
+
+  it("still says what is outstanding, as information rather than a gate", async () => {
+    const shown = await render();
+    // The plan's own two gaps: a block somebody is down for and has not answered, and a block nobody
+    // has taken on. Saying them costs nothing and is not a condition of anything.
+    expect(shown).toContain("somebody who has not said whether they are in");
+    expect(shown).toContain("nobody looking after them yet");
   });
 });

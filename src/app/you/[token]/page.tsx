@@ -5,11 +5,11 @@ import { toPlannerEvent } from "@/lib/events";
 import { computeBudget } from "@/lib/planner/budget";
 import { storedPlan, tripFor } from "@/lib/planner/fromEvent";
 import { readPressToken } from "@/lib/planner/press";
-import { consensusOf, rosterFor, scopeFor } from "@/lib/planner/sets";
+import { scopeFor } from "@/lib/planner/sets";
 import { scopedIds } from "@/lib/planner/money";
 import { blockSlot, rowName } from "@/lib/planner/blocks";
 import type { ParticipantSet, TripDay, TripItem } from "@/lib/planner/types";
-import { answerBlock, answerPlan } from "./actions";
+import { answerBlock } from "./actions";
 import { plural } from "@/lib/planner/summary";
 
 // Whoever this link is for, and the one question it asks them.
@@ -92,10 +92,7 @@ export default async function YouPage({ params, searchParams }: Params) {
 
   const trip = tripFor(event);
   const scope = scopeFor(pack);
-  const roster = rosterFor(pack);
   const budget = computeBudget(trip);
-  const consensus = consensusOf(pack);
-  const iHaveAgreed = consensus.agreed.includes(person.id);
   const byProxy = as === "proxy";
   const proxyHref = `/you/${token}?as=proxy`;
   const mine = budget.byParticipant[person.id] ?? 0;
@@ -296,36 +293,6 @@ export default async function YouPage({ params, searchParams }: Params) {
           </ul>
         </section>
       ) : null}
-
-      {/* The agreement, at the person's own door. The same write as the button on The Plan. */}
-      <section className="card mb-6" id="the-plan">
-        <h2 className="display-md text-2xl mb-2">Is this the plan?</h2>
-        <p className="text-ink-soft mb-4" style={{ maxWidth: "36rem" }}>
-          The itinerary prints when everybody coming has agreed to it.{" "}
-          {consensus.settled
-            ? "Everybody has."
-            : `${consensus.agreed.length} of ${roster.length} have agreed so far.`}
-        </p>
-        <form action={answerPlan} className="flex gap-3 flex-wrap items-center">
-          <input type="hidden" name="token" value={token} />
-          <input type="hidden" name="by" value={byProxy ? "proxy" : "self"} />
-          <input type="hidden" name="agreed" value={iHaveAgreed ? "no" : "yes"} />
-          <button className={`btn${iHaveAgreed ? "" : " btn-accent"}`} type="submit">
-            {iHaveAgreed
-              ? "Take my agreement back"
-              : byProxy
-                ? `Agree to this plan for ${person.name}`
-                : "I agree with this plan"}
-          </button>
-          <span className="text-sm text-muted">
-            {iHaveAgreed
-              ? consensus.agreedBy?.[person.id] === "proxy"
-                ? "Agreed, by somebody you gave your link to."
-                : "Agreed. You can take it back while the plan still moves."
-              : "Agreeing is not the same as being finished — you can take it back."}
-          </span>
-        </form>
-      </section>
 
       {/* What is theirs to answer. This is the ask the page exists for. */}
       <section className="mb-6">

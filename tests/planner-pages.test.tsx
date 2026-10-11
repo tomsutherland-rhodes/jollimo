@@ -119,9 +119,10 @@ describe("the overview", () => {
     expect(html).toContain(`/e/${lisbon.slug}/itinerary`);
   });
 
-  it("holds the first few days back while the plan is still being agreed", () => {
-    // Lisbon names nobody, so it is settled and its peek shows. The same trip with a named roster
-    // and nobody agreed yet is a plan in motion, and the peek says where the moving parts are.
+  it("shows the first few days for a named plan too, because nothing holds the peek back", () => {
+    // Lisbon names nobody; this is the same trip with a named roster. The peek is the first few days
+    // of the plan as it stands, and a plan in motion is still a plan — there is nothing to pass
+    // before reading it.
     const moving = buildTrip({
       ...lisbonPorto,
       you: 1,
@@ -135,11 +136,11 @@ describe("the overview", () => {
       ],
       party: { participantIds: ["tom", "sage", "daniel", "nikki"] },
     } as TripPack);
-    const held = txt(renderToStaticMarkup(<Overview trip={moving} />));
+    const peeked = txt(renderToStaticMarkup(<Overview trip={moving} />));
 
-    expect(held).toContain("still being arranged and agreed");
-    expect(held).toContain("Go to The Plan");
-    expect(held).not.toContain(`See all ${moving.totalDays} days`);
+    expect(peeked).toContain(moving.days[0].title);
+    expect(peeked).toContain(`See all ${moving.totalDays} days`);
+    expect(peeked).not.toContain("still being arranged and agreed");
   });
 
   it("gives a target card only when the pack sets a target", () => {
@@ -277,7 +278,7 @@ describe("the budget", () => {
 /* ----------------------------------------------------------------- what's next */
 
 describe("what's next, on a plan that has not got going yet", () => {
-  const up = (over: { named?: boolean; priced?: boolean; shared?: boolean; pack?: TripPack }) =>
+  const up = (over: { named?: boolean; priced?: boolean; shared?: boolean }) =>
     txt(
       renderToStaticMarkup(
         <NextUp
@@ -285,7 +286,6 @@ describe("what's next, on a plan that has not got going yet", () => {
           named={over.named ?? true}
           priced={over.priced ?? true}
           shared={over.shared ?? true}
-          pack={over.pack}
         />,
       ),
     );
@@ -313,17 +313,14 @@ describe("what's next, on a plan that has not got going yet", () => {
     expect(shown).toContain("Let the others in");
   });
 
-  it("asks for the agreement last, because that is what publishes the itinerary", () => {
-    // Everything else is done; the plan still waits on its people.
-    const waiting = { participants: [{ id: "a", name: "A" }], agreed: [] } as unknown as TripPack;
-    const shown = up({ pack: waiting });
+  it("asks for three things at most, and never for an agreement", () => {
+    // Everything but sharing is done, so one step is left — and it is about people getting in, not
+    // about anybody agreeing to anything. The itinerary is readable whenever, so there is no gate
+    // for the banner to chase and no fourth step.
+    const shown = up({ shared: false });
     expect(shown).toContain("One thing, when you are ready");
-    expect(shown).toContain("Get everybody to agree");
-    expect(shown).toContain("The itinerary prints when they do");
-
-    // And once everybody has agreed, there is nothing left to say.
-    const settled = { participants: [{ id: "a", name: "A" }], agreed: ["a"] } as unknown as TripPack;
-    expect(up({ pack: settled })).toBe("");
+    expect(shown).not.toContain("Get everybody to agree");
+    expect(shown.toLowerCase()).not.toContain("agree");
   });
 
   it("judges a plan priced by anything on it carrying money", () => {

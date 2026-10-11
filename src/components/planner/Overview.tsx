@@ -2,7 +2,6 @@ import Link from "next/link";
 import { computeBudget, groundTotal } from "@/lib/planner/budget";
 import { eventPath } from "@/lib/modules";
 import { buildRouteStops, plural, tripSummary } from "@/lib/planner/summary";
-import { consensusOf } from "@/lib/planner/sets";
 import type { Trip } from "@/lib/planner/types";
 import { Badge, Chip, Donut, Hero, Kv, Legend, Section, StatCard, kvItems } from "./shell";
 
@@ -151,46 +150,27 @@ export function Overview({ trip }: { trip: Trip }) {
         </section>
 
         <Section title={C.peek.title} desc={C.peek.desc}>
-          {consensusOf(trip.pack).settled ? (
-            <>
-              {peek.map((day, i) => (
-                <div className="card" key={i} style={{ marginBottom: "0.8rem" }}>
-                  <div style={{ display: "flex", gap: "0.9rem", alignItems: "baseline", flexWrap: "wrap" }}>
-                    <Badge tone="accent">Day {i + 1}</Badge>
-                    <strong style={{ fontSize: "1.02rem" }}>{day.title}</strong>
-                    <span style={{ color: "var(--color-muted)", fontSize: "0.85rem", marginLeft: "auto" }}>
-                      {trip.fmt(trip.dateForDay(i + 1), "medium")}
-                    </span>
-                  </div>
-                  <p style={{ margin: "0.5rem 0 0", color: "var(--color-muted)", fontSize: "0.92rem" }}>
-                    {day.city} · {trip.money(trip.dayTotal(day))} per person
-                  </p>
-                </div>
-              ))}
-              <p style={{ marginTop: "1rem" }}>
-                {/* The trip's slug IS the event's id — packFor() sets it — so the address comes from the
-                    same helper every other link to an event's page uses. */}
-                <Link href={eventPath(trip.slug, "itinerary")} style={{ fontWeight: 650 }}>
-                  See all {plural(trip.totalDays, "day")} →
-                </Link>
-              </p>
-            </>
-          ) : (
-            /* The first few days are itinerary, and the itinerary is not published while the plan
-                is still being agreed. The peek says where the moving parts are instead of showing
-                days that are about to change. */
-            <div className="card">
-              <p style={{ margin: 0, color: "var(--color-ink-soft)" }}>
-                The plan is still being arranged and agreed — the first few days appear here once
-                everybody coming has agreed to it, and until then the moving parts live on The Plan.
-              </p>
-              <p style={{ marginTop: "0.8rem" }}>
-                <Link href={eventPath(trip.slug, "board")} style={{ fontWeight: 650 }}>
-                  Go to The Plan →
-                </Link>
+          {peek.map((day, i) => (
+            <div className="card" key={i} style={{ marginBottom: "0.8rem" }}>
+              <div style={{ display: "flex", gap: "0.9rem", alignItems: "baseline", flexWrap: "wrap" }}>
+                <Badge tone="accent">Day {i + 1}</Badge>
+                <strong style={{ fontSize: "1.02rem" }}>{day.title}</strong>
+                <span style={{ color: "var(--color-muted)", fontSize: "0.85rem", marginLeft: "auto" }}>
+                  {trip.fmt(trip.dateForDay(i + 1), "medium")}
+                </span>
+              </div>
+              <p style={{ margin: "0.5rem 0 0", color: "var(--color-muted)", fontSize: "0.92rem" }}>
+                {day.city} · {trip.money(trip.dayTotal(day))} per person
               </p>
             </div>
-          )}
+          ))}
+          <p style={{ marginTop: "1rem" }}>
+            {/* The trip's slug IS the event's id — packFor() sets it — so the address comes from the
+                same helper every other link to an event's page uses. */}
+            <Link href={eventPath(trip.slug, "itinerary")} style={{ fontWeight: 650 }}>
+              See all {plural(trip.totalDays, "day")} →
+            </Link>
+          </p>
         </Section>
       </div>
     </>

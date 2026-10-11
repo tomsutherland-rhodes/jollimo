@@ -6,6 +6,7 @@ import { joinLink, looksLikeEmail, membersOf, normaliseEmail, ownerForEvent } fr
 import { eventPath, moduleFor } from "@/lib/modules";
 import { eventMetadata } from "@/lib/planner/meta";
 import { openForEdit } from "@/lib/planner/edit";
+import { pressPath } from "@/lib/planner/press";
 import { groupMembers, rosterFor } from "@/lib/planner/sets";
 import { qrSvg } from "@/lib/qr";
 import { addGroup, addPerson, invite, inviteFromRoster, remove, removeGroup, saveRoster } from "./actions";
@@ -135,6 +136,7 @@ export default async function PeoplePage({
 
               {roster.map((person, i) => {
                 const onEvent = person.email ? memberEmails.has(normaliseEmail(person.email)) : false;
+                const press = pressPath(event.id, person.id);
                 return (
                   <div key={person.id} className="flex gap-2 flex-wrap items-center">
                     <input type="hidden" name="participantId" value={person.id} />
@@ -176,6 +178,32 @@ export default async function PeoplePage({
                     >
                       Remove
                     </button>
+
+                    {/* Their own link. This is how a block's who's-in question is served: one link,
+                        one page, and no account to make — which is the difference between asking
+                        somebody whether they are in and asking them to sign up first. There is no
+                        link when the deployment has no secret to sign one with, in which case this
+                        says nothing rather than something broken. */}
+                    {press ? (
+                      <details className="w-full" data-person={person.name}>
+                        <summary
+                          className="text-sm text-muted"
+                          style={{ cursor: "pointer" }}
+                          aria-label={`Their link for ${person.name}`}
+                        >
+                          Their link
+                        </summary>
+                        <p className="text-sm mt-2 mb-1" style={{ wordBreak: "break-all" }}>
+                          <code>{press}</code>
+                        </p>
+                        <p className="text-sm text-muted" style={{ maxWidth: "28rem" }}>
+                          Send it to {person.name} however you talk to them. It opens one page — their
+                          own answers, and nothing else about the trip. If they would rather somebody
+                          answered for them, send them <code>{press}?as=proxy</code> instead, and the
+                          plan records that it was not their own press.
+                        </p>
+                      </details>
+                    ) : null}
                   </div>
                 );
               })}

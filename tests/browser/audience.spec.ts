@@ -3,9 +3,9 @@ import { BOARD, EVENT, reset } from "./board";
 
 // The first question: who is this for?
 //
-// Two taps that change what the event MEANS rather than what it contains — who may press, whose money
-// the figures are, and what gates the printed artifact. These tests are about the tap and about one
-// consequence of it that no other page can show: which figure the budget puts in its headline.
+// Two taps that change what the event MEANS rather than what it contains — who may press and whose
+// money the figures are. These tests are about the tap and about one consequence of it that no other
+// page can show: which figure the budget puts in its headline.
 
 test.beforeEach(async ({ page }) => {
   await reset(page);
@@ -65,9 +65,11 @@ test("an event made the ordinary way still counts per person, and reads in the s
   await expect(page.locator(".pl-page-hero h1")).toContainText("per person");
 });
 
-test("the fixture, which is ours, is unchanged: everybody agreed and the print button is there", async ({ page }) => {
+test("the fixture, which is ours, is readable and printable without anybody passing anything first", async ({ page }) => {
   await page.goto(BOARD);
-  await expect(page.getByRole("link", { name: "Print the itinerary" })).toBeVisible();
+  // The artifact is one press away and nothing has to happen before it: nobody on the fixture has
+  // agreed to anything, and the link is there anyway.
+  await expect(page.getByRole("link", { name: "Open the itinerary" })).toBeVisible();
   await page.goto(`/e/${EVENT}/itinerary`);
   await expect(page.locator("[data-day]").first()).toBeVisible();
 });

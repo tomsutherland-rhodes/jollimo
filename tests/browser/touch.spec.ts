@@ -30,7 +30,7 @@ test("a finger that holds still and then moves picks a block up and puts it down
   await page.goto(BOARD);
   const cdp = await context.newCDPSession(page);
 
-  // The agreement sits between the hero and the board now, and the top of the page no longer shows
+  // The itinerary card sits between the hero and the board, and the top of the page no longer shows
   // the whole board. Bring the board to the top of the window before measuring: the touch events
   // below are viewport coordinates, and so are the boxes.
   await page.evaluate(() => document.querySelector(".pl-board")?.scrollIntoView());

@@ -7,7 +7,7 @@ import { errorsOnly, validatePack } from "@/lib/planner/validate";
 import { tripFor } from "@/lib/planner/fromEvent";
 import { computeBudget, groupBudgets } from "@/lib/planner/budget";
 import { itemShares, lodgingShares } from "@/lib/planner/money";
-import { consensusOf, scopeFor } from "@/lib/planner/sets";
+import { scopeFor } from "@/lib/planner/sets";
 import type { PlannerEvent } from "@/lib/events";
 import type { TripItem, TripPack } from "@/lib/planner/types";
 
@@ -130,16 +130,5 @@ describe("the Christmas in Shanghai plan", () => {
     const shown = renderToStaticMarkup(createElement(Budget, { trip }));
     expect(shown).not.toContain("Against even");
     expect(shown).not.toContain("if it were even");
-  });
-
-  it("holds the itinerary until all five have agreed on The Plan", () => {
-    // Nobody has agreed yet, so the trip's itinerary is not published.
-    const held = consensusOf(pack);
-    expect(held.settled).toBe(false);
-    expect(held.waiting).toEqual(["tom", "sage", "daniel", "nikki", "grace"]);
-
-    // The five presses that publish it.
-    const ids = (pack.participants ?? []).map((person) => person.id);
-    expect(consensusOf({ ...pack, agreed: ids }).settled).toBe(true);
   });
 });

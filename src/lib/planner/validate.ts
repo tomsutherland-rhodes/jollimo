@@ -121,10 +121,6 @@ export function validatePack(pack: TripPack, opts: { slug?: string } = {}): Prob
     }
   };
 
-  // The agreement list is a set of roster ids: a stranger on it has agreed to nothing, and a
-  // duplicate has agreed twice, which is no more meaningful than it sounds.
-  if (Array.isArray(pack.agreed)) validateExplicitIds("agreed", pack.agreed);
-
   /**
    * One cost block's participant set, checked against the roster.
    *
@@ -151,7 +147,7 @@ export function validatePack(pack: TripPack, opts: { slug?: string } = {}): Prob
    * An answer keyed by somebody who is not on the trip is an error rather than a warning, because
    * answeredIds() ignores it: the plan would hold a person's "yes" that counts for nothing, and the
    * money would quietly disagree with the page that looks like it recorded it. That is the one thing
-   * this app refuses to do with money — see the same rule on `agreed`.
+   * this app refuses to do with money.
    */
   const checkAnswers = (where: string, answers?: Record<string, BlockAnswer>) => {
     if (!answers) return;

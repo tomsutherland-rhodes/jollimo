@@ -1,11 +1,13 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-// The itinerary page, rendered — and held.
+// The itinerary page, rendered.
 //
-// The plan is arranged and agreed on The Plan, and the itinerary is what it becomes: published
-// only when everybody coming has agreed. These assert the gate from both sides, with the store and
-// the session faked exactly as tests/planner-editor-page.test.tsx fakes them.
+// The plan is arranged on The Plan, and the itinerary is that plan said in order. It used to be held
+// until everybody coming had agreed to it; it is readable whenever now, so what is left to assert is
+// the two things that are still true of it — the days are on the page, and there is nothing on it to
+// type in. The store and the session are faked exactly as tests/planner-editor-page.test.tsx fakes
+// them.
 
 const h = vi.hoisted(() => ({ event: null as Record<string, unknown> | null }));
 
@@ -103,44 +105,33 @@ async function render(data: unknown, audience = "us"): Promise<string> {
   return txt(renderToStaticMarkup(ui));
 }
 
-describe("the itinerary, held and printed", () => {
-  it("is never held when the event is being arranged FOR other people", async () => {
-    // The first question on the way in, and the failure it fixes: an artifact the organiser cannot
-    // produce because a guest never opened a link is the app holding the work hostage. Those people
-    // never signed up, so their silence may inform — it may not withhold.
-    const shown = await render(PLAN, "them");
-
-    expect(shown).not.toContain("Not printed yet");
-    expect(shown).toContain("Christmas Eve");
-    // What they have said so far is still said, in a line that stays off the printed page.
-    expect(shown).toContain("0 of 4 have agreed to this so far");
-    expect(shown).toContain("Nobody has to for you to share it");
-  });
-
-  it("is not printed while anybody coming has yet to agree", async () => {
+describe("the itinerary, readable whenever", () => {
+  it("renders the plan for a named roster, with nobody's agreement to collect first", async () => {
     const shown = await render(PLAN);
-    expect(shown).toContain("Not printed yet");
-    expect(shown).toContain("when everybody coming has agreed");
-    expect(shown).toContain("0 of 4 have agreed so far");
-    expect(shown).toContain("Go to The Plan");
-    // And none of the plan's days are on the page it is withholding.
-    expect(shown).not.toContain("Christmas Eve");
-  });
 
-  it("prints when everybody has agreed, and carries no form anywhere", async () => {
-    const settled = { ...PLAN, agreed: ["p1", "p2", "p3", "p4"] };
-    const shown = await render(settled);
-    expect(shown).not.toContain("Not printed yet");
     expect(shown).toContain("Christmas Eve");
     expect(shown).toContain("The long walk");
+    expect(shown).not.toContain("Not printed yet");
+  });
+
+  it("reads the same whether the event is ours or arranged for other people", async () => {
+    // The audience decides whose money the figures are and who can get in. It does not decide whether
+    // the plan can be read — nothing gates the itinerary for either of them any more.
+    const theirs = await render(PLAN, "them");
+
+    expect(theirs).toContain("Christmas Eve");
+    expect(theirs).not.toContain("Not printed yet");
+  });
+
+  it("carries no form anywhere, whichever way it was reached", async () => {
+    const shown = await render(PLAN);
     // The artifact is read-only: no day form, no disclosure to change a day, nothing to type in.
     expect(shown).not.toContain("Change this day");
     expect(shown).not.toContain('name="title"');
     expect(shown).not.toContain('name="itemLabel"');
   });
 
-  it("has always been visible for a plan that names nobody", async () => {
-    // A headcount has nobody to ask, so there is no gate to hold it behind.
+  it("renders for a plan that names nobody, which has nobody to ask", async () => {
     const anonymous = { ...PLAN, participants: undefined, party: undefined, rosterModel: undefined };
     const shown = await render(anonymous);
     expect(shown).toContain("Christmas Eve");

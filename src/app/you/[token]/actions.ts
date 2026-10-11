@@ -7,7 +7,6 @@ import { toPlannerEvent } from "@/lib/events";
 import { savePlan } from "@/lib/planner/edit";
 import { storedPlan } from "@/lib/planner/fromEvent";
 import { readPressToken } from "@/lib/planner/press";
-import { withAgreement } from "@/lib/planner/sets";
 import { withAnswer, type AnswerRef } from "@/lib/planner/blocks";
 
 // Answering, from a press link.
@@ -76,24 +75,4 @@ export async function answerBlock(formData: FormData): Promise<void> {
 
   await savePlan(event.id, done.pack);
   backTo(token, as, `day-${day + 1}`);
-}
-
-/**
- * The same person's answer about the plan itself: this is the plan, and I am on it.
- *
- * The other door to this press is the button on The Plan, which finds the person by the email on their
- * roster row. Both write through withAgreement(), so a plan cannot end up settled one way for people
- * who signed in and another way for people who did not.
- */
-export async function answerPlan(formData: FormData): Promise<void> {
-  const token = String(formData.get("token") ?? "");
-  const as = String(formData.get("by") ?? "self") === "proxy" ? "proxy" : "self";
-  const opened = await open(token);
-  if (!opened) redirect("/login?err=link");
-
-  const { event, pack, person } = opened;
-  const agreed = String(formData.get("agreed") ?? "") === "yes";
-
-  await savePlan(event.id, withAgreement(pack, person.id, agreed, as));
-  backTo(token, as, "the-plan");
 }

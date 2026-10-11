@@ -6,6 +6,8 @@ import { expect, type Locator, type Page } from "@playwright/test";
 
 export const EVENT = "22222222-2222-4222-8222-222222222222";
 export const BOARD = `/e/${EVENT}/board`;
+/** Where the roster and each person's press link live. */
+export const PEOPLE = `/e/${EVENT}/people`;
 /** The same origin playwright.config.ts serves from. A manual context has to be told it. */
 export const ORIGIN = "http://localhost:3210";
 
@@ -98,9 +100,13 @@ export async function dragOnto(page: Page, from: Locator, to: Locator): Promise<
       return;
     }
 
-    // Off screen: roll the board under the held pointer and look again.
-    const beyond = !box || box.y >= viewport.height - 20;
-    await page.mouse.wheel(0, beyond ? 500 : -500);
+    // Off screen: roll the board under the held pointer and look again. WHICH WAY IS THE TARGET'S OWN
+    // POSITION, not whether it is past the bottom edge: a target half below the fold is off screen by
+    // the test above and yet its top is still inside the window, and reading that as "above me" sent
+    // the page up until it could not scroll any further. The board got shorter when the itinerary card
+    // replaced the agreement section, and that is the state this used to get stuck in.
+    const below = !!box && box.y + box.height / 2 > viewport.height / 2;
+    await page.mouse.wheel(0, below ? 500 : -500);
     await page.waitForTimeout(120);
   }
 

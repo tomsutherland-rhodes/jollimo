@@ -1,4 +1,3 @@
-import { normaliseEmail } from "@/lib/members";
 import { scopedParticipantIds, type PartyScope } from "./money";
 import type { ParticipantSet, TripPack, TripParticipant } from "./types";
 
@@ -66,10 +65,6 @@ export function removeParticipant(pack: TripPack, participantId: string): TripPa
     participants,
     rosterModel: "sets-v1",
     party: { participantIds: participants.map((person) => person.id) },
-    agreed: pack.agreed?.filter((id) => id !== participantId),
-    agreedBy: pack.agreedBy
-      ? Object.fromEntries(Object.entries(pack.agreedBy).filter(([id]) => id !== participantId))
-      : undefined,
     groups: pack.groups?.map((group) => ({
       ...group,
       participantIds: group.participantIds.filter((id) => id !== participantId),
@@ -84,8 +79,7 @@ export function removeParticipant(pack: TripPack, participantId: string): TripPa
         ...item,
         participants: pruneSet(item.participants),
         // Whoever was looking after it is gone, so nothing is looking after it. Leaving their id on the
-        // block would say a person who is not coming is still on the job — the same reason their
-        // agreement goes with them.
+        // block would say a person who is not coming is still on the job.
         ...(item.owner === participantId ? { owner: undefined } : {}),
       })),
     })),
@@ -270,100 +264,6 @@ export function groupMembers(pack: TripPack, groupId: string): string[] {
 
 function newGroupId(): string {
   return `group-${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`}`;
-}
-
-/* ------------------------------------------------------------------ the agreement
- *
- * The plan is settled when everybody named on it has agreed to it, and the itinerary publishes
- * only then. Agreement is a person's own press on The Plan — found by the email on their roster
- * row, so nobody agrees for somebody else — and it can be taken back while the plan still moves.
- */
-
-export interface Consensus {
-  /** True when the itinerary is published: everybody named has agreed, or nobody is named to ask. */
-  settled: boolean;
-  /** The participant ids that have agreed. */
-  agreed: string[];
-  /** The participant ids still to agree. */
-  waiting: string[];
-  /**
-   * Who gave each agreement, where it was given through somebody's press link rather than by the
-   * person. Absent means the person themselves, which is what every agreement made on The Plan is.
-   */
-  agreedBy: Record<string, "self" | "proxy">;
-}
-
-/**
- * One person's agreement given, or taken back.
- *
- * The press has two doors — the button on The Plan, for somebody signed in, and the person's own press
- * link, for somebody who may have no account at all — and both must write the same thing. So the write
- * lives here rather than in either action, for the same reason every other plan edit does.
- *
- * A stranger's agreement is dropped rather than stored: `agreed` is a set of roster ids, and an id
- * that is on nobody's row would sit in the list looking like a consensus. validate.ts calls that an
- * error; this makes it impossible to write in the first place.
- */
-export function withAgreement(
-  pack: TripPack,
-  participantId: string,
-  agreed: boolean,
-  by: "self" | "proxy" = "self",
-): TripPack {
-  const named = Array.isArray(pack.participants) ? pack.participants : null;
-  if (!named || !named.some((person) => person.id === participantId)) return pack;
-
-  const current = pack.agreed ?? [];
-  const agreedBy = { ...(pack.agreedBy ?? {}) };
-  if (agreed) agreedBy[participantId] = by;
-  else delete agreedBy[participantId];
-
-  return {
-    ...pack,
-    agreed: agreed ? [...new Set([...current, participantId])] : current.filter((id) => id !== participantId),
-    agreedBy,
-  };
-}
-
-/**
- * Where the plan stands.
- *
- * A pack that names nobody — a headcount, a plan written before sets — is settled by default: it
- * has no people to ask and no consensus to reach, and its itinerary has always been visible.
- * Strangers in the agreement list are ignored rather than counted, because an id that is on
- * nobody's row agrees with nothing.
- */
-export function consensusOf(pack: TripPack): Consensus {
-  const named = Array.isArray(pack.participants) ? pack.participants : null;
-  if (!named) return { settled: true, agreed: [], waiting: [], agreedBy: {} };
-
-  const namedIds = new Set(named.map((person) => person.id));
-  const agreed = [...new Set(pack.agreed ?? [])].filter((id) => namedIds.has(id));
-  const agreedSet = new Set(agreed);
-  const waiting = named.filter((person) => !agreedSet.has(person.id)).map((person) => person.id);
-
-  // Only the agreements that counted keep their attribution: an entry for somebody who is no longer on
-  // the roster is not an answer to anything, and the page asks this map about people, not about ids.
-  const agreedBy: Record<string, "self" | "proxy"> = {};
-  agreed.forEach((id) => {
-    agreedBy[id] = pack.agreedBy?.[id] === "proxy" ? "proxy" : "self";
-  });
-
-  return { settled: waiting.length === 0, agreed, waiting, agreedBy };
-}
-
-/**
- * The roster person whose email this is — the one whose agreement this viewer can give.
- *
- * Null for an anonymous roster, for a viewer with no address, and for a viewer whose address is on
- * no row: agreeing belongs to the people coming, and it is not the app's place to guess which of
- * them is at the keyboard.
- */
-export function viewerParticipant(pack: TripPack, email: string | null | undefined): TripParticipant | null {
-  const named = Array.isArray(pack.participants) ? pack.participants : null;
-  if (!named || !email) return null;
-  const wanted = normaliseEmail(email);
-  return named.find((person) => person.email && normaliseEmail(person.email) === wanted) ?? null;
 }
 
 function newParticipantId(): string {

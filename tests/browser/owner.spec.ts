@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { BOARD, blockIn, perPerson, reset } from "./board";
+import { BOARD, PEOPLE, blockIn, perPerson, reset } from "./board";
 
 // Who is looking after it.
 //
@@ -47,14 +47,15 @@ test("giving somebody a job moves no money at all", async ({ page }) => {
 });
 
 test("the person looking after it is told, on their own page", async ({ page }) => {
-  // Sage is the one without an email on her row, so her page is reached only by her link — which is
-  // exactly the person this has to work for.
+  // Sage's page is reached only by her link, which is exactly the person this has to work for.
   await ownerHandle(page, "Wine tasting").click();
   await card(page, "Wine tasting").locator('select[name="owner"]').selectOption({ label: "Sage" });
   await card(page, "Wine tasting").getByRole("button", { name: "Save" }).click();
   await page.waitForLoadState("load");
 
-  const row = page.locator("li", { hasText: "Sage" }).first();
+  // Her press link is on the People page, which is where every person's link lives.
+  await page.goto(PEOPLE);
+  const row = page.locator('[data-person="Sage"]');
   await row.locator("summary", { hasText: "Their link" }).click();
   const link = (await row.locator("code").first().innerText()).trim();
   await page.goto(YOU(link.replace("/you/", "")));

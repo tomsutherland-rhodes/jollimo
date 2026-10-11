@@ -12,9 +12,8 @@ import type { Trip } from "./types";
 // is a 404 rather than a half-rendered page.
 //
 // TWO PAGES ARE DELIBERATELY NOT DECLARED, and so not here. People is the app's own page, true of
-// every event whatever its type; and the itinerary is the artifact The Plan produces, reached by the
-// Print button when everybody has agreed rather than by a tab. Both do their own openEvent() and say
-// so where they live.
+// every event whatever its type; and the itinerary is the artifact The Plan produces, reached from
+// The Plan rather than by a tab. Both do their own openEvent() and say so where they live.
 //
 // The travel assumption is deliberate and temporary. There is one module; when there is a second,
 // this is where a dispatch on `mod.key` goes, and nothing outside this file changes.
