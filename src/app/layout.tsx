@@ -12,10 +12,12 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  // One tag, two colours: a phone's status bar follows whichever the page is currently using.
+  // One tag, two colours: a phone's status bar follows whichever the page is currently using. These
+  // are the palette's paper, repeated because a status bar cannot read a CSS variable - white and
+  // charcoal, and they have to be changed with the tokens in globals.css.
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#faf7f1" },
-    { media: "(prefers-color-scheme: dark)", color: "#17160f" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#2b2b2b" },
   ],
 };
 

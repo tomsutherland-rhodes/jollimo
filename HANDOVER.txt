@@ -221,6 +221,16 @@ npm run test:browser 80, both green, and next build clean.
 PRODUCT.md gained one line for it, under "What that means in practice": home is the calendar and it
 only reads.
 
+THE PALETTE CHANGED, also on the 15th. Paper was a warm cream (#faf7f1) with a warm near-black under
+it; it is TRUE WHITE (#ffffff) now, the dark side is CHARCOAL (#2b2b2b) rather than a near-black, and
+every grey between them is neutral. The brand green and the clay that means "late" are untouched -
+this changed the paper, not the product. It is four places rather than one, because a colour written
+once is never written once: the @theme tokens, the pre-stylesheet background in the dark media query
+(which runs BEFORE the tokens exist), the select's arrow inside a data uri, and the viewport
+themeColor a phone shows as its status bar. One token was added, --color-out: a surface that RECEDES
+has to go DARKER than the paper in the dark, and --color-shade goes lighter. Screenshots of both modes
+are in .review\ (42-cockpit-light.png, 43-cockpit-dark.png).
+
 
 WHAT THE APP IS NOW
 -------------------
