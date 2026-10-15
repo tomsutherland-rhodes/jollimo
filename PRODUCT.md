@@ -56,6 +56,12 @@ Not a third state: whether the organiser is *on* the trip is a fact about the ro
 - The tool works on the device real people hold. A planning surface that only works on a laptop is a
   planning surface for people who plan on laptops.
 - Every action has a way back. A tool that punishes a misfire is a tool people use timidly.
+- **Home is the calendar, and it only reads.** Every event on its own dates, every block on the day it
+  falls on, and the two gaps across all of them — nobody looking after it, nobody has said whether
+  they are in. It is a product of the engine like the itinerary and the budget page, and every row on
+  it is a link to The Plan: a cockpit you can fly the aeroplane from is not a cockpit, it is a second
+  set of controls. The engine's surface still comes first; this is what the engine's surface looks
+  like when somebody has more than one thing on.
 - Plain words, exact numbers. "Who's in", "looking after it", "each" — and a figure that is right.
 
 ## The order work is done in

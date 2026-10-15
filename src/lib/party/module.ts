@@ -1,4 +1,5 @@
 import type { EventModule } from "@/lib/modules";
+import { planDays } from "@/lib/planner/plan";
 import { partyPlan } from "./template";
 
 // The party module, describing itself.
@@ -44,4 +45,8 @@ export const PARTY: EventModule = {
   // input in the same way travel's is, so a party the create form asked for as one day gets one day
   // rather than the first day of a trip.
   build: (input) => partyPlan(input),
+
+  // A party packs the same shape travel does, so it reads back through the same reader — declared
+  // here rather than assumed by the calendar, because reading `data` is the module's business.
+  plan: planDays,
 };

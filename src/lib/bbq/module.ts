@@ -1,4 +1,5 @@
 import type { EventModule } from "@/lib/modules";
+import { planDays } from "@/lib/planner/plan";
 import { bbqPlan } from "./template";
 
 // The BBQ module, describing itself.
@@ -46,4 +47,8 @@ export const BBQ: EventModule = {
   // list. A function of the input like the other two, so an event the form asked for as one day gets
   // one day rather than the first day of a holiday.
   build: (input) => bbqPlan(input),
+
+  // And the same reader again, which is the third time this line has been written — the evidence the
+  // file above says is worth having before deciding whether the one-day types share a helper.
+  plan: planDays,
 };

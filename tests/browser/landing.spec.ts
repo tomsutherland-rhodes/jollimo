@@ -1,19 +1,26 @@
 import { expect, test } from "@playwright/test";
-import { EVENT, ORIGIN, reset } from "./board";
+import { ORIGIN, reset } from "./board";
 
 // Where the front door puts you.
 //
-// The rule is "land where the next action is", and it replaced one answer for everybody: /events, which
-// for a person with a single trip is an interstitial between them and their trip, and for a person with
-// nothing is a page whose only content is a link to the question they should have been asked.
+// It used to be a router: one event meant that event, several meant the list, and the rule was "land
+// where the next action is". Home is the calendar now (see calendar.spec.ts), because "which of these
+// needs me" is not a question any single event's page can answer — with one event, its dates are the
+// whole grid and its outstanding work is the two lists, so the next action is still the first thing on
+// the page rather than a redirect to a second one. What is left of the routing is the empty case,
+// which is still the question rather than a page whose only content is a link to it.
 
-test("with one event, the front door is the event", async ({ page }) => {
+test("with one event, the front door is the calendar that holds it", async ({ page }) => {
   await reset(page);
   await page.goto("/");
 
-  await expect(page).toHaveURL(new RegExp(`/e/${EVENT}$`));
-  // And it is the Overview, not somewhere further in: a trip of ours is a document to read.
-  await expect(page.locator(".pl-page-hero, h1").first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your plans" })).toBeVisible();
+  await expect(page.locator(".cal-grid")).toBeVisible();
+
+  // The fixture's weekend is in November, so the month that holds it is where it shows.
+  await page.goto("/?m=2026-11");
+  await expect(page.locator('.cal-span[data-mod="travel"]').first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "A weekend away" }).first()).toBeVisible();
 });
 
 test("with nothing yet, the front door is the question", async ({ page }) => {

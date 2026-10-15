@@ -22,9 +22,9 @@ export const dynamic = "force-dynamic";
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const session = await getSession();
   if (!session) {
-    const asked = (await headers()).get("x-pathname") ?? "/events";
+    const asked = (await headers()).get("x-pathname") ?? "/";
     // Only ever our own paths, never a whole url: an open redirect is a gift to a phishing email.
-    const next = asked.startsWith("/") ? asked : "/events";
+    const next = asked.startsWith("/") ? asked : "/";
     redirect(`/login?next=${encodeURIComponent(next)}`);
   }
 
@@ -32,8 +32,13 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     <div className="min-h-screen flex flex-col">
       <header className="border-b border-rule">
         <div className="px-6 md:px-12 py-4 flex items-center gap-6 max-w-[1120px] mx-auto w-full">
-          <Logo href="/events" />
+          {/* The logo is home, and home is the calendar — the page that shows everything at once.
+              The list of events is one press away in the nav rather than behind the logo. */}
+          <Logo href="/" />
           <nav className="ml-auto flex items-center gap-5 text-sm">
+            <Link className="text-muted hover:text-ink no-underline" href="/events">
+              Your events
+            </Link>
             <Link className="btn btn-accent btn-sm" href="/start">
               Start an event
             </Link>

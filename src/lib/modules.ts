@@ -45,6 +45,63 @@ export interface EventSeedInput {
   currency: string;
 }
 
+/**
+ * One block of a plan, as a reader that is NOT the module sees it.
+ *
+ * Deliberately plain, and deliberately not the pack's own vocabulary. The first reader that is not a
+ * module is the calendar, which draws every event's days at once and must not learn what a TripPack
+ * is: 0032 says `data` is never read except by the module that wrote it, and a calendar reaching into
+ * it would be the first thing to break that.
+ *
+ * So a module reads its own plan and answers in these terms — a label, when, who is looking after it,
+ * and two counts. The counts are the two gaps the app already says out loud on The Plan: how many
+ * people a block is for and how many of them have said nothing, and whether anybody has taken it on.
+ */
+export interface PlanBlock {
+  /** The block's own id, where the plan has one. */
+  id?: string;
+  /** What to call it: a block's label, or where a night is being spent. */
+  label: string;
+  /** The exact moment, "HH:MM", when the block has one. */
+  time?: string;
+  /** Which part of the day, in the plan's own words: "morning", "afternoon", "evening", or null. */
+  part?: string | null;
+  /** The whole amount, before it is divided. */
+  cost?: number;
+  /** A night's lodging rather than something on the day. It has no owner in the engine. */
+  lodging?: boolean;
+  /**
+   * Who is looking after it, as an id and as a name.
+   *
+   * Two fields because they answer two questions: the id is what "nobody has taken it on" is decided
+   * by — a block with no owner id is the one that does not happen — and the name is what a reader
+   * shows. An id that no longer matches anybody on the list leaves the name null rather than
+   * pretending the block is unowned.
+   */
+  ownerId?: string | null;
+  owner?: string | null;
+  /** How many people the block is for, and how many of them have not answered. */
+  people: number;
+  waiting: number;
+}
+
+/** One day of a plan, read by something that is not the module. */
+export interface PlanDay {
+  /** 0-based, matching the plan's own days. The caller turns it into a date. */
+  index: number;
+  /** The day's own title, e.g. "First base". Empty when the plan has none. */
+  title: string;
+  /** Where the day is. Empty when the plan does not say. */
+  city: string;
+  blocks: PlanBlock[];
+}
+
+/** What a module is given when something asks to read its plan. */
+export interface EventPlanInput {
+  /** The event's stored plan, exactly as the module left it. Opaque to everybody else. */
+  data: unknown;
+}
+
 export interface EventModule {
   key: string;
   name: string;
@@ -59,6 +116,20 @@ export interface EventModule {
    * events empty, which is a legitimate choice.
    */
   build?(input: EventSeedInput): unknown;
+
+  /**
+   * How this module's stored plan reads to something that is not this module.
+   *
+   * The second thing a module declares about itself, and it exists because the calendar draws every
+   * event at once: one reader, asking each event's own type, rather than one code path that knows how
+   * every type stores its plan. Absent means "nothing here can read this plan", and a calendar draws
+   * the event's dates and none of its blocks rather than guessing.
+   *
+   * It reads what is STORED and nothing else. The seeded fallback in fromEvent.ts is for pages that
+   * render a plan the event does not have yet; a calendar using it would draw a template as though it
+   * were a fact.
+   */
+  plan?(input: EventPlanInput): PlanDay[];
 }
 
 export const MODULES: EventModule[] = [TRAVEL, PARTY, BBQ];

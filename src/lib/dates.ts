@@ -81,3 +81,76 @@ export function addDays(iso: string, days: number): string {
 export function dayCountBetween(startISO: string, endISO: string): number {
   return daysToGo(endISO, startISO) + 1;
 }
+
+// Months, for the calendar.
+//
+// The month grid is built out of dates rather than out of Date objects, like everything else here: a
+// grid that quietly became instants would lose a day at eight in the evening, which is the bug this
+// whole file exists to have stopped making.
+//
+// Weeks start on Monday — the school week these people live in, and the ISO one. A calendar that
+// started on Sunday would cut every weekend in half across two rows.
+
+/** The month an ISO date falls in, as YYYY-MM. */
+export function monthOf(iso: string): string {
+  return iso.slice(0, 7);
+}
+
+/** Whole months added to a YYYY-MM month: "2026-12" + 1 is "2027-01". */
+export function addMonths(month: string, months: number): string {
+  const [y, m] = month.split("-").map(Number);
+  const total = y * 12 + (m - 1) + months;
+  const year = Math.floor(total / 12);
+  const index = ((total % 12) + 12) % 12;
+  return `${String(year).padStart(4, "0")}-${String(index + 1).padStart(2, "0")}`;
+}
+
+/** The first day of a month. */
+export function monthStart(month: string): string {
+  return `${month}-01`;
+}
+
+/** How many days a month has. */
+export function daysInMonth(month: string): number {
+  const [y, m] = month.split("-").map(Number);
+  return new Date(Date.UTC(y, m, 0)).getUTCDate();
+}
+
+/** "October 2026". */
+export function monthLabel(month: string): string {
+  const [y, m] = month.split("-").map(Number);
+  return `${MONTHS[m - 1]} ${y}`;
+}
+
+/** True for a value shaped like YYYY-MM and a real month. */
+export function isMonth(value: string): boolean {
+  if (!/^\d{4}-\d{2}$/.test(value)) return false;
+  const m = Number(value.slice(5, 7));
+  return m >= 1 && m <= 12;
+}
+
+/** The day of the month as a number: "2026-10-15" is 15. */
+export function dayOfMonth(iso: string): number {
+  return Number(iso.slice(8, 10));
+}
+
+/** The weekday, Monday = 0 through Sunday = 6. */
+export function weekdayIndex(iso: string): number {
+  const { y, m, d } = parts(iso);
+  return (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7;
+}
+
+/** The grid's heading row, in the same Monday-first order. Two letters, because one T is two days. */
+export const WEEKDAY_HEADINGS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+
+/**
+ * The dates a month's grid draws: six weeks of seven, Monday first.
+ *
+ * Always six rows, so the grid does not change height as months are turned — a calendar that jumps
+ * under the thumb is one people lose their place in. The first and last rows carry the neighbouring
+ * months' days, which is also how a span crossing a month boundary stays visible.
+ */
+export function monthGrid(month: string): string[] {
+  const start = addDays(monthStart(month), -weekdayIndex(monthStart(month)));
+  return Array.from({ length: 42 }, (_, i) => addDays(start, i));
+}

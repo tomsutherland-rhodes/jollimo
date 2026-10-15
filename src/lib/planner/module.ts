@@ -1,4 +1,5 @@
 import type { EventModule } from "@/lib/modules";
+import { planDays } from "./plan";
 import { travelPlan } from "./template";
 
 // The travel module, describing itself.
@@ -40,4 +41,8 @@ export const TRAVEL: EventModule = {
   // categories, the same kinds of day, the same packing, and none of Portugal. It is a function of
   // the length, so a one-day event gets one day rather than the first day of a holiday.
   build: (input) => travelPlan(input),
+
+  // And how it reads back. Travel reads its own pack in plan.ts — the calendar asks this rather than
+  // reaching into `data`, which is the promise 0032 makes and the reason this property exists at all.
+  plan: planDays,
 };
