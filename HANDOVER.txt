@@ -1,0 +1,505 @@
+JOLLIMO - HANDOVER
+==================
+
+Consolidated 15 October 2026.
+
+This is the handover of 8 October - the last one written - with the three days that came after it
+folded in, and with everything in it that is no longer true corrected where it stands. The old
+document was written at 07:29 on 8 October and deleted by commit 707a2f5 two minutes later; it was
+recovered from git on 15 October and is kept beside this file.
+
+Everything below was checked against the disk, git and the live database on 15 October, not copied
+from the document it replaces. Where something could not be checked, it says so rather than
+repeating it. VERIFY ANYTHING YOU ARE ABOUT TO RELY ON.
+
+Read PRODUCT.md before deciding anything: it is the tie-breaker, and it has been lost once already.
+REVIEW.md holds what the two reviews found and what is still open. This file holds the state of the
+machine, the corrections, and what the last handover got wrong.
+
+
+WHERE THINGS ARE
+----------------
+
+Code       C:\Users\south\Documents\40 Tooling\4 Websites\Jollimo\jollimo
+
+           It MOVED on 11 October, out of 26 Projects, because it is software and the tree keeps
+           software in 40 Tooling. TWO older paths still exist and they are NOT the same thing. This
+           is the trap in this section:
+
+             C:\Users\south\Documents\20 Personal\26 Projects\Event Man Website
+               a real NTFS junction to ...\40 Tooling\4 Websites\Jollimo. Verified 15 October: a
+               reparse point, its substitute name the new path, and jollimo\package.json reading
+               through it. A script, a shortcut or a `cd` naming THAT path keeps working.
+
+             C:\Users\south\Documents\Parent\20 Personal\26 Projects\Event Man Website
+               AN EMPTY FOLDER. Not a junction, nothing in it. It is the path the 8 October
+               handover quotes, and - checked 15 October - the path the DSH workspace titled
+               "Jollimo" is still keyed to: C:\Users\south\.dsh\storages\workspace.json line 80,
+               with its four sessions. A Jollimo session opened from that workspace opens on
+               nothing, and anything written with a RELATIVE path in it lands in the empty folder
+               instead of in the app.
+
+               Fix, one edit: re-point that workspace entry at C:\Users\south\Documents\40 Tooling\
+               4 Websites\Jollimo. Until then use ABSOLUTE paths in a Jollimo session - this
+               handover was written that way for exactly this reason. The README one level up
+               ("README - where Jollimo lives now.md") repeats the same claim about the junction
+               carrying the DSH workspace and needs the same correction.
+
+           That move also broke the test suite. See WHAT IS BROKEN, below.
+
+Live       https://jollimo.com   (Vercel, builds on every push to main)
+           Checked 15 October: 200, the sign-in page, and a link to /sample - "Look at a real plan
+           first". Whether the build being served is HEAD (1b91fa7) was NOT checked.
+
+Database   Supabase. .env.local holds seven names:
+             NEXT_PUBLIC_APP_URL, SUPABASE_URL, NEXT_PUBLIC_SUPABASE_URL,
+             NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, SEED_EMAIL,
+             JOLLIMO_COMP_CODES
+           SEED_EMAIL and JOLLIMO_COMP_CODES are read by nothing in src - leftovers.
+           The development switches are environment-only and are NOT in that file:
+             JOLLIMO_DEV_STORE=memory      the in-memory store instead of Postgres
+             JOLLIMO_DEV_LOGIN=<email>     sign in as this address without an email round trip
+             JOLLIMO_PRESS_SECRET          only if you want a press link's secret to be its own
+
+Local dev  npm run dev
+
+           THE JSON-FILE MODE IS GONE. There is one store and in production it is Postgres; the
+           in-memory store exists for development and for the browser tests and is refused in a
+           production build (src/lib/store/index.ts). The old `npm run seed` and `npm run reset`
+           went with it - the file they seeded does not exist.
+
+Scripts    Eight, and this is the whole list:
+             dev  build  start  lint  test (vitest run)  test:browser (playwright test)
+             new-trip (scripts/new-trip.mjs)   check:schema (scripts/check-schema.mjs)
+           The four the last handover described - migrate:check, calendar:check, stripe:check,
+           jobs:census - are gone. check:schema replaced the first of them.
+
+           Checked 15 October, read-only, against the live database:
+             ok  accounts   5 columns present, 3 rows
+             ok  events    11 columns present, 1 rows
+             "Every column the app writes is on the database."
+           That is a check of the columns the app writes, NOT of all thirty-four migrations.
+
+Tests      IN THE REPO NOW: 51 files under tests/ - 33 vitest, 17 Playwright specs and their
+           helper. The last handover said "they are NOT in the repo"; that was true on 7 October
+           and is false now.
+
+           Run on 15 October, after the calendar landed: npm test 545 tests in 33 files, ALL GREEN;
+           npm run test:browser 80 tests, all green. Earlier the same day it was 498 in 28 files of
+           29 - see WHAT WAS BROKEN, AND IS NOT, for the one file that could not load and the two
+           things that fixed it.
+
+           The old PowerShell harness is still on disk at
+           deepseek-harness\default-workspace\*.ps1 - sweep-make, sweep-run, words-test, days-test,
+           order-sections-test, tickets-test - and its newest file is 8 October. It predates the
+           rebuild and is not the suite any more.
+
+The folder What is not code sits OUTSIDE the repo, one level up from it: .review\ (the
+           21 screenshots from the 11 October phone walk), .playwright-artifacts\, design-notes\,
+           logo\, the two snapshots (askuncle-first-build.zip, jollimo.zip), the copy deck
+           (Jollimo copy, English - seventh pass.docx, copy-deck.txt, dump-copy-deck.py) and the
+           loose notes (christmas-in-shanghai-plan.md, joe-public-review.md, simpler-for-joe.md,
+           peking-potjie-steering-committee-draft.md). None of it is in the repo.
+
+
+WHAT LANDED, 8-11 OCTOBER
+-------------------------
+
+707a2f5 stripped the app to a login and a skin. Forty-two commits follow it to HEAD (1b91fa7,
+11 October 16:57). Every one is pushed: origin/main is HEAD, checked 15 October.
+
+The rebuild, in the order it happened:
+
+  0d243a2  The travel planner's engine, in TypeScript, proven against the prototype
+  4a061ff  The planner has a face: five pages, on the app's skin
+  b7a0257  Making a trip is now one command, and the folder check is real
+  a408a13  The door and the hub: register, land on your events, open one
+  dd7cc28  The set of event types is empty, on purpose
+  37706ec  Lisbon's shape is the travel template, and a new event is built from it
+  f0c6c94  A schema check, because the SQL editor cannot tell you whether a migration took
+  7ca8f93  Travel is an event type, and there is an editor
+
+Getting in - and every live sign-in link was dead:
+
+  0107118  A sign-in link that goes to a laptop is dead, and it said nothing
+  63c87e1  A query string on the redirect address is why every live sign-in link was dead
+  64c9574  The middleware was eating the sign-in callback, and a refused redirect is now survivable
+  418fbc7  Ask the deployment where it thinks it lives
+
+The plan and the money:
+
+  473e151  Collaborators: somebody else can work on your event
+  198b2a6  An event's currency can be chosen, and there are ten to choose from
+  6aadbb9  A cost is paid by each of you, or once between you
+  966cebc  A cost can be for some of you, and the plan knows who is coming
+  4033491  The plan as blocks: a tray, four rows a day, and one move
+  1eb4aa1  Dragging a block, on top of the forms that already move it
+  c4dae4c  A browser on the board, and the two bugs it found
+  24a2ecc  A name can be put on a block, and the money follows it
+  2dad790  The money page can set the numbers it judges against
+  58a44ec  The itinerary can be edited where it is read
+  6d80d73  A named set of people has a budget of its own, and the even split is gone
+  8eeb77e  The comparison against an even split is off unless the plan asks for it
+
+The people:
+
+  5eb3db6  One page for people, a square code, and three things next
+  36068be  Who's in is served by the person, with a link they can hand over
+  f6fd562  A time on the board is the handle for changing it, and the row follows
+  d5b7b43  Every activity can have somebody looking after it
+
+The shape of the thing:
+
+  d291d90  The first question is who it is for, and it changes what the event means
+  b0f9d23  The planner's stylesheet was only loading on an event's pages, and "1 days"
+  d1439bb  The front door lands where the next action is, and a stranger can read a plan
+  3cfc492  Jollimo is a planning tool, and the plan works on a phone
+  8810b15  PRODUCT.md says planning engine, and that ceremony gating the output is a bug
+  db7f927  The order work is done in: the engine's surface before its breadth
+  55479e6  The itinerary is readable whenever, and nothing collects an agreement
+  44a961d  One press back, and the same press forward again
+  40111e1  A party is a lens, and a guest is not a participant
+  bd3a1e8  A press is addressed by a form of its own, not by the button's name
+  f9e2bd1  A role is one person and one area, and a BBQ is the third type that needed nothing
+  1b91fa7  The two reviews, consolidated, so what is fixed stays fixed
+
+Worth reading rather than skimming: 0d243a2 (what the engine is), dd7cc28 (why the registry started
+empty), 55479e6 (what was deleted and what the pages do instead), 44a961d (undo is a swap, not a
+history), 40111e1 and f9e2bd1 (the module claim, tested twice).
+
+
+WHAT LANDED ON 15 OCTOBER - THE CALENDAR
+----------------------------------------
+
+After the consolidation above was written, in the same working session, home became a calendar.
+
+WHAT IT IS. / used to be a router: nothing went to /start, one event went straight into that event,
+several went to /events. It is now the cockpit, one page for everybody who has something on:
+
+  the month        every event you own or help with, as a bar across its own dates, coloured by
+                   module, named on the first day of the span and on the first cell of each week
+  the day          in words, beside the grid on a wide screen and under it on a phone: every event's
+                   blocks that day, who is looking after each, and who has not answered
+  the two lists    nobody looking after it, and nobody has said whether they are in - across ALL
+                   events, not just the month on screen, because those are not October's questions
+
+WHERE IT LIVES. src/app/(app)/page.tsx is the page. The old src/app/page.tsx is GONE, and its
+sign-in-link recovery moved to src/middleware.ts, where it has to be: the signed-in shell answers a
+session-less visitor with the login page, so a broken link arriving at the cockpit would be met with
+"sign in" and no reason at all. src/lib/cockpit.ts assembles the whole thing, the three components
+are src/components/{MonthGrid,CalendarDay,Outstanding}.tsx, and the month arithmetic is in
+src/lib/dates.ts.
+
+THE ONE ENGINE CHANGE, and the part worth reading. The calendar draws every event at once, and 0032
+says `data` is never read except by the module that wrote it. So the registry grew a second thing a
+module may declare about itself:
+
+  EventModule.plan?(input) -> PlanDay[]        the contract, src/lib/modules.ts
+                                               the travel implementation, src/lib/planner/plan.ts
+
+All three modules set `plan: planDays`, which is three identical lines and is the point rather than a
+smell: a type says how its own stored plan reads, and the calendar never learns what a TripPack is.
+It reads what is STORED and never the seeded fallback - a calendar that drew a template would be
+stating a template as a fact about somebody's weekend - and it never reads the tray, because a block
+in the pool is on no day and so on no cell.
+
+THE TWO COUNTS ARE THE BOARD'S, COMPUTED THE SAME WAY: an owner id that is missing, and
+stillToAnswer() over the block's own participant set. A night's lodging is a block on the day and is
+NEVER counted as unowned, because a room has no owner in the engine; the board counts it that way and
+so does this, and tests/cockpit.test.ts asserts it rather than trusting it.
+
+WHAT IT IS NOT. No money (that is per event, and the budget page does it properly). Nothing to press
+but links: this page READS and The Plan writes. No state but the url, so the page cannot disagree with
+a link somebody was sent.
+
+TESTS. 47 new, and tests/front-page.test.ts retired with the page it tested: tests/cockpit.test.ts
+(the join), tests/plan-days.test.ts (the reader), tests/dates.test.ts (the month grid),
+tests/middleware.test.ts (the recovery rules, moved), tests/cockpit-page.test.tsx (the page), and
+tests/browser/calendar.spec.ts (the grid, the day, the lists, and 390px). npm test 545 in 33 files and
+npm run test:browser 80, both green, and next build clean.
+
+PRODUCT.md gained one line for it, under "What that means in practice": home is the calendar and it
+only reads.
+
+
+WHAT THE APP IS NOW
+-------------------
+
+A planning engine. PRODUCT.md says it and means it: the engine is the plan - days, the blocks on
+them, who each thing is for, who is looking after it, when it is, and the money that follows.
+Everything else is a product of the engine and must never drive a decision about it.
+
+One registry, THREE MODULES. src/lib/modules.ts holds MODULES = [TRAVEL, PARTY, BBQ]; each module
+describes itself next to its own code (src/lib/planner/module.ts, src/lib/party/module.ts,
+src/lib/bbq/module.ts): a key, a name, a one-line blurb, its pages, and what a new event of its type
+starts as. An event belongs to exactly one type, and the type decides what that event's pages are.
+
+  Travel    Overview - Budget - Packing - The Plan - Days
+            Lisbon & Porto is the model, and the template is its shape rather than its content.
+  Party     Overview - Budget - The Plan - Days - Guests
+            NO PACKING, deliberately: a party has no packing list, and /e/[party]/packing is a
+            404 rather than an empty page. That is the whole of "a module is a lens" in one line.
+  BBQ       The same five pages as the party, and it needed nothing new: not a page, not a word,
+            not a part of the engine. It exists to say how much of the party was the type and how
+            much was the engine, and the answer is that almost all of it was the engine.
+
+People is the app's page, not a module's (EVENT_TABS in modules.ts). The itinerary is travel's
+read-only artifact with no tab, reached from The Plan. Guests and roles live in the ENGINE
+(pack.guests, pack.roles, both in planner/types.ts); the module only decides whether it shows them.
+
+Routes      / (the calendar - the cockpit)  /login  /auth/callback  /start (create)
+            /events (the list)  /e/[id]/{board,budget,edit,guests,itinerary,packing,people}
+            /you/[token] (a person's own page, no account)   /join   /sample (a real plan, for a
+            stranger)   /api/whereami   /api/dev/reset
+
+The row     events carries the name, the date, the module, and then three columns that are the
+            whole of the rebuild:
+              0032  events.data        the module's plan. Never read except by the module that
+                                       wrote it.
+              0033  events.audience    'us' or 'them' - the first question the front door asks.
+              0034  events.undo_point  the plan AS IT WAS before the last write. Undo swaps the
+                                       two, so redo needs no second mechanism. One change deep.
+
+            Everything else on the row - fee_tier, trial_state, is_live, comped, icon, header,
+            header_focus, rsvp_by, start_time, committee_name, ticketing_off, running_order_name,
+            running_order_sections, calendar_token - belongs to the deleted product and is not read
+            (src/lib/store/types.ts says so in as many words).
+
+Migrations 0001 to 0034, thirty-four files. Applied to the live database as far as check:schema can
+           tell - and that is a check of what the app writes, not of every migration.
+
+Money      THERE IS NO CHARGING IN THIS APP ANY MORE. Stripe is gone from package.json and the S$50
+           flat fee is gone from the code: the only "S$" in src is the Singapore dollar in the
+           currency list, and the word "fee" survives in exactly two places, both comments and neither about charging: a
+           resort fee in edit.ts and the unread fee_tier column named in store/types.ts. What
+           is left of it is the columns nobody reads (above) and JOLLIMO_COMP_CODES in .env.local,
+           which nothing reads either.
+
+           The money the app DOES do is the plan's own: costs per person or once, a named set with
+           its own budget, currencies, and the whole of it per person down to the cent. The app also
+           sends no mail of its own - there is no mail library in package.json.
+
+Not there   No chat (no page, no route, no library - four incidental mentions of the word in src).
+            No ticketing. No words system: the party's commit says a `words` concept is kept for
+            the wedding, and what the engine holds instead is guests and roles.
+
+
+WHAT WAS BROKEN, AND IS NOT
+---------------------------
+
+THE SUITE WENT RED ON 11 OCTOBER and was red for most of the 15th, for a reason that has nothing to
+do with the code it tests. It is green now. Both halves of the fix landed with the calendar.
+
+  npm test - 15 October, 17:58: 498 tests passed in 28 files of 29.
+  FAIL tests/planner-parity.test.ts - "Cannot find module
+  C:\Users\south\Documents\Parent\20 Personal\26 Projects\Travel Planner Module\tools\_harness.js"
+
+  Why. The file hard-coded the prototype at
+  C:\Users\south\Documents\Parent\20 Personal\26 Projects\Travel Planner Module. The filing move of
+  11 October took that folder to 40 Tooling\4 Websites\Travel Planner Module, which is where the
+  _harness.js it wants actually lives (checked under Documents). The path was stale.
+
+  Why the skip guard did not save it. Line 22 set available = fs.existsSync(...), which went FALSE,
+  and describe.skipIf(!available) did skip the tests - but the require() on line 27 sat INSIDE the
+  describe callback, and vitest runs that callback while COLLECTING. The require threw before the
+  skip could apply, so the file failed to load instead of skipping. The guard was written for a build
+  server, and it never met a moved folder.
+
+  The fix, both halves, because neither is enough alone: the path comes from JOLLIMO_PROTOTYPE with
+  the real folder as its default, and the prototype is now booted in beforeAll rather than while the
+  file is collected, so a missing folder skips instead of failing. THE FILE THEN WENT FROM "CANNOT
+  LOAD" TO TEN PASSING TESTS: it boots the old engine beside the new one and compares them, which is
+  the only thing in the repo that can say the port agrees with what it was ported from rather than
+  with itself.
+
+
+WHAT THE 8 OCTOBER HANDOVER SAYS THAT IS NO LONGER TRUE
+-------------------------------------------------------
+
+This is the consolidation, item by item. Each one is something a reader of that document would
+otherwise believe.
+
+ 1. THE CODE PATH. It has moved (see WHERE THINGS ARE). The old path is a junction, so it still
+    resolves - but the path to READ, WRITE and quote is the one under 40 Tooling\4 Websites.
+
+ 2. "The tests are NOT in the repo." They are now: 51 files under tests/. The PowerShell harness
+    named there still exists and is a rebuild behind; do not run it expecting it to describe this
+    app.
+
+ 3. `npm run seed` AND `npm run reset` DO NOT EXIST. Neither does the JSON-file store mode they
+    seeded: one store, Postgres, with an in-memory store for development and the browser tests,
+    refused in a production build. "Always signed in as Joe" is now JOLLIMO_DEV_LOGIN.
+
+ 4. `npm run migrate:check`, `calendar:check`, `stripe:check` AND `jobs:census` DO NOT EXIST.
+    check:schema replaced migrate:check and does the same job in one direction: it asks the live
+    database whether the columns the app writes are there.
+
+ 5. "THE CREATE FORM OFFERS SEVENTEEN KINDS NOW, AND THE LANDING PAGE SEVENTEEN TILES." There are
+    three types. The set was deliberately emptied first (dd7cc28) and refilled one at a time, so
+    that what is registered is a decision rather than an inheritance.
+
+ 6. "0032 IS THE ONE THE FACETS PROPOSAL NEEDS: events.facets jsonb." 0032 is events.data jsonb and
+    it holds the module's plan. The word "facet" does not appear anywhere in src. The proposal was
+    never built: the module registry answered the same question from the other end.
+
+ 7. THE FACETS PROPOSAL'S TWO FINDINGS. The base plan it measured does not exist any more - each
+    module has its own template and nothing merges a shared base into a type's plan - and
+    knowledgeFor() is gone (no match anywhere in src). The duplicate-line hazard it documented
+    (175.5 kg of ice in two lines) has no mechanism left to happen through, which is NOT the same
+    as saying the seeded plans have no duplicate lines: that was not re-measured.
+
+ 8. "THE EVENT_TYPES[type] HAZARD." EVENT_TYPES does not exist. The hazard is the shape the rebuild
+    designed against: moduleFor() returns null for a type the code does not know, and the event
+    page explains itself rather than returning 404 - the old product's events name types that no
+    longer exist, and a 404 would be a lie about data that is still there.
+
+ 9. OPEN ITEM 5, "A ROUTE TO THE GROUP - chat reaches only people holding a role." There is no chat
+    to reach anybody with.
+
+10. "THE WORDS SYSTEM LOST ITS MOTIVATING EXAMPLE." There is no words system in the code. The
+    engine holds guests and roles instead, and the party's commit is explicit that a words concept
+    is the wedding's.
+
+11. THE MONEY SECTION. The S$50 fee, the waiving of it by code, and Stripe are all gone from the
+    code (see WHAT THE APP IS NOW). The last handover's ticketing and fee material is history.
+
+12. THE KEYS IN .env.local. Seven now, listed above, and two of them are read by nothing. The three
+    development switches are environment-only and are not in the file.
+
+13. THE HARNESS NOTES - "-Port", "MIRRORS src with robocopy /E", the UTF-8 fix in words-test.ps1 -
+    were true of those files when they were written and were never revisited after 8 October. If you
+    use the harness, read it as it is rather than as that document describes it.
+
+14. THE THREE .ps1 TESTS THAT CANNOT PASS. Still on disk, still fetching the day and the running
+    order through ?panel= (six, two and one occurrences in days-test, order-sections-test and
+    tickets-test), and still broken. What has changed is only that they are no longer the suite.
+
+Still true, and checked on 15 October: the junction at Documents\20 Personal\... (but NOT at the
+Parent path, which is an empty folder and is what the DSH workspace uses - item 1 and WHERE THINGS
+ARE), the live domain answering, the
+clock being the app's own zone (Asia/Shanghai) in lib/dates.ts, and the note that the trip's
+knowledge is recoverable from git at 9a452ce^ if a module ever wants it.
+
+
+WHAT IS UNFINISHED
+------------------
+
+REVIEW.md holds the ranked list of eleven and is the authority on them; this is the queue, not a
+second copy of the reasons.
+
+  From the reviews, in their order: 1. DELIVER THE INVITATION - the links are on the People page and
+  are still a URL to copy, with no copy button, no QR, no share. 2. THE HEADLINE MONEY NUMBER IS AN
+  AVERAGE, and on an uneven trip it belongs to nobody. 3. THE DAYS FORM IS AN ENGINEER'S FORM - nine
+  controls per activity, 13,270px of scrolling for a weekend. 4. EMPTY PARTS OF A DAY ON A PHONE.
+  5. THE MONEY'S UNIT IS THE ROSTER - a caterer quotes per guest, a family pays per household, and
+  neither is in the engine; the largest remaining modelling question. 6. THE TRAVELLER'S PAGE DOES
+  NOT SAY WHO SENT IT. 7. SIGN-IN IS AN EMAIL LINK ONLY. 8. NO GEOGRAPHY - nothing has an address or
+  a pin. 9. OFFLINE IS "PRINT IT". 10. THE THEME SWITCHER FLOATS OVER CONTENT. 11. THE CREATE FORM
+  ASKS NO PLACE.
+
+  Carried from the last handover and re-checked:
+   - The three .ps1 tests (item 14 above). Unchanged, and no longer load-bearing.
+   - The encoding trap in the other .ps1 files: Get-Content -Raw decoding UTF-8 with the machine's
+     ANSI codepage. Still true of those files. The repo's own tests do not read data files that way.
+   - WHO HAS PAID, from one source of truth. NOT RE-CHECKED. There is still a `paid` field
+     (money.ts, types.ts, DayForms, Itinerary, start/page.tsx) and no screen was opened. Treat as open.
+   - THE EVENT_TYPES HAZARD: retired by design rather than fixed (item 8 above).
+
+  New since:
+   - THE CALENDAR HAS NO MONEY ON IT, deliberately (see WHAT LANDED ON 15 OCTOBER), and nothing to
+     press but links. If it ever grows a control, it stops being a cockpit and becomes a second set
+     of instruments.
+   - The party's and the BBQ's modules are now close enough to be the same code twice, and the BBQ's
+     own file says so. Whether they become a shared "one-day gathering" helper is an OPEN question
+     to be decided beside the evidence, not in advance of it.
+   - PRODUCT.md's order puts a WEDDING next: the same as a party plus suppliers, deposits and
+     payment dates - the first type that would need something the engine does not have, which is
+     why it is the right fourth test of "a lens, never a second model".
+   - Nothing has been opened in a browser since 11 October.
+   - The repo has no README.md - the strip deleted it with this file. The README to read is outside
+     the repo, one level up: "README - where Jollimo lives now.md".
+   - .review\ holds 21 screenshots from the phone walk and is outside the repo. It is evidence, and
+     nothing backs it up.
+
+
+THINGS THAT WILL COST YOU AN HOUR IF YOU DO NOT KNOW THEM
+---------------------------------------------------------
+
+Carried forward, still true:
+
+ - The project directory is NOT the test harness. A copy, a sandbox or a stale build is not the app.
+ - A server action bound with .bind(null, id) reaches the browser opaque. You cannot read the id.
+ - React writes a button's value before its name; an href's & arrives as &amp;; a 307 with an empty
+   body; an HTML comment between adjacent expressions breaks the pair.
+ - PowerShell in the old harness: $home is read-only, -Path treats [id] as a wildcard, Set-Content
+   writes ANSI, and a function returning @(...) gets unrolled.
+
+New, and paid for on 15 October while writing this:
+
+ - A describe.skipIf() DOES NOT PROTECT CODE IN THE describe BODY. The body is read during
+   collection even when the suite is skipped, so a require() there fails the file instead of skipping
+   it. That is the whole of the broken suite above.
+ - A FILE RESTORED FROM GIT IS UNTRACKED. Recovering the old handover put two files in the working
+   tree that `git status` shows as ??, and that a clean would remove again. Nothing in the repo's
+   history changed.
+ - Start-Process -ArgumentList SILENTLY LOSES AN ARGUMENT WITH A SPACE IN IT. Passing
+   '-C', 'C:\...\40 Tooling\...' to git wrote two 0-byte files and reported no error. Use
+   -WorkingDirectory instead, and check the byte count - 0 bytes was the only symptom.
+ - A FILE'S SHA1 IS NOT ITS GIT BLOB ID. `git hash-object <file>` gives the blob id; Get-FileHash
+   gives the content hash and the two never match. Size plus hash-object is what proves a restore.
+ - READING UTF-8 WITH Get-Content IS NOT ALWAYS WHAT YOU SEE. Em dashes in src/lib/modules.ts
+   printed as garbage in this console. The console was wrong, not the file - check with
+   [System.IO.File]::ReadAllText or -Encoding utf8 before believing a file is corrupt.
+
+
+WHERE THE DOCUMENTS ARE
+-----------------------
+
+The handover lineage, and how to get any of it back:
+
+  e05a7cf  2026-10-07 09:12   "Write the handover"            11,133 bytes
+  ... 17 revisions, growing to 45,058 bytes over ten hours ...
+  33d1761  2026-10-07 19:41   the long version                 45,058 bytes
+  410dd34  2026-10-08 07:29   the last one written             18,824 bytes
+  707a2f5  2026-10-08 07:31   deleted it, two minutes later
+
+BESIDE THIS FILE, both as they were written and both UNTRACKED:
+
+  HANDOVER - 7 October 2026, the long version (from git 33d1761).txt
+  HANDOVER - as left on 8 October 2026 (from git 410dd34).txt
+
+  Both are byte-identical to their commits and can be reproduced with:
+    git show 33d1761:HANDOVER.txt       > "the long version"
+    git show 707a2f5^:HANDOVER.txt      > "as left on 8 October"
+    git hash-object <file>              to prove it
+
+The same commit deleted four more documents, all recoverable the same way:
+
+  JOE-PUBLIC-REVIEW.md                  20,461 bytes   git show 707a2f5^:JOE-PUBLIC-REVIEW.md
+  PROPOSAL-one-event-and-the-facets.md  16,607 bytes   git show 707a2f5^:PROPOSAL-one-event-and-the-facets.md
+  PROPOSALS.md                          11,647 bytes   git show 707a2f5^:PROPOSALS.md
+  README.md                              8,211 bytes   git show 707a2f5^:README.md
+
+The two outside reviews live on in REVIEW.md (tracked), and a copy of the first one is in the DSH
+workspace at deepseek-harness\default-workspace\JOE-PUBLIC-REVIEW.md.
+
+THIS FILE IS UNTRACKED TOO, and it was written by a session that was asked to consolidate rather
+than to commit. Decide whether it belongs in the repo; if it does, `git add HANDOVER.txt` and a
+commit message in the house style is all it needs.
+
+
+WHAT I COULD NOT VERIFY
+-----------------------
+
+Written down because the value of the rest depends on knowing the edges of it.
+
+ - NO BROWSER WAS OPENED. Every screen-level claim in this file is REVIEW.md's or the commits', not
+   re-tested on 15 October. The last time anybody looked at the app in a browser was 11 October.
+ - NO WRITES TO THE LIVE DATABASE. One read-only command was run (check:schema). It reports that the
+   live database holds three accounts and one event. Nothing was created, changed or deleted.
+ - THE DEPLOY. jollimo.com answers, with the sign-in page. The build hash being served was not
+   checked, so "pushed" is verified and "deployed" is not.
+ - THE BROWSER SUITE was run IN FULL on 15 October, after the calendar landed: 80 tests, all green,
+   4.6 minutes. It boots its own dev server against the in-memory store, so it needs no database.
+ - THE .ps1 HARNESS was not run, so its three broken tests are reported as they were documented.
+ - "WHO HAS PAID" was not investigated beyond finding the field.
