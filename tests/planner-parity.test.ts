@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { computeBudget } from "@/lib/planner/budget";
 import { buildRouteStops } from "@/lib/planner/summary";
 import { buildTrip } from "@/lib/planner/trip";
@@ -18,20 +18,90 @@ import lisbon from "@trips/lisbon-porto/trip";
 // The engine it drives is the prototype's own: runPage boots its real engine.js and pages.js in a
 // DOM harness and injects its real pack file.
 
-const PROTOTYPE = "C:\\Users\\south\\Documents\\Parent\\20 Personal\\26 Projects\\Travel Planner Module";
-const available = fs.existsSync(path.join(PROTOTYPE, "tools", "_harness.js"));
+/** The prototype's own facade, as much of it as this file reads. Typed, so `old` is not `any`. */
+interface PrototypeTrip {
+  slug: string;
+  name: string;
+  friendName: string;
+  tagline: string;
+  friends: number;
+  you: number;
+  people: number;
+  dayCount: number;
+  totalDays: number;
+  nights: number;
+  year: number;
+  rangeShort: string;
+  symbol: string;
+  currencyName: string;
+  target: number;
+  flightsPerPerson: number;
+  bufferPerDay: number;
+  perPerson: number;
+  totalGroup: number;
+  perPersonPerDay: number;
+  underOver: number;
+  defaultCat: string;
+  days: unknown[];
+  categories: unknown;
+  copy: { overview: { eyebrow: string; lede: string }; budget: { tableDesc: string } };
+  startDate: Date;
+  endDate: Date;
+  dateForDay(n: number): Date;
+  fmt(date: Date, style?: string): string;
+  money(amount: number | string | null | undefined): string;
+  t(text: string): string;
+  dayTotal(day: unknown): number;
+}
+
+interface PrototypeHarness {
+  runPage(input: { root: string; htmlFile: string; trip: string }): {
+    document: { body: unknown };
+    errors: unknown[];
+    trip: PrototypeTrip;
+  };
+  serialize(node: unknown): string;
+}
+
+/**
+ * Where the prototype is.
+ *
+ * Read from the environment first, because a frozen reference is exactly the sort of thing that gets
+ * moved by a filing sweep — and it did: the filing move of 11 October took this folder to 40 Tooling,
+ * and the hard-coded path here went on pointing at where it used to be.
+ */
+const PROTOTYPE =
+  process.env.JOLLIMO_PROTOTYPE?.trim() ||
+  "C:\\Users\\south\\Documents\\40 Tooling\\4 Websites\\Travel Planner Module";
+
+const HARNESS = path.join(PROTOTYPE, "tools", "_harness.js");
+const available = fs.existsSync(HARNESS);
 
 const require = createRequire(import.meta.url);
 
+// THE PROTOTYPE IS BOOTED IN beforeAll, NOT WHILE THE FILE IS COLLECTED.
+//
+// It used to be four `const`s in the describe body below, and that is a trap: vitest runs a describe's
+// body while COLLECTING, even when the suite is skipped — so require() there ran whatever the skip
+// guard said, threw when the folder had moved, and failed the file instead of skipping it. A require
+// inside beforeAll happens only if the suite is actually going to run.
+let harness: PrototypeHarness;
+let res: ReturnType<PrototypeHarness["runPage"]>;
+let old: PrototypeTrip;
+let pageText: string;
+
 describe.skipIf(!available)("the port against the prototype", () => {
-  const { runPage, serialize } = require(path.join(PROTOTYPE, "tools", "_harness.js"));
-  const res = runPage({ root: PROTOTYPE, htmlFile: "budget.html", trip: "lisbon-porto" });
-  const old = res.trip;
+  beforeAll(() => {
+    harness = require(HARNESS) as PrototypeHarness;
+    res = harness.runPage({ root: PROTOTYPE, htmlFile: "budget.html", trip: "lisbon-porto" });
+    old = res.trip;
+    // The harness is a small DOM, not a browser: it does not implement textContent or the selectors
+    // this would reach for. serialize() is how the prototype's own verifier reads a page, so it is
+    // how this reads one too.
+    pageText = harness.serialize(res.document.body);
+  });
+
   const mine = buildTrip(lisbon);
-  // The harness is a small DOM, not a browser: it does not implement textContent or the selectors
-  // this would reach for. serialize() is how the prototype's own verifier reads a page, so it is
-  // how this reads one too.
-  const pageText: string = serialize(res.document.body);
 
   it("boots the prototype's own engine on the same pack", () => {
     expect(old, "the prototype produced no trip").toBeTruthy();
@@ -120,8 +190,8 @@ describe.skipIf(!available)("the port against the prototype", () => {
   it("draws the same route", () => {
     // The route cards come from a function the prototype kept inside its page renderer, so this
     // compares against the route it actually drew: "Days 1–2 Lisbon", "Day 3 Sintra", and so on.
-    const overview = runPage({ root: PROTOTYPE, htmlFile: "index.html", trip: "lisbon-porto" });
-    const drawn = serialize(overview.document.body);
+    const overview = harness.runPage({ root: PROTOTYPE, htmlFile: "index.html", trip: "lisbon-porto" });
+    const drawn = harness.serialize(overview.document.body);
     const stops = buildRouteStops(mine);
     expect(stops.length).toBeGreaterThan(1);
     for (const stop of stops) {
