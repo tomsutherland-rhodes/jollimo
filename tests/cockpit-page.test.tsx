@@ -124,7 +124,7 @@ describe("the cockpit", () => {
 
   it("says what each block is waiting on, which is the half the grid cannot say", async () => {
     const html = await render({ m: "2026-11", d: "2026-11-28" });
-    expect(html).toContain("Nobody yet");
+    expect(html).toContain("Nobody looking after it yet");
     expect(html).toContain("2 of 3 not said");
   });
 

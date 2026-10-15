@@ -262,7 +262,7 @@ a.card:hover { transform: translateY(-1px); box-shadow: var(--shadow-lift); }
    span and on the first cell of each week, so a week away stays readable without saying its name
    seven times. Colour is the module's, so a calendar with three types on it can be read at a glance. */
 .cal-span {
-  display: block; height: 19px; line-height: 19px; padding: 0 0.4rem; border-radius: 6px;
+  display: block; width: 100%; height: 19px; line-height: 19px; padding: 0 0.4rem; border-radius: 6px;
   font-size: 0.72rem; font-weight: 600; text-decoration: none;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   background: var(--color-accent-soft); color: var(--color-accent-deep);

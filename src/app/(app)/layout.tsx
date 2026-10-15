@@ -35,15 +35,18 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           {/* The logo is home, and home is the calendar — the page that shows everything at once.
               The list of events is one press away in the nav rather than behind the logo. */}
           <Logo href="/" />
-          <nav className="ml-auto flex items-center gap-5 text-sm">
-            <Link className="text-muted hover:text-ink no-underline" href="/events">
+          <nav className="ml-auto flex items-center gap-3 md:gap-5 text-sm">
+            {/* Hidden on a phone, where three nav items wrap onto two lines each and the header
+                becomes a grey knot. The list is still reachable — the calendar links to it at the
+                bottom of the page, which is where a phone ends up anyway. */}
+            <Link className="hidden md:inline text-muted hover:text-ink no-underline" href="/events">
               Your events
             </Link>
-            <Link className="btn btn-accent btn-sm" href="/start">
+            <Link className="btn btn-accent btn-sm whitespace-nowrap" href="/start">
               Start an event
             </Link>
             <form action={signOut}>
-              <button className="text-muted hover:text-ink cursor-pointer" type="submit">
+              <button className="text-muted hover:text-ink cursor-pointer whitespace-nowrap" type="submit">
                 Sign out
               </button>
             </form>

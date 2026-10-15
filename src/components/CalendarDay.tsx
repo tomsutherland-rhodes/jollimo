@@ -64,33 +64,45 @@ export function CalendarDay({ date, day }: { date: string; day: CockpitDay | und
                 </p>
               ) : (
                 <ul className="list-none m-0 p-0">
-                  {blocks.map((block) => (
-                    <li
-                      key={`${block.id ?? block.label}-${block.date}`}
-                      className="flex items-baseline gap-3 py-2 border-t border-rule first:border-t-0"
-                    >
-                      <span className="text-sm font-semibold text-muted num w-12 flex-none">
-                        {block.time ?? "—"}
-                      </span>
-                      <span className="flex-1 min-w-0">
-                        {block.label}
-                        {block.lodging ? <span className="text-muted"> · a night here</span> : null}
-                      </span>
-                      <span className="text-sm whitespace-nowrap">
-                        {isUnowned(block) ? (
-                          <span style={{ color: "var(--color-late)" }}>Nobody yet</span>
-                        ) : block.owner ? (
-                          <span className="text-muted">{block.owner}</span>
-                        ) : null}
-                        {block.waiting > 0 ? (
-                          <span className="text-muted">
-                            {" "}
-                            · {block.waiting} of {block.people} not said
+                  {blocks.map((block) => {
+                    const open = isUnowned(block);
+                    const needs = open || block.owner || block.waiting > 0;
+                    return (
+                      <li
+                        key={`${block.id ?? block.label}-${block.date}`}
+                        className="py-2 border-t border-rule first:border-t-0"
+                      >
+                        <div className="flex items-baseline gap-3">
+                          <span className="text-sm font-semibold text-muted num w-12 flex-none">
+                            {block.time ?? "—"}
                           </span>
+                          <span className="flex-1 min-w-0">
+                            {block.label}
+                            {block.lodging ? <span className="text-muted"> · a night here</span> : null}
+                          </span>
+                        </div>
+
+                        {/* The two gaps go UNDER the block rather than beside it. A 336px column cannot
+                            hold a time, a label and a sentence on one line without squeezing the label
+                            into three lines — which is what it did until this was looked at. */}
+                        {needs ? (
+                          <div className="text-sm mt-1 pl-[3.75rem]">
+                            {open ? (
+                              <span style={{ color: "var(--color-late)" }}>Nobody looking after it yet</span>
+                            ) : block.owner ? (
+                              <span className="text-muted">{block.owner}</span>
+                            ) : null}
+                            {block.waiting > 0 ? (
+                              <span className="text-muted">
+                                {open || block.owner ? " · " : ""}
+                                {block.waiting} of {block.people} not said
+                              </span>
+                            ) : null}
+                          </div>
                         ) : null}
-                      </span>
-                    </li>
-                  ))}
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
 
