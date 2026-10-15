@@ -225,11 +225,21 @@ THE PALETTE CHANGED, also on the 15th. Paper was a warm cream (#faf7f1) with a w
 it; it is TRUE WHITE (#ffffff) now, the dark side is CHARCOAL (#2b2b2b) rather than a near-black, and
 every grey between them is neutral. The brand green and the clay that means "late" are untouched -
 this changed the paper, not the product. It is four places rather than one, because a colour written
-once is never written once: the @theme tokens, the pre-stylesheet background in the dark media query
-(which runs BEFORE the tokens exist), the select's arrow inside a data uri, and the viewport
-themeColor a phone shows as its status bar. One token was added, --color-out: a surface that RECEDES
-has to go DARKER than the paper in the dark, and --color-shade goes lighter. Screenshots of both modes
-are in .review\ (42-cockpit-light.png, 43-cockpit-dark.png).
+once is never written once: the @theme tokens, the pre-stylesheet background in the dark media query,
+the select's arrow inside a data uri, and the viewport themeColor a phone shows as its status bar. One
+token was added, --color-out: a surface that RECEDES has to go DARKER than the paper in the dark, and
+--color-shade goes lighter. Screenshots of both modes are in .review\ (42-cockpit-light.png,
+43-cockpit-dark.png).
+
+AND IT BROKE THE COLOUR SWITCH FOR A DAY, which is worth more than the palette is. The second of those
+four places was written as a literal (#2b2b2b) on the reasoning that a rule which runs before the
+tokens exist cannot use one. True, and beside the point: it did not need a TOKEN, it needed
+light-dark(), which resolves from the element's color-scheme - and color-scheme is what the switch
+sets. A literal there asks the MACHINE and ignores the choice, so on a machine set to dark, pressing
+Light left the page charcoal: broken for exactly the person who presses the button. Nothing caught it
+because no test had ever touched the switch (tests/browser/theme.spec.ts is new, and it sets the media
+before it presses anything). THE RULE: a colour inside @media (prefers-color-scheme: dark) still has
+to be light-dark(), or the switch loses the side it is being asked for.
 
 
 WHAT THE APP IS NOW
@@ -446,6 +456,14 @@ Carried forward, still true:
 
 New, and paid for on 15 October while writing this:
 
+ - NEVER RUN `npm run build` WHILE A DEV SERVER IS UP IN THE SAME TREE. Both write `.next`, and a build
+   that starts while the browser suite's server is running takes the manifests out from under it: the
+   suite collapsed 22 tests in and the build itself died with "Invariant: no direct app page entry
+   found for /_not-found". Neither failure says what happened. Run them one at a time.
+ - A COLOUR INSIDE A DARK MEDIA QUERY CAN STILL IGNORE THE THEME SWITCH. A literal (#2b2b2b) under
+   @media (prefers-color-scheme: dark) asks the MACHINE; light-dark(#ffffff, #2b2b2b) asks the
+   element's color-scheme, which is what the switch sets. Ask for Light on a dark machine and a literal
+   leaves you looking at a charcoal page - see the palette note above, and tests/browser/theme.spec.ts.
  - A describe.skipIf() DOES NOT PROTECT CODE IN THE describe BODY. The body is read during
    collection even when the suite is skipped, so a require() there fails the file instead of skipping
    it. That is the whole of the broken suite above.

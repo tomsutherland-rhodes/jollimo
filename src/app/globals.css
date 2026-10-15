@@ -85,12 +85,19 @@ body {
   min-height: 100vh;
 }
 
-/* The browser draws the page background itself before the stylesheet lands, and it needs to be told
-   which way round to do it - otherwise every dark visit starts with a white flash. The colour is
-   repeated here because this rule is what runs BEFORE the tokens exist; change both or the flash
-   comes back a different colour from the page. */
+/* A dark machine starts with a dark canvas rather than a white flash, and this is the rule that does
+   it. It is written with light-dark() RATHER THAN A LITERAL COLOUR, and that is the whole of it:
+
+     light-dark() resolves from the element's used color-scheme, and color-scheme is what the switch
+     sets (:root[data-theme="light"] above). So this rule follows the switch as well as the machine.
+
+   It said #2b2b2b for one commit, on the reasoning that a literal was needed because this runs before
+   the tokens exist. That is true and beside the point - it does not need a token, it needs
+   light-dark() - and the cost was the switch silently losing the light side for anybody whose machine
+   is dark, which is exactly the person who presses Light. tests/browser/theme.spec.ts is the test
+   that was missing, and it sets the media before it presses anything. */
 @media (prefers-color-scheme: dark) {
-  html { background: #2b2b2b; }
+  html { background: light-dark(#ffffff, #2b2b2b); }
 }
 
 .display {
