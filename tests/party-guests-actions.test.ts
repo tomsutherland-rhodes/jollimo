@@ -169,11 +169,23 @@ describe("the guest list's writes", () => {
     // The whole of what makes the guest list undoable: savePlan() keeps the row as it was. Nothing in
     // the guests' own actions mentions undo, and this is why they do not have to.
     await write(saveGuests, row({ guestRsvp: "yes" }));
-    expect(h.updates.at(-1)?.patch.undoPoint).toEqual({
+    const point = h.updates.at(-1)?.patch.undoPoint as Record<string, unknown>;
+    expect(point).toMatchObject({
       data: PLAN,
       endDate: "2026-08-15",
       headcount: 4,
     });
+    // And the event's own columns ride in the point too: a write through this door can change the name,
+    // the date, the place and the currency, so undo has to be able to put them back.
+    expect(Object.keys(point).sort()).toEqual([
+      "currency",
+      "data",
+      "date",
+      "endDate",
+      "headcount",
+      "name",
+      "place",
+    ]);
   });
 });
 

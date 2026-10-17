@@ -221,7 +221,19 @@ describe("giving somebody a role", () => {
     // feature mentions undo and one press on The Plan puts an area back to whoever had it.
     await write(saveRoster, rosterForm({ p1: "Money" }));
 
-    expect(h.updates.at(-1)?.patch.undoPoint).toEqual({ data: PLAN, endDate: "2026-11-14", headcount: 3 });
+    // Every field a write through that door can replace, not only the plan: the event's own name, date,
+    // place and currency are kept with it now, which is the half that used to be missing.
+    const point = h.updates.at(-1)?.patch.undoPoint as Record<string, unknown>;
+    expect(point).toMatchObject({ data: PLAN, endDate: "2026-11-14", headcount: 3 });
+    expect(Object.keys(point).sort()).toEqual([
+      "currency",
+      "data",
+      "date",
+      "endDate",
+      "headcount",
+      "name",
+      "place",
+    ]);
   });
 
   it("is the roster's write, so it is refused on a type that has no roster to write", async () => {

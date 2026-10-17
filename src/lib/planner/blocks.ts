@@ -32,6 +32,29 @@ export function blockSlot(item: TripItem): Slot | null {
   return isSlot(item.slot) ? item.slot : null;
 }
 
+/**
+ * Nobody has taken this on.
+ *
+ * ONE RULE, in the engine, because three places say the same sentence about it: the board's count, the
+ * calendar's day, and the two lists on the home page. The board used to write `!item.owner` by hand and
+ * the calendar had its own function, which is how two pages come to disagree about whether a thing is
+ * somebody's.
+ *
+ * A NIGHT IS NEVER UNOWNED. Lodging has no owner field at all — nobody is "looking after" the fact
+ * that you are sleeping somewhere — so counting it would invent a gap nobody can close. That is the
+ * whole reason this is a function and not a comparison: it is two facts, not one.
+ */
+export function isUnowned(block: {
+  lodging?: boolean;
+  owner?: string | null;
+  ownerId?: string | null;
+}): boolean {
+  if (block.lodging) return false;
+  // A stored block names its owner in `owner`; a block read through the registry names it in `ownerId`
+  // and puts the person's name in `owner`. Either one set means somebody has it.
+  return !block.owner && !block.ownerId;
+}
+
 /** The blocks of one row, in the order the day holds them. */
 export function blocksIn(items: readonly TripItem[] | undefined, slot: Slot | null): TripItem[] {
   return (items ?? []).filter((item) => blockSlot(item) === slot);

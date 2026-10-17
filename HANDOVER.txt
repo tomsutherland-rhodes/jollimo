@@ -241,6 +241,34 @@ because no test had ever touched the switch (tests/browser/theme.spec.ts is new,
 before it presses anything). THE RULE: a colour inside @media (prefers-color-scheme: dark) still has
 to be light-dark(), or the switch loses the side it is being asked for.
 
+THE FIDELITY SWEEP, and what it changed. A read-only audit of all 85 source files, 34 migrations and 51
+test files, done the same afternoon; the findings are in "FIDELITY - the code as it stands (15 October
+2026).md" and the fixes are the five commits after it. THE ONE THAT MATTERS: THE INVITATION LINK WAS A
+SUPABASE SIGN-IN CREDENTIAL. joinLink() minted one with the admin API for any address and the People
+page printed it, so anybody on an event could add an address and read a working sign-in link for it - a
+session as that person, and their events with it. It is gone, with the page's QR card and the row's
+"Show their link"; /join stays, because it is how a link Supabase mails is verified. What that costs:
+with no mail service, an invitation only works if the invitee's inbox can receive a Supabase link, so
+handing one over in person is no longer possible - the only link worth handing over was the credential.
+
+Also in those commits: a same-origin safeNext() in place of startsWith("/") in five redirect sites
+("//evil.com" passes that check and new URL() reads it as another site); an error page and a 404,
+because the store throws by design and there was nothing to catch it; CSP, frame-ancestors, nosniff and
+a referrer policy, none of which existed; the guest list's seven-column grid that never collapsed and
+scrolled sideways at 390px with both of its buttons off the edge; the undo point, which kept three
+fields while the same door wrote seven, so undoing a rename left the new name standing; validatePack()
+called at the save door for the first time, which immediately found that the validator called an empty
+day an ERROR while blankDay() creates them on purpose - a warning now; one isUnowned() in the engine
+instead of the board's hand-written copy and the calendar's; canWrite() asking the registry instead of a
+hard-coded list of three module keys; and a calendar span coloured by a `tone` the module declares
+instead of .cal-span[data-mod="party"] in the stylesheet.
+
+LEFT DELIBERATELY: planner/access.ts is still dead (its test is a written spec for an abandoned access
+model, and deleting it is a decision about the product's history); the budget page's form still exists,
+because it is deliberate and PRODUCT.md was amended to say so rather than the code being changed; the
+~22 test-only exports stay; and the 17 unused tables stay, because dropping tables is not a same-day
+decision.
+
 
 WHAT THE APP IS NOW
 -------------------

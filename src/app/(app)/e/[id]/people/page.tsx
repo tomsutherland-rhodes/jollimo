@@ -4,7 +4,7 @@ import { openEvent } from "@/lib/events";
 import { looksLikeEmail, membersOf, normaliseEmail, ownerForEvent } from "@/lib/members";
 import { moduleFor } from "@/lib/modules";
 import { eventMetadata } from "@/lib/planner/meta";
-import { openForEdit, EDIT_SURFACE } from "@/lib/planner/edit";
+import { canWrite, openForEdit } from "@/lib/planner/edit";
 import { pressPath } from "@/lib/planner/press";
 import { ROLE_LABELS, roleList, rolesHeldBy } from "@/lib/planner/roles";
 import { groupMembers, rosterFor } from "@/lib/planner/sets";
@@ -61,7 +61,7 @@ export default async function PeoplePage({
   // beside it are drawn wherever there is a plan to draw them from. The list of types is
   // EDIT_SURFACE in lib/planner/edit.ts, which is the one place that decides it, rather than a second
   // copy of it here that would go stale the moment a fourth type was registered.
-  const plan = mod && EDIT_SURFACE.editor.includes(mod.key) ? (await openForEdit(id)).pack : null;
+  const plan = mod && canWrite(mod.key, "editor") ? (await openForEdit(id)).pack : null;
   const roster = plan ? rosterFor(plan) : [];
   const planOwnsRoster = plan ? Array.isArray(plan.participants) : false;
   const names = new Map(roster.map((person) => [person.id, person.name]));

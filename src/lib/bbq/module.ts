@@ -23,6 +23,9 @@ export const BBQ: EventModule = {
   key: "bbq",
   name: "BBQ",
   blurb: "One day, the shopping, the fire and who is doing what.",
+  // The quiet one: ink rather than a colour, because a BBQ is the party's shape and telling them apart
+  // on a calendar is the whole of what this costs.
+  tone: "ink",
   pages: [
     { key: "overview", label: "Overview", segment: "" },
     { key: "budget", label: "Budget", segment: "budget" },

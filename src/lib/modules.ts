@@ -118,6 +118,16 @@ export interface EventModule {
   build?(input: EventSeedInput): unknown;
 
   /**
+   * How this type reads on a calendar, in three words rather than a colour.
+   *
+   * The month view draws every event at once, so three types on one grid have to be told apart. This
+   * used to be `.cal-span[data-mod="party"]` in the stylesheet — a second place that knew a module's
+   * name, and the place a fourth type would silently miss. A tone is a description ("this one is
+   * warm") that the palette answers; absent means the brand accent.
+   */
+  tone?: "accent" | "late" | "ink";
+
+  /**
    * How this module's stored plan reads to something that is not this module.
    *
    * The second thing a module declares about itself, and it exists because the calendar draws every

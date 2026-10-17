@@ -18,6 +18,8 @@ export const PARTY: EventModule = {
   key: "party",
   name: "Party",
   blurb: "One day, what it costs, and who is invited.",
+  // Warm, so a party is not mistaken for a trip on a month that holds both. Travel keeps the accent.
+  tone: "late",
   pages: [
     { key: "overview", label: "Overview", segment: "" },
     { key: "budget", label: "Budget", segment: "budget" },

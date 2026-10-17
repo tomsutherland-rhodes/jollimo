@@ -19,7 +19,7 @@ test("with one event, the front door is the calendar that holds it", async ({ pa
 
   // The fixture's weekend is in November, so the month that holds it is where it shows.
   await page.goto("/?m=2026-11");
-  await expect(page.locator('.cal-span[data-mod="travel"]').first()).toBeVisible();
+  await expect(page.locator('.cal-span[data-tone="accent"]').first()).toBeVisible();
   await expect(page.getByRole("link", { name: "A weekend away" }).first()).toBeVisible();
 });
 

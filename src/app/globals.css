@@ -296,8 +296,11 @@ a.card:hover { transform: translateY(-1px); box-shadow: var(--shadow-lift); }
   background: var(--color-accent-soft); color: var(--color-accent-deep);
   border-left: 3px solid var(--color-accent);
 }
-.cal-span[data-mod="party"] { background: var(--color-late-soft); color: var(--color-late); border-left-color: var(--color-late); }
-.cal-span[data-mod="bbq"] { background: var(--color-shade); color: var(--color-ink); border-left-color: var(--color-ink-soft); }
+/* The tone is the module's, not this file's: the registry says "this one is warm" and the palette
+   answers. It used to key off the module's name here — a second list of types, in CSS, that a fourth
+   type would silently miss. */
+.cal-span[data-tone="late"] { background: var(--color-late-soft); color: var(--color-late); border-left-color: var(--color-late); }
+.cal-span[data-tone="ink"] { background: var(--color-shade); color: var(--color-ink); border-left-color: var(--color-ink-soft); }
 
 .cal-chip {
   position: relative; display: block; padding-left: 0.55rem;

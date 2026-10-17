@@ -1,6 +1,7 @@
 import { addDays, todayISO } from "./dates";
 import { eventsFor, type PlannerEvent } from "./events";
 import { moduleFor, type PlanBlock, type PlanDay } from "./modules";
+import { isUnowned } from "./planner/blocks";
 
 // The whole planning life, in one object.
 //
@@ -154,14 +155,10 @@ export async function cockpitFor(
 }
 
 /**
- * Nobody has taken this on.
- *
- * Exported because the page says the same sentence the board says, and it should be the same test:
- * a block's own owner id, and never a night's lodging.
+ * Nobody has taken this on — the engine's rule, re-exported here because the calendar's components
+ * import it from this module and it belongs in `planner/blocks.ts` rather than in this file.
  */
-export function isUnowned(block: { lodging?: boolean; ownerId?: string | null }): boolean {
-  return !block.lodging && !block.ownerId;
-}
+export { isUnowned };
 
 /** Soonest first, and within a day by event, so two events' rows do not interleave. */
 function byWhen(a: CockpitBlock, b: CockpitBlock): number {

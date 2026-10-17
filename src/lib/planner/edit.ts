@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { openEvent, type PlannerEvent } from "@/lib/events";
 import { looksLikeEmail } from "@/lib/members";
+import { moduleFor } from "@/lib/modules";
 import { getStore, type Event } from "@/lib/store";
 import { addDays, dayCountBetween, isDate } from "@/lib/dates";
 import { isCurrency } from "@/lib/currencies";
@@ -8,7 +9,7 @@ import { isBasis } from "./money";
 import { newBlockId, type BlockRef, type BlockTarget } from "./blocks";
 import { storedPlan } from "./fromEvent";
 import { newPerson, removeParticipant, rosterFor, withRoster } from "./sets";
-import { VALID_KINDS } from "./validate";
+import { VALID_KINDS, validatePack } from "./validate";
 import type {
   CostAllocation,
   ItemBasis,
@@ -45,28 +46,35 @@ export interface OpenForEdit {
 }
 
 /**
- * Which surfaces of an event write a plan, and which event types own each one.
+ * The page each surface is written through, as the module declares it in its own `pages`.
  *
- * This list is the only thing in the app that knows a page belongs to a particular type, and it is
- * here rather than spread across the action files because it is a rule about WRITES. The pages
- * themselves cannot be written to by an event whose type does not declare them — the planner page
- * helper 404s on an undeclared segment — but a form is a post to an action, and an action has to
- * refuse on its own account or an event of another type could be edited through a form it was never
- * shown. `guests` is the one surface more than one type shares, and it is spelled out here for
- * exactly that reason: a party's page, a BBQ's page and a trip's page are the same write, so the
- * write accepts all three.
+ * This is the only place that decides whether a WRITE is allowed, and it asks the registry rather than
+ * keeping a second list of which type has which page. It used to keep one — `["travel", "party",
+ * "bbq"]` — which meant adding a type was four edits and a silent refusal if somebody forgot the
+ * fourth. Now a type that declares the page can write to it, and a type that does not is refused, which
+ * is the same rule the pages themselves follow (modulePage 404s on an undeclared segment).
  *
- * A default rather than a required argument at the call site, because every existing caller is the
- * travel editor: the day editor, the board and the budget are travel's pages and stay travel's
- * without anybody having to say so.
+ * The reason a write needs its own check at all: a page cannot be reached for a type that does not
+ * show it, but a form is a post to an action, and an action is addressable by anybody who can post.
  */
-export const EDIT_SURFACE: Record<"editor" | "guests", readonly string[]> = {
-  editor: ["travel", "party", "bbq"],
-  guests: ["travel", "party", "bbq"],
-};
+const SURFACE_SEGMENT = { editor: "edit", guests: "guests" } as const;
 
 /** The surface a caller is writing, for the guard below. */
-export type EditSurface = keyof typeof EDIT_SURFACE;
+export type EditSurface = keyof typeof SURFACE_SEGMENT;
+
+/** Whether this event's type declares the page this write is aimed at. */
+export function canWrite(module: string, surface: EditSurface): boolean {
+  const mod = moduleFor(module);
+  if (!mod) return false;
+
+  // `guests` is the ENGINE's surface rather than a type's: an invitation is a fact about an event, so
+  // every registered type may write it whether or not it shows a page for one. A trip asks nobody, and
+  // still could — the model is there. `editor` is the plan's own pages, and a type that does not
+  // declare them has no plan to edit.
+  if (surface === "guests") return true;
+
+  return mod.pages.some((page) => page.segment === SURFACE_SEGMENT[surface]);
+}
 
 /**
  * The event, its plan, the row, and the right to change all of it. Redirects rather than throwing.
@@ -83,7 +91,7 @@ export async function openForEdit(eventId: string, surface: EditSurface = "edito
 
   // The module that owns this surface's pages. An event of another type goes back to its own page,
   // which is where its own pages are.
-  if (!EDIT_SURFACE[surface].includes(event.module)) redirect(`/e/${eventId}`);
+  if (!canWrite(event.module, surface)) redirect(`/e/${eventId}`);
 
   const store = await getStore();
   const row = await store.get("events", eventId);
@@ -105,6 +113,17 @@ export async function openForEdit(eventId: string, surface: EditSurface = "edito
  * back rather than a list of the ones somebody remembered to wire up.
  */
 export async function savePlan(eventId: string, pack: TripPack, patch: Partial<Event> = {}): Promise<void> {
+  // THE PLAN IS CHECKED ON THE WAY IN, which it never was. validatePack() existed, was thorough, and
+  // was called by thirty-seven tests and by nothing in the product — so every plan the app saved went
+  // in unvalidated, and a bug in a form would have been written to the row and read back broken. The
+  // contract now runs at the one door every write goes through.
+  //
+  // Errors refuse the write; warnings do not. A saved plan the app cannot read is worse than a refused
+  // press, because the second one can be tried again. The throw lands on the app's error page, which
+  // says the true thing: nothing was changed.
+  const errors = validatePack(pack).filter((problem) => problem.level === "error");
+  if (errors.length > 0) throw new PlanRejected(errors);
+
   const store = await getStore();
   const before = await store.get("events", eventId);
 
@@ -117,6 +136,22 @@ export async function savePlan(eventId: string, pack: TripPack, patch: Partial<E
   });
 }
 
+/**
+ * A plan that would not have read back, refused.
+ *
+ * Thrown rather than answered with a query string because it is not a person's mistake to correct in
+ * the form: it means the code wrote something the code cannot read. The message names the first
+ * problem, and the whole list is on the error for whoever reads the log.
+ */
+export class PlanRejected extends Error {
+  readonly problems: string[];
+  constructor(problems: { where: string; message: string }[]) {
+    super(`That would have saved a plan the app cannot read: ${problems[0]?.message ?? "unknown"}`);
+    this.name = "PlanRejected";
+    this.problems = problems.map((problem) => `${problem.where}: ${problem.message}`);
+  }
+}
+
 /* ---------------------------------------------------------------- the way back
  *
  * Undo is a swap rather than a copy, and that is the whole of it: the point a write left behind
@@ -125,11 +160,24 @@ export async function savePlan(eventId: string, pack: TripPack, patch: Partial<E
  * kept in step. undoPlan() is the one place that writes it.
  */
 
-/** The plan as it was: the fields a plan write can change, and therefore the fields undo puts back. */
+/**
+ * The row as it was: every field a write through this door can change, and therefore every field undo
+ * puts back.
+ *
+ * It was three — the plan, the last day, the count — while the same door ALSO wrote the event's own
+ * name, date, place and currency. So undoing a rename put the days back and left the new name standing,
+ * which is not "one press back". The four are optional because a point written before they were kept
+ * has only the three, and saying nothing about a name is the right answer for such a point: undo puts
+ * back what it kept.
+ */
 export interface UndoPoint {
   data: unknown;
   endDate: string | null;
   headcount: number;
+  name?: string;
+  date?: string;
+  place?: string;
+  currency?: string;
 }
 
 /** A row an undo can work on: the plan, the two figures that move with it, and the point beside them. */
@@ -146,8 +194,16 @@ export interface UndoWrite extends UndoPoint {
 }
 
 /** What a write is about to replace, as the point that will put it back. */
-export function undoPointFor(row: Pick<Event, "data" | "endDate" | "headcount">): UndoPoint {
-  return { data: row.data, endDate: row.endDate, headcount: row.headcount };
+export function undoPointFor(
+  row: Pick<Event, "data" | "endDate" | "headcount"> &
+    Partial<Pick<Event, "name" | "date" | "place" | "currency">>,
+): UndoPoint {
+  const point: UndoPoint = { data: row.data, endDate: row.endDate, headcount: row.headcount };
+  if (row.name !== undefined) point.name = row.name;
+  if (row.date !== undefined) point.date = row.date;
+  if (row.place !== undefined) point.place = row.place;
+  if (row.currency !== undefined) point.currency = row.currency;
+  return point;
 }
 
 /**
@@ -166,7 +222,19 @@ export function undoPointOf(row: Pick<Event, "undoPoint">): UndoPoint | null {
   if (held.endDate !== null && typeof held.endDate !== "string") return null;
   if (typeof held.headcount !== "number") return null;
 
-  return { data: held.data, endDate: held.endDate as string | null, headcount: held.headcount };
+  // The event's own fields are optional and each is checked on its own: a point with three of them is
+  // still a usable point, and the one it does not mention is the one undo leaves alone.
+  const text = (key: string) => (typeof held[key] === "string" ? (held[key] as string) : undefined);
+  const out: UndoPoint = { data: held.data, endDate: held.endDate as string | null, headcount: held.headcount };
+  const name = text("name");
+  const date = text("date");
+  const place = text("place");
+  const currency = text("currency");
+  if (name !== undefined) out.name = name;
+  if (date !== undefined) out.date = date;
+  if (place !== undefined) out.place = place;
+  if (currency !== undefined) out.currency = currency;
+  return out;
 }
 
 /**
@@ -184,12 +252,19 @@ export function undoSwap(row: UndoRow): UndoWrite | null {
   const point = undoPointOf(row);
   if (!point) return null;
 
-  return {
+  const back: UndoWrite = {
     data: point.data,
     endDate: point.endDate,
     headcount: point.headcount,
     undoPoint: undoPointFor(row),
   };
+  // Only what the point actually holds. A point written before the event's own fields were kept has
+  // the three, and the fields it does not mention are the fields undo leaves alone.
+  if (point.name !== undefined) back.name = point.name;
+  if (point.date !== undefined) back.date = point.date;
+  if (point.place !== undefined) back.place = point.place;
+  if (point.currency !== undefined) back.currency = point.currency;
+  return back;
 }
 
 /* ------------------------------------------------------------------ the days */

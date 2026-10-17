@@ -286,8 +286,15 @@ export function validatePack(pack: TripPack, opts: { slug?: string } = {}): Prob
     const n = i + 1;
     if (!d.city) error(`days[${i}]`, `Day ${n} has no city.`);
     if (!d.title) error(`days[${i}]`, `Day ${n} has no title.`);
-    if (!Array.isArray(d.items) || !d.items.length) {
-      error(`days[${i}].items`, `Day ${n} has no items. A day with nothing on it is a day nobody planned.`);
+    if (!Array.isArray(d.items)) {
+      error(`days[${i}].items`, `Day ${n} has no list of blocks at all.`);
+    } else if (!d.items.length) {
+      // A WARNING RATHER THAN AN ERROR, because the app makes these on purpose: blankDay() gives a
+      // new day no blocks, and the editor's add-a-day uses it. "A day the organiser has not planned is
+      // a real thing to see" is the sentence in edit.ts, and a validator that refused it would be
+      // refusing the app's own decision — which is exactly what happened when validatePack() was first
+      // called at the save door: adding a day threw. The plan is readable; it is just early.
+      warn(`days[${i}].items`, `Day ${n} has nothing on it yet.`);
     }
     if (d.lodging?.place && places.size && !places.has(d.lodging.place)) {
       unknownPlaces.add(d.lodging.place);
@@ -301,7 +308,11 @@ export function validatePack(pack: TripPack, opts: { slug?: string } = {}): Prob
     checkScope(`days[${i}].lodging.participants`, d.lodging?.participants);
     checkAnswers(`days[${i}].lodging.answers`, d.lodging?.answers);
     (d.items || []).forEach((it, j) => {
-      if (!it.label) error(`days[${i}].items[${j}]`, `Day ${n} item ${j + 1} has no label.`);
+      // A WARNING, not an error, for the same reason an empty day is: the editor's own add-a-block
+      // puts a row on the page with nothing in it yet, and the person fills it in afterwards. An
+      // unlabelled block is UNFINISHED, not unreadable — it renders as a blank line, which is what the
+      // page already shows. Refusing the save was refusing the app's own flow.
+      if (!it.label) warn(`days[${i}].items[${j}]`, `Day ${n} item ${j + 1} has no name yet.`);
       if (it.cost != null && typeof it.cost !== "number") {
         error(`days[${i}].items[${j}].cost`, `Day ${n} item ${j + 1} has a cost that is not a number.`);
       }

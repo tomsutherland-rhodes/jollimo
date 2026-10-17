@@ -12,8 +12,10 @@ test("the month holds the event, and a day opens on what is on it", async ({ pag
   await reset(page);
   await page.goto("/?m=2026-11&d=2026-11-28");
 
-  // The span: the event's three days, named on the first of them.
-  await expect(page.locator('.cal-span[data-mod="travel"]').first()).toBeVisible();
+  // The span: the event's three days, named on the first of them. `data-tone` is the module's own
+  // description of how it reads — "accent" is the default travel keeps — rather than its key: the
+  // calendar stopped keying off module names in CSS, so a fourth type is a module and not a CSS edit.
+  await expect(page.locator('.cal-span[data-tone="accent"]').first()).toBeVisible();
 
   // The day in words — the fixture's Saturday, with its three blocks.
   await expect(page.getByRole("heading", { name: "Saturday, 28 November 2026" })).toBeVisible();

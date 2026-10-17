@@ -92,7 +92,8 @@ async function landedOn(run: () => Promise<unknown>): Promise<string | null> {
     return null;
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    return message.startsWith("REDIRECT ") ? message.slice("REDIRECT ".length) : null;
+    if (!message.startsWith("REDIRECT ")) throw err;
+    return message.slice("REDIRECT ".length);
   }
 }
 
@@ -337,7 +338,7 @@ describe("the way back", () => {
     expect(h.updates).toEqual([]);
   });
 
-  it("keeps the plan, the last day and the count that a write replaced", async () => {
+  it("keeps everything a write replaced, not just the plan", async () => {
     const before = plan(400);
     h.event = { ...EVENT, data: before };
 
@@ -345,13 +346,23 @@ describe("the way back", () => {
       saveDay(form({ eventId: "e1", day: "0", title: "Day 1", city: "Kyoto", itemLabel: ["Dinner"], itemCost: ["200"] })),
     );
 
-    // The three fields the write was about to replace, together, whatever the write touched.
-    expect(h.updates[0].patch.undoPoint).toEqual({ data: before, endDate: "2026-04-04", headcount: 4 });
+    // The fields a write can change, together, whatever the write touched — the plan, the length, the
+    // count, and the event's own name, date, place and currency. It kept three of those once, which
+    // meant undoing a rename left the new name in place: not one press back.
+    expect(h.updates[0].patch.undoPoint).toEqual({
+      data: before,
+      endDate: "2026-04-04",
+      headcount: 4,
+      name: EVENT.name,
+      date: EVENT.date,
+      place: EVENT.place,
+      currency: EVENT.currency,
+    });
     // And it is kept BESIDE the new plan rather than instead of it.
     expect((h.updates[0].patch.data as TripPack).days[0].items?.[0].label).toBe("Dinner");
   });
 
-  it("puts the stored plan, the last day and the count back in one press", async () => {
+  it("puts back everything a write replaced, in one press", async () => {
     const was = plan(400);
     const now = plan(800);
     h.event = {
@@ -365,12 +376,53 @@ describe("the way back", () => {
     expect(await landedOn(() => undoPlan(form({ eventId: "e1" })))).toBe("/e/e1/board");
 
     expect(h.updates[0]).toMatchObject({ table: "events", id: "e1" });
+    // A point with only the three writes only the three: the fields it does not mention are the fields
+    // undo leaves alone, which is what makes an old point safe to press. The point it leaves BEHIND is
+    // the row's own, so it carries all seven and the next press is a true redo.
     expect(h.updates[0].patch).toEqual({
       data: was,
       endDate: "2026-04-04",
       headcount: 4,
-      // The other half of the swap: what was just undone is what the next press puts back.
-      undoPoint: { data: now, endDate: "2026-04-06", headcount: 2 },
+      undoPoint: {
+        data: now,
+        endDate: "2026-04-06",
+        headcount: 2,
+        name: EVENT.name,
+        date: EVENT.date,
+        place: EVENT.place,
+        currency: EVENT.currency,
+      },
+    });
+  });
+
+  it("puts the event's own name and date back too, when the point kept them", async () => {
+    // The half that was missing: a rename and a moved start date went through the same door, and undo
+    // did not carry them, so the press put the days back and left the new name standing.
+    const was = plan(400);
+    const now = plan(400);
+    h.event = {
+      ...EVENT,
+      name: "Kyoto, renamed",
+      date: "2026-04-08",
+      data: now,
+      undoPoint: {
+        data: was,
+        endDate: "2026-04-04",
+        headcount: 4,
+        name: "Kyoto in spring",
+        date: "2026-04-02",
+        place: "Kyoto",
+        currency: "ZAR",
+      },
+    };
+
+    await landedOn(() => undoPlan(form({ eventId: "e1" })));
+
+    expect(h.updates[0].patch).toMatchObject({
+      name: "Kyoto in spring",
+      date: "2026-04-02",
+      place: "Kyoto",
+      currency: "ZAR",
     });
   });
 

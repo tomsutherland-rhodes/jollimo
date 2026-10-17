@@ -3,7 +3,7 @@ import { EventTabs } from "@/components/planner/EventTabs";
 import { BoardCanvas, DraggableBlock, DraggablePerson, DroppableRow } from "@/components/planner/board-drag";
 import { PageHero, Section } from "@/components/planner/shell";
 import { openForEdit, undoPointOf } from "@/lib/planner/edit";
-import { ROWS, blockSlot, blocksIn, poolOf, rowName, slotForTime } from "@/lib/planner/blocks";
+import { ROWS, blockSlot, blocksIn, isUnowned, poolOf, rowName, slotForTime } from "@/lib/planner/blocks";
 import { tripFor } from "@/lib/planner/fromEvent";
 import { eventMetadata } from "@/lib/planner/meta";
 import { itemCost, scopedIds, stillToAnswer } from "@/lib/planner/money";
@@ -84,7 +84,9 @@ export default async function BoardPage({
   // The other gap the plan should not be quiet about: things nobody has taken on. An ownerless activity
   // is the one that does not happen, and it costs nothing to say so — which is why it is a count here
   // and a name on the card rather than a badge on all twenty-nine of them.
-  const unowned = days.flatMap((day) => day.items ?? []).filter((item) => !item.owner).length;
+  // isUnowned() rather than `!item.owner`: the same rule the calendar's lists use, in one place, and it
+  // is the function that also knows a night's lodging is never "nobody has taken this on".
+  const unowned = days.flatMap((day) => day.items ?? []).filter((item) => isUnowned(item)).length;
 
   // Who is on what, as names rather than ids. Only the areas somebody is actually on: a gap in an area
   // is said in full on the People page, and repeating thirteen of them here would be a wall of nobody

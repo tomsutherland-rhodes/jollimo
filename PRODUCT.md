@@ -62,6 +62,12 @@ Not a third state: whether the organiser is *on* the trip is a fact about the ro
   it is a link to The Plan: a cockpit you can fly the aeroplane from is not a cockpit, it is a second
   set of controls. The engine's surface still comes first; this is what the engine's surface looks
   like when somebody has more than one thing on.
+- **A reading surface may set the numbers it judges against.** The budget page owns its target, its
+  flight estimate and its daily buffer, and it has a form because of it: those are inputs to a verdict,
+  not changes to the plan, and a target nobody can set is a verdict that can never fire. What it may NOT
+  do is change a cost, a day or a block — that is The Plan's, and that is where rule 1 draws the line.
+  Written down because the code has done this since 9 October and this document, until now, said the
+  opposite without noticing.
 - Plain words, exact numbers. "Who's in", "looking after it", "each" — and a figure that is right.
 
 ## The order work is done in

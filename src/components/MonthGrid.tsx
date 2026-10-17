@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { isUnowned, type CockpitDay } from "@/lib/cockpit";
 import { WEEKDAY_HEADINGS, dayOfMonth, longDate, monthGrid, monthLabel, monthOf, weekdayIndex } from "@/lib/dates";
+import { moduleFor } from "@/lib/modules";
 
 // A month, drawn as a grid.
 //
@@ -57,7 +58,7 @@ export function MonthGrid({
                 <Link
                   key={event.id}
                   className="cal-span"
-                  data-mod={event.module}
+                  data-tone={moduleFor(event.module)?.tone ?? "accent"}
                   href={`/e/${event.id}`}
                   title={`${event.name} — ${longDate(date)}`}
                 >
