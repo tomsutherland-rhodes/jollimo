@@ -4,7 +4,7 @@ import { EventTabs } from "@/components/planner/EventTabs";
 import { isForOthers } from "@/lib/events";
 import { modulePage } from "@/lib/planner/eventPage";
 import { eventMetadata } from "@/lib/planner/meta";
-import { saveBudget } from "../edit/actions";
+import { saveBlock, saveBudget, saveDayFields } from "../edit/actions";
 
 // The money, and the three numbers it is judged against.
 //
@@ -101,10 +101,127 @@ export default async function BudgetPage({ params }: { params: Promise<{ id: str
     </form>
   );
 
+  // EVERY LINE, ONE FORM EACH, so a wrong number is fixed where it is noticed.
+  //
+  // The write is not a new one: a block's cost is saveBlock() and a night's is saveDayFields(), the same
+  // two actions The Plan's own forms post to. This is a second HANDLE on the plan's lines rather than a
+  // second ledger — and it is a form per line rather than one form for the lot for the reason the page
+  // exists: you notice one figure at a time, and a page that made you re-post thirty numbers to change
+  // one would be a page nobody used twice.
+  //
+  // `back` is the budget page, so a save lands where the person was rather than throwing them onto the
+  // plan to find their place again. That is the same `back` field the itinerary uses.
+  const back = `/e/${event.id}/budget`;
+
+  const money = (n: number | undefined) => (n ? String(n) : "");
+
+  const lines = (
+    <div className="flex flex-col gap-4" data-budget-lines>
+      {trip.days.map((day, index) => {
+        const items = day.items ?? [];
+        if (!day.lodging && items.length === 0) return null;
+
+        return (
+          <div key={index}>
+            <p className="label" style={{ marginBottom: "0.4rem" }}>
+              Day {index + 1}
+              {day.city ? ` · ${day.city}` : ""}
+            </p>
+
+            <div className="flex flex-col gap-2">
+              {day.lodging ? (
+                <form action={saveDayFields} className="flex gap-2 flex-wrap items-center">
+                  <input type="hidden" name="eventId" value={event.id} />
+                  <input type="hidden" name="day" value={index} />
+                  <input type="hidden" name="back" value={back} />
+                  {/* The place rides along untouched: an empty one would take the night off the day,
+                      and this form is about the price of it. */}
+                  <input type="hidden" name="lodgingPlace" value={day.lodging.place ?? ""} />
+                  <span style={{ flex: "1 1 12rem", fontSize: "0.9rem" }}>
+                    The night — {day.lodging.place || "where you sleep"}
+                  </span>
+                  <input
+                    className="field"
+                    style={{ width: "7rem", minHeight: 40 }}
+                    name="lodgingCost"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    defaultValue={money(day.lodging.cost)}
+                    placeholder="No price"
+                    aria-label={`Day ${index + 1}, the night, what it costs`}
+                  />
+                  <select
+                    className="field"
+                    style={{ width: "8rem", minHeight: 40 }}
+                    name="lodgingBasis"
+                    defaultValue={day.lodging.basis ?? "once"}
+                    aria-label={`Day ${index + 1}, the night, how it is paid`}
+                  >
+                    <option value="once">Shared</option>
+                    <option value="each">Each</option>
+                  </select>
+                  <button className="btn btn-sm" type="submit" style={{ minHeight: 40 }}>
+                    Save the night
+                  </button>
+                </form>
+              ) : null}
+
+              {items.map((item, i) => (
+                <form
+                  key={item.id ?? `day-${index}-item-${i}`}
+                  action={saveBlock}
+                  className="flex gap-2 flex-wrap items-center"
+                >
+                  <input type="hidden" name="eventId" value={event.id} />
+                  <input type="hidden" name="day" value={index} />
+                  <input type="hidden" name="fromIndex" value={i} />
+                  <input type="hidden" name="blockId" value={item.id ?? ""} />
+                  <input type="hidden" name="back" value={back} />
+                  <span style={{ flex: "1 1 12rem", fontSize: "0.9rem" }}>{item.label || "An unnamed thing"}</span>
+                  <input
+                    className="field"
+                    style={{ width: "7rem", minHeight: 40 }}
+                    name="cost"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    defaultValue={money(item.cost)}
+                    placeholder="No price"
+                    aria-label={`${item.label || `Day ${index + 1} item ${i + 1}`}, what it costs`}
+                  />
+                  <select
+                    className="field"
+                    style={{ width: "8rem", minHeight: 40 }}
+                    name="basis"
+                    defaultValue={item.basis ?? "each"}
+                    aria-label={`${item.label || `Day ${index + 1} item ${i + 1}`}, how it is paid`}
+                  >
+                    <option value="each">Each</option>
+                    <option value="once">Shared</option>
+                  </select>
+                  <button className="btn btn-sm" type="submit" style={{ minHeight: 40 }}>
+                    Save
+                  </button>
+                </form>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+
+      {trip.days.every((day) => !day.lodging && (day.items ?? []).length === 0) ? (
+        <p className="text-sm text-muted" style={{ margin: 0 }}>
+          Nothing on the plan yet, so there is no line to price.
+        </p>
+      ) : null}
+    </div>
+  );
+
   return (
     <>
       <EventTabs event={event} mod={mod} current="budget" />
-      <Budget trip={trip} numbers={numbers} forOthers={isForOthers(event)} />
+      <Budget trip={trip} numbers={numbers} lines={lines} forOthers={isForOthers(event)} />
     </>
   );
 }

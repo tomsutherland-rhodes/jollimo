@@ -15,7 +15,7 @@ import { plural } from "@/lib/planner/summary";
 // the target stat card, the per-category target markers and the "heavy day" badges are all absent
 // rather than showing zeroes, because a target of nothing is not a target.
 
-export function Budget({ trip, numbers, forOthers }: { trip: Trip; numbers?: ReactNode; forOthers?: boolean }) {
+export function Budget({ trip, numbers, lines, forOthers }: { trip: Trip; numbers?: ReactNode; lines?: ReactNode; forOthers?: boolean }) {
   const C = trip.copy;
   const b = computeBudget(trip);
   const cols = tableColumns(trip);
@@ -108,7 +108,7 @@ export function Budget({ trip, numbers, forOthers }: { trip: Trip; numbers?: Rea
             plan somebody prints or shares is the money and not a form — and a disclosure rather than a
             mode, so it works with no scripts, on a keyboard, and on a pointer that cannot drag. */}
         {numbers ? (
-          <details className="pl-change no-print">
+          <details className="pl-change no-print" data-money-numbers>
             <summary>{trip.target ? "Change the target and the estimates" : "Set a target, and the estimates"}</summary>
             <p className="text-sm text-muted" style={{ margin: "0.6rem 0 0", maxWidth: "46rem" }}>
               All three numbers are per person and all three are optional. Leave the target empty and this
@@ -119,6 +119,27 @@ export function Budget({ trip, numbers, forOthers }: { trip: Trip; numbers?: Rea
               this page says what people pay, and an even split is an agreement, not a default.
             </p>
             {numbers}
+          </details>
+        ) : null}
+
+        {/* LINE BY LINE, and it is here for the reason the numbers form is: this is the page where a
+            wrong figure is noticed, so it is the page where a wrong figure should be fixable. Handed in
+            by the route rather than written here, because the component stays presentational and the
+            write stays in the page — the same shape as the numbers form above.
+
+            A second HANDLE on the plan's own lines, not a second ledger: every field here is a block's
+            cost or a night's, and saving goes through the same actions The Plan's forms post to. Closed,
+            so the page somebody prints or shares is still the money rather than a form. */}
+        {lines ? (
+          <details className="pl-change no-print" data-money-lines>
+            <summary>Change a line</summary>
+            <p className="text-sm text-muted" style={{ margin: "0.6rem 0 0", maxWidth: "46rem" }}>
+              Every line with money on it, by day, with the price the plan holds. A change here is a change
+              to the plan — the days, the cards and this page all read the same ledger — so the figures
+              above move as soon as one is saved. A line with no price yet can be given one, which is how a
+              cost somebody forgot gets into the total.
+            </p>
+            {lines}
           </details>
         ) : null}
 

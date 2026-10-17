@@ -11,8 +11,15 @@ import { EVENT, reset } from "./board";
 
 const BUDGET = `/e/${EVENT}/budget`;
 
+// The page has two disclosures now — the numbers it is judged against, and the lines those numbers come
+// from — so opening "the change form" has to say which one it means.
 const openChange = (page: import("@playwright/test").Page) =>
-  page.locator("details.pl-change > summary").click();
+  page.locator("details[data-money-numbers] > summary").click();
+
+const openLines = (page: import("@playwright/test").Page) =>
+  page.locator("details[data-money-lines] > summary").click();
+
+const BOARD = `/e/${EVENT}/board`;
 
 test.beforeEach(async ({ page }) => {
   await reset(page);
@@ -79,10 +86,53 @@ test("with JavaScript off, the numbers can still be set", async ({ browser }) =>
   const page = await context.newPage();
   await page.goto(BUDGET);
 
-  await page.locator("details.pl-change > summary").click();
+  await page.locator("details[data-money-numbers] > summary").click();
   await page.locator("#target").fill("4000");
   await page.getByRole("button", { name: "Save these numbers" }).click();
 
   await expect(page.getByText("under target")).toBeVisible();
   await context.close();
+});
+
+test("a line's price can be changed here, one line at a time, and it is the plan that changes", async ({ page }) => {
+  // The page where a wrong figure is noticed is the page where it should be fixable. Everything below is
+  // one line: its own form, its own save, and no need to re-post the other twenty-nine numbers.
+  await openLines(page);
+
+  const line = page.locator("[data-budget-lines] form").first();
+  const cost = line.locator('input[name="cost"]');
+  await expect(cost).toBeVisible();
+  const before = await cost.inputValue();
+
+  await cost.fill("4321");
+  await line.getByRole("button", { name: "Save", exact: true }).click();
+
+  // Still on the money page, holding what was typed: a save lands where it was made.
+  await expect(page).toHaveURL(/\/budget/);
+  await openLines(page);
+  await expect(page.locator('[data-budget-lines] input[name="cost"]').first()).toHaveValue("4321");
+  expect(before).not.toBe("4321");
+
+  // And it is the PLAN that changed, not a copy of it: the block's own form on The Plan holds the same
+  // number. This is the claim the page's copy makes, so it is the one the test makes.
+  await page.goto(BOARD);
+  const seen = await page
+    .locator('#day-1 input[name="cost"]')
+    .evaluateAll((els) => els.map((el) => (el as HTMLInputElement).value));
+  expect(seen).toContain("4321");
+});
+
+test("a line with no price can be given one, which is how a forgotten cost gets counted", async ({ page }) => {
+  await openLines(page);
+
+  // A line whose price is empty: some block the plan holds that nobody has priced yet.
+  const empty = page.locator('[data-budget-lines] input[name="cost"][value=""]').first();
+  const hasEmpty = (await empty.count()) > 0;
+  test.skip(!hasEmpty, "the fixture has every line priced");
+
+  await empty.fill("99");
+  await empty.locator("xpath=ancestor::form").getByRole("button", { name: "Save", exact: true }).click();
+
+  await openLines(page);
+  await expect(page.locator('[data-budget-lines] input[name="cost"][value="99"]')).toHaveCount(1);
 });
