@@ -477,6 +477,57 @@ export function targetFromForm(formData: FormData, prefix = "to"): BlockTarget |
 }
 
 /**
+ * One block's own fields, as a form of its own gives them.
+ *
+ * The day editor posts a whole day and reads the blocks out of arrays by POSITION — the nth itemTime
+ * belongs to the nth itemLabel. That is right for one form holding a day, and wrong for The Plan, where
+ * every block is its own form and a block's identity is its id rather than its place in a list. So this
+ * reads single fields with no positions in them at all, and everything it does not recognise it leaves
+ * alone: a form that does not carry a cost must not zero the cost.
+ *
+ * The id is never taken from the form. It is what makes a move a move, and the caller has already
+ * found the block by it.
+ */
+export function blockFieldsFromForm(formData: FormData, current: TripItem): TripItem {
+  const text = (name: string) => String(formData.get(name) ?? "").trim();
+  const out: TripItem = { ...current };
+
+  const has = (name: string) => formData.has(name);
+
+  if (has("label")) out.label = text("label").slice(0, 120) || current.label;
+  if (has("time")) out.time = text("time").slice(0, 10) || undefined;
+  if (has("detail")) out.detail = text("detail").slice(0, 400) || undefined;
+
+  if (has("slot")) {
+    const slot = text("slot");
+    if (isSlot(slot)) out.slot = slot;
+    else delete out.slot;
+  }
+  if (has("kind")) {
+    const kind = text("kind");
+    if ((VALID_KINDS as readonly string[]).includes(kind)) out.kind = kind as TripItem["kind"];
+  }
+  if (has("basis")) {
+    const basis = text("basis");
+    if (isBasis(basis)) out.basis = basis;
+  }
+  if (has("cost")) {
+    const cost = Number(text("cost"));
+    out.cost = Number.isFinite(cost) && cost > 0 ? Math.round(cost * 100) / 100 : 0;
+  }
+
+  // "Everyone" is the absence of a set rather than a list of everybody — see sets.ts. A form that says
+  // nothing about scope leaves the block's scope exactly as it was.
+  if (has("scopeMode")) {
+    const ids = scopeIdsFromForm(formData, "scope");
+    if (ids) out.participants = { participantIds: ids };
+    else delete out.participants;
+  }
+
+  return out;
+}
+
+/**
  * A block written down and not placed.
  *
  * Only a label is asked for, and an empty one is nothing: an idea with a name and no price yet is the
