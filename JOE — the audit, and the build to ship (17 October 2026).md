@@ -9,9 +9,18 @@
 Per event is the right model for this product: Joe makes five events and runs two, and the two are the
 ones worth money. But it has a consequence that is not commercial.
 
-**A per-event fee needs a MOMENT to charge at, and there is none.** Verified today, not assumed:
+> **SUPERSEDED IN PART, the same night — read this before §0 and §3.** The go-live state argued for
+> below is not being built. "Live" is a fiction no real event has, it is a one-way door dressed as a
+> state, and it puts the ask at the worst possible moment ("pay, or nobody comes"). The replacement:
+> the event carries a `paidAt` **fact**, not a lifecycle. The plan is free, complete, editable and
+> printable for ever; what the fee buys is **reaching other people** — a traveller's link, a
+> collaborator, a guest list — and it can be paid at any time, so nobody is ambushed at the first
+> invitation. That deletes the live state, the un-publish edge cases and both questions in §5, and it
+> leaves one open: whether the first event is free (§3's Phase A table is otherwise still the shape).
+> Since this was written, The Plan and Days became one page — §3's first item in Phase B is done, and
+> the Days form it complains of no longer exists as a separate surface.
 
-- `grep live|publish|go-live` across `src/` finds only prose about "the live set of everyone" (how a
+**A per-event fee needs a MOMENT to charge at, and there is none.** Verified today, not assumed:- `grep live|publish|go-live` across `src/` finds only prose about "the live set of everyone" (how a
   participant set resolves). No event has a published state.
 - `is_live`, `fee_tier`, `trial_state`, `comped` exist as columns and are read by nothing
   (`store/types.ts:31`, "belongs to the deleted product").

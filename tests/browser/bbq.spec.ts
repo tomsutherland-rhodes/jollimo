@@ -49,7 +49,7 @@ test("a third type is offered by the question, and comes back as a day with no p
 
   const id = await startBbq(page, "Fifty in the garden");
 
-  await expect(TABS(page)).toHaveText(["Overview", "Budget", "The Plan", "Days", "Guests", "People"]);
+  await expect(TABS(page)).toHaveText(["Overview", "Budget", "The Plan", "Guests", "People"]);
   // NO PACKING, the same absence the party makes and for a better reason: nobody packs for a BBQ.
   await expect(NAV(page).getByRole("link", { name: "Packing" })).toHaveCount(0);
   // And travel still has its list, so this is the module deciding rather than the page going.
@@ -84,19 +84,21 @@ test("the seeded day is a fifty-person BBQ, shopping and all", async ({ page }) 
   await expect(page.locator('[data-block="The cake"] .pl-block-cost')).toHaveCount(0);
 
   // THE QUANTITIES ARE THE SEED'S REAL CONTRIBUTION, and they live in the detail a block carries —
-  // which the board does not show, because the board is the arrangement rather than the words. So
-  // they are read where a host reads them: the Days page, whose form gives each block a row labelled
-  // by its position on the day. The position is written down here rather than searched for because it
-  // IS part of what the seed promises: the day is in the order it happens, and a block that moved
-  // would have moved the day.
-  await page.goto(`/e/${id}/edit`);
-  const item = (n: number) => `Day 1, item ${n}`;
-  const detailFor = (n: number) => page.getByLabel(`${item(n)}, detail`);
+  // which the board's one-line row does not show, because the row is the arrangement rather than the
+  // words. So they are read where a host reads them: the block's own form on The Plan ("What it is"),
+  // addressed by the block's POSITION in the day. The position is written down here rather than
+  // searched for because it IS part of what the seed promises: the day is in the order it happens, and
+  // a block that moved would have moved the day.
+  await page.goto(`/e/${id}/board`);
+  // 1-based like the old positional labels were: `at(6)` is the sixth thing on day one, which is the
+  // item the day's order promises rather than whatever the DOM happens to put first.
+  const at = (n: number) => page.locator(`#day-1 [data-block-index="${n - 1}"]`);
+  const detailFor = (n: number) => at(n).locator('input[name="detail"]');
 
   // The shopping, with the quantities a host would otherwise work out at midnight: 12kg of meat for
   // fifty, sixty rolls, salads, and ice measured in kilograms. This is the sentence that makes the
   // seed a BBQ rather than a party's day with the words changed.
-  await expect(page.getByLabel(`${item(6)}, what it is`)).toHaveValue("Eat");
+  await expect(at(6).locator('input[name="label"]')).toHaveValue("Eat");
   await expect(detailFor(6)).toHaveValue(/12kg of meat/);
   await expect(detailFor(7)).toHaveValue(/Sixty rolls/);
   await expect(detailFor(7)).toHaveValue(/12kg of ice/);

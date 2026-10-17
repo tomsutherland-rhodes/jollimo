@@ -229,9 +229,11 @@ describe("the board", () => {
     expect(shown).toContain("Put it in the tray");
   });
 
-  it("says that the plan arranges rather than prices", async () => {
+  it("says that the plan is the only place the plan is written", async () => {
     const shown = await render();
-    expect(shown).toContain("The plan arranges; it does not price or name anything.");
+    // The sentence this replaces said the opposite — that the words and the prices were the Days
+    // page's — which was true until the two pages became one.
+    expect(shown).toContain("Everything about the plan is here and here alone");
   });
 
   it("offers the itinerary, with nothing to pass first", async () => {

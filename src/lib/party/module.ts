@@ -28,7 +28,6 @@ export const PARTY: EventModule = {
     // would be two words for one page in the same app.
     { key: "board", label: "The Plan", segment: "board" },
     // The same again for the editor, which is where the day's words and prices are written.
-    { key: "edit", label: "Days", segment: "edit" },
     // And the page that is this module's own. It sits after the engine's four because it is the one
     // a host comes back to rather than the one they work in, and because the list of who is coming
     // has to exist — on the People page — before a list of who is invited means anything.

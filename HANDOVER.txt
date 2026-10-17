@@ -269,6 +269,37 @@ because it is deliberate and PRODUCT.md was amended to say so rather than the co
 ~22 test-only exports stay; and the 17 unused tables stay, because dropping tables is not a same-day
 decision.
 
+THE PLAN AND THE DAYS PAGE BECAME ONE PAGE, later on the 17th, because two doors to one object is a tax
+on every edit. Both wrote the plan and overlapped almost totally: the board wrote a block's day, slot,
+time, owner and scope; the editor wrote its time, slot, label, detail, cost, kind and basis AND the
+event's own name, dates, place and currency, through saveDay() — which took a whole day from one form and
+read its blocks out of arrays by POSITION. That positional array is why the merge could not be a page
+move: on The Plan every block is its own row in its own form, so there are no positions to agree about.
+The writes were split first (saveDayFields, saveBlock, addBlock, each changing only what its form
+carries), and the page was built on them.
+
+What The Plan holds now: the event itself (name, dates, where, currency — saving the dates re-fits the
+plan, because the length of the trip is the number of days); each day's own words behind one disclosure;
+each block's fields behind its own; "add a thing", which arrives with its fields open; "another day" and
+"take day N off". Drag, move, time, owner, who's in, the tray and undo are untouched. The grid stays: it
+is the one thing the editor could never do, and on a phone its columns stack into the day-at-a-time shape
+anyway. /e/<id>/edit redirects to the plan, and "Days" is gone from all three modules. openForEdit()'s
+default surface is `plan` now, resolved from the module's own board page, so every write still asks the
+registry whether this type has the page it is writing through.
+
+Two things the tests caught: saveBlock() keyed on the block's id made every block in an older plan
+uneditable (they have no id) — it addresses by POSITION now, as every other board write does, with the
+id as a confirmation and a stale index refused; and no removeBlock action was needed at all, because
+"take it off the plan" plus "forget it" already is the two-press, recoverable delete.
+
+A TRAP WORTH KEEPING. Never rewrite a source file through PowerShell string operations. Two rounds of
+Get-Content -Raw | Set-Content round-tripped em dashes through the ANSI codepage and turned every one of
+them into E2 80 3F — 20 in edit/actions.ts and 5 in planner.css — and one of those files was already
+committed that way before anybody noticed. The edit tool writes UTF-8 correctly; if a byte-level fix is
+genuinely needed, read and write with [System.IO.File]::ReadAllText/WriteAllText and an explicit
+UTF8Encoding, and check the result decodes strictly. The other files were repaired byte by byte, and the
+stylesheet was restored from the commit before the damage and the one change re-applied.
+
 
 WHAT THE APP IS NOW
 -------------------

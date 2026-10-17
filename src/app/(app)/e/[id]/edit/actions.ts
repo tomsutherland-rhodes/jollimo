@@ -38,7 +38,7 @@ const edit = (id: string) => `/e/${id}/edit`;
 const board = (id: string) => `/e/${id}/board`;
 const budgetPage = (id: string) => `/e/${id}/budget`;
 
-/** A day, as the form has it â€?with an optional row appended for "add". */
+/** A day, as the form has it â€” with an optional row appended for "add". */
 function dayFromForm(formData: FormData, current: TripDay, extra?: TripItem): TripDay {
   const lodgingPlace = String(formData.get("lodgingPlace") ?? "").trim();
   const items = itemsFromForm(formData);
@@ -76,8 +76,8 @@ function cameFrom(formData: FormData): string | null {
  *
  * `?day=` as well as `#day-` because they do different jobs. The anchor scrolls to the day; the query
  * is what the itinerary reads to open that day's form again. Without it, a page re-render closes the
- * form somebody is working in â€?which turns "add a thing, then fill it in" into two jobs and a
- * scroll hunt â€?and a redirect to the page you are already on can drop an anchor entirely.
+ * form somebody is working in â€” which turns "add a thing, then fill it in" into two jobs and a
+ * scroll hunt â€” and a redirect to the page you are already on can drop an anchor entirely.
  */
 function backToDay(formData: FormData, eventId: string, index: number): string {
   const day = index + 1;
@@ -90,7 +90,7 @@ function backToDay(formData: FormData, eventId: string, index: number): string {
  * Where saving a block lands: the day, on The Plan.
  *
  * backToDay() above falls back to the editor, because the day form is the editor's and the itinerary's.
- * The block-level writes belong to The Plan, so their fallback is The Plan â€?the same rule as the form
+ * The block-level writes belong to The Plan, so their fallback is The Plan â€” the same rule as the form
  * declaring where it came from, with the right answer when it does not.
  */
 function backToPlan(formData: FormData, eventId: string, index: number): string {
@@ -121,7 +121,7 @@ export async function saveDay(formData: FormData) {
  * THE SPLIT BETWEEN THIS AND saveDay() IS THE POINT. saveDay() takes a whole day from one form,
  * blocks included, which is what the editor and the itinerary do; a page that shows a day's blocks as
  * their own rows and forms cannot post them all in one array of positions. So this writes the DAY and
- * puts its blocks back exactly as they were â€?a form that carries no blocks must not delete them.
+ * puts its blocks back exactly as they were â€” a form that carries no blocks must not delete them.
  */
 export async function saveDayFields(formData: FormData) {
   const eventId = String(formData.get("eventId") ?? "");
@@ -140,15 +140,23 @@ export async function saveDayFields(formData: FormData) {
 }
 
 /**
- * One block, by the id the caller found it with.
+ * One block, by the position it holds on its day.
  *
- * The same door every other write goes through, so it is undoable like everything else. A block that is
- * not on that day is not an error to explain: it is a form that arrived after the thing it was written
- * for had gone, and the page it came from is the right answer.
+ * A POSITION RATHER THAN AN ID, because a position is what the rest of the board uses â€” every move, every
+ * owner and every part-of-the-day write addresses a block by the day it is on and where in that day's
+ * list it sits â€” and because a plan written before blocks had ids has blocks with no id at all. Keying
+ * this on the id alone would have made those blocks uneditable on the page that now owns them, which is
+ * a worse bug than the one the id was meant to prevent.
+ *
+ * The id still rides along as a CONFIRMATION: a form that carries one is saying which block it was drawn
+ * for, and if the list has changed under it the write is dropped rather than applied to whatever is now
+ * in that place. That is the same guard the drag has (a stale index is not a licence to move the wrong
+ * thing), and it is why the form posts both.
  */
 export async function saveBlock(formData: FormData) {
   const eventId = String(formData.get("eventId") ?? "");
   const index = Number(formData.get("day") ?? -1);
+  const at = Number(formData.get("fromIndex") ?? -1);
   const blockId = String(formData.get("blockId") ?? "");
   const { pack } = await openForEdit(eventId);
 
@@ -156,8 +164,10 @@ export async function saveBlock(formData: FormData) {
   if (!current) redirect(board(eventId));
 
   const items = current.items ?? [];
-  const at = items.findIndex((item) => item.id && item.id === blockId);
-  if (at < 0) redirect(board(eventId));
+  if (!Number.isInteger(at) || at < 0 || at >= items.length) redirect(board(eventId));
+  // The block that was drawn, or a different one that has taken its place â€” in which case this press is
+  // no longer about the thing it was pressed on.
+  if (blockId && items[at].id && items[at].id !== blockId) redirect(board(eventId));
 
   const next = [...items];
   next[at] = blockFieldsFromForm(formData, items[at]);
@@ -170,17 +180,35 @@ export async function saveBlock(formData: FormData) {
 }
 
 /** Take one block off a day. The rest of the day is not rewritten. */
-export async function removeBlock(formData: FormData) {
+
+/**
+ * A new block on a day, empty and ready to be named.
+ *
+ * The Plan's blocks are their own forms, so this cannot go through dayFromForm() the way the editor's
+ * "add a thing" did: that one read the whole day out of the form that posted it, and a form carrying only
+ * an event and a day would have arrived with no blocks at all. So it appends to the day that is STORED
+ * and writes the day back with one more line on it â€” the same rule as everywhere else in the merge: a
+ * form changes what it carries and nothing else.
+ *
+ * Blank is allowed on purpose: validatePack() warns about a block with no name rather than refusing it,
+ * because a row somebody is about to fill in is unfinished, not unreadable.
+ */
+export async function addBlock(formData: FormData) {
   const eventId = String(formData.get("eventId") ?? "");
   const index = Number(formData.get("day") ?? -1);
-  const blockId = String(formData.get("blockId") ?? "");
   const { pack } = await openForEdit(eventId);
 
   const current = dayAt(pack, index);
   if (!current) redirect(board(eventId));
 
   const days = [...(pack.days ?? [])];
-  days[index] = { ...current, items: (current.items ?? []).filter((item) => item.id !== blockId) };
+  days[index] = {
+    ...current,
+    items: [
+      ...(current.items ?? []),
+      { id: newBlockId(), time: "", label: "", detail: "", cost: 0, basis: "each", kind: "activity" },
+    ],
+  };
 
   await savePlan(eventId, { ...pack, days });
   redirect(backToPlan(formData, eventId, index));
@@ -190,7 +218,7 @@ export async function removeBlock(formData: FormData) {
  * Add an empty row to a day.
  *
  * It saves the day first, so a half-typed row is not thrown away by asking for another one. The new
- * row has no label and will be dropped if it is left that way â€?an empty row is a question, not an
+ * row has no label and will be dropped if it is left that way â€” an empty row is a question, not an
  * item.
  */
 export async function addItem(formData: FormData) {
@@ -226,7 +254,7 @@ export async function addDay(formData: FormData) {
   days.push(blankDay(city, days.length + 1));
 
   await savePlan(eventId, { ...pack, days }, { endDate: endDateFor(event.date, days.length) });
-  redirect(`${edit(eventId)}#day-${days.length}`);
+  redirect(`${board(eventId)}#day-${days.length}`);
 }
 
 /** A day fewer, and the last day pulled back in. Never fewer than one. */
@@ -240,14 +268,10 @@ export async function deleteDay(formData: FormData) {
   const days = (pack.days ?? []).filter((_, i) => i !== index);
   const count = Math.max(1, days.length);
 
-  await savePlan(
-    eventId,
-    { ...pack, days: days.length ? days : [blankDay("First base", 1)] },
-    { endDate: endDateFor(event.date, count) },
-  );
+  await savePlan(eventId, { ...pack, days: days.length ? days : [blankDay("First base", 1)] }, { endDate: endDateFor(event.date, count) });
   // No anchor: the day that was deleted is not there to scroll to, so this lands at the top of
-  // wherever the person was â€?the editor, or the itinerary they were reading.
-  redirect(cameFrom(formData) ?? edit(eventId));
+  // wherever the person was â€” the plan, or the itinerary they were reading.
+  redirect(cameFrom(formData) ?? board(eventId));
 }
 
 /**
@@ -263,7 +287,8 @@ export async function saveDetails(formData: FormData) {
 
   const { patch, days } = eventFields(formData, event);
   await savePlan(eventId, { ...pack, days: fitDays(pack, days) }, patch);
-  redirect(edit(eventId));
+  // The form is The Plan's now, so that is where the save lands.
+  redirect(board(eventId));
 }
 
 /* --------------------------------------------------------------- the way back */
@@ -273,7 +298,7 @@ export async function saveDetails(formData: FormData) {
  *
  * A SWAP, which is the whole of undo and redo at once: what the event holds now becomes the undo
  * point and what the point held becomes the event. The second press is the same press applied to the
- * row the first one left â€?so there is no redo to keep in step with an undo, no stack, and no second
+ * row the first one left â€” so there is no redo to keep in step with an undo, no stack, and no second
  * column to go stale. undoSwap() holds both halves; this holds the permission, the write and the
  * answer.
  *
@@ -319,7 +344,7 @@ async function applyMove(formData: FormData): Promise<MoveWord> {
 }
 
 /**
- * One block, moved â€?the form's way in.
+ * One block, moved â€” the form's way in.
  *
  * This is the path every gesture has to be able to fall back on: a menu on a card, a phone with no
  * JavaScript, a keyboard, or a pointer that cannot drag. It answers with a page, because a browser is
@@ -333,7 +358,7 @@ export async function moveBlock(formData: FormData): Promise<void> {
 }
 
 /**
- * The same move, for a gesture â€?the way in for the drag and the tap.
+ * The same move, for a gesture â€” the way in for the drag and the tap.
  *
  * It revalidates and hands back the word instead of redirecting, because a redirect in the middle of
  * a drag moves the page out from under the person doing it. Everything it does is applyMove(), so
@@ -367,8 +392,8 @@ export async function addToPool(formData: FormData) {
  * The three numbers the budget page is judged against: a target a person, the flights, the daily pad.
  *
  * Until now nothing in the app could set any of them. They arrived from the template as zero and no
- * page or action could change them, which meant the verdicts the budget page renders â€?under target,
- * over target, the target marker on every bar â€?could never fire on a real event. This is the write
+ * page or action could change them, which meant the verdicts the budget page renders â€” under target,
+ * over target, the target marker on every bar â€” could never fire on a real event. This is the write
  * side of all three, and it writes only those: the categories and the people a flight estimate is for
  * are the plan's shape, and a form about three numbers must not disturb them.
  */
@@ -387,15 +412,15 @@ export async function saveBudget(formData: FormData): Promise<void> {
 /**
  * The quick path: when is this block?
  *
- * The board asks one question and moves the block to the row the answer falls in â€?09:30 puts it in the
- * morning, 19:00 in the evening â€?which is what makes the time clickable rather than a field to fill in
+ * The board asks one question and moves the block to the row the answer falls in â€” 09:30 puts it in the
+ * morning, 19:00 in the evening â€” which is what makes the time clickable rather than a field to fill in
  * and then a drag to match. Clearing the time puts the block in Anytime, because that is what a thing
  * with no time of its own is. A time the app cannot read ("after lunch") is kept and the row is left
  * where it was: the plan is allowed to hold words, and the app is not the one to decide they mean
  * nothing.
  *
  * The block's id rides along so a page that has gone stale cannot put somebody's time on whatever has
- * been moved into that position since â€?the same guard the press links use.
+ * been moved into that position since â€” the same guard the press links use.
  */
 export async function setBlockTime(formData: FormData): Promise<void> {
   const eventId = String(formData.get("eventId") ?? "");
@@ -418,7 +443,7 @@ export async function setBlockTime(formData: FormData): Promise<void> {
  *
  * The owner is a pair of hands rather than a payer, so this saves the block and nothing else: no money
  * moves, no scope changes, and the block stays where it is. A blank means nobody, which is a real
- * answer â€?somebody dropping out leaves their blocks needing somebody else.
+ * answer â€” somebody dropping out leaves their blocks needing somebody else.
  *
  * Like every other block edit, the id the form was drawn with rides along, so a stale page cannot put
  * somebody's name on whatever has been moved into that position since.
@@ -446,7 +471,7 @@ export type ScopeWord = "ok" | "no-block" | "everyone";
  * Who a block is for, as the card's form gives it.
  *
  * This is the lego half of the idea and it is one field: not everybody does every activity, so a block
- * names the people it is for, and the money follows them â€?the cost was never per block, it is per
+ * names the people it is for, and the money follows them â€” the cost was never per block, it is per
  * person divided between whoever the block names.
  */
 export async function setBlockScope(formData: FormData): Promise<void> {
@@ -468,7 +493,7 @@ export async function setBlockScope(formData: FormData): Promise<void> {
  * Somebody put on a block by dragging their name onto it.
  *
  * A block that names nobody is EVERYBODY, and "everybody plus one" is not something this model can
- * say â€?so that is refused with a word rather than quietly turning a whole-group braai into a
+ * say â€” so that is refused with a word rather than quietly turning a whole-group braai into a
  * two-person one. Taking somebody off is the card's form: a drag can add, and it cannot subtract.
  */
 export async function addToBlockQuiet(formData: FormData): Promise<ScopeWord> {
@@ -519,7 +544,7 @@ export async function forgetBlock(formData: FormData) {
 /* ------------------------------------------------------------------- a note on people
  *
  * The roster, the groups and the bridge between them and the event's access list moved to the
- * People page â€?people/actions.ts â€?where the three cards they belong to now live. They still
+ * People page â€” people/actions.ts â€” where the three cards they belong to now live. They still
  * write through rosterFromForm(), withGroup() and the same savePlan() as everything here; only
  * their home changed.
  */

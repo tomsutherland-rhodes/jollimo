@@ -26,9 +26,6 @@ export const TRAVEL: EventModule = {
     // around, days across and rows down. It writes, so it sits with the editor rather than with the
     // pages that only read — and like the editor, everything it does is a form.
     { key: "board", label: "The Plan", segment: "board" },
-    // The event's own fields and its days. Who is coming lives on the People page with everything
-    // else about people, so this is the plan's shapes: the event card, one form per day.
-    { key: "edit", label: "Days", segment: "edit" },
   ],
 
   // No itinerary page and no links page, on purpose. The Plan is where the trip is arranged, and

@@ -43,7 +43,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-const { removeBlock, saveBlock, saveDayFields } = await import("@/app/(app)/e/[id]/edit/actions");
+const { saveBlock, saveDayFields } = await import("@/app/(app)/e/[id]/edit/actions");
 
 const PLAN = () => ({
   slug: "e1",
@@ -146,10 +146,19 @@ describe("a day's own words, without touching what is on it", () => {
   });
 });
 
-describe("one block, by its id", () => {
+describe("one block, by the position it holds on its day", () => {
   it("changes that block and leaves its neighbours alone", async () => {
     await landedOn(() =>
-      saveBlock(form({ eventId: "e1", day: "0", blockId: "b-dinner", label: "Dinner at the yellow house", cost: "240" })),
+      saveBlock(
+        form({
+          eventId: "e1",
+          day: "0",
+          fromIndex: "1",
+          blockId: "b-dinner",
+          label: "Dinner at the yellow house",
+          cost: "240",
+        }),
+      ),
     );
 
     const items = written()[0].items ?? [];
@@ -157,33 +166,43 @@ describe("one block, by its id", () => {
     expect(items[1]).toMatchObject({ id: "b-dinner", label: "Dinner at the yellow house", cost: 240 });
   });
 
+  it("edits a block that has no id at all, because plans were written before blocks had them", async () => {
+    // The bug this fixes: keyed on the id alone, every block in an older plan would have been
+    // uneditable on the page that now owns them.
+    await landedOn(() => saveBlock(form({ eventId: "e1", day: "1", fromIndex: "0", label: "The long walk" })));
+    expect(written()[1].items?.[0]).toMatchObject({ label: "The long walk" });
+  });
+
   it("keeps the fields the form does not carry", async () => {
     // A form with a label and nothing else must not silently zero the cost or drop the slot: the block
     // is being renamed, not rewritten.
-    await landedOn(() => saveBlock(form({ eventId: "e1", day: "0", blockId: "b-dinner", label: "Supper" })));
+    await landedOn(() => saveBlock(form({ eventId: "e1", day: "0", fromIndex: "1", blockId: "b-dinner", label: "Supper" })));
 
     expect(written()[0].items?.[1]).toMatchObject({ label: "Supper", cost: 200, slot: "evening" });
   });
 
   it("moves a block's part of the day when the form says so", async () => {
-    await landedOn(() => saveBlock(form({ eventId: "e1", day: "0", blockId: "b-land", slot: "evening" })));
+    await landedOn(() =>
+      saveBlock(form({ eventId: "e1", day: "0", fromIndex: "0", blockId: "b-land", slot: "evening" })),
+    );
     expect(written()[0].items?.[0].slot).toBe("evening");
   });
 
-  it("is a block that has gone, not an error, when the id is not on that day", async () => {
-    expect(await landedOn(() => saveBlock(form({ eventId: "e1", day: "0", blockId: "nope", label: "x" })))).toBe(
+  it("refuses a position that is not on the day", async () => {
+    expect(await landedOn(() => saveBlock(form({ eventId: "e1", day: "0", fromIndex: "99", label: "x" })))).toBe(
       "/e/e1/board",
     );
     expect(h.updates).toEqual([]);
   });
-});
 
-describe("taking one block off", () => {
-  it("removes it and rewrites nothing else", async () => {
-    await landedOn(() => removeBlock(form({ eventId: "e1", day: "0", blockId: "b-land" })));
-
-    const days = written();
-    expect(days[0].items?.map((item) => item.id)).toEqual(["b-dinner"]);
-    expect(days[1].items).toHaveLength(1);
+  it("refuses when the block under that position is not the one the form was drawn for", async () => {
+    // The id is a confirmation, not the key: if the list moved under the press, the press is about a
+    // block that is no longer there.
+    expect(
+      await landedOn(() =>
+        saveBlock(form({ eventId: "e1", day: "0", fromIndex: "0", blockId: "b-dinner", label: "Wrong one" })),
+      ),
+    ).toBe("/e/e1/board");
+    expect(h.updates).toEqual([]);
   });
 });

@@ -61,7 +61,7 @@ export default async function PeoplePage({
   // beside it are drawn wherever there is a plan to draw them from. The list of types is
   // EDIT_SURFACE in lib/planner/edit.ts, which is the one place that decides it, rather than a second
   // copy of it here that would go stale the moment a fourth type was registered.
-  const plan = mod && canWrite(mod.key, "editor") ? (await openForEdit(id)).pack : null;
+  const plan = mod && canWrite(mod.key, "plan") ? (await openForEdit(id)).pack : null;
   const roster = plan ? rosterFor(plan) : [];
   const planOwnsRoster = plan ? Array.isArray(plan.participants) : false;
   const names = new Map(roster.map((person) => [person.id, person.name]));

@@ -57,7 +57,7 @@ export interface OpenForEdit {
  * The reason a write needs its own check at all: a page cannot be reached for a type that does not
  * show it, but a form is a post to an action, and an action is addressable by anybody who can post.
  */
-const SURFACE_SEGMENT = { editor: "edit", guests: "guests" } as const;
+const SURFACE_SEGMENT = { plan: "board", guests: "guests" } as const;
 
 /** The surface a caller is writing, for the guard below. */
 export type EditSurface = keyof typeof SURFACE_SEGMENT;
@@ -84,7 +84,7 @@ export function canWrite(module: string, surface: EditSurface): boolean {
  * the day, the blocks on it — belong to every type, and a page a type does not declare has no form
  * to reach them from anyway.
  */
-export async function openForEdit(eventId: string, surface: EditSurface = "editor"): Promise<OpenForEdit> {
+export async function openForEdit(eventId: string, surface: EditSurface = "plan"): Promise<OpenForEdit> {
   // Entitlement is openEvent's job, and it is the same rule everywhere: the account that made the
   // event, or anybody on its list of people.
   const { event } = await openEvent(eventId);
@@ -516,14 +516,9 @@ export function blockFieldsFromForm(formData: FormData, current: TripItem): Trip
     out.cost = Number.isFinite(cost) && cost > 0 ? Math.round(cost * 100) / 100 : 0;
   }
 
-  // "Everyone" is the absence of a set rather than a list of everybody — see sets.ts. A form that says
-  // nothing about scope leaves the block's scope exactly as it was.
-  if (has("scopeMode")) {
-    const ids = scopeIdsFromForm(formData, "scope");
-    if (ids) out.participants = { participantIds: ids };
-    else delete out.participants;
-  }
-
+  // Who a block is for is NOT read here. It has its own control on the same card ("Who's in"), because
+  // it is a different question from what the block is — and two forms writing the same set is how a
+  // plan comes to disagree with itself.
   return out;
 }
 

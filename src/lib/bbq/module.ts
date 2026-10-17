@@ -34,7 +34,6 @@ export const BBQ: EventModule = {
     // like anything else. Calling this something of its own here would be a third word for one page.
     { key: "board", label: "The Plan", segment: "board" },
     // The same again for the editor, which is where the quantities and the times are written down.
-    { key: "edit", label: "Days", segment: "edit" },
     // And the guest list, which is the party's page and is not the party's own: guests live in the
     // engine, because an invitation is a fact about an event. Fifty people coming to a BBQ is the
     // case that page was built for.

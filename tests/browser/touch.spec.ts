@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { BOARD, blockIn, row } from "./board";
+import { BOARD, blockIn } from "./board";
 
 // A finger on the board.
 //
@@ -25,7 +25,10 @@ test.beforeEach(async ({ request }) => {
 });
 
 test("a finger that holds still and then moves picks a block up and puts it down", async ({ browser }) => {
-  const context = await browser.newContext({ hasTouch: true, viewport: { width: 1600, height: 1200 } });
+  // Taller than it was: The Plan now carries the day's own controls and a details per block, so the
+  // board is taller than a 1200px window shows. The drag is viewport-coordinate maths, so both ends of
+  // it have to be on screen at once rather than merely in the document.
+  const context = await browser.newContext({ hasTouch: true, viewport: { width: 1600, height: 1800 } });
   const page = await context.newPage();
   await page.goto(BOARD);
   const cdp = await context.newCDPSession(page);
@@ -36,28 +39,73 @@ test("a finger that holds still and then moves picks a block up and puts it down
   await page.evaluate(() => document.querySelector(".pl-board")?.scrollIntoView());
 
   const grip = page.getByLabel("Move Wine tasting");
-  const target = row(page, 2, "morning");
+  // THE TRAY, deliberately. It is a destination with real size, and it is the one drop this test can
+  // aim at without guessing: an empty row's box is a couple of pixels of border either side of a gap,
+  // so "the middle of the morning row" is not reliably inside the row at all. What is being tested is
+  // the gesture — hold, move, let go — not which row a finger can hit.
+  const target = page.locator('[data-to-day="pool"]').first();
   const from = await grip.boundingBox();
-  const to = await target.boundingBox();
-  if (!from || !to) throw new Error("could not measure the grip or where it was going");
+  if (!from) throw new Error("could not measure the grip");
 
   const x = from.x + from.width / 2;
   const y = from.y + from.height / 2;
-  const endX = to.x + to.width / 2;
-  const endY = to.y + to.height / 2;
 
   await touch(cdp, "touchStart", x, y);
   // Held still: this is the 220ms the sensor waits for, and the reason a scroll does not become a drag.
   await page.waitForTimeout(320);
-  for (let step = 1; step <= 12; step++) {
-    await touch(cdp, "touchMove", x + ((endX - x) * step) / 12, y + ((endY - y) * step) / 12);
+
+  // Measured AFTER the hold, and again just before the last move: a finger dragging near the bottom of
+  // a long page scrolls it, so a box measured a second earlier is a box in the wrong place by the time
+  // the finger arrives.
+  let to = await target.boundingBox();
+  if (!to) throw new Error("could not measure where it was going");
+  const window = page.viewportSize() ?? { width: 0, height: 0 };
+  for (const [what, box] of [["the grip", from], ["the target", to]] as const) {
+    if (box.y < 0 || box.y + box.height > window.height) {
+      throw new Error(`${what} is outside the window (y ${box.y}, height ${window.height}) — the board has outgrown the viewport again`);
+    }
+  }
+
+  const aimAt = () => ({ x: to!.x + to!.width / 2, y: to!.y + to!.height / 2 });
+  const first = aimAt();
+
+  for (let step = 1; step <= 10; step++) {
+    await touch(cdp, "touchMove", x + ((first.x - x) * step) / 12, y + ((first.y - y) * step) / 12);
     await page.waitForTimeout(20);
   }
+
+  to = await target.boundingBox();
+  if (!to) throw new Error("could not re-measure where it was going");
+  const aim = aimAt();
+  await touch(cdp, "touchMove", aim.x, aim.y);
+  await page.waitForTimeout(40);
+
+  // What is actually under the finger, asked of the page rather than assumed — before letting go, so a
+  // failure says "the finger was over the gap between columns" rather than "the block did not move".
+  // `elementsFromPoint` rather than `elementFromPoint`, because the topmost thing under a finger in the
+  // middle of a drag is the ghost being carried, and the row it is over is the next one down.
+  const under = await page.evaluate(
+    (p) => {
+      for (const el of document.elementsFromPoint(p.x, p.y)) {
+        const rowEl = el.closest("[data-to-day]");
+        if (rowEl) return { day: rowEl.getAttribute("data-to-day") };
+      }
+      return { day: "?" };
+    },
+    aim,
+  );
+  expect(under).toEqual({ day: "pool" });
+
   await expect(page.locator(".pl-drag-ghost")).toHaveCount(1);
   await lift(cdp);
   await page.waitForTimeout(200);
 
-  await expect(blockIn(page, 2, "morning", "Wine tasting")).toHaveCount(1);
+  // The board says what it did, and on a move that worked it says nothing. Asserting that here means a
+  // failure reads as the page's own sentence ("that is not somewhere a block can go") rather than as a
+  // block that silently did not move — which is the difference between a five-minute fix and an hour.
+  await expect(page.locator(".pl-board-status")).toHaveText("");
+
+  await expect(blockIn(page, "pool", "", "Wine tasting")).toHaveCount(1);
   await expect(blockIn(page, 1, "afternoon", "Wine tasting")).toHaveCount(0);
 
   await context.close();

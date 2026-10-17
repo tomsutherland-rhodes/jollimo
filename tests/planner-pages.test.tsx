@@ -418,8 +418,11 @@ describe("the event tabs", () => {
     }
   });
 
-  it("includes the editor, because the module declares it as a page", () => {
-    expect(raw).toContain(`/e/${event.id}/edit`);
+  it("has no Days page, because The Plan is where a day is written", () => {
+    // The editor was folded into The Plan — one door to the plan rather than two that overlapped almost
+    // totally. The tab went with it, and the old address redirects to the plan (see
+    // src/app/(app)/e/[id]/edit/page.tsx).
+    expect(raw).not.toContain(`/e/${event.id}/edit`);
   });
 
   it("marks where you are, once", () => {

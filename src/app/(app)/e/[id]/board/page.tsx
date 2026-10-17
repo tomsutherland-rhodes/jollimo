@@ -10,8 +10,26 @@ import { itemCost, scopedIds, stillToAnswer } from "@/lib/planner/money";
 import { roleList } from "@/lib/planner/roles";
 import { rosterFor, scopeFor } from "@/lib/planner/sets";
 import { eventPath, moduleFor } from "@/lib/modules";
+import { CURRENCIES } from "@/lib/currencies";
+import { VALID_KINDS } from "@/lib/planner/validate";
 import type { BlockAnswer, ParticipantSet, Trip, TripDay, TripItem, TripParticipant } from "@/lib/planner/types";
-import { addToPool, forgetBlock, moveBlock, setBlockOwner, setBlockScope, setBlockTime, undoPlan } from "../edit/actions";
+import {
+  addBlock,
+  addDay,
+  addToPool,
+  deleteDay,
+  forgetBlock,
+  moveBlock,
+  saveBlock,
+  saveDetails,
+  saveDayFields,
+  setBlockOwner,
+  setBlockScope,
+  setBlockTime,
+  undoPlan,
+} from "../edit/actions";
+
+const KINDS: TripItem["kind"][] = [...VALID_KINDS];
 
 // The Plan: the heartbeat of the event.
 //
@@ -146,6 +164,69 @@ export default async function BoardPage({
               theirs, a person answering a press link, the budget, the roster — left one of these
               behind, and one press puts the last of them back. Drawn only when there is something to
               put back, so nobody presses a button that can do nothing. */}
+          {/* THE EVENT ITSELF. Its name, its dates, where it is and the money it is counted in are the
+              event's own columns rather than the plan's, and they were the one thing this page could not
+              reach — they lived on the Days page, which no longer exists. The length of the trip IS the
+              number of days, so saving the dates re-fits the plan (fitDays): one fact, told twice, and
+              the save is what keeps the two saying the same thing. */}
+          <details className="rule-top mt-4 pt-4" data-event-form>
+            <summary className="text-sm text-muted" style={{ cursor: "pointer" }}>
+              This event — its name, its dates, the money it is counted in
+            </summary>
+            <form action={saveDetails} className="flex flex-col gap-4 mt-3">
+              <input type="hidden" name="eventId" value={event.id} />
+              <div>
+                <label className="label" htmlFor="event-name">
+                  Name
+                </label>
+                <input className="field" id="event-name" name="name" defaultValue={event.name} required />
+              </div>
+              <div className="flex gap-4 flex-wrap">
+                <div className="flex-1 min-w-[11rem]">
+                  <label className="label" htmlFor="event-date">
+                    First day
+                  </label>
+                  <input className="field" id="event-date" name="date" type="date" defaultValue={event.date} required />
+                </div>
+                <div className="flex-1 min-w-[11rem]">
+                  <label className="label" htmlFor="event-end">
+                    Last day
+                  </label>
+                  <input className="field" id="event-end" name="endDate" type="date" defaultValue={event.endDate} />
+                </div>
+              </div>
+              <div className="flex gap-4 flex-wrap">
+                <div className="flex-[2] min-w-[12rem]">
+                  <label className="label" htmlFor="event-place">
+                    Where
+                  </label>
+                  <input className="field" id="event-place" name="place" defaultValue={event.place} placeholder="Optional" />
+                </div>
+                <div className="flex-1 min-w-[9rem]">
+                  <label className="label" htmlFor="event-currency">
+                    Money in
+                  </label>
+                  <select className="field" id="event-currency" name="currency" defaultValue={event.currency}>
+                    {CURRENCIES.map((one) => (
+                      <option key={one.code} value={one.code}>
+                        {one.code} — {one.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div className="flex gap-3 items-center flex-wrap">
+                <button className="btn btn-sm btn-accent" type="submit" style={{ minHeight: 40 }}>
+                  Save the event
+                </button>
+                <p className="text-sm text-muted" style={{ flex: "1 1 18rem", margin: 0 }}>
+                  How many people are coming is the People page&rsquo;s list, and the money divides
+                  between it. Changing the dates changes how many days the plan has.
+                </p>
+              </div>
+            </form>
+          </details>
+
           {undo ? (
             <form
               action={undoPlan}
@@ -281,13 +362,26 @@ export default async function BoardPage({
                   eventId={event.id}
                 />
               ))}
+              <div className="pl-board-col is-add">
+                <form action={addDay}>
+                  <input type="hidden" name="eventId" value={event.id} />
+                  <button className="btn btn-sm" type="submit" style={{ minHeight: 44 }}>
+                    ＋ Another day
+                  </button>
+                </form>
+                <p className="text-sm text-muted" style={{ margin: "0.75rem 0 0" }}>
+                  A new day arrives empty, and the event&rsquo;s last day moves out to meet it.
+                </p>
+              </div>
             </div>
           </BoardCanvas>
         </Section>
 
         <p className="text-sm text-muted" style={{ maxWidth: "44rem" }}>
-          The plan arranges; it does not price or name anything. Costs, who each block is for, and the
-          words on the days are the Days page&rsquo;s, and everything here can also be done there.
+          Everything about the plan is here and here alone: the days&rsquo; own words, what a block costs,
+          who it is for, who is looking after it, and where it sits. Nothing about this plan lives on
+          another page, and every control is a form — so it works on a phone, on a keyboard, and with
+          the scripts off.
         </p>
       </div>
     </>
@@ -314,7 +408,7 @@ function DayColumn({
   const items = day.items ?? [];
 
   return (
-    <div className="pl-board-col">
+    <div className="pl-board-col" id={`day-${index + 1}`}>
       <div className="pl-board-head">
         <h3>
           Day {index + 1}
@@ -329,7 +423,118 @@ function DayColumn({
             ? "Nothing on it yet."
             : `${trip.money(trip.dayTotal(day))} each for the day`}
         </p>
+
+        {/* THE DAY'S OWN WORDS, on the page that holds the day. These were the Days page's, and a day
+            whose title you had to go somewhere else to change was the exact "two doors to one object"
+            this merge is about. A form of its own: saveDayFields() writes the day and puts its blocks
+            back as they were, so saving the words can never cost somebody a line of the plan. */}
+        <details className="pl-day-edit" data-day-edit={index}>
+          <summary className="text-sm text-muted" style={{ cursor: "pointer" }}>
+            The day&rsquo;s own words
+          </summary>
+          <form action={saveDayFields} className="flex flex-col gap-3 mt-3">
+            <input type="hidden" name="eventId" value={eventId} />
+            <input type="hidden" name="day" value={index} />
+            <div>
+              <label className="label" htmlFor={`title-${index}`}>
+                What the day is
+              </label>
+              <input
+                className="field"
+                id={`title-${index}`}
+                name="title"
+                defaultValue={day.title}
+                maxLength={120}
+              />
+            </div>
+            <div>
+              <label className="label" htmlFor={`city-${index}`}>
+                Where it happens
+              </label>
+              <input className="field" id={`city-${index}`} name="city" defaultValue={day.city} required />
+            </div>
+            <div>
+              <label className="label" htmlFor={`note-${index}`}>
+                A note for the day
+              </label>
+              <textarea
+                className="field"
+                id={`note-${index}`}
+                name="note"
+                defaultValue={day.note ?? ""}
+                rows={2}
+                maxLength={600}
+                placeholder="Optional"
+              />
+            </div>
+            <div className="flex gap-3 flex-wrap">
+              <div className="flex-[2] min-w-[9rem]">
+                <label className="label" htmlFor={`lodging-${index}`}>
+                  Where you sleep
+                </label>
+                <input
+                  className="field"
+                  id={`lodging-${index}`}
+                  name="lodgingPlace"
+                  defaultValue={day.lodging?.place ?? ""}
+                  placeholder="Optional"
+                />
+              </div>
+              <div className="flex-1 min-w-[6rem]">
+                <label className="label" htmlFor={`lodgingcost-${index}`}>
+                  A night costs
+                </label>
+                <input
+                  className="field"
+                  id={`lodgingcost-${index}`}
+                  name="lodgingCost"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  defaultValue={day.lodging?.cost || ""}
+                />
+              </div>
+              <div className="flex-1 min-w-[7rem]">
+                <label className="label" htmlFor={`lodgingbasis-${index}`}>
+                  Paid
+                </label>
+                <select
+                  className="field"
+                  id={`lodgingbasis-${index}`}
+                  name="lodgingBasis"
+                  defaultValue={day.lodging?.basis ?? "once"}
+                >
+                  <option value="once">Once, shared</option>
+                  <option value="each">By each</option>
+                </select>
+              </div>
+            </div>
+            <button className="btn btn-sm btn-accent" type="submit" style={{ minHeight: 40 }}>
+              Save the day
+            </button>
+          </form>
+
+          <form action={deleteDay} className="mt-2">
+            <input type="hidden" name="eventId" value={eventId} />
+            <input type="hidden" name="day" value={index} />
+            <button className="btn btn-sm" type="submit" style={{ minHeight: 40 }}>
+              Take day {index + 1} off
+            </button>
+          </form>
+        </details>
       </div>
+
+      {/* A blank line on this day, ready to be named — above the rows rather than under them, so the
+          rows keep exactly the geometry they had before this page grew controls. It is a form of its
+          own because appending to what is stored cannot lose what is there, whereas posting a day out
+          of a form that carries no blocks would. */}
+      <form action={addBlock} className="pl-block-move" data-add-block>
+        <input type="hidden" name="eventId" value={eventId} />
+        <input type="hidden" name="day" value={index} />
+        <button className="btn btn-sm" type="submit" style={{ minHeight: 40 }}>
+          Add a thing
+        </button>
+      </form>
 
       <div className="pl-board-rows">
         {ROWS.map((slot) => {
@@ -374,6 +579,7 @@ function DayColumn({
           );
         })}
       </div>
+
     </div>
   );
 }
@@ -412,7 +618,7 @@ function BlockCard({
   const owner = block.owner ? roster.find((person) => person.id === block.owner) : undefined;
 
   return (
-    <article className="pl-block">
+    <article className="pl-block" data-block-index={from.index}>
       <div className="pl-block-top">
         <span className="pl-block-label">{block.label}</span>
         {cost ? <span className="pl-block-cost">{trip.money(cost)}</span> : null}
@@ -519,6 +725,100 @@ function BlockCard({
           </details>
         ) : null}
       </div>
+
+      {/* WHAT IT IS. The block's own words and its money, on the card that shows them — the last of
+          what used to live only on the Days page. It is a form of its own, addressed by the block's id
+          (a position in a list would break the moment anything moved), and it writes ONLY what it
+          carries: renaming a block does not zero its cost. Who the block is for stays on its own
+          control below, because that is a different question. */}
+      {placed ? (
+        <details className="pl-block-move" open={!block.label} data-block-fields>
+          <summary>What it is</summary>
+          <form action={saveBlock} className="pl-block-fields">
+            <input type="hidden" name="eventId" value={eventId} />
+            <input type="hidden" name="day" value={from.day} />
+            <input type="hidden" name="fromIndex" value={from.index} />
+            <input type="hidden" name="blockId" value={block.id ?? ""} />
+            <div style={{ flex: "1 1 100%" }}>
+              <label className="label" htmlFor={`label-${where}`}>
+                What it is
+              </label>
+              <input
+                className="field"
+                id={`label-${where}`}
+                name="label"
+                defaultValue={block.label}
+                maxLength={120}
+                required
+              />
+            </div>
+            <div style={{ flex: "1 1 100%" }}>
+              <label className="label" htmlFor={`detail-${where}`}>
+                The detail
+              </label>
+              <input
+                className="field"
+                id={`detail-${where}`}
+                name="detail"
+                defaultValue={block.detail ?? ""}
+                placeholder="Optional — a booking reference, an address"
+                maxLength={400}
+              />
+            </div>
+            <div style={{ flex: "0 0 7rem" }}>
+              <label className="label" htmlFor={`cost-${where}`}>
+                Each
+              </label>
+              <input
+                className="field"
+                id={`cost-${where}`}
+                name="cost"
+                type="number"
+                min="0"
+                step="0.01"
+                defaultValue={block.cost || ""}
+                placeholder="Optional"
+              />
+            </div>
+            <div style={{ flex: "0 0 8rem" }}>
+              <label className="label" htmlFor={`kind-${where}`}>
+                Kind
+              </label>
+              <select className="field" id={`kind-${where}`} name="kind" defaultValue={block.kind}>
+                {KINDS.map((kind) => (
+                  <option key={kind} value={kind}>
+                    {kind}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div style={{ flex: "0 0 8rem" }}>
+              <label className="label" htmlFor={`basis-${where}`}>
+                Paid
+              </label>
+              <select className="field" id={`basis-${where}`} name="basis" defaultValue={block.basis ?? "each"}>
+                <option value="each">By each</option>
+                <option value="once">Once, shared</option>
+              </select>
+            </div>
+            <div style={{ flex: "0 0 8rem" }}>
+              <label className="label" htmlFor={`dslot-${where}`}>
+                When
+              </label>
+              <select className="field" id={`dslot-${where}`} name="slot" defaultValue={slot ?? ""}>
+                {ROWS.map((row) => (
+                  <option key={row ?? "anytime"} value={row ?? ""}>
+                    {rowName(row)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <button className="btn btn-sm btn-accent" type="submit" style={{ minHeight: 40 }}>
+              Save
+            </button>
+          </form>
+        </details>
+      ) : null}
 
       <details className="pl-block-move">
         <summary>Move to…</summary>
