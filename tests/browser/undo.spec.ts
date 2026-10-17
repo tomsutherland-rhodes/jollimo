@@ -5,7 +5,7 @@ import { BOARD, blockIn, dragBlock, reset } from "./board";
 //
 // The claim this file exists for is the one PRODUCT.md makes in its list of what the rules mean in
 // practice: every action has a way back, and a tool that punishes a misfire is a tool people use
-// timidly. So: a block moved on The Plan, one press to put it back where it was, and a second press
+// timidly. So: a block moved on the plan, one press to put it back where it was, and a second press
 // to put the move back — because the undo is a swap rather than a stack, and the redo is that same
 // press rather than a second control.
 //
@@ -54,7 +54,7 @@ test("an event somebody has just made offers nothing to undo", async ({ page }) 
 
   const id = new URL(page.url()).pathname.split("/").pop();
   await page.goto(`/e/${id}/board`);
-  await expect(page.getByRole("heading", { name: "The plan", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Plan", exact: true })).toBeVisible();
 
   // The card the button lives in is there, so what is missing is the button and not the card.
   await expect(page.getByRole("link", { name: "Open the itinerary" })).toBeVisible();

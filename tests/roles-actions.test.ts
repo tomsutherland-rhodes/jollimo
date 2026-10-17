@@ -154,7 +154,7 @@ describe("giving somebody a role", () => {
   });
 
   it("moves an area from one person to another in one press", async () => {
-    // The plan holds Money for Sue, and the page that gives it to Pete posts Sue's own tick back with
+    // the plan holds Money for Sue, and the page that gives it to Pete posts Sue's own tick back with
     // the form — the tick the page drew. So the save has to read the tick that CHANGED rather than the
     // first row that claims it. Without that this is the press that does nothing: Pete ticks Money,
     // Sue's tick arrives first, and Sue keeps an area somebody else was just given.
@@ -218,7 +218,7 @@ describe("giving somebody a role", () => {
 
   it("keeps the plan it replaced as the undo point, which is where undo comes from", async () => {
     // The whole of what makes a role undoable: savePlan() keeps the row as it was, so nothing in this
-    // feature mentions undo and one press on The Plan puts an area back to whoever had it.
+    // feature mentions undo and one press on the plan puts an area back to whoever had it.
     await write(saveRoster, rosterForm({ p1: "Money" }));
 
     // Every field a write through that door can replace, not only the plan: the event's own name, date,

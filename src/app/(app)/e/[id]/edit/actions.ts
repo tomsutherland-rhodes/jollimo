@@ -87,10 +87,10 @@ function backToDay(formData: FormData, eventId: string, index: number): string {
 }
 
 /**
- * Where saving a block lands: the day, on The Plan.
+ * Where saving a block lands: the day, on the plan.
  *
  * backToDay() above falls back to the editor, because the day form is the editor's and the itinerary's.
- * The block-level writes belong to The Plan, so their fallback is The Plan — the same rule as the form
+ * The block-level writes belong to the plan, so their fallback is the plan — the same rule as the form
  * declaring where it came from, with the right answer when it does not.
  */
 function backToPlan(formData: FormData, eventId: string, index: number): string {
@@ -184,7 +184,7 @@ export async function saveBlock(formData: FormData) {
 /**
  * A new block on a day, empty and ready to be named.
  *
- * The Plan's blocks are their own forms, so this cannot go through dayFromForm() the way the editor's
+ * the plan's blocks are their own forms, so this cannot go through dayFromForm() the way the editor's
  * "add a thing" did: that one read the whole day out of the form that posted it, and a form carrying only
  * an event and a day would have arrived with no blocks at all. So it appends to the day that is STORED
  * and writes the day back with one more line on it — the same rule as everywhere else in the merge: a
@@ -287,7 +287,7 @@ export async function saveDetails(formData: FormData) {
 
   const { patch, days } = eventFields(formData, event);
   await savePlan(eventId, { ...pack, days: fitDays(pack, days) }, patch);
-  // The form is The Plan's now, so that is where the save lands.
+  // The form is the plan's now, so that is where the save lands.
   redirect(board(eventId));
 }
 
@@ -302,7 +302,7 @@ export async function saveDetails(formData: FormData) {
  * column to go stale. undoSwap() holds both halves; this holds the permission, the write and the
  * answer.
  *
- * An event with nothing to undo is not a failure: it goes back to The Plan with a word, which is the
+ * An event with nothing to undo is not a failure: it goes back to the plan with a word, which is the
  * page's own error line, rather than doing nothing quietly or throwing. And it is not routed through
  * savePlan(): that is the plan editor's door, and this is a swap of the row's own columns, whose
  * value is exactly what was stored rather than a plan parsed and written again.

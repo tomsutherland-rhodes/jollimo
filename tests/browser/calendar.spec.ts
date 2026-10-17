@@ -20,7 +20,7 @@ test("the month holds the event, and a day opens on what is on it", async ({ pag
   // The day in words — the fixture's Saturday, with its three blocks.
   await expect(page.getByRole("heading", { name: "Saturday, 28 November 2026" })).toBeVisible();
   await expect(page.getByText("3 things on the plan.")).toBeVisible();
-  await expect(page.getByRole("link", { name: /Open The Plan/ }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /Open the plan/ }).first()).toBeVisible();
 });
 
 test("a day cell is a link, and it opens that day", async ({ page }) => {

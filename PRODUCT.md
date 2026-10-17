@@ -16,12 +16,12 @@ it from the code.
 
 ## Three rules
 
-**1. Engine first, products follow.** The planning surface is the product. When something has to give,
+**1. Engine first, products follow.** the planning surface is the product. When something has to give,
 it is a reading surface that waits — the Overview, the printed itinerary, the front page. A plan nobody
 can arrange is not improved by a beautiful page describing it.
 
 Corollary, and it has already cost us once: **ceremony that gates the engine's output is a bug.** The
-engine produces; it does not wait for permission. The plan-agreement gate was removed for exactly this
+engine produces; it does not wait for permission. the plan-agreement gate was removed for exactly this
 reason — the itinerary is a product of the plan, and a product that refuses to exist until five other
 people press something is the tail wagging the dog.
 
@@ -59,13 +59,13 @@ Not a third state: whether the organiser is *on* the trip is a fact about the ro
 - **Home is the calendar, and it only reads.** Every event on its own dates, every block on the day it
   falls on, and the two gaps across all of them — nobody looking after it, nobody has said whether
   they are in. It is a product of the engine like the itinerary and the budget page, and every row on
-  it is a link to The Plan: a cockpit you can fly the aeroplane from is not a cockpit, it is a second
+  it is a link to the plan: a cockpit you can fly the aeroplane from is not a cockpit, it is a second
   set of controls. The engine's surface still comes first; this is what the engine's surface looks
   like when somebody has more than one thing on.
 - **A reading surface may set the numbers it judges against.** The budget page owns its target, its
   flight estimate and its daily buffer, and it has a form because of it: those are inputs to a verdict,
   not changes to the plan, and a target nobody can set is a verdict that can never fire. What it may NOT
-  do is change a cost, a day or a block — that is The Plan's, and that is where rule 1 draws the line.
+  do is change a cost, a day or a block — that is the plan's, and that is where rule 1 draws the line.
   Written down because the code has done this since 9 October and this document, until now, said the
   opposite without noticing.
 - Plain words, exact numbers. "Who's in", "looking after it", "each" — and a figure that is right.
@@ -75,7 +75,7 @@ Not a third state: whether the organiser is *on* the trip is a fact about the ro
 **Finish the engine's own surface before widening it.** Breadth on top of a tool that is not solid is
 how a planning tool becomes a pile of features. So, in order:
 
-1. **No ceremony gating the output.** The plan-agreement engine is being removed: the engine produces;
+1. **No ceremony gating the output.** the plan-agreement engine is being removed: the engine produces;
    it does not wait for permission.
 2. **Undo.** An engine you cannot undo is one people use timidly — see above. This comes before any new
    event type, because it is a property of the surface every type will sit on.

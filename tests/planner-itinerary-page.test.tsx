@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 // The itinerary page, rendered.
 //
-// The plan is arranged on The Plan, and the itinerary is that plan said in order. It used to be held
+// the plan is arranged on the plan, and the itinerary is that plan said in order. It used to be held
 // until everybody coming had agreed to it; it is readable whenever now, so what is left to assert is
 // the two things that are still true of it — the days are on the page, and there is nothing on it to
 // type in. The store and the session are faked exactly as tests/planner-editor-page.test.tsx fakes

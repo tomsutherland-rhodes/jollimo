@@ -25,7 +25,7 @@ test.beforeEach(async ({ request }) => {
 });
 
 test("a finger that holds still and then moves picks a block up and puts it down", async ({ browser }) => {
-  // Taller than it was: The Plan now carries the day's own controls and a details per block, so the
+  // Taller than it was: the plan now carries the day's own controls and a details per block, so the
   // board is taller than a 1200px window shows. The drag is viewport-coordinate maths, so both ends of
   // it have to be on screen at once rather than merely in the document.
   const context = await browser.newContext({ hasTouch: true, viewport: { width: 1600, height: 1800 } });

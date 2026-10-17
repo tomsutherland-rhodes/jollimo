@@ -113,7 +113,7 @@ export async function openForEdit(eventId: string, surface: EditSurface = "plan"
  * back rather than a list of the ones somebody remembered to wire up.
  */
 export async function savePlan(eventId: string, pack: TripPack, patch: Partial<Event> = {}): Promise<void> {
-  // THE PLAN IS CHECKED ON THE WAY IN, which it never was. validatePack() existed, was thorough, and
+  // the plan IS CHECKED ON THE WAY IN, which it never was. validatePack() existed, was thorough, and
   // was called by thirty-seven tests and by nothing in the product — so every plan the app saved went
   // in unvalidated, and a bug in a form would have been written to the row and read back broken. The
   // contract now runs at the one door every write goes through.
@@ -280,7 +280,7 @@ export function blankDay(city: string, n: number): TripDay {
 }
 
 /**
- * The plan's days, made to match a number.
+ * the plan's days, made to match a number.
  *
  * The event's dates and the plan's days are the same fact told twice — the length of the trip — so
  * they are never allowed to drift: lengthening the event appends days, shortening it trims them.
@@ -480,7 +480,7 @@ export function targetFromForm(formData: FormData, prefix = "to"): BlockTarget |
  * One block's own fields, as a form of its own gives them.
  *
  * The day editor posts a whole day and reads the blocks out of arrays by POSITION — the nth itemTime
- * belongs to the nth itemLabel. That is right for one form holding a day, and wrong for The Plan, where
+ * belongs to the nth itemLabel. That is right for one form holding a day, and wrong for the plan, where
  * every block is its own form and a block's identity is its id rather than its place in a list. So this
  * reads single fields with no positions in them at all, and everything it does not recognise it leaves
  * alone: a form that does not carry a cost must not zero the cost.

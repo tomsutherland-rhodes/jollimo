@@ -6,7 +6,7 @@ import { shortDate } from "@/lib/dates";
 //
 // Two of these sit under the calendar and they are the reason it is a cockpit rather than a wall
 // chart: a month tells you when things are, and these tell you what will not happen unless somebody
-// moves. Each row is a link to the plan the work is done on — this page reads, The Plan writes, and
+// moves. Each row is a link to the plan the work is done on — this page reads, the plan writes, and
 // nothing here pretends otherwise.
 //
 // Capped, because a list of forty is a list nobody reads. The cap is deliberately visible: "and 9

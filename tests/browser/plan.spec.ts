@@ -1,9 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { BOARD, EVENT, reset } from "./board";
 
-// THE PLAN, which is now the only place a plan is written.
+// the plan, which is now the only place a plan is written.
 //
-// This file replaces editor.spec.ts. The Days page is gone — every field it held is on The Plan, in the
+// This file replaces editor.spec.ts. The Days page is gone — every field it held is on the plan, in the
 // day's own header or in the block's own "What it is" — so what used to be two pages of tests is one,
 // and the claims are the ones that were always the point: a save works, it lands back on the thing it
 // changed, and what it changes is the plan the budget page reads.
@@ -76,7 +76,7 @@ test("what is written on a block is the plan the budget page reads", async ({ pa
 });
 
 test("a block taken off the plan goes to the tray, and is recoverable", async ({ page }) => {
-  // The plan's own two-step delete: off the day first, forgotten from the tray second. That was always
+  // the plan's own two-step delete: off the day first, forgotten from the tray second. That was always
   // how the board worked, and it is why the merged page needs no one-press delete.
   const article = dayOne(page).locator("article.pl-block").first();
   await expect(article).toBeVisible();

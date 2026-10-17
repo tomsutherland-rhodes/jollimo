@@ -192,7 +192,7 @@ test("two areas read as two, and the plan says who to ask without saying who is 
   await expect(area(page, "Invites")).toContainText("Sage");
 
   // The whole point of naming somebody is that everybody can see who to ask, so the areas somebody
-  // has taken are on The Plan as well — and only those: the gaps are in full on the People page, and
+  // has taken are on the plan as well — and only those: the gaps are in full on the People page, and
   // thirteen lines of nobody in the middle of the board would be a wall.
   await page.goto("/e/22222222-2222-4222-8222-222222222222/board");
   const onPlan = page.locator("[data-roles]");

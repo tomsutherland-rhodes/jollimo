@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// The block-level writes The Plan needs, once a day's blocks are their own rows and their own forms.
+// The block-level writes the plan needs, once a day's blocks are their own rows and their own forms.
 //
 // This is the other half of saveDay(): that one takes a whole day from one form and reads its blocks
 // out of arrays by position, which cannot work when every block is a form of its own. What is asserted

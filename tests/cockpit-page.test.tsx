@@ -133,7 +133,7 @@ describe("the cockpit", () => {
     expect(html).toContain("Nobody looking after it");
     expect(html).toContain("Nobody has said whether they are in");
     expect(html).toContain("(1)");
-    // Each row is a link to the plan the work is done on: this page reads, The Plan writes.
+    // Each row is a link to the plan the work is done on: this page reads, the plan writes.
     expect(html).toContain('href="/e/e1/board"');
   });
 

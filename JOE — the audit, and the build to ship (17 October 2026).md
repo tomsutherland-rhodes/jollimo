@@ -12,12 +12,12 @@ ones worth money. But it has a consequence that is not commercial.
 > **SUPERSEDED IN PART, the same night — read this before §0 and §3.** The go-live state argued for
 > below is not being built. "Live" is a fiction no real event has, it is a one-way door dressed as a
 > state, and it puts the ask at the worst possible moment ("pay, or nobody comes"). The replacement:
-> the event carries a `paidAt` **fact**, not a lifecycle. The plan is free, complete, editable and
+> the event carries a `paidAt` **fact**, not a lifecycle. the plan is free, complete, editable and
 > printable for ever; what the fee buys is **reaching other people** — a traveller's link, a
 > collaborator, a guest list — and it can be paid at any time, so nobody is ambushed at the first
 > invitation. That deletes the live state, the un-publish edge cases and both questions in §5, and it
 > leaves one open: whether the first event is free (§3's Phase A table is otherwise still the shape).
-> Since this was written, The Plan and Days became one page — §3's first item in Phase B is done, and
+> Since this was written, the plan and Days became one page — §3's first item in Phase B is done, and
 > the Days form it complains of no longer exists as a separate surface.
 
 **A per-event fee needs a MOMENT to charge at, and there is none.** Verified today, not assumed:- `grep live|publish|go-live` across `src/` finds only prose about "the live set of everyone" (how a
@@ -67,7 +67,7 @@ before and does not want a tool. Each row is measured against the code as it sta
 
 | | |
 |---|---|
-| **Today** | Two surfaces: **The Plan** (blocks on days, drag or form) and **Days** (the editor). Measured in the code today: **seven visible fields per block** (time, slot, label, detail, cost, kind, basis) plus a remove button, and **six per day** (title, city, note, lodging place/cost/basis). The phone walk measured **13,270px of scrolling for one weekend**. |
+| **Today** | Two surfaces: **the plan** (blocks on days, drag or form) and **Days** (the editor). Measured in the code today: **seven visible fields per block** (time, slot, label, detail, cost, kind, basis) plus a remove button, and **six per day** (title, city, note, lodging place/cost/basis). The phone walk measured **13,270px of scrolling for one weekend**. |
 | **Gap** | Joe does not scroll 13,000 pixels. This is the difference between "a tool I built for myself" and "a tool a stranger can use", and it is the single largest one. REVIEW #3 has said so since 11 October and nothing has changed it. |
 | **Needs** | The day written, not configured: one line per block, a "+ add" that asks for a name and nothing else, and the seven fields behind a disclosure for the person who wants them. Everything the engine computes stays; what changes is how much of it a person must see at once. |
 
@@ -91,7 +91,7 @@ before and does not want a tool. Each row is measured against the code as it sta
 
 | | |
 |---|---|
-| **Today** | The plan as a running order with times, an owner on every block, a print stylesheet, the itinerary as a read-only artifact, a person's own page for answering. |
+| **Today** | the plan as a running order with times, an owner on every block, a print stylesheet, the itinerary as a read-only artifact, a person's own page for answering. |
 | **Gap** | Nothing works offline; the day-of is the one time a phone has no signal and the plan matters most (REVIEW #9). No address or pin on anything (REVIEW #8), so "where" lives inside sentences. |
 | **Needs** | Print is honest and already there ("offline is print it" is the review's own verdict). Geography is the real gap and it is the most expensive item on this list — see Phase C. |
 

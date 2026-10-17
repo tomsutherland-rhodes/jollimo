@@ -22,17 +22,17 @@ export const TRAVEL: EventModule = {
     { key: "overview", label: "Overview", segment: "" },
     { key: "budget", label: "Budget", segment: "budget" },
     { key: "packing", label: "Packing", segment: "packing" },
-    // The board — The Plan. The working heart of the event: the same plan as blocks you can move
+    // The board — the plan. The working heart of the event: the same plan as blocks you can move
     // around, days across and rows down. It writes, so it sits with the editor rather than with the
     // pages that only read — and like the editor, everything it does is a form.
-    { key: "board", label: "The Plan", segment: "board" },
+    { key: "board", label: "Plan", segment: "board" },
   ],
 
-  // No itinerary page and no links page, on purpose. The Plan is where the trip is arranged, and
+  // No itinerary page and no links page, on purpose. the plan is where the trip is arranged, and
   // the itinerary is what that becomes: a read-only view at /itinerary with no tab, readable
-  // whenever and reached from The Plan. The links directory went altogether — a group's links live
+  // whenever and reached from the plan. The links directory went altogether — a group's links live
   // in its chat, and the app holding a second copy of them was a page nobody needed. The days are
-  // edited on the Days page and moved on The Plan, and the printed artifact is the whole output.
+  // edited on the Days page and moved on the plan, and the printed artifact is the whole output.
 
   // Lisbon & Porto is the model, and this is its shape rather than its content: the same six
   // categories, the same kinds of day, the same packing, and none of Portugal. It is a function of

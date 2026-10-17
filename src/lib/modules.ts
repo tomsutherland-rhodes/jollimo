@@ -54,7 +54,7 @@ export interface EventSeedInput {
  * it would be the first thing to break that.
  *
  * So a module reads its own plan and answers in these terms — a label, when, who is looking after it,
- * and two counts. The counts are the two gaps the app already says out loud on The Plan: how many
+ * and two counts. The counts are the two gaps the app already says out loud on the plan: how many
  * people a block is for and how many of them have said nothing, and whether anybody has taken it on.
  */
 export interface PlanBlock {
@@ -109,7 +109,7 @@ export interface EventModule {
   blurb: string;
   pages: ModulePage[];
   /**
-   * The plan a new event of this type starts with.
+   * the plan a new event of this type starts with.
    *
    * The registry does not know what a module puts here — it is stored as it comes and read back by
    * the module that wrote it. Travel returns a trip pack. A module that returns nothing leaves its
@@ -170,7 +170,7 @@ export function eventTabLabel(segment: string): string | null {
 }
 
 /**
- * The plan a new event of this type starts as, for something that only has the event.
+ * the plan a new event of this type starts as, for something that only has the event.
  *
  * createEvent() calls a module's build() with the form's answers. This is the same call made from an
  * event that already exists — the row holds the name, the dates, the count and the currency, which

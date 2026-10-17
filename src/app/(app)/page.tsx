@@ -41,7 +41,7 @@ import {
 //
 // What is deliberately NOT here: money (per-event, and the budget page does it properly), the tray
 // (a block in the tray is on no day, so it is on no date), and any way to CHANGE anything. This page
-// reads; The Plan writes. Every row is a link to the plan it belongs to.
+// reads; the plan writes. Every row is a link to the plan it belongs to.
 
 export const dynamic = "force-dynamic";
 

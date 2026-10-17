@@ -23,10 +23,10 @@ export const PARTY: EventModule = {
   pages: [
     { key: "overview", label: "Overview", segment: "" },
     { key: "budget", label: "Budget", segment: "budget" },
-    // The board — The Plan — is the same page travel declares, with the same words: a party is
+    // The board — the plan — is the same page travel declares, with the same words: a party is
     // arranged by moving its blocks around exactly as a trip is, and calling it something else here
     // would be two words for one page in the same app.
-    { key: "board", label: "The Plan", segment: "board" },
+    { key: "board", label: "Plan", segment: "board" },
     // The same again for the editor, which is where the day's words and prices are written.
     // And the page that is this module's own. It sits after the engine's four because it is the one
     // a host comes back to rather than the one they work in, and because the list of who is coming
@@ -39,8 +39,8 @@ export const PARTY: EventModule = {
   // that showed every page the engine owns would be a module that had not decided anything. Travel
   // declares packing; this does not; both are reading the same engine.
 
-  // No itinerary tab either, and for travel's reason: the itinerary is The Plan's artifact, reached
-  // from The Plan rather than by a tab.
+  // No itinerary tab either, and for travel's reason: the itinerary is the plan's artifact, reached
+  // from the plan rather than by a tab.
 
   // One day, seeded with the shape of a party rather than the shape of a holiday. A function of the
   // input in the same way travel's is, so a party the create form asked for as one day gets one day

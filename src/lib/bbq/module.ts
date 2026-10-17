@@ -29,10 +29,10 @@ export const BBQ: EventModule = {
   pages: [
     { key: "overview", label: "Overview", segment: "" },
     { key: "budget", label: "Budget", segment: "budget" },
-    // The board — The Plan — the same page with the same words travel and the party declare. A BBQ
+    // The board — the plan — the same page with the same words travel and the party declare. A BBQ
     // is arranged by moving its blocks around, and the fire, the shopping and the eating are blocks
     // like anything else. Calling this something of its own here would be a third word for one page.
-    { key: "board", label: "The Plan", segment: "board" },
+    { key: "board", label: "Plan", segment: "board" },
     // The same again for the editor, which is where the quantities and the times are written down.
     // And the guest list, which is the party's page and is not the party's own: guests live in the
     // engine, because an invitation is a fact about an event. Fifty people coming to a BBQ is the

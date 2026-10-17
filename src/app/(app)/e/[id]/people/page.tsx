@@ -54,7 +54,7 @@ export default async function PeoplePage({
   const { event } = await openEvent(id);
   const mod = moduleFor(event.module);
 
-  // The plan, when the event's type has one to write. openForEdit re-makes the entitlement check
+  // the plan, when the event's type has one to write. openForEdit re-makes the entitlement check
   // openEvent just made, which is harmless, and redirects an event whose type does not declare the
   // editor surface — so it is only asked for where it would be answered. THIS IS NO LONGER TRAVEL'S
   // ALONE: who is on what belongs to every type that has a roster, so the roster card and the areas
@@ -314,7 +314,7 @@ export default async function PeoplePage({
 
         {/* Who is on what. A role is one person and one area for the whole event — Sue carries the
             money, Pete runs the fire — and it sits ABOVE the blocks rather than beside them: the
-            blocks in an area have their own owners, one person each, on The Plan, and a role is who
+            blocks in an area have their own owners, one person each, on the plan, and a role is who
             to ask about the area. It is not a committee: no meetings, no terms, nobody seconding
             anything, and no word in here that belongs to one.
             EVERY ROLE IS DRAWN WHETHER OR NOT ANYBODY IS ON IT, because the ones nobody has taken
@@ -326,7 +326,7 @@ export default async function PeoplePage({
             <p className="text-sm text-muted mb-4">
               {roster.length === 0
                 ? "Add somebody above, and this is where they are put on an area."
-                : "One person to an area, for the whole event — the person to ask. A person can be on more than one, and the things inside an area are looked after one at a time on The Plan. Nobody has to be on anything."}
+                : "One person to an area, for the whole event — the person to ask. A person can be on more than one, and the things inside an area are looked after one at a time on the plan. Nobody has to be on anything."}
             </p>
 
             <ul className="flex flex-col gap-2" style={{ listStyle: "none", margin: 0, padding: 0 }}>
@@ -355,7 +355,7 @@ export default async function PeoplePage({
             <p className="text-sm text-muted mt-4" style={{ maxWidth: "44rem" }}>
               A role is not a cost and not a block: putting somebody on one moves no figure and takes
               nothing off anybody else. It is also not the only way to say who is doing something —
-              any block on The Plan can have somebody looking after it, and that is the pair of hands
+              any block on the plan can have somebody looking after it, and that is the pair of hands
               for one thing rather than the person answerable for an area.
             </p>
           </section>

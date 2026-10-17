@@ -49,7 +49,7 @@ test("a third type is offered by the question, and comes back as a day with no p
 
   const id = await startBbq(page, "Fifty in the garden");
 
-  await expect(TABS(page)).toHaveText(["Overview", "Budget", "The Plan", "Guests", "People"]);
+  await expect(TABS(page)).toHaveText(["Overview", "Budget", "Plan", "Guests", "People"]);
   // NO PACKING, the same absence the party makes and for a better reason: nobody packs for a BBQ.
   await expect(NAV(page).getByRole("link", { name: "Packing" })).toHaveCount(0);
   // And travel still has its list, so this is the module deciding rather than the page going.
@@ -85,7 +85,7 @@ test("the seeded day is a fifty-person BBQ, shopping and all", async ({ page }) 
 
   // THE QUANTITIES ARE THE SEED'S REAL CONTRIBUTION, and they live in the detail a block carries —
   // which the board's one-line row does not show, because the row is the arrangement rather than the
-  // words. So they are read where a host reads them: the block's own form on The Plan ("What it is"),
+  // words. So they are read where a host reads them: the block's own form on the plan ("What it is"),
   // addressed by the block's POSITION in the day. The position is written down here rather than
   // searched for because it IS part of what the seed promises: the day is in the order it happens, and
   // a block that moved would have moved the day.

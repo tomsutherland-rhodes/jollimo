@@ -31,7 +31,7 @@ import {
 
 const KINDS: TripItem["kind"][] = [...VALID_KINDS];
 
-// The Plan: the heartbeat of the event.
+// the plan: the heartbeat of the event.
 //
 // Days across, rows down — Anytime, Morning, Afternoon, Evening — and a tray on the left for the
 // ideas that have no day yet. A block is a thing in its own right: it has an id, it keeps its cost and
@@ -120,7 +120,7 @@ export default async function BoardPage({
 
       <PageHero
         eyebrow="This event"
-        title="The plan"
+        title="Plan"
         lede={
           <>
             Everything on the trip is a block. Move one to another day or another part of the day, or
@@ -237,7 +237,7 @@ export default async function BoardPage({
                 Undo the last change
               </button>
               <p className="text-sm text-muted" style={{ flex: "1 1 22rem", margin: 0 }}>
-                The plan goes back to how it was before the last change. Press it again and the change
+                the plan goes back to how it was before the last change. Press it again and the change
                 comes back.
               </p>
             </form>

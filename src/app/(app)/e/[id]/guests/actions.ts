@@ -17,7 +17,7 @@ import { guestsFromForm, guestsOf, newGuest } from "@/lib/planner/guests";
 //
 //   savePlan() is the way in, which is what makes UNDO cover the guest list without a line of code
 //   here about undo. It keeps the plan it is about to replace as the row's undo point, so adding a
-//   guest, answering one, or taking one off is one press back on The Plan. Nothing about that is this
+//   guest, answering one, or taking one off is one press back on the plan. Nothing about that is this
 //   file's business, which is exactly why it should not be reimplemented here.
 //
 // WHY A ROW IS A FORM OF ITS OWN, since it looks like more markup than it needs to be: a hidden field

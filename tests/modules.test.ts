@@ -50,13 +50,13 @@ describe("the event types", () => {
     expect(PARTY.pages.map((p) => p.segment)).toEqual(["", "budget", "board", "guests"]);
     expect(new Set(PARTY.pages.map((p) => p.key)).size).toBe(PARTY.pages.length);
 
-    // The words are the engine's words, not a party's own: The Plan is The Plan on both.
+    // The words are the engine's words, not a party's own: Plan is Plan on both.
     const words = (mod: typeof PARTY) => mod.pages.map((p) => `${p.segment}:${p.label}`);
-    expect(words(PARTY)).toContain("board:The Plan");
-    // No Days page on any type: it was folded into The Plan, which is now the one place a day is
+    expect(words(PARTY)).toContain("board:Plan");
+    // No Days page on any type: it was folded into the plan, which is now the one place a day is
     // written. The assertion is kept as an absence so that re-adding it is a decision, not a drift.
     expect(words(PARTY)).not.toContain("edit:Days");
-    expect(words(TRAVEL)).toContain("board:The Plan");
+    expect(words(TRAVEL)).toContain("board:Plan");
     expect(words(TRAVEL)).not.toContain("edit:Days");
   });
 
@@ -103,7 +103,7 @@ describe("the event types", () => {
     // And the words are the engine's on all three, not a fourth set of them.
     const words = (mod: typeof BBQ) => mod.pages.map((p) => `${p.segment}:${p.label}`);
     for (const mod of [TRAVEL, PARTY, BBQ]) {
-      expect(words(mod)).toContain("board:The Plan");
+      expect(words(mod)).toContain("board:Plan");
       expect(words(mod)).not.toContain("edit:Days");
     }
   });

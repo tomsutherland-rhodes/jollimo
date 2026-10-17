@@ -6,10 +6,10 @@ import { Badge, PageHero, Note } from "./shell";
 
 // Day by day, for reading and printing.
 //
-// The itinerary is what The Plan becomes: a read-only view with no tab, reachable from The Plan and
+// The itinerary is what the plan becomes: a read-only view with no tab, reachable from the plan and
 // readable whenever. It used to carry the day form inside each day — "edit where you read" — and
 // that whole idea went with the itinerary becoming an artifact: the days are edited on the Days
-// page and arranged on The Plan, and this page is what comes out.
+// page and arranged on the plan, and this page is what comes out.
 //
 // One deliberate change from the prototype's rendering remains: the timeline dot's colour comes
 // from the pack's own category of the same name, so "transport" is the same hue in the timeline as

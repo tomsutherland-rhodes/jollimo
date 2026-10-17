@@ -20,7 +20,7 @@ test.beforeEach(async ({ page }) => {
 test("the board opens on a plan, signed in, with the blocks where the fixture put them", async ({ page }) => {
   // Exact, because the page asks "Is this the plan?" further down, and a name that matches two
   // headings matches neither.
-  await expect(page.getByRole("heading", { name: "The plan", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Plan", exact: true })).toBeVisible();
   await expect(blockIn(page, 1, "morning", "The long walk")).toHaveCount(1);
   await expect(blockIn(page, 1, "afternoon", "Wine tasting")).toHaveCount(1);
   await expect(blockIn(page, "pool", "", "A swim")).toHaveCount(1);

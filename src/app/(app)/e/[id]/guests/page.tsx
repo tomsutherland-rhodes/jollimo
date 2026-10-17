@@ -283,7 +283,7 @@ export default async function GuestsPage({ params }: { params: Promise<{ id: str
             Each row saves on its own, because a row is a form: <strong>Save</strong> writes that guest
             and leaves the others alone. A row left completely blank is dropped when it is saved rather
             than stored as a guest with no name — <strong>Add a guest</strong> is a question, not a
-            person. Every change here is one press from being undone: the way back is on The Plan.
+            person. Every change here is one press from being undone: the way back is on the plan.
           </p>
         </section>
       </div>

@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 
 // The day editor, which is gone.
 //
-// Everything it could do is on The Plan now, in one place — the days' own words, what a block costs, who
+// Everything it could do is on the plan now, in one place — the days' own words, what a block costs, who
 // it is for, who is looking after it — and that was the whole point of the merge: one door to the plan
 // rather than two that overlapped almost totally.
 //

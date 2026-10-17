@@ -107,7 +107,7 @@ export function CalendarDay({ date, day }: { date: string; day: CockpitDay | und
               )}
 
               <p className="text-sm mt-3 mb-0">
-                <Link href={`/e/${event.id}/board`}>Open The Plan</Link>
+                <Link href={`/e/${event.id}/board`}>Open the plan</Link>
               </p>
             </article>
           );
@@ -129,7 +129,7 @@ export function CalendarDay({ date, day }: { date: string; day: CockpitDay | und
               </div>
               <p className="text-sm text-muted m-0">
                 The event is on, and its plan has no day here yet.{" "}
-                <Link href={`/e/${event.id}/board`}>Open The Plan</Link>.
+                <Link href={`/e/${event.id}/board`}>Open the plan</Link>.
               </p>
             </article>
           ))}

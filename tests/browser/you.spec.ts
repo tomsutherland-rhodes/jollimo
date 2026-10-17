@@ -34,7 +34,7 @@ test("a person's own link opens their page, with no account and nothing else of 
   // It is not the app: no tabs, no board, no budget. A press link answers and shows nothing else.
   await expect(page.getByRole("navigation")).toHaveCount(0);
   await expect(page.locator(".pl-board")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: /Budget|Packing|The Plan/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /Budget|Packing|Plan/ })).toHaveCount(0);
 });
 
 test("answering a thing moves that person's money, and says what they said", async ({ page }) => {

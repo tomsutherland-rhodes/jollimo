@@ -17,8 +17,8 @@ import type { Trip } from "./types";
 // Nothing in here knows which types exist: it asks the module that owns the page.
 //
 // TWO PAGES ARE DELIBERATELY NOT DECLARED, and so not here. People is the app's own page, true of
-// every event whatever its type; and the itinerary is the artifact The Plan produces, reached from
-// The Plan rather than by a tab. Both do their own openEvent() and say so where they live.
+// every event whatever its type; and the itinerary is the artifact the plan produces, reached from
+// the plan rather than by a tab. Both do their own openEvent() and say so where they live.
 
 export interface EventPage {
   event: PlannerEvent;

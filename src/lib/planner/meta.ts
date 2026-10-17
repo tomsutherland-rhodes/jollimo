@@ -11,7 +11,7 @@ import { eventTabLabel, moduleFor } from "@/lib/modules";
 /**
  * The pages that exist without a module declaring them, and what they are called.
  *
- * People is the app's own page, true of every event whatever its type. The itinerary is The Plan's
+ * People is the app's own page, true of every event whatever its type. The itinerary is the plan's
  * artifact: no tab, reached by the Print button, and still a page with a name — a printed itinerary
  * headed only with the event's name would lose the one word that says what it is.
  */

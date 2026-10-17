@@ -6,9 +6,9 @@ import { tripFor } from "@/lib/planner/fromEvent";
 import { eventMetadata } from "@/lib/planner/meta";
 import { moduleFor } from "@/lib/modules";
 
-// The itinerary: what The Plan becomes at the end.
+// The itinerary: what the plan becomes at the end.
 //
-// There is no tab for this page, on purpose. The Plan is where the trip is arranged and the Days
+// There is no tab for this page, on purpose. the plan is where the trip is arranged and the Days
 // page is where its words and prices are written; this is the artifact that comes out — a read-only
 // view, and one that is readable WHENEVER. Nothing holds it back: a plan is a plan while it is being
 // moved, and this is that plan said in order, so there is no ceremony to pass before reading it.

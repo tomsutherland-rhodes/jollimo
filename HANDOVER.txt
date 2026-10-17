@@ -111,7 +111,7 @@ WHAT LANDED, 8-11 OCTOBER
 The rebuild, in the order it happened:
 
   0d243a2  The travel planner's engine, in TypeScript, proven against the prototype
-  4a061ff  The planner has a face: five pages, on the app's skin
+  4a061ff  the planner has a face: five pages, on the app's skin
   b7a0257  Making a trip is now one command, and the folder check is real
   a408a13  The door and the hub: register, land on your events, open one
   dd7cc28  The set of event types is empty, on purpose
@@ -126,13 +126,13 @@ Getting in - and every live sign-in link was dead:
   64c9574  The middleware was eating the sign-in callback, and a refused redirect is now survivable
   418fbc7  Ask the deployment where it thinks it lives
 
-The plan and the money:
+the plan and the money:
 
   473e151  Collaborators: somebody else can work on your event
   198b2a6  An event's currency can be chosen, and there are ten to choose from
   6aadbb9  A cost is paid by each of you, or once between you
   966cebc  A cost can be for some of you, and the plan knows who is coming
-  4033491  The plan as blocks: a tray, four rows a day, and one move
+  4033491  the plan as blocks: a tray, four rows a day, and one move
   1eb4aa1  Dragging a block, on top of the forms that already move it
   c4dae4c  A browser on the board, and the two bugs it found
   24a2ecc  A name can be put on a block, and the money follows it
@@ -151,7 +151,7 @@ The people:
 The shape of the thing:
 
   d291d90  The first question is who it is for, and it changes what the event means
-  b0f9d23  The planner's stylesheet was only loading on an event's pages, and "1 days"
+  b0f9d23  the planner's stylesheet was only loading on an event's pages, and "1 days"
   d1439bb  The front door lands where the next action is, and a stranger can read a plan
   3cfc492  Jollimo is a planning tool, and the plan works on a phone
   8810b15  PRODUCT.md says planning engine, and that ceremony gating the output is a bug
@@ -209,7 +209,7 @@ NEVER counted as unowned, because a room has no owner in the engine; the board c
 so does this, and tests/cockpit.test.ts asserts it rather than trusting it.
 
 WHAT IT IS NOT. No money (that is per event, and the budget page does it properly). Nothing to press
-but links: this page READS and The Plan writes. No state but the url, so the page cannot disagree with
+but links: this page READS and the plan writes. No state but the url, so the page cannot disagree with
 a link somebody was sent.
 
 TESTS. 47 new, and tests/front-page.test.ts retired with the page it tested: tests/cockpit.test.ts
@@ -269,16 +269,16 @@ because it is deliberate and PRODUCT.md was amended to say so rather than the co
 ~22 test-only exports stay; and the 17 unused tables stay, because dropping tables is not a same-day
 decision.
 
-THE PLAN AND THE DAYS PAGE BECAME ONE PAGE, later on the 17th, because two doors to one object is a tax
+the plan AND THE DAYS PAGE BECAME ONE PAGE, later on the 17th, because two doors to one object is a tax
 on every edit. Both wrote the plan and overlapped almost totally: the board wrote a block's day, slot,
 time, owner and scope; the editor wrote its time, slot, label, detail, cost, kind and basis AND the
 event's own name, dates, place and currency, through saveDay() — which took a whole day from one form and
 read its blocks out of arrays by POSITION. That positional array is why the merge could not be a page
-move: on The Plan every block is its own row in its own form, so there are no positions to agree about.
+move: on the plan every block is its own row in its own form, so there are no positions to agree about.
 The writes were split first (saveDayFields, saveBlock, addBlock, each changing only what its form
 carries), and the page was built on them.
 
-What The Plan holds now: the event itself (name, dates, where, currency — saving the dates re-fits the
+What the plan holds now: the event itself (name, dates, where, currency — saving the dates re-fits the
 plan, because the length of the trip is the number of days); each day's own words behind one disclosure;
 each block's fields behind its own; "add a thing", which arrives with its fields open; "another day" and
 "take day N off". Drag, move, time, owner, who's in, the tray and undo are untouched. The grid stays: it
@@ -313,9 +313,9 @@ describes itself next to its own code (src/lib/planner/module.ts, src/lib/party/
 src/lib/bbq/module.ts): a key, a name, a one-line blurb, its pages, and what a new event of its type
 starts as. An event belongs to exactly one type, and the type decides what that event's pages are.
 
-  Travel    Overview - Budget - Packing - The Plan - Days
+  Travel    Overview - Budget - Packing - the plan - Days
             Lisbon & Porto is the model, and the template is its shape rather than its content.
-  Party     Overview - Budget - The Plan - Days - Guests
+  Party     Overview - Budget - the plan - Days - Guests
             NO PACKING, deliberately: a party has no packing list, and /e/[party]/packing is a
             404 rather than an empty page. That is the whole of "a module is a lens" in one line.
   BBQ       The same five pages as the party, and it needed nothing new: not a page, not a word,
@@ -323,7 +323,7 @@ starts as. An event belongs to exactly one type, and the type decides what that 
             much was the engine, and the answer is that almost all of it was the engine.
 
 People is the app's page, not a module's (EVENT_TABS in modules.ts). The itinerary is travel's
-read-only artifact with no tab, reached from The Plan. Guests and roles live in the ENGINE
+read-only artifact with no tab, reached from the plan. Guests and roles live in the ENGINE
 (pack.guests, pack.roles, both in planner/types.ts); the module only decides whether it shows them.
 
 Routes      / (the calendar - the cockpit)  /login  /auth/callback  /start (create)
