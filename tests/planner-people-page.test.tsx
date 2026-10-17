@@ -34,7 +34,6 @@ vi.mock("@/lib/store", () => ({
 vi.mock("@/lib/members", () => ({
   membersOf: async () => h.members,
   ownerForEvent: async () => ({ name: "Tom", email: "tom@example.com" }),
-  joinLink: async () => "https://jollimo.example/join?token_hash=abc&type=magiclink&next=%2Fe%2Fe1",
   normaliseEmail: (email: unknown) => String(email ?? "").trim().toLowerCase(),
   looksLikeEmail: (value: unknown) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value ?? "").trim()),
   inviteMember: async () => ({}),
@@ -151,8 +150,9 @@ describe("the people page", () => {
     // the thing to count is the id, not the words.)
     expect(shown).toContain("On the event");
     expect(shown).not.toContain("put-on-event-");
-    // And the member row offers her link again, any time.
-    expect(shown).toContain("Show their link");
+    // And the member row offers no link at all: there is nothing on this page to hand over that would
+    // let somebody sign in as her. The card below says how she gets in.
+    expect(shown).not.toContain("Show their link");
     h.members = [];
   });
 
@@ -240,7 +240,7 @@ describe("the people page", () => {
     expect(shown).toContain("On Chief of the tongs");
   });
 
-  it("shows the invitation as a square code and a link, for whoever was just added", async () => {
+  it("says the address is on the event, and hands over no credential", async () => {
     h.members = [
       {
         id: "m1",
@@ -256,11 +256,18 @@ describe("the people page", () => {
       },
     ];
     const shown = await render(PLAN, { invited: "m1" });
+
     expect(shown).toContain("Sage is on the event");
-    // The square code, drawn by the real generator: an svg with something in it.
-    expect(shown).toContain("<svg");
-    expect(shown).toContain("jollimo.example/join");
-    expect(shown).toContain("Hold the square up to their phone");
+    // How somebody with that address gets in.
+    expect(shown).toContain("sage@example.com");
+    expect(shown).toContain("jollimo.com");
+
+    // And nothing that could sign anybody in: no token hash, no join url, no square code, no link on
+    // the row. This is the whole of the fix — the card used to hold a real Supabase credential.
+    expect(shown).not.toContain("token_hash");
+    expect(shown).not.toContain("/join?");
+    expect(shown).not.toContain("Show their link");
+    expect(shown).not.toContain("Hold the square up");
     h.members = [];
   });
 

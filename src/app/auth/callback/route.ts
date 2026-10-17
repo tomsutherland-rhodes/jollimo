@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { supabaseServer, sessionForUser } from "@/lib/auth";
+import { safeNext } from "@/lib/url";
 
 // Back from an email link that Supabase sent itself. Trade the code for a session.
 //
@@ -20,8 +21,11 @@ export async function GET(req: NextRequest) {
   // matches the redirect address exactly, and one extra character makes it send the email to its own
   // Site URL instead. The query is still read if it is there — an old link in somebody's inbox
   // should still work — but nothing new puts one there.
-  const asked = url.searchParams.get("next") ?? (remembered && remembered.startsWith("/") ? remembered : "/");
-  const next = asked.startsWith("/") ? asked : "/";
+  //
+  // Both halves go through safeNext(): a remembered cookie is still a value somebody could have set,
+  // and "//evil.com" passes a startsWith("/") check.
+  const asked = url.searchParams.get("next") ?? remembered ?? null;
+  const next = safeNext(asked, url.origin);
   if (remembered) jar.delete("jollimo_next");
 
   const again = (why: string) =>

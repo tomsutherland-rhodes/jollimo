@@ -48,3 +48,33 @@ export function isLocalhost(url: string): boolean {
 export function emailRedirectUrl(): string {
   return `${appUrl()}/auth/callback`;
 }
+
+/**
+ * Where it is safe to send somebody next: one of our own paths, or "/".
+ *
+ * `startsWith("/")` is NOT this check, and the gap has a name. "//evil.com" starts with a slash and
+ * `new URL()` reads it as another site; "/\evil.com" is normalised to the same thing by every browser.
+ * So the only reliable question is whether the answer is still on our own origin, and it is asked by
+ * resolving the value against one — which also throws away anything that is not a path at all: a whole
+ * url, a `javascript:` scheme, a broken encoding.
+ *
+ * The answer is always a PATH, never a url, so a caller can put it in a redirect, a cookie or a query
+ * string without having to think about which. Callers pass their own origin as the yardstick; the
+ * default exists so that a test can ask without one.
+ */
+export function safeNext(value: string | null | undefined, origin = "https://app.invalid"): string {
+  const raw = String(value ?? "").trim();
+  if (!raw) return "/";
+
+  try {
+    const base = new URL(origin);
+    const resolved = new URL(raw, base);
+    // A different origin is another site, however it was spelled.
+    if (resolved.origin !== base.origin) return "/";
+    // And the answer never carries credentials, whatever the input tried.
+    const path = `${resolved.pathname}${resolved.search}${resolved.hash}`;
+    return path.startsWith("/") ? path : "/";
+  } catch {
+    return "/";
+  }
+}

@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { EventTabs } from "@/components/planner/EventTabs";
 import { openEvent } from "@/lib/events";
-import { joinLink, looksLikeEmail, membersOf, normaliseEmail, ownerForEvent } from "@/lib/members";
-import { eventPath, moduleFor } from "@/lib/modules";
+import { looksLikeEmail, membersOf, normaliseEmail, ownerForEvent } from "@/lib/members";
+import { moduleFor } from "@/lib/modules";
 import { eventMetadata } from "@/lib/planner/meta";
 import { openForEdit, EDIT_SURFACE } from "@/lib/planner/edit";
 import { pressPath } from "@/lib/planner/press";
 import { ROLE_LABELS, roleList, rolesHeldBy } from "@/lib/planner/roles";
 import { groupMembers, rosterFor } from "@/lib/planner/sets";
-import { qrSvg } from "@/lib/qr";
 import { addGroup, addPerson, invite, inviteFromRoster, remove, removeGroup, saveRoster } from "./actions";
 
 // The people page — one page, four cards, in answering order: who is coming, who is on what, how the
@@ -88,11 +86,10 @@ export default async function PeoplePage({
       .map((person) => person.id),
   );
 
-  // The link for whoever was just added — or whose link was asked for — made here rather than in
-  // the action so that a failure to make one cannot lose the membership. See lib/members.ts.
+  // Whoever was just added, or whose row was asked about. This page keeps NO LINK to hand over —
+  // see the card below and lib/members.ts: what used to be here was a Supabase sign-in link, which
+  // meant anybody on the event could mint a session for any address they typed.
   const justAdded = invited ? members.find((person) => person.id === invited) : null;
-  const link = justAdded ? await joinLink(event.id, justAdded.email) : null;
-  const code = link ? await qrSvg(link) : null;
 
   return (
     <>
@@ -109,47 +106,20 @@ export default async function PeoplePage({
 
         {justAdded ? (
           <section className="card mb-8" style={{ borderColor: "var(--color-accent)" }}>
-            <h2 className="display-md text-2xl mb-2">
-              {justAdded.name} is on the event{link ? "" : " — but the link could not be made"}
-            </h2>
+            <h2 className="display-md text-2xl mb-2">{justAdded.name} is on the event</h2>
 
-            {link ? (
-              <div style={{ display: "flex", gap: "1.6rem", flexWrap: "wrap", alignItems: "flex-start" }}>
-                {code ? (
-                  <div
-                    style={{ flex: "0 0 auto", width: 176, height: 176 }}
-                    aria-label={`The square code for ${justAdded.name}'s link`}
-                    role="img"
-                    dangerouslySetInnerHTML={{ __html: code }}
-                  />
-                ) : null}
-                <div style={{ flex: "1 1 260px", minWidth: 0 }}>
-                  <p className="text-ink-soft mb-3" style={{ maxWidth: "38rem" }}>
-                    Hold the square up to their phone and let them scan it — that is the whole
-                    invitation. Or send them the link under it.
-                  </p>
-                  <input
-                    className="field"
-                    readOnly
-                    defaultValue={link}
-                    aria-label={`The link to send ${justAdded.name}`}
-                    style={{ fontFamily: "ui-monospace, monospace", fontSize: "0.82rem" }}
-                  />
-                  <p className="text-sm text-muted mt-3" style={{ maxWidth: "38rem" }}>
-                    It works in whatever browser it is opened in, including a phone, and it is good
-                    until it is used once. <strong>Jollimo cannot email it for you yet</strong> — there
-                    is no mail service wired up, which is why this is a link to hand over rather
-                    than a button that sends it.
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <p className="text-ink-soft">
-                {justAdded.email} is on the event, so they will see it as soon as they sign in with
-                that address. Making their personal link failed — reload this page and it will be
-                tried again.
-              </p>
-            )}
+            <p className="text-ink-soft mb-3" style={{ maxWidth: "38rem" }}>
+              Their address is on it, so the whole plan is theirs the moment they sign in with it. Tell
+              them to go to <strong>jollimo.com</strong>, type <strong>{justAdded.email}</strong>, and
+              press the link Jollimo emails them.
+            </p>
+
+            <p className="text-sm text-muted m-0" style={{ maxWidth: "38rem" }}>
+              There is no mail service wired up yet, so Jollimo cannot send the invitation itself — the
+              sign-in link goes to their inbox and nowhere else. <strong>This page keeps no link to
+              hand over, on purpose:</strong> a link that signs somebody in is a link that can be used
+              as them.
+            </p>
           </section>
         ) : null}
 
@@ -492,12 +462,6 @@ export default async function PeoplePage({
                 <span className="pl-badge">{person.userId ? "Signed in" : "Invited"}</span>
                 <span className="font-semibold">{person.name}</span>
                 <span className="text-sm text-muted">{person.email}</span>
-                <Link
-                  className="text-sm text-muted hover:text-ink"
-                  href={`${eventPath(event.id, "people")}?invited=${person.id}`}
-                >
-                  Show their link
-                </Link>
                 <form action={remove} className="ml-auto">
                   <input type="hidden" name="eventId" value={event.id} />
                   <input type="hidden" name="personId" value={person.id} />
@@ -516,8 +480,9 @@ export default async function PeoplePage({
           <div className="rule-top mt-6 pt-6">
             <h3 className="display-md text-2xl mb-2">Add somebody</h3>
             <p className="text-ink-soft mb-4" style={{ maxWidth: "38rem" }}>
-              They do not need an account. Type the address they will use, and you will get a link
-              and a square code to hand over.
+              They do not need an account of their own made by you: type the address they will use, and
+              the whole plan is theirs the moment they sign in with it. Jollimo sends the sign-in link
+              to that inbox, so nothing has to be handed over by hand.
             </p>
 
             <form action={invite} className="flex gap-3 flex-wrap items-end">

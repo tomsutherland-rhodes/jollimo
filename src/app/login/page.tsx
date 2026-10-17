@@ -3,7 +3,7 @@ import { Logo } from "@/components/Logo";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { getSession, supabaseServer } from "@/lib/auth";
-import { emailRedirectUrl } from "@/lib/url";
+import { emailRedirectUrl, safeNext } from "@/lib/url";
 import { Why } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
@@ -24,10 +24,12 @@ const MESSAGES: Record<string, string> = {
 async function sendLink(formData: FormData) {
   "use server";
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const next = String(formData.get("next") ?? "/");
+  // Where to land after the link is pressed. Kept in a cookie because the link itself must match the
+  // allowed address exactly. Sanitised on the way IN rather than on the way out: a cookie is still a
+  // value somebody could have set, and "//evil.com" passes a startsWith("/") check.
+  const next = safeNext(String(formData.get("next") ?? "/"));
   if (!email) redirect(`/login?err=email&next=${encodeURIComponent(next)}`);
-  // Where to land after the link is pressed. Kept in a cookie because the link itself must match the allowed address exactly.
-  if (next.startsWith("/") && next !== "/") {
+  if (next !== "/") {
     const jar = await cookies();
     jar.set("jollimo_next", next, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 });
   }
@@ -44,9 +46,9 @@ async function sendLink(formData: FormData) {
 
 export default async function Login({ searchParams }: { searchParams: Promise<{ sent?: string; err?: string; next?: string }> }) {
   const { sent, err, next } = await searchParams;
-  const safeNext = next && next.startsWith("/") ? next : "/";
+  const safe = safeNext(next);
   const session = await getSession();
-  if (session) redirect(safeNext);
+  if (session) redirect(safe);
   return (
     <main className="min-h-screen px-6 md:px-20 py-16 max-w-6xl mx-auto w-full"><div className="max-w-xl">
       <Logo />
@@ -54,12 +56,12 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
       {sent ? (
         <div className="flex flex-col gap-3">
           <p className="text-2xl leading-relaxed">Now open your email. Press the link in the one from Jollimo.</p>
-          <p className="text-lg text-ink-soft">Sent to {sent}. <Link href={`/login?next=${encodeURIComponent(safeNext)}`}>Wrong address?</Link></p>
+          <p className="text-lg text-ink-soft">Sent to {sent}. <Link href={`/login?next=${encodeURIComponent(safe)}`}>Wrong address?</Link></p>
           <Why label="Nothing arrived?">Wait two minutes. Look in junk or spam. Still nothing? Go back and type the address again, slowly.</Why>
         </div>
       ) : (
         <form action={sendLink} className="flex flex-col gap-3">
-          <input type="hidden" name="next" value={safeNext} />
+          <input type="hidden" name="next" value={safe} />
           <label className="label text-base" htmlFor="email">Type your email address</label>
           <input id="email" name="email" type="email" required className="field text-xl py-4" autoComplete="email" placeholder="you@example.com" autoFocus />
           {err ? (

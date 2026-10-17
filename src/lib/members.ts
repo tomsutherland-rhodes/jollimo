@@ -1,6 +1,4 @@
-import { supabaseAdmin } from "@/lib/auth";
 import { getStore, newId, now, type Person } from "@/lib/store";
-import { appUrl } from "@/lib/url";
 
 // Who else is working on an event.
 //
@@ -111,40 +109,6 @@ export async function removeMember(eventId: string, personId: string): Promise<b
   if (!person) return false;
   await store.remove("people", personId);
   return true;
-}
-
-/**
- * The link to send somebody, so that pressing it signs them in and lands them on the event.
- *
- * A token hash rather than a code. A code needs the verifier cookie that only the browser which
- * asked for it has, and the whole point of an invitation is that the person pressing it is
- * somewhere else — a different browser, a phone, a link pasted into WeChat. This is the reason
- * invitations do not go through /auth/callback.
- *
- * Returns null rather than throwing: failing to make a link should not lose the membership that was
- * just created. The link can be made again. There are two ways to fail and both are the same answer —
- * the call came back with an error, and the call could not be made at all.
- */
-export async function joinLink(eventId: string, rawEmail: string): Promise<string | null> {
-  const email = normaliseEmail(rawEmail);
-
-  // AND IT RETURNS NULL WHEN THE MAKING ITSELF FAILS, which is a promise this function could not
-  // keep while supabaseAdmin() was called outside a try. That call THROWS when the deployment has no
-  // admin keys — which is every deployment running the in-memory store, including the browser suite —
-  // so the People page crashed on the render that was supposed to say "the link could not be made"
-  // instead of saying it. The page has carried that copy all along; this is the half that made it
-  // reachable, and the membership is written before this is called either way.
-  try {
-    const { data, error } = await supabaseAdmin().auth.admin.generateLink({ type: "magiclink", email });
-    const token = data?.properties?.hashed_token;
-    if (error || !token) return null;
-
-    const next = encodeURIComponent(`/e/${eventId}`);
-    return `${appUrl()}/join?token_hash=${encodeURIComponent(token)}&type=magiclink&next=${next}`;
-  } catch {
-    // No admin keys, or a Supabase that could not be reached. Neither is the membership's problem.
-    return null;
-  }
 }
 
 /**

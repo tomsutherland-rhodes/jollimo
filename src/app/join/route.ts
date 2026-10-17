@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { sessionForUser, supabaseServer } from "@/lib/auth";
 import { claimInvitations } from "@/lib/members";
+import { safeNext } from "@/lib/url";
 
 // Pressing an invitation.
 //
@@ -16,7 +17,8 @@ export async function GET(req: NextRequest) {
   const type = url.searchParams.get("type") ?? "magiclink";
 
   const asked = url.searchParams.get("next") ?? "/events";
-  const next = asked.startsWith("/") ? asked : "/events";
+  // A same-origin check rather than a startsWith: "//evil.com" starts with a slash. See safeNext().
+  const next = safeNext(asked, url.origin);
 
   if (!token) return NextResponse.redirect(new URL("/login?err=link", url.origin));
 

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { safeNext } from "@/lib/url";
 
 // Keeps the Supabase session fresh on every request, and tells the app which page was asked for.
 //
@@ -62,9 +63,10 @@ function recoveryRedirect(req: NextRequest): NextResponse | null {
   const code = q.get("code");
   if (!code) return null;
 
-  const next = q.get("next");
-  // Only ever our own paths, never a whole url: an open redirect is a gift to a phishing email.
-  const to = next && next.startsWith("/") ? `&next=${encodeURIComponent(next)}` : "";
+  // Our own path or nothing: "//evil.com" starts with a slash, so this is a same-origin check and not
+  // a startsWith. See safeNext().
+  const next = safeNext(q.get("next"), req.nextUrl.origin);
+  const to = next === "/" ? "" : `&next=${encodeURIComponent(next)}`;
   return NextResponse.redirect(new URL(`/auth/callback?code=${encodeURIComponent(code)}${to}`, req.url));
 }
 

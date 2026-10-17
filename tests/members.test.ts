@@ -71,7 +71,7 @@ vi.mock("@/lib/auth", () => ({
 }));
 
 const { eventFor } = await import("@/lib/events");
-const { claimInvitations, inviteMember, joinLink, looksLikeEmail, membersOf, membership, removeMember } =
+const { claimInvitations, inviteMember, looksLikeEmail, membersOf, membership, removeMember } =
   await import("@/lib/members");
 
 const EVENT = {
@@ -222,34 +222,10 @@ describe("taking somebody off", () => {
   });
 });
 
-/* ------------------------------------------------------------------- the link */
-
-describe("the link to send them", () => {
-  it("is a token hash, so it works in whichever browser opens it", async () => {
-    const link = await joinLink("e1", "sam@example.com");
-    // A code would need the verifier cookie of the browser that asked, which is never the browser
-    // that opens an invitation. So: a token hash, and the address of a route that verifies it.
-    expect(link).toContain("/join?token_hash=");
-    expect(link).toContain("type=magiclink");
-    expect(link).toContain(encodeURIComponent("/e/e1"));
-    expect(link).not.toContain("code=");
-  });
-
-  it("is nothing rather than a crash when no link can be made at all", async () => {
-    // Two ways for the making to fail and one answer for both. A deployment with no admin keys is a
-    // deployment that cannot make a link — supabaseAdmin() THROWS for it — and the People page has
-    // carried the words for "the link could not be made" all along. Letting the throw out took the
-    // whole render down instead, on the page somebody lands on the moment they are put on the event,
-    // and lost them the membership's own screen rather than the link. The membership is written
-    // before this is called: a link can be made again, a page that cannot render cannot.
-    h.admin = "missing";
-    expect(await joinLink("e1", "sam@example.com")).toBeNull();
-
-    // And the call failing on the way out is the same answer, not a different one.
-    h.admin = "unreachable";
-    expect(await joinLink("e1", "sam@example.com")).toBeNull();
-  });
-});
+/* There is no "the link to send them" any more, and its absence is the point: joinLink() used to mint
+   a real Supabase sign-in link for an address and hand it to whoever was looking at the page, which
+   made "invite" a way to sign in as somebody. What an invitation is now is the address on the event,
+   and the person signs in with it themselves. */
 
 describe("claiming what was waiting", () => {
   it("binds only this address's unclaimed invitations", async () => {
