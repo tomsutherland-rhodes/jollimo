@@ -53,19 +53,55 @@ export interface PressIdentity {
 }
 
 /**
+ * A signed payload, as a link-safe token — or null when this deployment has no secret to sign with.
+ *
+ * Exported because the app has more than one thing that is "a signed claim about one person, answerable
+ * without an account": a traveller's press, and a guest's RSVP. They share the signer and the secret, so
+ * there is one place that decides what a key is, and one place to rotate.
+ */
+export function signPayload(payload: string): string | null {
+  const key = secret();
+  if (!key || !payload) return null;
+  const encoded = Buffer.from(payload, "utf8").toString("base64url");
+  return `${encoded}.${sign(encoded, key)}`;
+}
+
+/**
+ * The payload a token carries, or null when it does not verify.
+ *
+ * A token that does not verify, that is malformed, or that was signed with a different secret is null —
+ * the caller shows the same "this link is not ours" answer for all three, because the difference between
+ * a wrong signature and a stale one is not the reader's problem.
+ */
+export function readPayload(token: string | null | undefined): string | null {
+  const key = secret();
+  const raw = (token ?? "").trim();
+  if (!key || !raw.includes(".")) return null;
+
+  const [payload, signature] = raw.split(".");
+  if (!payload || !signature) return null;
+
+  const expected = sign(payload, key);
+  const a = Buffer.from(signature, "utf8");
+  const b = Buffer.from(expected, "utf8");
+  // Length first: timingSafeEqual throws on a length mismatch, and a short forgery is still a forgery.
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+
+  return Buffer.from(payload, "base64url").toString("utf8");
+}
+
+/**
  * The link that answers for one person, or null when this deployment has no secret to sign with.
  *
  * Null rather than a throw: a page that cannot offer a link should say nothing about one, and a
  * production misconfiguration should not take the plan down with it.
  */
 export function pressToken(eventId: string, participantId: string): string | null {
-  const key = secret();
-  if (!key || !eventId || !participantId) return null;
+  if (!eventId || !participantId) return null;
 
   // The payload carries the identity in the clear, base64url'd. It is not a secret — it is the claim,
   // and the signature is what makes it one this app issued.
-  const payload = Buffer.from(`${eventId}:${participantId}`, "utf8").toString("base64url");
-  return `${payload}.${sign(payload, key)}`;
+  return signPayload(`${eventId}:${participantId}`);
 }
 
 /** Where a person's press lives. Null when there is no link to give. */
@@ -82,20 +118,16 @@ export function pressPath(eventId: string, participantId: string): string | null
  * difference between a wrong signature and a stale one is not the reader's problem.
  */
 export function readPressToken(token: string | null | undefined): PressIdentity | null {
-  const key = secret();
-  const raw = (token ?? "").trim();
-  if (!key || !raw.includes(".")) return null;
+  const payload = readPayload(token);
+  if (!payload) return null;
 
-  const [payload, signature] = raw.split(".");
-  if (!payload || !signature) return null;
+  // EXACTLY TWO PARTS. A guest's link is signed with the same key and carries a prefix, and without
+  // this guard a guest token handed to /you/ would parse as an event called "guest" — a lookup that
+  // fails, so nothing breaks, but a namespace that is only kept apart by luck is not kept apart.
+  const parts = payload.split(":");
+  if (parts.length !== 2) return null;
 
-  const expected = sign(payload, key);
-  const a = Buffer.from(signature, "utf8");
-  const b = Buffer.from(expected, "utf8");
-  // Length first: timingSafeEqual throws on a length mismatch, and a short forgery is still a forgery.
-  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
-
-  const [eventId, participantId] = Buffer.from(payload, "base64url").toString("utf8").split(":");
+  const [eventId, participantId] = parts;
   if (!eventId || !participantId) return null;
   return { eventId, participantId };
 }

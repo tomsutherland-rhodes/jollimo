@@ -323,9 +323,35 @@ at all and the copy says the true thing instead — sign in at jollimo.com with 
 JOLLIMO_DEV_MAIL=outbox is a fourth dev switch, set by playwright.config.ts: it answers "sent" with no
 provider and no network, so the invitation flow is tested end to end by a machine with no mail account.
 
-NOT DONE, deliberately: guest invitations (a guest has no account, so a guest letter needs the read-only
-link, which is the fee work); the receipt (there is no fee yet); and mail to anybody without an inbox,
-which is a fact about the world rather than about the app.
+NOT DONE, deliberately: the receipt (there is no fee yet), and mail to anybody without an inbox, which is
+a fact about the world rather than about the app.
+
+THE GUEST ACCOUNT PROBLEM, RESOLVED WITHOUT ACCOUNTS, the same evening. A guest is somebody who was asked
+to come: on a party that is forty people, most of whom will never want a login, and asking them to make
+one to say "yes, and I'm vegetarian" is how a guest list ends up in a group chat instead. So a guest gets
+a LINK. src/lib/planner/guestLink.ts signs `guest:<eventId>:<guestId>` with the same key as a traveller's
+press — the signer was lifted into press.ts as signPayload()/readPayload() so there is one place that
+decides what a key is — and readPressToken() now requires EXACTLY two parts, so a guest token handed to
+/you/ cannot parse as an event called "guest" and the two namespaces cannot bleed into each other.
+
+/rsvp/<token> is the page: public, noindex, the invitation's own facts (what, when, where, who it is from)
+and one question — coming, can't, not sure — plus anything the kitchen should know. answerGuest() is the
+SECOND place in the app that writes without a session, and the argument is the press link's: the token IS
+the authorisation, it names one event and one guest, and all it can do is write that guest's rsvp and note
+through savePlan(). The guest id comes out of the token, never out of the form, so an edited field cannot
+make the write about somebody else, and only that guest's row is rewritten.
+
+The guests page sends the whole list in one press ("Send to everybody with an address"), because inviting
+a party IS the list and forty presses would be a worse door than one. A guest without an address is
+counted and skipped rather than failing the send: an address on a guest row is optional on purpose, since
+a host knows plenty of names and not their inboxes. The note that used to say "nothing sends anything yet"
+is gone, because it is not true any more.
+
+The ceiling, written down because it is the point: a guest's link reads the invitation and writes one
+guest's answer. It cannot see the plan, the money, the running order or anybody else's answer, and it is
+not an account. Remaining: there is no read-only plan link for guests (that is the fee work), and a single
+guest's link cannot be revoked on its own — revoking means rotating the secret, which revokes them all,
+exactly as press.ts already says about its own.
 
 
 WHAT THE APP IS NOW

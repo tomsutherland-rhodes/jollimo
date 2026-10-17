@@ -132,6 +132,30 @@ test("adding a guest and answering moves the counts a host reads", async ({ page
   await expect(count(page, "heads")).toHaveText("3");
 });
 
+test("the invitations can be sent, and a guest with no address is counted rather than failing it", async ({ page }) => {
+  const id = await startParty(page, "Gran's 80th");
+  await page.goto(`/e/${id}/guests`);
+
+  // One guest with an address, one with only a name — which is how a real list looks.
+  await page.getByRole("button", { name: "Add a guest" }).click();
+  await page.getByLabel("Guest 1, name").fill("Susan");
+  await page.getByLabel("Guest 1, email").fill("susan@example.com");
+  await page.locator('[data-guest="Guest 1"]').getByRole("button", { name: "Save", exact: true }).click();
+  await expect(guestRow(page, "Susan")).toBeVisible();
+
+  await page.getByRole("button", { name: "Add a guest" }).click();
+  await page.getByLabel("Guest 2, name").fill("Ben");
+  await page.locator('[data-guest="Guest 2"]').getByRole("button", { name: "Save", exact: true }).click();
+  await expect(guestRow(page, "Ben")).toBeVisible();
+
+  await page.getByRole("button", { name: "Send to everybody with an address" }).click();
+
+  // The dev outbox answers "sent"; the page reports what it did rather than assuming.
+  const said = page.locator("[data-guests-sent]");
+  await expect(said).toContainText("1 invitation sent");
+  await expect(said).toContainText("1 had no address");
+});
+
 test("the guest list fits a phone", async ({ page }) => {
   // The row is a seven-column grid with a ~720px minimum, and for a while there was no collapse rule
   // at all — the comment above the CSS claimed one. So this page scrolled sideways at 390px with both

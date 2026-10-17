@@ -1,8 +1,14 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { longDate } from "@/lib/dates";
+import { guestInvitationLetter } from "@/lib/invitation";
+import { sendMail } from "@/lib/mail";
+import { ownerForEvent } from "@/lib/members";
 import { openForEdit, savePlan } from "@/lib/planner/edit";
+import { guestPath } from "@/lib/planner/guestLink";
 import { guestsFromForm, guestsOf, newGuest } from "@/lib/planner/guests";
+import { appUrl } from "@/lib/url";
 
 // The guest list's writes, and the whole of them. The page is one form for the list and one form per
 // guest row, so what comes back is either the list or one person — and there is no per-field endpoint
@@ -32,6 +38,63 @@ import { guestsFromForm, guestsOf, newGuest } from "@/lib/planner/guests";
 // asked for. The People page's actions do the same.
 
 const guestsPage = (id: string) => `/e/${id}/guests`;
+
+/**
+ * Send the invitation to every guest with an address.
+ *
+ * ONE PRESS FOR THE LIST rather than one per row, because that is what inviting a party is: the list is
+ * the thing, and forty presses would be a worse door than one button. A guest without an address is
+ * counted and skipped rather than failing the send — an address on a guest row is optional on purpose,
+ * because a host knows plenty of people's names and not their inboxes.
+ *
+ * The letter is the guest one: it carries the invitation's own facts and a signed link that answers for
+ * that guest and nobody else (lib/planner/guestLink.ts). No account, no password, and no read of the
+ * plan — a guest answers, they do not join.
+ *
+ * It reports what happened rather than assuming: sent, failed, and how many had nowhere to go.
+ */
+export async function sendGuestInvitations(formData: FormData): Promise<void> {
+  const eventId = String(formData.get("eventId") ?? "");
+  const { event, pack } = await openForEdit(eventId, "guests");
+
+  const owner = await ownerForEvent(eventId);
+  const hostName = owner?.name?.trim() || "Your host";
+  const when = longDate(event.date);
+
+  let sent = 0;
+  let failed = 0;
+  let noAddress = 0;
+
+  for (const guest of guestsOf(pack)) {
+    if (!guest.email) {
+      noAddress += 1;
+      continue;
+    }
+
+    const path = guestPath(eventId, guest.id);
+    if (!path) {
+      failed += 1;
+      continue;
+    }
+
+    const result = await sendMail(
+      guestInvitationLetter({
+        to: guest.email,
+        guestName: guest.name,
+        eventName: event.name,
+        hostName,
+        when,
+        where: event.place,
+        link: `${appUrl()}${path}`,
+      }),
+    );
+
+    if (result.ok) sent += 1;
+    else failed += 1;
+  }
+
+  redirect(`${guestsPage(eventId)}?sent=${sent}&failed=${failed}&noAddress=${noAddress}#invitations`);
+}
 
 /**
  * The whole answer about one row.

@@ -5,7 +5,8 @@ import { guestCounts, guestsOf, plusOnesOf, rsvpOf } from "@/lib/planner/guests"
 import { eventMetadata } from "@/lib/planner/meta";
 import type { GuestRsvp } from "@/lib/planner/types";
 import { moduleFor } from "@/lib/modules";
-import { addGuest, removeGuest, saveGuests } from "./actions";
+import { mailReady } from "@/lib/mail";
+import { addGuest, removeGuest, saveGuests, sendGuestInvitations } from "./actions";
 
 // The guest list — the page a party has and a trip does not.
 //
@@ -67,8 +68,15 @@ const RSVP_ORDER: GuestRsvp[] = ["yes", "waiting", "no"];
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-export default async function GuestsPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function GuestsPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ sent?: string; failed?: string; noAddress?: string }>;
+}) {
   const { id } = await params;
+  const { sent, failed, noAddress } = await searchParams;
 
   // openForEdit() is the plan's door: the session, the event, the right to write it, and the stored
   // plan the forms address by position. The module answers for the surface, which is how a party and
@@ -149,6 +157,42 @@ export default async function GuestsPage({ params }: { params: Promise<{ id: str
             between the people on the People page, because that is who the money divides between.
             Guests never carry a share of anything.
           </p>
+        </section>
+
+        {/* THE INVITATION. A guest has no account, so the letter carries a signed link to a page that
+            answers for that one guest and nothing else — no sign-in, no plan, no money. One press for
+            the list: inviting a party IS the list, and forty presses would be a worse door than one. */}
+        <section className="card" id="invitations" style={{ marginBottom: "1.4rem" }}>
+          <h2 className="display-md text-2xl mb-1">Send the invitations</h2>
+          <p className="text-ink-soft mb-3" style={{ maxWidth: "40rem" }}>
+            Everybody with an address gets one letter: what it is, when, where, and a link that answers
+            for them. No account and no password — they say whether they are coming, and anything the
+            kitchen should know, and that is all the link can do.
+          </p>
+
+          <form action={sendGuestInvitations} className="flex gap-3 flex-wrap items-center">
+            <input type="hidden" name="eventId" value={event.id} />
+            <button className="btn btn-accent" type="submit" disabled={!mailReady()}>
+              Send to everybody with an address
+            </button>
+            <span className="text-sm text-muted" style={{ flex: "1 1 18rem" }}>
+              {mailReady()
+                ? "A guest without an address is skipped — an address is optional on this list, and a name is enough to invite somebody by hand."
+                : "Mail is not set up on this deployment, so nothing can be sent from here."}
+            </span>
+          </form>
+
+          {sent || failed || noAddress ? (
+            <p className="text-sm mt-3 mb-0" data-guests-sent={sent ?? "0"} role="status">
+              {Number(sent ?? 0) > 0 ? `${sent} ${Number(sent) === 1 ? "invitation" : "invitations"} sent. ` : "Nothing was sent. "}
+              {Number(failed ?? 0) > 0
+                ? `${failed} could not be sent — try again, and check the mail settings if it keeps failing. `
+                : ""}
+              {Number(noAddress ?? 0) > 0
+                ? `${noAddress} had no address on the list.`
+                : ""}
+            </p>
+          ) : null}
         </section>
 
         <section className="card" id="guests">
@@ -273,8 +317,9 @@ export default async function GuestsPage({ params }: { params: Promise<{ id: str
           </form>
 
           <p className="text-sm text-muted mt-3" style={{ maxWidth: "44rem" }}>
-            Emails are optional — they are for your own list, and nothing sends anything yet. A dietary
-            note is worth having: it is the one thing a caterer asks for that people forget to pass on.
+            Emails are optional: the invitation goes to the addresses on this list and skips the rest, so
+            a guest without one still belongs here. A dietary note is worth having — it is the one thing a
+            caterer asks for that people forget to pass on.
             Plus-ones are heads rather than guests:{" "}
             <strong>one name here can be three people to cook for</strong>, and the number above counts
             them.

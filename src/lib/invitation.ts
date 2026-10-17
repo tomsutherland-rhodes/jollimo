@@ -16,6 +16,55 @@ export interface Invitation {
   text: string;
 }
 
+/**
+ * The letter that asks a GUEST to come, and gives them somewhere to answer.
+ *
+ * A guest has no account and should not need one — that is the whole of the guest problem. So this
+ * letter carries the invitation's own facts (what, when, where, who it is from) and a link to a page
+ * that asks one question and records the answer. The link is signed and names one guest; it is not an
+ * account, and it cannot see the plan, the money or anybody else.
+ *
+ * `link` is handed in rather than built here, because building it is guestLink.ts's job and this file's
+ * job is only the words.
+ */
+export function guestInvitationLetter(input: {
+  to: string;
+  guestName: string;
+  eventName: string;
+  hostName: string;
+  when: string;
+  where: string;
+  link: string;
+}): Invitation {
+  const where = input.where.trim();
+
+  return {
+    to: input.to,
+    subject: `${input.hostName} invited you to ${input.eventName}`,
+    text: [
+      `${input.hostName} invited you to ${input.eventName}, on Jollimo.`,
+      ``,
+      `When: ${input.when}`,
+      ...(where ? [`Where: ${where}`] : []),
+      ``,
+      `Tell them whether you can come, and anything the kitchen should know:`,
+      input.link,
+      ``,
+      `No account and no password — the link is yours, and it answers for you alone.`,
+      ``,
+      `If you were not expecting this, ignore it and nothing happens.`,
+      ``,
+      `— Jollimo`,
+    ].join("\n"),
+  };
+}
+
+/**
+ * The letter that asks somebody to come and work on an event.
+ *
+ * The one that needs no credential at all: its link is the ordinary sign-in page, and the membership row
+ * waiting for that address is claimed when the person signs in with it. See the note at the top.
+ */
 export function invitationLetter(input: {
   eventId: string;
   eventName: string;
