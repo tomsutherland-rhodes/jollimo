@@ -131,3 +131,32 @@ test("adding a guest and answering moves the counts a host reads", async ({ page
   await expect(count(page, "waiting")).toHaveText("0");
   await expect(count(page, "heads")).toHaveText("3");
 });
+
+test("the guest list fits a phone", async ({ page }) => {
+  // The row is a seven-column grid with a ~720px minimum, and for a while there was no collapse rule
+  // at all — the comment above the CSS claimed one. So this page scrolled sideways at 390px with both
+  // of a row's buttons off the right edge, which is the worst possible thing to lose on a phone: the
+  // buttons are how a guest gets saved and how they get taken off.
+  const id = await startParty(page, "Gran's 80th");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/e/${id}/guests`);
+
+  await page.getByRole("button", { name: "Add a guest" }).click();
+  await page.getByLabel("Guest 1, name").fill("Susan");
+  await page.locator('[data-guest="Guest 1"]').getByRole("button", { name: "Save", exact: true }).click();
+  await expect(guestRow(page, "Susan")).toBeVisible();
+
+  // Every row inside the window, and the page itself not scrolling sideways.
+  const rows = page.locator(".pl-guest-row");
+  const count = await rows.count();
+  expect(count).toBeGreaterThan(0);
+  for (let i = 0; i < count; i += 1) {
+    const box = await rows.nth(i).boundingBox();
+    expect(box?.width ?? 0).toBeLessThanOrEqual(390);
+  }
+  const sideways = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(sideways).toBeLessThanOrEqual(0);
+
+  // And the row's own buttons are reachable, which is what the sideways scroll was hiding.
+  await expect(guestRow(page, "Susan").getByRole("button", { name: "Save", exact: true })).toBeVisible();
+});

@@ -116,12 +116,15 @@ test("a roster row's Remove takes that person off, and only that person", async 
 test("a person's way in can be taken off without touching the owner's own row", async ({ page }) => {
   await page.goto(PEOPLE);
   const access = accessCard(page);
-  const links = page.getByRole("link", { name: "Show their link" });
-  await expect(links).toHaveCount(1);
+  // One member, counted by the only control that names one now. The row used to offer "Show their
+  // link" as well; that link was a Supabase sign-in credential, and it is gone — which is the change
+  // this count is written against.
+  const removals = access.getByRole("button", { name: "Remove" });
+  await expect(removals).toHaveCount(1);
 
-  await access.getByRole("button", { name: "Remove" }).click();
+  await removals.first().click();
 
-  await expect(links).toHaveCount(0);
+  await expect(removals).toHaveCount(0);
   await expect(access).toContainText("It is just you");
   // The owner is not a membership and has no Remove of their own; the same card still names them.
   await expect(access).toContainText("Owner");
@@ -138,12 +141,16 @@ test("a roster row's own press puts that person on the event, and leaves the ros
   await put.click();
 
   // He is on the event, with the address his row already carried. This is the press that did nothing
-  // at all: the button named its row with `name="invite" value={person.id}`, React rewrote the name
-  // to encode the action, and the action was handed no invite at all. (The link itself cannot be made
-  // in this suite — no Supabase admin keys — which is why the heading is matched loosely: the page
-  // saying "the link could not be made" is the page working.)
-  await expect(page.getByRole("heading", { name: /^Tom is on the event/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Show their link" })).toHaveCount(2);
+  // at all once: the button named its row with `name="invite" value={person.id}`, React rewrote the
+  // name to encode the action, and the action was handed no invite.
+  await expect(page.getByRole("heading", { name: "Tom is on the event" })).toBeVisible();
+
+  // The card names him and says how he gets in — and offers NOTHING to hand over. This page used to
+  // print a sign-in link and a square code here, which meant anybody on the event could mint a session
+  // for any address they typed. Member rows are counted by their Remove buttons now.
+  const access = accessCard(page);
+  await expect(access.getByRole("button", { name: "Remove" })).toHaveCount(2);
+  await expect(page.getByRole("link", { name: "Show their link" })).toHaveCount(0);
 
   // And the money still divides between the same four: putting somebody on the event is about their
   // way in, not about who is coming.

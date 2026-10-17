@@ -63,7 +63,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
           data-theme-choice={o.key}
           aria-pressed={known && choice === o.key}
           title={o.key === "system" ? "Follow this device" : `${o.label} always`}
-          className={`rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
+          className={`rounded-full px-3 py-2 text-xs font-semibold transition-colors ${
             known && choice === o.key ? "bg-ink text-paper" : "text-muted hover:text-ink"
           }`}
         >
