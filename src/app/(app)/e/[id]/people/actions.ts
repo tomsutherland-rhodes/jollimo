@@ -1,11 +1,15 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { getSession } from "@/lib/auth";
 import { openEvent } from "@/lib/events";
-import { inviteMember, looksLikeEmail, normaliseEmail, removeMember } from "@/lib/members";
+import { invitationLetter } from "@/lib/invitation";
+import { sendMail } from "@/lib/mail";
+import { MEMBER_ROLE, inviteMember, looksLikeEmail, normaliseEmail, removeMember } from "@/lib/members";
 import { openForEdit, rosterFromForm, savePlan } from "@/lib/planner/edit";
 import { rolesFromForm, rolesOf } from "@/lib/planner/roles";
 import { newPerson, rosterFor, withGroup, withRoster, withoutGroup } from "@/lib/planner/sets";
+import { getStore } from "@/lib/store";
 
 // Everything about people, in one place: who is coming, how the money groups them, and who can
 // get in. The page holds the three cards; these are their writes.
@@ -21,10 +25,9 @@ const people = (id: string) => `/e/${id}/people`;
 /**
  * Ask somebody to help.
  *
- * Two steps that are really one: the address goes on the event, and a link is made for it. The link
- * is not sent from here — the app has no way to send email, and the person who wants them on the
- * event is better placed to hand it over anyway (see the page for why). It is made when the page
- * renders, so the address is on the event even if making the link fails.
+ * One step now: the address goes on the event. It used to also make a link here, which was a Supabase
+ * sign-in credential minted for any address and printed on the page — the worst bug this app has had.
+ * The link is gone; the letter below is what reaches them, and it carries no credential at all.
  */
 export async function invite(formData: FormData) {
   const eventId = String(formData.get("eventId") ?? "");
@@ -37,6 +40,43 @@ export async function invite(formData: FormData) {
 
   const person = await inviteMember(eventId, email, name);
   redirect(`${people(eventId)}?invited=${person.id}`);
+}
+
+/**
+ * Send somebody the invitation.
+ *
+ * ITS OWN ACTION, rather than part of invite(), because the two fail differently: an address can be on
+ * the event with the letter unsent, and that is a state a person has to be able to see and fix. Pressing
+ * it twice is harmless by design — the letter holds no credential and no expiry (see lib/invitation.ts),
+ * which matters because the first one landing in a spam folder is not rare.
+ *
+ * A row that is not this event's, or one with no address, sends nothing and says so: the lookup is by id
+ * AND event AND role, so an id from somewhere else cannot be used to mail a stranger on somebody else's
+ * list.
+ */
+export async function sendInvitation(formData: FormData) {
+  const eventId = String(formData.get("eventId") ?? "");
+  const personId = String(formData.get("personId") ?? "");
+
+  const { event } = await openEvent(eventId);
+
+  const store = await getStore();
+  const person = await store.findOne("people", { id: personId, eventId, role: MEMBER_ROLE });
+  // Two different nothings, said differently: a row that is not on this event at all (an id from
+  // somewhere else), and a row that is but has no address to write to.
+  if (!person) redirect(`${people(eventId)}?sent=nobody`);
+  if (!person.email) redirect(`${people(eventId)}?sent=no-address`);
+
+  // Named in the letter by the person who pressed the button, not by the owner: an invitation from a
+  // name the reader knows is the whole reason it gets opened.
+  const session = await getSession();
+  const sender = session?.account?.name?.trim() || session?.email || "Somebody";
+
+  const result = await sendMail(
+    invitationLetter({ eventId, eventName: event.name, organiser: sender, to: person.email }),
+  );
+
+  redirect(`${people(eventId)}?sent=${result.ok ? "yes" : result.why}`);
 }
 
 /** Take somebody off. Their work on the plan stays; only their way in goes. */

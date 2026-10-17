@@ -157,8 +157,7 @@ test("a roster row's own press puts that person on the event, and leaves the ros
   await expectRoster(page, ["Sage", "Tom", "Dev", "Ada"]);
 });
 
-test("with JavaScript off, the same press still puts them on the event", async ({ browser }) => {
-  const context = await browser.newContext({
+test("with JavaScript off, the same press still puts them on the event", async ({ browser }) => {  const context = await browser.newContext({
     javaScriptEnabled: false,
     baseURL: "http://localhost:3210",
     viewport: { width: 1600, height: 1200 },
@@ -174,5 +173,30 @@ test("with JavaScript off, the same press still puts them on the event", async (
   await expect(page.getByRole("heading", { name: /^Tom is on the event/ })).toBeVisible();
   await expectRoster(page, ["Sage", "Tom", "Dev", "Ada"]);
   await context.close();
+});
+
+test("an invitation can be sent, and the page says what happened", async ({ page }) => {
+  await page.goto(PEOPLE);
+
+  await page.locator("#email").fill("sam@example.com");
+  await page.locator("#name").fill("Sam");
+  await page.getByRole("button", { name: "Add them" }).click();
+
+  // The card for whoever was just added offers the letter — and still says, in as many words, that the
+  // page keeps no link to hand over.
+  await expect(page.getByRole("heading", { name: "Sam is on the event" })).toBeVisible();
+  await expect(page.locator("body")).toContainText("keeps no link to hand over");
+
+  await page.getByRole("button", { name: "Send them the invitation" }).click();
+
+  // The dev outbox answers "sent" in a test run, and the page reports the result the action came back
+  // with rather than assuming it worked.
+  await expect(page.locator('[data-sent="yes"]')).toBeVisible();
+
+  // And the row is still only an invitation: the send is offered again for that address, because a
+  // letter that landed in a spam folder is not rare and nothing in it expires. (Scoped to his row: the
+  // fixture already has one member waiting, so "the page has one send button" would be a fixture fact.)
+  const samsRow = page.locator("li", { hasText: "sam@example.com" });
+  await expect(samsRow.getByRole("button", { name: "Send the invitation" })).toHaveCount(1);
 });
 

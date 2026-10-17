@@ -49,6 +49,10 @@ export default defineConfig({
     env: {
       JOLLIMO_DEV_STORE: "memory",
       JOLLIMO_DEV_LOGIN: DEV_EMAIL,
+      // No provider in a test run and no network: the outbox answers "sent", so the invitation flow can
+      // be exercised end to end by a machine that has no mail account. Refused in a production build,
+      // like the store switch above it.
+      JOLLIMO_DEV_MAIL: "outbox",
       NEXT_PUBLIC_SUPABASE_URL: "",
       NEXT_PUBLIC_SUPABASE_ANON_KEY: "",
       SUPABASE_URL: "",

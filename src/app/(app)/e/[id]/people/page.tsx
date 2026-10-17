@@ -3,12 +3,13 @@ import { EventTabs } from "@/components/planner/EventTabs";
 import { openEvent } from "@/lib/events";
 import { looksLikeEmail, membersOf, normaliseEmail, ownerForEvent } from "@/lib/members";
 import { moduleFor } from "@/lib/modules";
+import { mailReady } from "@/lib/mail";
 import { eventMetadata } from "@/lib/planner/meta";
 import { canWrite, openForEdit } from "@/lib/planner/edit";
 import { pressPath } from "@/lib/planner/press";
 import { ROLE_LABELS, roleList, rolesHeldBy } from "@/lib/planner/roles";
 import { groupMembers, rosterFor } from "@/lib/planner/sets";
-import { addGroup, addPerson, invite, inviteFromRoster, remove, removeGroup, saveRoster } from "./actions";
+import { addGroup, addPerson, invite, inviteFromRoster, remove, removeGroup, saveRoster, sendInvitation } from "./actions";
 
 // The people page — one page, four cards, in answering order: who is coming, who is on what, how the
 // money groups them, and who can get in.
@@ -46,10 +47,10 @@ export default async function PeoplePage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ invited?: string; err?: string }>;
+  searchParams: Promise<{ invited?: string; err?: string; sent?: string }>;
 }) {
   const { id } = await params;
-  const { invited, err } = await searchParams;
+  const { invited, err, sent } = await searchParams;
 
   const { event } = await openEvent(id);
   const mod = moduleFor(event.module);
@@ -91,6 +92,17 @@ export default async function PeoplePage({
   // meant anybody on the event could mint a session for any address they typed.
   const justAdded = invited ? members.find((person) => person.id === invited) : null;
 
+  // What a send came back as, in the words the action's result justifies. `sent` is the query the action
+  // redirects with, so this is the page answering rather than a second story about what happened.
+  const SENT_WORDS: Record<string, string> = {
+    yes: "The invitation went. It carries no sign-in link — they sign in with the address it was sent to.",
+    "not-configured": "Mail is not set up on this deployment, so nothing was sent.",
+    refused: "The mail provider refused it — usually a key or a from-address. Nothing was sent.",
+    failed: "The mail provider could not be reached, so nothing was sent.",
+    "no-address": "That person has no address on the event, so there is nowhere to send it.",
+    nobody: "That person is not on this event, so nothing was sent.",
+  };
+
   return (
     <>
       <EventTabs event={event} mod={mod} current="people" />
@@ -104,6 +116,16 @@ export default async function PeoplePage({
             : "Who can get in. Everybody on this list can see the whole plan and change anything on it — there is no half-way version of being on it."}
         </p>
 
+        {sent ? (
+          <p
+            className={sent === "yes" ? "text-sm text-accent mb-4" : "text-sm text-late mb-4"}
+            data-sent={sent}
+            role="status"
+          >
+            {SENT_WORDS[sent] ?? "The invitation could not be sent."}
+          </p>
+        ) : null}
+
         {justAdded ? (
           <section className="card mb-8" style={{ borderColor: "var(--color-accent)" }}>
             <h2 className="display-md text-2xl mb-2">{justAdded.name} is on the event</h2>
@@ -115,11 +137,25 @@ export default async function PeoplePage({
             </p>
 
             <p className="text-sm text-muted m-0" style={{ maxWidth: "38rem" }}>
-              There is no mail service wired up yet, so Jollimo cannot send the invitation itself — the
-              sign-in link goes to their inbox and nowhere else. <strong>This page keeps no link to
-              hand over, on purpose:</strong> a link that signs somebody in is a link that can be used
-              as them.
+              <strong>This page keeps no link to hand over, on purpose:</strong> a link that signs
+              somebody in is a link that can be used as them. The letter does the handing over, and the
+              letter holds nothing worth stealing.
             </p>
+
+            <form action={sendInvitation} className="mt-4">
+              <input type="hidden" name="eventId" value={event.id} />
+              <input type="hidden" name="personId" value={justAdded.id} />
+              <button className="btn btn-accent" type="submit" disabled={!mailReady()}>
+                Send them the invitation
+              </button>
+            </form>
+
+            {mailReady() ? null : (
+              <p className="text-sm text-muted mt-2" style={{ maxWidth: "38rem" }}>
+                Mail is not set up on this deployment, so nothing can be sent from here — tell them to
+                sign in at jollimo.com with the address above.
+              </p>
+            )}
           </section>
         ) : null}
 
@@ -462,13 +498,27 @@ export default async function PeoplePage({
                 <span className="pl-badge">{person.userId ? "Signed in" : "Invited"}</span>
                 <span className="font-semibold">{person.name}</span>
                 <span className="text-sm text-muted">{person.email}</span>
-                <form action={remove} className="ml-auto">
-                  <input type="hidden" name="eventId" value={event.id} />
-                  <input type="hidden" name="personId" value={person.id} />
-                  <button className="btn btn-sm" type="submit">
-                    Remove
-                  </button>
-                </form>
+                <div className="ml-auto flex gap-2 items-center flex-wrap">
+                  {/* The letter that gets them in. Nothing secret in it, so it can be pressed again if
+                      the first one went to a spam folder — and it is offered only for somebody who has
+                      not signed in, because an invitation to somebody already here is noise. */}
+                  {!person.userId && mailReady() ? (
+                    <form action={sendInvitation}>
+                      <input type="hidden" name="eventId" value={event.id} />
+                      <input type="hidden" name="personId" value={person.id} />
+                      <button className="btn btn-sm" type="submit">
+                        Send the invitation
+                      </button>
+                    </form>
+                  ) : null}
+                  <form action={remove}>
+                    <input type="hidden" name="eventId" value={event.id} />
+                    <input type="hidden" name="personId" value={person.id} />
+                    <button className="btn btn-sm" type="submit">
+                      Remove
+                    </button>
+                  </form>
+                </div>
               </li>
             ))}
 
@@ -480,9 +530,11 @@ export default async function PeoplePage({
           <div className="rule-top mt-6 pt-6">
             <h3 className="display-md text-2xl mb-2">Add somebody</h3>
             <p className="text-ink-soft mb-4" style={{ maxWidth: "38rem" }}>
-              They do not need an account of their own made by you: type the address they will use, and
-              the whole plan is theirs the moment they sign in with it. Jollimo sends the sign-in link
-              to that inbox, so nothing has to be handed over by hand.
+              They do not need an account made by you: type the address they will use and the whole
+              plan is theirs the moment they sign in with it.{" "}
+              {mailReady()
+                ? "Jollimo emails them the invitation, and they sign in with that same address."
+                : "Mail is not set up on this deployment, so tell them to sign in at jollimo.com with that address — the plan is waiting for it."}
             </p>
 
             <form action={invite} className="flex gap-3 flex-wrap items-end">

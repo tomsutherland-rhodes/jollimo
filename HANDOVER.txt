@@ -300,6 +300,33 @@ genuinely needed, read and write with [System.IO.File]::ReadAllText/WriteAllText
 UTF8Encoding, and check the result decodes strictly. The other files were repaired byte by byte, and the
 stylesheet was restored from the commit before the damage and the one change re-applied.
 
+THE APP CAN SEND EMAIL, later on the 17th, which is the hole the security fix opened. src/lib/mail.ts is
+the one seam that talks to a provider: one POST of a Resend-shaped body (MAIL_API_URL is a setting, because
+Mailgun and Postmark differ only in the URL and the field names), MAIL_API_KEY and MAIL_FROM from the
+environment, and a RESULT rather than an exception — not-configured, refused (with the status), failed.
+It never throws, because an invitation that says "sent" when it was not is worse than one that says why.
+
+THE INVITATION CARRIES NO CREDENTIAL, and that is the design rather than a detail. The letter
+(lib/invitation.ts) links to /login?next=/e/<id>; the person signs in with the very address the invitation
+was sent to, and claimInvitations() binds the waiting people row to the account the moment a session is
+made. So there is nothing in the letter to steal, nothing to forward, nothing that expires — the worst a
+leaked copy can do is tell somebody the name of an event — and it can be sent again after a spam folder
+with no state to reset. That is the difference between this and the bug it replaced: the old link WAS the
+session, which is why it could only ever be handed over and must never have been shown.
+
+Sending is its own action (sendInvitation) rather than part of invite(), because an address can be on the
+event with the letter unsent, and that is a state somebody has to see and fix: the row says "Invited" with
+a Send the invitation button beside Remove, and the page reports what came back (sent / not configured /
+refused / failed / no address / not on this event). When mail is not configured the button is not offered
+at all and the copy says the true thing instead — sign in at jollimo.com with that address.
+
+JOLLIMO_DEV_MAIL=outbox is a fourth dev switch, set by playwright.config.ts: it answers "sent" with no
+provider and no network, so the invitation flow is tested end to end by a machine with no mail account.
+
+NOT DONE, deliberately: guest invitations (a guest has no account, so a guest letter needs the read-only
+link, which is the fee work); the receipt (there is no fee yet); and mail to anybody without an inbox,
+which is a fact about the world rather than about the app.
+
 
 WHAT THE APP IS NOW
 -------------------
