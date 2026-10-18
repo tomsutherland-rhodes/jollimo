@@ -4,7 +4,10 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { isDate } from "@/lib/dates";
 import { createEvent } from "@/lib/events";
+import { feeStateFor } from "@/lib/fee";
 import { moduleFor } from "@/lib/modules";
+import { createCheckout, paymentsReady } from "@/lib/payments";
+import { appUrl } from "@/lib/url";
 
 // Starting an event.
 //
@@ -36,6 +39,10 @@ export async function startEvent(formData: FormData) {
   if (!name) redirect("/start?err=name");
   if (!isDate(date)) redirect("/start?err=date");
 
+  // WHERE THE MONEY IS ASKED FOR. Read before the event exists, because the count is what decides whether
+  // this one is the free one — creating the row first would make every event the second event.
+  const fee = await feeStateFor(session.account.id);
+
   const event = await createEvent({
     accountId: session.account.id,
     name,
@@ -44,6 +51,23 @@ export async function startEvent(formData: FormData) {
     audience,
     headcount: Number.isFinite(headcount) ? Math.max(0, Math.min(100_000, headcount)) : 0,
   });
+
+  // The fee, if this is not the free one and this deployment can charge. The event is created first and the
+  // person is sent to pay for it by its id: an event that exists unpaid is recoverable (the webhook can
+  // arrive later, a human can see it), whereas a payment taken for an event that failed to create is not.
+  if (!fee.free && paymentsReady()) {
+    const checkout = await createCheckout({
+      eventId: event.id,
+      fee: fee.fee,
+      email: session.email,
+      successUrl: `${appUrl()}/e/${event.id}?paid=1`,
+      cancelUrl: `${appUrl()}/events?unpaid=${event.id}`,
+    });
+
+    // If checkout could not be started, the event is still there and the page says it is unbilled. Sending
+    // somebody to an error page after their event was created would be the worse outcome.
+    if (checkout.ok) redirect(checkout.url);
+  }
 
   redirect(`/e/${event.id}`);
 }

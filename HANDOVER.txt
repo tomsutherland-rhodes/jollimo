@@ -358,9 +358,50 @@ created unbilled." A gate that refused without a way to pay would lock an accoun
 which is a worse failure than an unbilled event. When the migration and the keys arrive, the same rule
 turns from a sentence into a charge, and the sentence is already in the right place.
 
-Still to confirm on the record: the NUMBERS in that list. S$50 is the anchor because the old product charged
+STILL TO CONFIRM on the record: the numbers in that list. S$50 is the anchor because the old product charged
 it, and the other nine are that anchor at the approximate rate on the day they were written down. They are
 one table in one file, so changing them is a decision somebody makes and a test that says so.
+
+STRIPE IS WIRED, the same evening, and the app needs only keys to charge. src/lib/payments.ts is the whole
+of it: createCheckout() posts one form-encoded Checkout Session (no SDK — the two shapes this app needs are
+small and stable, and a client library that breaks a server render is not a dependency worth having),
+verifySignature() reproduces Stripe's HMAC over the RAW body with a five-minute tolerance, and
+markEventPaid() writes paid_at, fee_session, fee_cents and fee_currency on the event and nothing else.
+createCheckout() carries the event id on client_reference_id and in metadata, because the session is the
+only thing Stripe hands back.
+
+THE WEBHOOK IS THE TRUTH, NOT THE REDIRECT. /api/stripe/webhook reads the body as text (a JSON round-trip
+changes key order and fails the signature), refuses an unsigned request with a 400 and refuses to run at all
+without STRIPE_WEBHOOK_SECRET, marks the event paid on checkout.session.completed and on
+async_payment_succeeded, and acknowledges every other event type with a 200 because a non-2xx makes Stripe
+retry for days. The redirect after paying only ever shows the event.
+
+ZERO-DECIMAL CURRENCIES are the bug that costs money: yen has no hundredth, so ¥5,500 is 5500 to Stripe and
+not 550000. unitAmount() holds the list explicitly, and the test asserts the exact number for JPY and SGD.
+
+THE FEE IS ASKED FOR AT CREATION, and the order is deliberate: the event is created first, then the person
+is sent to Stripe with the event's id. An event that exists unpaid is recoverable — the webhook can arrive
+later, and a human can see it. A payment taken for an event that failed to create is not. If checkout cannot
+start, the event is still there and the page says it is unbilled.
+
+0035_event_fee.sql also adds `events.rev`, which is the other half of what a big event needs. A plan write is
+read-modify-write of the whole data column, so two guests answering one invitation in the same second both
+succeed and the second silently discards the first. store.compareAndUpdate() filters the update by the
+fields the caller read, savePlan() takes an optional `expect: { rev }` and answers false when it lost the
+race, and answerGuest() — the one action with many simultaneous writers — reads, writes with the version,
+and retries twice before giving up. Without the column everything behaves exactly as it did before, which is
+why the migration can land whenever it lands.
+
+BEFORE IT CHARGES ANYBODY, four things: run supabase/migrations/0035_event_fee.sql; set STRIPE_SECRET_KEY
+and STRIPE_WEBHOOK_SECRET; point a Stripe webhook at /api/stripe/webhook for
+checkout.session.completed and checkout.session.async_payment_succeeded; and watch one test-mode payment end
+to end (the event's row should gain paid_at, fee_session and fee_cents). Until the keys are set the app says
+payments are not set up and creates the event unbilled, which is the honest failure rather than a gate nobody
+can pass.
+
+STILL NOT DONE on the money: nothing reads paid_at to gate anything yet. That was deliberate — the gate needs
+the "unpaid event" state to be visible, which is a product decision rather than a switch, and it is the next
+thing to build now that the charging exists.
 
 THE BLOCK FORM WAS COLLAPSED, the same evening, which is REVIEW #3's finding and the thing the merge made
 obvious: the merge left seven fields behind one tap, and seven fields is not a form somebody fills in on a

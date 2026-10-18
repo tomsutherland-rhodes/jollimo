@@ -45,13 +45,37 @@ export async function answerGuest(formData: FormData): Promise<void> {
 
   const diet = String(formData.get("diet") ?? "").trim().slice(0, 200);
 
-  // Only this guest's row is rewritten. The rest of the list is carried through untouched, because a
-  // guest answering their own invitation must not be able to disturb anybody else's.
-  const guests = (pack.guests ?? []).map((one) =>
-    one.id === guest.id ? { ...one, rsvp: answer, diet: diet || undefined } : one,
-  );
+  // THE ONE WRITE IN THE APP THAT HAS MANY SIMULTANEOUS WRITERS. A party of forty gets forty people
+  // opening this page in one evening, and each answer rewrites the whole plan — so two arriving at once
+  // would both read the same version and the second would silently discard the first. Read, write with the
+  // version, and if it lost the race read again and re-apply: this guest's answer is idempotent, so
+  // retrying it can only make the truth more true.
+  //
+  // Without a version (a database before migration 0035) it is the plain write, which is exactly the
+  // behaviour that was here before: no worse, and protected the moment the migration runs.
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const fresh = await store.findOne("events", { id: identity.eventId });
+    if (!fresh) redirect(rsvp(token));
 
-  await savePlan(identity.eventId, { ...pack, guests });
+    const current = storedPlan(toPlannerEvent(fresh));
+    const mine = (current.guests ?? []).find((one) => one.id === identity.guestId);
+    if (!mine) redirect(rsvp(token));
+
+    // Only this guest's row is rewritten. The rest of the list is carried through untouched, because a
+    // guest answering their own invitation must not be able to disturb anybody else's.
+    const guests = (current.guests ?? []).map((one) =>
+      one.id === mine.id ? { ...one, rsvp: answer, diet: diet || undefined } : one,
+    );
+
+    const rev = typeof fresh.rev === "number" ? fresh.rev : null;
+    const written = await savePlan(
+      identity.eventId,
+      { ...current, guests },
+      {},
+      rev === null ? undefined : { rev },
+    );
+    if (written) break;
+  }
 
   revalidatePath(rsvp(token));
   redirect(`${rsvp(token)}?saved=1#answer`);

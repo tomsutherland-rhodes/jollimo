@@ -111,6 +111,23 @@ export const memoryStore: Store = {
     return structuredClone(rows[at]) as never;
   },
 
+  async compareAndUpdate(table, id, patch, expect) {
+    const rows = db()[table] as { id: string }[];
+    const at = rows.findIndex((candidate) => candidate.id === id);
+    if (at === -1) return null as never;
+
+    // Every expected field has to still be what the caller read. A field the row does not carry cannot
+    // match, which is the honest answer: a caller comparing a version this row never had is not comparing
+    // the row it read.
+    const row = rows[at] as Record<string, unknown>;
+    for (const [key, wanted] of Object.entries(expect as Record<string, unknown>)) {
+      if (row[key] !== wanted) return null as never;
+    }
+
+    rows[at] = { ...rows[at], ...structuredClone(patch) } as never;
+    return structuredClone(rows[at]) as never;
+  },
+
   async remove(table, id) {
     const rows = db()[table] as { id: string }[];
     const at = rows.findIndex((candidate) => candidate.id === id);

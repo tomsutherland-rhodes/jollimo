@@ -112,7 +112,12 @@ export async function openForEdit(eventId: string, surface: EditSurface = "plan"
  * link, giving somebody a job, setting a time, the budget, the roster and the dates are all one press
  * back rather than a list of the ones somebody remembered to wire up.
  */
-export async function savePlan(eventId: string, pack: TripPack, patch: Partial<Event> = {}): Promise<void> {
+export async function savePlan(
+  eventId: string,
+  pack: TripPack,
+  patch: Partial<Event> = {},
+  expect?: { rev: number },
+): Promise<boolean> {
   // the plan IS CHECKED ON THE WAY IN, which it never was. validatePack() existed, was thorough, and
   // was called by thirty-seven tests and by nothing in the product — so every plan the app saved went
   // in unvalidated, and a bug in a form would have been written to the row and read back broken. The
@@ -127,13 +132,34 @@ export async function savePlan(eventId: string, pack: TripPack, patch: Partial<E
   const store = await getStore();
   const before = await store.get("events", eventId);
 
-  await store.update("events", eventId, {
+  // The version this write is making: one more than the row holds. Absent on a database that has not had
+  // migration 0035, which is why it is spread in conditionally rather than written as undefined.
+  const nextRev = typeof before?.rev === "number" ? before.rev + 1 : undefined;
+
+  const body: Partial<Event> = {
     data: pack,
     ...patch,
     // A row that has gone is not this write's business: there is nothing to keep, and the update
     // below is the store's to refuse.
     ...(before ? { undoPoint: undoPointFor(before) } : {}),
-  });
+    ...(nextRev === undefined ? {} : { rev: nextRev }),
+  };
+
+  // WITH A VERSION, A LOST RACE IS AN ANSWER RATHER THAN A SILENT OVERWRITE. Two guests answering one
+  // invitation in the same second both read the same rev; the first lands, the second is refused and the
+  // caller can read again and re-apply its one change. Without this the second write takes the first with
+  // it and nobody ever knows.
+  //
+  // The caller that cares passes the rev it read (the guest answer does); every other call site keeps
+  // last-one-wins until it is worth threading the version through, which is a signature change across
+  // forty actions rather than a bug in this one.
+  if (expect) {
+    const written = await store.compareAndUpdate("events", eventId, body, { rev: expect.rev });
+    return Boolean(written);
+  }
+
+  await store.update("events", eventId, body);
+  return true;
 }
 
 /**

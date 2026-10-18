@@ -15,7 +15,8 @@ import type { Account, Event, Person } from "./types";
 export const DEV_EMAIL = "board@jollimo.test";
 
 const ACCOUNT_ID = "11111111-1111-4111-8111-111111111111";
-const EVENT_ID = "22222222-2222-4222-8222-222222222222";
+/** Exported for the tests that have to name the fixture's event rather than find it. */
+export const EVENT_ID = "22222222-2222-4222-8222-222222222222";
 
 const TAKEN = "2026-10-01T09:00:00.000Z";
 
@@ -113,6 +114,9 @@ const EVENT: Event = {
   currency: "ZAR",
   hotWeather: false,
   data: PLAN,
+  // Migration 0035's token, so the suite exercises the compare-and-set path rather than the fallback. On a
+  // database without the column the field is absent and the app behaves as it did before.
+  rev: 0,
   publicToken: "dev-token",
   createdAt: TAKEN,
 };

@@ -76,6 +76,23 @@ export const supabaseStore: Store = {
     if (error) fail(table, error);
     return rowIn(data) as never;
   },
+
+  /**
+   * The compare-and-set write: the update is filtered by the fields the caller read, so a row that has
+   * moved on since answers with no rows rather than overwriting whatever is there now. `maybeSingle()` is
+   * what makes "nothing matched" an answer instead of an error — PostgREST's `single()` treats zero rows
+   * as a failure, and a lost race is not a failure, it is a lost race.
+   */
+  async compareAndUpdate(table, id, patch, expect) {
+    let query = sb().from(table).update(rowOut(patch as never)).eq("id", id);
+    for (const [column, value] of Object.entries(rowOut(expect as never))) {
+      query = query.eq(column, value as never);
+    }
+
+    const { data, error } = await query.select("*").maybeSingle();
+    if (error) fail(table, error);
+    return data ? (rowIn(data) as never) : (null as never);
+  },
   async remove(table, id) {
     const { error } = await sb().from(table).delete().eq("id", id);
     if (error) fail(table, error);

@@ -72,6 +72,28 @@ export interface Event {
    * business. planner/edit.ts writes and reads it as {data, endDate, headcount}.
    */
   undoPoint?: unknown | null;
+  /**
+   * When the per-event fee was paid. Migration 0035.
+   *
+   * ABSENT OR NULL MEANS UNPAID — the free event, and every event on a database that has not had the
+   * migration. Written by the Stripe webhook (lib/payments.ts) and by nothing else: a plan write must never
+   * be able to say an event was paid for.
+   */
+  paidAt?: string | null;
+  /** What was charged, in the smallest currency unit — whole yen for JPY. 0035. */
+  feeCents?: number | null;
+  /** The currency it was charged in. 0035. */
+  feeCurrency?: string | null;
+  /** The Checkout session that paid for it, which is how the webhook finds the row. 0035. */
+  feeSession?: string | null;
+  /**
+   * The compare-and-set token for concurrent writers. Migration 0035.
+   *
+   * A plan write is read-modify-write of the whole `data` column, which loses writes when two arrive at
+   * once — forty guests answering one invitation in an evening is exactly that. ABSENT on an un-migrated
+   * database, where writes fall back to last-one-wins rather than failing.
+   */
+  rev?: number | null;
   /** No default on the column, so every insert supplies one. */
   publicToken: string;
   createdAt: string;
@@ -117,6 +139,20 @@ export interface Store {
   insert<T extends TableName>(table: T, row: Row<T>): Promise<Row<T>>;
   insertMany<T extends TableName>(table: T, rows: Row<T>[]): Promise<Row<T>[]>;
   update<T extends TableName>(table: T, id: string, patch: Partial<Row<T>>): Promise<Row<T>>;
+  /**
+   * Update a row, but only if it still looks like the row the caller read.
+   *
+   * `expect` is compared field by field against the stored row; any mismatch updates nothing and answers
+   * null. This is the only way to write a plan without losing a simultaneous write — forty guests
+   * answering one invitation in an evening is the case it exists for — and it compares columns that are
+   * already in the row rather than inventing a lock.
+   */
+  compareAndUpdate<T extends TableName>(
+    table: T,
+    id: string,
+    patch: Partial<Row<T>>,
+    expect: Partial<Row<T>>,
+  ): Promise<Row<T> | null>;
   remove<T extends TableName>(table: T, id: string): Promise<void>;
 }
 
