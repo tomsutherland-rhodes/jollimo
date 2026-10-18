@@ -236,6 +236,24 @@ describe("the board", () => {
     expect(shown).toContain("Everything about the plan is here and here alone");
   });
 
+  it("asks a block for its name and its price first, and puts the decisions one press down", async () => {
+    const shown = await render();
+
+    // The two questions somebody answering a block actually has.
+    expect(shown).toContain("What it costs");
+    expect(shown).toContain('name="label"');
+
+    // Everything else exists, in a second disclosure rather than in the same row of six controls.
+    expect(shown).toContain("data-block-more");
+    expect(shown).toContain("what kind of thing, how it is paid, the detail, which part of the day");
+
+    // And the kind is asked in words, not in the engine's. "transport" and "rest" are the words of
+    // whoever wrote the engine; this form is for somebody arranging a weekend.
+    expect(shown).toContain("Something to do");
+    expect(shown).toContain("Food or drink");
+    expect(shown).toContain("Getting there");
+  });
+
   it("offers the itinerary, with nothing to pass first", async () => {
     const shown = await render();
     expect(shown).toContain("Open the itinerary");

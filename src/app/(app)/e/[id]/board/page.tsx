@@ -29,7 +29,24 @@ import {
   undoPlan,
 } from "../edit/actions";
 
-const KINDS: TripItem["kind"][] = [...VALID_KINDS];
+/** A block's kind is optional in the engine, so the four names are the four that exist. */
+type Kind = (typeof VALID_KINDS)[number];
+
+const KINDS: Kind[] = [...VALID_KINDS];
+
+/**
+ * What a kind is called in words.
+ *
+ * The four values are the engine's, and they are right there — but "transport" and "rest" are the words
+ * of somebody who wrote the engine, and this form is for somebody arranging a weekend. The select asks a
+ * question a person can answer, and stores the engine's word underneath.
+ */
+const KIND_WORDS: Record<Kind, string> = {
+  activity: "Something to do",
+  food: "Food or drink",
+  transport: "Getting there",
+  rest: "A rest",
+};
 
 // the plan: the heartbeat of the event.
 //
@@ -726,11 +743,12 @@ function BlockCard({
         ) : null}
       </div>
 
-      {/* WHAT IT IS. The block's own words and its money, on the card that shows them — the last of
-          what used to live only on the Days page. It is a form of its own, addressed by the block's id
-          (a position in a list would break the moment anything moved), and it writes ONLY what it
-          carries: renaming a block does not zero its cost. Who the block is for stays on its own
-          control below, because that is a different question. */}
+      {/* WHAT IT IS. Two questions, because two are what a block is: what is it, and what does it cost.
+          Everything else — the kind, how it is paid, the detail, which part of the day — is a detail, and
+          a detail behind one press is a form somebody can finish on a phone.
+
+          This is the collapse the sweep asked for: the same seven fields, in the order a person answers
+          them, with the four that need a decision after the two that need a keyboard. */}
       {placed ? (
         <details className="pl-block-move" open={!block.label} data-block-fields>
           <summary>What it is</summary>
@@ -739,7 +757,8 @@ function BlockCard({
             <input type="hidden" name="day" value={from.day} />
             <input type="hidden" name="fromIndex" value={from.index} />
             <input type="hidden" name="blockId" value={block.id ?? ""} />
-            <div style={{ flex: "1 1 100%" }}>
+
+            <div style={{ flex: "1 1 12rem" }}>
               <label className="label" htmlFor={`label-${where}`}>
                 What it is
               </label>
@@ -752,22 +771,10 @@ function BlockCard({
                 required
               />
             </div>
-            <div style={{ flex: "1 1 100%" }}>
-              <label className="label" htmlFor={`detail-${where}`}>
-                The detail
-              </label>
-              <input
-                className="field"
-                id={`detail-${where}`}
-                name="detail"
-                defaultValue={block.detail ?? ""}
-                placeholder="Optional — a booking reference, an address"
-                maxLength={400}
-              />
-            </div>
+
             <div style={{ flex: "0 0 7rem" }}>
               <label className="label" htmlFor={`cost-${where}`}>
-                Each
+                What it costs
               </label>
               <input
                 className="field"
@@ -780,42 +787,65 @@ function BlockCard({
                 placeholder="Optional"
               />
             </div>
-            <div style={{ flex: "0 0 8rem" }}>
-              <label className="label" htmlFor={`kind-${where}`}>
-                Kind
-              </label>
-              <select className="field" id={`kind-${where}`} name="kind" defaultValue={block.kind}>
-                {KINDS.map((kind) => (
-                  <option key={kind} value={kind}>
-                    {kind}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div style={{ flex: "0 0 8rem" }}>
-              <label className="label" htmlFor={`basis-${where}`}>
-                Paid
-              </label>
-              <select className="field" id={`basis-${where}`} name="basis" defaultValue={block.basis ?? "each"}>
-                <option value="each">By each</option>
-                <option value="once">Once, shared</option>
-              </select>
-            </div>
-            <div style={{ flex: "0 0 8rem" }}>
-              <label className="label" htmlFor={`dslot-${where}`}>
-                When
-              </label>
-              <select className="field" id={`dslot-${where}`} name="slot" defaultValue={slot ?? ""}>
-                {ROWS.map((row) => (
-                  <option key={row ?? "anytime"} value={row ?? ""}>
-                    {rowName(row)}
-                  </option>
-                ))}
-              </select>
-            </div>
+
             <button className="btn btn-sm btn-accent" type="submit" style={{ minHeight: 40 }}>
               Save
             </button>
+
+            <details className="pl-block-more" style={{ flex: "1 1 100%" }} data-block-more>
+              <summary className="text-sm text-muted">
+                More — what kind of thing, how it is paid, the detail, which part of the day
+              </summary>
+
+              <div className="flex gap-3 flex-wrap mt-2">
+                <div style={{ flex: "1 1 100%" }}>
+                  <label className="label" htmlFor={`detail-${where}`}>
+                    The detail
+                  </label>
+                  <input
+                    className="field"
+                    id={`detail-${where}`}
+                    name="detail"
+                    defaultValue={block.detail ?? ""}
+                    placeholder="Optional — a booking reference, an address"
+                    maxLength={400}
+                  />
+                </div>
+                <div style={{ flex: "0 0 10rem" }}>
+                  <label className="label" htmlFor={`kind-${where}`}>
+                    What kind of thing
+                  </label>
+                  <select className="field" id={`kind-${where}`} name="kind" defaultValue={block.kind}>
+                    {KINDS.map((kind) => (
+                      <option key={kind} value={kind}>
+                        {KIND_WORDS[kind] ?? kind}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div style={{ flex: "0 0 9rem" }}>
+                  <label className="label" htmlFor={`basis-${where}`}>
+                    Paid
+                  </label>
+                  <select className="field" id={`basis-${where}`} name="basis" defaultValue={block.basis ?? "each"}>
+                    <option value="each">By each</option>
+                    <option value="once">Once, shared</option>
+                  </select>
+                </div>
+                <div style={{ flex: "0 0 8rem" }}>
+                  <label className="label" htmlFor={`dslot-${where}`}>
+                    When
+                  </label>
+                  <select className="field" id={`dslot-${where}`} name="slot" defaultValue={slot ?? ""}>
+                    {ROWS.map((row) => (
+                      <option key={row ?? "anytime"} value={row ?? ""}>
+                        {rowName(row)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </details>
           </form>
         </details>
       ) : null}

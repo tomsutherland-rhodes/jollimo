@@ -48,6 +48,13 @@ test("a blank line can be added to a day and filled in without going anywhere", 
   await expect(card).toBeVisible();
   // Closed again now that it has a name, and showing the money it was given.
   await expect(card.locator(".pl-block-cost")).toContainText("120");
+
+  // The second level is where the decisions are, and it asks them in words a person can answer.
+  await card.locator("[data-block-fields] > summary").click();
+  const more = card.locator("[data-block-more]");
+  await more.locator("summary").click();
+  await expect(more.getByLabel("What kind of thing")).toContainText("Something to do");
+  await expect(more.getByLabel("Paid")).toContainText("Once, shared");
 });
 
 test("what is written on a block is the plan the budget page reads", async ({ page }) => {
@@ -57,7 +64,9 @@ test("what is written on a block is the plan the budget page reads", async ({ pa
   const fields = article.locator("[data-block-fields]");
   const cost = fields.locator('input[name="cost"]');
   const was = await (async () => {
-    await fields.locator("summary").click();
+    // The outer summary, not the one inside "More": the block's form has two levels now, so an
+    // unscoped `summary` is two elements.
+    await article.locator("[data-block-fields] > summary").click();
     return cost.inputValue();
   })();
   expect(was).not.toBe("500");
@@ -67,7 +76,7 @@ test("what is written on a block is the plan the budget page reads", async ({ pa
 
   // What the plan now holds, read back off the form: the card's badge is the PER-PERSON share (a shared
   // cost divided between the roster), which is a different number and not what this is testing.
-  await article.locator("[data-block-fields] summary").click();
+  await article.locator("[data-block-fields] > summary").click();
   await expect(article.locator('[data-block-fields] input[name="cost"]')).toHaveValue("500");
 
   // ...and the money page is reading the same plan rather than a copy of it.

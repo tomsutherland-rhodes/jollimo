@@ -313,6 +313,12 @@
 .pl-block-move { margin-top: 0.45rem; }
 .pl-block-move > summary { font-size: 0.8rem; color: var(--color-muted); cursor: pointer; font-weight: 600; }
 .pl-block-move[open] > summary { color: var(--color-accent-deep); }
+
+/* The second level of a block's form: the four fields that need a decision, behind the two that need a
+   keyboard. Quiet on purpose — it is the way IN to the details, not a thing to notice. */
+.pl-block-more { margin-top: 0.5rem; }
+.pl-block-more > summary { cursor: pointer; }
+.pl-block-more[open] > summary { color: var(--color-accent-deep); }
 .pl-move-form { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: flex-end; margin-top: 0.5rem; }
 .pl-move-form .field { min-height: 40px; font-size: 0.88rem; }
 .pl-move-form .label { font-size: 0.72rem; }
@@ -555,4 +561,12 @@
     grid-column: 1 / -1;
     justify-content: flex-start;
   }
+}
+
+/* An empty row on a phone is a drop target and nothing else. Its label already says which part of the day
+   it is, so four "Nothing yet." lines a day is the same nothing said four times — and a five-day trip
+   spent twenty lines saying it. The tray keeps its instruction, because that one tells you how to take
+   something off the plan. */
+@media (max-width: 999px) {
+  .pl-board-col:not(.is-tray) .pl-row-empty { display: none; }
 }

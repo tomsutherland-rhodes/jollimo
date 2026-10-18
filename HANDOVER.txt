@@ -326,6 +326,28 @@ provider and no network, so the invitation flow is tested end to end by a machin
 NOT DONE, deliberately: the receipt (there is no fee yet), and mail to anybody without an inbox, which is
 a fact about the world rather than about the app.
 
+THE BLOCK FORM WAS COLLAPSED, the same evening, which is REVIEW #3's finding and the thing the merge made
+obvious: the merge left seven fields behind one tap, and seven fields is not a form somebody fills in on a
+phone. A block is two questions — what is it, and what does it cost — and those two are now the first row
+with the Save button beside them. The other four (the detail, what kind of thing, how it is paid, which
+part of the day) are behind a second disclosure inside the same form, labelled with all four in the
+summary so nothing is hidden. The form still writes only what it carries (saveBlock), so the two rows are
+two views of one write rather than two ways to save.
+
+The kind is asked in WORDS now: "Something to do", "Food or drink", "Getting there", "A rest" — the
+engine's four values are still what is stored, and they are the words of whoever wrote the engine. And the
+price field said "Each" whatever the basis said, which was wrong for a shared room; it says "What it costs"
+and the basis select next to it says how it is paid.
+
+REVIEW #4's empty day sections, on a phone: an empty row is a drop target and nothing else, so below
+1000px its "Nothing yet." is hidden — four of them a day is the same nothing said four times, and a
+five-day trip spent twenty lines saying it. The tray keeps its instruction, because that one tells you how
+to take something off the plan.
+
+REVIEW #3's "9 controls per activity, 13,270px for a weekend" is now: two controls closed, six behind one
+press, and the day's own words behind another. It is not finished — the collapsed row still shows a card
+rather than a line — but the form a person meets first is two fields and a button.
+
 THE GUEST ACCOUNT PROBLEM, RESOLVED WITHOUT ACCOUNTS, the same evening. A guest is somebody who was asked
 to come: on a party that is forty people, most of whom will never want a login, and asking them to make
 one to say "yes, and I'm vegetarian" is how a guest list ends up in a group chat instead. So a guest gets
