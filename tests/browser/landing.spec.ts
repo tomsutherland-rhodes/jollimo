@@ -70,4 +70,13 @@ test("the page that makes an event says which event it is, and what it costs", a
   // says the event will be created unbilled. A gate that refused without a way to pay would lock an
   // account out of its own product, which is worse than an unbilled event.
   await expect(fee).toContainText("nothing will be charged");
+
+  // HOW PEOPLE GET IN: two switches, both off, both explained before they are switched.
+  const seated = page.getByRole("checkbox", { name: /Seated/ });
+  const passFee = page.getByRole("checkbox", { name: /Pass the 5% handling fee/ });
+  await expect(seated).not.toBeChecked();
+  await expect(passFee).not.toBeChecked();
+
+  // Off is not a silence: the page says what off costs — the 5% comes out of what the organiser receives.
+  await expect(page.locator("body")).toContainText("comes out of what you receive");
 });

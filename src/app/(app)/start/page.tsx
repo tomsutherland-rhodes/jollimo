@@ -167,6 +167,42 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
             </div>
           )}
 
+          {/* HOW PEOPLE GET IN, asked here because both answers are about the shape of the event rather
+              than about a setting somebody changes later: a seated event keeps a name and a dietary note
+              per ticket, an unseated one needs a count. And the handling fee is a decision somebody has to
+              take before the first ticket is sold, not after.
+
+              Both are off by default, and the copy says what off means — an unticked box should never be a
+              surprise later. */}
+          <fieldset>
+            <legend className="label mb-2">How people get in</legend>
+
+            <div className="flex flex-col gap-3">
+              <label className="pl-choice" style={{ gap: "0.7rem" }}>
+                <input type="checkbox" name="seated" />
+                <span>
+                  <strong>Seated</strong>
+                  <span className="text-sm text-muted">
+                    Every ticket is a place, and it carries a name — so the door has a list of people rather
+                    than a count. For a dinner, a table, a hall with chairs.
+                  </span>
+                </span>
+              </label>
+
+              <label className="pl-choice" style={{ gap: "0.7rem" }}>
+                <input type="checkbox" name="passFeeOn" />
+                <span>
+                  <strong>Pass the 5% handling fee on to whoever buys a ticket</strong>
+                  <span className="text-sm text-muted">
+                    Off, and it comes out of what you receive: a R150 ticket is sold for R150 and you keep
+                    R142.50 before card fees. On, and the buyer pays R157.50 — you keep the R150 you asked
+                    for. Either way the 5% is Jollimo&rsquo;s, and a refunded ticket does not bring it back.
+                  </span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
           {err ? <p className="text-late">{ERRORS[err] ?? err}</p> : null}
 
           <div className="flex items-center gap-4">

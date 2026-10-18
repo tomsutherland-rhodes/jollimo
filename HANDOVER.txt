@@ -403,6 +403,40 @@ STILL NOT DONE on the money: nothing reads paid_at to gate anything yet. That wa
 the "unpaid event" state to be visible, which is a product decision rather than a switch, and it is the next
 thing to build now that the charging exists.
 
+TICKETS, AND THE 5%, decided the same evening for a real event: a community fundraiser, 100-plus people,
+ticketed, with the money landing in the ORGANISER's Stripe account and Jollimo taking 5% of every ticket
+sold. Two switches on the event carry the shape, both asked at creation (migration 0036):
+
+  seated       a ticket is a PLACE, with a name and a dietary note on it — a table of eight is one order and
+               eight attendees, and the door list is a roll-call. Off: a ticket is a head, and the door needs
+               a count.
+  pass_fee_on  who carries Jollimo's 5%: the buyer, as a line of their own at checkout, or the organiser out
+               of what they receive. Off is the organiser carrying it, and the copy on the creation page says
+               what that costs rather than leaving it to be discovered on a statement.
+
+lib/tickets.ts is the arithmetic and it is pure: handlingOn(face) is 5% to the penny, chargeFor(face,
+carrier) gives the charge and the application fee, and both carriers come to the same 5% — only the charge
+differs (a R150 ticket is R157.50 to the buyer when passed on, R150 when the organiser carries it, and the
+organiser keeps R142.50 in the second case before card fees).
+
+THE FEE IS NOT REFUNDABLE, and that is a decision rather than a default: the organiser refunds from their
+own Stripe account, in full or in part, and carries the whole cost — the face value, the card fees Stripe
+does not return, and the 5% already earned. Jollimo has no part in a refund: no button, no reversal, no
+exception. FEE_REFUNDED_WITH_TICKET is a named constant asserted false, so a future patch has to change a
+thing and read the comment rather than quietly adding a flag to a Stripe call. The one thing still to build
+is listening to charge.refunded to mark the ORDER refunded, which never touches the fee and keeps the door
+list true.
+
+Connect is the model: DIRECT CHARGES on the organiser's connected account (Express onboarding), so the sale
+appears in their dashboard and Jollimo never holds a cent. Destination charges would make Jollimo the
+merchant of record and put every refund conversation here, which is the opposite of what was asked for.
+
+NOT BUILT YET, and the order it comes in: the ticket tables (ticket_types, orders, attendees — money facts
+belong in rows, not in the plan's JSON blob, which a hundred simultaneous buyers would rewrite), Connect
+onboarding and the charges_enabled state, the public ticket page and its checkout, and revenue with the
+three numbers on the money page (gross, Jollimo's 5%, net). The switches and the arithmetic are in place so
+that stage is app code rather than another schema argument.
+
 THE BLOCK FORM WAS COLLAPSED, the same evening, which is REVIEW #3's finding and the thing the merge made
 obvious: the merge left seven fields behind one tap, and seven fields is not a form somebody fills in on a
 phone. A block is two questions — what is it, and what does it cost — and those two are now the first row

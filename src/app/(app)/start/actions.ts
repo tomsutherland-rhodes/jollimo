@@ -30,6 +30,9 @@ export async function startEvent(formData: FormData) {
   // Anything that is not "them" is "us", including a form that never asked: the column's own default
   // and every event that existed before the question did.
   const audience = String(formData.get("audience") ?? "") === "them" ? "them" : "us";
+  // Two switches, and an unticked box is an answer: neither is on unless the form said so.
+  const seated = formData.get("seated") === "on";
+  const passFeeOn = formData.get("passFeeOn") === "on";
 
   // An event cannot name an event type that is not registered. The column cannot be null, so the
   // alternative is a row that renders nothing and can never be opened — which is the state the old
@@ -49,6 +52,8 @@ export async function startEvent(formData: FormData) {
     date,
     module: asked,
     audience,
+    seated,
+    passFeeOn,
     headcount: Number.isFinite(headcount) ? Math.max(0, Math.min(100_000, headcount)) : 0,
   });
 

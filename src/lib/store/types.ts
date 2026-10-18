@@ -94,6 +94,22 @@ export interface Event {
    * database, where writes fall back to last-one-wins rather than failing.
    */
   rev?: number | null;
+  /**
+   * Whether a ticket is a place with a name on it, or a head. Migration 0036.
+   *
+   * ABSENT MEANS NOT SEATED — every event made before the question existed, and every event on a database
+   * that has not had the migration. A seated event keeps a name and a dietary note per ticket; an unseated
+   * one needs a count and nothing else.
+   */
+  seated?: boolean | null;
+  /**
+   * Whether Jollimo's 5% of a ticket is added to the buyer's total instead of coming out of the organiser's
+   * proceeds. Migration 0036.
+   *
+   * ABSENT MEANS THE ORGANISER CARRIES IT, because that is the choice somebody has to make on purpose
+   * rather than fall into.
+   */
+  passFeeOn?: boolean | null;
   /** No default on the column, so every insert supplies one. */
   publicToken: string;
   createdAt: string;

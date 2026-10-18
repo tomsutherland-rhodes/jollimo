@@ -161,6 +161,18 @@ export interface NewEvent {
   place?: string;
   headcount?: number;
   currency?: string;
+  /**
+   * Whether a ticket is a place with a name on it, or a head. Migration 0036.
+   *
+   * Omitted means not seated, which is every event made before the question existed — and means a ticket
+   * is a count rather than a roll-call.
+   */
+  seated?: boolean;
+  /**
+   * Whether Jollimo's 5% of a ticket is added to the buyer's total rather than coming out of the
+   * organiser's proceeds. Migration 0036. Omitted means the organiser carries it.
+   */
+  passFeeOn?: boolean;
 }
 
 export async function createEvent(input: NewEvent): Promise<PlannerEvent> {
@@ -196,6 +208,11 @@ export async function createEvent(input: NewEvent): Promise<PlannerEvent> {
     currency,
     hotWeather: false,
     data,
+    // HOW THE TICKETS WORK, decided when the event is made. `true`/`false` rather than absent so a form
+    // that asked and was told "no" is distinguishable from one that never asked — the columns are booleans
+    // and an unticked box is an answer.
+    seated: input.seated === true,
+    passFeeOn: input.passFeeOn === true,
     // The one column with no default that an insert has to fill. Nothing reads it back yet.
     publicToken: newId().replace(/-/g, ""),
     createdAt: now(),

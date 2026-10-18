@@ -48,7 +48,7 @@ test("an event somebody has just made offers nothing to undo", async ({ page }) 
   expect(wiped.ok()).toBe(true);
 
   await page.goto("/start");
-  await page.getByLabel("Name").fill("A weekend away");
+  await page.getByLabel("Name", { exact: true }).fill("A weekend away");
   await page.getByRole("button", { name: "Start" }).click();
   await expect(page).toHaveURL(/\/e\/[0-9a-f-]{36}$/);
 
