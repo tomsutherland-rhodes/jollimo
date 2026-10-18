@@ -76,8 +76,8 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
               </>
             ) : (
               <>
-                Your first event was free. <strong>This one is {fee.label}</strong>, paid before you start
-                it.{" "}
+                Your first event was free. <strong>This one is {fee.fee.label}</strong>, paid before you
+                start it.{" "}
                 {paymentsReady
                   ? "You will be taken to a card form when you press start."
                   : "Payments are not set up on this deployment, so nothing will be charged — the event is created unbilled."}
