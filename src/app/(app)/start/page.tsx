@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getSession } from "@/lib/auth";
 import { todayISO } from "@/lib/dates";
+import { feeStateFor } from "@/lib/fee";
 import { MODULES } from "@/lib/modules";
 import { Note, Why } from "@/components/ui";
 import { startEvent } from "./actions";
@@ -27,6 +29,14 @@ const ERRORS: Record<string, string> = {
 
 export default async function StartPage({ searchParams }: { searchParams: Promise<{ err?: string }> }) {
   const { err } = await searchParams;
+
+  // WHICH EVENT THIS IS, said before anything is typed. The first one on an account is free and every one
+  // after it is paid up front, so the page that makes an event is the page that has to say so — a price
+  // discovered later is a price somebody resents. When payments are not configured it says that instead,
+  // because an event that is created and not charged is a fact, and a page claiming otherwise is a lie.
+  const session = await getSession();
+  const fee = session ? await feeStateFor(session.account.id) : null;
+  const paymentsReady = Boolean(process.env.STRIPE_SECRET_KEY?.trim());
 
   if (MODULES.length === 0) {
     return (
@@ -56,6 +66,25 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
 
       <div className="max-w-xl">
         <Note lead="Five things.">One tap to say who it is for, four to fill in. Change any of it later.</Note>
+
+        {fee ? (
+          <p className="text-sm text-muted mt-4 mb-0" data-fee={fee.free ? "free" : "paid"}>
+            {fee.free ? (
+              <>
+                <strong>This one is free.</strong> The first event on an account is, and it is the whole
+                product — the plan, the money, and the invitations.
+              </>
+            ) : (
+              <>
+                Your first event was free. <strong>This one is {fee.label}</strong>, paid before you start
+                it.{" "}
+                {paymentsReady
+                  ? "You will be taken to a card form when you press start."
+                  : "Payments are not set up on this deployment, so nothing will be charged — the event is created unbilled."}
+              </>
+            )}
+          </p>
+        ) : null}
 
         <form action={startEvent} className="flex flex-col gap-5 mt-8">
           {/* THE FIRST QUESTION, and the one that changes what the event means rather than what it

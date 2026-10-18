@@ -16,11 +16,17 @@ ones worth money. But it has a consequence that is not commercial.
 > printable for ever; what the fee buys is **reaching other people** — a traveller's link, a
 > collaborator, a guest list — and it can be paid at any time, so nobody is ambushed at the first
 > invitation. That deletes the live state, the un-publish edge cases and both questions in §5, and it
-> leaves one open: whether the first event is free (§3's Phase A table is otherwise still the shape).
+> leaves one open: the free tier's ceiling. **Answered the same day: the FIRST event on an account is
+> free, and every event after it is paid up front** — per event, one fee, no subscription, no per-seat.
+> See `src/lib/fee.ts` for the rule, and for what is deliberately not built yet: the payment needs a place
+> to record it and a provider, and until both exist a second event is created unbilled and the page says
+> so. §3's Phase A table is otherwise still the shape.
 > Since this was written, the plan and Days became one page — §3's first item in Phase B is done, and
 > the Days form it complains of no longer exists as a separate surface.
 
-**A per-event fee needs a MOMENT to charge at, and there is none.** Verified today, not assumed:- `grep live|publish|go-live` across `src/` finds only prose about "the live set of everyone" (how a
+**A per-event fee needs a MOMENT to charge at, and there is none.** Verified today, not assumed:
+
+- `grep live|publish|go-live` across `src/` finds only prose about "the live set of everyone" (how a
   participant set resolves). No event has a published state.
 - `is_live`, `fee_tier`, `trial_state`, `comped` exist as columns and are read by nothing
   (`store/types.ts:31`, "belongs to the deleted product").

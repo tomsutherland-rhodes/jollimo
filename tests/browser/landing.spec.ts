@@ -49,10 +49,25 @@ test("a real plan can be read without an account, and it is the app rather than 
   await context.close();
 });
 
-test("a signed-in visitor to the way in is sent on, not shown a sign-in box", async ({ page }) => {
-  // Which is also why the sample link on that page cannot be checked from here: the harness is always
+test("a signed-in visitor to the way in is sent on, not shown a sign-in box", async ({ page }) => {  // Which is also why the sample link on that page cannot be checked from here: the harness is always
   // signed in. tests/login-page.test.tsx renders the page with no session and asserts the link.
   await reset(page);
   await page.goto("/login");
   await expect(page).not.toHaveURL(/\/login/);
+});
+
+test("the page that makes an event says which event it is, and what it costs", async ({ page }) => {
+  await page.goto("/start");
+
+  // The harness account already has an event, so this is not the free one — and the price is said BEFORE
+  // anything is typed rather than discovered at the end.
+  const fee = page.locator("[data-fee]");
+  await expect(fee).toHaveAttribute("data-fee", "paid");
+  await expect(fee).toContainText("This one is");
+  await expect(fee).toContainText("paid before you start");
+
+  // And it does not pretend to have charged: there is no payment provider on this deployment, so the page
+  // says the event will be created unbilled. A gate that refused without a way to pay would lock an
+  // account out of its own product, which is worse than an unbilled event.
+  await expect(fee).toContainText("nothing will be charged");
 });
