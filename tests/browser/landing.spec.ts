@@ -97,6 +97,38 @@ test("the create form changes shape with what is being made", async ({ page }) =
   await expect(page.locator(".ticket-fields")).toBeVisible();
 });
 
+test("a type that spans is asked for its last day, and a party is not", async ({ page }) => {
+  await page.goto("/start");
+
+  // Travel is first in the registry and spans, so the field is there before anything is chosen.
+  await expect(page.locator("#endDate")).toBeVisible();
+
+  // A party and a BBQ are a day: asking them for a last day would offer a range the seed cannot fill.
+  await page.locator("#module").selectOption("party");
+  await expect(page.locator("#endDate")).toBeHidden();
+
+  await page.locator("#module").selectOption("hosting");
+  await expect(page.locator("#endDate")).toBeVisible();
+});
+
+test("an event created with a last day is that long from the outset", async ({ page }) => {
+  // The thing this replaces: an event was one day until somebody added the rest one at a time, which
+  // is the wrong order for a weekend that is a weekend before it is anything else.
+  await page.goto("/start");
+  await page.locator("#name").fill("The long weekend");
+  await page.locator("#date").fill("2026-11-14");
+  await page.locator("#endDate").fill("2026-11-17");
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+
+  await expect(page).toHaveURL(/\/e\/[0-9a-f-]{36}/, { timeout: 20_000 });
+  const id = page.url().replace(/\/$/, "").split("/").pop();
+  await page.goto(`/e/${id}/board`);
+
+  // Four days on the plan, and no fifth.
+  await expect(page.locator("#day-4")).toHaveCount(1);
+  await expect(page.locator("#day-5")).toHaveCount(0);
+});
+
 test("the kind moves the scale hint, and sits directly under the question that shapes it", async ({ page }) => {
   await page.goto("/start");
 

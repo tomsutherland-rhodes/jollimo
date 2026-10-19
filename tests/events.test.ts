@@ -141,8 +141,37 @@ describe("creating an event", () => {
     expect(event.days).toBe(1);
   });
 
-  it("makes it as long as the type says its own type usually runs", async () => {
-    // A visit is a week, and the module says so rather than the form asking a fourth question. The row
+  it("takes the last day when the type spans", async () => {
+    // A weekend away is a weekend before it is anything else, so the form asks for the last day and the
+    // row and the seed are both built to it rather than one day plus six to add by hand.
+    const event = await createEvent({
+      accountId: "acct-1",
+      name: "Long weekend",
+      date: "2026-10-08",
+      endDate: "2026-10-11",
+      module: "travel",
+    });
+    expect(event.endDate).toBe("2026-10-11");
+    expect(event.days).toBe(4);
+    expect((h.inserted[0].data as { days: unknown[] }).days).toHaveLength(4);
+  });
+
+  it("drops a last day a one-day type cannot honour", async () => {
+    // A party asked for a range would be a header claiming four days over a plan holding one, and the
+    // header is the thing everybody reads first. The rule lives here rather than at each door.
+    const event = await createEvent({
+      accountId: "acct-1",
+      name: "Gran's 80th",
+      date: "2026-10-08",
+      endDate: "2026-10-11",
+      module: "party",
+    });
+    expect(event.endDate).toBe("2026-10-08");
+    expect(event.days).toBe(1);
+    expect((h.inserted[0].data as { days: unknown[] }).days).toHaveLength(1);
+  });
+
+  it("makes it as long as the type says its own type usually runs", async () => {    // A visit is a week, and the module says so rather than the form asking a fourth question. The row
     // is created seven days long and the seed is built for seven days, so the header and the plan
     // cannot disagree on the first screen.
     const event = await createEvent({

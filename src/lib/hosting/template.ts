@@ -253,9 +253,12 @@ export function hostingPlan(input: HostingSeedInput): TripPack {
 
   // Arrival and departure are the two days a visit always has, so they are its ends rather than
   // entries in the pool. A one-day visit is the arrival and nothing else.
-  const middles = MIDDLES.slice(0, Math.max(0, length - 2));
-  const days =
-    length === 1 ? [arrival()] : [arrival(), ...middles.map((make) => make()), departure()];
+  //
+  // The middles are DEALT AROUND rather than sliced: a ten-day stay used to come out seven days long,
+  // because the pool ran out and nothing said so — an event whose dates and whose plan disagreed, which
+  // is the exact failure the create form now asks for a last day to avoid.
+  const middles = Array.from({ length: Math.max(0, length - 2) }, (_, i) => MIDDLES[i % MIDDLES.length]());
+  const days = length === 1 ? [arrival()] : [arrival(), ...middles, departure()];
 
   // Who is on the roster. The host, the guest, and however many more the form said. One guest is the
   // floor rather than the form's zero: hosting with nobody to host is not a thing, and a plan with a

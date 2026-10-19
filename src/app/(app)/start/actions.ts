@@ -26,6 +26,10 @@ export async function startEvent(formData: FormData) {
 
   const name = String(formData.get("name") ?? "").trim().slice(0, 120);
   const date = String(formData.get("date") ?? "").trim();
+  // The last day, when the form asked for one. Whether it is honoured is createEvent's decision, not
+  // this action's: a type that does not span drops it there, so there is one rule rather than a check
+  // at every door.
+  const endDate = String(formData.get("endDate") ?? "").trim();
   const asked = String(formData.get("module") ?? "");
   const headcount = Math.round(Number(formData.get("headcount") ?? 0));
   // Anything that is not "them" is "us", including a form that never asked: the column's own default
@@ -63,6 +67,7 @@ export async function startEvent(formData: FormData) {
     accountId: session.account.id,
     name,
     date,
+    endDate: isDate(endDate) ? endDate : undefined,
     module: asked,
     audience,
     ticketed,

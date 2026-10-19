@@ -138,6 +138,14 @@ export interface EventModule {
    */
   defaultDays?: number;
   /**
+   * Whether a new event of this type can run for more than one day.
+   *
+   * A party is a day and a BBQ is an afternoon: asking a form for an end date it cannot honour would
+   * produce a row whose header says three days and a plan that holds one. Travel and hosting span, so
+   * the create form asks those two for a range and gives the rest a single date.
+   */
+  spans?: boolean;
+  /**
    * Whether money may change hands here as TICKETS rather than as a split.
    *
    * "For us" events divide costs between friends — there is nothing to sell and nobody to sell it to. A

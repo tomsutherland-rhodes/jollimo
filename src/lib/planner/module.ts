@@ -20,6 +20,8 @@ export const TRAVEL: EventModule = {
   blurb: "Days, places, what it costs and what to pack.",
   // A visit is two or three people. "40" was the number a party wanted and a nonsense for a weekend.
   headcount: { placeholder: "3", line: "A visit is usually two or three people; a big trip can be any size." },
+  // A trip runs as long as the dates say, so the create form asks it for a range rather than a day.
+  spans: true,
   pages: [
     { key: "overview", label: "Overview", segment: "", rank: 10 },
     { key: "board", label: "Plan", segment: "board", rank: 20 },

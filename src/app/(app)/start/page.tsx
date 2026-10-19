@@ -67,14 +67,21 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
   // chosen decides whether the ticket question is asked and which scale hint is shown. Written here from
   // MODULES so a fourth type is a module and not a stylesheet edit — the lesson of .cal-span[data-mod].
   const adapts = [
+    // The last day is off until a type that spans is chosen; the rules below turn it on.
+    ".date-range{display:none}",
     ...MODULES.filter((m) => m.sellable).map(
       (m) => `#start:has(#module option[value="${m.key}"]:checked) .ticket-ask{display:block}`,
     ),
     ...MODULES.filter((m) => m.headcount).map(
       (m) => `#start:has(#module option[value="${m.key}"]:checked) .kind-hint[data-kind="${m.key}"]{display:block}`,
     ),
+    // A type that runs for more than a day is asked for its last day. A party and a BBQ are not: their
+    // header would claim a span their seed cannot fill. Generated from the registry, so a new type says
+    // whether it spans and the form follows.
+    ...MODULES.filter((m) => m.spans).map(
+      (m) => `#start:has(#module option[value="${m.key}"]:checked) .date-range{display:block}`,
+    ),
   ].join("\n");
-
   return (
     <div className="px-6 md:px-12 py-10 w-full max-w-5xl mx-auto">
       <p className="eyebrow text-accent">Day 1</p>
@@ -183,6 +190,25 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
               </label>
               <input className="field" id="date" name="date" type="date" defaultValue={todayISO()} required />
             </div>
+
+            {/* THE LAST DAY, asked here rather than made later. An event used to be a day until somebody
+                added the rest one at a time, which is the wrong order: a weekend away is a weekend
+                before it is anything else, and the plan should open the right length. Shown only for a
+                type that spans — see `spans` in the registry — because a party asked for an end date it
+                cannot honour is a header that disagrees with its own plan. */}
+            <div
+              className="flex-1 min-w-[12rem] date-range"
+              style={{ display: only?.spans ? "block" : undefined }}
+            >
+              <label className="label" htmlFor="endDate">
+                Last day
+              </label>
+              <input className="field" id="endDate" name="endDate" type="date" />
+              <p className="text-sm text-muted" style={{ marginTop: "0.35rem" }}>
+                Leave it for a single day — a visit starts as a week.
+              </p>
+            </div>
+
             <div className="flex-1 min-w-[10rem]">
               <label className="label" htmlFor="headcount">
                 Roughly how many people

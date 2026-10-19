@@ -42,6 +42,9 @@ export const HOSTING: EventModule = {
   // A week, which is what a visit is. The number is a starting point: the days page adds one, and
   // saving the dates re-fits the plan.
   defaultDays: 7,
+  // And a visit can be as long as the stay is, so the create form asks for the last day. A week is what
+  // it fills in when nobody says otherwise.
+  spans: true,
   // The quiet one, like the BBQ: two types cannot both be the warm one, and nothing about a visit
   // needs a colour of its own on a calendar.
   tone: "ink",

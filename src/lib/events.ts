@@ -189,13 +189,13 @@ export async function createEvent(input: NewEvent): Promise<PlannerEvent> {
   // still a real event. Two things may say otherwise, and neither is the form: a caller that passes an
   // end date, and the module, which knows how long its own type usually runs — a visit is a week, and
   // creating one a day long would hand somebody six days to add before they could begin.
+  //
+  // ONLY A TYPE THAT SPANS TAKES THE RANGE. A party is a day and a BBQ is an afternoon, so an end date
+  // sent for one of them is dropped here rather than stored: it would be a row whose header says three
+  // days over a plan that holds one, and the header is the thing everybody reads first.
   const mod = moduleFor(input.module);
-  const endDate =
-    input.endDate && input.endDate >= input.date
-      ? input.endDate
-      : mod?.defaultDays
-        ? addDays(input.date, Math.max(0, mod.defaultDays - 1))
-        : input.date;
+  const spanning = mod?.spans === true && input.endDate && input.endDate >= input.date ? input.endDate : null;
+  const endDate = spanning ?? (mod?.defaultDays ? addDays(input.date, Math.max(0, mod.defaultDays - 1)) : input.date);
   const days = Math.max(1, dayCountBetween(input.date, endDate));
   const headcount = Math.max(0, input.headcount ?? 0);
   const currency = currencyFor(input.currency ?? DEFAULT_CURRENCY).code;

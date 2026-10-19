@@ -61,6 +61,18 @@ describe("the hosting seed", () => {
     ]);
   });
 
+  it("deals the middle days around rather than running out", () => {
+    // A ten-day stay used to come out seven days long: the pool of middles ran out and nothing said so.
+    // A plan shorter than the event's own dates is the header disagreeing with the plan, on the first
+    // screen, which is the thing asking for a last day is meant to stop.
+    const ten = plan({ days: 10 });
+    expect(ten.days).toHaveLength(10);
+    expect(ten.days[0].title).toBe("They arrive");
+    expect(ten.days[9].title).toBe("They go");
+    // Every middling day is one of the real shapes, not a blank.
+    expect(ten.days.slice(1, 9).every((day) => day.items?.length)).toBe(true);
+  });
+
   it("puts the visitor on the roster, named as a slot, and does not put them on a guest list", () => {
     const pack = plan();
     expect(pack.participants?.map((p) => p.name)).toEqual(["You", "Your guest"]);
