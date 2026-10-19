@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EventTabs } from "@/components/planner/EventTabs";
+import { DeleteEvent } from "@/components/planner/DeleteEvent";
 import { Overview } from "@/components/planner/Overview";
 import { NextUp, planIsPriced } from "@/components/planner/NextUp";
-import { openEvent, type PlannerEvent } from "@/lib/events";
+import { openEvent, ownsEvent, type PlannerEvent } from "@/lib/events";
 import { membersOf } from "@/lib/members";
 import { dayLabel, daysToGo, longDate, shortDate, todayISO } from "@/lib/dates";
 import { moduleFor } from "@/lib/modules";
@@ -26,7 +27,11 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function EventPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   // Redirects when it is not yours and not one you are on. No session can reach this page.
-  const { event } = await openEvent(id);
+  const { event, session } = await openEvent(id);
+
+  // Who may take the whole thing away. A member can work on the plan; the owner is the one whose list
+  // it is on, and ownsEvent() is the same check the action makes before it removes anything.
+  const owned = await ownsEvent(event.id, session.account.id);
 
   const mod = moduleFor(event.module);
 
@@ -43,15 +48,16 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
         <EventTabs event={event} mod={mod} current="" />
         <NextUp eventId={event.id} named={named} priced={priced} shared={shared} />
         <Overview trip={trip} />
+        {owned ? <DeleteEvent eventId={event.id} name={event.name} /> : null}
       </>
     );
   }
 
-  return <NoModule event={event} />;
+  return <NoModule event={event} owned={owned} />;
 }
 
 /** An event whose type is not registered — the old product's rows, and any row written by hand. */
-function NoModule({ event }: { event: PlannerEvent }) {
+function NoModule({ event, owned }: { event: PlannerEvent; owned: boolean }) {
   const toGo = daysToGo(event.date, todayISO());
 
   return (
@@ -79,6 +85,10 @@ function NoModule({ event }: { event: PlannerEvent }) {
           Back to your events
         </Link>
       </p>
+
+      {/* An event nobody can open is exactly the one somebody wants off their list, so the offer is
+          here too rather than only on a page a module drew. */}
+      {owned ? <DeleteEvent eventId={event.id} name={event.name} /> : null}
     </div>
   );
 }

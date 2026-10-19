@@ -141,6 +141,19 @@ export async function openEvent(id: string): Promise<{ event: PlannerEvent; sess
   return { event, session };
 }
 
+/**
+ * Whether this account OWNS the event, as opposed to having been asked to help with it.
+ *
+ * The distinction matters for exactly one thing: deleting. Somebody on the list can work on the plan,
+ * and taking the whole thing away is the owner's call — the same line the product draws everywhere
+ * else, in one function so the page and the action cannot draw it differently.
+ */
+export async function ownsEvent(id: string, accountId: string): Promise<boolean> {
+  const store = await getStore();
+  const row = await store.findOne("events", { id });
+  return row?.accountId === accountId;
+}
+
 export interface NewEvent {
   accountId: string;
   name: string;
