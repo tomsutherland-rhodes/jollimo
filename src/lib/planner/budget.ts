@@ -68,8 +68,29 @@ export interface Budget {
   byCatParticipant: Record<string, Record<string, number>>;
 }
 
-export function computeBudget(T: Trip): Budget {
-  const cats = T.categories;
+/**
+ * What the headline per-person figure should say.
+ *
+ * "Per person" is the group total divided by the party, and that is a fine answer until the party is
+ * uneven — a line for two of four, a room somebody is carrying alone — and then the average belongs to
+ * nobody: it is smaller than what the person paying it will spend, and larger than what the person in
+ * nothing will. The ledger already knows every share, so the headline says the range it holds rather
+ * than a number no one person will pay.
+ *
+ * One figure when everybody really is the same, because a range around one number is noise.
+ */
+export function perPersonSpread(byParticipant: Record<string, number>): { low: number; high: number; even: boolean } {
+  const values = Object.values(byParticipant).filter((amount) => Number.isFinite(amount));
+  if (values.length === 0) return { low: 0, high: 0, even: true };
+
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  // Compared at the cent, which is the precision the money is kept to everywhere else.
+  const even = Math.round(low * 100) === Math.round(high * 100);
+  return { low, high, even };
+}
+
+export function computeBudget(T: Trip): Budget {  const cats = T.categories;
   // Who the money is divided between, decided once, in the one place the itinerary also asks. A cost
   // scoped to a subset is spread across the party (see money.ts), so every figure here is per person
   // and the ledger below is the same money kept per head.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeBudget, groupBudgets, scalingRows } from "@/lib/planner/budget";
+import { computeBudget, groupBudgets, perPersonSpread, scalingRows } from "@/lib/planner/budget";
 import { answeredIds, dayShare, headcount, isShared, itemBasis, itemShares, lodgingBasis, participantShares, perPersonShare, scopedParticipantIds, stillToAnswer } from "@/lib/planner/money";
 import { buildTrip } from "@/lib/planner/trip";
 import { errorsOnly, validatePack } from "@/lib/planner/validate";
@@ -297,6 +297,36 @@ describe("dynamic set membership", () => {
     const after = removeParticipant(plan, "p1");
     expect(after.days[0].items?.[0].owner).toBeUndefined();
     expect(after.days[0].items?.[1].owner).toBe("p2");
+  });
+});
+
+describe("the headline the plan leads with", () => {
+  // "Per person" is the group total divided by the party. That is right when everybody is in the same
+  // things and wrong the moment they are not — and the ledger already knows every share, so the
+  // headline can say the range instead of a number nobody pays.
+
+  it("is one figure when every share is the same", () => {
+    expect(perPersonSpread({ a: 500, b: 500 })).toEqual({ low: 500, high: 500, even: true });
+  });
+
+  it("is the range the shares actually hold", () => {
+    expect(perPersonSpread({ a: 1600, b: 1600, c: 3900 })).toEqual({ low: 1600, high: 3900, even: false });
+  });
+
+  it("counts somebody who is in nothing, because that is a share too", () => {
+    // byParticipant is seeded with every party member at zero, so a person nothing was proposed for is
+    // genuinely in for nothing — and the range has to start there rather than at the smallest payer.
+    expect(perPersonSpread({ a: 0, b: 900 }).low).toBe(0);
+  });
+
+  it("treats a difference below a cent as the same", () => {
+    // The money is kept to the cent; two shares that differ in the tenth decimal are not a range.
+    expect(perPersonSpread({ a: 12.5, b: 12.5000001 }).even).toBe(true);
+    expect(perPersonSpread({ a: 12.5, b: 12.51 }).even).toBe(false);
+  });
+
+  it("says nothing rather than NaN about a party with no shares", () => {
+    expect(perPersonSpread({})).toEqual({ low: 0, high: 0, even: true });
   });
 });
 

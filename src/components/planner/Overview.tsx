@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { computeBudget, groundTotal } from "@/lib/planner/budget";
+import { computeBudget, groundTotal, perPersonSpread } from "@/lib/planner/budget";
 import { eventPath } from "@/lib/modules";
 import { buildRouteStops, plural, tripSummary } from "@/lib/planner/summary";
 import type { Trip } from "@/lib/planner/types";
@@ -14,6 +14,8 @@ const TONE = { coral: "accent", teal: "ink", sand: "late" } as const;
 
 export function Overview({ trip }: { trip: Trip }) {
   const b = computeBudget(trip);
+  // What each person is actually in for. The headline uses this rather than the average; see the card.
+  const spread = perPersonSpread(b.byParticipant);
   const stops = buildRouteStops(trip);
   const C = trip.copy;
 
@@ -46,7 +48,20 @@ export function Overview({ trip }: { trip: Trip }) {
       <div className="pl-wrap">
         <div className="pl-stat-grid" style={{ marginTop: "1.6rem" }}>
           <StatCard k="Days" v={String(trip.totalDays)} n={`${trip.nights} ${trip.nights === 1 ? "night" : "nights"}`} />
-          <StatCard k="Per person" v={trip.money(trip.perPerson)} n={`all in${b.flightsCat ? ", incl. flights" : ""}`} />
+          {/* THE HEADLINE SAYS WHAT THE LEDGER HOLDS. "Per person" is the group total over the party,
+              and on an uneven trip — a line for two of four, a room somebody is carrying alone — that
+              average belongs to nobody: too small for the person paying it, too big for the person in
+              nothing. The shares are already known, so the card says the range. One figure when the
+              shares really are the same, because a range around one number is noise. */}
+          <StatCard
+            k="Per person"
+            v={spread.even ? trip.money(spread.low) : `${trip.money(spread.low)}–${trip.money(spread.high)}`}
+            n={
+              spread.even
+                ? `all in${b.flightsCat ? ", incl. flights" : ""}`
+                : `each — not the same for all ${trip.people}`
+            }
+          />
           <StatCard k="Group total" v={trip.money(trip.totalGroup)} n={`${trip.people} sharing`} />
           {trip.target ? (
             <StatCard
