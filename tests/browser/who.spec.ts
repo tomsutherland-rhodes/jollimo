@@ -200,3 +200,46 @@ test("an invitation can be sent, and the page says what happened", async ({ page
   await expect(samsRow.getByRole("button", { name: "Send the invitation" })).toHaveCount(1);
 });
 
+test("a committee seat can be filled, and one person holds one office", async ({ page }) => {
+  await page.goto(PEOPLE);
+
+  const committeeCard = page.locator("#committee");
+  await expect(committeeCard).toBeVisible();
+  // Five seats, all empty, waiting for the people the roster names.
+  await expect(committeeCard.getByLabel("Chairman, who holds it")).toHaveValue("");
+  await expect(committeeCard.getByLabel("Treasurer, who holds it")).toHaveValue("");
+
+  const chair = page.getByLabel("Chairman, who holds it");
+  const value = await chair.locator("option").nth(1).getAttribute("value");
+  expect(value).toBeTruthy();
+
+  await chair.selectOption(value as string);
+  await chair.locator("xpath=ancestor::form").getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByLabel("Chairman, who holds it")).toHaveValue(value as string);
+
+  // The same person in the treasurer's seat takes them out of the chair — one person, one office, which is
+  // the rule a small committee needs rather than the one it asks for.
+  const treasurer = page.getByLabel("Treasurer, who holds it");
+  await treasurer.selectOption(value as string);
+  await treasurer.locator("xpath=ancestor::form").getByRole("button", { name: "Save", exact: true }).click();
+
+  await expect(page.getByLabel("Treasurer, who holds it")).toHaveValue(value as string);
+  await expect(page.getByLabel("Chairman, who holds it")).toHaveValue("");
+});
+
+test("somebody can be coopted for a skill, and taken off again", async ({ page }) => {
+  await page.goto(PEOPLE);
+
+  await page.getByLabel("Their name").fill("Sam");
+  await page.getByLabel("What for").fill("Sound and lighting");
+  await page.getByRole("button", { name: "Coopt them" }).click();
+
+  // On the committee, with what they were brought in for — and in no seat.
+  await expect(page.locator("#committee")).toContainText("Sound and lighting");
+  await expect(page.getByLabel("Treasurer, who holds it")).toHaveValue("");
+
+  await page.getByRole("button", { name: "Take them off" }).click();
+  await expect(page.locator("#committee")).not.toContainText("Sound and lighting");
+});
+
+

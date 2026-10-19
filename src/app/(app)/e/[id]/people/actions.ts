@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
+import { committeeOf, withCoopted, withOffice, withoutCoopted } from "@/lib/committee";
 import { openEvent } from "@/lib/events";
 import { invitationLetter } from "@/lib/invitation";
 import { sendMail } from "@/lib/mail";
@@ -9,7 +10,7 @@ import { MEMBER_ROLE, inviteMember, looksLikeEmail, normaliseEmail, removeMember
 import { openForEdit, rosterFromForm, savePlan } from "@/lib/planner/edit";
 import { rolesFromForm, rolesOf } from "@/lib/planner/roles";
 import { newPerson, rosterFor, withGroup, withRoster, withoutGroup } from "@/lib/planner/sets";
-import { getStore } from "@/lib/store";
+import { getStore, newId } from "@/lib/store";
 
 // Everything about people, in one place: who is coming, how the money groups them, and who can
 // get in. The page holds the three cards; these are their writes.
@@ -40,6 +41,49 @@ export async function invite(formData: FormData) {
 
   const person = await inviteMember(eventId, email, name);
   redirect(`${people(eventId)}?invited=${person.id}`);
+}
+
+/**
+ * A seat on the committee, filled, moved, or emptied.
+ *
+ * The office is an ENGINE fact rather than a work area: `roles` says who to ask about the fire, this says who
+ * chairs the meeting. Both are true of a fundraiser at once, which is why they are separate lists.
+ *
+ * One person, one office — taking a seat empties that person's other one, the rule a small committee needs
+ * rather than the one it asks for (see withOffice()).
+ */
+export async function setOffice(formData: FormData): Promise<void> {
+  const eventId = String(formData.get("eventId") ?? "");
+  const key = String(formData.get("office") ?? "");
+  const personId = String(formData.get("personId") ?? "");
+  const { pack } = await openForEdit(eventId);
+
+  await savePlan(eventId, { ...pack, committee: withOffice(committeeOf(pack), key, personId || null) });
+  redirect(`${people(eventId)}#committee`);
+}
+
+/** Somebody coopted for a skill. No office, no area of the plan, and a name is required. */
+export async function coopt(formData: FormData): Promise<void> {
+  const eventId = String(formData.get("eventId") ?? "");
+  const name = String(formData.get("name") ?? "");
+  const skill = String(formData.get("skill") ?? "");
+  const { pack } = await openForEdit(eventId);
+
+  await savePlan(eventId, {
+    ...pack,
+    committee: withCoopted(committeeOf(pack), { id: newId(), name, skill }),
+  });
+  redirect(`${people(eventId)}#committee`);
+}
+
+/** Taking a coopted member off. By id, because two people can share a name. */
+export async function uncoopt(formData: FormData): Promise<void> {
+  const eventId = String(formData.get("eventId") ?? "");
+  const id = String(formData.get("id") ?? "");
+  const { pack } = await openForEdit(eventId);
+
+  await savePlan(eventId, { ...pack, committee: withoutCoopted(committeeOf(pack), id) });
+  redirect(`${people(eventId)}#committee`);
 }
 
 /**

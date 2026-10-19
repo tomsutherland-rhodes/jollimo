@@ -412,6 +412,25 @@ export interface TripPack {
    * say out loud.
    */
   roles?: Record<string, string>;
+  /**
+   * The committee: who holds each office, and who was coopted for a skill.
+   *
+   * NOT the same thing as `roles` above, and the difference is the reason this exists: a role is who to ask
+   * about an area of the WORK (the fire, the money, the drinks), one person per area, decided by whoever is
+   * arranging. A committee is a GOVERNANCE body — chairman, secretary, treasurer — that exists whether or not
+   * anybody has been given an area, meets, and can coopt somebody for a skill without handing them a
+   * portfolio. A community fundraiser has both: five officers, and thirteen areas of work.
+   *
+   * Engine-level like Guest and roles, because a committee is a fact about an event rather than a feature of
+   * one type; it is the module (or the page) that decides whether it shows. Absent means no committee, which
+   * is every event that never had one.
+   */
+  committee?: {
+    /** One entry per office, in the order the committee reads. A seat with nobody on it is an empty string. */
+    offices: { key: string; label: string; personId: string }[];
+    /** People brought in for what they can do, with no portfolio and no vote recorded here. */
+    coopted: { id: string; name: string; skill: string }[];
+  };
   /** Marks a roster migrated to the dynamic set model, including a deliberately empty roster. */
   rosterModel?: "sets-v1" | "legacy";
   /** Named reusable subsets. Groups may overlap. */

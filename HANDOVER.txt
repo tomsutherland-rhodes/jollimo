@@ -400,6 +400,19 @@ markEventPaid() writes paid_at, fee_session, fee_cents and fee_currency on the e
 createCheckout() carries the event id on client_reference_id and in metadata, because the session is the
 only thing Stripe hands back.
 
+THE COMMITTEE IS ITS OWN LIST, and the distinction is the design: `pack.roles` is who to ask about an AREA OF
+WORK (the fire, the money, the drinks — one person per area, and the doc on that field says it "is not a
+committee"), and `pack.committee` is GOVERNANCE — five fixed offices (Chairman, Secretary, Communications,
+Marketing & advertising, Treasurer) plus the people coopted for a skill, who hold no office and no area. A
+fundraiser has both at once.
+
+lib/committee.ts holds it: committeeOf() fills the five from OFFICES and keeps what the pack said (a pack
+written before an office existed is missing a seat, not a committee); withOffice() enforces ONE PERSON, ONE
+OFFICE by emptying the other seat, because the characteristic failure of a small committee is the treasurer
+also chairing it and nobody noticing; withCoopted() refuses a nameless row and allows a cooption with no
+skill, since a name is the whole requirement. The People page's fourth card does the writing, three actions,
+all through savePlan() so a seat is one press back like everything else.
+
 THE WEBHOOK IS THE TRUTH, NOT THE REDIRECT. /api/stripe/webhook reads the body as text (a JSON round-trip
 changes key order and fails the signature), refuses an unsigned request with a 400 and refuses to run at all
 without STRIPE_WEBHOOK_SECRET, marks the event paid on checkout.session.completed and on

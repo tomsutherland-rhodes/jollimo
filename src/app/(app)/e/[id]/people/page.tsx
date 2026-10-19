@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { EventTabs } from "@/components/planner/EventTabs";
+import { committeeOf } from "@/lib/committee";
 import { openEvent } from "@/lib/events";
 import { looksLikeEmail, membersOf, normaliseEmail, ownerForEvent } from "@/lib/members";
 import { moduleFor } from "@/lib/modules";
@@ -9,7 +10,7 @@ import { canWrite, openForEdit } from "@/lib/planner/edit";
 import { pressPath } from "@/lib/planner/press";
 import { ROLE_LABELS, roleList, rolesHeldBy } from "@/lib/planner/roles";
 import { groupMembers, rosterFor } from "@/lib/planner/sets";
-import { addGroup, addPerson, invite, inviteFromRoster, remove, removeGroup, saveRoster, sendInvitation } from "./actions";
+import { addGroup, addPerson, coopt, invite, inviteFromRoster, remove, removeGroup, saveRoster, sendInvitation, setOffice, uncoopt } from "./actions";
 
 // The people page — one page, four cards, in answering order: who is coming, who is on what, how the
 // money groups them, and who can get in.
@@ -91,6 +92,9 @@ export default async function PeoplePage({
   // see the card below and lib/members.ts: what used to be here was a Supabase sign-in link, which
   // meant anybody on the event could mint a session for any address they typed.
   const justAdded = invited ? members.find((person) => person.id === invited) : null;
+
+  // The five offices, filled from the pack, and whoever was coopted for a skill.
+  const committee = committeeOf({ committee: plan?.committee });
 
   // What a send came back as, in the words the action's result justifies. `sent` is the query the action
   // redirects with, so this is the page answering rather than a second story about what happened.
@@ -569,6 +573,93 @@ export default async function PeoplePage({
 
               <button className="btn btn-accent" type="submit">
                 Add them
+              </button>
+            </form>
+          </div>
+        </section>
+
+        {/* THE COMMITTEE. A different question from the two cards above it, and the reason it is its own
+            card: who can get in is access, who is on what is work, and this is governance — the five
+            officers a fundraiser answers to, plus whoever was brought in because they can do something
+            nobody on the committee can.
+
+            One person holds one office (withOffice empties the other seat), because the characteristic
+            failure of a small committee is the treasurer also being the chairman and nobody noticing. */}
+        <section className="card mt-6" id="committee">
+          <h2 className="display-md text-2xl mb-1">The committee</h2>
+          <p className="text-sm text-muted mb-4" style={{ maxWidth: "40rem" }}>
+            Five officers, and whoever was coopted for a skill. An office is who answers for the event as a
+            whole; the areas above are who answers for a job. One person holds one office.
+          </p>
+
+          <div className="flex flex-col gap-3">
+            {committee.offices.map((office) => (
+              <form key={office.key} action={setOffice} className="flex gap-3 flex-wrap items-center">
+                <input type="hidden" name="eventId" value={event.id} />
+                <input type="hidden" name="office" value={office.key} />
+                <span style={{ flex: "1 1 11rem", fontWeight: 650 }}>{office.label}</span>
+                <select
+                  className="field"
+                  name="personId"
+                  defaultValue={office.personId}
+                  aria-label={`${office.label}, who holds it`}
+                  style={{ flex: "1 1 12rem", minHeight: 40 }}
+                >
+                  <option value="">Nobody yet</option>
+                  {roster.map((person) => (
+                    <option key={person.id} value={person.id}>
+                      {person.name}
+                    </option>
+                  ))}
+                </select>
+                <button className="btn btn-sm" type="submit" style={{ minHeight: 40 }}>
+                  Save
+                </button>
+              </form>
+            ))}
+          </div>
+
+          <div className="rule-top mt-6 pt-6">
+            <h3 className="display-md text-xl mb-2">Coopted for a skill</h3>
+            <p className="text-sm text-muted mb-3" style={{ maxWidth: "40rem" }}>
+              Somebody brought in for what they can do — the sound, the licence, the design — with no office
+              and no area of the plan.
+            </p>
+
+            {committee.coopted.length ? (
+              <ul className="flex flex-col gap-2 mb-4" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+                {committee.coopted.map((person) => (
+                  <li key={person.id} className="flex gap-3 items-center flex-wrap">
+                    <span className="font-semibold">{person.name}</span>
+                    <span className="text-sm text-muted">{person.skill}</span>
+                    <form action={uncoopt} className="ml-auto">
+                      <input type="hidden" name="eventId" value={event.id} />
+                      <input type="hidden" name="id" value={person.id} />
+                      <button className="btn btn-sm" type="submit">
+                        Take them off
+                      </button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+
+            <form action={coopt} className="flex gap-3 flex-wrap items-end">
+              <input type="hidden" name="eventId" value={event.id} />
+              <div className="flex-[2] min-w-[12rem]">
+                <label className="label" htmlFor="coopt-name">
+                  Their name
+                </label>
+                <input className="field" id="coopt-name" name="name" required />
+              </div>
+              <div className="flex-[2] min-w-[12rem]">
+                <label className="label" htmlFor="coopt-skill">
+                  What for
+                </label>
+                <input className="field" id="coopt-skill" name="skill" placeholder="Sound and lighting" />
+              </div>
+              <button className="btn btn-sm btn-accent" type="submit" style={{ minHeight: 40 }}>
+                Coopt them
               </button>
             </form>
           </div>
