@@ -123,3 +123,45 @@ describe("what one person is told they are on", () => {
     expect(shown).toContain("You're on Money");
   });
 });
+
+describe("a plan written before participants existed", () => {
+  // THE PEOPLE PAGE MINTS LINKS FROM THE ROSTER, and rosterFor() derives "legacy-person-N" from
+  // friends/you for a pack that never stored one. This page used to read the stored array alone, so
+  // every link on an older event opened on "You are not on this trip" — the page was looking in a list
+  // that had never been written. The link was signed for a person the roster has; only the lookup was
+  // wrong.
+  const legacy: TripPack = {
+    slug: "e1",
+    name: "A weekend away",
+    year: 2026,
+    startMonth: 11,
+    startDay: 14,
+    you: 1,
+    friends: 1,
+    currency: { code: "ZAR", symbol: "R", name: "rand" },
+    days: [
+      {
+        city: "Cape Town",
+        title: "The day",
+        items: [{ label: "Dinner", cost: 200, kind: "food" }],
+      },
+    ],
+  };
+
+  it("finds the person its link was signed for", async () => {
+    const shown = await render("legacy-person-2", legacy);
+    expect(shown).not.toContain("You are not on this trip");
+    expect(shown).toContain("Person 2");
+  });
+
+  it("does the same for the host's own slot", async () => {
+    const shown = await render("legacy-person-1", legacy);
+    expect(shown).not.toContain("You are not on this trip");
+    expect(shown).toContain("Hello You");
+  });
+
+  it("says the name is still a placeholder, because on a handed-over link it is not a greeting", async () => {
+    const shown = await render("legacy-person-2", legacy);
+    expect(shown).toContain("If that is not your name");
+  });
+});

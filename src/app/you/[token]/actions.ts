@@ -7,6 +7,7 @@ import { toPlannerEvent } from "@/lib/events";
 import { savePlan } from "@/lib/planner/edit";
 import { storedPlan } from "@/lib/planner/fromEvent";
 import { readPressToken } from "@/lib/planner/press";
+import { rosterFor } from "@/lib/planner/sets";
 import { withAnswer, type AnswerRef } from "@/lib/planner/blocks";
 
 // Answering, from a press link.
@@ -34,7 +35,11 @@ async function open(token: string) {
 
   const event = toPlannerEvent(row);
   const pack = storedPlan(event);
-  const person = (pack.participants ?? []).find((p) => p.id === identity.participantId);
+  // THE ROSTER, NOT THE STORED ARRAY. A plan written before participants existed has its people derived
+  // from friends/you — and the People page mints links for exactly that list, so reading the stored
+  // array here meant every link on an older event named somebody this action could not find: the answer
+  // was refused as "not on the trip" and the page said the same.
+  const person = rosterFor(pack).find((p) => p.id === identity.participantId);
   // A roster that changed under a link somebody kept: the token is still ours, but it now names
   // nobody, and answering as nobody would record a fact about a person who is not on the trip.
   if (!person) return null;

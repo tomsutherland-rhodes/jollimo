@@ -7,7 +7,7 @@ import { storedPlan, tripFor } from "@/lib/planner/fromEvent";
 import { readPressToken } from "@/lib/planner/press";
 import { isPlaceholderName } from "@/lib/planner/names";
 import { rolesHeldBy } from "@/lib/planner/roles";
-import { scopeFor } from "@/lib/planner/sets";
+import { rosterFor, scopeFor } from "@/lib/planner/sets";
 import { scopedIds } from "@/lib/planner/money";
 import { blockSlot, rowName } from "@/lib/planner/blocks";
 import type { ParticipantSet, TripDay, TripItem } from "@/lib/planner/types";
@@ -79,7 +79,12 @@ export default async function YouPage({ params, searchParams }: Params) {
 
   const event = toPlannerEvent(row);
   const pack = storedPlan(event);
-  const person = (pack.participants ?? []).find((p) => p.id === identity.participantId);
+  // THE ROSTER, NOT THE STORED ARRAY — the same lookup the People page makes when it mints the link.
+  // A plan written before participants existed keeps its people in friends/you, and rosterFor() is what
+  // turns those into the ids the links are signed for; reading `pack.participants` meant every link on
+  // an older event opened on "You are not on this trip", because the page was looking in a list that
+  // had never been written.
+  const person = rosterFor(pack).find((p) => p.id === identity.participantId);
   if (!person) {
     return frame(
       <>
