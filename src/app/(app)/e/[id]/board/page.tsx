@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { EventTabs } from "@/components/planner/EventTabs";
+import { KeepScroll } from "@/components/planner/KeepScroll";
 import { BoardCanvas, DraggableBlock, DraggablePerson, DroppableRow } from "@/components/planner/board-drag";
 import { PageHero, Section } from "@/components/planner/shell";
 import { openForEdit, undoPointOf } from "@/lib/planner/edit";
@@ -284,7 +285,8 @@ export default async function BoardPage({
         <Section
           title="Arrange it"
           desc="Drag a block by its grip, or open Move to on any block and say where it should go. The menu, the grip and the form beside it all do the same thing, so this works on a phone, on a keyboard, and with the scripts off."
-        >          <BoardCanvas eventId={event.id}>
+        >          <KeepScroll />
+          <BoardCanvas eventId={event.id}>
             {roster.length ? (
               <div className="pl-people">
                 <span className="pl-people-label">Who is coming</span>
@@ -380,7 +382,7 @@ export default async function BoardPage({
                 />
               ))}
               <div className="pl-board-col is-add">
-                <form action={addDay}>
+                <form action={addDay} data-jump>
                   <input type="hidden" name="eventId" value={event.id} />
                   <button className="btn btn-sm" type="submit" style={{ minHeight: 44 }}>
                     ＋ Another day

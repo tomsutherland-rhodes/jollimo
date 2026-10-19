@@ -72,6 +72,33 @@ test("the price is changed on the card, where the number is read", async ({ page
   await expect(page.locator('[data-block="Lunch on the road"] .pl-block-money > summary')).toHaveText("R260");
 });
 
+test("a save leaves the page where it was", async ({ page }) => {
+  // Every write on the plan is a form post that ends in a redirect back to the plan — that is what
+  // makes the page work with the scripts off. What it used to cost was the scroll position: the
+  // redirect carries #day-N, so saving something halfway down a day threw you back to the top of that
+  // day, and on a phone a day is most of a screen.
+  await page.setViewportSize({ width: 1440, height: 600 });
+  await page.goto(BOARD);
+
+  const card = page.locator('[data-block="Lunch on the road"]');
+  await card.locator(".pl-block-money > summary").click();
+  const money = card.locator(".pl-money-form");
+
+  // Put the card itself at the top of the window, so the measurement below is the app's doing rather
+  // than Playwright scrolling the Save button into view before it clicks it.
+  await card.evaluate((el) => el.scrollIntoView({ block: "start" }));
+  await money.locator('input[name="cost"]').fill("210");
+
+  const before = await page.evaluate(() => window.scrollY);
+  expect(before).toBeGreaterThan(100);
+
+  await money.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.locator('[data-block="Lunch on the road"] .pl-block-money > summary')).toHaveText("R210");
+
+  const after = await page.evaluate(() => window.scrollY);
+  expect(Math.abs(after - before)).toBeLessThan(60);
+});
+
 test("a shared price is entered whole and shown per person, and saving it again does not divide it twice", async ({
   page,
 }) => {
