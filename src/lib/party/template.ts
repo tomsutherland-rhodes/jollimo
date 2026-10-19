@@ -1,4 +1,5 @@
 import { currencyFor } from "@/lib/currencies";
+import { blankDays } from "@/lib/planner/blank";
 import { slotForTime } from "@/lib/planner/blocks";
 import type { TripPack } from "@/lib/planner/types";
 
@@ -32,6 +33,8 @@ export interface PartySeedInput {
   days: number;
   headcount: number;
   currency: string;
+  /** Leave the plan empty: the day, and nothing in it. See EventSeedInput.blank. */
+  blank?: boolean;
 }
 
 /** A block on the day: when, what, the sentence that says what it means, and what kind of thing it is. */
@@ -139,7 +142,7 @@ export function partyPlan(input: PartySeedInput): TripPack {
   // decision rather than pretending to know the answer — the same bargain as travel's "First base".
   const venue = "The venue";
 
-  return {
+  const pack: TripPack = {
     slug: "party",
     name: input.name,
     // The event's own numbers; the adapter replaces these from the row it came from.
@@ -200,4 +203,12 @@ export function partyPlan(input: PartySeedInput): TripPack {
     // No packing, no links and no weather. A party has no packing list — the module does not declare
     // the page — and the other two are things only a place can answer.
   };
+
+  // BLANK IS THE DAY, AND NOTHING IN IT. A party's day shape is a host's evening of setup, food and
+  // clearing up; somebody who already knows their evening should get the day and no advice.
+  if (input.blank) {
+    return { ...pack, days: blankDays(1), bookings: [], guests: [] };
+  }
+
+  return pack;
 }

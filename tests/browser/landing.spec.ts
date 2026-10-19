@@ -97,6 +97,46 @@ test("the create form changes shape with what is being made", async ({ page }) =
   await expect(page.locator(".ticket-fields")).toBeVisible();
 });
 
+test("a new event opens blank: its dates, and nothing invented in them", async ({ page }) => {
+  await page.goto("/start");
+  await page.locator("#name").fill("The quiet weekend");
+  await page.locator("#date").fill("2026-11-14");
+  await page.locator("#endDate").fill("2026-11-16");
+  // The example box is left alone, on purpose: blank is what a new event is.
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+
+  await expect(page).toHaveURL(/\/e\/[0-9a-f-]{36}/, { timeout: 20_000 });
+  const id = page.url().replace(/\/$/, "").split("/").pop();
+
+  await page.goto(`/e/${id}/board`);
+  // Three days, because the dates said three...
+  await expect(page.locator("#day-3")).toHaveCount(1);
+  await expect(page.locator("#day-4")).toHaveCount(0);
+  // ...and not one block on any of them.
+  await expect(page.locator("#day-1 [data-block]")).toHaveCount(0);
+
+  // The money page still knows what money is made of here: the categories are the TYPE's, not content.
+  await page.goto(`/e/${id}/budget`);
+  await expect(page.locator("body")).toContainText("Accommodation");
+});
+
+test("ticking the example fills the plan in", async ({ page }) => {
+  // The other half of the choice, and the reason blank is a default rather than a removal: somebody
+  // who wants to be shown what a plan looks like still gets one.
+  await page.goto("/start");
+  await page.locator("#name").fill("The loud weekend");
+  await page.locator("#date").fill("2026-11-14");
+  await page.locator("#endDate").fill("2026-11-15");
+  await page.locator("#example").check();
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+
+  await expect(page).toHaveURL(/\/e\/[0-9a-f-]{36}/, { timeout: 20_000 });
+  const id = page.url().replace(/\/$/, "").split("/").pop();
+
+  await page.goto(`/e/${id}/board`);
+  await expect(page.locator("#day-1 [data-block]").first()).toBeVisible();
+});
+
 test("a type that spans is asked for its last day, and a party is not", async ({ page }) => {
   await page.goto("/start");
 

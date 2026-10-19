@@ -284,8 +284,12 @@ export function validatePack(pack: TripPack, opts: { slug?: string } = {}): Prob
 
   days.forEach((d, i) => {
     const n = i + 1;
-    if (!d.city) error(`days[${i}]`, `Day ${n} has no city.`);
-    if (!d.title) error(`days[${i}]`, `Day ${n} has no title.`);
+    // A DAY WITH NO WORDS IS A DAY SOMEBODY HAS NOT WRITTEN YET, and since a new event opens blank
+    // that is the ordinary case rather than a broken pack. Same reasoning as the empty-list warning
+    // below, and the same lesson: a validator that refuses what the app makes on purpose is refusing
+    // the app's own decision. The plan is readable — it is just early.
+    if (!d.city) warn(`days[${i}]`, `Day ${n} has no city yet.`);
+    if (!d.title) warn(`days[${i}]`, `Day ${n} has no title yet.`);
     if (!Array.isArray(d.items)) {
       error(`days[${i}].items`, `Day ${n} has no list of blocks at all.`);
     } else if (!d.items.length) {

@@ -30,6 +30,10 @@ export async function startEvent(formData: FormData) {
   // this action's: a type that does not span drops it there, so there is one rule rather than a check
   // at every door.
   const endDate = String(formData.get("endDate") ?? "").trim();
+
+  // BLANK BY DEFAULT. The box on the form says "start with an example plan"; unticked — which is how
+  // it arrives — means the event opens on its own dates with nothing invented in them.
+  const blank = formData.get("example") !== "on";
   const asked = String(formData.get("module") ?? "");
   const headcount = Math.round(Number(formData.get("headcount") ?? 0));
   // Anything that is not "them" is "us", including a form that never asked: the column's own default
@@ -68,6 +72,7 @@ export async function startEvent(formData: FormData) {
     name,
     date,
     endDate: isDate(endDate) ? endDate : undefined,
+    blank,
     module: asked,
     audience,
     ticketed,

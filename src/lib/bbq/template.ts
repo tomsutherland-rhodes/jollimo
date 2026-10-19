@@ -1,4 +1,5 @@
 import { currencyFor } from "@/lib/currencies";
+import { blankDays } from "@/lib/planner/blank";
 import { slotForTime } from "@/lib/planner/blocks";
 import { emptyRoles } from "@/lib/planner/roles";
 import type { TripPack } from "@/lib/planner/types";
@@ -42,6 +43,8 @@ export interface BbqSeedInput {
   days: number;
   headcount: number;
   currency: string;
+  /** Leave the plan empty: the day, and nothing in it. See EventSeedInput.blank. */
+  blank?: boolean;
 }
 
 /** A block on the day: when, what, the sentence that says what it means, and what kind of thing it is. */
@@ -180,7 +183,7 @@ export function bbqPlan(input: BbqSeedInput): TripPack {
   // than pretending to know which house — the same bargain the party's "The venue" makes.
   const place = "Our place";
 
-  return {
+  const pack: TripPack = {
     slug: "bbq",
     name: input.name,
     // The event's own numbers; the adapter replaces these from the row it came from.
@@ -252,4 +255,13 @@ export function bbqPlan(input: BbqSeedInput): TripPack {
     // page — and the other two are things only a place can answer. The weather is one of the AREAS
     // above, because on the day it is somebody's job to watch the sky, not a page of forecast.
   };
+
+  // BLANK IS THE AFTERNOON, AND NOTHING IN IT. The shopping, the fire going on an hour and a half
+  // before anybody eats, the borrowed chairs with a day to go back — that is a good afternoon to be
+  // shown and a bad one to have to clear out of the way before you can start.
+  if (input.blank) {
+    return { ...pack, days: blankDays(1), bookings: [], roles: emptyRoles(), guests: [] };
+  }
+
+  return pack;
 }

@@ -245,6 +245,26 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
             </div>
           </div>
 
+          {/* WHAT THE PLAN HOLDS WHEN IT OPENS. Unticked — the default — the event arrives on its own
+              dates with the right number of days and nothing invented in them. Ticked, Jollimo fills
+              the plan in from the type's own template: days with things on them, a budget, a checklist.
+
+              The default is the blank one on purpose. A template is a good answer to "show me what this
+              could be" and a bad answer to "I know what my weekend is", because the first job becomes
+              deleting somebody else's plan. The example is still one press away for anybody who wants
+              to be shown. */}
+          <label className="pl-choice" style={{ gap: "0.7rem" }} htmlFor="example">
+            <input type="checkbox" name="example" id="example" />
+            <span>
+              <strong>Start with an example plan</strong>
+              <span className="text-sm text-muted">
+                Ticked, the plan arrives filled in from the type&rsquo;s own template — days with
+                things on them, a budget, a checklist — and you change whatever is wrong. Left alone,
+                it opens on the dates with nothing in it, ready for the first thing you know.
+              </span>
+            </span>
+          </label>
+
           {/* THE ONE GENTLE QUESTION, and only for a type that can go either way. A party might be a
               kitchen supper or a ticketed night; a visit and a BBQ never sell anything, so for them the
               question is not here at all (see `sellable` in the registry, and sellsTickets() for the rule
@@ -312,9 +332,9 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
           <Why label="Why five things?">
             One tap to say whether this is for you and the people coming, or something you are
             arranging for other people — that changes who can answer and what the figures mean. Then a
-            name, a date and a rough number of people, which is enough to work out the days, what it
-            costs, who is doing what and what to bring. Everything else can be filled in any time, and
-            nothing here is fixed.
+            name, the dates, and a rough number of people: enough to lay the days out, and to fill
+            them in from the type&rsquo;s own template if you tick that. Everything else can be filled
+            in any time, and nothing here is fixed.
           </Why>
         </div>
       </div>

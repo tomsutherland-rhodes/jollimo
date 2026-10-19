@@ -23,6 +23,8 @@ async function startHosting(page: Page, name: string): Promise<string> {
   await page.locator("#name").fill(name);
   await page.locator("#date").fill("2026-11-14");
   await page.locator("#headcount").fill("2");
+  // This file is about what the hosting template contributes, and a new event is blank by default.
+  await page.locator("#example").check();
   await page.getByRole("button", { name: "Start", exact: true }).click();
 
   await expect(page).toHaveURL(/\/e\/[0-9a-f-]{36}/, { timeout: 20_000 });

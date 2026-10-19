@@ -54,6 +54,18 @@ export interface EventSeedInput {
   headcount: number;
   /** A currency code, e.g. "SGD". */
   currency: string;
+  /**
+   * Whether to leave the plan EMPTY — the days, and nothing in them.
+   *
+   * A new event used to arrive full of somebody else's example: blocks with times and prices, a
+   * booking list, a packing list. That is a good answer for a stranger and a bad one for somebody who
+   * knows what their weekend is, because the first job becomes deleting a plan they did not ask for.
+   * So the number of days is still fitted to the dates — that is the event's own shape, not content —
+   * and everything invented is left out.
+   *
+   * The module decides what "empty" means for its type: a trip is its days, a party is one day.
+   */
+  blank?: boolean;
 }
 
 /**

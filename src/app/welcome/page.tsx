@@ -185,9 +185,10 @@ export default function Welcome() {
                 thing it is.
               </p>
               <p className="text-ink-soft leading-relaxed mt-5">
-                That is the whole of it. Jollimo lays out the first version — days fitted to the length,
-                a budget with real categories, a packing list, a running order — and then every part of
-                it is yours to change. An empty page is the one thing you never get.
+                That is the whole of it. Jollimo lays out the days your dates ask for — the right
+                number of them, empty and ready, because your weekend is not somebody else&rsquo;s
+                example. Would rather be shown one? One tick and the plan arrives filled in from the
+                type&rsquo;s own template. Either way every part of it is yours to change.
               </p>
               <p className="text-sm text-muted mt-6">
                 A trip, a party, a BBQ and a friend coming to stay are four shapes of the same engine

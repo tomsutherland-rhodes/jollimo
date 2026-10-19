@@ -1,4 +1,5 @@
 import { currencyFor } from "@/lib/currencies";
+import { blankDays } from "@/lib/planner/blank";
 import { slotForTime } from "@/lib/planner/blocks";
 import type { TripDay, TripPack, TripParticipant } from "@/lib/planner/types";
 
@@ -32,6 +33,8 @@ export interface HostingSeedInput {
   /** How many days they stay. A visit is a week; the module says so when it creates the event. */
   days: number;
   headcount: number;
+  /** Leave the plan empty: the week, and nothing in it. See EventSeedInput.blank. */
+  blank?: boolean;
   currency: string;
 }
 
@@ -274,7 +277,7 @@ export function hostingPlan(input: HostingSeedInput): TripPack {
   ];
   const ids = people.map((person) => person.id);
 
-  return {
+  const pack: TripPack = {
     slug: "hosting",
     name: input.name,
     // The event's own numbers; the adapter replaces these from the row it came from.
@@ -401,4 +404,13 @@ export function hostingPlan(input: HostingSeedInput): TripPack {
     // invitation — the list is for events where somebody is deciding whether to come.
     guests: [],
   };
+
+  // BLANK IS THE WEEK, AND NOTHING IN IT. The arrival, the dinner you cook, the morning they go — a
+  // good week to be shown, and somebody else's week to have to delete. The roster and the money's
+  // categories stay: those are the type's shape rather than its content.
+  if (input.blank) {
+    return { ...pack, days: blankDays(length), bookings: [], packing: [] };
+  }
+
+  return pack;
 }

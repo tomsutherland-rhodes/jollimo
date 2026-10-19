@@ -1,4 +1,5 @@
 import { currencyFor } from "@/lib/currencies";
+import { blankDays } from "./blank";
 import type { TripPack, TripDay, TripItem } from "./types";
 
 // The travel template — what a new travel event starts life as.
@@ -24,6 +25,8 @@ export interface TravelSeedInput {
   days: number;
   headcount: number;
   currency: string;
+  /** Leave the plan empty: the days, and nothing in them. See EventSeedInput.blank. */
+  blank?: boolean;
 }
 
 /** One kind of day. The middle of a trip is these, in rotation. */
@@ -151,6 +154,15 @@ function place(day: TripDay, city: string, note?: string): TripDay {
  */
 export function travelPlan(input: TravelSeedInput): TripPack {
   const days = Math.max(1, Math.floor(input.days));
+
+  // BLANK IS THE DAYS AND NOTHING ELSE. The skeleton below is the right answer for somebody who wants
+  // to be shown what a trip looks like; somebody who knows their own weekend should not have to delete
+  // a stranger's. The budget categories stay — they are the type's vocabulary for money rather than
+  // content — and the booking and packing lists do not, because those are advice.
+  if (input.blank) {
+    const pack = skeleton(input, blankDays(days));
+    return { ...pack, bookings: [], packing: [] };
+  }
 
   if (days === 1) {
     return skeleton(input, [place(ONE_DAY, FIRST)]);

@@ -33,7 +33,7 @@ export default async function EventsPage() {
         <div className="max-w-2xl">
           <p className="text-2xl leading-relaxed text-ink-soft mb-3">Nothing here yet.</p>
           <p className="text-lg text-muted mb-8">
-            Say what it is and when, and I lay out the rest. A trip, a party, a match, a meeting —
+            Say what it is and when, and I lay out the days. A trip, a party, a match, a meeting —
             anything with a date, and however many days it runs.
           </p>
           <Link className="btn btn-accent text-lg px-6 py-4" href="/start">

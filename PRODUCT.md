@@ -28,8 +28,12 @@ people press something is the tail wagging the dog.
 **2. Easy to start, hard core to use.** These are not in tension; they belong to different phases, and
 both are requirements.
 
-- *Easy to start:* three fields, one tap, a seeded plan, and no account for the people you are
-  arranging for. The first five minutes decide whether a real person ever sees the second five.
+- *Easy to start:* three fields, one tap, and no account for the people you are arranging for. The
+  first five minutes decide whether a real person ever sees the second five. What a new event opens
+  with is **the days its dates ask for and nothing in them** — a weekend is a weekend before it is
+  anything else, and a template is a good answer to "show me what this could be" and a bad one to "I
+  know what mine is", because the first job would be deleting somebody else's plan. The filled-in
+  example is one tick away for anybody who wants to be shown one.
 - *Hard core to use:* fast, dense, exact, forgiving. The money is per person down to the cent and it
   is asserted, not hoped for. Depth where the work is — not friction everywhere, and never a form where
   a press would do.

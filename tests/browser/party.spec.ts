@@ -38,6 +38,8 @@ async function startParty(page: import("@playwright/test").Page, name: string): 
   await page.locator("#name").fill(name);
   await page.locator("#date").fill("2026-08-15");
   await page.locator("#headcount").fill("4");
+  // This file is about what the party template contributes; a new event is blank by default.
+  await page.locator("#example").check();
   await page.getByRole("button", { name: "Start", exact: true }).click();
 
   await expect(page).toHaveURL(/\/e\/[0-9a-f-]{36}/, { timeout: 20_000 });

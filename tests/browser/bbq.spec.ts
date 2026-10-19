@@ -25,6 +25,9 @@ async function startBbq(page: Page, name: string): Promise<string> {
   await page.locator("#name").fill(name);
   await page.locator("#date").fill("2026-11-14");
   await page.locator("#headcount").fill("5");
+  // THIS FILE IS ABOUT THE SEED, so it asks for it: a new event is blank by default, and every claim
+  // below is about what the BBQ template contributes.
+  await page.locator("#example").check();
   await page.getByRole("button", { name: "Start", exact: true }).click();
 
   await expect(page).toHaveURL(/\/e\/[0-9a-f-]{36}/, { timeout: 20_000 });

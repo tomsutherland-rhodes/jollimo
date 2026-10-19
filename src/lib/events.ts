@@ -171,6 +171,14 @@ export interface NewEvent {
   audience?: Audience;
   /** Last day inclusive. Defaults to the first day, which is a one-day event. */
   endDate?: string;
+  /**
+   * Leave the plan empty rather than filling it from the type's template.
+   *
+   * The form asks for this and defaults to it: somebody who knows what their weekend is should get the
+   * days and not somebody else's example to delete. Omitted keeps the long-standing behaviour — a
+   * seeded plan — so every caller that does not ask still gets what it always got.
+   */
+  blank?: boolean;
   place?: string;
   headcount?: number;
   currency?: string;
@@ -216,7 +224,18 @@ export async function createEvent(input: NewEvent): Promise<PlannerEvent> {
   // The module says what a new event of its type starts as. Travel returns a trip pack shaped to
   // however many days this event runs; a module that returns nothing leaves the event empty, which
   // is a legitimate choice rather than a failure.
-  const data = mod?.build ? (mod.build({ name: input.name, date: input.date, days, headcount, currency }) ?? null) : null;
+  const data = mod?.build
+    ? (mod.build({
+        name: input.name,
+        date: input.date,
+        days,
+        headcount,
+        currency,
+        // A blank event is still built by its module — the days are the event's own shape — and the
+        // module decides what "empty" means for its type. See EventSeedInput.blank.
+        blank: input.blank === true,
+      }) ?? null)
+    : null;
 
   const row: Event = {
     id: newId(),
