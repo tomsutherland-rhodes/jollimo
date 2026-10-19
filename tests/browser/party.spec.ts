@@ -52,15 +52,16 @@ test("a second event type makes the question appear, and a party has guests and 
   await page.goto("/start");
 
   // The field this task brought into existence. With one type registered the form said what you
-  // would get instead; there are three now — a party, a BBQ beside it and the trip — and a dropdown
-  // with one option was the thing being avoided. (The third is driven in bbq.spec.ts; this test
-  // reads all three and goes on to be about the party.)
+  // would get instead; there are four now — a party, a BBQ beside it, the trip, and the visit — and a
+  // dropdown with one option was the thing being avoided. (The BBQ is driven in bbq.spec.ts and the
+  // visit in hosting.spec.ts; this test reads all four and goes on to be about the party.)
   const kindField = page.getByLabel("What kind of event");
   await expect(kindField).toBeVisible();
   await expect(kindField.locator("option")).toHaveText([
     "Travel — Days, places, what it costs and what to pack.",
     "Party — One day, what it costs, and who is invited.",
     "BBQ — One day, the shopping, the fire and who is doing what.",
+    "Hosting — A friend comes to stay, and you have a week to fill.",
   ]);
 
   const id = await startParty(page, "Gran's 80th");

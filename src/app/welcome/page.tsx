@@ -190,7 +190,8 @@ export default function Welcome() {
                 it is yours to change. An empty page is the one thing you never get.
               </p>
               <p className="text-sm text-muted mt-6">
-                A trip, a party and a BBQ are three shapes of the same engine rather than three tools.
+                A trip, a party, a BBQ and a friend coming to stay are four shapes of the same engine
+                rather than four tools.
               </p>
             </div>
           </div>
@@ -201,10 +202,10 @@ export default function Welcome() {
           <div className="max-w-[1120px] mx-auto w-full">
             <p className="eyebrow text-accent">What you can plan</p>
             <h2 className="display text-[clamp(2rem,4vw,3.4rem)] mt-4 max-w-[26ch]">
-              A week away, a party, or a fundraiser.
+              A week away, a party, or somebody coming to stay.
             </h2>
 
-            <div className="grid md:grid-cols-3 gap-5 mt-12">
+            <div className="grid sm:grid-cols-2 gap-5 mt-12">
               <div className="card">
                 <h3 className="display-md text-2xl mb-3">Travel</h3>
                 <p className="text-ink-soft leading-relaxed">
@@ -228,6 +229,16 @@ export default function Welcome() {
                   same engine underneath it.
                 </p>
                 <p className="text-xs text-muted mt-4">A different seed, not a different product.</p>
+              </div>
+              <div className="card">
+                <h3 className="display-md text-2xl mb-3">Hosting</h3>
+                <p className="text-ink-soft leading-relaxed">
+                  A friend comes to stay for a week. The days, the dinner you cook, what to have in the
+                  house — and what to tell them to bring.
+                </p>
+                <p className="text-xs text-muted mt-4">
+                  Which is half the house and half a packing list.
+                </p>
               </div>
             </div>
           </div>

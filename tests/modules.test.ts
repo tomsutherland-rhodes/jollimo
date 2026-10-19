@@ -6,10 +6,12 @@ import { PARTY } from "@/lib/party/module";
 import { partyPlan } from "@/lib/party/template";
 import { BBQ } from "@/lib/bbq/module";
 import { bbqPlan } from "@/lib/bbq/template";
+import { HOSTING } from "@/lib/hosting/module";
+import { hostingPlan } from "@/lib/hosting/template";
 
 // The set of event types.
 //
-// Three, and this list is asserted exactly on purpose: it is a tripwire, not a description. A type
+// Four, and this list is asserted exactly on purpose: it is a tripwire, not a description. A type
 // that arrives by accident — an import that pulls a module into the registry, a merge that keeps both
 // sides of this file — fails here rather than turning up as a page nobody meant to add. Adding one is
 // a deliberate change to this test, which is what makes it worth having.
@@ -19,16 +21,21 @@ import { bbqPlan } from "@/lib/bbq/template";
 // BBQ is the third, and it brought nothing: it is the evidence for how much of the first two was the
 // engine rather than the type, and it was registered by writing a template and a module and adding
 // one line to the list below.
+//
+// HOSTING is the fourth, and it is the first one that is not a day. It is the type that brought
+// `defaultDays` — a module saying how long its own kind of thing usually runs, the same bargain as
+// `headcount` — and the first to take the packing page the party and the BBQ both refuse.
 
 describe("the event types", () => {
-  it("has travel, party and bbq, and only those three", () => {
-    expect(MODULES.map((m) => m.key)).toEqual(["travel", "party", "bbq"]);
+  it("has travel, party, bbq and hosting, and only those four", () => {
+    expect(MODULES.map((m) => m.key)).toEqual(["travel", "party", "bbq", "hosting"]);
   });
 
   it("finds travel, and nothing that is not registered", () => {
     expect(moduleFor("travel")?.name).toBe("Travel");
     expect(moduleFor("party")?.name).toBe("Party");
     expect(moduleFor("bbq")?.name).toBe("BBQ");
+    expect(moduleFor("hosting")?.name).toBe("Hosting");
     expect(moduleFor("birthday")).toBeNull();
     expect(moduleFor("trip")).toBeNull();
     expect(moduleFor("")).toBeNull();
@@ -123,6 +130,31 @@ describe("the event types", () => {
     // A template of its own rather than the party's under another name.
     expect(built).not.toEqual(
       PARTY.build?.({ name: "Fifty in the garden", date: "2026-11-14", days: 1, headcount: 5, currency: "ZAR" }),
+    );
+  });
+
+  it("builds a week for hosting, shows the packing page, and says how long its type runs", () => {
+    const built = HOSTING.build?.({
+      name: "Ana comes to stay",
+      date: "2026-11-14",
+      days: 7,
+      headcount: 2,
+      currency: "EUR",
+    });
+    expect(built).toEqual(
+      hostingPlan({ name: "Ana comes to stay", date: "2026-11-14", days: 7, headcount: 2, currency: "EUR" }),
+    );
+    expect((built as { days: unknown[] }).days).toHaveLength(7);
+
+    // The two things this type added rather than reused: a length of its own, which is what makes a
+    // visit a week without the form asking, and the packing page the party and the BBQ both refuse.
+    expect(HOSTING.defaultDays).toBe(7);
+    expect(HOSTING.pages.map((p) => p.segment)).toEqual(["", "board", "budget", "packing"]);
+    expect(HOSTING.pages.some((p) => p.segment === "guests")).toBe(false);
+
+    // And a seed of its own rather than the party's under another name.
+    expect(built).not.toEqual(
+      PARTY.build?.({ name: "Ana comes to stay", date: "2026-11-14", days: 7, headcount: 2, currency: "EUR" }),
     );
   });
 

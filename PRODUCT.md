@@ -89,6 +89,14 @@ how a planning tool becomes a pile of features. So, in order:
    and the one thing travel never asked for.
 4. **Then a wedding**: the same plus suppliers, deposits and payment dates.
 
+   Out of that order, and worth recording because it argues with it: **hosting** — a friend coming to
+   stay for a week — was asked for after the third type. It is the fourth test of the same claim, and
+   it needed one thing the engine did not have (a type saying how long its own kind of event usually
+   runs) and gave one page a second meaning (the packing list as the house, and as what to tell the
+   guest to bring). Its money is the engine's, divided between two, and the pack's own words are what
+   say the total is the host's bill — a sentence standing in for a "who pays" that the engine
+   deliberately does not model.
+
 A module is a **lens on the engine, never a second model** — pages, words, a seed, and which of the
 engine's parts it shows. If a new type needs its own money or its own answers, the abstraction is wrong
 and we want to find that out on the second type rather than the fifth.

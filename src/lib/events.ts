@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getSession, type Session } from "@/lib/auth";
 import { getStore, newId, now, type Event } from "@/lib/store";
-import { dayCountBetween } from "./dates";
+import { addDays, dayCountBetween } from "./dates";
 import { DEFAULT_CURRENCY, currencyFor } from "./currencies";
 import { membership } from "./members";
 import { moduleFor } from "./modules";
@@ -186,8 +186,16 @@ export async function createEvent(input: NewEvent): Promise<PlannerEvent> {
   const store = await getStore();
 
   // A new event is one day until something says otherwise. n = 0 is the smallest thing that is
-  // still a real event, and a module grows it from there.
-  const endDate = input.endDate && input.endDate >= input.date ? input.endDate : input.date;
+  // still a real event. Two things may say otherwise, and neither is the form: a caller that passes an
+  // end date, and the module, which knows how long its own type usually runs — a visit is a week, and
+  // creating one a day long would hand somebody six days to add before they could begin.
+  const mod = moduleFor(input.module);
+  const endDate =
+    input.endDate && input.endDate >= input.date
+      ? input.endDate
+      : mod?.defaultDays
+        ? addDays(input.date, Math.max(0, mod.defaultDays - 1))
+        : input.date;
   const days = Math.max(1, dayCountBetween(input.date, endDate));
   const headcount = Math.max(0, input.headcount ?? 0);
   const currency = currencyFor(input.currency ?? DEFAULT_CURRENCY).code;
@@ -195,7 +203,6 @@ export async function createEvent(input: NewEvent): Promise<PlannerEvent> {
   // The module says what a new event of its type starts as. Travel returns a trip pack shaped to
   // however many days this event runs; a module that returns nothing leaves the event empty, which
   // is a legitimate choice rather than a failure.
-  const mod = moduleFor(input.module);
   const data = mod?.build ? (mod.build({ name: input.name, date: input.date, days, headcount, currency }) ?? null) : null;
 
   const row: Event = {

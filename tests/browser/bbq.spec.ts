@@ -38,13 +38,14 @@ test.beforeEach(async ({ page }) => {
 test("a third type is offered by the question, and comes back as a day with no packing", async ({ page }) => {
   await page.goto("/start");
 
-  // Three, in the order the registry holds them. The form asked which kind the moment there was more
-  // than one; a third is one line in the module list and one more option here.
+  // Four, in the order the registry holds them. The form asked which kind the moment there was more
+  // than one; a third is one line in the module list and one more option here, and so is a fourth.
   const kindField = page.getByLabel("What kind of event");
   await expect(kindField.locator("option")).toHaveText([
     "Travel — Days, places, what it costs and what to pack.",
     "Party — One day, what it costs, and who is invited.",
     "BBQ — One day, the shopping, the fire and who is doing what.",
+    "Hosting — A friend comes to stay, and you have a week to fill.",
   ]);
 
   const id = await startBbq(page, "Fifty in the garden");

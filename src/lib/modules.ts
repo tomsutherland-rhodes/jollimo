@@ -25,6 +25,7 @@
 import { TRAVEL } from "@/lib/planner/module";
 import { PARTY } from "@/lib/party/module";
 import { BBQ } from "@/lib/bbq/module";
+import { HOSTING } from "@/lib/hosting/module";
 
 export interface ModulePage {
   key: string;
@@ -126,6 +127,17 @@ export interface EventModule {
    */
   headcount?: { placeholder: string; line: string };
   /**
+   * How long a new event of this type usually runs, in days. Omitted means one.
+   *
+   * The same bargain as `headcount`: a type knows its own scale, so it says it rather than every type
+   * being given one answer by the form. A party and a BBQ are a day and do not set this. A visit is a
+   * week, and creating one a day long would hand somebody six days to add by hand before they could
+   * start — which is the sort of first five minutes this product is not allowed to have.
+   *
+   * A starting point, not a rule: the dates are the event's, and saving them re-fits the plan.
+   */
+  defaultDays?: number;
+  /**
    * Whether money may change hands here as TICKETS rather than as a split.
    *
    * "For us" events divide costs between friends — there is nothing to sell and nobody to sell it to. A
@@ -168,7 +180,7 @@ export interface EventModule {
   plan?(input: EventPlanInput): PlanDay[];
 }
 
-export const MODULES: EventModule[] = [TRAVEL, PARTY, BBQ];
+export const MODULES: EventModule[] = [TRAVEL, PARTY, BBQ, HOSTING];
 
 /** The event type an event belongs to, or null if it names one that is not registered. */
 export function moduleFor(key: string): EventModule | null {

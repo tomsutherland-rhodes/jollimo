@@ -141,6 +141,21 @@ describe("creating an event", () => {
     expect(event.days).toBe(1);
   });
 
+  it("makes it as long as the type says its own type usually runs", async () => {
+    // A visit is a week, and the module says so rather than the form asking a fourth question. The row
+    // is created seven days long and the seed is built for seven days, so the header and the plan
+    // cannot disagree on the first screen.
+    const event = await createEvent({
+      accountId: "acct-1",
+      name: "Ana comes to stay",
+      date: "2026-10-08",
+      module: "hosting",
+    });
+    expect(event.endDate).toBe("2026-10-14");
+    expect(event.days).toBe(7);
+    expect((h.inserted[0].data as { days: unknown[] }).days).toHaveLength(7);
+  });
+
   it("refuses an end date before the start", async () => {
     const event = await createEvent({
       accountId: "acct-1",
