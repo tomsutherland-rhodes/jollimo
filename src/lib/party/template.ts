@@ -166,7 +166,8 @@ export function partyPlan(input: PartySeedInput): TripPack {
     currency: { code: c.code, symbol: c.symbol, name: c.name },
 
     // WHAT THIS IS CALLED. The money page says "whole trip" under a total; a party is not a trip, and
-    // the type is the only thing that knows it. See TripCopy.words.
+    // the type is the only thing that knows it. The same word as PARTY.word in module.ts, which is what
+    // a pack written before this existed is read with — see packFor().
     copy: { words: { thing: "party" } },
 
     days: [PARTY_DAY(venue)],

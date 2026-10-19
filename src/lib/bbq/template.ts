@@ -205,7 +205,8 @@ export function bbqPlan(input: BbqSeedInput): TripPack {
     you: 1,
     currency: { code: c.code, symbol: c.symbol, name: c.name },
 
-    // What this is called: a braai in this app's voice, not a trip. See TripCopy.words.
+    // What this is called: a braai in this app's voice, not a trip. The same word as BBQ.word in
+    // module.ts, which is what a pack written before this existed is read with — see packFor().
     copy: { words: { thing: "braai" } },
 
     days: [BBQ_DAY(place)],

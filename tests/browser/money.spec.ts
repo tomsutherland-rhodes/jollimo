@@ -16,8 +16,18 @@ const BUDGET = `/e/${EVENT}/budget`;
 const openChange = (page: import("@playwright/test").Page) =>
   page.locator("details[data-money-numbers] > summary").click();
 
-const openLines = (page: import("@playwright/test").Page) =>
-  page.locator("details[data-money-lines] > summary").click();
+/**
+ * Open every day's line editor.
+ *
+ * The editors are rows in the numbers table now — one disclosure under each day, closed so a printed
+ * page is still the money — so a spec that wants to change a line opens the one it is about. Opening
+ * all of them keeps the assertions below about the figures rather than about which day has a price.
+ */
+const openLines = async (page: import("@playwright/test").Page) => {
+  for (const summary of await page.locator("details[data-money-lines] > summary").all()) {
+    await summary.click();
+  }
+};
 
 const BOARD = `/e/${EVENT}/board`;
 

@@ -101,7 +101,7 @@ export default async function BudgetPage({ params }: { params: Promise<{ id: str
     </form>
   );
 
-  // EVERY LINE, ONE FORM EACH, so a wrong number is fixed where it is noticed.
+  // EVERY LINE, ONE FORM EACH, AND IT LIVES UNDER ITS OWN DAY IN THE TABLE.
   //
   // The write is not a new one: a block's cost is saveBlock() and a night's is saveDayFields(), the same
   // two actions The Plan's own forms post to. This is a second HANDLE on the plan's lines rather than a
@@ -109,27 +109,24 @@ export default async function BudgetPage({ params }: { params: Promise<{ id: str
   // exists: you notice one figure at a time, and a page that made you re-post thirty numbers to change
   // one would be a page nobody used twice.
   //
+  // WHERE it is matters as much as what it does. It used to be one disclosure four sections above the
+  // numbers, which is not where anybody notices a wrong figure: the figure is in the table, so the
+  // editor is a row in the table, under the day it changes. See DayTable.
+  //
   // `back` is the budget page, so a save lands where the person was rather than throwing them onto the
   // plan to find their place again. That is the same `back` field the itinerary uses.
   const back = `/e/${event.id}/budget`;
 
   const money = (n: number | undefined) => (n ? String(n) : "");
 
-  const lines = (
-    <div className="flex flex-col gap-4" data-budget-lines>
-      {trip.days.map((day, index) => {
-        const items = day.items ?? [];
-        if (!day.lodging && items.length === 0) return null;
+  /** One entry per day, `undefined` for a day with nothing on it to price. */
+  const linesByDay = trip.days.map((day, index) => {
+    const items = day.items ?? [];
+    if (!day.lodging && items.length === 0) return undefined;
 
-        return (
-          <div key={index}>
-            <p className="label" style={{ marginBottom: "0.4rem" }}>
-              Day {index + 1}
-              {day.city ? ` · ${day.city}` : ""}
-            </p>
-
-            <div className="flex flex-col gap-2">
-              {day.lodging ? (
+    return (
+      <div key={index} className="flex flex-col gap-2" data-budget-lines>
+        {day.lodging ? (
                 <form action={saveDayFields} className="flex gap-2 flex-wrap items-center">
                   <input type="hidden" name="eventId" value={event.id} />
                   <input type="hidden" name="day" value={index} />
@@ -205,23 +202,20 @@ export default async function BudgetPage({ params }: { params: Promise<{ id: str
                   </button>
                 </form>
               ))}
-            </div>
-          </div>
-        );
-      })}
+      </div>
+    );
+  });
 
-      {trip.days.every((day) => !day.lodging && (day.items ?? []).length === 0) ? (
-        <p className="text-sm text-muted" style={{ margin: 0 }}>
-          Nothing on the plan yet, so there is no line to price.
-        </p>
-      ) : null}
-    </div>
-  );
+  const nothingToPrice = trip.days.every((day) => !day.lodging && (day.items ?? []).length === 0) ? (
+    <p className="text-sm text-muted" style={{ margin: 0, padding: "0.6rem 0" }}>
+      Nothing on the plan yet, so there is no line to price.
+    </p>
+  ) : null;
 
   return (
     <>
       <EventTabs event={event} mod={mod} current="budget" />
-      <Budget trip={trip} numbers={numbers} lines={lines} forOthers={isForOthers(event)} />
+      <Budget trip={trip} numbers={numbers} linesByDay={linesByDay} linesNote={nothingToPrice} forOthers={isForOthers(event)} />
     </>
   );
 }

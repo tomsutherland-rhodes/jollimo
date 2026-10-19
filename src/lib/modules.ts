@@ -128,6 +128,14 @@ export interface EventPlanInput {
 export interface EventModule {
   key: string;
   name: string;
+  /**
+   * What this type calls one of its own events, in one word: a trip, a party, a braai, a visit.
+   *
+   * The money page and the overview drop this into sentences ("whole {thing}"), and the type is the only
+   * thing that knows it. Read at RENDER time rather than only when a plan is made, so an event created
+   * before its type had a word still reads correctly; a pack may override it in copy.words.
+   */
+  word?: string;
   /** One line, for the create form and the event's own page. */
   blurb: string;
   /**

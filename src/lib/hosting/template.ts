@@ -373,7 +373,9 @@ export function hostingPlan(input: HostingSeedInput): TripPack {
     // The words, where they differ from a trip's. Every other string is the engine's default and
     // reads correctly here; these are the ones that would have said "trip".
     copy: {
-      // The one word the money page drops into its own sentences: "whole visit", not "whole trip".
+      // The one word the money page drops into its own sentences: "whole visit", not "whole trip". The
+      // same word as HOSTING.word in module.ts, which is what a pack written before this existed is read
+      // with — see packFor().
       words: { thing: "visit" },
       overview: {
         eyebrow: "A week at home",

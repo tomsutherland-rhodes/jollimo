@@ -192,7 +192,7 @@ describe("the budget", () => {
     // THE MONEY PAGE IS THE SAME PAGE FOR EVERY TYPE, so the only thing that can stop a party reading
     // "whole trip" is the type saying its own word. Three places said "trip" without asking.
     const party = buildTrip({
-      ...partyPlan({ name: "Forty in the garden", date: "2026-12-31", headcount: 8, currency: "ZAR" }),
+      ...partyPlan({ name: "Forty in the garden", date: "2026-12-31", days: 1, headcount: 8, currency: "ZAR" }),
       slug: "party",
     });
     const partyHtml = txt(renderToStaticMarkup(<Budget trip={party} />));

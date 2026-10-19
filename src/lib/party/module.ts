@@ -17,6 +17,8 @@ import { partyPlan } from "./template";
 export const PARTY: EventModule = {
   key: "party",
   name: "Party",
+  /** One of its own: a party, not a trip. */
+  word: "party",
   blurb: "One day, what it costs, and who is invited.",
   headcount: { placeholder: "40", line: "A party is usually twenty to a hundred people." },
   // A party can go either way — a free kitchen party or a ticketed one — so the create form asks.

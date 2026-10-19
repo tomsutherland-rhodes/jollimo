@@ -22,6 +22,8 @@ import { bbqPlan } from "./template";
 export const BBQ: EventModule = {
   key: "bbq",
   name: "BBQ",
+  /** What this calls an afternoon of it: a braai. */
+  word: "braai",
   blurb: "One day, the shopping, the fire and who is doing what.",
   headcount: { placeholder: "30", line: "A BBQ is usually ten to fifty people." },
   // The quiet one: ink rather than a colour, because a BBQ is the party's shape and telling them apart

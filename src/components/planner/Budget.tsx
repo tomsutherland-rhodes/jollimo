@@ -1,5 +1,5 @@
 import { computeBudget, groundTotal, groupBudgets, isHeavyDay, scalingRows, tableColumns, type Budget as BudgetMath, type GroupBudget } from "@/lib/planner/budget";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import type { Trip } from "@/lib/planner/types";
 import { Bar, Donut, Kv, Legend, Note, PageHero, Section, StatCard, Table } from "./shell";
 import { plural } from "@/lib/planner/summary";
@@ -15,7 +15,21 @@ import { plural } from "@/lib/planner/summary";
 // the target stat card, the per-category target markers and the "heavy day" badges are all absent
 // rather than showing zeroes, because a target of nothing is not a target.
 
-export function Budget({ trip, numbers, lines, forOthers }: { trip: Trip; numbers?: ReactNode; lines?: ReactNode; forOthers?: boolean }) {
+export function Budget({
+  trip,
+  numbers,
+  linesByDay,
+  linesNote,
+  forOthers,
+}: {
+  trip: Trip;
+  numbers?: ReactNode;
+  /** One editor per day, for the row under that day in the numbers table. */
+  linesByDay?: (ReactNode | undefined)[];
+  /** Shown under the table when no day has anything on it to price. */
+  linesNote?: ReactNode;
+  forOthers?: boolean;
+}) {
   const C = trip.copy;
   const b = computeBudget(trip);
   const cols = tableColumns(trip);
@@ -122,26 +136,15 @@ export function Budget({ trip, numbers, lines, forOthers }: { trip: Trip; number
           </details>
         ) : null}
 
-        {/* LINE BY LINE, and it is here for the reason the numbers form is: this is the page where a
-            wrong figure is noticed, so it is the page where a wrong figure should be fixable. Handed in
+        {/* LINE BY LINE, UNDER ITS OWN DAY, and it is where the numbers are for the reason the page
+            exists: this is the page where a wrong figure is noticed, so it is the page where a wrong
+            figure should be fixable — and four sections away from the figure is not "here". Handed in
             by the route rather than written here, because the component stays presentational and the
-            write stays in the page — the same shape as the numbers form above.
+            write stays in the page, the same shape as the numbers form above.
 
-            A second HANDLE on the plan's own lines, not a second ledger: every field here is a block's
-            cost or a night's, and saving goes through the same actions The Plan's forms post to. Closed,
-            so the page somebody prints or shares is still the money rather than a form. */}
-        {lines ? (
-          <details className="pl-change no-print" data-money-lines>
-            <summary>Change a line</summary>
-            <p className="text-sm text-muted" style={{ margin: "0.6rem 0 0", maxWidth: "46rem" }}>
-              Every line with money on it, by day, with the price the plan holds. A change here is a change
-              to the plan — the days, the cards and this page all read the same ledger — so the figures
-              above move as soon as one is saved. A line with no price yet can be given one, which is how a
-              cost somebody forgot gets into the total.
-            </p>
-            {lines}
-          </details>
-        ) : null}
+            A second HANDLE on the plan's own lines, not a second ledger: every field is a block's cost
+            or a night's, and saving goes through the same actions The Plan's forms post to. Closed, so
+            the page somebody prints or shares is still the money rather than a form. */}
 
         <section className="pl-section pl-grid pl-grid-2" style={{ alignItems: "start" }}>
           <div className="card">
@@ -176,7 +179,7 @@ export function Budget({ trip, numbers, lines, forOthers }: { trip: Trip; number
         </Section>
 
         <Section title={C.budget.tableTitle} desc={<span dangerouslySetInnerHTML={{ __html: trip.t(C.budget.tableDesc) }} />}>
-          <DayTable trip={trip} b={b} cols={cols} ground={ground} />
+          <DayTable trip={trip} b={b} cols={cols} ground={ground} linesByDay={linesByDay} linesNote={linesNote} />
         </Section>
 
         {sharesDiffer ? (
@@ -467,7 +470,21 @@ function DayChart({ trip, b }: { trip: Trip; b: BudgetMath }) {
   );
 }
 
-function DayTable({ trip, b, cols, ground }: { trip: Trip; b: BudgetMath; cols: ReturnType<typeof tableColumns>; ground: number }) {
+function DayTable({
+  trip,
+  b,
+  cols,
+  ground,
+  linesByDay,
+  linesNote,
+}: {
+  trip: Trip;
+  b: BudgetMath;
+  cols: ReturnType<typeof tableColumns>;
+  ground: number;
+  linesByDay?: (ReactNode | undefined)[];
+  linesNote?: ReactNode;
+}) {
   return (
     <>
       <Table>
@@ -486,30 +503,55 @@ function DayTable({ trip, b, cols, ground }: { trip: Trip; b: BudgetMath; cols: 
           </tr>
         </thead>
         <tbody>
-          {b.perDay.map((d) => (
-            <tr key={d.day}>
-              <td>
-                <strong>Day {d.day}</strong>
-                <div style={{ color: "var(--color-muted)", fontSize: "0.82rem" }}>{trip.fmt(trip.dateForDay(d.day), "short")}</div>
-              </td>
-              <td>
-                {d.city}
-                <div style={{ color: "var(--color-muted)", fontSize: "0.82rem" }}>{d.title}</div>
-              </td>
-              {cols.map((c) => {
-                const amt = d.bycat[c.id] || 0;
-                return (
-                  <td key={c.id} className="pl-num">
-                    {amt ? trip.money(amt) : "—"}
+          {b.perDay.map((d) => {
+            // The day's own lines, in a row under the numbers they made. A day with nothing on it has
+            // no editor and no row: there is no figure to change and nothing to look at.
+            const lines = linesByDay?.[d.day - 1];
+            return (
+              <Fragment key={d.day}>
+                <tr>
+                  <td>
+                    <strong>Day {d.day}</strong>
+                    <div style={{ color: "var(--color-muted)", fontSize: "0.82rem" }}>
+                      {trip.fmt(trip.dateForDay(d.day), "short")}
+                    </div>
                   </td>
-                );
-              })}
-              <td className="pl-num">
-                <strong>{trip.money(d.total)}</strong>
-                {isHeavyDay(trip, d.total) ? <span className="pl-badge pl-badge-late">heavy</span> : null}
-              </td>
-            </tr>
-          ))}
+                  <td>
+                    {d.city}
+                    <div style={{ color: "var(--color-muted)", fontSize: "0.82rem" }}>{d.title}</div>
+                  </td>
+                  {cols.map((c) => {
+                    const amt = d.bycat[c.id] || 0;
+                    return (
+                      <td key={c.id} className="pl-num">
+                        {amt ? trip.money(amt) : "—"}
+                      </td>
+                    );
+                  })}
+                  <td className="pl-num">
+                    <strong>{trip.money(d.total)}</strong>
+                    {isHeavyDay(trip, d.total) ? <span className="pl-badge pl-badge-late">heavy</span> : null}
+                  </td>
+                </tr>
+                {lines ? (
+                  <tr className="no-print" data-day-edit={d.day}>
+                    <td colSpan={cols.length + 2} style={{ padding: "0.2rem 0.6rem 0.6rem" }}>
+                      <details className="pl-change" data-money-lines>
+                        <summary>Change Day {d.day}&rsquo;s lines</summary>
+                        <p className="text-sm text-muted" style={{ margin: "0.6rem 0 0", maxWidth: "46rem" }}>
+                          Every line behind the numbers above, with the price the plan holds. A change here
+                          is a change to the plan — the days, the cards and this page all read the same
+                          ledger — so the figures move as soon as one is saved. A line with no price yet can
+                          be given one, which is how a cost somebody forgot gets into the total.
+                        </p>
+                        <div style={{ marginTop: "0.7rem" }}>{lines}</div>
+                      </details>
+                    </td>
+                  </tr>
+                ) : null}
+              </Fragment>
+            );
+          })}
         </tbody>
         <tfoot>
           <tr>
@@ -533,6 +575,7 @@ function DayTable({ trip, b, cols, ground }: { trip: Trip; b: BudgetMath; cols: 
             : ""}
         </p>
       ) : null}
+      {linesNote}
     </>
   );
 }

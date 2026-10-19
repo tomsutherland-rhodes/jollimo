@@ -1,6 +1,6 @@
 import type { PlannerEvent } from "@/lib/events";
 import { currencyFor } from "@/lib/currencies";
-import { seedFor } from "@/lib/modules";
+import { moduleFor, seedFor } from "@/lib/modules";
 import { buildTrip } from "./trip";
 import type { Trip, TripPack } from "./types";
 
@@ -56,6 +56,11 @@ export function packFor(event: PlannerEvent): TripPack {
     friends,
     rosterModel: stored.rosterModel ?? (stored.participants ? "sets-v1" : "legacy"),
     currency: { code: c.code, symbol: c.symbol, name: c.name },
+    // WHAT THIS IS CALLED, decided here rather than only when the plan was made. A pack that says its
+    // own word keeps it; everything else asks the TYPE, so an event created before the type had a word
+    // reads correctly too — a party made last month is a party today, and its stored plan has no opinion
+    // about it. See TripCopy.words.
+    copy: { ...(stored.copy ?? {}), words: { thing: stored.copy?.words?.thing ?? moduleFor(event.module)?.word ?? "trip" } },
     people: undefined,
     emergency: undefined,
   };

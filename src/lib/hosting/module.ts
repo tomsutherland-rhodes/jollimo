@@ -37,6 +37,8 @@ import { hostingPlan } from "./template";
 export const HOSTING: EventModule = {
   key: "hosting",
   name: "Hosting",
+  /** A friend comes to stay: a visit. */
+  word: "visit",
   blurb: "A friend comes to stay, and you have a week to fill.",
   headcount: { placeholder: "2", line: "Hosting is you and one guest. A family visit is more." },
   // A week, which is what a visit is. The number is a starting point: the days page adds one, and

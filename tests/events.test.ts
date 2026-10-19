@@ -34,6 +34,7 @@ vi.mock("@/lib/store", () => ({
 const { addDays, dayCountBetween, dayLabel, daysToGo, isDate, longDate, shortDate, todayISO } =
   await import("@/lib/dates");
 const { createEvent, eventFor, eventsFor, toPlannerEvent } = await import("@/lib/events");
+const { packFor } = await import("@/lib/planner/fromEvent");
 
 beforeEach(() => {
   h.inserted.length = 0;
@@ -108,6 +109,21 @@ const row = {
 describe("an event row", () => {
   it("reads the module out of the column called type", () => {
     expect(toPlannerEvent(row).module).toBe("travel");
+  });
+
+  it("takes its one word from the type, so a party made before the word existed still reads right", () => {
+    // THE WORD USED TO BE WRITTEN ONLY WHEN THE PLAN WAS MADE, which meant every event created before
+    // the type had one went on saying "whole trip" for ever — a party created last month is a party
+    // today, and its stored plan has no opinion about it. packFor() asks the module instead.
+    const party = { ...row, type: "party", data: { days: [{ city: "The garden", title: "The day", items: [] }] } };
+    expect(packFor(toPlannerEvent(party)).copy?.words?.thing).toBe("party");
+
+    // A pack that says its own word keeps it, whatever the type would have said.
+    const said = { ...party, data: { ...party.data, copy: { words: { thing: "shindig" } } } };
+    expect(packFor(toPlannerEvent(said)).copy?.words?.thing).toBe("shindig");
+
+    // And travel still defaults to its own.
+    expect(packFor(toPlannerEvent(row)).copy?.words?.thing).toBe("trip");
   });
 
   it("counts the days it runs, inclusive of both ends", () => {
