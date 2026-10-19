@@ -87,6 +87,14 @@ export interface Event {
   /** The Checkout session that paid for it, which is how the webhook finds the row. 0035. */
   feeSession?: string | null;
   /**
+   * Whether this event sells tickets at all. Migration 0037.
+   *
+   * ABSENT MEANS NO: the money on it is a cost being split between the people on it, not a sale. Tickets
+   * exist only where money changes hands for admission — an event arranged for other people, or a type that
+   * sells whose organiser answered yes to "do people pay to come?".
+   */
+  ticketed?: boolean | null;
+  /**
    * The compare-and-set token for concurrent writers. Migration 0035.
    *
    * A plan write is read-modify-write of the whole `data` column, which loses writes when two arrive at

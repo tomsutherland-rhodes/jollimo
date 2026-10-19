@@ -107,6 +107,22 @@ export interface EventModule {
   name: string;
   /** One line, for the create form and the event's own page. */
   blurb: string;
+  /**
+   * What "roughly how many people" means for this kind.
+   *
+   * The create form asks one question for every type, and 40 is a sensible suggestion for a party and a
+   * nonsense one for a visit. A type knows its own scale, so it says it here rather than the form guessing:
+   * a placeholder and one line of sense, both shown only for the type being made.
+   */
+  headcount?: { placeholder: string; line: string };
+  /**
+   * Whether money may change hands here as TICKETS rather than as a split.
+   *
+   * "For us" events divide costs between friends — there is nothing to sell and nobody to sell it to. A
+   * type that sets this can be asked the gentle question ("do people pay to come?") and, on a yes, may sell
+   * tickets. A type that does not set it never sells anything, whatever the audience.
+   */
+  sellable?: boolean;
   pages: ModulePage[];
   /**
    * the plan a new event of this type starts with.

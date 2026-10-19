@@ -18,6 +18,9 @@ export const PARTY: EventModule = {
   key: "party",
   name: "Party",
   blurb: "One day, what it costs, and who is invited.",
+  headcount: { placeholder: "40", line: "A party is usually twenty to a hundred people." },
+  // A party can go either way — a free kitchen party or a ticketed one — so the create form asks.
+  sellable: true,
   // Warm, so a party is not mistaken for a trip on a month that holds both. Travel keeps the accent.
   tone: "late",
   pages: [

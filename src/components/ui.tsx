@@ -8,10 +8,17 @@ import type { ReactNode } from "react";
 export function Note({ lead, children }: { lead?: ReactNode; children?: ReactNode }) {
   return (
     <div className="note">
-      {lead ? <div className="note-lead"><strong>Jollimo</strong> {lead}</div> : null}
+      {/* "Jollimo" and the lead are one line, and without a separator they read as one broken sentence —
+          "Jollimo Five things." — which is exactly what somebody reported. The dash is the difference
+          between a brand and a template that did not fill in. */}
+      {lead ? (
+        <div className="note-lead">
+          <strong>Jollimo</strong> — {lead}
+        </div>
+      ) : null}
       {children ? (
         <details className="why">
-          <summary>{lead ? "Why" : "Jollimo explains"}</summary>
+          <summary>{lead ? "Why?" : "Jollimo explains"}</summary>
           <div className="why-body">{children}</div>
         </details>
       ) : null}

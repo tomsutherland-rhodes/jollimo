@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { FEE_REFUNDED_WITH_TICKET, HANDLING_RATE, carrierOf, chargeFor, handlingOn, seatingOf } from "@/lib/tickets";
+import {
+  FEE_REFUNDED_WITH_TICKET,
+  HANDLING_RATE,
+  carrierOf,
+  chargeFor,
+  handlingOn,
+  seatingOf,
+  sellsTickets,
+} from "@/lib/tickets";
 
 // The one calculation somebody's money depends on: Jollimo's 5% of a ticket, and who carries it.
 //
@@ -79,5 +87,24 @@ describe("seated or standing", () => {
     expect(seatingOf({ seated: false })).toBe("standing");
     expect(seatingOf({})).toBe("standing");
     expect(seatingOf({ seated: null })).toBe("standing");
+  });
+});
+
+describe("whether an event has tickets at all", () => {
+  it("always does when it is arranged for other people — a school trip and a paid dinner are sales", () => {
+    expect(sellsTickets({ audience: "them", sellable: false, askedToSell: false })).toBe(true);
+    expect(sellsTickets({ audience: "them", sellable: true, askedToSell: false })).toBe(true);
+  });
+
+  it("never does for a type that is not sold, whatever the audience says", () => {
+    // A visit and a BBQ among friends are costs split between the people on them. If a stale hidden box ever
+    // arrives ticked, this is the rule that ignores it — the form's hidden sections are CSS, not a guard.
+    expect(sellsTickets({ audience: "us", sellable: false, askedToSell: false })).toBe(false);
+    expect(sellsTickets({ audience: "us", sellable: false, askedToSell: true })).toBe(false);
+  });
+
+  it("does for a type that can go either way, only when the question was answered yes", () => {
+    expect(sellsTickets({ audience: "us", sellable: true, askedToSell: false })).toBe(false);
+    expect(sellsTickets({ audience: "us", sellable: true, askedToSell: true })).toBe(true);
   });
 });

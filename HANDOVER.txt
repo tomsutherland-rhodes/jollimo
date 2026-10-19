@@ -362,6 +362,36 @@ STILL TO CONFIRM on the record: the numbers in that list. S$50 is the anchor bec
 it, and the other nine are that anchor at the approximate rate on the day they were written down. They are
 one table in one file, so changing them is a decision somebody makes and a test that says so.
 
+SAGE'S FOUR NOTES, later still, and all four were right.
+
+TICKETING WAS BEING OFFERED TO EVERYBODY, which is the note that mattered: money among friends is a cost
+being split, not a sale — no price on a poster, nobody to refund, and 5% of a shared cottage would be Jollimo
+taking a cut of somebody's holiday. So there is a third ticket fact, `ticketed` (migration 0037), and the RULE
+that decides it is sellsTickets() in lib/tickets.ts: an event arranged FOR other people always sells (a school
+trip, a paid dinner, where the money is theirs to collect); a type that can go either way sells only if its
+organiser answers the gentle question "Do people pay to come?"; everything else never does, whatever the
+audience. `sellable` on the module is how a type says it is never sold, and the question is not rendered for
+one that does not.
+
+THE SERVER DECIDES IT, NOT THE FORM. The conditional sections are CSS on :has(), because the create form has no
+client state by design — which means a hidden section still submits its checkboxes. So the action asks the same
+question again in sellsTickets() and only then reads the seating and fee switches: a rule held by
+`display: none` is not a rule. And the per-kind rules are GENERATED FROM THE REGISTRY into a <style> tag, so a
+fourth type is a module rather than a stylesheet edit — the lesson of .cal-span[data-mod] earlier the same day.
+
+THE HEADCOUNT SUGGESTION BELONGS TO THE TYPE. "40" was a party's number offered to a visit. EventModule gained
+`headcount: { placeholder, line }` — three for a visit, forty for a party, thirty for a BBQ — with one line of
+sense shown for the kind that is chosen. A placeholder cannot change without a script; a hint line can.
+
+THE BANNER WAS BROKEN, and the report was exact: it read "Jollimo Five things. Why" because Note rendered the
+brand and the lead with nothing between them, and hid the actual sentence — "One tap to say who it is for,
+four to fill in" — inside a collapsed "Why". It reads "Jollimo — Five things, and any of it can change later."
+now, and the explanation is the Why at the bottom of the page.
+
+AND THE TWO CHOICES THAT SHAPE THE FORM SIT TOGETHER: what kind of event moved up directly under who it is for,
+because both decide what the rest of the form asks. A test asserts that order in the DOM rather than trusting
+the source to keep it.
+
 STRIPE IS WIRED, the same evening, and the app needs only keys to charge. src/lib/payments.ts is the whole
 of it: createCheckout() posts one form-encoded Checkout Session (no SDK — the two shapes this app needs are
 small and stable, and a client library that breaks a server render is not a dependency worth having),

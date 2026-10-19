@@ -59,13 +59,29 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
 
   const only = MODULES.length === 1 ? MODULES[0] : null;
 
+  // Whether any type here can sell tickets at all. If none can, the question is not asked and the ticket
+  // switches are not rendered — a form that offers something no type can do is a form that wastes a look.
+  const canSell = only ? only.sellable === true : MODULES.some((m) => m.sellable);
+
+  // THE FORM ADAPTS WITH CSS, generated from the registry rather than written three times: which kind is
+  // chosen decides whether the ticket question is asked and which scale hint is shown. Written here from
+  // MODULES so a fourth type is a module and not a stylesheet edit — the lesson of .cal-span[data-mod].
+  const adapts = [
+    ...MODULES.filter((m) => m.sellable).map(
+      (m) => `#start:has(#module option[value="${m.key}"]:checked) .ticket-ask{display:block}`,
+    ),
+    ...MODULES.filter((m) => m.headcount).map(
+      (m) => `#start:has(#module option[value="${m.key}"]:checked) .kind-hint[data-kind="${m.key}"]{display:block}`,
+    ),
+  ].join("\n");
+
   return (
     <div className="px-6 md:px-12 py-10 w-full max-w-5xl mx-auto">
       <p className="eyebrow text-accent">Day 1</p>
       <h1 className="display text-5xl md:text-6xl mb-6">What is it?</h1>
 
       <div className="max-w-xl">
-        <Note lead="Five things.">One tap to say who it is for, four to fill in. Change any of it later.</Note>
+        <Note lead="Five things, and any of it can change later." />
 
         {fee ? (
           <p className="text-sm text-muted mt-4 mb-0" data-fee={fee.free ? "free" : "paid"}>
@@ -86,7 +102,10 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
           </p>
         ) : null}
 
-        <form action={startEvent} className="flex flex-col gap-5 mt-8">
+        <form action={startEvent} id="start" className="flex flex-col gap-5 mt-8">
+          {/* The rules the form adapts by. Generated from the registry above, and inside the form so the
+              `:has()` selectors have the element they look at. */}
+          {adapts ? <style>{adapts}</style> : null}
           {/* THE FIRST QUESTION, and the one that changes what the event means rather than what it
               contains: is this for us, or am I arranging it for other people? Two taps, no typing —
               friction here would be paid by everybody, and the answer decides who may press and
@@ -117,6 +136,27 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
             </div>
           </fieldset>
 
+          {only ? (
+            <p className="text-sm text-muted">
+              This will be a <strong>{only.name.toLowerCase()}</strong> event — {only.blurb.toLowerCase()} The
+              other types are being written.
+              <input type="hidden" name="module" value={only.key} />
+            </p>
+          ) : (
+            <div>
+              <label className="label" htmlFor="module">
+                What kind of event
+              </label>
+              <select className="field" id="module" name="module">
+                {MODULES.map((m) => (
+                  <option key={m.key} value={m.key}>
+                    {m.name} — {m.blurb}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           <div>
             <label className="label" htmlFor="name">
               Name
@@ -142,39 +182,61 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
               <label className="label" htmlFor="headcount">
                 Roughly how many people
               </label>
-              <input className="field" id="headcount" name="headcount" type="number" min="0" max="100000" placeholder="40" />
+              <input
+                className="field"
+                id="headcount"
+                name="headcount"
+                type="number"
+                min="0"
+                max="100000"
+                placeholder={only?.headcount?.placeholder ?? "How many"}
+              />
+              {/* What "roughly how many" means depends on what is being made: three people for a visit,
+                  forty for a party. The type knows its own scale, so it says it — and one line rather
+                  than a placeholder that cannot change without a script. */}
+              {only?.headcount ? (
+                <p className="text-sm text-muted" style={{ marginTop: "0.35rem" }}>
+                  {only.headcount.line}
+                </p>
+              ) : null}
+              {only
+                ? null
+                : MODULES.filter((m) => m.headcount).map((m) => (
+                    <p
+                      key={m.key}
+                      className="text-sm text-muted kind-hint"
+                      data-kind={m.key}
+                      style={{ marginTop: "0.35rem" }}
+                    >
+                      {m.headcount?.line}
+                    </p>
+                  ))}
             </div>
           </div>
 
-          {only ? (
-            <p className="text-sm text-muted">
-              This will be a <strong>{only.name.toLowerCase()}</strong> event — {only.blurb.toLowerCase()} The
-              other types are being written.
-              <input type="hidden" name="module" value={only.key} />
-            </p>
-          ) : (
-            <div>
-              <label className="label" htmlFor="module">
-                What kind of event
+          {/* THE ONE GENTLE QUESTION, and only for a type that can go either way. A party might be a
+              kitchen supper or a ticketed night; a visit and a BBQ never sell anything, so for them the
+              question is not here at all (see `sellable` in the registry, and sellsTickets() for the rule
+              the server applies). */}
+          {canSell ? (
+            <div className={only ? undefined : "ticket-ask"}>
+              <label className="pl-choice" style={{ gap: "0.7rem" }}>
+                <input type="checkbox" name="tickets" id="tickets" />
+                <span>
+                  <strong>Do people pay to come?</strong>
+                  <span className="text-sm text-muted">
+                    Tick it and this event sells tickets: a price at the door, a list of who has one, and 5%
+                    of each ticket to Jollimo. Leave it and the money is a cost you and your people split,
+                    which is what most events are.
+                  </span>
+                </span>
               </label>
-              <select className="field" id="module" name="module">
-                {MODULES.map((m) => (
-                  <option key={m.key} value={m.key}>
-                    {m.name} — {m.blurb}
-                  </option>
-                ))}
-              </select>
             </div>
-          )}
+          ) : null}
 
-          {/* HOW PEOPLE GET IN, asked here because both answers are about the shape of the event rather
-              than about a setting somebody changes later: a seated event keeps a name and a dietary note
-              per ticket, an unseated one needs a count. And the handling fee is a decision somebody has to
-              take before the first ticket is sold, not after.
-
-              Both are off by default, and the copy says what off means — an unticked box should never be a
-              surprise later. */}
-          <fieldset>
+          {/* HOW PEOPLE GET IN. Shown only when there are tickets to get in on: for a split there is
+              nothing to seat and nothing to pass a handling fee on to. */}
+          <fieldset className="ticket-fields">
             <legend className="label mb-2">How people get in</legend>
 
             <div className="flex flex-col gap-3">

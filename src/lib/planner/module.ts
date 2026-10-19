@@ -18,6 +18,8 @@ export const TRAVEL: EventModule = {
   key: "travel",
   name: "Travel",
   blurb: "Days, places, what it costs and what to pack.",
+  // A visit is two or three people. "40" was the number a party wanted and a nonsense for a weekend.
+  headcount: { placeholder: "3", line: "A visit is usually two or three people; a big trip can be any size." },
   pages: [
     { key: "overview", label: "Overview", segment: "" },
     { key: "budget", label: "Budget", segment: "budget" },

@@ -6,6 +6,7 @@ import { isDate } from "@/lib/dates";
 import { createEvent } from "@/lib/events";
 import { feeStateFor } from "@/lib/fee";
 import { moduleFor } from "@/lib/modules";
+import { sellsTickets } from "@/lib/tickets";
 import { createCheckout, paymentsReady } from "@/lib/payments";
 import { appUrl } from "@/lib/url";
 
@@ -30,9 +31,21 @@ export async function startEvent(formData: FormData) {
   // Anything that is not "them" is "us", including a form that never asked: the column's own default
   // and every event that existed before the question did.
   const audience = String(formData.get("audience") ?? "") === "them" ? "them" : "us";
-  // Two switches, and an unticked box is an answer: neither is on unless the form said so.
-  const seated = formData.get("seated") === "on";
-  const passFeeOn = formData.get("passFeeOn") === "on";
+
+  // DOES THIS EVENT SELL TICKETS? A rule, and the rule is the server's. A visit or a BBQ among friends is
+  // costs being split, so the form does not offer ticketing and these fields arrive absent or stale — a
+  // hidden section whose checkboxes still submit is exactly why this is decided here and not by `display`.
+  const mod = moduleFor(asked);
+  const ticketed = sellsTickets({
+    audience,
+    sellable: mod?.sellable === true,
+    askedToSell: formData.get("tickets") === "on",
+  });
+
+  // The two ticket switches are only facts when there are tickets: storing them regardless would leave an
+  // event with a seating model and no tickets, which is a state nothing knows how to read.
+  const seated = ticketed && formData.get("seated") === "on";
+  const passFeeOn = ticketed && formData.get("passFeeOn") === "on";
 
   // An event cannot name an event type that is not registered. The column cannot be null, so the
   // alternative is a row that renders nothing and can never be opened — which is the state the old
@@ -52,6 +65,7 @@ export async function startEvent(formData: FormData) {
     date,
     module: asked,
     audience,
+    ticketed,
     seated,
     passFeeOn,
     headcount: Number.isFinite(headcount) ? Math.max(0, Math.min(100_000, headcount)) : 0,

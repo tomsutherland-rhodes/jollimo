@@ -70,13 +70,51 @@ test("the page that makes an event says which event it is, and what it costs", a
   // says the event will be created unbilled. A gate that refused without a way to pay would lock an
   // account out of its own product, which is worse than an unbilled event.
   await expect(fee).toContainText("nothing will be charged");
+});
 
-  // HOW PEOPLE GET IN: two switches, both off, both explained before they are switched.
-  const seated = page.getByRole("checkbox", { name: /Seated/ });
-  const passFee = page.getByRole("checkbox", { name: /Pass the 5% handling fee/ });
-  await expect(seated).not.toBeChecked();
-  await expect(passFee).not.toBeChecked();
+test("the create form changes shape with what is being made", async ({ page }) => {
+  await page.goto("/start");
 
-  // Off is not a silence: the page says what off costs — the 5% comes out of what the organiser receives.
+  // A VISIT "FOR US" IS COSTS SPLIT BETWEEN FRIENDS. No seating, no handling fee, and not even the
+  // question — a type that never sells does not offer to.
+  await expect(page.locator(".ticket-fields")).toBeHidden();
+  await expect(page.locator(".ticket-ask")).toBeHidden();
+
+  // Choose the party: the gentle question appears, and the switches still do not.
+  await page.locator("#module").selectOption("party");
+  await expect(page.locator(".ticket-ask")).toBeVisible();
+  await expect(page.locator(".ticket-fields")).toBeHidden();
+
+  // Answer yes, and there they are — with the fee's own words, said before the switch is flipped.
+  await page.locator("#tickets").check();
+  await expect(page.locator(".ticket-fields")).toBeVisible();
   await expect(page.locator("body")).toContainText("comes out of what you receive");
+
+  // Untick it and choose "for other people": tickets belong to that event whatever the type, because the
+  // money there is everybody's to collect.
+  await page.locator("#tickets").uncheck();
+  await page.locator('input[name="audience"][value="them"]').check();
+  await expect(page.locator(".ticket-fields")).toBeVisible();
+});
+
+test("the kind moves the scale hint, and sits directly under the question that shapes it", async ({ page }) => {
+  await page.goto("/start");
+
+  // A visit is two or three people; a party is twenty to a hundred. One line, not a placeholder that cannot
+  // change without a script.
+  await expect(page.locator('.kind-hint[data-kind="travel"]')).toBeVisible();
+  await expect(page.locator('.kind-hint[data-kind="party"]')).toBeHidden();
+
+  await page.locator("#module").selectOption("party");
+  await expect(page.locator('.kind-hint[data-kind="party"]')).toBeVisible();
+  await expect(page.locator('.kind-hint[data-kind="travel"]')).toBeHidden();
+
+  // And the two choices that shape the rest of the form sit together: the kind comes before the name.
+  const order = await page.evaluate(() => {
+    const kind = document.querySelector("#module");
+    const name = document.querySelector("#name");
+    if (!kind || !name) return "missing";
+    return kind.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING ? "kind-first" : "name-first";
+  });
+  expect(order).toBe("kind-first");
 });

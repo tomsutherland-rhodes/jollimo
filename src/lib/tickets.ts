@@ -97,3 +97,26 @@ export function seatingOf(event: { seated?: boolean | null }): Seating {
 export function carrierOf(event: { passFeeOn?: boolean | null }): FeeCarrier {
   return event.passFeeOn ? "buyer" : "organiser";
 }
+
+/**
+ * Whether an event has tickets at all.
+ *
+ * THE QUESTION SAGE ASKED, and the answer is not "every event". A visit, a BBQ, a weekend among friends —
+ * money there is a cost being split, and a split is not a sale: there is no price on a poster, nobody to
+ * refund, and 5% of a shared cottage would be Jollimo taking a cut of somebody's holiday. So tickets exist
+ * only where money actually changes hands for admission:
+ *
+ *   for other people        ALWAYS. A school trip and a paid dinner are events arranged for other people,
+ *                           and the money is theirs to collect.
+ *   for us, a sold type     ONLY IF ASKED. "Do people pay to come?" — a party can go either way, so the
+ *                           form asks one gentle question rather than assuming.
+ *   for us, anything else   NEVER. Hence `sellable` on the module: a type that is never sold says so, and
+ *                           the question is not even offered.
+ *
+ * Enforced HERE rather than in the form's markup, because the form's conditional sections are CSS: a hidden
+ * section is a section whose checkboxes still submit, and a rule held only by `display: none` is not a rule.
+ */
+export function sellsTickets(input: { audience: string; sellable: boolean; askedToSell: boolean }): boolean {
+  if (input.audience === "them") return true;
+  return input.sellable && input.askedToSell;
+}

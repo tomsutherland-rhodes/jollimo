@@ -563,6 +563,20 @@
   }
 }
 
+/* THE CREATE FORM CHANGES SHAPE WITH WHAT IS BEING MADE, in CSS on :has(), so the form still works with the
+   scripts off. The per-kind rules are generated from the registry and arrive in a <style> tag inside the
+   form; these two need no knowledge of a type.
+
+   The server asks the same questions again in sellsTickets(): a section hidden here still submits its
+   checkboxes, so `display: none` is a courtesy and never a rule. */
+.ticket-ask,
+.ticket-fields,
+.kind-hint { display: none; }
+
+/* Tickets belong to an event arranged FOR other people, or to a type that was asked and said yes. */
+#start:has(input[name="audience"][value="them"]:checked) .ticket-fields { display: block; }
+#start:has(#tickets:checked) .ticket-fields { display: block; }
+
 /* An empty row on a phone is a drop target and nothing else. Its label already says which part of the day
    it is, so four "Nothing yet." lines a day is the same nothing said four times — and a five-day trip
    spent twenty lines saying it. The tray keeps its instruction, because that one tells you how to take

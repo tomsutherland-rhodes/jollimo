@@ -162,6 +162,13 @@ export interface NewEvent {
   headcount?: number;
   currency?: string;
   /**
+   * Whether this event sells tickets at all. Migration 0037.
+   *
+   * Omitted means it does not — money on it is a cost being split between the people on it, and the two
+   * switches below mean nothing. sellsTickets() in lib/tickets.ts decides it from the audience and the type.
+   */
+  ticketed?: boolean;
+  /**
    * Whether a ticket is a place with a name on it, or a head. Migration 0036.
    *
    * Omitted means not seated, which is every event made before the question existed — and means a ticket
