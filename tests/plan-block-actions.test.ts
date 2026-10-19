@@ -181,6 +181,30 @@ describe("one block, by the position it holds on its day", () => {
     expect(written()[0].items?.[1]).toMatchObject({ label: "Supper", cost: 200, slot: "evening" });
   });
 
+  it("takes a price on its own, without the rest of the block", async () => {
+    // What the tile's own price control posts: an amount and how it is paid, and nothing else. The
+    // block is being PRICED, not rewritten — its label, its time and the row it sits in belong to
+    // other forms, and none of them may be collateral.
+    await landedOn(() =>
+      saveBlock(form({ eventId: "e1", day: "0", fromIndex: "1", blockId: "b-dinner", cost: "260", basis: "once" })),
+    );
+
+    expect(written()[0].items?.[1]).toMatchObject({
+      id: "b-dinner",
+      label: "Dinner",
+      cost: 260,
+      basis: "once",
+      slot: "evening",
+    });
+  });
+
+  it("clears a price to nothing when the box is emptied", async () => {
+    // An empty amount is "this costs nothing", which is a different statement from "nobody has said"
+    // and is what the card's muted "Add a price" is drawn over.
+    await landedOn(() => saveBlock(form({ eventId: "e1", day: "0", fromIndex: "1", blockId: "b-dinner", cost: "" })));
+    expect(written()[0].items?.[1].cost).toBe(0);
+  });
+
   it("moves a block's part of the day when the form says so", async () => {
     await landedOn(() =>
       saveBlock(form({ eventId: "e1", day: "0", fromIndex: "0", blockId: "b-land", slot: "evening" })),

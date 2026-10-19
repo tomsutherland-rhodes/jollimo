@@ -306,7 +306,7 @@
 .pl-row-empty { font-size: 0.85rem; color: var(--color-muted); margin: 0; }
 .pl-block { border: 1px solid var(--color-hairline); border-radius: 11px; background: var(--color-surface-lift); padding: 0.55rem 0.65rem; margin-bottom: 0.45rem; }
 .pl-block:last-child { margin-bottom: 0; }
-.pl-block-top { display: flex; gap: 0.6rem; align-items: baseline; }
+.pl-block-top { display: flex; gap: 0.6rem; align-items: baseline; flex-wrap: wrap; }
 .pl-block-label { font-weight: 650; flex: 1; min-width: 0; }
 .pl-block-cost { font-variant-numeric: tabular-nums; font-weight: 650; color: var(--color-ink-soft); white-space: nowrap; }
 .pl-block-meta { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; margin-top: 0.35rem; font-size: 0.8rem; color: var(--color-muted); }
@@ -394,7 +394,7 @@
 
 /* When a block is, as a thing you press.
  *
- * The time sits where it always did, in the card's meta line, but it is now the handle for changing it 锟斤拷
+ * The time sits where it always did, in the card's meta line, but it is now the handle for changing it —
  * so it is drawn as a control rather than as a fact: underlined, 44px tall for a thumb, and with the
  * same closed-disclosure behaviour as the Move to menu beside it. The form that opens is the narrowest
  * one on the page: one field, because the row follows from the answer.
@@ -417,7 +417,8 @@
 .pl-block-time > summary::marker { color: var(--color-muted); }
 .pl-block-time > summary:hover { background: var(--color-wash); }
 .pl-block-time[open] > summary { color: var(--color-accent-deep); text-decoration-style: solid; }
-.pl-time-form {
+.pl-time-form,
+.pl-money-form {
   display: flex;
   gap: 0.5rem;
   flex-wrap: wrap;
@@ -428,8 +429,46 @@
   border-radius: 12px;
   background: var(--color-wash);
 }
-.pl-time-form .field { min-height: 40px; font-size: 0.9rem; }
-.pl-time-form .label { font-size: 0.72rem; }
+.pl-time-form .field,
+.pl-money-form .field { min-height: 40px; font-size: 0.9rem; }
+.pl-time-form .label,
+.pl-money-form .label { font-size: 0.72rem; }
+
+/* The price, as a handle.
+ *
+ * The same shape as the time above it, and for the same reasons: it is the fact a person adjusts most
+ * often while looking at the whole week, so it is the fact that gets to be pressable. The figure keeps
+ * its tabular numerals and its weight — a price that jumps width when it gains a digit is a price
+ * nobody can read down a column — and an unpriced block says so in the muted voice, because "Add a
+ * price" is an invitation rather than a fact.
+ *
+ * A shared cost reads on the card as what it comes to EACH, which is the number the money page and the
+ * itinerary both use; the form opens on the whole amount, so nothing is ever divided twice. */
+.pl-block-money { display: inline-block; }
+/* An OPEN price takes the whole row rather than squeezing the block's name to nothing: the label is
+ * the thing you read the card by, and the form is the thing you opened. Closed, the figure sits on the
+ * label's own line, where it always did. */
+.pl-block-money[open] { flex: 1 0 100%; }
+.pl-block-money > summary {
+  font-size: 0.85rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-soft);
+  white-space: nowrap;
+  cursor: pointer;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.35rem;
+  border-radius: 8px;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+}
+.pl-block-money > summary::marker { color: var(--color-muted); }
+.pl-block-money > summary:hover { background: var(--color-wash); }
+.pl-block-money[open] > summary { color: var(--color-accent-deep); text-decoration-style: solid; }
+.pl-block-money.is-unpriced > summary { color: var(--color-muted); font-weight: 600; }
 
 /* Who is looking after it.
  *

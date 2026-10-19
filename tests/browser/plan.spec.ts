@@ -47,7 +47,7 @@ test("a blank line can be added to a day and filled in without going anywhere", 
   const card = dayOne(page).locator('[data-block="The long lunch"]');
   await expect(card).toBeVisible();
   // Closed again now that it has a name, and showing the money it was given.
-  await expect(card.locator(".pl-block-cost")).toContainText("120");
+  await expect(card.locator(".pl-block-money > summary")).toContainText("120");
 
   // The second level is where the decisions are, and it asks them in words a person can answer.
   await card.locator("[data-block-fields] > summary").click();
@@ -55,6 +55,53 @@ test("a blank line can be added to a day and filled in without going anywhere", 
   await more.locator("summary").click();
   await expect(more.getByLabel("What kind of thing")).toContainText("Something to do");
   await expect(more.getByLabel("Paid")).toContainText("Once, shared");
+});
+
+test("the price is changed on the card, where the number is read", async ({ page }) => {
+  // The one figure a person adjusts while looking at the whole week, so the card is where it can be
+  // changed: the amount IS the handle, and what opens is one number and how it is paid.
+  const card = page.locator('[data-block="Lunch on the road"]');
+  const money = card.locator(".pl-money-form");
+  await card.locator(".pl-block-money > summary").click();
+  // Scoped to the money form: the block's own form further down the card also has a `cost` field, and
+  // the two are different writes to the same number.
+  await money.locator('input[name="cost"]').fill("260");
+  await money.getByRole("button", { name: "Save", exact: true }).click();
+
+  // Back on the plan and reading the plan back: the card says 260 because the plan says 260.
+  await expect(page.locator('[data-block="Lunch on the road"] .pl-block-money > summary')).toHaveText("R260");
+});
+
+test("a shared price is entered whole and shown per person, and saving it again does not divide it twice", async ({
+  page,
+}) => {
+  // Firewood is R60 paid once between the four of them, so the card shows one person's share — and the
+  // box it opens on holds the WHOLE amount. If the field showed the share, pressing Save without
+  // changing anything would halve the bill again, and again the time after that.
+  const shared = page.locator('[data-block="Firewood"] .pl-block-money');
+  await expect(shared.locator("summary")).toHaveText("R15");
+
+  await shared.locator("summary").click();
+  await expect(shared.locator('.pl-money-form input[name="cost"]')).toHaveValue("60");
+  await shared.locator(".pl-money-form").getByRole("button", { name: "Save", exact: true }).click();
+
+  await expect(page.locator('[data-block="Firewood"] .pl-block-money > summary')).toHaveText("R15");
+});
+
+test("a block with no price offers one rather than pretending it has one", async ({ page }) => {
+  // The walk costs nothing, and the card says so in the muted voice instead of drawing R0 — the same
+  // bargain as "Add a time" beside it.
+  const card = page.locator('[data-block="The long walk"] .pl-block-money');
+  await expect(card.locator("summary")).toHaveText("Add a price");
+  await expect(card).toHaveClass(/is-unpriced/);
+});
+
+test("the tray has no price control, because a price there counts for nothing", async ({ page }) => {
+  // A block with no day is a block in nobody's total, and the card already says "not counted". An
+  // editor there would be changing a figure the page has just told you does not count.
+  const inTray = page.locator('[data-block="A swim"]');
+  await expect(inTray).toContainText("not counted");
+  await expect(inTray.locator(".pl-block-money")).toHaveCount(0);
 });
 
 test("what is written on a block is the plan the budget page reads", async ({ page }) => {

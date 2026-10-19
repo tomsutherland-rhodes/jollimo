@@ -638,7 +638,83 @@ function BlockCard({
     <article className="pl-block" data-block-index={from.index}>
       <div className="pl-block-top">
         <span className="pl-block-label">{block.label}</span>
-        {cost ? <span className="pl-block-cost">{trip.money(cost)}</span> : null}
+        {/* THE PRICE, AS THE THING YOU PRESS TO CHANGE IT.
+            The card has always SHOWN what a thing costs and made you open the block's own form to
+            change it, which is the wrong way round for the one number a person adjusts while looking
+            at the whole week. What this keeps is the rule the card is built on — the card carries
+            facts, the exploded view carries controls — because a closed disclosure with the figure on
+            it is still a fact; what it opens is the narrowest form on the page: one amount and how it
+            is paid. It is the same shape as the time beside it, for the same reason: no script, a
+            keyboard works, and it prints as a number rather than as a field.
+
+            It is NOT shown in the tray. A block with no day has a price that is counted nowhere, and
+            an editor there would be changing a figure the page has already said does not count. */}
+        {placed ? (
+          <details className={`pl-block-money${cost ? "" : " is-unpriced"}`}>
+            <summary
+              aria-label={
+                cost
+                  ? `What ${block.label} costs, ${trip.money(cost)}. Press to change it.`
+                  : `Give ${block.label} a price`
+              }
+            >
+              {cost ? trip.money(cost) : "Add a price"}
+            </summary>
+
+            <form action={saveBlock} className="pl-money-form">
+              <input type="hidden" name="eventId" value={eventId} />
+              <input type="hidden" name="day" value={from.day} />
+              <input type="hidden" name="fromIndex" value={from.index} />
+              <input type="hidden" name="blockId" value={block.id ?? ""} />
+              <div style={{ flex: "0 0 9rem" }}>
+                <label className="label" htmlFor={`money-cost-${where}`}>
+                  What it costs
+                </label>
+                {/* The WHOLE amount, not the divided one: the number on the card is what it comes to
+                    each, and the number in the box is what it costs. A field that showed the share
+                    would double the bill the next time somebody saved it.
+
+                    The id is prefixed because the block's OWN form, further down the same card, has a
+                    cost field on the same block: two inputs with one id is invalid, and it silently
+                    breaks every label association on the card — including the ones this did not touch. */}
+                <input
+                  className="field"
+                  id={`money-cost-${where}`}
+                  name="cost"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  defaultValue={block.cost || ""}
+                  placeholder="0"
+                  style={{ minHeight: 40 }}
+                />
+              </div>
+              <div style={{ flex: "0 0 11rem" }}>
+                <label className="label" htmlFor={`money-basis-${where}`}>
+                  How it is paid
+                </label>
+                <select
+                  className="field"
+                  id={`money-basis-${where}`}
+                  name="basis"
+                  defaultValue={block.basis ?? "each"}
+                  style={{ minHeight: 40 }}
+                >
+                  <option value="each">Each of you</option>
+                  <option value="once">Once between you</option>
+                </select>
+              </div>
+              <button className="btn btn-sm btn-accent" type="submit" style={{ minHeight: 40 }}>
+                Save
+              </button>
+              <p className="text-sm text-muted" style={{ flex: "1 1 15rem", margin: 0 }}>
+                The whole amount, before it is divided. The card shows what it comes to each.
+              </p>
+            </form>
+          </details>
+        ) : cost ? (
+          <span className="pl-block-cost">{trip.money(cost)}</span>
+        ) : null}
       </div>
 
       {/* When it is, as the thing you press to change it — and only for a block that is ON a day,

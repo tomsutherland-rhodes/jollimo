@@ -80,9 +80,13 @@ test("the seeded day is a fifty-person BBQ, shopping and all", async ({ page }) 
   // digits rather than with a currency symbol: the create form's own default is what a new event is
   // in, and the seed takes the event's currency rather than having one of its own.
   await expect(eat).toContainText("shared");
-  await expect(eat.locator(".pl-block-cost")).toHaveText(/672/);
-  // The cake is deliberately nothing rather than a made-up figure, and nothing is drawn for it.
-  await expect(page.locator('[data-block="The cake"] .pl-block-cost')).toHaveCount(0);
+  // The figure is its own control now: the amount on the card is the thing you press to change it.
+  await expect(eat.locator(".pl-block-money > summary")).toHaveText(/672/);
+  // The cake is deliberately nothing rather than a made-up figure: no number is drawn for it, and the
+  // control says so in the muted voice instead of inventing one.
+  const cake = page.locator('[data-block="The cake"] .pl-block-money');
+  await expect(cake).toHaveClass(/is-unpriced/);
+  await expect(cake.locator("summary")).toHaveText("Add a price");
 
   // THE QUANTITIES ARE THE SEED'S REAL CONTRIBUTION, and they live in the detail a block carries —
   // which the board's one-line row does not show, because the row is the arrangement rather than the
