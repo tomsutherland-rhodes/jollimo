@@ -19,6 +19,7 @@ import { createClient } from "@supabase/supabase-js";
 const NEEDED = {
   accounts: ["id", "email", "name", "is_admin", "created_at"],
   events: [
+    // What every event has always had.
     "id",
     "account_id",
     "name",
@@ -30,6 +31,19 @@ const NEEDED = {
     "data",
     "public_token",
     "created_at",
+    // 0033 and 0034.
+    "audience",
+    "undo_point",
+    // 0035: the fee and the concurrency token.
+    "rev",
+    "paid_at",
+    "fee_cents",
+    "fee_currency",
+    "fee_session",
+    // 0036 and 0037: how the tickets work, and whether there are any.
+    "seated",
+    "pass_fee_on",
+    "ticketed",
   ],
 };
 

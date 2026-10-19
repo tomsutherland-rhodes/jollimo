@@ -222,15 +222,29 @@ export async function createEvent(input: NewEvent): Promise<PlannerEvent> {
     currency,
     hotWeather: false,
     data,
-    // HOW THE TICKETS WORK, decided when the event is made. `true`/`false` rather than absent so a form
-    // that asked and was told "no" is distinguishable from one that never asked — the columns are booleans
-    // and an unticked box is an answer.
-    seated: input.seated === true,
-    passFeeOn: input.passFeeOn === true,
     // The one column with no default that an insert has to fill. Nothing reads it back yet.
     publicToken: newId().replace(/-/g, ""),
     createdAt: now(),
   };
+
+  // THE OPTIONAL COLUMNS ARE ONLY WRITTEN WHEN THEY SAY SOMETHING.
+  //
+  // 0035, 0036 and 0037 each say the same thing in their own header: absent means absent fact, an
+  // un-migrated database keeps working, and "a migration that must land before the app works is a
+  // migration that takes the site down when it is late". The insert was writing `seated: false` and
+  // `passFeeOn: false` on EVERY event, which made all three of those sentences untrue: PostgREST
+  // refuses a row naming a column the table does not have, so on a database without 0036 nobody could
+  // create an event at all. Which is what happened, on the live database, and what an error page with
+  // a digest is far too quiet about.
+  //
+  // Written only when true, so an ordinary event never mentions the column and a seated or ticketed one
+  // names exactly the facts it has. The read side already treats absent as false — see store/types.ts —
+  // so nothing else has to change for this to be right.
+  if (input.seated === true) row.seated = true;
+  if (input.passFeeOn === true) row.passFeeOn = true;
+  // And this one was accepted by NewEvent and then thrown away: the create form asks whether people pay
+  // to come, and the answer was never stored, so a ticketed event was indistinguishable from a free one.
+  if (input.ticketed === true) row.ticketed = true;
 
   return toPlannerEvent(await store.insert("events", row));
 }

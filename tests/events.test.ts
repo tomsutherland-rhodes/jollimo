@@ -156,6 +156,39 @@ describe("creating an event", () => {
     expect((h.inserted[0].data as { days: unknown[] }).days).toHaveLength(7);
   });
 
+  it("does not name the optional columns an ordinary event has no facts for", async () => {
+    // 0035 to 0037 say the same thing in their own headers: absent means absent fact, and a database
+    // that has not had them keeps working. That was untrue while every insert carried `seated: false`,
+    // because PostgREST refuses a row naming a column the table does not have — which is how creating
+    // an event came to fail on the live database for everybody, with an error page and a digest.
+    await createEvent({ accountId: "acct-1", name: "Dinner", date: "2026-10-08", module: "travel" });
+    const written = h.inserted[0];
+
+    expect("seated" in written).toBe(false);
+    expect("passFeeOn" in written).toBe(false);
+    expect("ticketed" in written).toBe(false);
+  });
+
+  it("writes them when they are true, and stops throwing the ticket answer away", async () => {
+    // The create form asks "do people pay to come?" and the answer was accepted by createEvent and
+    // never put in the row, so a ticketed event was indistinguishable from a free one.
+    await createEvent({
+      accountId: "acct-1",
+      name: "A ticket night",
+      date: "2026-10-08",
+      module: "party",
+      audience: "them",
+      ticketed: true,
+      seated: true,
+      passFeeOn: true,
+    });
+    const written = h.inserted[0];
+
+    expect(written.seated).toBe(true);
+    expect(written.passFeeOn).toBe(true);
+    expect(written.ticketed).toBe(true);
+  });
+
   it("refuses an end date before the start", async () => {
     const event = await createEvent({
       accountId: "acct-1",
