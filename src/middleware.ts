@@ -35,8 +35,40 @@ export async function middleware(req: NextRequest) {
       },
     },
   });
-  await sb.auth.getUser();
+  const { data } = await sb.auth.getUser();
+
+  // THE FRONT DOOR. "/" is the calendar for anybody signed in and the landing page for anybody who
+  // is not — a rewrite rather than a redirect, so the address bar still says jollimo.com and the
+  // signed-in app keeps home exactly where PRODUCT.md puts it. A stranger used to meet a box asking
+  // for their email address; the pitch was one tap behind it, which for a cold visitor is a decision
+  // rather than a step.
+  if (!data.user && wantsLanding(req)) return landing(req, headers);
+
   return res;
+}
+
+/**
+ * Whether this request is a stranger arriving at the front door, and should be shown the landing page.
+ *
+ * The development switch is checked FIRST and it is not a detail: JOLLIMO_DEV_LOGIN signs somebody in
+ * without Supabase knowing, so the session above is null for a browser that is very much signed in.
+ * Without this clause, every developer who set that switch — and the whole browser suite, which runs
+ * on it — would be met by the marketing page instead of the calendar they asked for.
+ */
+function wantsLanding(req: NextRequest): boolean {
+  if (req.nextUrl.pathname !== "/") return false;
+  const dev = process.env.NODE_ENV !== "production" && process.env.JOLLIMO_DEV_LOGIN?.trim();
+  return !dev;
+}
+
+/** The front door, rewritten to the page behind it. Same url, different component. */
+function landing(req: NextRequest, headers: Headers): NextResponse {
+  const url = req.nextUrl.clone();
+  url.pathname = "/welcome";
+  // A query string here is a campaign tag or somebody's stray pointer; the landing page is not a
+  // place any of those mean anything.
+  url.search = "";
+  return NextResponse.rewrite(url, { request: { headers } });
 }
 
 /**

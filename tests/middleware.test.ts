@@ -1,6 +1,12 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { middleware } from "@/middleware";
+
+// A Supabase that answers "nobody is signed in", which is the only thing the front-door rule needs to
+// know. The real client is never constructed below unless a test configures an address for it.
+vi.mock("@supabase/ssr", () => ({
+  createServerClient: () => ({ auth: { getUser: async () => ({ data: { user: null } }) } }),
+}));
 
 // The two things that arrive at "/" carrying a query string.
 //
@@ -71,6 +77,55 @@ describe("an ordinary request", () => {
 
   it("still tells the app which page was asked for", async () => {
     const res = await call("/events");
+    expect(res.headers.get("x-middleware-next")).toBe("1");
+  });
+});
+
+// The front door, which used to be a box asking for an email address.
+//
+// "/" is the calendar for anybody signed in and the landing page for anybody who is not. The choice
+// lives here rather than in a layout because this is the only place that can see the session BEFORE
+// the signed-in shell decides the visitor is signed out and sends them to the login page.
+
+describe("a stranger at the front door", () => {
+  beforeEach(() => {
+    process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "anon";
+    delete process.env.JOLLIMO_DEV_LOGIN;
+  });
+
+  it("is shown the landing page", async () => {
+    const res = await call("/");
+    expect(res.headers.get("x-middleware-rewrite")).toContain("/welcome");
+  });
+
+  it("keeps the address, because a redirect would move them off jollimo.com", async () => {
+    const res = await call("/");
+    expect(res.headers.get("x-middleware-rewrite")).not.toBeNull();
+    expect(res.headers.get("location")).toBeNull();
+  });
+
+  it("still reaches every other page as itself", async () => {
+    const res = await call("/events");
+    expect(res.headers.get("x-middleware-rewrite")).toBeNull();
+  });
+
+  it("is NOT shown it when the development switch has signed them in", async () => {
+    // JOLLIMO_DEV_LOGIN signs a browser in without Supabase ever hearing about it, so this session
+    // looks null and the calendar would be swapped for a marketing page — for every developer using
+    // the switch, and for the whole browser suite, which runs on it.
+    process.env.JOLLIMO_DEV_LOGIN = "dev@example.com";
+    const res = await call("/");
+    expect(res.headers.get("x-middleware-rewrite")).toBeNull();
+    expect(res.headers.get("x-middleware-next")).toBe("1");
+  });
+
+  it("falls through to the app when there is no Supabase to ask at all", async () => {
+    // Nothing configured means nothing can be known, so the front page is left to the app rather than
+    // guessed at. Recorded here so it reads as a decision rather than an oversight.
+    process.env.NEXT_PUBLIC_SUPABASE_URL = "";
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "";
+    const res = await call("/");
     expect(res.headers.get("x-middleware-next")).toBe("1");
   });
 });

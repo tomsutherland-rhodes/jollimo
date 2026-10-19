@@ -62,6 +62,11 @@ Not a third state: whether the organiser is *on* the trip is a fact about the ro
   it is a link to the plan: a cockpit you can fly the aeroplane from is not a cockpit, it is a second
   set of controls. The engine's surface still comes first; this is what the engine's surface looks
   like when somebody has more than one thing on.
+- **The front door is for the person who has not decided yet, and it is not the app.** `/` is the
+  landing page to a visitor with no session and the calendar to anybody signed in: a rewrite, so the
+  address does not change and home stays where the bullet above puts it. The landing is a reading
+  surface like the itinerary, and it may show a real plan because the engine computed it — never a
+  picture of one.
 - **A reading surface may set the numbers it judges against.** The budget page owns its target, its
   flight estimate and its daily buffer, and it has a form because of it: those are inputs to a verdict,
   not changes to the plan, and a target nobody can set is a verdict that can never fire. What it may NOT
