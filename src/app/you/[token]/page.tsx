@@ -5,6 +5,7 @@ import { toPlannerEvent } from "@/lib/events";
 import { computeBudget } from "@/lib/planner/budget";
 import { storedPlan, tripFor } from "@/lib/planner/fromEvent";
 import { readPressToken } from "@/lib/planner/press";
+import { isPlaceholderName } from "@/lib/planner/names";
 import { rolesHeldBy } from "@/lib/planner/roles";
 import { scopeFor } from "@/lib/planner/sets";
 import { scopedIds } from "@/lib/planner/money";
@@ -236,6 +237,17 @@ export default async function YouPage({ params, searchParams }: Params) {
     <>
       <p className="eyebrow text-accent">{event.name}</p>
       <h1 className="display text-4xl mb-3">{byProxy ? `Answering for ${person.name}` : `Hello ${person.name}`}</h1>
+
+      {/* THE ONE PLACE A PLACEHOLDER NAME LEAVES THE BUILDING. Inside the app "You" is whoever is
+          reading; on a link that was handed to somebody else it means the link is theirs, not this
+          reader's. Sending the host's own link to a guest is a thing that happens — the People page
+          offers one link per person and they all look alike — and the guest is the one who finds out. */}
+      {isPlaceholderName(person.name) ? (
+        <p className="text-sm text-late mb-3" style={{ maxWidth: "36rem" }}>
+          This link answers for <strong>{person.name}</strong>. If that is not your name, it is somebody
+          else&apos;s link — ask whoever sent it for the one with your own name on it.
+        </p>
+      ) : null}
       <p className="text-lg text-ink-soft mb-2" style={{ maxWidth: "36rem" }}>
         {byProxy ? (
           <>

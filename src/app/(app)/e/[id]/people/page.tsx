@@ -291,7 +291,11 @@ export default async function PeoplePage({
                           style={{ cursor: "pointer" }}
                           aria-label={`Their link for ${person.name}`}
                         >
-                          Their link
+                          {/* The name is on the label, not just in the aria-label. Every row offers the
+                              same words, and the rows are a list of people: handing somebody the wrong
+                              one is a copy from the line above, and the guest is the one who finds out.
+                              "Their link — You" is the pair of facts that stops it. */}
+                          Their link — {person.name}
                         </summary>
                         <p className="text-sm mt-2 mb-1" style={{ wordBreak: "break-all" }}>
                           <code>{press}</code>
