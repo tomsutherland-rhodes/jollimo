@@ -55,7 +55,7 @@ vi.mock("@/lib/members", async (importOriginal) => ({
   membersOf: async () => [],
 }));
 
-const { addPerson, saveRoster } = await import("@/app/(app)/e/[id]/people/actions");
+const { addPerson, saveAreas, saveRoster } = await import("@/app/(app)/e/[id]/people/actions");
 
 const PLAN: TripPack = {
   slug: "e1",
@@ -103,6 +103,16 @@ async function write(action: (form: FormData) => Promise<void>, form: FormData) 
   }
 }
 
+/**
+ * Only the areas somebody is actually on.
+ *
+ * The record also carries every area the event has, gaps and all, because a record of holders cannot
+ * tell a removed area from a gap the page should draw. Most of what is asserted here is about WHO is on
+ * what, so the gaps are filtered out rather than listed in each expectation.
+ */
+const held = (pack: TripPack | null): Record<string, string> =>
+  Object.fromEntries(Object.entries(pack?.roles ?? {}).filter(([, id]) => Boolean(id)));
+
 const form = (fields: Record<string, string | string[]>): FormData => {
   const fd = new FormData();
   fd.set("eventId", "e1");
@@ -136,7 +146,7 @@ describe("giving somebody a role", () => {
   it("writes what each person is on, and the roster with it", async () => {
     const { pack, where } = await write(saveRoster, rosterForm({ p1: "Host", p2: "The fire", p3: "Drinks" }));
 
-    expect(pack?.roles).toEqual({ Host: "p1", "The fire": "p2", Drinks: "p3" });
+    expect(held(pack)).toEqual({ Host: "p1", "The fire": "p2", Drinks: "p3" });
     expect(pack?.participants?.map((person) => person.name)).toEqual(["Sue", "Pete", "Ada"]);
     // And back to the card the control lives on.
     expect(where).toBe("/e/e1/people#who");
@@ -150,7 +160,7 @@ describe("giving somebody a role", () => {
       rosterForm({ p1: ["Money", "Host"], p3: [] }, { p3: "Runs the raffle" }),
     );
 
-    expect(pack?.roles).toEqual({ Money: "p1", Host: "p1", "Runs the raffle": "p3" });
+    expect(held(pack)).toEqual({ Money: "p1", Host: "p1", "Runs the raffle": "p3" });
   });
 
   it("moves an area from one person to another in one press", async () => {
@@ -161,7 +171,7 @@ describe("giving somebody a role", () => {
     h.event = event("bbq", { ...PLAN, roles: { Money: "p1" } });
     const { pack } = await write(saveRoster, rosterForm({ p1: "Money", p2: "Money" }));
 
-    expect(pack?.roles).toEqual({ Money: "p2" });
+    expect(held(pack)).toEqual({ Money: "p2" });
   });
 
   it("ignores the box when the row ticked one of the app's own areas", async () => {
@@ -169,13 +179,13 @@ describe("giving somebody a role", () => {
     // The fire, and the words beside it are not a second area the plan has to choose between.
     const { pack } = await write(saveRoster, rosterForm({ p1: "The fire" }, { p1: "Chief of the tongs" }));
 
-    expect(pack?.roles).toEqual({ "The fire": "p1" });
+    expect(held(pack)).toEqual({ "The fire": "p1" });
   });
 
   it("keeps somebody's own words when they are the only area that person is on", async () => {
     const { pack } = await write(saveRoster, rosterForm({}, { p1: "Chief of the tongs" }));
 
-    expect(pack?.roles).toEqual({ "Chief of the tongs": "p1" });
+    expect(held(pack)).toEqual({ "Chief of the tongs": "p1" });
   });
 
   it("lets one person hold two of the app's own areas", async () => {
@@ -183,7 +193,7 @@ describe("giving somebody a role", () => {
     // person rather than a list of one role each.
     const { pack } = await write(saveRoster, rosterForm({ p1: ["Host", "Money"] }));
 
-    expect(pack?.roles).toEqual({ Host: "p1", Money: "p1" });
+    expect(held(pack)).toEqual({ Host: "p1", Money: "p1" });
   });
 
   it("leaves an area nobody is on as nobody, rather than keeping a stale name", async () => {
@@ -191,7 +201,7 @@ describe("giving somebody a role", () => {
     // nothing to refuse.
     const { pack } = await write(saveRoster, rosterForm({}));
 
-    expect(pack?.roles).toEqual({});
+    expect(held(pack)).toEqual({});
   });
 
   it("takes a person's area off with the person, because both come off the same form", async () => {
@@ -211,7 +221,7 @@ describe("giving somebody a role", () => {
     const { pack } = await write(saveRoster, removed);
 
     expect(pack?.participants?.map((person) => person.id)).toEqual(["p3"]);
-    expect(pack?.roles).toEqual({ "Runs the raffle": "p3" });
+    expect(held(pack)).toEqual({ "Runs the raffle": "p3" });
     // Nobody is left holding an area they are not on, which is what the validator checks.
     expect(Object.values(pack?.roles ?? {})).not.toContain("p1");
   });
@@ -246,11 +256,39 @@ describe("giving somebody a role", () => {
   });
 });
 
+describe("editing the areas", () => {
+  it("renames one and takes one off, and marks the record as a list rather than a list of holders", async () => {
+    h.event = event("bbq", { ...PLAN, roles: { Host: "p1", "The fire": "p2" } });
+    const { pack, where } = await write(
+      saveAreas,
+      form({
+        "areaOld-0": "Host",
+        "areaName-0": "Front of house",
+        "areaOld-1": "The fire",
+        "areaDrop-1": "on",
+      }),
+    );
+
+    // The rename keeps its holder, the removed area is gone, and the marker is what makes both of
+    // those stick when the page is loaded again.
+    expect(pack?.roles).toEqual({ "Front of house": "p1" });
+    expect(pack?.rolesModel).toBe("areas-v1");
+    expect(where).toBe("/e/e1/people#roles");
+  });
+
+  it("adds one at the end with nobody on it", async () => {
+    h.event = event("bbq", { ...PLAN, roles: { Host: "p1" } });
+    const { pack } = await write(saveAreas, form({ "areaOld-0": "Host", newArea: "Speeches" }));
+
+    expect(pack?.roles).toEqual({ Host: "p1", Speeches: "" });
+  });
+});
+
 describe("adding somebody", () => {
   it("keeps the areas chosen on the other rows, and puts the new person on nothing", async () => {
     const { pack } = await write(addPerson, rosterForm({ p1: "Host", p2: "Money" }));
 
-    expect(pack?.roles).toEqual({ Host: "p1", Money: "p2" });
+    expect(held(pack)).toEqual({ Host: "p1", Money: "p2" });
     expect(pack?.participants).toHaveLength(4);
     // A person who has only just been written down is on nothing, which is the honest answer about
     // them — the roles are chosen on rows that already have names on them.
@@ -269,6 +307,6 @@ describe("the thirteen areas the app knows about", () => {
     // that the page, the seed and the validator cannot come to different answers about it.
     expect(ROLE_LABELS).toHaveLength(13);
     const { pack } = await write(saveRoster, rosterForm({ p1: [...ROLE_LABELS] }));
-    expect(pack?.roles).toEqual(Object.fromEntries(ROLE_LABELS.map((role) => [role, "p1"])));
+    expect(held(pack)).toEqual(Object.fromEntries(ROLE_LABELS.map((role) => [role, "p1"])));
   });
 });

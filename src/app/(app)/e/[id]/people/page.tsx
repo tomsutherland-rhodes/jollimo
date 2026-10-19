@@ -10,7 +10,7 @@ import { canWrite, openForEdit } from "@/lib/planner/edit";
 import { pressPath } from "@/lib/planner/press";
 import { ROLE_LABELS, roleList, rolesHeldBy } from "@/lib/planner/roles";
 import { groupMembers, rosterFor } from "@/lib/planner/sets";
-import { addGroup, addPerson, coopt, invite, inviteFromRoster, remove, removeGroup, saveRoster, sendInvitation, setOffice, uncoopt } from "./actions";
+import { addGroup, addPerson, coopt, invite, inviteFromRoster, remove, removeGroup, saveAreas, saveRoster, sendInvitation, setOffice, uncoopt } from "./actions";
 
 // The people page — one page, four cards, in answering order: who is coming, who is on what, how the
 // money groups them, and who can get in.
@@ -245,16 +245,19 @@ export default async function PeoplePage({
                       </summary>
 
                       <div className="pl-who-list mt-2">
-                        {ROLE_LABELS.map((role) => (
-                          <label key={role} className="pl-who-one">
+                        {/* THE EVENT'S OWN AREAS, not the app's thirteen: one it renamed has to be
+                            tickable under its new name, and one it took off must not be tickable at
+                            all — a tick for an area the event does not have would put it back. */}
+                        {roleHolders.map((area) => (
+                          <label key={area.role} className="pl-who-one">
                             <input
                               type="checkbox"
                               name={`role-${person.id}`}
-                              value={role}
-                              defaultChecked={held.includes(role)}
-                              aria-label={`${person.name}, ${role}`}
+                              value={area.role}
+                              defaultChecked={held.includes(area.role)}
+                              aria-label={`${person.name}, ${area.role}`}
                             />
-                            {role}
+                            {area.role}
                           </label>
                         ))}
                       </div>
@@ -373,28 +376,81 @@ export default async function PeoplePage({
                 : "One person to an area, for the whole event — the person to ask. A person can be on more than one, and the things inside an area are looked after one at a time on the plan. Nobody has to be on anything."}
             </p>
 
-            <ul className="flex flex-col gap-2" style={{ listStyle: "none", margin: 0, padding: 0 }}>
-              {roleHolders.map((held) => (
-                <li
-                  key={held.role}
-                  className="flex items-baseline gap-3 flex-wrap"
-                  data-role={held.role}
-                  data-on={held.person ? "somebody" : "nobody"}
-                >
-                  <span className="font-semibold" style={{ minWidth: "9rem" }}>
-                    {held.role}
-                  </span>
-                  {held.person ? (
-                    <>
-                      <span className="pl-badge pl-badge-accent">{held.person.name}</span>
-                      {held.fixed ? null : <span className="text-sm text-muted">their own words</span>}
-                    </>
-                  ) : (
-                    <span className="text-sm text-muted">Nobody looking after it yet</span>
-                  )}
-                </li>
-              ))}
-            </ul>
+            {roleHolders.length ? (
+              <ul className="flex flex-col gap-2" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+                {roleHolders.map((held) => (
+                  <li
+                    key={held.role}
+                    className="flex items-baseline gap-3 flex-wrap"
+                    data-role={held.role}
+                    data-on={held.person ? "somebody" : "nobody"}
+                  >
+                    <span className="font-semibold" style={{ minWidth: "9rem" }}>
+                      {held.role}
+                    </span>
+                    {held.person ? (
+                      <>
+                        <span className="pl-badge pl-badge-accent">{held.person.name}</span>
+                        {held.fixed ? null : <span className="text-sm text-muted">their own words</span>}
+                      </>
+                    ) : (
+                      <span className="text-sm text-muted">Nobody looking after it yet</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted">This event has no areas yet — add one below.</p>
+            )}
+
+            {/* The areas themselves: renamed, taken off, or one more. The app offers thirteen as a
+                starting point and an event is not obliged to want them — a reception has no fire and no
+                kids. Nothing refers to an area by name except the record, so this moves no figure. */}
+            <details className="rule-top mt-6 pt-4" data-areas>
+              <summary className="text-sm text-muted" style={{ cursor: "pointer" }}>
+                These areas — rename one, or take one off
+              </summary>
+
+              <form action={saveAreas} className="mt-3">
+                <input type="hidden" name="eventId" value={event.id} />
+                <p className="text-sm text-muted mb-3" style={{ maxWidth: "44rem" }}>
+                  The thirteen are a starting point rather than a rule. Rename one to whatever your
+                  event calls it, and take off the ones it does not have. Renaming moves nothing and
+                  takes nobody off: it is the same area with different words.
+                </p>
+
+                <div className="flex flex-col gap-2">
+                  {roleHolders.map((held, i) => (
+                    <div key={held.role} className="flex items-center gap-3 flex-wrap" data-area-row={held.role}>
+                      <input type="hidden" name={`areaOld-${i}`} value={held.role} />
+                      <input
+                        className="field"
+                        name={`areaName-${i}`}
+                        defaultValue={held.role}
+                        aria-label={`What this event calls ${held.role}`}
+                        maxLength={60}
+                        style={{ maxWidth: "18rem" }}
+                      />
+                      <label className="flex items-center gap-2 text-sm text-muted">
+                        <input type="checkbox" name={`areaDrop-${i}`} />
+                        Remove
+                      </label>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-4" style={{ maxWidth: "18rem" }}>
+                  <label className="label" htmlFor="new-area">
+                    One more area
+                  </label>
+                  <input className="field" id="new-area" name="newArea" placeholder="Speeches" maxLength={60} />
+                </div>
+
+                <button className="btn btn-accent mt-4" type="submit">
+                  Save the areas
+                </button>
+              </form>
+            </details>
 
             <p className="text-sm text-muted mt-4" style={{ maxWidth: "44rem" }}>
               A role is not a cost and not a block: putting somebody on one moves no figure and takes

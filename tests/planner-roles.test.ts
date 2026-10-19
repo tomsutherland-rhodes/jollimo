@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   ROLE_LABELS,
+  areasFromForm,
   emptyRoles,
   holderOf,
   isRoleLabel,
+  renameRole,
   roleGaps,
   roleList,
   rolesFromForm,
@@ -46,6 +48,13 @@ const PLAN: TripPack = {
 };
 
 const withRoles = (roles: Record<string, string>): TripPack => ({ ...PLAN, roles });
+
+/** A pack whose record IS its list of areas: what an event holds once an area has been edited. */
+const withAreas = (roles: Record<string, string>): TripPack => ({
+  ...PLAN,
+  roles,
+  rolesModel: "areas-v1",
+});
 
 const form = (fields: Record<string, string | string[]>): FormData => {
   const fd = new FormData();
@@ -141,6 +150,158 @@ describe("the list of areas", () => {
     // the same plan, and the two answers have to agree about what is on the page.
     const list = roleList(withRoles({ Money: "somebody-who-left" }), ROSTER);
     expect(list.find((held) => held.role === "Money")).toEqual({ role: "Money", person: null, fixed: true });
+  });
+});
+
+describe("the areas an event has", () => {
+  // A RECEPTION HAS NO FIRE AND NO KIDS. The thirteen are a starting point, and an event that renames
+  // one or takes one off has to keep that decision: a list rebuilt from the vocabulary would bring the
+  // removed area back on the next page load and draw the renamed one twice.
+
+  it("draws the vocabulary for a plan that has never had its areas touched", () => {
+    // The regression this pins: a plan written before areas could be edited holds only the roles
+    // somebody claimed. Read as a list, that record would hide the eleven nobody took.
+    expect(roleList(withRoles({ Money: "p1" }), ROSTER).map((one) => one.role)).toEqual([...ROLE_LABELS]);
+  });
+
+  it("draws exactly its own list once one is written, removed areas and all", () => {
+    const kept = { Host: "p1", Money: "", Food: "p2", Speeches: "" };
+    expect(roleList(withAreas(kept), ROSTER).map((one) => one.role)).toEqual(["Host", "Money", "Food", "Speeches"]);
+  });
+
+  it("keeps a removed area removed, which is the whole point of the marker", () => {
+    // "The fire" is simply not in the record. Without rolesModel it would come back from the vocabulary.
+    const pack = withAreas({ Host: "p1", Food: "p2" });
+    const drawn = roleList(pack, ROSTER).map((one) => one.role);
+    expect(drawn).not.toContain("The fire");
+    expect(roleList({ ...pack, rolesModel: undefined }, ROSTER).map((one) => one.role)).toContain("The fire");
+  });
+
+  it("draws a renamed area once, with whoever was on it", () => {
+    const pack = withAreas({ Host: "p1", "The braai": "p2" });
+    const list = roleList(pack, ROSTER);
+    expect(list.map((one) => one.role)).toEqual(["Host", "The braai"]);
+    expect(list[1]).toEqual({ role: "The braai", person: { id: "p2", name: "Pete" }, fixed: false });
+    expect(list.map((one) => one.role)).not.toContain("The fire");
+  });
+
+  it("counts a gap in the event's own list among the areas nobody is on", () => {
+    // An area this event has and nobody is looking after is a gap whatever the app calls it.
+    expect(roleGaps(withAreas({ Host: "p1", Money: "", "The braai": "" }), ROSTER)).toEqual(["Money", "The braai"]);
+  });
+});
+
+describe("editing the areas", () => {
+  const areasForm = (rows: { was: string; name?: string; drop?: boolean }[], added?: string): FormData => {
+    const fields: Record<string, string | string[]> = {};
+    rows.forEach((row, i) => {
+      fields[`areaOld-${i}`] = row.was;
+      fields[`areaName-${i}`] = row.name ?? row.was;
+      if (row.drop) fields[`areaDrop-${i}`] = "on";
+    });
+    if (added) fields.newArea = added;
+    return form(fields);
+  };
+
+  it("renames an area in place, and keeps whoever was on it", () => {
+    const pack = withAreas({ Host: "p1", "The fire": "p2", Food: "" });
+    const next = areasFromForm(
+      areasForm([
+        { was: "Host" },
+        { was: "The fire", name: "The braai" },
+        { was: "Food" },
+      ]),
+      pack,
+    );
+
+    expect(Object.keys(next)).toEqual(["Host", "The braai", "Food"]);
+    expect(next["The braai"]).toBe("p2");
+  });
+
+  it("takes an area off when it is ticked for removal, and leaves the rest alone", () => {
+    const pack = withAreas({ Host: "p1", "The kids": "", Food: "p2" });
+    const next = areasFromForm(
+      areasForm([
+        { was: "Host" },
+        { was: "The kids", drop: true },
+        { was: "Food" },
+      ]),
+      pack,
+    );
+
+    expect(Object.keys(next)).toEqual(["Host", "Food"]);
+    expect(next.Food).toBe("p2");
+  });
+
+  it("refuses a blank name rather than deleting an area by backspacing", () => {
+    const pack = withAreas({ Host: "p1", Money: "" });
+    const next = areasFromForm(
+      areasForm([
+        { was: "Host", name: "  " },
+        { was: "Money" },
+      ]),
+      pack,
+    );
+
+    expect(Object.keys(next)).toEqual(["Host", "Money"]);
+    expect(next.Host).toBe("p1");
+  });
+
+  it("keeps the first of two rows that ask for the same name", () => {
+    // An event cannot hold one area twice, and the other reading drops a holder without saying so.
+    const pack = withAreas({ Host: "p1", Money: "" });
+    const next = areasFromForm(
+      areasForm([
+        { was: "Host", name: "Front of house" },
+        { was: "Money", name: "Front of house" },
+      ]),
+      pack,
+    );
+
+    expect(Object.keys(next)).toEqual(["Front of house"]);
+    expect(next["Front of house"]).toBe("p1");
+  });
+
+  it("adds an area of its own at the end, with nobody on it", () => {
+    const pack = withAreas({ Host: "p1" });
+    const next = areasFromForm(areasForm([{ was: "Host" }], "Speeches"), pack);
+
+    expect(Object.keys(next)).toEqual(["Host", "Speeches"]);
+    expect(next.Speeches).toBe("");
+  });
+
+  it("starts from the vocabulary when the event has never had a list", () => {
+    // The editor offers thirteen rows on a plan with no record, so the save has to write those
+    // thirteen — minus whatever was ticked off — or the page would lose them all at once.
+    const pack = withRoles({ Money: "p1" });
+    const next = areasFromForm(
+      form({
+        areaOld: [],
+        ...Object.fromEntries(
+          ROLE_LABELS.map((role, i) => [
+            `areaOld-${i}`,
+            role,
+          ]),
+        ),
+        ...Object.fromEntries(ROLE_LABELS.map((role, i) => [`areaName-${i}`, role])),
+        "areaDrop-2": "on",
+      }),
+      pack,
+    );
+
+    expect(Object.keys(next)).toHaveLength(ROLE_LABELS.length - 1);
+    expect(Object.keys(next)).not.toContain(ROLE_LABELS[2]);
+    expect(next.Money).toBe("p1");
+  });
+
+  it("renames through renameRole without moving the holder, and refuses a name already taken", () => {
+    const pack = withAreas({ Host: "p1", "The fire": "p2" });
+
+    const renamed = renameRole(pack, "The fire", "The braai");
+    expect(rolesOf(renamed)).toEqual({ Host: "p1", "The braai": "p2" });
+
+    // Two areas becoming one is not a rename, and the loser's holder would be dropped silently.
+    expect(rolesOf(renameRole(pack, "The fire", "Host"))).toEqual({ Host: "p1", "The fire": "p2" });
   });
 });
 

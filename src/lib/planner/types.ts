@@ -433,6 +433,17 @@ export interface TripPack {
   };
   /** Marks a roster migrated to the dynamic set model, including a deliberately empty roster. */
   rosterModel?: "sets-v1" | "legacy";
+  /**
+   * Marks a plan whose `roles` record is the event's own LIST OF AREAS — every area it has, gaps
+   * included — rather than only the areas somebody is on.
+   *
+   * The distinction is what makes a removed area stay removed. A pack written before areas could be
+   * edited holds just the roles that were claimed, so its record cannot be read as a list: the eleven
+   * nobody took would vanish from the page. Those packs keep the app's whole vocabulary — plus any area
+   * of their own that somebody is on — and the marker is set the first time an area is renamed,
+   * removed or added.
+   */
+  rolesModel?: "areas-v1";
   /** Named reusable subsets. Groups may overlap. */
   groups?: TripGroup[];
   /** The current whole-trip set for planning, independent of account/access contacts. */

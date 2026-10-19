@@ -8,7 +8,7 @@ import { invitationLetter } from "@/lib/invitation";
 import { sendMail } from "@/lib/mail";
 import { MEMBER_ROLE, inviteMember, looksLikeEmail, normaliseEmail, removeMember } from "@/lib/members";
 import { openForEdit, rosterFromForm, savePlan } from "@/lib/planner/edit";
-import { rolesFromForm, rolesOf } from "@/lib/planner/roles";
+import { areasFromForm, areasOf, rolesFromForm, rolesOf, savedRoles } from "@/lib/planner/roles";
 import { newPerson, rosterFor, withGroup, withRoster, withoutGroup } from "@/lib/planner/sets";
 import { getStore, newId } from "@/lib/store";
 
@@ -155,9 +155,38 @@ export async function saveRoster(formData: FormData): Promise<void> {
   const { pack } = await openForEdit(eventId);
 
   const { pack: rostered, headcount } = rosterFromForm(formData, pack);
-  const next = { ...rostered, roles: rolesFromForm(formData, rosterFor(rostered), rolesOf(rostered)) };
+  // The areas come from the pack and the claims from the form: the record that gets written is the
+  // event's whole list, so a gap stays a gap rather than disappearing from the page on the next load.
+  const areas = areasOf(pack);
+  const next = {
+    ...rostered,
+    roles: savedRoles(areas, rolesFromForm(formData, rosterFor(rostered), rolesOf(rostered))),
+  };
   await savePlan(eventId, next, { headcount });
   redirect(`${people(eventId)}#who`);
+}
+
+/**
+ * The areas this event has: renamed, taken off, or one more of its own.
+ *
+ * THE VOCABULARY IS A STARTING POINT RATHER THAN A RULE. A reception has no fire and no kids, and a
+ * family that calls the cooking "the braai" should not have to read "The fire" all evening. Nothing in
+ * the plan refers to an area by name except the record itself, so this moves no figure and takes nothing
+ * off anybody — and a renamed area keeps whoever was on it, because a rename is the same area with
+ * different words rather than a new one.
+ *
+ * The record it writes is the whole list, gaps and all; see savedRoles() for why a record of holders
+ * rather than of areas would lose every gap.
+ */
+export async function saveAreas(formData: FormData): Promise<void> {
+  const eventId = String(formData.get("eventId") ?? "");
+  const { pack } = await openForEdit(eventId);
+
+  // The marker is what turns the record from "the areas somebody is on" into "the areas this event
+  // has". Without it a removed area would come back the next time the page loaded, because a record of
+  // holders cannot tell a deliberate absence from a gap the app should draw.
+  await savePlan(eventId, { ...pack, roles: areasFromForm(formData, pack), rolesModel: "areas-v1" }, {});
+  redirect(`${people(eventId)}#roles`);
 }
 
 /**
@@ -174,7 +203,10 @@ export async function addPerson(formData: FormData): Promise<void> {
 
   const { pack: rostered } = rosterFromForm(formData, pack);
   const list = rosterFor(rostered);
-  const saved = { ...rostered, roles: rolesFromForm(formData, list, rolesOf(rostered)) };
+  const saved = {
+    ...rostered,
+    roles: savedRoles(areasOf(pack), rolesFromForm(formData, list, rolesOf(rostered))),
+  };
   const next = withRoster(saved, [...list, newPerson(list.length + 1)]);
 
   await savePlan(eventId, next, { headcount: list.length + 1 });

@@ -99,13 +99,36 @@ export interface RoleHolder {
 }
 
 /**
+ * True for a pack whose `roles` record is the event's own list of areas.
+ *
+ * THE RECORD IS THE LIST ONLY ONCE SOMETHING SAYS SO. A plan written before areas could be edited holds
+ * just the roles somebody claimed, so its record cannot be read as a list: the eleven nobody took would
+ * vanish from the page. `rolesModel` is that "something", set the first time an area is renamed, removed
+ * or added — and a plan without it keeps the app's whole vocabulary plus any area of its own that is
+ * held, which is exactly what it drew before.
+ */
+export function hasAreaList(pack: TripPack): boolean {
+  const roles = pack.roles;
+  return pack.rolesModel === "areas-v1" && Boolean(roles) && typeof roles === "object" && !Array.isArray(roles);
+}
+
+/** The areas this event has, in order: its own list if it has one, otherwise the app's vocabulary. */
+export function areasOf(pack: TripPack): string[] {
+  if (hasAreaList(pack)) return Object.keys(rolesOf(pack));
+
+  // The vocabulary, and then the areas somebody wrote themselves — only the ones actually held,
+  // because an unheld area of your own is a line that was cleared rather than a gap the app knows.
+  const held = rolesOf(pack);
+  const extras = Object.keys(held).filter((role) => !isRoleLabel(role) && Boolean(held[role]?.trim()));
+  return [...ROLE_LABELS, ...extras];
+}
+
+/**
  * Every role, in order, with whoever is on it.
  *
- * THE FIXED LIST COMES FIRST AND IS COMPLETE, which is the whole reason this is a function rather
- * than a pass over what is stored: a role nobody holds is the thing a host most needs to see, and a
- * list built from the stored roles would silently leave out the eleven nobody has taken. The
- * extras — the escape hatch — follow in the order they were written, because there is no other
- * order to put somebody's own words in.
+ * EVERY AREA THE EVENT HAS IS DRAWN WHETHER OR NOT ANYBODY IS ON IT — "Nobody looking after it yet" is
+ * the same idiom the board uses for an unowned block, because the areas nobody has taken are the ones
+ * that go wrong.
  *
  * A role pointing at somebody who is not on the roster is drawn as a gap as well as being refused by
  * validate.ts: the page says "nobody" rather than a name the roster does not have.
@@ -114,32 +137,24 @@ export function roleList(pack: TripPack, roster: readonly { id: string; name: st
   const roles = rolesOf(pack);
   const names = new Map(roster.map((person) => [person.id, person.name]));
 
-  const one = (role: string, fixed: boolean): RoleHolder => {
+  const one = (role: string): RoleHolder => {
     const id = roles[role];
     const name = id?.trim() ? names.get(id) : undefined;
-    return { role, person: id && name !== undefined ? { id, name } : null, fixed };
+    return { role, person: id && name !== undefined ? { id, name } : null, fixed: isRoleLabel(role) };
   };
 
-  const fixed = ROLE_LABELS.map((role) => one(role, true));
-  const extras = Object.entries(roles)
-    .filter(([role]) => isHeld([role, roles[role]]))
-    .map(([role]) => role)
-    .filter((role) => !isRoleLabel(role))
-    .map((role) => one(role, false));
-
-  return [...fixed, ...extras];
+  return areasOf(pack).map(one);
 }
 
 /**
  * The roles nobody is on.
  *
- * Fixed list only, and deliberately: something somebody wrote themselves and then took the name off
- * is not a gap in the plan, it is a line they cleared. A gap is one of the thirteen the app knows
- * an event needs.
+ * Every area the event has that has nobody on it. An area somebody wrote themselves and then took the
+ * name off is a gap like any other: it is an area this event has, and nobody is looking after it.
  */
 export function roleGaps(pack: TripPack, roster: readonly { id: string; name: string }[]): string[] {
   return roleList(pack, roster)
-    .filter((held) => held.fixed && !held.person)
+    .filter((held) => !held.person)
     .map((held) => held.role);
 }
 
@@ -258,6 +273,74 @@ export function rolesFromForm(
   }
 
   return roles;
+}
+
+/**
+ * The record to write: every area the event has, in order, with whoever this submit put on it.
+ *
+ * A record holding only the areas somebody is on would be a list of holders rather than a list of
+ * areas — every gap would vanish the next time the page loaded, which is exactly the state the
+ * thirteen are drawn for. So the areas come first and the claims decide the holders.
+ */
+export function savedRoles(areas: readonly string[], claims: Record<string, string>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const area of areas) out[area] = claims[area] ?? "";
+  // An area somebody wrote in the "something else" box is new, so it joins the list rather than being
+  // held outside it: the next save would otherwise read it as a claim on an area the event does not have.
+  for (const [area, id] of Object.entries(claims)) if (!(area in out)) out[area] = id;
+  return out;
+}
+
+/**
+ * An area, renamed in place: same holder, same position, different words.
+ *
+ * Nothing refers to an area by name except the record itself, so a rename moves no figure and takes
+ * nothing off anybody. A name that already belongs to another area is refused rather than merged —
+ * two areas becoming one is not a rename, and the holder of whichever lost would be dropped without
+ * anybody saying so. The caller gets the pack back unchanged and can say why.
+ */
+export function renameRole(pack: TripPack, from: string, to: string): TripPack {
+  const old = String(from ?? "").trim();
+  const next = String(to ?? "").trim().slice(0, 60);
+  if (!old || !next || old === next) return pack;
+
+  const roles = rolesOf(pack);
+  if (Object.prototype.hasOwnProperty.call(roles, next)) return pack;
+
+  const out: Record<string, string> = {};
+  for (const [area, id] of Object.entries(roles)) out[area === old ? next : area] = id;
+  return { ...pack, roles: out };
+}
+
+/**
+ * The areas a form gives back: each row's name, the ones ticked for removal dropped, and one more at
+ * the end if somebody wrote one.
+ *
+ * A ROW IS IDENTIFIED BY THE NAME IT HAD, carried in a hidden field, because the name IS the key and
+ * the visible field is what it might become. A blank name is refused rather than obeyed — a box cleared
+ * by accident would otherwise delete an area, and removal is the checkbox's job rather than a side
+ * effect of backspacing. Two rows asking for the same name keep the first: an event cannot hold one
+ * area twice, and dropping the second is the only reading that does not lose a holder silently.
+ */
+export function areasFromForm(formData: FormData, pack: TripPack): Record<string, string> {
+  const held = rolesOf(pack);
+  const out: Record<string, string> = {};
+
+  for (let i = 0; formData.has(`areaOld-${i}`); i += 1) {
+    const was = String(formData.get(`areaOld-${i}`) ?? "").trim();
+    if (!was) continue;
+    if (String(formData.get(`areaDrop-${i}`) ?? "") === "on") continue;
+
+    const asked = String(formData.get(`areaName-${i}`) ?? "").trim().slice(0, 60);
+    const name = asked || was;
+    if (Object.prototype.hasOwnProperty.call(out, name)) continue;
+    out[name] = held[was] ?? "";
+  }
+
+  const added = String(formData.get("newArea") ?? "").trim().slice(0, 60);
+  if (added && !Object.prototype.hasOwnProperty.call(out, added)) out[added] = "";
+
+  return out;
 }
 
 /**

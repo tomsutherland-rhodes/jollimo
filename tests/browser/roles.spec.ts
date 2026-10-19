@@ -235,3 +235,30 @@ test("the row the control sits on is the row it writes", async ({ page }) => {
   await expect(page.locator('[data-roles-of="p2"] summary')).toHaveText("Not on anything yet");
   await expect(page.locator('[data-roles-of="p3"] summary')).toHaveText("Not on anything yet");
 });
+
+test("an area can be renamed and one taken off, and everything that draws areas follows", async ({ page }) => {
+  // A RECEPTION HAS NO FIRE AND NO KIDS. The thirteen are a starting point, and the point of this test
+  // is that the decision sticks: the card, the ticks and the plan all read the event's own list, so a
+  // removed area does not come back on the next page load and a renamed one is not drawn twice.
+  await reset(page);
+  await page.goto(PEOPLE);
+
+  const editor = roles(page).locator("[data-areas]");
+  await editor.locator("> summary").click();
+
+  await editor.locator('[data-area-row="The fire"] input[name^="areaName-"]').fill("The braai");
+  await editor.locator('[data-area-row="The kids"] input[type="checkbox"]').check();
+  await editor.getByRole("button", { name: "Save the areas" }).click();
+
+  // The card, after the save: the new name is there, the two the event dropped are not.
+  await expect(area(page, "The braai")).toHaveCount(1);
+  await expect(area(page, "The fire")).toHaveCount(0);
+  await expect(area(page, "The kids")).toHaveCount(0);
+
+  // And the ticks are the event's areas rather than the app's vocabulary — a tick for an area the
+  // event does not have would put it back on the next roster save.
+  await page.locator('[data-roles-of="p1"] > summary').click();
+  await expect(page.locator('input[name="role-p1"][value="The braai"]')).toHaveCount(1);
+  await expect(page.locator('input[name="role-p1"][value="The kids"]')).toHaveCount(0);
+  await expect(page.locator('input[name="role-p1"][value="The fire"]')).toHaveCount(0);
+});
