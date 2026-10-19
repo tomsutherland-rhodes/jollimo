@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { HOSTING } from "@/lib/hosting/module";
 import { hostingPlan } from "@/lib/hosting/template";
 import type { EventSeedInput } from "@/lib/modules";
+import { computeBudget } from "@/lib/planner/budget";
 import { buildTrip } from "@/lib/planner/trip";
 import { errorsOnly, validatePack } from "@/lib/planner/validate";
 
@@ -142,8 +143,11 @@ describe("the hosting seed", () => {
     expect(trip.nights).toBe(6);
     expect(trip.people).toBe(2);
     expect(trip.perPerson).toBeGreaterThan(0);
-    // The group total is the host's bill, and it is the per-person figure times the two of them.
-    expect(trip.totalGroup).toBe(trip.perPerson * trip.people);
+    // The group total is the host's bill, and it is SUMMED rather than multiplied: there is no group
+    // account, and `perPerson × people` only ever agreed with the sum while the per-person figure was
+    // an equal split of everybody's spending.
+    const sum = Object.values(computeBudget(trip).byParticipant).reduce((total, amount) => total + amount, 0);
+    expect(trip.totalGroup).toBe(Math.round(sum));
   });
 
   it("reads back through the engine's reader, which is what the calendar asks for", () => {

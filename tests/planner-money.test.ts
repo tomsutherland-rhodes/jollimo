@@ -194,21 +194,24 @@ describe("set-scoped allocation", () => {
     expect(b.byParticipant).toEqual({ p1: 500 / 4 + 600 / 3, p2: 500 / 4 + 600 / 3, p3: 500 / 4 + 600 / 3, p4: 500 / 4, p5: 80 });
   });
 
-  it("keeps the ledger, the group total and the figure the pages print the same money", () => {
-    // The ledger is the total kept per head, so the three have to agree. This is the assertion that
-    // fails the moment one of them divides by a different number of people, or multiplies twice —
-    // which is exactly how the overview came to print a group total under the words "per person".
+  it("keeps the ledger and the group total the same money, and stops multiplying the per-person figure", () => {
+    // NOBODY POOLS MONEY: the group total is what people pay added up, not a per-person figure times the
+    // party. This assertion is the one that catches the old model coming back — a per-head figure that
+    // has been divided by everybody and then multiplied by everybody happens to land on the right total,
+    // which is exactly why it survived so long.
     const T = buildTrip(fivePeople());
     const b = computeBudget(T);
     const ledger = Object.values(b.byParticipant).reduce((sum, amount) => sum + amount, 0);
 
     expect(ledger).toBeCloseTo(b.groupTotal, 6);
-    expect(b.groupTotal).toBeCloseTo(b.total * b.people, 6);
     expect(b.people).toBe(T.people);
+
+    // The two pages agree on the group total, and it is not `total × people` unless everybody really is
+    // on everything.
+    expect(T.totalGroup).toBe(Math.round(b.groupTotal));
+
+    // And the per-person figure is what one person on all of it pays — the ledger's shape, rounded.
     expect(T.perPerson).toBe(Math.round(b.total));
-    // The group total is the rounded per-person figure times the party, which is what gets printed:
-    // 236 each for five people is 1,180, and every page says one of those two numbers.
-    expect(T.totalGroup).toBe(Math.round(b.total) * b.people);
   });
 
   it("agrees with the budget on every day of a scoped trip", () => {

@@ -1,5 +1,5 @@
 import { DEFAULT_COPY } from "./copy";
-import { dayCost } from "./money";
+import { dayCost, dayTotalOf, scopedParticipantIds } from "./money";
 import { rosterFor, scopeFor } from "./sets";
 import type {
   DateStyle,
@@ -155,15 +155,21 @@ export function buildTrip(pack: TripPack): Trip {
   // exactly why nobody noticed.
   const dayTotal = (day: TripDay): number => dayCost(day, scope) + bufferPerDay;
 
-  // EVERY FIGURE HERE IS PER PERSON, and this line is the one that has to stay that way. A cost
-  // scoped to two of five people is spread across the five (see money.ts), so multiplying by the
-  // party is what turns it back into money the group actually spends — and multiplying twice is how
-  // the overview came to show a group total where it said "per person", with the target verdict
-  // flipped along with it. The budget page does the same arithmetic per head, and a test asserts the
-  // two agree on every day and on the whole trip.
+  // WHAT ONE PERSON PAYS, for being on everything. A block's share is divided between the people it is
+  // for and nobody else — see money.ts — so this is exactly somebody's bill if they are on all of it,
+  // and an upper bound (a budget, which is what this is) for anybody who is not.
   const perPerson = Math.round(flightsPerPerson + days.reduce((sum, d) => sum + dayTotal(d), 0));
 
-  const totalGroup = Math.round(perPerson * people);
+  // AND WHAT THE TRIP COSTS ALTOGETHER, summed rather than multiplied back up. There is no group
+  // account to multiply: every block at its whole price, the rooms, flights for whoever is flying, and
+  // the buffer for each person each day. This used to be `perPerson × people`, which was only right
+  // while the per-person figure was an equal split of everybody's spending; the moment a cost belongs
+  // to the people it names, the sum is the truth and the product is a fiction that happens to cancel.
+  const flyingIds = scopedParticipantIds(scope.partyIds, pack.budget?.flightsParticipants);
+  const totalGroup = Math.round(
+    flightsPerPerson * flyingIds.length +
+      days.reduce((sum, day) => sum + dayTotalOf(day, scope) + bufferPerDay * people, 0),
+  );
   const perPersonPerDay = totalDays ? Math.round(perPerson / totalDays) : 0;
   const underOver = target - perPerson;
 

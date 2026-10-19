@@ -121,26 +121,31 @@ export function participantShares(
 }
 
 /**
- * The same cost, as the per-person figure every page shows.
+ * The same cost, as the figure the pages show: what ONE OF THE PEOPLE IT IS FOR pays.
  *
- * A cost scoped to a subset — two of five sharing one room — is not one person's price, so the
- * subset's total is spread across the whole party. Two things fall out of that, and both are the
- * point: every figure in the app stays per person, and multiplying it back by the party size gives
- * the money that actually leaves the group. budget.ts's ledger is the same arithmetic kept per head,
- * and `Σ ledger === total × party size` is asserted rather than hoped for.
+ * A cost scoped to a subset — two of five sharing one train — is divided between those two and nobody
+ * else. There is no group account to absorb the rest, and the three people not on the train are not
+ * paying for it.
+ *
+ * This used to spread the subset's total across the WHOLE party as well, which made every per-head
+ * figure an equal split of everybody's spending: a ¥2,500 train for two of five read as ¥500 each,
+ * because three people who were not on it were counted as paying. The group total stayed right (it
+ * multiplied the fiction back up by the same party size) and each person's own page stayed right (it
+ * reads the ledger), so the only pages that were wrong were the ones everybody plans on.
+ *
+ * The ledger is the same arithmetic kept per head, and `Σ ledger === the group total` is asserted
+ * rather than hoped for — see itemTotal() for the other half, which is the money before it is divided.
  */
 export function scopedPerPersonAmount(
   cost: number | null | undefined,
   participants: readonly string[],
-  tripSize: number,
   options: { basis?: ItemBasis; allocation?: "equal" | "per-person" } = {},
 ): number {
   const shares = participantShares(cost, participants, options);
-  let sum = 0;
-  Object.values(shares).forEach((amount) => {
-    sum += amount;
-  });
-  return sum / headcount(tripSize);
+  // Every member of the set gets the same share, so one of them is the answer. An empty set — a cost
+  // scoped to nobody — is nothing rather than NaN.
+  const values = Object.values(shares);
+  return values.length ? values[0] : 0;
 }
 
 /** Resolve a stored participant set against a universe of ids, dropping strangers and repeats. */
@@ -237,21 +242,63 @@ export function lodgingShares(lodging: TripLodging | undefined, scope: PartyScop
   });
 }
 
-/** One item, for one person. The per-person figure the itinerary and the budget both use. */
+/**
+ * One item, for one person — meaning one of the people it is FOR.
+ *
+ * NOBODY POOLS MONEY HERE. There is no group account: a cost belongs to the people named on the block,
+ * and the only question is how it divides between them. So a room for all five is a fifth each, a train
+ * for two is half each, and a cost scoped to one person is theirs entire.
+ *
+ * This used to divide the whole party's contribution by `partyIds.length` as well, which made every
+ * per-head figure an equal split of everybody's spending: a ¥2,500 train taken by two of five read as
+ * ¥500 each, because the three people not on it were counted as paying. The group total was still right
+ * — it multiplied the fiction back up — and everyone's own page was right, because it reads the ledger
+ * rather than this. Every other page was wrong by the difference.
+ */
 export function itemCost(item: TripItem, scope: PartyScope): number {
-  return scopedPerPersonAmount(item.cost, scopedIds(scope, item.participants), scope.partyIds.length, {
+  return scopedPerPersonAmount(item.cost, scopedIds(scope, item.participants), {
     basis: item.basis,
     allocation: item.allocation,
   });
 }
 
-/** The room, for one person. */
+/** The room, for one person on it. */
 export function lodgingCost(lodging: TripLodging | undefined, scope: PartyScope): number {
   if (!lodging) return 0;
-  return scopedPerPersonAmount(lodging.cost, scopedIds(scope, lodging.participants), scope.partyIds.length, {
+  return scopedPerPersonAmount(lodging.cost, scopedIds(scope, lodging.participants), {
     basis: lodging.basis,
     allocation: lodging.allocation,
   });
+}
+
+/**
+ * What one block costs EVERYBODY — the whole bill, not one person's share of it.
+ *
+ * The other half of the same fact: a per-person figure needs the people to divide between, and the
+ * group total needs the money before it is divided. Summing this over a trip gives what the trip
+ * actually costs, without multiplying anything back up.
+ */
+export function itemTotal(item: TripItem, scope: PartyScope): number {
+  const amount = Number(item.cost) || 0;
+  if (!amount) return 0;
+  const equal = item.allocation ? item.allocation === "equal" : item.basis === "once";
+  return equal ? amount : amount * scopedIds(scope, item.participants).length;
+}
+
+/** The room as one bill. */
+export function lodgingTotal(lodging: TripLodging | undefined, scope: PartyScope): number {
+  if (!lodging) return 0;
+  const amount = Number(lodging.cost) || 0;
+  if (!amount) return 0;
+  const equal = lodging.allocation ? lodging.allocation === "equal" : lodging.basis === "once";
+  return equal ? amount : amount * scopedIds(scope, lodging.participants).length;
+}
+
+/** A day's whole bill: what its blocks and its room cost the group, before anybody divides it. */
+export function dayTotalOf(day: TripDay, scope: PartyScope): number {
+  let sum = 0;
+  for (const item of day.items ?? []) sum += itemTotal(item, scope);
+  return sum + lodgingTotal(day.lodging, scope);
 }
 
 /**

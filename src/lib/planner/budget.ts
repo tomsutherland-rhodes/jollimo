@@ -162,7 +162,7 @@ export function computeBudget(T: Trip): Budget {  const cats = T.categories;
 
   // Flights are a one-off cost, so they are in the total but on no day.
   if (flightsCat) {
-    totals[flightsCat.id] += scopedPerPersonAmount(T.flightsPerPerson, flightIds, partySize, {
+    totals[flightsCat.id] += scopedPerPersonAmount(T.flightsPerPerson, flightIds, {
       allocation: "per-person",
     });
     const flightShares = Object.fromEntries(flightIds.map((id) => [id, T.flightsPerPerson as number]));
@@ -193,7 +193,10 @@ export function computeBudget(T: Trip): Budget {  const cats = T.categories;
     total,
     target: T.target,
     people: partySize,
-    groupTotal: total * partySize,
+    // Summed from the ledger, not `total × people`: the per-person figure no longer stands for an equal
+    // split of everybody's spending, so multiplying it back up would invent money. Σ ledger is the
+    // money that actually leaves the group, and it is the same number trip.ts's totalGroup reports.
+    groupTotal: Object.values(byParticipant).reduce((sum, amount) => sum + amount, 0),
     diff: T.target - total,
     lodgingCat,
     flightsCat,

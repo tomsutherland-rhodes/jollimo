@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { BOARD, blockIn, dragNameOnto, PEOPLE, perPerson, reset } from "./board";
+import { BOARD, blockIn, dragNameOnto, PEOPLE, reset } from "./board";
 
 // Who is on a block, in a browser — and, at the bottom, who is on the event.
 //
@@ -28,15 +28,18 @@ test("a name dragged onto a block puts them on it", async ({ page }) => {
   await expect(blockIn(page, 1, "afternoon", "Wine tasting")).toContainText("3 of 4");
 });
 
-test("the figure at the top does not move: widening a shared cost changes who owes it, not what it costs", async ({ page }) => {
-  const before = await perPerson(page);
+test("widening a shared cost lowers what each of them pays", async ({ page }) => {
+  // The wine tasting is 300 however many of them are on it. Between two that is 150 each; between
+  // three, 100. The old rule spread the 300 across the whole party as well, so the price per head never
+  // moved and three people who were not at the tasting were counted as paying for it — which is the
+  // model this test used to assert and no longer does.
+  const card = () => blockIn(page, 1, "afternoon", "Wine tasting");
+  await expect(card().locator(".pl-block-money > summary")).toHaveText("R150");
 
   await dragNameOnto(page, "Dev", "Wine tasting");
-  await expect(blockIn(page, 1, "afternoon", "Wine tasting")).toContainText("3 of 4");
+  await expect(card()).toContainText("3 of 4");
 
-  // The block is 300 however many of them are on it, and the page's headline is the group's spend
-  // divided by the party — so it is the same number, owed differently.
-  expect(await perPerson(page)).toBe(before);
+  await expect(card().locator(".pl-block-money > summary")).toHaveText("R100");
 });
 
 test("a name dropped on a block that is already everybody is refused, and says why", async ({ page }) => {

@@ -202,11 +202,12 @@ describe("the board", () => {
 
   it("shows who a block is for and what it costs one person", async () => {
     const shown = await render();
-    // The dinner is 800 shared between two of the four, so it is 200 each across the party — the same
-    // per-person convention as every other figure in the app.
+    // The dinner is 800 shared between two of the four: 400 each, to the two of them. It used to read
+    // "200 each" — the same 800 spread over all four — which charged the two people who were not at the
+    // dinner for it, and made the figure useless to the two who were.
     expect(shown).toContain("2 of 4");
     expect(shown).toContain("shared");
-    expect(shown).toContain("R200");
+    expect(shown).toContain("R400");
   });
 
   it("points out a time that disagrees with the row, rather than moving it", async () => {

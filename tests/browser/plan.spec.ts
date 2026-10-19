@@ -171,14 +171,13 @@ test("what is written on a block is the plan the budget page reads", async ({ pa
   await cost.fill("500");
   await fields.getByRole("button", { name: "Save", exact: true }).click();
 
-  // What the plan now holds, read back off the form: the card's badge is the PER-PERSON share (a shared
-  // cost divided between the roster), which is a different number and not what this is testing.
-  await article.locator("[data-block-fields] > summary").click();
-  await expect(article.locator('[data-block-fields] input[name="cost"]')).toHaveValue("500");
+  // The save answers with a redirect, so wait for the PLAN rather than for the form: 500 shared between
+  // four people is 125 each, and that is the number the money page has to agree with.
+  const card = page.locator("#day-1 article.pl-block").first();
+  await expect(card.locator(".pl-block-money > summary")).toHaveText("R125");
 
-  // ...and the money page is reading the same plan rather than a copy of it.
   await page.goto(BUDGET);
-  await expect(page.locator("body")).toContainText("500");
+  await expect(page.locator("body")).toContainText("R125");
 });
 
 test("a block taken off the plan goes to the tray, and is recoverable", async ({ page }) => {

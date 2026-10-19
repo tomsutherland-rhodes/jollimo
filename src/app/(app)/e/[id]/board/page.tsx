@@ -8,6 +8,7 @@ import { ROWS, blockSlot, blocksIn, isUnowned, poolOf, rowName, slotForTime } fr
 import { tripFor } from "@/lib/planner/fromEvent";
 import { eventMetadata } from "@/lib/planner/meta";
 import { itemCost, scopedIds, stillToAnswer } from "@/lib/planner/money";
+import { computeBudget, perPersonSpread } from "@/lib/planner/budget";
 import { roleList } from "@/lib/planner/roles";
 import { rosterFor, scopeFor } from "@/lib/planner/sets";
 import { eventPath, moduleFor } from "@/lib/modules";
@@ -100,6 +101,8 @@ export default async function BoardPage({
   // — so a block's position means the same thing to both.
   const trip = tripFor(event);
   const scope = scopeFor(pack);
+  // What the party actually pays, as a range — see the note on the hero below.
+  const spread = perPersonSpread(computeBudget(trip).byParticipant);
   const days = pack.days ?? [];
   const pool = poolOf(pack);
   // The names that can be put on a block. Only a plan that names its people has any: a pack carrying a
@@ -143,8 +146,14 @@ export default async function BoardPage({
           <>
             Everything on the trip is a block. Move one to another day or another part of the day, or
             leave it in the tray until you know.{" "}
-            {trip.money(trip.perPerson)} each so far, across {trip.totalDays}{" "}
-            {trip.totalDays === 1 ? "day" : "days"}.
+            {/* THE RANGE, because there is no group account and no single "each". The old figure was the
+                bill of a hypothetical person who is on absolutely everything, which is nobody: Tom pays
+                the train, Nikki does not, and a number between them that claims to be both is wrong for
+                each. */}
+            {spread.even
+              ? `${trip.money(spread.low)} each`
+              : `${trip.money(spread.low)}–${trip.money(spread.high)} each`}{" "}
+            so far, across {trip.totalDays} {trip.totalDays === 1 ? "day" : "days"}.
           </>
         }
       />
