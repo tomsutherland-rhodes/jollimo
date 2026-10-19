@@ -305,8 +305,12 @@ describe("guests and the money", () => {
     // number a caterer is given and the number the engine has no cost model for.
     const withGuests = { ...pack(), guests: [guest({ rsvp: "yes", plusOnes: 3 }), guest({ rsvp: "waiting" })] };
 
-    expect(withGuests.participants).toBeUndefined();
-    expect(withGuests.party).toBeUndefined();
+    // A party HAS a roster now — it is written down rather than derived — and what this asserts is the
+    // thing that was always meant: the guests are a different list and none of them joined it. A guest
+    // has no share of anything, so the roster, the days and the money are all exactly as they were.
+    expect(withGuests.participants).toEqual(pack().participants);
+    expect(withGuests.party).toEqual(pack().party);
+    expect(withGuests.participants?.map((person) => person.name)).not.toContain(withGuests.guests[0].name);
     expect(withGuests.days).toEqual(pack().days);
     expect(withGuests.budget).toEqual(pack().budget);
 

@@ -1,6 +1,7 @@
 import { currencyFor } from "@/lib/currencies";
 import { blankDays } from "@/lib/planner/blank";
 import { slotForTime } from "@/lib/planner/blocks";
+import { namedSlots } from "@/lib/planner/sets";
 import type { TripPack } from "@/lib/planner/types";
 
 // The party template — what a new party starts life as.
@@ -142,6 +143,10 @@ export function partyPlan(input: PartySeedInput): TripPack {
   // decision rather than pretending to know the answer — the same bargain as travel's "First base".
   const venue = "The venue";
 
+  // WHO the money divides between: the host and whoever is paying. Forty guests and four people paying
+  // is a real party, and this is where that shows.
+  const roster = namedSlots(Math.max(1, input.headcount));
+
   const pack: TripPack = {
     slug: "party",
     name: input.name,
@@ -149,9 +154,13 @@ export function partyPlan(input: PartySeedInput): TripPack {
     year,
     startMonth: month,
     startDay: day,
-    // How many people the MONEY divides between, which is the roster: the host, and whoever is
-    // paying. The seed takes the number the create form asked for, and the guests page does not
-    // touch it. Forty guests and four people paying is a real party, and this is where that shows.
+    // WRITTEN DOWN RATHER THAN DERIVED, so every id is a stable handle from the first screen: for a
+    // link, a role, and a block's who's-in. A derived roster names its people `legacy-person-2`, which
+    // is a fact about the format rather than about a person, and a link minted for one had to be looked
+    // up through the same derivation to be found at all.
+    participants: roster,
+    rosterModel: "sets-v1",
+    party: { participantIds: roster.map((person) => person.id) },
     friends: Math.max(1, Math.max(1, input.headcount) - 1),
     you: 1,
     currency: { code: c.code, symbol: c.symbol, name: c.name },

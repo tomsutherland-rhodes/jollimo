@@ -2,6 +2,7 @@ import { currencyFor } from "@/lib/currencies";
 import { blankDays } from "@/lib/planner/blank";
 import { slotForTime } from "@/lib/planner/blocks";
 import { emptyRoles } from "@/lib/planner/roles";
+import { namedSlots } from "@/lib/planner/sets";
 import type { TripPack } from "@/lib/planner/types";
 
 // The BBQ template — what a new one starts life as.
@@ -183,6 +184,11 @@ export function bbqPlan(input: BbqSeedInput): TripPack {
   // than pretending to know which house — the same bargain the party's "The venue" makes.
   const place = "Our place";
 
+  // WHO the money divides between: whoever is paying for the meat. Fifty people coming and five families
+  // paying is an ordinary BBQ, and the guest list — the fifty — is a different list that the create
+  // form's number does not fill in.
+  const roster = namedSlots(Math.max(1, input.headcount));
+
   const pack: TripPack = {
     slug: "bbq",
     name: input.name,
@@ -190,9 +196,11 @@ export function bbqPlan(input: BbqSeedInput): TripPack {
     year,
     startMonth: month,
     startDay: day,
-    // How many people the MONEY divides between, which is the roster: whoever is paying for the meat.
-    // Fifty people coming and five families paying is an ordinary BBQ, and the guest list — the fifty
-    // — is a different list that the create form's number does not fill in.
+    // Written down rather than derived, so every id is a stable handle for a link, a role and a block's
+    // who's-in from the first screen. See namedSlots().
+    participants: roster,
+    rosterModel: "sets-v1",
+    party: { participantIds: roster.map((person) => person.id) },
     friends: Math.max(1, Math.max(1, input.headcount) - 1),
     you: 1,
     currency: { code: c.code, symbol: c.symbol, name: c.name },

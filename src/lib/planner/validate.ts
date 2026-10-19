@@ -170,10 +170,17 @@ export function validatePack(pack: TripPack, opts: { slug?: string } = {}): Prob
       error("roles", `There is a role with no name, held by "${String(holder)}". A role is the area itself, so it has to be called something.`);
       return;
     }
-    if (hasRoster && !participantUniverse.has(String(holder))) {
+    // NOBODY IS A HOLDER TOO. An area with an empty string against it is one nobody has taken on, which
+    // is the state every one of a BBQ's thirteen starts in and what the People page draws as a gap to
+    // fill — "it names nobody" is the rule's own wording. Only a role naming somebody who is NOT coming
+    // is the error this check exists for, and it could not fire before because a pack with no roster
+    // skipped the whole comparison.
+    const holderId = String(holder ?? "").trim();
+    if (!holderId) return;
+    if (hasRoster && !participantUniverse.has(holderId)) {
       error(
         `roles["${role}"]`,
-        `The person on ${role} is not on the roster ("${String(holder)}"). A role names somebody who is coming, or it names nobody.`,
+        `The person on ${role} is not on the roster ("${holderId}"). A role names somebody who is coming, or it names nobody.`,
       );
     }
   });

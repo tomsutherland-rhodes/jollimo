@@ -88,6 +88,22 @@ describe("the party's seed", () => {
     expect(plan().guests).toEqual([]);
   });
 
+  it("writes its roster down, so a link has an id to be signed for", () => {
+    // The roster used to be implied by friends/you, which means the ids were derived — `legacy-person-2`
+    // — and a link minted for one could only be looked up through the same derivation. Written down,
+    // every id is a stable handle from the first screen: for a link, a role, and a block's who's-in.
+    const three = plan({ headcount: 3 });
+    expect(three.participants?.map((p) => `${p.id}=${p.name}`)).toEqual([
+      "person-you=You",
+      "person-2=Person 2",
+      "person-3=Person 3",
+    ]);
+    expect(three.party?.participantIds).toEqual(["person-you", "person-2", "person-3"]);
+    // And the money divides between exactly those three, which is what friends/you still says.
+    expect(three.friends).toBe(2);
+    expect(three.you).toBe(1);
+  });
+
   it("renders as a trip, which is what every page does with it", () => {
     // The engine's own facade, called on the party's pack: one day, no nights, and a per-person
     // figure that is a number rather than NaN. This is the check that a party is a lens on the same

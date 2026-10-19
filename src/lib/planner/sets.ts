@@ -217,6 +217,27 @@ export function newPerson(ordinal: number): TripParticipant {
 }
 
 /**
+ * A roster of slots, written down rather than derived.
+ *
+ * A seed knows how many people the money divides between and nothing else, so it opens with "You" and
+ * "Person 2", "Person 3" — prompts to be renamed, the same bargain as travel's "First base". The point
+ * of writing them into `participants` rather than leaving `friends`/`you` to imply them is the ID: a
+ * derived roster names its people `legacy-person-2`, which is a fact about the format rather than about
+ * a person, and every link minted for one has to be looked up through the same derivation to be found.
+ * A stored id is a stable handle for a link, a role and a block's who's-in from the moment it is made.
+ */
+export function namedSlots(count: number): TripParticipant[] {
+  const total = Math.max(1, Math.floor(count) || 1);
+  return [
+    { id: "person-you", name: "You" },
+    ...Array.from({ length: total - 1 }, (_, i) => ({
+      id: `person-${i + 2}`,
+      name: `Person ${i + 2}`,
+    })),
+  ];
+}
+
+/**
  * A pack whose roster has just been written, kept consistent with itself.
  *
  * `party` is the whole roster: the editor's list is who is coming, and a pack that narrows the party
