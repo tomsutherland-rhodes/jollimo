@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import { Budget } from "@/components/planner/Budget";
 import { EventTabs } from "@/components/planner/EventTabs";
 import { isForOthers } from "@/lib/events";
+import { breakEvenAt } from "@/lib/planner/budget";
 import { modulePage } from "@/lib/planner/eventPage";
+import { guestCounts, guestsOf } from "@/lib/planner/guests";
 import { eventMetadata } from "@/lib/planner/meta";
+import { handlingOn } from "@/lib/tickets";
 import { saveBlock, saveBudget, saveDayFields } from "../edit/actions";
 
 // The money, and the three numbers it is judged against.
@@ -72,6 +75,27 @@ export default async function BudgetPage({ params }: { params: Promise<{ id: str
           placeholder="Nothing yet"
         />
       </div>
+
+      {/* ONLY WHERE SOMETHING CAN BE SOLD. A trip among friends is a cost being split, and a
+          break-even on it would be a question nobody asked; a type that can sell gets the one figure a
+          host with a price on the door actually needs. Left blank, no break-even is drawn. */}
+      {mod?.sellable ? (
+        <div className="pl-change-field">
+          <label className="label" htmlFor="ticketPrice">
+            A place sells for
+          </label>
+          <input
+            className="field"
+            id="ticketPrice"
+            name="ticketPrice"
+            type="number"
+            min="0"
+            step="0.01"
+            defaultValue={trip.pack.budget?.pricePerPlace || ""}
+            placeholder="Nothing — a split"
+          />
+        </div>
+      ) : null}
 
       {/* The comparison against an even split. A hidden "off" under a box that adds "on", so an
           unticked box posts an answer rather than an absence — and the parse can tell "off" from
@@ -212,10 +236,31 @@ export default async function BudgetPage({ params }: { params: Promise<{ id: str
     </p>
   ) : null;
 
+  // THE BREAK-EVEN, for the types that can sell. What the host keeps per place is the price less
+  // Jollimo's cut when the organiser carries it — a break-even on the gross would be short by the fee.
+  // Planned places are the guest list's heads when there is one (plus-ones are heads), otherwise the
+  // party: the people the money is already divided between.
+  const price = trip.pack.budget?.pricePerPlace ?? 0;
+  const carriedByOrganiser = event.ticketed === true && event.passFeeOn !== true;
+  const breakEven = breakEvenAt({
+    cost: trip.totalGroup,
+    price,
+    takenPerPlace: carriedByOrganiser ? handlingOn(price) : 0,
+    planned: guestCounts(guestsOf(trip.pack)).heads || trip.people,
+  });
+
   return (
     <>
       <EventTabs event={event} mod={mod} current="budget" />
-      <Budget trip={trip} numbers={numbers} linesByDay={linesByDay} linesNote={nothingToPrice} forOthers={isForOthers(event)} />
+      <Budget
+        trip={trip}
+        numbers={numbers}
+        linesByDay={linesByDay}
+        linesNote={nothingToPrice}
+        breakEven={breakEven}
+        sellable={mod?.sellable === true}
+        forOthers={isForOthers(event)}
+      />
     </>
   );
 }

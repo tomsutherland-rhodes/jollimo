@@ -236,6 +236,16 @@ export interface TripBudget {
    * how far each person stands from it.
    */
   evenSplit?: boolean;
+  /**
+   * What one place sells for, in the event's currency.
+   *
+   * ZERO OR OMITTED MEANS NOBODY IS SELLING ANYTHING, which is most events here: the money is a cost
+   * being split between the people on it, and a break-even would be a question nobody asked. For a type
+   * that can sell (EventModule.sellable) it is the number on the door, and then "how many places have to
+   * go before the cost is covered" is the one figure a host with a price actually needs — the idea taken
+   * from the standalone finance module, which gets this right and most budgeting tools do not.
+   */
+  pricePerPlace?: number;
   categories?: TripCategory[];
 }
 

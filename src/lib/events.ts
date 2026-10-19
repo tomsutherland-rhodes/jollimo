@@ -42,6 +42,15 @@ export interface PlannerEvent {
   /** The module's own plan. Opaque here on purpose. */
   data: unknown;
   createdAt: string;
+  /**
+   * Whether this event sells tickets, and who carries Jollimo's share of one.
+   *
+   * Kept on the event rather than in the plan because they are facts about the ROW — set when the event
+   * was made, and read by the money page to work out what a place nets. Both are absent on most events,
+   * where the money is a cost being split and there is nothing to sell.
+   */
+  ticketed?: boolean;
+  passFeeOn?: boolean;
 }
 
 /**
@@ -75,6 +84,9 @@ export function toPlannerEvent(row: Event): PlannerEvent {
     currency: row.currency,
     data: row.data ?? null,
     createdAt: row.createdAt,
+    // Only when true, like the column itself: an ordinary event never mentions them.
+    ...(row.ticketed === true ? { ticketed: true } : {}),
+    ...(row.passFeeOn === true ? { passFeeOn: true } : {}),
   };
 }
 

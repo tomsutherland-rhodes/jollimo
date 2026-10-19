@@ -604,6 +604,7 @@ export function budgetFromForm(formData: FormData, current: TripBudget = {}): Tr
     ["target", "targetPerPerson"],
     ["flights", "flightsPerPerson"],
     ["buffer", "bufferPerDay"],
+    ["ticketPrice", "pricePerPlace"],
   ] as const;
 
   for (const [field, key] of fields) {

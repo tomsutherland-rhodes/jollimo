@@ -1,4 +1,4 @@
-import { computeBudget, groundTotal, groupBudgets, isHeavyDay, scalingRows, tableColumns, type Budget as BudgetMath, type GroupBudget } from "@/lib/planner/budget";
+import { computeBudget, groundTotal, groupBudgets, isHeavyDay, scalingRows, tableColumns, type BreakEven, type Budget as BudgetMath, type GroupBudget } from "@/lib/planner/budget";
 import { Fragment, type ReactNode } from "react";
 import type { Trip } from "@/lib/planner/types";
 import { Bar, Donut, Kv, Legend, Note, PageHero, Section, StatCard, Table } from "./shell";
@@ -20,6 +20,8 @@ export function Budget({
   numbers,
   linesByDay,
   linesNote,
+  breakEven,
+  sellable,
   forOthers,
 }: {
   trip: Trip;
@@ -28,6 +30,10 @@ export function Budget({
   linesByDay?: (ReactNode | undefined)[];
   /** Shown under the table when no day has anything on it to price. */
   linesNote?: ReactNode;
+  /** How many places must sell before this covers itself, for an event with a price. */
+  breakEven?: BreakEven | null;
+  /** Whether this type may sell at all — it decides whether the page mentions a price. */
+  sellable?: boolean;
   forOthers?: boolean;
 }) {
   const C = trip.copy;
@@ -109,6 +115,19 @@ export function Budget({
             n={plural(trip.totalDays, "day")}
           />
           <StatCard k="Group total" v={trip.money(b.groupTotal)} n={`${b.people} × ${trip.money(b.total)}`} />
+          {breakEven ? (
+            <StatCard
+              k="Break-even"
+              v={breakEven.places === null ? "—" : String(breakEven.places)}
+              n={
+                breakEven.places === null
+                  ? "a place covers nothing"
+                  : breakEven.places === 1
+                    ? `place at ${trip.money(breakEven.price)}`
+                    : `places at ${trip.money(breakEven.price)}`
+              }
+            />
+          ) : null}
           {trip.target ? (
             <StatCard
               k="Target"
@@ -117,6 +136,43 @@ export function Budget({
             />
           ) : null}
         </div>
+
+        {/* THE BREAK-EVEN, SAID AS A SENTENCE AS WELL AS A NUMBER, because the number alone does not
+            say whether the plan reaches it. Everything after "cover" is the arithmetic the card cannot
+            fit: what is planned, and what that leaves or falls short by. */}
+        {breakEven ? (
+          <p className="text-sm text-muted" style={{ marginTop: "0.9rem", maxWidth: "46rem" }} data-break-even>
+            {breakEven.places === null ? (
+              <>
+                A place at {trip.money(breakEven.price)} brings {trip.money(breakEven.net)} once the fee is
+                out of it, so no number of them covers {trip.money(b.groupTotal)}.
+              </>
+            ) : breakEven.headroom === null ? (
+              <>
+                Sell {breakEven.places} at {trip.money(breakEven.price)} to cover {trip.money(b.groupTotal)}{" "}
+                — about {trip.money(breakEven.net)} kept per place.
+              </>
+            ) : breakEven.headroom >= 0 ? (
+              <>
+                Sell {breakEven.places} at {trip.money(breakEven.price)} to cover {trip.money(b.groupTotal)}.
+                The {plural(breakEven.planned, "place")} planned leaves{" "}
+                {plural(breakEven.headroom, "place")} in hand.
+              </>
+            ) : (
+              <>
+                Sell {breakEven.places} at {trip.money(breakEven.price)} to cover {trip.money(b.groupTotal)}.
+                The {plural(breakEven.planned, "place")} planned is{" "}
+                {plural(Math.abs(breakEven.headroom), "place")} short — worth knowing before the price goes
+                on the poster.
+              </>
+            )}
+          </p>
+        ) : sellable ? (
+          <p className="text-sm text-muted" style={{ marginTop: "0.9rem", maxWidth: "46rem" }}>
+            Put a price on a place and this page will say how many have to sell before the cost is
+            covered.
+          </p>
+        ) : null}
 
         {/* What the page is judged against, and the only place any of it can be set. Closed, so the
             plan somebody prints or shares is the money and not a form — and a disclosure rather than a
@@ -178,7 +234,19 @@ export function Budget({
           </div>
         </Section>
 
-        <Section title={C.budget.tableTitle} desc={<span dangerouslySetInnerHTML={{ __html: trip.t(C.budget.tableDesc) }} />}>
+        <Section
+          title={C.budget.tableTitle}
+          desc={
+            <>
+              <span dangerouslySetInnerHTML={{ __html: trip.t(C.budget.tableDesc) }} />{" "}
+              {/* THE SAME TABLE, AS A FILE. A plain link rather than a form: a download is a GET, it works
+                  with the scripts off, and the route reads this page's own arithmetic. */}
+              <a className="no-print" href={`/e/${trip.slug}/budget/export`} style={{ fontWeight: 600 }}>
+                Download as CSV
+              </a>
+            </>
+          }
+        >
           <DayTable trip={trip} b={b} cols={cols} ground={ground} linesByDay={linesByDay} linesNote={linesNote} />
         </Section>
 

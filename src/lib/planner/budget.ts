@@ -90,6 +90,77 @@ export function perPersonSpread(byParticipant: Record<string, number>): { low: n
   return { low, high, even };
 }
 
+/**
+ * How many places have to sell before the event covers what it costs.
+ *
+ * THE ONE IDEA FROM THE FINANCE MODULE THAT THIS PRODUCT WAS MISSING. Everything else on this page says
+ * what the event comes to; none of it says what has to happen for that to be worth doing. For an event
+ * with a price on the door — the types that can sell — that question is: how many places.
+ *
+ * The cost is the group's whole outlay, not one person's share: the money to cover is what leaves the
+ * group (see trip.totalGroup, which is summed rather than multiplied), and a place's worth is what the
+ * host KEEPS of it, which is the price less anything taken out per place — Jollimo's own cut, when the
+ * organiser is carrying it. A break-even computed on the gross would understate the places needed by
+ * exactly that fee.
+ *
+ * The planned number comes from the event rather than the price: the guest list's heads when there is a
+ * guest list, because plus-ones are heads; the party otherwise. When the price nets nothing, or less,
+ * there is no break-even to report and the answer says why instead of dividing by it.
+ */
+export interface BreakEven {
+  /** What one place sells for. */
+  price: number;
+  /** What the host keeps of it, after whatever is taken per place. */
+  net: number;
+  /** Places needed to cover the cost; null when a place brings nothing, or less. */
+  places: number | null;
+  /** Places expected: the guest list's heads, or the party. */
+  planned: number;
+  /** Planned places less the places needed. Negative means the plan does not reach break-even. */
+  headroom: number | null;
+  reason?: string;
+}
+
+export function breakEvenAt({
+  cost,
+  price,
+  takenPerPlace = 0,
+  planned = 0,
+}: {
+  cost: number;
+  price: number;
+  takenPerPlace?: number;
+  planned?: number;
+}): BreakEven | null {
+  const asked = Number(price) || 0;
+  // No price is not a break-even of zero, it is a question nobody asked.
+  if (asked <= 0) return null;
+
+  const net = Math.round((asked - Math.max(0, Number(takenPerPlace) || 0)) * 100) / 100;
+  const plannedPlaces = Math.max(0, Math.floor(Number(planned) || 0));
+
+  if (net <= 0) {
+    return {
+      price: asked,
+      net,
+      places: null,
+      planned: plannedPlaces,
+      headroom: null,
+      reason: "each place brings nothing once the fee is out of it",
+    };
+  }
+
+  const cover = Math.max(0, Number(cost) || 0);
+  const places = Math.ceil(cover / net);
+  return {
+    price: asked,
+    net,
+    places,
+    planned: plannedPlaces,
+    headroom: plannedPlaces ? plannedPlaces - places : null,
+  };
+}
+
 export function computeBudget(T: Trip): Budget {  const cats = T.categories;
   // Who the money is divided between, decided once, in the one place the itinerary also asks. A cost
   // scoped to a subset is spread across the party (see money.ts), so every figure here is per person
