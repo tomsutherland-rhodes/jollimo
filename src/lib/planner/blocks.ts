@@ -55,9 +55,41 @@ export function isUnowned(block: {
   return !block.owner && !block.ownerId;
 }
 
-/** The blocks of one row, in the order the day holds them. */
+/**
+ * The blocks of one row, in the order a day READS: by the clock.
+ *
+ * The row is a filter over the day's list and the list is in insertion order, so a buffet added at
+ * 19:00 sat above an arrival at 18:00 for ever, and the board showed two evening things in the wrong
+ * order. The time on the card and the order of the cards are two ways of saying the same thing, and
+ * they disagreed — which is how somebody comes to ask why the times do not follow logically.
+ *
+ * A block with no time keeps its own order at the END of the row: "after lunch" is not a number, and
+ * guessing which minute it means would be the app editing somebody's plan.
+ *
+ * This is also the order the drag counts in — "drop it in front of the second block" is a position in
+ * what the board just drew — which is why the sort lives here rather than in the page. See insertAt().
+ */
 export function blocksIn(items: readonly TripItem[] | undefined, slot: Slot | null): TripItem[] {
-  return (items ?? []).filter((item) => blockSlot(item) === slot);
+  return (items ?? [])
+    .filter((item) => blockSlot(item) === slot)
+    .sort((a, b) => {
+      const at = minutesOf(a.time);
+      const bt = minutesOf(b.time);
+      if (at === null && bt === null) return 0;
+      if (at === null) return 1;
+      if (bt === null) return -1;
+      return at - bt;
+    });
+}
+
+/** A stored time as minutes past midnight, or null when it is not one. "after lunch" is not one. */
+function minutesOf(time?: string | null): number | null {
+  const match = /^(\d{1,2}):(\d{2})/.exec(String(time ?? "").trim());
+  if (!match) return null;
+  const hour = Number(match[1]);
+  const minute = Number(match[2]);
+  if (!Number.isFinite(hour) || !Number.isFinite(minute) || hour > 23 || minute > 59) return null;
+  return hour * 60 + minute;
 }
 
 /** The tray: blocks written down and not placed. Not a row of any day, and counted by nothing. */

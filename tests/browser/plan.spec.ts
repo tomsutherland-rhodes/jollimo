@@ -72,6 +72,29 @@ test("the price is changed on the card, where the number is read", async ({ page
   await expect(page.locator('[data-block="Lunch on the road"] .pl-block-money > summary')).toHaveText("R260");
 });
 
+test("a row reads by the clock, not by the order things were added to it", async ({ page }) => {
+  // The row is a filter over the day's list, and the list is in insertion order, so the two can
+  // disagree. Day two holds "The long walk" FIRST and "Braai" third; give the walk a time after the
+  // braai and the evening row must draw the braai on top, because 19:00 comes before 19:30.
+  const dayTwo = page.locator("#day-2");
+  const walk = dayTwo.locator('[data-block="The long walk"]');
+
+  await walk.locator(".pl-block-time > summary").click();
+  await walk.locator('input[name="time"]').fill("19:30");
+  await walk.getByRole("button", { name: "Set the time" }).click();
+
+  // Wait for the write to land before reading the order: a server action answers with a redirect, and
+  // evaluateAll below does not retry the way an expect() does.
+  const evening = dayTwo.locator('[data-to-slot="evening"]');
+  await expect(evening.locator('[data-block="The long walk"]')).toHaveCount(1);
+
+  const order = await evening
+    .locator("[data-block]")
+    .evaluateAll((els) => els.map((el) => el.getAttribute("data-block")));
+
+  expect(order).toEqual(["Braai", "The long walk"]);
+});
+
 test("a save leaves the page where it was", async ({ page }) => {
   // Every write on the plan is a form post that ends in a redirect back to the plan — that is what
   // makes the page work with the scripts off. What it used to cost was the scroll position: the

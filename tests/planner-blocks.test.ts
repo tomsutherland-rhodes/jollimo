@@ -107,6 +107,38 @@ describe("the rows of a day", () => {
     expect(ROWS.map(rowName)).toEqual(["Anytime", "Morning", "Afternoon", "Evening"]);
   });
 
+  it("reads a row by the clock, not by the order things were typed into it", () => {
+    // The bug this fixes: a row is a filter over the day's list, and the list is in insertion order, so
+    // a buffet added at 19:00 sat above an arrival at 18:00 for ever. Two ways of saying when something
+    // is, disagreeing on the same card.
+    const items = [
+      block("Buffet", { slot: "evening", time: "19:00" }),
+      block("Arrival", { slot: "evening", time: "18:00" }),
+      block("Last drink", { slot: "evening", time: "21:30" }),
+    ];
+    expect(labels(blocksIn(items, "evening"))).toEqual(["Arrival", "Buffet", "Last drink"]);
+  });
+
+  it("leaves what has no time at the end of the row, in the order it was written", () => {
+    // "after lunch" is not a number, and guessing which minute it means would be the app editing the
+    // plan. Undated things go last; two of them keep the order somebody wrote them in.
+    const items = [
+      block("Firewood", { slot: "evening" }),
+      block("Buffet", { slot: "evening", time: "19:00" }),
+      block("Something after lunch", { slot: "evening", time: "after lunch" }),
+      block("Ice", { slot: "evening" }),
+    ];
+    expect(labels(blocksIn(items, "evening"))).toEqual(["Buffet", "Firewood", "Something after lunch", "Ice"]);
+  });
+
+  it("does not reorder two blocks that say the same time", () => {
+    const items = [
+      block("First", { slot: "evening", time: "19:00" }),
+      block("Second", { slot: "evening", time: "19:00" }),
+    ];
+    expect(labels(blocksIn(items, "evening"))).toEqual(["First", "Second"]);
+  });
+
   it("reads which row a time falls in, and refuses to guess at one it cannot read", () => {
     expect(slotForTime("09:30")).toBe("morning");
     expect(slotForTime("11:59")).toBe("morning");
