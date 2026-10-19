@@ -31,6 +31,16 @@ export interface ModulePage {
   label: string;
   /** The path under /e/[id]. Empty for the event's own page. */
   segment: string;
+  /**
+   * Where the tab sits, low first.
+   *
+   * THE ORDER IS A RANK RATHER THAN AN ARRAY POSITION, because the tabs come from two places: the module's
+   * own pages and the engine's (People). Appending the engine's to the end put People after everything and
+   * Plan behind two pages that depend on it. A rank lets each page say where it belongs and lets them
+   * interleave — 10 the summary you land on, 20 the plan everything else reads, 30 who is in it, 40 who is
+   * invited, 50 what it costs, 60 what to bring. Every one of those is derived from the ones before it.
+   */
+  rank: number;
 }
 
 /** What a module is told when an event of its type is made. Enough to build a plan from. */
@@ -178,7 +188,7 @@ export function eventPath(id: string, segment = ""): string {
  * module's own in the tabs, and they are here rather than in the component because the page titles
  * need the same list and a component must not be imported by a library.
  */
-export const EVENT_TABS = [{ segment: "people", label: "People" }];
+export const EVENT_TABS = [{ segment: "people", label: "People", rank: 30 }];
 
 /** What to call one of those pages, or null if the segment is not one of them. */
 export function eventTabLabel(segment: string): string | null {

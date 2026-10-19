@@ -21,13 +21,10 @@ export const TRAVEL: EventModule = {
   // A visit is two or three people. "40" was the number a party wanted and a nonsense for a weekend.
   headcount: { placeholder: "3", line: "A visit is usually two or three people; a big trip can be any size." },
   pages: [
-    { key: "overview", label: "Overview", segment: "" },
-    { key: "budget", label: "Budget", segment: "budget" },
-    { key: "packing", label: "Packing", segment: "packing" },
-    // The board — the plan. The working heart of the event: the same plan as blocks you can move
-    // around, days across and rows down. It writes, so it sits with the editor rather than with the
-    // pages that only read — and like the editor, everything it does is a form.
-    { key: "board", label: "Plan", segment: "board" },
+    { key: "overview", label: "Overview", segment: "", rank: 10 },
+    { key: "board", label: "Plan", segment: "board", rank: 20 },
+    { key: "budget", label: "Budget", segment: "budget", rank: 50 },
+    { key: "packing", label: "Packing", segment: "packing", rank: 60 },
   ],
 
   // No itinerary page and no links page, on purpose. the plan is where the trip is arranged, and

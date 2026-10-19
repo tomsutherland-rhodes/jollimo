@@ -39,7 +39,7 @@ describe("the event types", () => {
     // anything generic having to learn that writing exists. The itinerary is deliberately not
     // among them — it is the printed artifact at the end — and neither is the links directory,
     // which went altogether.
-    expect(TRAVEL.pages.map((p) => p.segment)).toEqual(["", "budget", "packing", "board"]);
+    expect(TRAVEL.pages.map((p) => p.segment)).toEqual(["", "board", "budget", "packing"]);
     expect(new Set(TRAVEL.pages.map((p) => p.key)).size).toBe(TRAVEL.pages.length);
   });
 
@@ -47,7 +47,7 @@ describe("the event types", () => {
     // The point of a second type in one assertion: same engine, same words for the same pages, plus
     // guests — and no packing, because a party has no packing list. A module that declared every
     // page the engine owns would be a module that had decided nothing.
-    expect(PARTY.pages.map((p) => p.segment)).toEqual(["", "budget", "board", "guests"]);
+    expect(PARTY.pages.map((p) => p.segment)).toEqual(["", "board", "guests", "budget"]);
     expect(new Set(PARTY.pages.map((p) => p.key)).size).toBe(PARTY.pages.length);
 
     // The words are the engine's words, not a party's own: Plan is Plan on both.
@@ -96,7 +96,7 @@ describe("the event types", () => {
   it("gives a BBQ the engine's pages, the guests page, and no packing either", () => {
     // The third type's pages are the second's, which is the finding this type exists to produce: the
     // pages were the engine's all along and the module is only the list of which of them it shows.
-    expect(BBQ.pages.map((p) => p.segment)).toEqual(["", "budget", "board", "guests"]);
+    expect(BBQ.pages.map((p) => p.segment)).toEqual(["", "board", "guests", "budget"]);
     expect(new Set(BBQ.pages.map((p) => p.key)).size).toBe(BBQ.pages.length);
     expect(BBQ.pages.some((p) => p.segment === "packing")).toBe(false);
 

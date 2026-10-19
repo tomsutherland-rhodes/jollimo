@@ -19,10 +19,13 @@ export function EventTabs({
   mod: EventModule | null;
   current: string;
 }) {
+  // Sorted by the rank each page declares rather than by where it sits in an array, because the tabs come
+  // from two places and appending one list to the other is what made the order irrational. Ties keep their
+  // declaration order, so two pages at the same rank still read in the order they were written.
   const tabs = [
-    ...(mod?.pages ?? []).map((page) => ({ segment: page.segment, label: page.label, key: page.key })),
+    ...(mod?.pages ?? []).map((page) => ({ segment: page.segment, label: page.label, key: page.key, rank: page.rank })),
     ...EVENT_TABS.map((tab) => ({ ...tab, key: tab.segment })),
-  ];
+  ].sort((one, two) => one.rank - two.rank);
 
   return (
     <nav className="pl-nav no-print" aria-label="This event">

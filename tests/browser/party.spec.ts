@@ -67,7 +67,7 @@ test("a second event type makes the question appear, and a party has guests and 
 
   // The tabs the event came back with, read off the nav in order: the module's three pages, its own
   // fourth, and then the page every event has. No Days page: it was folded into the plan.
-  await expect(TABS(page)).toHaveText(["Overview", "Budget", "Plan", "Guests", "People"]);
+  await expect(TABS(page)).toHaveText(["Overview", "Plan", "Guests", "People", "Budget"]);
 
   // NO PACKING — the absence that is the point. Not hidden, not empty: not a page this event has.
   await expect(NAV(page).getByRole("link", { name: "Packing" })).toHaveCount(0);

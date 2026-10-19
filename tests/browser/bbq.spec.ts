@@ -49,7 +49,7 @@ test("a third type is offered by the question, and comes back as a day with no p
 
   const id = await startBbq(page, "Fifty in the garden");
 
-  await expect(TABS(page)).toHaveText(["Overview", "Budget", "Plan", "Guests", "People"]);
+  await expect(TABS(page)).toHaveText(["Overview", "Plan", "Guests", "People", "Budget"]);
   // NO PACKING, the same absence the party makes and for a better reason: nobody packs for a BBQ.
   await expect(NAV(page).getByRole("link", { name: "Packing" })).toHaveCount(0);
   // And travel still has its list, so this is the module deciding rather than the page going.
