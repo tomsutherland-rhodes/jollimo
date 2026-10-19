@@ -35,7 +35,7 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
   // discovered later is a price somebody resents. When payments are not configured it says that instead,
   // because an event that is created and not charged is a fact, and a page claiming otherwise is a lie.
   const session = await getSession();
-  const fee = session ? await feeStateFor(session.account.id) : null;
+  const fee = session ? await feeStateFor(session.account.id, undefined, session.email) : null;
   const paymentsReady = Boolean(process.env.STRIPE_SECRET_KEY?.trim());
 
   if (MODULES.length === 0) {
@@ -85,7 +85,12 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
 
         {fee ? (
           <p className="text-sm text-muted mt-4 mb-0" data-fee={fee.free ? "free" : "paid"}>
-            {fee.free ? (
+            {fee.comped ? (
+              <>
+                <strong>This event is free.</strong> Your account is comped: every event on it is, and so is
+                Jollimo&rsquo;s share of any ticket you sell.
+              </>
+            ) : fee.free ? (
               <>
                 <strong>This one is free.</strong> The first event on an account is, and it is the whole
                 product — the plan, the money, and the invitations.

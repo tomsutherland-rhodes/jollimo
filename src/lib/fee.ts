@@ -105,11 +105,41 @@ export function nextEventIsFree(ownedEvents: number): boolean {
   return Math.max(0, ownedEvents) < FREE_EVENTS;
 }
 
+/**
+ * The accounts that never pay: the master and the original.
+ *
+ * A COMP, not a discount, and it belongs in the deployment's environment rather than in a column, because it
+ * is not product data — it is "these two people built this and do not charge themselves". Kept as addresses
+ * rather than ids so it can be set before either account exists on a fresh database, and matched
+ * case-insensitively because an address is matched, never displayed.
+ *
+ * JOLLIMO_COMP_ACCOUNTS is a comma-separated list. An empty or missing value comps nobody, which is the
+ * right default: a comp that leaks on a misconfiguration charges no one and tells no one.
+ */
+export function compedAccounts(): string[] {
+  return (process.env.JOLLIMO_COMP_ACCOUNTS ?? "")
+    .split(",")
+    .map((one) => one.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+/** Whether this account pays nothing, for the event fee or for a ticket's handling. */
+export function isComped(identity: { email?: string | null; accountId?: string | null }): boolean {
+  const comped = compedAccounts();
+  if (comped.length === 0) return false;
+
+  const email = String(identity.email ?? "").trim().toLowerCase();
+  const id = String(identity.accountId ?? "").trim();
+  return (email !== "" && comped.includes(email)) || (id !== "" && comped.includes(id));
+}
+
 export interface FeeState {
   /** How many events this account has made. */
   owned: number;
-  /** Whether the next one is the free one. */
+  /** Whether the next one is the free one — or every one is, because the account is comped. */
   free: boolean;
+  /** Whether this account never pays, which is why `free` is true however many events it has. */
+  comped: boolean;
   /** What an event costs after that, in the currency the event will be in. */
   fee: Fee;
 }
@@ -121,11 +151,20 @@ export interface FeeState {
  * event costs nothing and must not use up the free one. Derived on read rather than stored, which is why
  * the rule needs no migration to be true — and is also why taking the money does.
  *
+ * A COMPED ACCOUNT IS ALWAYS FREE and always says so: the page must not tell the master "this one is
+ * S$50" and then charge nothing, because a page that lies about money teaches people not to read it.
+ *
  * `currency` is the currency the event being started will be in, so the price matches the figure the rest
  * of the page will be in. It defaults to the currency a new event gets.
  */
-export async function feeStateFor(accountId: string, currency: string = DEFAULT_CURRENCY): Promise<FeeState> {
+export async function feeStateFor(
+  accountId: string,
+  currency: string = DEFAULT_CURRENCY,
+  email?: string | null,
+): Promise<FeeState> {
+  const comped = isComped({ accountId, email });
   const store = await getStore();
   const owned = (await store.list("events", { accountId })).length;
-  return { owned, free: nextEventIsFree(owned), fee: feeFor(currency) };
+
+  return { owned, comped, free: comped || nextEventIsFree(owned), fee: feeFor(currency) };
 }

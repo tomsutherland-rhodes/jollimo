@@ -57,7 +57,7 @@ export async function startEvent(formData: FormData) {
 
   // WHERE THE MONEY IS ASKED FOR. Read before the event exists, because the count is what decides whether
   // this one is the free one — creating the row first would make every event the second event.
-  const fee = await feeStateFor(session.account.id);
+  const fee = await feeStateFor(session.account.id, undefined, session.email);
 
   const event = await createEvent({
     accountId: session.account.id,

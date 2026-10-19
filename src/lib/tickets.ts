@@ -68,9 +68,11 @@ export interface Charged {
  * this file prices Jollimo's share, and pretending to know a rate that varies by country, card and account
  * would be a number that is wrong on somebody's statement.
  */
-export function chargeFor(face: number, carrier: FeeCarrier): Charged {
+export function chargeFor(face: number, carrier: FeeCarrier, options: { comped?: boolean } = {}): Charged {
   const value = Number.isFinite(face) ? Math.max(0, face) : 0;
-  const handling = handlingOn(value);
+  // A COMPED ACCOUNT IS COMPED ON TICKETS TOO. Jollimo takes nothing from the master's own fundraiser, and
+  // nothing is added to the buyer's total on its behalf — so the charge is the face value either way.
+  const handling = options.comped ? 0 : handlingOn(value);
 
   return {
     face: round(value),

@@ -123,3 +123,36 @@ describe("where an account stands", () => {
     expect((await feeStateFor("a1")).fee.code).toBe(DEFAULT_CURRENCY);
   });
 });
+
+
+describe("a comped account", () => {
+  const before = process.env.JOLLIMO_COMP_ACCOUNTS;
+
+  it("never pays, however many events it has, and says so rather than quoting a price", async () => {
+    process.env.JOLLIMO_COMP_ACCOUNTS = "master@jollimo.test, sage@jollimo.test";
+    try {
+      h.events = [{ id: "e1" }, { id: "e2" }, { id: "e3" }];
+      // Case and padding do not matter: an address is matched, never displayed.
+      const mine = await feeStateFor("a1", undefined, "  Sage@Jollimo.test ");
+      expect(mine.comped).toBe(true);
+      expect(mine.free).toBe(true);
+
+      // And it is a comp for two accounts, not for everybody.
+      const theirs = await feeStateFor("a2", undefined, "someone@else.test");
+      expect(theirs.comped).toBe(false);
+      expect(theirs.free).toBe(false);
+    } finally {
+      process.env.JOLLIMO_COMP_ACCOUNTS = before;
+    }
+  });
+
+  it("matches an account id as well as an address, and comps nobody when the list is empty", async () => {
+    const { isComped } = await import("@/lib/fee");
+    process.env.JOLLIMO_COMP_ACCOUNTS = "11111111-1111-4111-8111-111111111111";
+    expect(isComped({ accountId: "11111111-1111-4111-8111-111111111111" })).toBe(true);
+    expect(isComped({ email: "nobody@example.com" })).toBe(false);
+
+    delete process.env.JOLLIMO_COMP_ACCOUNTS;
+    expect(isComped({ email: "master@jollimo.test" })).toBe(false);
+  });
+});

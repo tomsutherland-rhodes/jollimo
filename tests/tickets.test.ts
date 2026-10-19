@@ -108,3 +108,16 @@ describe("whether an event has tickets at all", () => {
     expect(sellsTickets({ audience: "us", sellable: true, askedToSell: true })).toBe(true);
   });
 });
+
+describe("a comped account's tickets", () => {
+  it("pays no handling at all, whichever way the fee would have been carried", () => {
+    // The master's own fundraiser: nothing to Jollimo, nothing added to the buyer's total on its behalf.
+    expect(chargeFor(150, "buyer", { comped: true })).toEqual({ face: 150, handling: 0, charge: 150, applicationFee: 0 });
+    expect(chargeFor(150, "organiser", { comped: true })).toEqual({ face: 150, handling: 0, charge: 150, applicationFee: 0 });
+  });
+
+  it("leaves everybody else's tickets exactly as they were", () => {
+    expect(chargeFor(150, "buyer").handling).toBe(7.5);
+    expect(chargeFor(150, "buyer").charge).toBe(157.5);
+  });
+});
