@@ -584,3 +584,14 @@
 @media (max-width: 999px) {
   .pl-board-col:not(.is-tray) .pl-row-empty { display: none; }
 }
+/* A block's chrome sits in a row rather than one line above the other: four lines of disclosures on a card
+   whose whole content is one train is what made a tile tall. The forms are unchanged and still one press
+   away — see the note in HANDOVER about why a POPUP is not here yet. */
+.pl-block .pl-block-move {
+  display: inline-block;
+  margin-right: 1rem;
+}
+
+@media (max-width: 999px) {
+  .pl-block .pl-block-move { margin-right: 1.1rem; }
+}
