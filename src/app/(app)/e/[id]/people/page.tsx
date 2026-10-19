@@ -215,7 +215,7 @@ export default async function PeoplePage({
                       type="submit"
                       name="removeParticipant"
                       value={i}
-                      aria-label={`Take ${person.name} off the trip`}
+                      aria-label={`Take ${person.name} off the event`}
                     >
                       Remove
                     </button>
@@ -305,7 +305,7 @@ export default async function PeoplePage({
                         </p>
                         <p className="text-sm text-muted" style={{ maxWidth: "28rem" }}>
                           Send it to {person.name} however you talk to them. It opens one page — their
-                          own answers, and nothing else about the trip. If they would rather somebody
+                          own answers, and nothing else about the plan. If they would rather somebody
                           answered for them, send them <code>{press}?as=proxy</code> instead, and the
                           plan records that it was not their own press.
                         </p>

@@ -310,6 +310,15 @@ export interface TripRulesItem {
 }
 
 export interface TripCopy {
+  /**
+   * What this kind of event calls itself, in one word.
+   *
+   * The money page says "whole trip" under a total, and a party reading "whole trip" is the app telling
+   * somebody what they are having. Each type says its own word — a trip, a party, a braai, a visit — so
+   * the same sentence is true on every page. Nothing here tries to inflect it: it is a noun dropped into
+   * a slot, and a slot that needs a verb or a plural is written without one instead.
+   */
+  words: { thing: string };
   nav: Record<string, string>;
   overview: {
     eyebrow: string;

@@ -108,7 +108,7 @@ test("a roster row's Remove takes that person off, and only that person", async 
 
   // Dev is the third row, so this is the press that says the marker found the row it was on rather
   // than the first row, the last row, or no row at all.
-  await page.getByLabel("Take Dev off the trip").click();
+  await page.getByLabel("Take Dev off the event").click();
 
   await expectRoster(page, ["Sage", "Tom", "Ada"]);
   // And it is the plan that changed rather than the page.

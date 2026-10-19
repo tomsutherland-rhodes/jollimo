@@ -179,6 +179,9 @@ export function buildTrip(pack: TripPack): Trip {
     name,
     friend: friendName,
     slug,
+    // What this kind of event calls itself: "trip", "party", "braai", "visit". Copy that wants a noun
+    // says {thing}; copy that has no good noun in it says nothing and uses plain words instead.
+    thing: copy.words.thing,
     days: String(totalDays),
     nights: String(nights),
     // The same numbers with their noun attached. A one-day event was reading "1 days, 0 nights" on the

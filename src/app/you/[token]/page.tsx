@@ -71,7 +71,7 @@ export default async function YouPage({ params, searchParams }: Params) {
   if (!row) {
     return frame(
       <>
-        <h1 className="display text-4xl mb-3">This trip has gone</h1>
+        <h1 className="display text-4xl mb-3">This event has gone</h1>
         <p className="text-ink-soft">The event this link was for is not here any more.</p>
       </>,
     );
@@ -88,9 +88,9 @@ export default async function YouPage({ params, searchParams }: Params) {
   if (!person) {
     return frame(
       <>
-        <h1 className="display text-4xl mb-3">You are not on this trip</h1>
+        <h1 className="display text-4xl mb-3">You are not on the list</h1>
         <p className="text-ink-soft">
-          This link was for somebody on the trip, and the list has changed since it was made. Ask
+          This link was for somebody on the list, and it has changed since the link was made. Ask
           whoever sent it to add you again.
         </p>
       </>,
@@ -388,7 +388,7 @@ export default async function YouPage({ params, searchParams }: Params) {
       {/* The rest of the trip, so somebody can put themselves IN as well as out. */}
       {elsewhere.length ? (
         <details className="pl-change mb-6">
-          <summary>{elsewhere.length} things on the trip you are not on — say if you want in</summary>
+          <summary>{elsewhere.length} things on the plan you are not on — say if you want in</summary>
           <ul style={{ margin: "0.8rem 0 0", padding: 0, listStyle: "none" }}>
             {elsewhere.map(({ item, j, index }) => (
               <Line key={`${index}-${j}`} day={index} where="item" index={j} item={item} />

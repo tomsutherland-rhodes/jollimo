@@ -11,6 +11,7 @@ import { Packing } from "@/components/planner/Packing";
 import { EventTabs } from "@/components/planner/EventTabs";
 import type { PlannerEvent } from "@/lib/events";
 import { TRAVEL } from "@/lib/planner/module";
+import { partyPlan } from "@/lib/party/template";
 import { computeBudget, groupBudgets } from "@/lib/planner/budget";
 import { buildTrip } from "@/lib/planner/trip";
 import type { Trip, TripPack } from "@/lib/planner/types";
@@ -182,7 +183,24 @@ describe("the budget", () => {
 
   it("offers the group-size table, because rooms are modelled", () => {
     expect(html).toContain("What it costs if the group changes size");
-    expect(html).toContain("this trip");
+    // The row for the size the plan actually has is marked, in words that do not assume the plan is a
+    // trip: it used to read "this trip", which a party and a braai had no answer for.
+    expect(html).toContain("as planned");
+  });
+
+  it("calls a party a party, because the type knows what it is", () => {
+    // THE MONEY PAGE IS THE SAME PAGE FOR EVERY TYPE, so the only thing that can stop a party reading
+    // "whole trip" is the type saying its own word. Three places said "trip" without asking.
+    const party = buildTrip({
+      ...partyPlan({ name: "Forty in the garden", date: "2026-12-31", headcount: 8, currency: "ZAR" }),
+      slug: "party",
+    });
+    const partyHtml = txt(renderToStaticMarkup(<Budget trip={party} />));
+
+    expect(partyHtml).toContain("whole party");
+    expect(partyHtml).not.toContain("whole trip");
+    // The other type words ride the same slot, and travel keeps its own by default.
+    expect(buildTrip(lisbonPorto).copy.words.thing).toBe("trip");
   });
 
   it("hides the group-size table and the verdict when they would be lies", () => {
@@ -379,11 +397,11 @@ describe("packing", () => {
   });
 
   it("renders a countdown", () => {
-    expect(html).toMatch(/to go|Tomorrow|Today|You are on the trip|Trip finished/);
+    expect(html).toMatch(/to go|Tomorrow|Today|Day \d+ of \d+|It is over/);
   });
 
   it("says the ticks are not shared, because they are not", () => {
-    expect(html).toContain("not shared with anybody else on the trip yet");
+    expect(html).toContain("not shared with anybody else yet");
   });
 
   it("hides the bookings section for a trip with no bookings", () => {

@@ -10,6 +10,9 @@ import type { TripCopy } from "./types";
 // A port of the prototype's DEFAULT_COPY, word for word. The voice is the prototype's and it is
 // deliberately plain: it explains rather than instructs, and it never says "simply".
 export const DEFAULT_COPY: TripCopy = {
+  // The default word, and travel's own: a pack overrides it, and a module knows what its events are
+  // called. See TripCopy.words.
+  words: { thing: "trip" },
   nav: {
     overview: "Overview",
     itinerary: "Itinerary",
@@ -18,11 +21,11 @@ export const DEFAULT_COPY: TripCopy = {
     links: "Links",
   },
   overview: {
-    eyebrow: "A trip for {friend}",
+    eyebrow: "A {thing} for {friend}",
     lede: "{days} {daysWord}, {nights} {nightsWord}. Costs are per person.",
     weatherTitle: "When you are going",
     weatherNote: "",
-    summaryTitle: "The shape of the trip",
+    summaryTitle: "The shape of the {thing}",
     highlights: [],
     rules: null,
   },

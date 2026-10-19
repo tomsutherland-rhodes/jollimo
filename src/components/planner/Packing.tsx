@@ -36,7 +36,7 @@ export function Packing({ trip }: { trip: Trip }) {
             {bookings.length ? " & bookings" : ""}
           </>
         }
-        lede="Tick things off as you go. The ticks are saved in this browser only, so they survive a refresh but not a different device — they are not shared with anybody else on the trip yet."
+        lede="Tick things off as you go. The ticks are saved in this browser only, so they survive a refresh but not a different device — they are not shared with anybody else yet."
       />
 
       <div className="pl-wrap" style={{ paddingTop: "1.8rem" }}>
@@ -129,8 +129,8 @@ function countdownFor(trip: Trip): string {
   const diff = Math.round((trip.startDate.getTime() - midnight.getTime()) / MS_DAY);
 
   if (diff > 1) return `${diff} days to go. Worth checking what still needs booking.`;
-  if (diff === 1) return "Tomorrow. Passport, charger, and the printed bookings.";
+  if (diff === 1) return "Tomorrow. Whatever you cannot buy there, pack tonight.";
   if (diff === 0) return "Today. Go.";
-  if (diff >= -trip.totalDays) return `You are on the trip. Day ${Math.abs(diff) + 1} of ${trip.totalDays}.`;
-  return "Trip finished. Hope it was good.";
+  if (diff >= -trip.totalDays) return `Day ${Math.abs(diff) + 1} of ${trip.totalDays}.`;
+  return "It is over. Hope it was good.";
 }

@@ -150,7 +150,7 @@ export function Overview({ trip }: { trip: Trip }) {
 
             {rules && (rules.items || []).length ? (
               <div className="card">
-                <h3>{rules.title || "Rules for this trip"}</h3>
+                <h3>{rules.title || `Rules for this ${C.words.thing}`}</h3>
                 <ol style={{ margin: 0, paddingLeft: "1.2rem" }}>
                   {(rules.items || []).map((r, i) => (
                     <li key={i} style={{ marginBottom: "0.5rem" }}>

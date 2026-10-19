@@ -159,7 +159,7 @@ test("taking somebody off takes their area off with them", async ({ page }) => {
   await giveRole(page, "p3", "Lifts");
   await expect(area(page, "Lifts")).toContainText("Dev");
 
-  await page.getByRole("button", { name: "Take Dev off the trip" }).click();
+  await page.getByRole("button", { name: "Take Dev off the event" }).click();
 
   // The row goes, and so does the area: a role pointing at somebody who is not on the roster is the
   // one thing the plan refuses, so the two cannot come apart.

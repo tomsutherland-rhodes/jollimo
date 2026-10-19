@@ -342,7 +342,7 @@ export function DayForm({
           In {currency}. A cost marked <strong>each</strong> is paid by everybody; one marked{" "}
           <strong>shared</strong> is paid once and divided between them, which is what a room is.{" "}
           <strong>Anytime</strong> is a thing on the day with no time of its own. Open{" "}
-          <strong>who it is for</strong> to put a line on some of the trip only.
+          <strong>who it is for</strong> to put a line on some of them only.
         </span>
       </div>
     </form>

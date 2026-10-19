@@ -88,7 +88,7 @@ export function Budget({ trip, numbers, lines, forOthers }: { trip: Trip; number
         ) : null}
 
         <div className="pl-stat-grid">
-          <StatCard k="Per person" v={trip.money(b.total)} n="whole trip" />
+          <StatCard k="Per person" v={trip.money(b.total)} n={`whole ${C.words.thing}`} />
           <StatCard
             k="Per person / day"
             v={trip.money(Math.round(b.total / (trip.totalDays || 1)))}
@@ -113,7 +113,7 @@ export function Budget({ trip, numbers, lines, forOthers }: { trip: Trip; number
             <p className="text-sm text-muted" style={{ margin: "0.6rem 0 0", maxWidth: "46rem" }}>
               All three numbers are per person and all three are optional. Leave the target empty and this
               page stops judging: no verdict, no marker on the bars. The flight estimate is counted once for
-              whoever is on the trip, and the daily pad is added to every day. If this plan has no
+              whoever is coming, and the daily pad is added to every day. If this plan has no
               Flights or Buffer line in its budget, saving adds one, so a figure you type is counted
               rather than lost. The comparison against an even split is off unless it is asked for —
               this page says what people pay, and an even split is an agreement, not a default.
@@ -231,7 +231,10 @@ export function Budget({ trip, numbers, lines, forOthers }: { trip: Trip; number
                   {scaling.map((r) => (
                     <tr key={r.travellers} style={r.isUs ? { background: "var(--color-wash)" } : undefined}>
                       <td>
-                        {r.travellers} {r.isUs ? <span className="pl-badge pl-badge-accent">this trip</span> : null}
+                        {r.travellers}{" "}
+                        {r.isUs ? (
+                          <span className="pl-badge pl-badge-accent">as planned</span>
+                        ) : null}
                       </td>
                       <td className="pl-num">{trip.money(r.roomsPerPerson)}</td>
                       <td className="pl-num">{trip.money(r.fixed)}</td>
@@ -283,7 +286,7 @@ function GroupCard({ trip, group }: { trip: Trip; group: GroupBudget }) {
       </div>
 
       <div style={{ padding: "0.6rem 0 0.9rem" }}>
-        <div className="pl-stat-k">Between them, the whole trip</div>
+        <div className="pl-stat-k">Between them, the whole {trip.copy.words.thing}</div>
         <div style={{ fontSize: "2rem", fontWeight: 700, lineHeight: 1.2 }}>{trip.money(group.combined)}</div>
       </div>
 
@@ -510,7 +513,7 @@ function DayTable({ trip, b, cols, ground }: { trip: Trip; b: BudgetMath; cols: 
         </tbody>
         <tfoot>
           <tr>
-            <td colSpan={2}>Whole trip, per person</td>
+            <td colSpan={2}>Whole {trip.copy.words.thing}, per person</td>
             {cols.map((c) => (
               <td key={c.id} className="pl-num">
                 {trip.money(b.totals[c.id])}

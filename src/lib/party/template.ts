@@ -165,6 +165,10 @@ export function partyPlan(input: PartySeedInput): TripPack {
     you: 1,
     currency: { code: c.code, symbol: c.symbol, name: c.name },
 
+    // WHAT THIS IS CALLED. The money page says "whole trip" under a total; a party is not a trip, and
+    // the type is the only thing that knows it. See TripCopy.words.
+    copy: { words: { thing: "party" } },
+
     days: [PARTY_DAY(venue)],
 
     budget: {

@@ -144,7 +144,7 @@ export default async function BoardPage({
         title="Plan"
         lede={
           <>
-            Everything on the trip is a block. Move one to another day or another part of the day, or
+            Everything here is a block. Move one to another day or another part of the day, or
             leave it in the tray until you know.{" "}
             {/* THE RANGE, because there is no group account and no single "each". The old figure was the
                 bill of a hypothetical person who is on absolutely everything, which is nobody: Tom pays
