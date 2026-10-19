@@ -315,21 +315,6 @@ export default async function GuestsPage({
               Add a guest
             </button>
           </form>
-
-          <p className="text-sm text-muted mt-3" style={{ maxWidth: "44rem" }}>
-            Emails are optional: the invitation goes to the addresses on this list and skips the rest, so
-            a guest without one still belongs here. A dietary note is worth having — it is the one thing a
-            caterer asks for that people forget to pass on.
-            Plus-ones are heads rather than guests:{" "}
-            <strong>one name here can be three people to cook for</strong>, and the number above counts
-            them.
-          </p>
-          <p className="text-sm text-muted" style={{ maxWidth: "44rem" }}>
-            Each row saves on its own, because a row is a form: <strong>Save</strong> writes that guest
-            and leaves the others alone. A row left completely blank is dropped when it is saved rather
-            than stored as a guest with no name — <strong>Add a guest</strong> is a question, not a
-            person. Every change here is one press from being undone: the way back is on the plan.
-          </p>
         </section>
       </div>
     </>
