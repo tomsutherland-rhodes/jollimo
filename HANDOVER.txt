@@ -819,3 +819,100 @@ Written down because the value of the rest depends on knowing the edges of it.
    4.6 minutes. It boots its own dev server against the in-memory store, so it needs no database.
  - THE .ps1 HARNESS was not run, so its three broken tests are reported as they were documented.
  - "WHO HAS PAID" was not investigated beyond finding the field.
+
+
+WHERE THIS STANDS — a draft handover, evening of 17 October
+===========================================================
+
+This is an appended summary rather than a rewrite. The sections above are the history and they are still
+right; this is the state at the end of the longest day the app has had. A consolidation pass over the whole
+file is owed.
+
+WHAT WAS BUILT, in the order it landed (all on main, all pushed, each green when it went)
+
+  the fidelity fixes     the invitation stopped being a sign-in credential; safeNext() everywhere; an error
+                         page and a 404; CSP and the security headers; the phone's guest list and the
+                         theme switch's overlap; undo keeping all seven fields; validatePack() called at the
+                         save door (which found the validator calling an empty day an error while blankDay()
+                         creates them on purpose); one isUnowned(); canWrite() from the registry; span
+                         colours from a module `tone`.
+  the plan merge         Days and The Plan became one page. saveDayFields/saveBlock/addBlock exist because a
+                         day's blocks are now their own forms; /edit redirects to the plan; openForEdit's
+                         default surface is "plan"; editor.spec became plan.spec.
+  the rename             the page is Plan, the thing is the plan.
+  the money page         a line-by-line editor: every costed line, its own form, through the same actions.
+  delivery               lib/mail.ts (one seam, never throws, a RESULT not an exception), the invitation
+                         letter carrying NO credential, sendInvitation as its own action, the dev outbox.
+  guest accounts         guestLink.ts (signed `guest:event:guest`, sharing press.ts's signer), /rsvp/<token>,
+                         answerGuest() — the second write without a session, and the only one with many
+                         simultaneous writers.
+  the fee                first event free, one fee per event after it, a published price list per currency,
+                         Stripe checkout + webhook + markEventPaid, and events.rev for compare-and-set.
+  tickets' shape         ticketed / seated / pass_fee_on, sellsTickets() as the rule, chargeFor() as the 5%,
+                         and the create form adapting to what is being made (Sage's four notes).
+  the committee          lib/committee.ts: five fixed offices, coopted skills, ONE PERSON ONE OFFICE.
+  the comp               JOLLIMO_COMP_ACCOUNTS: the master and the original never pay, for events or tickets.
+  the tab order          a rank each page declares: Overview 10, Plan 20, Guests 30, People 40, Budget 50,
+                         Packing 60. Every tab downstream of the ones before it.
+
+THE RULES, as decided (these are the business, not implementation details)
+
+  The first event on an account is free. Every event after it is paid up front, per event, one fee, no
+  subscription and no per-seat. Ten currencies, anchored to S$50, as a PUBLISHED PRICE LIST rather than a
+  conversion — moving one is a decision somebody makes and a test that says so.
+
+  Tickets: Jollimo takes 5% of every ticket sold, and the ORGANISER decides who carries it — the buyer as a
+  line of their own, or the organiser out of what they receive. The organiser's Stripe account receives the
+  money by DIRECT CHARGE (Express onboarding): Jollimo never holds a cent. A refund is the organiser's from
+  their own dashboard and NEVER returns the 5%: FEE_REFUNDED_WITH_TICKET is a constant asserted false.
+
+  Tickets exist only where money is a sale rather than a split: an event arranged FOR other people always
+  sells; a type that can go either way (party) sells only if its organiser answers "do people pay to come?";
+  a visit or a BBQ among friends never does. sellsTickets() is the rule and the SERVER applies it, because a
+  hidden form section still submits.
+
+  Comped accounts (JOLLIMO_COMP_ACCOUNTS) never pay, and the page says so rather than quoting a price.
+
+TO DEPLOY, and only a person can do these
+
+  0035_event_fee.sql (rev + paid_at/fee_cents/fee_currency/fee_session), 0036_ticket_shape.sql (seated,
+  pass_fee_on), 0037_ticketed.sql. Set MAIL_API_KEY, MAIL_FROM, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET,
+  JOLLIMO_COMP_ACCOUNTS. Register the Stripe webhook at /api/stripe/webhook for checkout.session.completed
+  and checkout.session.async_payment_succeeded, ENABLED FOR CONNECT EVENTS. Then watch one test-mode payment:
+  the event's row should gain paid_at, fee_session and fee_cents.
+
+WHAT IS NOT BUILT, in the order it is wanted
+
+  1. THE TILE. A card in the plan grid still shows chips and dropdowns. The rule the owner gave: the TILE
+     CARRIES FACTS (time, name, price, owner), THE EXPLODED VIEW CARRIES CONTROLS (who's in, the basis, and
+     the four forms). The whole card becomes the summary that opens the panel, with the drag grip the only
+     exception. NOT STARTED: it moves four controls that five browser specs drive by name (plan, phone,
+     undo, board, touch), which is why it needs a session of its own. A CSS-only popup was attempted and
+     REVERTED — the fixed panel and its backdrop fought the card's drag wrapper and swallowed the Move
+     button (see 6f87de1). A real one needs a <dialog> and a client component with a scripts-off fallback.
+  2. Connect onboarding (Express, charges_enabled, "sales not open yet").
+  3. The ticket tables (ticket_types, orders, attendees) and then the public ticket page using chargeFor().
+  4. Revenue on the money page: gross, Jollimo's 5%, net — the treasurer's three numbers.
+  5. The list at scale: search, filter, who has not answered, one dietary sheet, a printable door list.
+  6. The committee letter, and the refund listener (charge.refunded marking the ORDER, never the fee).
+  7. Nothing reads paid_at to gate anything yet. Deliberate: the gate needs an "unpaid event" state that is
+     visible, which is a product decision before it is a switch. The copy already promises "paid before you
+     start it", so creation is the gate when it lands.
+
+STILL OPEN, needing a person's answer
+
+  Ticket types and prices for the fundraiser; seated or standing for THAT event; whether the door needs a
+  check-in or a printed list and a pen; the two addresses for JOLLIMO_COMP_ACCOUNTS; and whether the fee
+  gates creation or distribution (the copy currently promises creation).
+
+THE TRAPS, kept because they cost time
+
+  Never rewrite a source file through PowerShell string operations (em dashes became E2 80 3F in two files,
+  one of them committed before it was noticed). Use the edit tool, or explicit UTF-8 both ways.
+  A label lookup that matches by substring breaks the moment somebody writes a sentence containing the word
+  ("Name" matched a sentence about names). Ask for it exactly.
+  A hidden form section still submits: any rule expressed only in CSS is a courtesy, and the server must ask
+  again. The create form's conditional sections are the worked example.
+  Zero-decimal currencies: ¥5,500 is 5500 to Stripe, not 550000.
+  A read-modify-write of one JSON column loses writes when two arrive at once; events.rev and
+  compareAndUpdate() are the answer, and answerGuest() retries because guests arrive together.
