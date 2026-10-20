@@ -12,6 +12,7 @@ const letter = { to: "them@example.com", subject: "You are on it", text: "The pl
 
 beforeEach(() => {
   delete process.env.MAIL_API_KEY;
+  delete process.env.RESEND_API_KEY;
   delete process.env.MAIL_FROM;
   delete process.env.MAIL_API_URL;
   delete process.env.JOLLIMO_DEV_MAIL;
@@ -32,12 +33,46 @@ describe("saying whether it can send at all", () => {
     expect(mailReady()).toBe(true);
   });
 
+  // THE SHAPE OF A THREE-WEEK OUTAGE. The deployment had the key, in the name Resend's own documentation
+  // tells you to use, and this file read only its own invented name — so the site said "mail is not set
+  // up" on a project with a working credential in it, and nothing in any log said otherwise.
+  it("is ready on the key under the provider's own name, which is how it will most often be set", () => {
+    process.env.RESEND_API_KEY = "re_from_resend";
+    process.env.MAIL_FROM = "Jollimo <hello@example.com>";
+
+    expect(mailReady()).toBe(true);
+    expect(mailDiagnostic().mode).toBe("provider");
+  });
+
+  it("names which variable it found, so a deployment with a key can be read from outside", () => {
+    process.env.MAIL_FROM = "Jollimo <hello@example.com>";
+
+    process.env.RESEND_API_KEY = "re_from_resend";
+    expect(mailDiagnostic().keyFrom).toBe("RESEND_API_KEY");
+
+    // Ours wins when both are set: it is the one this app's own .env.example documents.
+    process.env.MAIL_API_KEY = "ours";
+    expect(mailDiagnostic().keyFrom).toBe("MAIL_API_KEY");
+  });
+
   it("reports only safe provider readiness facts", () => {
-    expect(mailDiagnostic()).toEqual({ configured: false, endpoint: null, fromConfigured: false, mode: "unconfigured" });
+    expect(mailDiagnostic()).toEqual({
+      configured: false,
+      endpoint: null,
+      fromConfigured: false,
+      mode: "unconfigured",
+      keyFrom: null,
+    });
     process.env.MAIL_API_KEY = "secret-key";
     process.env.MAIL_FROM = "Jollimo <hello@example.test>";
     process.env.MAIL_API_URL = "https://mail.example.test/send";
-    expect(mailDiagnostic()).toEqual({ configured: true, endpoint: "https://mail.example.test/send", fromConfigured: true, mode: "provider" });
+    expect(mailDiagnostic()).toEqual({
+      configured: true,
+      endpoint: "https://mail.example.test/send",
+      fromConfigured: true,
+      mode: "provider",
+      keyFrom: "MAIL_API_KEY",
+    });
     expect(JSON.stringify(mailDiagnostic())).not.toContain("secret-key");
   });
 

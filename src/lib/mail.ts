@@ -18,7 +18,33 @@ export type MailDiagnostic = {
   endpoint: string | null;
   fromConfigured: boolean;
   mode: "provider" | "dev-outbox" | "unconfigured";
+  /** Which variable supplied the key, for a deployment that has one and cannot send. Never the value. */
+  keyFrom: "MAIL_API_KEY" | "RESEND_API_KEY" | null;
 };
+
+/**
+ * The key, under either name it is likely to have.
+ *
+ * THIS COST THREE WEEKS OF MAIL. The deployment had `RESEND_API_KEY` set on 3 October, in Production,
+ * exactly as Resend's own documentation tells you to name it — and this file only ever read
+ * `MAIL_API_KEY`, so `mailReady()` was false, every invitation answered "not-configured", and the site
+ * said mail was not set up on a deployment that had a working key in it the whole time.
+ *
+ * A seam that invents its own name for somebody else's credential is a seam that will be misnamed. So it
+ * reads either: `MAIL_API_KEY` first for anyone who followed this app's own .env.example, then Resend's
+ * name for anyone who followed the provider's. Both, because there is no version of this where a person
+ * should have to guess which.
+ */
+function mailKey(): string {
+  return (process.env.MAIL_API_KEY ?? process.env.RESEND_API_KEY ?? "").trim();
+}
+
+/** Which of the two names is in play, for the diagnostics panel. */
+function keyName(): "MAIL_API_KEY" | "RESEND_API_KEY" | null {
+  if (process.env.MAIL_API_KEY?.trim()) return "MAIL_API_KEY";
+  if (process.env.RESEND_API_KEY?.trim()) return "RESEND_API_KEY";
+  return null;
+}
 
 /**
  * Whether the app can send at all.
@@ -28,13 +54,13 @@ export type MailDiagnostic = {
  */
 export function mailReady(): boolean {
   if (process.env.JOLLIMO_DEV_MAIL === "outbox") return true;
-  return Boolean(process.env.MAIL_API_KEY?.trim() && process.env.MAIL_FROM?.trim());
+  return Boolean(mailKey() && process.env.MAIL_FROM?.trim());
 }
 
 /** Safe configuration facts for diagnostics; never returns credential values or recipient data. */
 export function mailDiagnostic(): MailDiagnostic {
   const outboxMode = process.env.JOLLIMO_DEV_MAIL === "outbox";
-  const keyConfigured = Boolean(process.env.MAIL_API_KEY?.trim());
+  const keyConfigured = Boolean(mailKey());
   const fromConfigured = Boolean(process.env.MAIL_FROM?.trim());
   const ready = keyConfigured && fromConfigured;
   const endpoint = process.env.MAIL_API_URL?.trim() || "https://api.resend.com/emails";
@@ -44,6 +70,7 @@ export function mailDiagnostic(): MailDiagnostic {
     endpoint: outboxMode || !ready ? null : endpoint,
     fromConfigured,
     mode: outboxMode ? "dev-outbox" : ready ? "provider" : "unconfigured",
+    keyFrom: keyName(),
   };
 }
 
@@ -65,7 +92,7 @@ function outbox(letter: { to: string; subject: string; text: string }): MailResu
 export async function sendMail(letter: { to: string; subject: string; text: string }): Promise<MailResult> {
   if (process.env.JOLLIMO_DEV_MAIL === "outbox") return outbox(letter);
 
-  const key = process.env.MAIL_API_KEY?.trim() ?? "";
+  const key = mailKey();
   const from = process.env.MAIL_FROM?.trim() ?? "";
   if (!key || !from) return { ok: false, why: "not-configured" };
 

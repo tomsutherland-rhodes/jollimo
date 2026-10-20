@@ -82,6 +82,10 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           <summary style={{ cursor: "pointer" }}>Email delivery diagnostics</summary>
           <p className="mt-2" data-mail-mode={delivery.mode}>
             Delivery mode: {delivery.mode}. Sender configured: {delivery.fromConfigured ? "yes" : "no"}.
+            {/* Which variable carried the key, never its value. The three-week version of this outage was a
+                deployment with a working key under a name the app did not read — and nothing to see from
+                outside except a mode saying "unconfigured" while the Vercel page looked configured. */}
+            {delivery.keyFrom ? ` Key from: ${delivery.keyFrom}.` : ""}
             {delivery.endpoint ? ` Provider endpoint: ${delivery.endpoint}.` : ""}
             {sent ? " Supabase accepted the sign-in request; this does not confirm inbox delivery." : ""}
           </p>
