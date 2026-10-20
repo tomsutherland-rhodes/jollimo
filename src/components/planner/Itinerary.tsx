@@ -2,6 +2,7 @@ import type { Trip, TripItem } from "@/lib/planner/types";
 import { dayItemsInScheduleOrder } from "@/lib/planner/blocks";
 import { citySpan, plural } from "@/lib/planner/summary";
 import { isShared, itemBasis, lodgingBasis } from "@/lib/planner/money";
+import { googleCalendarUrl, wholeEventEntry } from "@/lib/planner/ics";
 import { DayControls } from "./DayControls";
 import { Badge, PageHero, Note } from "./shell";
 
@@ -18,6 +19,10 @@ import { Badge, PageHero, Note } from "./shell";
 
 export function Itinerary({ trip }: { trip: Trip }) {
   const C = trip.copy;
+
+  // The one entry Google's template endpoint can take: the event itself, with the plan in the text.
+  const whole = wholeEventEntry(trip);
+  const google = whole ? googleCalendarUrl(whole) : null;
 
   const dotColour = (it: TripItem) =>
     trip.catById[it.cat ?? it.kind ?? ""]?.color ?? "var(--color-rule-strong)";
@@ -151,6 +156,30 @@ export function Itinerary({ trip }: { trip: Trip }) {
             </div>
           );
         })}
+
+        {/* TAKE IT WITH YOU. Two ways in, because the two worlds open different things: Google Calendar
+            takes a composed link — one event, the whole plan in its description — and every other
+            calendar (Apple's, Outlook's, Google's own importer) takes the .ics, which carries the dates
+            AND an entry per timed thing. Neither carries money or anybody's name: a calendar is the most
+            shareable thing this page produces. */}
+        <section className="card no-print" id="calendar" style={{ marginTop: "2rem" }}>
+          <h2 className="display-md text-2xl mb-2">Take it with you</h2>
+          <p className="text-ink-soft mb-4" style={{ maxWidth: "44rem" }}>
+            The dates, and everything on the plan that has a time. Google Calendar takes the whole event as
+            one entry, with the plan in its description; the file gives every timed thing its own entry, so
+            a day reads in your calendar the way it reads here. No costs, and nobody&rsquo;s name.
+          </p>
+          <div className="flex gap-3 flex-wrap items-center">
+            {google ? (
+              <a className="btn btn-accent" href={google} target="_blank" rel="noreferrer">
+                Google Calendar
+              </a>
+            ) : null}
+            <a className="btn" href={`/e/${trip.slug}/calendar`}>
+              Apple Calendar, or any calendar (.ics)
+            </a>
+          </div>
+        </section>
       </div>
     </>
   );
