@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { BOARD, ORIGIN, blockIn, dragBlock, perPerson, reset } from "./board";
+import { BOARD, ORIGIN, blockIn, dragBlock, leftover, perPerson, reset } from "./board";
 
 // The board, driven the way a person drives it.
 //
@@ -23,11 +23,11 @@ test("the board opens on a plan, signed in, with the blocks where the fixture pu
   await expect(page.getByRole("heading", { name: "Plan", exact: true })).toBeVisible();
   await expect(blockIn(page, 1, "morning", "The long walk")).toHaveCount(1);
   await expect(blockIn(page, 1, "afternoon", "Wine tasting")).toHaveCount(1);
-  await expect(blockIn(page, "pool", "", "A swim")).toHaveCount(1);
-  // The tray says what it is holding, and that nothing in it is counted. The words are on the column
-  // rather than on the drop target inside it.
-  await expect(page.locator(".pl-board-col.is-tray")).toContainText("counted in nothing");
-  await expect(blockIn(page, "pool", "", "A swim")).toContainText("not counted");
+  await expect(leftover(page, "A swim")).toHaveCount(1);
+  // THE TRAY IS GONE, and the one idea the fixture still holds from it is listed as a leftover — on no
+  // day, so in nobody's total, and the card says so.
+  await expect(page.locator("[data-not-on-a-day]")).toContainText("counted in nothing");
+  await expect(leftover(page, "A swim")).toContainText("not counted");
 });
 
 test("a block scoped to two of the four says so on its card", async ({ page }) => {
@@ -48,18 +48,20 @@ test("dragging a block to another day moves it, and the move survives a reload",
   await expect(blockIn(page, 1, "afternoon", "Wine tasting")).toHaveCount(0);
 });
 
-test("dragging a priced block into the tray takes its money out of the total", async ({ page }) => {
+test("taking a priced block off the plan takes its money out of the total, and undo puts both back", async ({ page }) => {
+  // OFF THE PLAN IS A REMOVAL NOW, not a move to a tray. The money leaving the total is the same fact:
+  // a block that is not on a day is in no total. The way back is the plan's own undo, which is what the
+  // two-step delete was standing in for.
   const before = await perPerson(page);
-  await dragBlock(page, "Braai", "pool");
 
-  await expect(blockIn(page, "pool", "", "Braai")).toHaveCount(1);
-  await expect(blockIn(page, "pool", "", "Braai")).toContainText("not counted");
+  const card = blockIn(page, 1, "evening", "Braai");
+  await card.getByText("Move to…").click();
+  await card.getByRole("button", { name: "Take it off the plan" }).click();
 
-  const after = await perPerson(page);
-  expect(after).not.toBe(before);
+  await expect(blockIn(page, 1, "evening", "Braai")).toHaveCount(0);
+  expect(await perPerson(page)).not.toBe(before);
 
-  // Putting it back puts the money back, which is the other half of the claim.
-  await dragBlock(page, "Braai", 1, "evening");
+  await page.getByRole("button", { name: "Undo the last change" }).click();
   await expect(blockIn(page, 1, "evening", "Braai")).toHaveCount(1);
   expect(await perPerson(page)).toBe(before);
 });

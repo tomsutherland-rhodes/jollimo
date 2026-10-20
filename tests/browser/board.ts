@@ -11,12 +11,22 @@ export const PEOPLE = `/e/${EVENT}/people`;
 /** The same origin playwright.config.ts serves from. A manual context has to be told it. */
 export const ORIGIN = "http://localhost:3210";
 
-/** A row of the board: a day and one of its parts, or the tray. */
-export const row = (page: Page, day: number | "pool", slot = "") =>
+/** A row of the board: a day and one of its parts. */
+export const row = (page: Page, day: number, slot = "") =>
   page.locator(`[data-to-day="${day}"][data-to-slot="${slot}"]`).first();
 
-export const blockIn = (page: Page, day: number | "pool", slot: string, label: string) =>
+export const blockIn = (page: Page, day: number, slot: string, label: string) =>
   row(page, day, slot).locator(`[data-block="${label}"]`);
+
+/**
+ * A leftover: a block on no day, in the strip under the board.
+ *
+ * There is no row for it any more — the tray that used to be one is gone, so a block with no day has
+ * nowhere to be dropped — which is why this is not `blockIn(page, "pool", …)`. It is the one thing on
+ * the page in nobody's total, and its card says so.
+ */
+export const leftover = (page: Page, label: string) =>
+  page.locator(`[data-not-on-a-day] [data-block="${label}"]`);
 
 /** Put the store back, so one test's move is not the next test's starting position. */
 export async function reset(page: Page): Promise<void> {
@@ -137,8 +147,8 @@ export async function dragOnto(page: Page, from: Locator, to: Locator): Promise<
   throw new Error("could not bring the drop target into view while dragging");
 }
 
-/** Drag a block by its grip onto a row. */
-export const dragBlock = (page: Page, label: string, day: number | "pool", slot = "") =>
+/** Drag a block by its grip onto a row. A day, never the tray: there is no tray to drag anything into. */
+export const dragBlock = (page: Page, label: string, day: number, slot = "") =>
   dragOnto(page, page.getByLabel(`Move ${label}`), row(page, day, slot));
 
 /** Drag somebody's name onto a block. */

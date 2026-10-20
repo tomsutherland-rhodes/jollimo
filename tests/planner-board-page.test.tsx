@@ -130,11 +130,11 @@ describe("the board", () => {
     expect(shown).toContain("Christmas Eve");
     // EVERY PERIOD IS A ROW, because every period is somewhere a block can be dropped. What an empty
     // period does not carry is a heading or a "Nothing yet": it is a line, and words appear only where
-    // something sits on it. The tray keeps its own row.
+    // something sits on it. There is no tray column any more, and nothing to drop onto but a day.
     expect(shown.match(/class="pl-row"/g)?.length).toBeGreaterThanOrEqual(4);
     expect(shown).toContain(">Morning</span>");
     expect(shown).toContain(">Afternoon</span>");
-    expect(shown).toContain('data-to-day="pool"');
+    expect(shown).not.toContain('data-to-day="pool"');
     expect(shown).toContain("pl-row-dropline");
   });
 
@@ -144,7 +144,7 @@ describe("the board", () => {
     expect(shown).toContain("Nothing planned yet.");
     expect(shown).toContain("Add the first thing you want to do.");
     expect(shown).toContain("＋ Add a plan");
-    expect(shown.match(/class="pl-row"/g)?.length).toBe(2); // tray plus the day's plain list
+    expect(shown.match(/class="pl-row"/g)?.length).toBe(1); // the day's one plain list
     expect(shown).not.toContain(">Morning</span>");
     expect(shown).not.toContain(">Afternoon</span>");
     expect(shown).not.toContain(">Evening</span>");
@@ -152,15 +152,16 @@ describe("the board", () => {
 
   it("carries what a drag needs: a handle, and where each thing is", async () => {
     const shown = await render();
-    // One grip per block, named so a screen reader says what it moves.
-    for (const label of ["The long walk", "Dinner", "Market", "A swim"]) {
+    // One grip per PLACED block, named so a screen reader says what it moves. A leftover has none:
+    // there is nowhere to drag it to, and its card's Move form is how it goes back onto a day.
+    for (const label of ["The long walk", "Dinner", "Market"]) {
       expect(shown, label).toContain(`aria-label="Move ${label}"`);
     }
     // Every draggable says where it is, and every row says where a block can land — the same two
     // positions the menu posts, so the gesture and the form cannot disagree about what they mean.
     expect(shown).toContain('data-from-day="0" data-from-index="0"');
     expect(shown).toContain('data-from-day="0" data-from-index="1"');
-    expect(shown).toContain('data-from-day="pool" data-from-index="0"');
+    expect(shown).not.toContain('data-from-day="pool"');
     expect(shown).toContain('data-to-day="0" data-to-slot="morning"');
     expect(shown).toContain('data-to-day="1" data-to-slot=""');
   });
@@ -190,34 +191,38 @@ describe("the board", () => {
 
   it("carries the two positions every gesture needs, on every card", async () => {
     const shown = await render();
-    // Day 1's dinner is the second block of that day, and the tray's idea is the first of the pool.
+    // Day 1's dinner is the second block of that day, and the leftover idea is the first of the pool —
+    // the pool is still a real state (an older plan carries one), it is just not a place to put things.
     expect(shown).toContain('name="fromDay" value="0"');
     expect(shown).toContain('name="fromIndex" value="1"');
     expect(shown).toContain('name="fromDay" value="pool"');
     expect(shown).toContain('name="fromIndex" value="0"');
-    // And the destination controls a form-driven move needs.
+    // And the destination controls a form-driven move needs. The tray is not one of them any more.
     expect(shown).toContain('name="toDay"');
     expect(shown).toContain('name="toSlot"');
-    expect(shown).toContain('<option value="pool">In the tray</option>');
+    expect(shown).not.toContain('<option value="pool">In the tray</option>');
     for (const row of ["Morning", "Afternoon", "Evening"]) {
       expect(shown, row).toContain(`>${row}</option>`);
     }
     expect(shown).toContain(">Anytime</option>");
   });
 
-  it("says what a block in the tray costs, and that nothing is counting it", async () => {
+  it("says what a leftover costs, and that nothing is counting it", async () => {
     const shown = await render();
     expect(shown).toContain("counted in nothing");
+    expect(shown).toContain("Not on a day");
     expect(shown).toContain("A swim");
     expect(shown).toContain("R500");
     expect(shown).toContain("not counted");
   });
 
-  it("offers to take a block off the plan, and to forget one in the tray", async () => {
+  it("takes a block off the plan outright, and keeps the words for a leftover", async () => {
     const shown = await render();
+    // Off the plan is a removal now — Undo is the way back — so the button posts the block's own
+    // position to forgetBlock rather than moving it to a tray that no longer exists.
     expect(shown).toContain("Take it off the plan");
     expect(shown).toContain("Forget it");
-    expect(shown).toContain('name="toDay" value="pool"');
+    expect(shown).not.toContain('name="toDay" value="pool"');
   });
 
   it("shows who a block is for and what it costs one person", async () => {
@@ -240,14 +245,18 @@ describe("the board", () => {
     const shown = await render("?err=no-block");
     expect(shown).toContain("nothing was moved");
     expect(await render("?err=no-day")).toContain("That day is not on this event any more");
-    expect(await render("?err=nothing-to-add")).toContain("needs a name");
   });
 
-  it("offers the tray as a place to write an idea down", async () => {
+  it("has no tray to write an idea into, and lists leftovers only when there are any", async () => {
     const shown = await render();
-    expect(shown).toContain('name="blockLabel"');
-    expect(shown).toContain('name="blockCost"');
-    expect(shown).toContain("Put it in the tray");
+    // The tray's own idea form is gone: "＋ Add a plan" on a day is the way to write something down.
+    expect(shown).not.toContain('name="blockLabel"');
+    expect(shown).not.toContain("Put it in the tray");
+    // The fixture still carries one from the tray's day, so it is listed, and says so.
+    expect(shown).toContain("Not on a day");
+
+    const tidy = await render("", { ...PLAN, pool: [] });
+    expect(tidy).not.toContain("Not on a day");
   });
 
   it("says that the plan is the only place the plan is written", async () => {

@@ -18,7 +18,6 @@ import type { BlockAnswer, ParticipantSet, Trip, TripDay, TripItem, TripParticip
 import {
   addBlock,
   addDay,
-  addToPool,
   deleteDay,
   forgetBlock,
   moveBlock,
@@ -52,8 +51,8 @@ const KIND_WORDS: Record<Kind, string> = {
 
 // the plan: the heartbeat of the event.
 //
-// Days across, rows down — Anytime, Morning, Afternoon, Evening — and a tray on the left for the
-// ideas that have no day yet. A block is a thing in its own right: it has an id, it keeps its cost and
+// Days across, rows down — Anytime, Morning, Afternoon, Evening — and nothing off to the side.
+// A block is a thing in its own right: it has an id, it keeps its cost and
 // the people it is for wherever it goes, and moving it is one operation with one implementation
 // (lib/planner/blocks.ts) whichever gesture asks for it.
 //
@@ -62,15 +61,14 @@ const KIND_WORDS: Record<Kind, string> = {
 // and also the thing that made this page testable. The drag that will sit on top of it is a shortcut
 // over these forms, not a replacement for them.
 //
-// Nothing here does arithmetic. A block costs what money.ts says it costs, in the day it is on; a
-// block in the tray is on no day, so it is in no total, and the tray says so rather than leaving
+// Nothing here does arithmetic. A block costs what money.ts says it costs, in the day it is on. A
+// block with no day is in no total, and its card says so rather than leaving
 // somebody to wonder.
 
 const ERRORS: Record<string, string> = {
   "no-block":
     "That block is not where this page thought it was, so nothing was moved. Somebody may have moved it, or the page may be out of date.",
   "no-day": "That day is not on this event any more, so nothing was moved.",
-  "nothing-to-add": "An idea needs a name before it can go in the tray.",
   // The one a person reaches by pressing a button that was drawn on a stale page, or by pressing undo
   // twice on a plan whose second change was never made. Nothing to put back is a fact, not a failure.
   "nothing-to-undo": "There is nothing to undo yet. This plan has not been changed since it was made.",
@@ -145,7 +143,7 @@ export default async function BoardPage({
         lede={
           <>
             Everything here is a block. Move one to another day or another part of the day, or
-            leave it in the tray until you know.{" "}
+            move it to another day, or take it off.{" "}
             {/* THE RANGE, because there is no group account and no single "each". The old figure was the
                 bill of a hypothetical person who is on absolutely everything, which is nobody: Tom pays
                 the train, Nikki does not, and a number between them that claims to be both is wrong for
@@ -309,75 +307,6 @@ export default async function BoardPage({
             ) : null}
 
             <div className="pl-board">
-              <div className="pl-board-col is-tray">
-                <div className="pl-board-head">
-                  <h3>Tray</h3>
-                  <p className="text-sm text-muted">
-                    {pool.length === 0
-                      ? "Ideas with no day yet. Nothing here is counted."
-                      : `${pool.length} ${pool.length === 1 ? "idea" : "ideas"}, counted in nothing.`}
-                  </p>
-                </div>
-
-                <DroppableRow toDay="pool" label="the tray">
-                  {pool.length === 0 ? (
-                    <p className="pl-row-empty">Drop something here to take it off the plan.</p>
-                  ) : null}
-
-                  {pool.map((block, index) => (
-                    <DraggableBlock
-                      key={block.id ?? `pool-${index}`}
-                      label={block.label}
-                      fromDay="pool"
-                      fromIndex={index}
-                    >
-                      <BlockCard
-                        trip={trip}
-                        block={block}
-                        from={{ day: "pool", index }}
-                        days={days}
-                        scope={scope}
-                        roster={roster}
-                        eventId={event.id}
-                      />
-                    </DraggableBlock>
-                  ))}
-                </DroppableRow>
-
-                <form action={addToPool} className="pl-tray-add">
-                  <input type="hidden" name="eventId" value={event.id} />
-                  <div style={{ flex: "1 1 100%" }}>
-                    <label className="label" htmlFor="blockLabel">
-                      An idea
-                    </label>
-                    <input
-                      className="field"
-                      id="blockLabel"
-                      name="blockLabel"
-                      placeholder="Something you might do"
-                      maxLength={120}
-                    />
-                  </div>
-                  <div style={{ flex: "1 1 6rem" }}>
-                    <label className="label" htmlFor="blockCost">
-                      Each, if it costs
-                    </label>
-                    <input
-                      className="field"
-                      id="blockCost"
-                      name="blockCost"
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      placeholder="Optional"
-                    />
-                  </div>
-                  <button className="btn btn-sm" type="submit" style={{ minHeight: 40 }}>
-                    Put it in the tray
-                  </button>
-                </form>
-              </div>
-
               {days.map((day, i) => (
                 <DayColumn
                   key={i}
@@ -402,6 +331,40 @@ export default async function BoardPage({
                 </p>
               </div>
             </div>
+
+            {/* NOTHING IS LEFT IN THE TRAY ANY MORE — it was a second place to put things, its add form
+                duplicated "Add a plan", and "take it off the plan" now removes the block outright. This
+                is the way out for a plan written while the tray existed: those blocks are on no day, so
+                nothing counts them, and they are listed here until somebody puts one on a day or lets it
+                go. It disappears the moment there are none. */}
+            {pool.length ? (
+              <div className="pl-board-col is-orphans" data-not-on-a-day style={{ marginTop: "1rem" }}>
+                <div className="pl-board-head">
+                  <h3>Not on a day</h3>
+                  <p className="text-sm text-muted">
+                    {pool.length === 1 ? "One leftover idea" : `${pool.length} leftover ideas`}, counted in
+                    nothing. Put one on a day, or let it go.
+                  </p>
+                </div>
+
+                {pool.map((block, index) => (
+                  // data-block, which the draggable wrapper normally supplies: a leftover is not
+                  // draggable — there is no row to drag it onto — but everything that addresses a block
+                  // (a test, a screenshot, a person reading the page source) expects the name on it.
+                  <div key={block.id ?? `pool-${index}`} data-block={block.label}>
+                    <BlockCard
+                      trip={trip}
+                      block={block}
+                      from={{ day: "pool", index }}
+                      days={days}
+                      scope={scope}
+                      roster={roster}
+                      eventId={event.id}
+                    />
+                  </div>
+                ))}
+              </div>
+            ) : null}
           </BoardCanvas>
         </Section>
 
@@ -673,7 +636,7 @@ function BlockCard({
   const mismatch = time && belongs && belongs !== slot ? belongs : null;
   const who = block.participants ? `${block.participants.participantIds.length} of ${trip.people}` : "";
   const cost = itemCost(block, scope);
-  // A price on a card in the tray is a price that is not in anybody's total, and the card has to say
+  // A price on a leftover card is a price that is not in anybody's total, and the card has to say
   // so: an idea that quietly cost money would be a figure nobody could explain.
   const placed = from.day !== "pool";
   const where = `${from.day}-${from.index}`;
@@ -694,7 +657,7 @@ function BlockCard({
             is paid. It is the same shape as the time beside it, for the same reason: no script, a
             keyboard works, and it prints as a number rather than as a field.
 
-            It is NOT shown in the tray. A block with no day has a price that is counted nowhere, and
+            It is NOT shown on a leftover block. A block with no day has a price that is counted nowhere, and
             an editor there would be changing a figure the page has already said does not count. */}
         {placed ? (
           <details className={`pl-block-money${cost ? "" : " is-unpriced"}`}>
@@ -765,7 +728,7 @@ function BlockCard({
       </div>
 
       {/* When it is, as the thing you press to change it — and only for a block that is ON a day,
-          because a row is what the time moves it to and the tray has no rows. A closed disclosure like
+          because a row is what the time moves it to and a block with no day has none. A closed disclosure like
           everything else here: no script, works on a keyboard, prints as nothing. What it saves is the
           time AND the row, because the app reads 09:30 as morning — which is the difference between a
           time somebody typed and a time the plan believes. */}
@@ -991,7 +954,7 @@ function BlockCard({
               Day
             </label>
             <select className="field" id={`day-${where}`} name="toDay" defaultValue={from.day === "pool" ? "pool" : String(from.day)}>
-              <option value="pool">In the tray</option>
+              
               {days.map((day, i) => (
                 <option key={i} value={i}>
                   Day {i + 1}
@@ -1019,26 +982,18 @@ function BlockCard({
           </button>
         </form>
 
-        {from.day === "pool" ? (
-          <form action={forgetBlock} className="pl-tray-forget">
-            <input type="hidden" name="eventId" value={eventId} />
-            <input type="hidden" name="fromDay" value="pool" />
-            <input type="hidden" name="fromIndex" value={from.index} />
-            <button className="btn btn-sm" type="submit" style={{ minHeight: 40 }}>
-              Forget it
-            </button>
-          </form>
-        ) : (
-          <form action={moveBlock} className="pl-tray-forget">
-            <input type="hidden" name="eventId" value={eventId} />
-            <input type="hidden" name="fromDay" value={from.day} />
-            <input type="hidden" name="fromIndex" value={from.index} />
-            <input type="hidden" name="toDay" value="pool" />
-            <button className="btn btn-sm" type="submit" style={{ minHeight: 40 }}>
-              Take it off the plan
-            </button>
-          </form>
-        )}
+        {/* OFF THE PLAN IS OFF THE PLAN. This used to move the block to the tray, and the tray was a
+            second press to actually forget it — two steps and a permanent column for something nobody
+            wanted. The block is removed now, and the plan's Undo is the way back, which is the job the
+            tray was standing in for. A block left over FROM the tray keeps its own words. */}
+        <form action={forgetBlock} className="pl-tray-forget">
+          <input type="hidden" name="eventId" value={eventId} />
+          <input type="hidden" name="fromDay" value={from.day} />
+          <input type="hidden" name="fromIndex" value={from.index} />
+          <button className="btn btn-sm" type="submit" style={{ minHeight: 40 }}>
+            {from.day === "pool" ? "Forget it" : "Take it off the plan"}
+          </button>
+        </form>
       </details>
 
       {/* Who is on it. The lego half of the idea: not everybody does every activity, so a block names

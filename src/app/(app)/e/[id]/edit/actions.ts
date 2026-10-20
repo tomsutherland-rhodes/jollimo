@@ -6,7 +6,6 @@ import { getStore } from "@/lib/store";
 import {
   blankDay,
   blockFieldsFromForm,
-  blockFromForm,
   budgetFromForm,
   endDateFor,
   eventFields,
@@ -369,22 +368,13 @@ export async function moveBlockQuiet(formData: FormData): Promise<MoveWord> {
 }
 
 /**
- * An idea for the tray, written down before it has a day.
+ * The tray's idea form has gone with the tray.
  *
- * Nothing is placed: a block with no day is on no page and in no total, which is what makes a tray
- * safe to fill in. Placing it is a move, and it is the same move as any other.
+ * It was a second way to write a block down — a name, an optional price, and nothing else — and
+ * "＋ Add a plan" on a day does the same job with the block already somewhere. A plan written while it
+ * existed still carries those blocks in `pool`; the plan page lists them as leftovers until somebody
+ * places one or lets it go, and nothing writes to the pool any more.
  */
-export async function addToPool(formData: FormData) {
-  const eventId = String(formData.get("eventId") ?? "");
-  const block = blockFromForm(formData);
-  const { pack } = await openForEdit(eventId);
-
-  if (!block) redirect(`${board(eventId)}?err=nothing-to-add`);
-
-  await savePlan(eventId, { ...pack, pool: [...poolOf(pack), block] });
-  revalidatePath(board(eventId));
-  redirect(board(eventId));
-}
 
 /* ------------------------------------------------------------------ the money */
 

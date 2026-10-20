@@ -39,11 +39,11 @@ test("a finger that holds still and then moves picks a block up and puts it down
   await page.evaluate(() => document.querySelector(".pl-board")?.scrollIntoView());
 
   const grip = page.getByLabel("Move Wine tasting");
-  // THE TRAY, deliberately. It is a destination with real size, and it is the one drop this test can
-  // aim at without guessing: an empty row's box is a couple of pixels of border either side of a gap,
-  // so "the middle of the morning row" is not reliably inside the row at all. What is being tested is
+  // A ROW WITH SOMETHING IN IT. The tray was the big obvious target — real size — and it is gone.
+  // An empty period is only a few pixels tall, so "the middle of the morning row" is not reliably
+  // inside it; day 2's morning holds a block, so its box is a box. What is being tested is
   // the gesture — hold, move, let go — not which row a finger can hit.
-  const target = page.locator('[data-to-day="pool"]').first();
+  const target = page.locator('[data-to-day="1"][data-to-slot="morning"]').first();
   const from = await grip.boundingBox();
   if (!from) throw new Error("could not measure the grip");
 
@@ -94,7 +94,7 @@ test("a finger that holds still and then moves picks a block up and puts it down
     },
     aim,
   );
-  expect(under).toEqual({ day: "pool" });
+  expect(under).toEqual({ day: "1" });
 
   await expect(page.locator(".pl-drag-ghost")).toHaveCount(1);
   await lift(cdp);
@@ -105,8 +105,8 @@ test("a finger that holds still and then moves picks a block up and puts it down
   // block that silently did not move — which is the difference between a five-minute fix and an hour.
   await expect(page.locator(".pl-board-status")).toHaveText("");
 
-  await expect(blockIn(page, "pool", "", "Wine tasting")).toHaveCount(1);
-  await expect(blockIn(page, 1, "afternoon", "Wine tasting")).toHaveCount(0);
+  await expect(blockIn(page, 1, "morning", "Wine tasting")).toHaveCount(1);
+  await expect(blockIn(page, 0, "afternoon", "Wine tasting")).toHaveCount(0);
 
   await context.close();
 });

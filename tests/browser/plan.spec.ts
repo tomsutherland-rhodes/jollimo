@@ -169,12 +169,12 @@ test("a block with no price offers one rather than pretending it has one", async
   await expect(card).toHaveClass(/is-unpriced/);
 });
 
-test("the tray has no price control, because a price there counts for nothing", async ({ page }) => {
-  // A block with no day is a block in nobody's total, and the card already says "not counted". An
-  // editor there would be changing a figure the page has just told you does not count.
-  const inTray = page.locator('[data-block="A swim"]');
-  await expect(inTray).toContainText("not counted");
-  await expect(inTray.locator(".pl-block-money")).toHaveCount(0);
+test("a leftover has no price control, because a price there counts for nothing", async ({ page }) => {
+  // A block with no day is in nobody's total, and its card says "not counted". An editor there would be
+  // changing a figure the page has just told you does not count.
+  const leftover = page.locator('[data-block="A swim"]');
+  await expect(leftover).toContainText("not counted");
+  await expect(leftover.locator(".pl-block-money")).toHaveCount(0);
 });
 
 test("what is written on a block is the plan the budget page reads", async ({ page }) => {
@@ -203,17 +203,22 @@ test("what is written on a block is the plan the budget page reads", async ({ pa
   await expect(page.locator("body")).toContainText("R125");
 });
 
-test("a block taken off the plan goes to the tray, and is recoverable", async ({ page }) => {
-  // the plan's own two-step delete: off the day first, forgotten from the tray second. That was always
-  // how the board worked, and it is why the merged page needs no one-press delete.
+test("a block taken off the plan is gone, and one press puts it back", async ({ page }) => {
+  // The tray used to be the first step of a two-step delete. It is one press now, and the plan's undo
+  // is the way back — the same undo that covers every other change on this page.
   const article = dayOne(page).locator("article.pl-block").first();
   await expect(article).toBeVisible();
+  // The name comes off the card that carries it — the draggable wrapper, not the article inside it.
+  const name = await dayOne(page).locator("[data-block]").first().getAttribute("data-block");
+  expect(name).toBeTruthy();
 
   await article.getByText("Move to…").click();
-  await article.locator('select[name="toDay"]').selectOption("pool");
-  await article.locator('form.pl-move-form button[type="submit"]').click();
+  await article.getByRole("button", { name: "Take it off the plan" }).click();
 
-  await expect(page.locator('[data-to-day="pool"] [data-block]')).not.toHaveCount(0);
+  await expect(page.locator(`[data-block="${name}"]`)).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Undo the last change" }).click();
+  await expect(page.locator(`[data-block="${name}"]`)).toHaveCount(1);
 });
 
 test("the old Days address lands on the plan rather than a page that is not there", async ({ page }) => {
