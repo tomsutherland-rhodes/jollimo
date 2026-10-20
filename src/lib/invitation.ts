@@ -60,6 +60,21 @@ export function guestInvitationLetter(input: {
 }
 
 /**
+ * Where a planner joins: the sign-in page, and then the event.
+ *
+ * THE SAME ADDRESS FOR EVERYBODY, because nothing in it is a key: what lets a person in is signing in
+ * with the address an organiser put on the event, and the membership row is matched on that. So this is
+ * one link per event rather than a token per person — nothing to leak, nothing that expires, and nothing
+ * to reissue when the first letter goes to a spam folder.
+ *
+ * ONE SOURCE, because it is printed in three places now: the invitation letter, the Share page and the
+ * Planners card. A link that is copied by hand in two of them is a link that is wrong in the third.
+ */
+export function joinUrl(eventId: string): string {
+  return `${appUrl()}/login?next=${encodeURIComponent(`/e/${eventId}`)}`;
+}
+
+/**
  * The letter that asks somebody to come and work on an event.
  *
  * The one that needs no credential at all: its link is the ordinary sign-in page, and the membership row
@@ -71,7 +86,7 @@ export function invitationLetter(input: {
   organiser: string;
   to: string;
 }): Invitation {
-  const link = `${appUrl()}/login?next=${encodeURIComponent(`/e/${input.eventId}`)}`;
+  const link = joinUrl(input.eventId);
   const who = input.organiser.trim() || "Somebody";
 
   return {

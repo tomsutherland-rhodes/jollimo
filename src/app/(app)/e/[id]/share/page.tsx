@@ -3,6 +3,7 @@ import Link from "next/link";
 import { EventTabs } from "@/components/planner/EventTabs";
 import { eventMetadata } from "@/lib/planner/meta";
 import { openEvent } from "@/lib/events";
+import { joinUrl } from "@/lib/invitation";
 import { membersOf, ownerForEvent } from "@/lib/members";
 import { moduleFor } from "@/lib/modules";
 import { mailReady } from "@/lib/mail";
@@ -70,6 +71,21 @@ export default async function SharePage({
             </form>
           ) : null}
           {!mailReady() ? <p className="text-sm text-muted mt-3">Email is not configured here. Add a planner and ask them to sign in with the email address you entered.</p> : null}
+
+          {/* THE JOIN LINK, WHICH IS ONE LINK FOR THE WHOLE EVENT. It was only ever inside the invitation
+              letter, and that letter cannot be sent on a deployment without mail — so the one thing an
+              organiser needs in order to let somebody in was the one thing the page did not show. It is
+              not personal: what lets a person in is signing in with the address that was added, so this
+              can be pasted into any channel, sent twice, or read aloud. */}
+          <div className="mt-4" data-join-link>
+            <p className="text-sm text-muted" style={{ marginBottom: "0.35rem" }}>
+              Or send them this address. Signing in with the email you added is what lets them in — the
+              link itself is not personal, so it can go by any channel you already use.
+            </p>
+            <p className="text-sm" style={{ wordBreak: "break-all" }}>
+              <a href={joinUrl(event.id)}>{joinUrl(event.id)}</a>
+            </p>
+          </div>
           {unsigned.length ? (
             <div className="mt-4">
               <p className="text-sm text-muted mb-2">Waiting to join</p>

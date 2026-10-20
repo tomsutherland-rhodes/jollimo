@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { EventTabs } from "@/components/planner/EventTabs";
 import { committeeOf } from "@/lib/committee";
 import { openEvent } from "@/lib/events";
+import { joinUrl } from "@/lib/invitation";
 import { looksLikeEmail, membersOf, normaliseEmail, ownerForEvent } from "@/lib/members";
 import { moduleFor } from "@/lib/modules";
 import { mailReady } from "@/lib/mail";
@@ -621,7 +622,13 @@ export default async function PeoplePage({
               plan is theirs the moment they sign in with it.{" "}
               {mailReady()
                 ? "Jollimo emails them the invitation, and they sign in with that same address."
-                : "Mail is not set up on this deployment, so tell them to sign in at jollimo.com with that address — the plan is waiting for it."}
+                : "Mail is not set up on this deployment, so send them the address below — signing in with the address you added is what lets them in."}
+            </p>
+
+            {/* THE ADDRESS ITSELF. It was only inside the invitation email, so on a deployment without
+                mail the one thing needed to let somebody in was the one thing the page would not say. */}
+            <p className="text-sm mb-4" data-join-link style={{ wordBreak: "break-all" }}>
+              <a href={joinUrl(event.id)}>{joinUrl(event.id)}</a>
             </p>
 
             <form action={invite} className="flex gap-3 flex-wrap items-end">

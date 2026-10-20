@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { supabaseServer, sessionForUser } from "@/lib/auth";
+import { claimInvitations } from "@/lib/members";
 import { safeNext } from "@/lib/url";
 
 // Back from an email link that Supabase sent itself. Trade the code for a session.
@@ -40,6 +41,12 @@ export async function GET(req: NextRequest) {
   if (error || !user?.email) return again("expired");
 
   // The account row is created here, on the one path every verified login goes through.
-  await sessionForUser(user.id, user.email, (user.user_metadata?.name as string | undefined) ?? null);
+  const session = await sessionForUser(user.id, user.email, (user.user_metadata?.name as string | undefined) ?? null);
+  // AND ANY INVITATION WAITING FOR THAT ADDRESS IS CLAIMED HERE — the half that was missing. Only /join
+  // claimed, and nothing produces a /join link: the letter sends people through this callback. Access
+  // already worked by matching the address on the row, so an invited planner could get in; what did not
+  // happen is the row remembering WHICH ACCOUNT accepted. Without that, somebody who later changes the
+  // address on their account silently loses an event they were working on.
+  await claimInvitations(session.account.id, user.email);
   return NextResponse.redirect(new URL(next, url.origin));
 }
