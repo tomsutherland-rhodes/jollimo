@@ -243,6 +243,8 @@ test("an area can be renamed and one taken off, and everything that draws areas 
   await reset(page);
   await page.goto(PEOPLE);
 
+  // The card is a disclosure now, and the areas editor lives inside it: open the card first.
+  await roles(page).locator("> summary").click();
   const editor = roles(page).locator("[data-areas]");
   await editor.locator("> summary").click();
 

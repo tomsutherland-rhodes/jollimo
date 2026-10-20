@@ -21,7 +21,7 @@ import {
   undoSwap,
   withMoneyCategories,
 } from "@/lib/planner/edit";
-import { locateBlock, moveBlockInPack, newBlockId, poolOf, withOwner, withScope, withTime } from "@/lib/planner/blocks";
+import { locateBlock, moveBlockInPack, newBlockId, normaliseTime, poolOf, withOwner, withScope, withTime } from "@/lib/planner/blocks";
 import type { TripDay, TripItem, TripPack } from "@/lib/planner/types";
 
 // The editor's actions.
@@ -428,7 +428,7 @@ export async function setBlockTime(formData: FormData): Promise<void> {
   if (!ref) redirect(`${board(eventId)}?err=no-block`);
 
   const { pack } = await openForEdit(eventId);
-  const outcome = withTime(pack, ref, String(formData.get("time") ?? ""), String(formData.get("block") ?? ""));
+  const outcome = withTime(pack, ref, normaliseTime(String(formData.get("time") ?? "")), String(formData.get("block") ?? ""));
   if (!outcome.ok) redirect(`${board(eventId)}?err=${outcome.why}`);
 
   await savePlan(eventId, outcome.pack);

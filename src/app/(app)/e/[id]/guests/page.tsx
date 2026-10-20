@@ -95,9 +95,8 @@ export default async function GuestsPage({
         <p className="eyebrow text-accent">This event</p>
         <h1 className="display text-5xl md:text-6xl mb-4">The guests</h1>
         <p className="text-lg text-ink-soft mb-3" style={{ maxWidth: "42rem" }}>
-          Who is invited — not who is paying. A guest is somebody who was asked: an answer, a note for
-          the caterer, and whoever they are bringing. The people the money divides between are on the{" "}
-          <strong>People</strong> page, and this list does not touch them.
+          Add the people you want to invite. They can reply from a link without making an account. The
+          people sharing costs are listed separately on <strong>People</strong>.
         </p>
 
         {/* The counts a host actually wants, in the order they are wanted: how many are coming, how
@@ -145,18 +144,14 @@ export default async function GuestsPage({
               : `${plural(counts.invited, "name")} on the list${
                   counts.declined ? `, ${counts.declined} of them not coming` : ""
                 }.`}{" "}
-            <strong>Heads to cater for counts only the people who have said yes</strong>, plus the
-            plus-ones they are bringing — a number to hand a caterer is a commitment, and somebody who
-            has not answered is not one. The waiting count is in the middle so that the number nobody
-            has answered for is visible rather than folded in.
+            The catering count includes only people who have said yes, plus the people they are bringing.
+            Those still to answer are shown separately.
           </p>
 
-          <p className="text-sm text-muted mt-3" style={{ maxWidth: "46rem" }}>
-            This count is <strong>not a budget line</strong>. Catering is priced on the plan: a caterer
-            quoting per head is one block on the Days page with that price on it, and it divides
-            between the people on the People page, because that is who the money divides between.
-            Guests never carry a share of anything.
-          </p>
+          <details className="text-sm text-muted mt-3">
+            <summary style={{ cursor: "pointer" }}>How guest counts and costs work</summary>
+            <p className="mt-2">Guest counts help you plan catering. Event costs are entered on the Plan and shared between the people listed on People. Guests are not automatically charged a share.</p>
+          </details>
         </section>
 
         {/* THE INVITATION. A guest has no account, so the letter carries a signed link to a page that

@@ -3,6 +3,7 @@ import {
   ROWS,
   blockSlot,
   blocksIn,
+  dayItemsInScheduleOrder,
   locateBlock,
   moveBlockInPack,
   normaliseTime,
@@ -129,6 +130,31 @@ describe("the rows of a day", () => {
       block("Ice", { slot: "evening" }),
     ];
     expect(labels(blocksIn(items, "evening"))).toEqual(["Buffet", "Firewood", "Something after lunch", "Ice"]);
+  });
+
+  it("orders a day by part of it, then by the clock, then by entry order", () => {
+    const items = [
+      block("Evening untimed", { slot: "evening" }),
+      block("Afternoon untimed", { slot: "afternoon" }),
+      block("Dinner", { time: "19:00", slot: "evening" }),
+      block("Morning untimed", { slot: "morning" }),
+      block("Lunch", { time: "12:00", slot: "afternoon" }),
+      block("Anytime untimed"),
+      block("Second dinner", { time: "19:00", slot: "evening" }),
+    ];
+
+    // PART OF DAY FIRST: putting clock times at the top would set a 19:00 dinner above the morning note,
+    // which is how a day stops reading as a day. Within a part the clock decides, and a time comes before
+    // a note that has none.
+    expect(dayItemsInScheduleOrder(items).map((item) => item.label)).toEqual([
+      "Anytime untimed",
+      "Morning untimed",
+      "Lunch",
+      "Afternoon untimed",
+      "Dinner",
+      "Second dinner",
+      "Evening untimed",
+    ]);
   });
 
   it("does not reorder two blocks that say the same time", () => {

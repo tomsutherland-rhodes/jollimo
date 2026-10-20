@@ -65,6 +65,6 @@ test.describe("the front door for somebody who is not signed in", () => {
     // Signed in by the development switch, so the create form is what comes back. On a deployment this
     // is /login?next=/start, which the signed-in shell has always done.
     await expect(page).toHaveURL(/\/start$/);
-    await expect(page.getByRole("radio", { name: /For us/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "What are you planning?" })).toBeVisible();
   });
 });

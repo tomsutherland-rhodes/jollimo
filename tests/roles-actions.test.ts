@@ -273,7 +273,9 @@ describe("editing the areas", () => {
     // those stick when the page is loaded again.
     expect(pack?.roles).toEqual({ "Front of house": "p1" });
     expect(pack?.rolesModel).toBe("areas-v1");
-    expect(where).toBe("/e/e1/people#roles");
+    // `areas=1` as well as the hash: the card is a disclosure, and a closed one cannot be opened by an
+    // anchor, so the page is told to open it. A hash alone came back to what looked like a failed save.
+    expect(where).toBe("/e/e1/people?areas=1#roles");
   });
 
   it("adds one at the end with nobody on it", async () => {

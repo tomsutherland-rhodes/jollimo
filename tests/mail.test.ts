@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { mailReady, sendMail } from "@/lib/mail";
+import { mailDiagnostic, mailReady, sendMail } from "@/lib/mail";
 
 // The one place the app talks to a mail provider.
 //
@@ -32,6 +32,15 @@ describe("saying whether it can send at all", () => {
     expect(mailReady()).toBe(true);
   });
 
+  it("reports only safe provider readiness facts", () => {
+    expect(mailDiagnostic()).toEqual({ configured: false, endpoint: null, fromConfigured: false, mode: "unconfigured" });
+    process.env.MAIL_API_KEY = "secret-key";
+    process.env.MAIL_FROM = "Jollimo <hello@example.test>";
+    process.env.MAIL_API_URL = "https://mail.example.test/send";
+    expect(mailDiagnostic()).toEqual({ configured: true, endpoint: "https://mail.example.test/send", fromConfigured: true, mode: "provider" });
+    expect(JSON.stringify(mailDiagnostic())).not.toContain("secret-key");
+  });
+
   it("refuses without pretending, and does not touch the network", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
@@ -51,7 +60,7 @@ describe("sending", () => {
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ id: "msg-1" }), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
 
-    expect(await sendMail(letter)).toEqual({ ok: true, id: "msg-1" });
+    expect(await sendMail(letter)).toEqual({ ok: true, id: "msg-1", providerStatus: 200 });
 
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("https://api.resend.com/emails");
@@ -78,7 +87,7 @@ describe("sending", () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("nope", { status: 401 })));
 
     const result = await sendMail(letter);
-    expect(result).toEqual({ ok: false, why: "refused", detail: "the provider answered 401" });
+    expect(result).toEqual({ ok: false, why: "refused", detail: "the provider answered 401", providerStatus: 401 });
     expect(JSON.stringify(result)).not.toContain("sk-secret");
   });
 
@@ -99,7 +108,7 @@ describe("sending", () => {
 
   it("survives a provider that answers with something that is not json", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("<html>ok</html>", { status: 200 })));
-    expect(await sendMail(letter)).toEqual({ ok: true, id: undefined });
+    expect(await sendMail(letter)).toEqual({ ok: true, id: undefined, providerStatus: 200 });
   });
 });
 
@@ -110,7 +119,7 @@ describe("the dev outbox", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     expect(mailReady()).toBe(true);
-    expect(await sendMail(letter)).toEqual({ ok: true, id: "dev-outbox" });
+    expect(await sendMail(letter)).toEqual({ ok: true, id: "dev-outbox", providerStatus: 200 });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

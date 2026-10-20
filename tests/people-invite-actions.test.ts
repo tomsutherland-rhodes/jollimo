@@ -10,7 +10,7 @@ const h = vi.hoisted(() => ({
   event: null as Record<string, unknown> | null,
   people: [] as Record<string, unknown>[],
   sent: [] as { to: string; subject: string; text: string }[],
-  answer: { ok: true } as { ok: true; id?: string } | { ok: false; why: string; detail?: string },
+  answer: { ok: true, providerStatus: 200 } as { ok: true; id?: string; providerStatus: number } | { ok: false; why: string; detail?: string; providerStatus?: number },
 }));
 
 vi.mock("@/lib/auth", () => ({
@@ -85,7 +85,7 @@ async function landedOn(run: () => Promise<unknown>): Promise<string | null> {
 
 beforeEach(() => {
   h.sent.length = 0;
-  h.answer = { ok: true, id: "msg-1" };
+  h.answer = { ok: true, id: "msg-1", providerStatus: 200 };
   h.event = {
     id: "e1",
     accountId: "a1",
@@ -110,7 +110,7 @@ beforeEach(() => {
 describe("sending the invitation", () => {
   it("writes to the address that is on the event, in the name of whoever pressed", async () => {
     expect(await landedOn(() => sendInvitation(form({ eventId: "e1", personId: "p1" })))).toBe(
-      "/e/e1/people?sent=yes",
+      "/e/e1/people?sent=yes&providerStatus=200&providerMessage=msg-1",
     );
 
     expect(h.sent).toHaveLength(1);
@@ -143,11 +143,12 @@ describe("sending the invitation", () => {
   });
 
   it("tells the page the provider refused, rather than telling it the letter went", async () => {
-    h.answer = { ok: false, why: "refused", detail: "the provider answered 401" };
+    h.answer = { ok: false, why: "refused", detail: "the provider answered 401", providerStatus: 401 };
 
     expect(await landedOn(() => sendInvitation(form({ eventId: "e1", personId: "p1" })))).toBe(
-      "/e/e1/people?sent=refused",
+      "/e/e1/people?sent=refused&providerStatus=401&providerDetail=the%20provider%20answered%20401",
     );
     expect(h.sent).toHaveLength(1);
   });
+
 });

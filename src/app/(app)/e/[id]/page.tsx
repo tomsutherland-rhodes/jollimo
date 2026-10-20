@@ -41,12 +41,22 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
     // itself and from who can get in — never stored, so there is nothing to keep in step.
     const named = Array.isArray(trip.pack.participants);
     const priced = planIsPriced(trip.pack);
+    // Whether there is anything on the plan at all. `priced` was standing in for this, so a plan full
+    // of unpriced activities was told to "add the first thing you will do".
+    const hasPlan = (trip.pack.days ?? []).some((day) => Boolean(day.lodging) || (day.items ?? []).length > 0);
     const shared = (await membersOf(event.id)).length > 0;
 
     return (
       <>
         <EventTabs event={event} mod={mod} current="" />
-        <NextUp eventId={event.id} named={named} priced={priced} shared={shared} />
+        <NextUp
+          eventId={event.id}
+          eventName={event.name}
+          hasPlan={hasPlan}
+          named={named}
+          priced={priced}
+          shared={shared}
+        />
         <Overview trip={trip} />
         {owned ? <DeleteEvent eventId={event.id} name={event.name} /> : null}
       </>

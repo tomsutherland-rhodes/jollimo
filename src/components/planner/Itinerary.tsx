@@ -1,4 +1,5 @@
 import type { Trip, TripItem } from "@/lib/planner/types";
+import { dayItemsInScheduleOrder } from "@/lib/planner/blocks";
 import { citySpan, plural } from "@/lib/planner/summary";
 import { isShared, itemBasis, lodgingBasis } from "@/lib/planner/money";
 import { DayControls } from "./DayControls";
@@ -96,7 +97,8 @@ export function Itinerary({ trip }: { trip: Trip }) {
                     </p>
                   ) : (
                     <ul className="pl-tl">
-                      {(day.items || []).map((it, j) => {
+                      {dayItemsInScheduleOrder(day.items).map((it, j) => {
+                        const hasPrice = typeof it.cost === "number" && Number.isFinite(it.cost);
                         const cost = Number(it.cost) || 0;
                         // A shared cost shows the price that was actually paid, marked, rather than
                         // one person's share: the reader is looking at what the thing costs, and the
@@ -111,10 +113,12 @@ export function Itinerary({ trip }: { trip: Trip }) {
                             <div className="pl-tl-main">
                               <div className="pl-tl-label">
                                 {it.label}
-                                <span className={`pl-tl-cost${cost > 0 ? "" : " is-free"}`}>
-                                  {cost > 0 ? trip.money(cost) : "free"}
-                                  {cost > 0 && shared ? <span className="pl-tl-shared"> shared</span> : null}
-                                </span>
+                                {hasPrice ? (
+                                  <span className={`pl-tl-cost${cost === 0 ? " is-free" : ""}`}>
+                                    {trip.money(cost)}
+                                    {shared ? <span className="pl-tl-shared"> shared</span> : null}
+                                  </span>
+                                ) : null}
                               </div>
                               {it.detail ? <div className="pl-tl-detail">{it.detail}</div> : null}
                             </div>

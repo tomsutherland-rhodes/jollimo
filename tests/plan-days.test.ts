@@ -48,10 +48,12 @@ describe("reading a plan", () => {
   });
 
   it("puts a day's blocks in the order somebody reads a day", () => {
-    // By the clock, then the part of the day, then whatever the plan had: a 09:30 walk is before a
-    // 19:00 braai, and a block with no time is not silently first because its slot is empty.
+    // By the part of the day, then the clock, then whatever the plan had — the same rule the itinerary
+    // uses, so the two cannot show one day in two sequences. Firewood has no time of its own, so it is
+    // Anytime, and Anytime is the board's first row: it leads. Then the 09:30 walk, then the 19:00 braai.
+    // (A room is not part of this sort at all — see blocksOf, and the cockpit test that keeps it last.)
     const labels = planDays({ data: pack() })[0].blocks.map((block) => block.label);
-    expect(labels).toEqual(["The long walk", "Braai", "Firewood"]);
+    expect(labels).toEqual(["Firewood", "The long walk", "Braai"]);
   });
 
   it("names the person looking after a block, and counts the ones nobody has taken", () => {

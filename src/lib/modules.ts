@@ -228,7 +228,10 @@ export function eventPath(id: string, segment = ""): string {
  * module's own in the tabs, and they are here rather than in the component because the page titles
  * need the same list and a component must not be imported by a library.
  */
-export const EVENT_TABS = [{ segment: "people", label: "People", rank: 30 }];
+export const EVENT_TABS = [
+  { segment: "people", label: "People", rank: 30 },
+  { segment: "share", label: "Share", rank: 70 },
+];
 
 /** What to call one of those pages, or null if the segment is not one of them. */
 export function eventTabLabel(segment: string): string | null {

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { reset } from "./board";
+import { chooseKind, moreOptions, reset } from "./board";
 
 // The third event type, driven the way a person drives it.
 //
@@ -21,7 +21,7 @@ const TABS = (page: Page) => NAV(page).locator(".pl-nav-links a");
 /** Create a BBQ through /start, and land on it. Returns its id. */
 async function startBbq(page: Page, name: string): Promise<string> {
   await page.goto("/start");
-  await page.getByLabel("What kind of event").selectOption("bbq");
+  await chooseKind(page, "bbq");
   await page.locator("#name").fill(name);
   await page.locator("#date").fill("2026-11-14");
   await page.locator("#headcount").fill("5");
@@ -40,10 +40,12 @@ test.beforeEach(async ({ page }) => {
 
 test("a third type is offered by the question, and comes back as a day with no packing", async ({ page }) => {
   await page.goto("/start");
+  // The kind lives under More options now.
+  await moreOptions(page);
 
   // Four, in the order the registry holds them. The form asked which kind the moment there was more
   // than one; a third is one line in the module list and one more option here, and so is a fourth.
-  const kindField = page.getByLabel("What kind of event");
+  const kindField = page.getByLabel("What kind of plan?");
   await expect(kindField.locator("option")).toHaveText([
     "Travel — Days, places, what it costs and what to pack.",
     "Party — One day, what it costs, and who is invited.",
@@ -53,7 +55,7 @@ test("a third type is offered by the question, and comes back as a day with no p
 
   const id = await startBbq(page, "Fifty in the garden");
 
-  await expect(TABS(page)).toHaveText(["Overview", "Plan", "Guests", "People", "Budget"]);
+  await expect(TABS(page)).toHaveText(["Overview", "Plan", "Guests", "People", "Budget", "Share"]);
   // NO PACKING, the same absence the party makes and for a better reason: nobody packs for a BBQ.
   await expect(NAV(page).getByRole("link", { name: "Packing" })).toHaveCount(0);
   // And travel still has its list, so this is the module deciding rather than the page going.

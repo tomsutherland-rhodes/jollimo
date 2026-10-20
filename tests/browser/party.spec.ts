@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { reset } from "./board";
+import { chooseKind, moreOptions, reset } from "./board";
 
 // The second event type, driven the way a person drives it.
 //
@@ -34,7 +34,7 @@ const count = (page: import("@playwright/test").Page, which: "coming" | "waiting
 /** Create a party through /start, and land on it. Returns its id. */
 async function startParty(page: import("@playwright/test").Page, name: string): Promise<string> {
   await page.goto("/start");
-  await page.getByLabel("What kind of event").selectOption("party");
+  await chooseKind(page, "party");
   await page.locator("#name").fill(name);
   await page.locator("#date").fill("2026-08-15");
   await page.locator("#headcount").fill("4");
@@ -52,12 +52,14 @@ test.beforeEach(async ({ page }) => {
 
 test("a second event type makes the question appear, and a party has guests and no packing", async ({ page }) => {
   await page.goto("/start");
+  // The kind is an advanced choice now, so its field is inside the disclosure.
+  await moreOptions(page);
 
   // The field this task brought into existence. With one type registered the form said what you
   // would get instead; there are four now — a party, a BBQ beside it, the trip, and the visit — and a
   // dropdown with one option was the thing being avoided. (The BBQ is driven in bbq.spec.ts and the
   // visit in hosting.spec.ts; this test reads all four and goes on to be about the party.)
-  const kindField = page.getByLabel("What kind of event");
+  const kindField = page.getByLabel("What kind of plan?");
   await expect(kindField).toBeVisible();
   await expect(kindField.locator("option")).toHaveText([
     "Travel — Days, places, what it costs and what to pack.",
@@ -70,7 +72,7 @@ test("a second event type makes the question appear, and a party has guests and 
 
   // The tabs the event came back with, read off the nav in order: the module's three pages, its own
   // fourth, and then the page every event has. No Days page: it was folded into the plan.
-  await expect(TABS(page)).toHaveText(["Overview", "Plan", "Guests", "People", "Budget"]);
+  await expect(TABS(page)).toHaveText(["Overview", "Plan", "Guests", "People", "Budget", "Share"]);
 
   // NO PACKING — the absence that is the point. Not hidden, not empty: not a page this event has.
   await expect(NAV(page).getByRole("link", { name: "Packing" })).toHaveCount(0);

@@ -34,7 +34,30 @@ test("the time on a card is the handle for changing it", async ({ page }) => {
   await expect(timeHandle(page, "The long walk")).toHaveText("09:30");
   await timeHandle(page, "The long walk").click();
   await expect(card(page, "The long walk").locator('input[name="time"]')).toHaveValue("09:30");
-  await expect(card(page, "The long walk")).toContainText("The row follows the time");
+  await expect(card(page, "The long walk")).toContainText("A time moves the item into that part of the day");
+});
+
+test("setting a time after naming an activity keeps the activity name", async ({ page }) => {
+  const label = "Museum before lunch";
+  const day = page.locator("#day-1");
+
+  await day.locator("form[data-add-block] button").click();
+  const blank = day.locator("[data-block-fields][open]");
+  await blank.locator('input[name="label"]').fill(label);
+  await blank.getByRole("button", { name: "Save", exact: true }).click();
+
+  const activity = card(page, label);
+  await expect(activity).toBeVisible();
+  await timeHandle(page, label).click();
+  // A text box rather than a clock input: the field has to be able to hold "after lunch" as well as
+  // 09:30, and a time input renders anything that is not HH:MM as empty — which then posted empty and
+  // erased the words on the next save of the day.
+  await expect(activity.locator('input[name="time"]')).not.toHaveAttribute("type", "time");
+  await activity.locator('input[name="time"]').fill("10:30");
+  await activity.getByRole("button", { name: "Set the time" }).click();
+
+  await expect(card(page, label)).toBeVisible();
+  await expect(blockIn(page, 0, "morning", label)).toHaveCount(1);
 });
 
 test("setting a later time moves the block to the evening, and it stays there", async ({ page }) => {

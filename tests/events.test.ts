@@ -151,10 +151,21 @@ describe("creating an event", () => {
     }
   });
 
-  it("makes a one-day event unless it is told otherwise", async () => {
-    const event = await createEvent({ accountId: "acct-1", name: "Dinner", date: "2026-10-08", module: "travel" });
+  it("makes a one-day event for a type with no default length", async () => {
+    // A party is a day. It carries no defaultDays, so an event made with a date and nothing else is one
+    // day — the module's silence is what says so.
+    const event = await createEvent({ accountId: "acct-1", name: "Dinner", date: "2026-10-08", module: "party" });
     expect(event.endDate).toBe("2026-10-08");
     expect(event.days).toBe(1);
+  });
+
+  it("gives a trip a weekend, because the last-day field is behind More options", async () => {
+    // Travel declares three days (module.ts), so a trip made from the first glance — a name and a start
+    // date, no more — is a weekend rather than a single day somebody has to find the dates again to
+    // stretch. The form can still set any range; this is only what happens when it is not asked.
+    const event = await createEvent({ accountId: "acct-1", name: "Away", date: "2026-10-08", module: "travel" });
+    expect(event.endDate).toBe("2026-10-10");
+    expect(event.days).toBe(3);
   });
 
   it("takes the last day when the type spans", async () => {
@@ -235,14 +246,26 @@ describe("creating an event", () => {
   });
 
   it("refuses an end date before the start", async () => {
+    // The end cannot be earlier than the start, so it is not used: the event falls back to its type's
+    // default length. Party has none, so this is one day — the point is that "backwards" never wins.
     const event = await createEvent({
       accountId: "acct-1",
       name: "Backwards",
       date: "2026-10-08",
       endDate: "2026-10-01",
-      module: "travel",
+      module: "party",
     });
     expect(event.endDate).toBe("2026-10-08");
+
+    // And for a type with a default, the refusal falls through to that rather than to a negative span.
+    const trip = await createEvent({
+      accountId: "acct-1",
+      name: "Backwards trip",
+      date: "2026-10-08",
+      endDate: "2026-10-01",
+      module: "travel",
+    });
+    expect(trip.endDate).toBe("2026-10-10");
   });
 
   it("keeps the event type it is given, and has no default", async () => {

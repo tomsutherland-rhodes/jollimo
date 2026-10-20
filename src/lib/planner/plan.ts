@@ -1,5 +1,5 @@
 import type { EventPlanInput, PlanBlock, PlanDay } from "@/lib/modules";
-import { blockSlot, rowOrder } from "./blocks";
+import { blockSlot, dayItemsInScheduleOrder } from "./blocks";
 import { scopedIds, stillToAnswer, type PartyScope } from "./money";
 import { rosterFor, scopeFor } from "./sets";
 import { isSlot, type TripDay, type TripItem, type TripLodging, type TripPack } from "./types";
@@ -40,25 +40,19 @@ export function planDays({ data }: EventPlanInput): PlanDay[] {
   }));
 }
 
-/** The day's blocks in the order somebody reads a day: by the clock, then by the part of it. */
+/**
+ * The day's blocks in the order somebody reads a day: by the part of it, then by the clock.
+ *
+ * THE ROOM IS NOT IN THE SORT. A bed has no time of its own, so a shared sort would put it first — it
+ * lands in Anytime with everything else that has no time — and a day would open with "The yellow house"
+ * before the walk and the braai. It is where the day happens rather than something in it, so it sits
+ * under them, which is also where it has always been.
+ */
 function blocksOf(day: TripDay, scope: PartyScope, names: Map<string, string>): PlanBlock[] {
-  const blocks = [
-    ...(day.items ?? []).map((item) => blockOf(item, scope, names)),
+  return [
+    ...dayItemsInScheduleOrder(day.items).map((item) => blockOf(item, scope, names)),
     ...(day.lodging ? [lodgingBlock(day.lodging, scope)] : []),
   ];
-  // Stable, so two blocks with neither a time nor a part keep the plan's own order.
-  return blocks.sort(byWhen);
-}
-
-function byWhen(a: PlanBlock, b: PlanBlock): number {
-  if (a.time && b.time) return a.time.localeCompare(b.time);
-  if (a.time) return -1;
-  if (b.time) return 1;
-  return partOrder(a.part) - partOrder(b.part);
-}
-
-function partOrder(part?: string | null): number {
-  return rowOrder(isSlot(part) ? part : null);
 }
 
 function blockOf(item: TripItem, scope: PartyScope, names: Map<string, string>): PlanBlock {

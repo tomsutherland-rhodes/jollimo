@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { BOARD, EVENT, reset } from "./board";
+import { BOARD, EVENT, moreOptions, reset } from "./board";
 
 // The first question: who is this for?
 //
@@ -13,6 +13,8 @@ test.beforeEach(async ({ page }) => {
 
 test("the way in asks who it is for, and answers 'for us' if you do nothing", async ({ page }) => {
   await page.goto("/start");
+  // The audience, the type and the headcount all live under More options now.
+  await moreOptions(page);
 
   const ours = page.getByRole("radio", { name: /For us/ });
   const theirs = page.getByRole("radio", { name: /For other people/ });
@@ -30,6 +32,8 @@ test("the way in asks who it is for, and answers 'for us' if you do nothing", as
 
 test("choosing 'for other people' makes an event whose money is the group's, not one person's", async ({ page }) => {
   await page.goto("/start");
+  // The audience, the type and the headcount all live under More options now.
+  await moreOptions(page);
   await page.getByRole("radio", { name: /For other people/ }).check();
   await page.locator("#name").fill("Xishan year 8 trip");
   await page.locator("#date").fill("2027-03-14");
@@ -51,8 +55,13 @@ test("choosing 'for other people' makes an event whose money is the group's, not
 
 test("an event made the ordinary way still counts per person, and reads in the singular", async ({ page }) => {
   await page.goto("/start");
+  // The audience, the type and the headcount all live under More options now.
+  await moreOptions(page);
   await page.locator("#name").fill("Us lot in the Lakes");
   await page.locator("#date").fill("2027-04-02");
+  // A trip defaults to a weekend now (travel's defaultDays), so the one-day case is asked for rather
+  // than assumed: this test is about the singular reading, not about how long a new trip is.
+  await page.locator("#endDate").fill("2027-04-02");
   await page.locator("#headcount").fill("6");
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page).toHaveURL(/\/e\/[0-9a-f-]{36}/, { timeout: 20_000 });

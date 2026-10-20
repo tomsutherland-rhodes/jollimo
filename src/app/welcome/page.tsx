@@ -181,14 +181,12 @@ export default function Welcome() {
             </div>
             <div className="lg:pt-3">
               <p className="text-lg md:text-xl leading-relaxed text-ink-soft">
-                What it is called. When it is. Who it is for. Roughly how many people. Which kind of
-                thing it is.
+                Give it a name and a start date. You can choose the kind of plan and add the rest when
+                you need it.
               </p>
               <p className="text-ink-soft leading-relaxed mt-5">
-                That is the whole of it. Jollimo lays out the days your dates ask for — the right
-                number of them, empty and ready, because your weekend is not somebody else&rsquo;s
-                example. Would rather be shown one? One tick and the plan arrives filled in from the
-                type&rsquo;s own template. Either way every part of it is yours to change.
+                Jollimo lays out the days for you. Start with an empty plan, or open the optional
+                example if you would rather see one first. Everything is yours to change.
               </p>
               <p className="text-sm text-muted mt-6">
                 A trip, a party, a BBQ and a friend coming to stay are four shapes of the same engine

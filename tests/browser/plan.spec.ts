@@ -33,7 +33,7 @@ test("a day's own words are written on the plan, and they stay", async ({ page }
 });
 
 test("a blank line can be added to a day and filled in without going anywhere", async ({ page }) => {
-  await dayOne(page).locator("form[data-add-block] button").click();
+  await dayOne(page).getByRole("button", { name: "＋ Add a plan" }).click();
 
   // The new block arrives with its fields already open — a block with no name is a block somebody is
   // about to write, so the form is not something to go and find.
@@ -54,7 +54,30 @@ test("a blank line can be added to a day and filled in without going anywhere", 
   const more = card.locator("[data-block-more]");
   await more.locator("summary").click();
   await expect(more.getByLabel("What kind of thing")).toContainText("Something to do");
-  await expect(more.getByLabel("Paid")).toContainText("Once, shared");
+  await expect(more.getByLabel("How to split it")).toContainText("Split this total between everyone");
+});
+
+test("an empty day reads as an invitation to add the first plan, not four empty time buckets", async ({ page }) => {
+  const start = await page.request.post("/api/dev/reset?empty=1");
+  expect(start.ok()).toBe(true);
+
+  // Create the event with its dates, keeping the plan blank.
+  await page.goto("/start");
+  await page.locator("#name").fill("A simple weekend");
+  await page.locator("#date").fill("2026-11-14");
+  await page.locator(".advanced-options > summary").click();
+  await page.locator("#endDate").fill("2026-11-15");
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(page).toHaveURL(/\/e\/[0-9a-f-]{36}/, { timeout: 20_000 });
+
+  const id = page.url().replace(/\/$/, "").split("/").pop();
+  await page.goto(`/e/${id}/board`);
+  const day = dayOne(page);
+  await expect(day.locator("[data-empty-day]")).toContainText("Nothing planned yet.");
+  await expect(day.locator("[data-add-block]")).toContainText("Add a plan");
+  await expect(day.locator('[data-to-slot="morning"]')).toHaveCount(0);
+  await expect(day.locator('[data-to-slot="afternoon"]')).toHaveCount(0);
+  await expect(day.locator('[data-to-slot="evening"]')).toHaveCount(0);
 });
 
 test("the price is changed on the card, where the number is read", async ({ page }) => {

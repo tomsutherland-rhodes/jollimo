@@ -30,7 +30,7 @@ export default async function BudgetPage({ params }: { params: Promise<{ id: str
 
       <div className="pl-change-field">
         <label className="label" htmlFor="target">
-          Target, each
+          Spending target per person
         </label>
         <input
           className="field"
@@ -42,11 +42,12 @@ export default async function BudgetPage({ params }: { params: Promise<{ id: str
           defaultValue={trip.target || ""}
           placeholder="No target"
         />
+        <p className="text-xs text-muted mt-1">Your spending goal for each person.</p>
       </div>
 
       <div className="pl-change-field">
         <label className="label" htmlFor="flights">
-          Flights, each
+          Flight estimate per person
         </label>
         <input
           className="field"
@@ -58,11 +59,12 @@ export default async function BudgetPage({ params }: { params: Promise<{ id: str
           defaultValue={trip.flightsPerPerson || ""}
           placeholder="Nothing yet"
         />
+        <p className="text-xs text-muted mt-1">Optional estimate for each person travelling.</p>
       </div>
 
       <div className="pl-change-field">
         <label className="label" htmlFor="buffer">
-          A day, for the small stuff
+          Extra per person, per day
         </label>
         <input
           className="field"
@@ -74,6 +76,7 @@ export default async function BudgetPage({ params }: { params: Promise<{ id: str
           defaultValue={trip.bufferPerDay || ""}
           placeholder="Nothing yet"
         />
+        <p className="text-xs text-muted mt-1">Optional extra for each person on every day.</p>
       </div>
 
       {/* ONLY WHERE SOMETHING CAN BE SOLD. A trip among friends is a cost being split, and a
@@ -82,7 +85,7 @@ export default async function BudgetPage({ params }: { params: Promise<{ id: str
       {mod?.sellable ? (
         <div className="pl-change-field">
           <label className="label" htmlFor="ticketPrice">
-            A place sells for
+            Ticket price
           </label>
           <input
             className="field"
@@ -111,11 +114,10 @@ export default async function BudgetPage({ params }: { params: Promise<{ id: str
             value="on"
             defaultChecked={trip.pack.budget?.evenSplit === true}
           />
-          Compare each person against an even split
+          Compare each person with an even split
         </label>
         <p className="text-sm text-muted" style={{ marginTop: "0.4rem" }}>
-          Off unless you turn it on. For the plans where even is the agreement — a house split
-          between its residents — and nobody else.
+          Optional. Use this if you expect everyone to pay the same amount.
         </p>
       </div>
 

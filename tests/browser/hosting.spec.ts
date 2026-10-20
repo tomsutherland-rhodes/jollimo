@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { reset } from "./board";
+import { chooseKind, reset } from "./board";
 
 // The fourth event type, created the way a person creates one.
 //
@@ -19,7 +19,7 @@ const TABS = (page: Page) => NAV(page).locator(".pl-nav-links a");
 /** Create a hosting event through /start, and land on it. Returns its id. */
 async function startHosting(page: Page, name: string): Promise<string> {
   await page.goto("/start");
-  await page.getByLabel("What kind of event").selectOption("hosting");
+  await chooseKind(page, "hosting");
   await page.locator("#name").fill(name);
   await page.locator("#date").fill("2026-11-14");
   await page.locator("#headcount").fill("2");
@@ -44,7 +44,7 @@ test("a fourth type is offered by the question, and it is a week without asking"
   await expect(page.getByText("7 days", { exact: false }).first()).toBeVisible();
 
   // The engine's pages, the packing page, and none of the party's.
-  await expect(TABS(page)).toHaveText(["Overview", "Plan", "People", "Budget", "Packing"]);
+  await expect(TABS(page)).toHaveText(["Overview", "Plan", "People", "Budget", "Packing", "Share"]);
   await expect(NAV(page).getByRole("link", { name: "Guests" })).toHaveCount(0);
 });
 

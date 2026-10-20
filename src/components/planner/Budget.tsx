@@ -108,13 +108,13 @@ export function Budget({
         ) : null}
 
         <div className="pl-stat-grid">
-          <StatCard k="Per person" v={trip.money(b.total)} n={`whole ${C.words.thing}`} />
+          <StatCard k={forOthers ? "Each person" : "Per person"} v={trip.money(b.total)} n={`whole ${C.words.thing}`} />
           <StatCard
             k="Per person / day"
             v={trip.money(Math.round(b.total / (trip.totalDays || 1)))}
             n={plural(trip.totalDays, "day")}
           />
-          <StatCard k="Group total" v={trip.money(b.groupTotal)} n={`${b.people} × ${trip.money(b.total)}`} />
+          <StatCard k="Total for everyone" v={trip.money(b.groupTotal)} n={`${b.people} × ${trip.money(b.total)}`} />
           {breakEven ? (
             <StatCard
               k="Break-even"
@@ -179,14 +179,10 @@ export function Budget({
             mode, so it works with no scripts, on a keyboard, and on a pointer that cannot drag. */}
         {numbers ? (
           <details className="pl-change no-print" data-money-numbers>
-            <summary>{trip.target ? "Change the target and the estimates" : "Set a target, and the estimates"}</summary>
+            <summary>{trip.target ? "Change the target and estimates" : "Set a target or add estimates (optional)"}</summary>
             <p className="text-sm text-muted" style={{ margin: "0.6rem 0 0", maxWidth: "46rem" }}>
-              All three numbers are per person and all three are optional. Leave the target empty and this
-              page stops judging: no verdict, no marker on the bars. The flight estimate is counted once for
-              whoever is coming, and the daily pad is added to every day. If this plan has no
-              Flights or Buffer line in its budget, saving adds one, so a figure you type is counted
-              rather than lost. The comparison against an even split is off unless it is asked for —
-              this page says what people pay, and an even split is an agreement, not a default.
+              Optional planning aids: set a per-person target, estimate flights, or add a small daily buffer.
+              Leave anything blank if it does not apply.
             </p>
             {numbers}
           </details>

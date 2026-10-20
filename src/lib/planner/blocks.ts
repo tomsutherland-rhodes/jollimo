@@ -72,14 +72,49 @@ export function isUnowned(block: {
 export function blocksIn(items: readonly TripItem[] | undefined, slot: Slot | null): TripItem[] {
   return (items ?? [])
     .filter((item) => blockSlot(item) === slot)
-    .sort((a, b) => {
+    .map((item, index) => ({ item, index }))
+    .sort((left, right) => {
+      const a = left.item;
+      const b = right.item;
       const at = minutesOf(a.time);
       const bt = minutesOf(b.time);
-      if (at === null && bt === null) return 0;
+      // Exact times first. Untimed/descriptive entries follow in slot order, with source order stable.
+      if (at === null && bt === null) {
+        const part = rowOrder(blockSlot(a)) - rowOrder(blockSlot(b));
+        return part || left.index - right.index;
+      }
       if (at === null) return 1;
       if (bt === null) return -1;
-      return at - bt;
-    });
+      return at - bt || left.index - right.index;
+    })
+    .map(({ item }) => item);
+}
+
+/**
+ * All activities on a day, in the order somebody reads a day: by the part of it, then by the clock.
+ *
+ * PART OF DAY FIRST, because the other way misreads the day: sorting clock times to the top put a 19:00
+ * dinner above a morning note, so the note lost its place and the day read as "two appointments, then
+ * some thoughts". Within a part, an exact time comes before a note with none, and things with neither
+ * keep the order they were written in.
+ *
+ * Anytime sorts first, which is where the board puts it too: the things not tied to a time.
+ */
+export function dayItemsInScheduleOrder(items: readonly TripItem[] | undefined): TripItem[] {
+  return (items ?? [])
+    .map((item, index) => ({ item, index }))
+    .sort((left, right) => {
+      const part = rowOrder(blockSlot(left.item)) - rowOrder(blockSlot(right.item));
+      if (part) return part;
+
+      const aTime = minutesOf(left.item.time);
+      const bTime = minutesOf(right.item.time);
+      if (aTime !== null && bTime !== null) return aTime - bTime || left.index - right.index;
+      if (aTime !== null) return -1;
+      if (bTime !== null) return 1;
+      return left.index - right.index;
+    })
+    .map(({ item }) => item);
 }
 
 /** A stored time as minutes past midnight, or null when it is not one. "after lunch" is not one. */
@@ -318,10 +353,11 @@ function insertAt(items: readonly TripItem[], slot: Slot | null, at?: number): n
 
 /** The slot an exact time falls in, so a block whose time and slot disagree can be pointed at. */
 export function slotForTime(time?: string | null): Slot | null {
-  const match = /^(\d{1,2}):(\d{2})/.exec(String(time ?? "").trim());
+  const match = /^(\d{1,2}):(\d{2})$/.exec(String(time ?? "").trim());
   if (!match) return null;
   const hour = Number(match[1]);
-  if (!Number.isFinite(hour) || hour > 23) return null;
+  const minute = Number(match[2]);
+  if (!Number.isFinite(hour) || !Number.isFinite(minute) || hour > 23 || minute > 59) return null;
   if (hour < 12) return "morning";
   if (hour < 17) return "afternoon";
   return "evening";
@@ -394,6 +430,9 @@ export function withTime(pack: TripPack, ref: BlockRef, raw: string, expectId?: 
   } else {
     block.time = time;
     if (slot) block.slot = slot;
+    // A valid time is the placement, so an old manually chosen slot must not keep the block in
+    // another period. Unreadable descriptive text remains verbatim and leaves its selected slot.
+    else if (/^\d{1,2}:\d{2}$/.test(time)) delete block.slot;
   }
 
   return { ok: true, pack: replaceBlock(pack, ref, block), block, time, slot };

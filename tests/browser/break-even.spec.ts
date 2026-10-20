@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { reset } from "./board";
+import { chooseKind, reset } from "./board";
 
 // The two things taken from the standalone finance module, driven in the app.
 //
@@ -14,7 +14,7 @@ import { reset } from "./board";
 /** Create a party through /start, with the example plan so there is money in it. */
 async function startParty(page: import("@playwright/test").Page, name: string): Promise<string> {
   await page.goto("/start");
-  await page.getByLabel("What kind of event").selectOption("party");
+  await chooseKind(page, "party");
   await page.locator("#name").fill(name);
   await page.locator("#date").fill("2026-08-15");
   await page.locator("#headcount").fill("4");

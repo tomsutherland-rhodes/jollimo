@@ -25,6 +25,29 @@ export async function reset(page: Page): Promise<void> {
 }
 
 /**
+ * Open the create form's "More options".
+ *
+ * The type, the audience, the headcount, the last day and the ticket questions all live inside one
+ * disclosure now — the first glance is a name and a start date — so a spec that needs to choose a type
+ * has to open it first. Idempotent: calling it twice is not two clicks, which matters because a click
+ * on an already-open summary would close it.
+ */
+export async function moreOptions(page: Page): Promise<void> {
+  const details = page.locator(".advanced-options");
+  await expect(details).toBeVisible();
+  if ((await details.getAttribute("open")) === null) {
+    await details.locator("> summary").click();
+  }
+  await expect(page.locator("#module")).toBeVisible();
+}
+
+/** Choose the plan's type, from the disclosure it now lives in. */
+export async function chooseKind(page: Page, kind: string): Promise<void> {
+  await moreOptions(page);
+  await page.getByLabel("What kind of plan?").selectOption(kind);
+}
+
+/**
  * A point in the middle of something, kept inside the window.
  *
  * The clamping is not fussiness: a board is taller than a window, and a mouse event outside it never

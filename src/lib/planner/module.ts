@@ -22,6 +22,15 @@ export const TRAVEL: EventModule = {
   headcount: { placeholder: "3", line: "A visit is usually two or three people; a big trip can be any size." },
   // A trip runs as long as the dates say, so the create form asks it for a range rather than a day.
   spans: true,
+  /**
+   * Three days: a weekend, which is the trip most people make.
+   *
+   * WITHOUT THIS A NEW TRIP WAS ONE DAY. The last-day field now sits under "More options", so an
+   * organiser who types a name and a date and presses start gets a single-day plan and has to find the
+   * dates again to stretch it. Hosting answers this by saying a visit is a week; a trip says three.
+   * A starting point, not a rule — the dates on the plan win the moment they are saved.
+   */
+  defaultDays: 3,
   pages: [
     { key: "overview", label: "Overview", segment: "", rank: 10 },
     { key: "board", label: "Plan", segment: "board", rank: 20 },

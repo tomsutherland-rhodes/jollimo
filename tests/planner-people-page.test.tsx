@@ -116,8 +116,8 @@ describe("the people page", () => {
   it("holds the three cards, in answering order", async () => {
     const shown = await render(PLAN);
     expect(shown.indexOf("Who is coming")).toBeGreaterThan(-1);
-    expect(shown.indexOf("Groups of people")).toBeGreaterThan(shown.indexOf("Who is coming"));
-    expect(shown.indexOf("Who can get in")).toBeGreaterThan(shown.indexOf("Groups of people"));
+    expect(shown.indexOf("Custom cost-sharing groups")).toBeGreaterThan(shown.indexOf("Who is coming"));
+    expect(shown.indexOf("Planners")).toBeGreaterThan(shown.indexOf("Custom cost-sharing groups"));
   });
 
   it("draws the roster with a name and an email on every row", async () => {
@@ -146,7 +146,7 @@ describe("the people page", () => {
     ];
     const shown = await render(PLAN);
     // Sage is on the event, so her row says so and offers nothing — no button naming a form, and no
-    // form for one to name. (The card's own copy says "Put them on the event" whatever happens, so
+    // form for one to name. (The card's own copy says "Add as a planner" whatever happens, so
     // the thing to count is the id, not the words.)
     expect(shown).toContain("On the event");
     expect(shown).not.toContain("put-on-event-");
@@ -213,7 +213,7 @@ describe("the people page", () => {
 
     // All thirteen are drawn, whether or not anybody has taken them: that is what makes a gap
     // visible, and it is the same thing the board says about a block nobody has taken on.
-    expect(shown).toContain("Who’s on what");
+    expect(shown).toContain("Who is looking after what?");
     for (const role of ROLE_LABELS) {
       expect(shown, role).toContain(`data-role="${role}"`);
     }
@@ -274,7 +274,7 @@ describe("the people page", () => {
   it("has no plan cards for an event whose type is not registered", async () => {
     const shown = await render(null, {}, "birthday");
     expect(shown).not.toContain("Who is coming");
-    expect(shown).not.toContain("Groups of people");
-    expect(shown).toContain("Who can get in");
+    expect(shown).not.toContain("Custom cost-sharing groups");
+    expect(shown).toContain("Planners");
   });
 });

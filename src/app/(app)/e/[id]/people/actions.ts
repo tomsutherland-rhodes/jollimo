@@ -59,7 +59,7 @@ export async function setOffice(formData: FormData): Promise<void> {
   const { pack } = await openForEdit(eventId);
 
   await savePlan(eventId, { ...pack, committee: withOffice(committeeOf(pack), key, personId || null) });
-  redirect(`${people(eventId)}#committee`);
+  redirect(`${people(eventId)}?committee=1#committee`);
 }
 
 /** Somebody coopted for a skill. No office, no area of the plan, and a name is required. */
@@ -73,7 +73,7 @@ export async function coopt(formData: FormData): Promise<void> {
     ...pack,
     committee: withCoopted(committeeOf(pack), { id: newId(), name, skill }),
   });
-  redirect(`${people(eventId)}#committee`);
+  redirect(`${people(eventId)}?committee=1#committee`);
 }
 
 /** Taking a coopted member off. By id, because two people can share a name. */
@@ -83,7 +83,7 @@ export async function uncoopt(formData: FormData): Promise<void> {
   const { pack } = await openForEdit(eventId);
 
   await savePlan(eventId, { ...pack, committee: withoutCoopted(committeeOf(pack), id) });
-  redirect(`${people(eventId)}#committee`);
+  redirect(`${people(eventId)}?committee=1#committee`);
 }
 
 /**
@@ -120,7 +120,10 @@ export async function sendInvitation(formData: FormData) {
     invitationLetter({ eventId, eventName: event.name, organiser: sender, to: person.email }),
   );
 
-  redirect(`${people(eventId)}?sent=${result.ok ? "yes" : result.why}`);
+  const details = result.ok
+    ? `&providerStatus=${result.providerStatus}${result.id ? `&providerMessage=${encodeURIComponent(result.id)}` : ""}`
+    : `${result.providerStatus ? `&providerStatus=${result.providerStatus}` : ""}${result.detail ? `&providerDetail=${encodeURIComponent(result.detail)}` : ""}`;
+  redirect(`${people(eventId)}?sent=${result.ok ? "yes" : result.why}${details}`);
 }
 
 /** Take somebody off. Their work on the plan stays; only their way in goes. */
@@ -186,7 +189,10 @@ export async function saveAreas(formData: FormData): Promise<void> {
   // has". Without it a removed area would come back the next time the page loaded, because a record of
   // holders cannot tell a deliberate absence from a gap the app should draw.
   await savePlan(eventId, { ...pack, roles: areasFromForm(formData, pack), rolesModel: "areas-v1" }, {});
-  redirect(`${people(eventId)}#roles`);
+  // `areas=1` because the card the editor lives in is a disclosure now: a hash on its own scrolls to a
+  // closed box, and the person who just saved comes back to what looks like nothing having happened.
+  // The page opens it when asked, which is the only way a closed <details> can be opened from a server.
+  redirect(`${people(eventId)}?areas=1#roles`);
 }
 
 /**

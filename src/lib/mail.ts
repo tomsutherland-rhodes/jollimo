@@ -10,8 +10,15 @@
 // it. The reason words are the ones the page says out loud: not-configured, refused, failed.
 
 export type MailResult =
-  | { ok: true; id?: string }
-  | { ok: false; why: "not-configured" | "refused" | "failed"; detail?: string };
+  | { ok: true; id?: string; providerStatus: number }
+  | { ok: false; why: "not-configured" | "refused" | "failed"; detail?: string; providerStatus?: number };
+
+export type MailDiagnostic = {
+  configured: boolean;
+  endpoint: string | null;
+  fromConfigured: boolean;
+  mode: "provider" | "dev-outbox" | "unconfigured";
+};
 
 /**
  * Whether the app can send at all.
@@ -22,6 +29,22 @@ export type MailResult =
 export function mailReady(): boolean {
   if (process.env.JOLLIMO_DEV_MAIL === "outbox") return true;
   return Boolean(process.env.MAIL_API_KEY?.trim() && process.env.MAIL_FROM?.trim());
+}
+
+/** Safe configuration facts for diagnostics; never returns credential values or recipient data. */
+export function mailDiagnostic(): MailDiagnostic {
+  const outboxMode = process.env.JOLLIMO_DEV_MAIL === "outbox";
+  const keyConfigured = Boolean(process.env.MAIL_API_KEY?.trim());
+  const fromConfigured = Boolean(process.env.MAIL_FROM?.trim());
+  const ready = keyConfigured && fromConfigured;
+  const endpoint = process.env.MAIL_API_URL?.trim() || "https://api.resend.com/emails";
+
+  return {
+    configured: outboxMode || ready,
+    endpoint: outboxMode || !ready ? null : endpoint,
+    fromConfigured,
+    mode: outboxMode ? "dev-outbox" : ready ? "provider" : "unconfigured",
+  };
 }
 
 /**
@@ -35,7 +58,7 @@ function outbox(letter: { to: string; subject: string; text: string }): MailResu
   if (!letter.to?.trim() || !letter.subject?.trim() || !letter.text?.trim()) {
     return { ok: false, why: "refused", detail: "an empty letter" };
   }
-  return { ok: true, id: "dev-outbox" };
+  return { ok: true, id: "dev-outbox", providerStatus: 200 };
 }
 
 /** Send one letter, and say what happened. */
@@ -61,11 +84,11 @@ export async function sendMail(letter: { to: string; subject: string; text: stri
     if (!res.ok) {
       // The status, never the key and never the body: a 401 usually means the key is wrong, 422 that the
       // from-address is not verified, 429 that somebody has been busy. The number is enough to act on.
-      return { ok: false, why: "refused", detail: `the provider answered ${res.status}` };
+      return { ok: false, why: "refused", detail: `the provider answered ${res.status}`, providerStatus: res.status };
     }
 
     const body = (await res.json().catch(() => ({}))) as { id?: string };
-    return { ok: true, id: body.id };
+    return { ok: true, id: body.id, providerStatus: res.status };
   } catch {
     return { ok: false, why: "failed", detail: "the provider could not be reached" };
   }

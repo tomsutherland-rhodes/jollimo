@@ -296,11 +296,13 @@ describe("the budget", () => {
 /* ----------------------------------------------------------------- what's next */
 
 describe("what's next, on a plan that has not got going yet", () => {
-  const up = (over: { named?: boolean; priced?: boolean; shared?: boolean }) =>
+  const up = (over: { hasPlan?: boolean; named?: boolean; priced?: boolean; shared?: boolean }) =>
     txt(
       renderToStaticMarkup(
         <NextUp
           eventId="e1"
+          eventName="A weekend away"
+          hasPlan={over.hasPlan ?? false}
           named={over.named ?? true}
           priced={over.priced ?? true}
           shared={over.shared ?? true}
@@ -308,27 +310,36 @@ describe("what's next, on a plan that has not got going yet", () => {
       ),
     );
 
-  it("says nothing when everything is done", () => {
-    expect(up({})).toBe("");
+  it("says nothing at all once the plan has a thing, a person, a price and somebody else in", () => {
+    // It is an orientation for a plan that has not got going, so a plan that has is not told again.
+    // This panel used to render for ever, which made every finished event look unfinished.
+    expect(up({ hasPlan: true })).toBe("");
+    // A plan with blocks but no people, no prices and nobody else still gets it.
+    expect(up({ hasPlan: true, named: false, priced: false, shared: false })).toContain("Make your plan");
   });
 
   it("names the remaining things, each where it is done", () => {
-    const shown = up({ named: false, priced: false, shared: false });
-    expect(shown).toContain("3 things, when you are ready");
-    expect(shown).toContain("Name who is coming");
-    expect(shown).toContain("Put a price on something");
-    expect(shown).toContain("Let the others in");
+    const shown = up({ hasPlan: false, named: false, priced: false, shared: false });
+    expect(shown).toContain("Make your plan");
+    expect(shown).toContain("Name the people coming");
+    expect(shown).toContain("Add the first thing you will do");
+    expect(shown).toContain("Share it with someone");
     expect(shown).toContain("/e/e1/people#who");
     expect(shown).toContain("/e/e1/board");
-    expect(shown).toContain("/e/e1/people");
+    expect(shown).toContain("/e/e1/share");
   });
 
   it("shows only what is left", () => {
-    const shown = up({ shared: false });
-    expect(shown).toContain("One thing, when you are ready");
-    expect(shown).not.toContain("Name who is coming");
-    expect(shown).not.toContain("Put a price on something");
-    expect(shown).toContain("Let the others in");
+    const shown = up({ hasPlan: true, shared: false });
+    expect(shown).toContain("Share it with someone");
+    expect(shown).toContain("Keep shaping the plan");
+  });
+
+  it("says the first step differently once there is something on the plan", () => {
+    // The label used to follow `priced`, so a plan full of unpriced activities was told to add the
+    // first thing it does. Activity, not money, is what makes a plan started.
+    expect(up({ hasPlan: false })).toContain("Add the first thing you will do");
+    expect(up({ hasPlan: true, shared: false })).toContain("Keep shaping the plan");
   });
 
   it("asks for three things at most, and never for an agreement", () => {
@@ -336,7 +347,7 @@ describe("what's next, on a plan that has not got going yet", () => {
     // about anybody agreeing to anything. The itinerary is readable whenever, so there is no gate
     // for the banner to chase and no fourth step.
     const shown = up({ shared: false });
-    expect(shown).toContain("One thing, when you are ready");
+    expect(shown).toContain("Share it with someone");
     expect(shown).not.toContain("Get everybody to agree");
     expect(shown.toLowerCase()).not.toContain("agree");
   });
@@ -367,9 +378,17 @@ describe("the itinerary", () => {
     expect(html).toContain("Sintra");
   });
 
-  it("marks a free stop as free rather than as a price of nothing", () => {
+  it("marks an explicit zero price as free, but omits an unset price", () => {
     expect(html).toContain("is-free");
     expect(html).toContain("free");
+
+    const noPrice = buildTrip({
+      ...MINIMAL,
+      days: [{ ...MINIMAL.days[0], items: [{ label: "Unpriced", kind: "activity" }] }],
+    });
+    const noPriceHtml = txt(renderToStaticMarkup(<Itinerary trip={noPrice} />));
+    expect(noPriceHtml).toContain("Unpriced");
+    expect(noPriceHtml).not.toContain("is-free");
   });
 
   it("totals each day and offers the print controls", () => {
@@ -441,6 +460,8 @@ describe("the event tabs", () => {
     // totally. The tab went with it, and the old address redirects to the plan (see
     // src/app/(app)/e/[id]/edit/page.tsx).
     expect(raw).not.toContain(`/e/${event.id}/edit`);
+    expect(raw).toContain(`/e/${event.id}/share`);
+    expect(raw).toContain(">Share</a>");
   });
 
   it("marks where you are, once", () => {

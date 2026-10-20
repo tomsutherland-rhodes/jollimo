@@ -26,11 +26,16 @@ export function planIsPriced(pack: {
 
 export function NextUp({
   eventId,
+  eventName,
+  hasPlan,
   named,
   priced,
   shared,
 }: {
   eventId: string;
+  eventName: string;
+  /** Anything at all on the plan — a block or a bed. Says which first step a person is on. */
+  hasPlan: boolean;
   /** The roster is named, rather than a headcount of anonymous slots. */
   named: boolean;
   /** Something on the plan has a price. */
@@ -38,47 +43,24 @@ export function NextUp({
   /** Somebody else can get in. */
   shared: boolean;
 }) {
-  if (named && priced && shared) return null;
-
-  const steps: { done: boolean; link: string; strong: string; rest: string }[] = [
-    {
-      done: named,
-      link: `/e/${eventId}/people#who`,
-      strong: "Name who is coming.",
-      rest: " Every shared cost divides between them.",
-    },
-    {
-      done: priced,
-      link: `/e/${eventId}/board`,
-      strong: "Put a price on something.",
-      rest: " Any block, any day — the money page follows.",
-    },
-    {
-      done: shared,
-      link: `/e/${eventId}/people`,
-      strong: "Let the others in.",
-      rest: " The link and the square code are on the People page.",
-    },
-  ];
-
-  const left = steps.filter((step) => !step.done);
+  // NOTHING TO SAY ONCE THE PLAN IS GOING. It used to render for ever, which put a "Make your plan"
+  // panel on a finished plan and made every finished event look unfinished. The three facts it is
+  // derived from are the same three as before, so it still disappears without anything being stored
+  // or dismissed.
+  if (hasPlan && named && priced && shared) return null;
 
   return (
     <div className="pl-wrap no-print" style={{ paddingTop: "1.8rem" }}>
-      <section className="card" style={{ borderColor: "var(--color-accent)" }}>
-        <h2 className="display-md text-2xl mb-3">
-          {left.length === 1 ? "One thing, when you are ready" : `${left.length} things, when you are ready`}
-        </h2>
-        <ul className="flex flex-col gap-2">
-          {left.map((step) => (
-            <li key={step.strong} style={{ lineHeight: 1.5 }}>
-              <Link href={step.link} style={{ fontWeight: 650 }}>
-                {step.strong}
-              </Link>
-              {step.rest}
-            </li>
-          ))}
-        </ul>
+      <section className="card" style={{ borderColor: "var(--color-accent)" }} data-next-steps>
+        <h2 className="display-md text-2xl mb-2">Make your plan</h2>
+        <p className="text-sm text-muted mb-3">Start with what you know. Add people and costs when they help.</p>
+        <ol className="flex flex-col gap-2" style={{ paddingLeft: "1.25rem", marginBottom: 0 }}>
+          <li><Link href={`/e/${eventId}/board`} style={{ fontWeight: 650 }}>{hasPlan ? "Keep shaping the plan" : "Add the first thing you will do"}</Link></li>
+          <li><Link href={`/e/${eventId}/people#who`} style={{ fontWeight: 650 }}>{named ? "Review who is coming" : "Name the people coming"}</Link></li>
+          <li><Link href={`/e/${eventId}/budget`} style={{ fontWeight: 650 }}>See what it will cost</Link></li>
+          <li><Link href={`/e/${eventId}/share`} style={{ fontWeight: 650 }}>{shared ? "Manage who can join" : "Share it with someone"}</Link></li>
+        </ol>
+        <p className="text-xs text-muted mt-3 mb-0">{eventName} is yours to change at any time.</p>
       </section>
     </div>
   );

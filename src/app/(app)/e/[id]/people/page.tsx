@@ -48,10 +48,10 @@ export default async function PeoplePage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ invited?: string; err?: string; sent?: string }>;
+  searchParams: Promise<{ invited?: string; err?: string; sent?: string; areas?: string; committee?: string; providerStatus?: string; providerMessage?: string; providerDetail?: string }>;
 }) {
   const { id } = await params;
-  const { invited, err, sent } = await searchParams;
+  const { invited, err, sent, areas, committee: committeeOpen, providerStatus, providerMessage, providerDetail } = await searchParams;
 
   const { event } = await openEvent(id);
   const mod = moduleFor(event.module);
@@ -99,7 +99,7 @@ export default async function PeoplePage({
   // What a send came back as, in the words the action's result justifies. `sent` is the query the action
   // redirects with, so this is the page answering rather than a second story about what happened.
   const SENT_WORDS: Record<string, string> = {
-    yes: "The invitation went. It carries no sign-in link — they sign in with the address it was sent to.",
+    yes: "The email provider accepted the invitation request. Ask them to check their inbox and spam folder; provider acceptance does not guarantee delivery.",
     "not-configured": "Mail is not set up on this deployment, so nothing was sent.",
     refused: "The mail provider refused it — usually a key or a from-address. Nothing was sent.",
     failed: "The mail provider could not be reached, so nothing was sent.",
@@ -116,18 +116,33 @@ export default async function PeoplePage({
         <h1 className="display text-5xl md:text-6xl mb-4">The people</h1>
         <p className="text-lg text-ink-soft mb-3" style={{ maxWidth: "38rem" }}>
           {plan
-            ? "Who is coming, how the money groups them, and who can get in. Everybody who can get in can see the whole plan and change anything on it — there is no half-way version of being on this list."
-            : "Who can get in. Everybody on this list can see the whole plan and change anything on it — there is no half-way version of being on it."}
+            ? "Add the people sharing this event. Shared costs are split between them. Invite someone to help plan from Share."
+            : "Invite someone to help plan. They will be able to see and change the whole event."}
         </p>
 
         {sent ? (
-          <p
-            className={sent === "yes" ? "text-sm text-accent mb-4" : "text-sm text-late mb-4"}
-            data-sent={sent}
-            role="status"
-          >
-            {SENT_WORDS[sent] ?? "The invitation could not be sent."}
-          </p>
+          <>
+            <p
+              className={sent === "yes" ? "text-sm text-accent mb-2" : "text-sm text-late mb-2"}
+              data-sent={sent}
+              role="status"
+            >
+              {SENT_WORDS[sent] ?? "The invitation could not be sent."}
+            </p>
+            {/* THE PROVIDER BELONGS UNDER A SUMMARY, not in the sentence a person reads. "HTTP 422" is
+                the thing that tells an organiser to check the key or the from-address, and it is noise
+                to everybody else — so it is one press away rather than in the way. */}
+            {providerStatus || providerDetail ? (
+              <details className="text-sm text-muted mb-4" data-sent-detail>
+                <summary style={{ cursor: "pointer" }}>Delivery details</summary>
+                <p className="mt-1">
+                  {providerStatus ? `The email provider answered HTTP ${providerStatus}.` : null}
+                  {providerMessage ? ` Message ${providerMessage}.` : null}
+                  {providerDetail ? ` ${providerDetail}.` : null}
+                </p>
+              </details>
+            ) : null}
+          </>
         ) : null}
 
         {justAdded ? (
@@ -169,8 +184,8 @@ export default async function PeoplePage({
             <h2 className="display-md text-2xl mb-1">Who is coming</h2>
             <p className="text-sm text-muted mb-4">
               {roster.length === 0
-                ? "Nobody yet. Add somebody, and every shared cost is divided between them."
-                : `${roster.length} ${roster.length === 1 ? "person" : "people"}. A shared cost is divided between them, and a line can be for only some of them.`}
+                ? "Add the people taking part. Any shared costs will be divided between them."
+                : `${roster.length} ${roster.length === 1 ? "person" : "people"} sharing costs. A cost can include only some of them if needed.`}
             </p>
 
             <form action={saveRoster} className="flex flex-col gap-3">
@@ -205,8 +220,8 @@ export default async function PeoplePage({
                       aria-label={`Person ${i + 1}, email`}
                     />
                     {bridgeable.has(person.id) ? (
-                      <button className="btn btn-sm" type="submit" form={putOnEventForm(person.id)}>
-                        Put them on the event
+                    <button className="btn btn-sm" type="submit" form={putOnEventForm(person.id)}>
+                        Add as a planner
                       </button>
                     ) : null}
                     {onEvent ? <span className="pl-badge pl-badge-accent">On the event</span> : null}
@@ -324,14 +339,17 @@ export default async function PeoplePage({
                 </button>
               </div>
 
-              <p className="text-sm text-muted">
+              <details className="text-sm text-muted mt-4">
+                <summary style={{ cursor: "pointer" }}>Advanced people settings</summary>
+                <p className="mt-2">
                 Taking somebody off takes them out of every group, every line they were on and whatever
                 they were on an area for, rather than leaving their name against work nobody is doing.
                 An email on a row is optional — it is what the{" "}
-                <strong>Put them on the event</strong> button needs, and nothing else reads it. The
+                <strong>Add as a planner</strong> button needs, and nothing else reads it. The
                 two boxes under each name are what that person is on: one of the app&rsquo;s own
                 words, or an area in your own words, and both are saved by the same press as the name.
-              </p>
+                </p>
+              </details>
             </form>
 
             {/* THE ROW'S OWN FORM FOR THE ONE PRESS THAT BELONGS TO A SINGLE ROW.
@@ -368,12 +386,16 @@ export default async function PeoplePage({
             are the ones that go wrong — and "Nobody looking after it yet" is the same thing the board
             already says about a block nobody has taken on. */}
         {plan ? (
-          <section className="card mb-8" id="roles">
-            <h2 className="display-md text-2xl mb-1">Who&rsquo;s on what</h2>
+          // OPEN WHEN ASKED. The areas editor lives in here, and a save of it redirects back with
+          // ?areas=1: without that, the person who just renamed an area comes back to a closed box and
+          // cannot tell whether anything happened.
+          <details className="card mb-8" id="roles" open={areas === "1"}>
+            <summary className="display-md text-2xl" style={{ cursor: "pointer" }}>Who is looking after what?</summary>
+            <div className="mt-3">
             <p className="text-sm text-muted mb-4">
               {roster.length === 0
-                ? "Add somebody above, and this is where they are put on an area."
-                : "One person to an area, for the whole event — the person to ask. A person can be on more than one, and the things inside an area are looked after one at a time on the plan. Nobody has to be on anything."}
+                ? "Add people above first. Then you can say who is handling each area."
+                : "Choose someone to be the contact for an area. This is optional; individual plan items can have their own person too."}
             </p>
 
             {roleHolders.length ? (
@@ -458,18 +480,18 @@ export default async function PeoplePage({
               any block on the plan can have somebody looking after it, and that is the pair of hands
               for one thing rather than the person answerable for an area.
             </p>
-          </section>
+            </div>
+          </details>
         ) : null}
 
         {/* Groups of people — custom configurations of the roster, whose lines on the money page
             add up to a budget of their own. Only a plan that names its people can have groups. */}
         {plan && planOwnsRoster ? (
-          <section className="card mb-8" id="groups">
-            <h2 className="display-md text-2xl mb-1">Groups of people</h2>
+          <details className="card mb-8" id="groups">
+            <summary className="display-md text-2xl" style={{ cursor: "pointer" }}>Custom cost-sharing groups</summary>
+            <div className="mt-3">
             <p className="text-sm text-muted mb-4">
-              A named set of people — a couple, a room, the ones who travelled. On the money page,
-              their lines add up to a budget of their own, combined. A person can be in more than
-              one group.
+              Optional: make a named group, such as a room or a couple, to see their costs together on the money page.
             </p>
 
             {err === "group" ? (
@@ -541,12 +563,13 @@ export default async function PeoplePage({
                 </button>
               </div>
             </form>
-          </section>
+            </div>
+          </details>
         ) : null}
 
         {/* Who can get in. */}
         <section className="card">
-          <h2 className="display-md text-2xl mb-4">Who can get in</h2>
+            <h2 className="display-md text-2xl mb-4">Planners</h2>
 
           <ul className="flex flex-col gap-3">
             {owner ? (
@@ -570,8 +593,8 @@ export default async function PeoplePage({
                     <form action={sendInvitation}>
                       <input type="hidden" name="eventId" value={event.id} />
                       <input type="hidden" name="personId" value={person.id} />
-                      <button className="btn btn-sm" type="submit">
-                        Send the invitation
+                  <button className="btn btn-sm" type="submit">
+                    Resend email invitation
                       </button>
                     </form>
                   ) : null}
@@ -592,7 +615,7 @@ export default async function PeoplePage({
           </ul>
 
           <div className="rule-top mt-6 pt-6">
-            <h3 className="display-md text-2xl mb-2">Add somebody</h3>
+            <h3 className="display-md text-2xl mb-2">Add a planner</h3>
             <p className="text-ink-soft mb-4" style={{ maxWidth: "38rem" }}>
               They do not need an account made by you: type the address they will use and the whole
               plan is theirs the moment they sign in with it.{" "}
@@ -645,11 +668,11 @@ export default async function PeoplePage({
 
             One person holds one office (withOffice empties the other seat), because the characteristic
             failure of a small committee is the treasurer also being the chairman and nobody noticing. */}
-        <section className="card mt-6" id="committee">
-          <h2 className="display-md text-2xl mb-1">The committee</h2>
+        <details className="card mt-6" id="committee" open={committeeOpen === "1"}>
+          <summary className="display-md text-2xl" style={{ cursor: "pointer" }}>Committee (optional)</summary>
+          <div className="mt-3">
           <p className="text-sm text-muted mb-4" style={{ maxWidth: "40rem" }}>
-            Five officers, and whoever was coopted for a skill. An office is who answers for the event as a
-            whole; the areas above are who answers for a job. One person holds one office.
+            Assign event-wide roles if you need them. Most plans can leave this section alone.
           </p>
 
           <div className="flex flex-col gap-3">
@@ -723,7 +746,8 @@ export default async function PeoplePage({
               </button>
             </form>
           </div>
-        </section>
+          </div>
+        </details>
       </div>
     </>
   );

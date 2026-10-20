@@ -559,29 +559,65 @@ function DayColumn({
       <form action={addBlock} className="pl-block-move" data-add-block>
         <input type="hidden" name="eventId" value={eventId} />
         <input type="hidden" name="day" value={index} />
-        <button className="btn btn-sm" type="submit" style={{ minHeight: 40 }}>
-          Add a thing
+        <button className="btn btn-sm btn-accent" type="submit" style={{ minHeight: 44 }}>
+          ＋ Add a plan
         </button>
       </form>
 
-      <div className="pl-board-rows">
+      <div className="pl-board-rows" data-day-plan>
         {ROWS.map((slot) => {
           const row = blocksIn(items, slot);
           const rowCost = row.reduce((sum, item) => sum + itemCost(item, scope), 0);
+
+          // Keep the plan quiet while it is being started. Four empty buckets read like four jobs to
+          // fill in; until a day has an actual timed block, present one plain list instead. The row
+          // model is still there for drag-and-drop and explicit moves once the organiser uses it.
+          if (items.length === 0) {
+            if (slot !== null) return null;
+
+            return (
+              <DroppableRow key="anytime" toDay={index} toSlot={null} label={`Day ${index + 1}`}>
+                <div className="pl-day-plan-empty" data-empty-day>
+                  <p>Nothing planned yet.</p>
+                  <span>Add the first thing you want to do.</span>
+                </div>
+              </DroppableRow>
+            );
+          }
+
+          const plainList = slot === null && items.every((item) => !blockSlot(item));
+
+          // AN EMPTY PERIOD IS STILL A PLACE TO DROP SOMETHING. The head and the "Nothing yet" line are
+          // what made four empty boxes read as four jobs to fill in, so those are gone — but the row
+          // itself stays, as a thin line that is only visible while something is being dragged onto it.
+          // Removing it entirely (as this did for one revision) meant a block could not be dragged into
+          // the evening of a day that had no evening yet, which is the ordinary way of arranging a day.
+          if (row.length === 0) {
+            return (
+              <DroppableRow
+                key={slot ?? "anytime"}
+                toDay={index}
+                toSlot={slot}
+                label={`Day ${index + 1}, ${rowName(slot).toLowerCase()}`}
+              >
+                <div className="pl-row-dropline" aria-hidden="true" />
+              </DroppableRow>
+            );
+          }
 
           return (
             <DroppableRow
               key={slot ?? "anytime"}
               toDay={index}
               toSlot={slot}
-              label={`Day ${index + 1}, ${rowName(slot).toLowerCase()}`}
+              label={plainList ? `Day ${index + 1}` : `Day ${index + 1}, ${rowName(slot).toLowerCase()}`}
             >
-              <div className="pl-row-head">
-                <span>{rowName(slot)}</span>
-                <span>{rowCost ? trip.money(rowCost) : row.length ? "free" : ""}</span>
-              </div>
-
-              {row.length === 0 ? <p className="pl-row-empty">Nothing yet.</p> : null}
+              {plainList ? null : (
+                <div className="pl-row-head">
+                  <span>{rowName(slot)}</span>
+                  <span>{rowCost ? trip.money(rowCost) : "free"}</span>
+                </div>
+              )}
 
               {row.map((block) => (
                 <DraggableBlock
@@ -702,7 +738,7 @@ function BlockCard({
               </div>
               <div style={{ flex: "0 0 11rem" }}>
                 <label className="label" htmlFor={`money-basis-${where}`}>
-                  How it is paid
+                  How to split it
                 </label>
                 <select
                   className="field"
@@ -711,15 +747,15 @@ function BlockCard({
                   defaultValue={block.basis ?? "each"}
                   style={{ minHeight: 40 }}
                 >
-                  <option value="each">Each of you</option>
-                  <option value="once">Once between you</option>
+                  <option value="each">Each person pays this amount</option>
+                  <option value="once">Split this total between everyone</option>
                 </select>
               </div>
               <button className="btn btn-sm btn-accent" type="submit" style={{ minHeight: 40 }}>
                 Save
               </button>
               <p className="text-sm text-muted" style={{ flex: "1 1 15rem", margin: 0 }}>
-                The whole amount, before it is divided. The card shows what it comes to each.
+                Enter the total. The card shows what each person pays.
               </p>
             </form>
           </details>
@@ -754,21 +790,27 @@ function BlockCard({
                 <label className="label" htmlFor={`time-${where}`}>
                   When it is
                 </label>
+                {/* A TEXT BOX, NOT type="time". A clock input cannot hold words, and the plan is allowed
+                    to: "after lunch" is a real answer, the model keeps it, and the row stays where it
+                    was. A time input renders that value EMPTY and posts nothing, which erased the words
+                    on the next save of the day — silent data loss on the ordinary path. Typing 09:30
+                    still moves the row; typing a sentence leaves it alone. */}
                 <input
                   className="field"
                   id={`time-${where}`}
                   name="time"
                   defaultValue={time}
                   placeholder="09:30"
+                  aria-describedby={`time-help-${where}`}
                   style={{ minHeight: 40 }}
                 />
               </div>
               <button className="btn btn-sm btn-accent" type="submit" style={{ minHeight: 40 }}>
                 Set the time
               </button>
-              <p className="text-sm text-muted" style={{ flex: "1 1 14rem", margin: 0 }}>
-                The row follows the time: before noon is the morning, before five the afternoon, after
-                that the evening. Clear it and the block goes to Anytime.
+              <p id={`time-help-${where}`} className="text-sm text-muted" style={{ flex: "1 1 14rem", margin: 0 }}>
+                A time moves the item into that part of the day: before noon is morning, before five the
+                afternoon, after that the evening. Words are fine too — clear it to put it in Anytime.
               </p>
             </form>
           </details>
@@ -912,11 +954,11 @@ function BlockCard({
                 </div>
                 <div style={{ flex: "0 0 9rem" }}>
                   <label className="label" htmlFor={`basis-${where}`}>
-                    Paid
+                    How to split it
                   </label>
                   <select className="field" id={`basis-${where}`} name="basis" defaultValue={block.basis ?? "each"}>
-                    <option value="each">By each</option>
-                    <option value="once">Once, shared</option>
+                    <option value="each">Each person pays this amount</option>
+                    <option value="once">Split this total between everyone</option>
                   </select>
                 </div>
                 <div style={{ flex: "0 0 8rem" }}>

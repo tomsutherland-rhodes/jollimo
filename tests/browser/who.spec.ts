@@ -100,7 +100,7 @@ async function expectRoster(page: Page, names: string[]): Promise<void> {
 }
 
 const accessCard = (page: Page) =>
-  page.locator("section.card").filter({ has: page.getByRole("heading", { name: "Who can get in" }) });
+  page.locator("section.card").filter({ has: page.getByRole("heading", { name: "Planners" }) });
 
 test("a roster row's Remove takes that person off, and only that person", async ({ page }) => {
   await page.goto(PEOPLE);
@@ -138,7 +138,7 @@ test("a roster row's own press puts that person on the event, and leaves the ros
 
   // Tom is the one row with an address that is not on the event yet, which is the one row the bridge
   // is offered for — and so the one row with a form of its own behind its button.
-  const put = page.getByRole("button", { name: "Put them on the event" });
+  const put = page.getByRole("button", { name: "Add as a planner" });
   await expect(put).toHaveCount(1);
 
   await put.click();
@@ -171,7 +171,7 @@ test("with JavaScript off, the same press still puts them on the event", async (
   // The button owns a form rather than carrying the row itself, so this path is the browser's own
   // form submission and has no React in it at all — which is the point of the shape: a press that
   // only works once a script has hydrated is a press that does nothing on a bad connection.
-  await page.getByRole("button", { name: "Put them on the event" }).click();
+  await page.getByRole("button", { name: "Add as a planner" }).click();
 
   await expect(page.getByRole("heading", { name: /^Tom is on the event/ })).toBeVisible();
   await expectRoster(page, ["Sage", "Tom", "Dev", "Ada"]);
@@ -200,12 +200,14 @@ test("an invitation can be sent, and the page says what happened", async ({ page
   // letter that landed in a spam folder is not rare and nothing in it expires. (Scoped to his row: the
   // fixture already has one member waiting, so "the page has one send button" would be a fixture fact.)
   const samsRow = page.locator("li", { hasText: "sam@example.com" });
-  await expect(samsRow.getByRole("button", { name: "Send the invitation" })).toHaveCount(1);
+  await expect(samsRow.getByRole("button", { name: "Resend email invitation" })).toHaveCount(1);
 });
 
 test("a committee seat can be filled, and one person holds one office", async ({ page }) => {
   await page.goto(PEOPLE);
 
+  // The committee is optional, so its card is a disclosure: open it before reading a seat.
+  await page.locator("#committee > summary").click();
   const committeeCard = page.locator("#committee");
   await expect(committeeCard).toBeVisible();
   // Five seats, all empty, waiting for the people the roster names.
@@ -233,6 +235,8 @@ test("a committee seat can be filled, and one person holds one office", async ({
 test("somebody can be coopted for a skill, and taken off again", async ({ page }) => {
   await page.goto(PEOPLE);
 
+  // The committee is optional, so its card is a disclosure: open it before reading a seat.
+  await page.locator("#committee > summary").click();
   await page.getByLabel("Their name").fill("Sam");
   await page.getByLabel("What for").fill("Sound and lighting");
   await page.getByRole("button", { name: "Coopt them" }).click();
@@ -244,5 +248,4 @@ test("somebody can be coopted for a skill, and taken off again", async ({ page }
   await page.getByRole("button", { name: "Take them off" }).click();
   await expect(page.locator("#committee")).not.toContainText("Sound and lighting");
 });
-
 

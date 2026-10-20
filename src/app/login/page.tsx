@@ -2,8 +2,10 @@ import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { getSession, supabaseServer } from "@/lib/auth";
-import { emailRedirectUrl, safeNext } from "@/lib/url";
+import { getSession } from "@/lib/auth";
+import { mailDiagnostic } from "@/lib/mail";
+import { safeNext } from "@/lib/url";
+import { requestSignInEmail } from "@/lib/signin-email";
 import { Why } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +21,8 @@ const MESSAGES: Record<string, string> = {
   link: "That link was not complete. Send yourself another one.",
   otp_expired: "That link has expired, or it has already been used once. A link works once, and they do not last for ever.",
   access_denied: "That link was refused. Send yourself a new one.",
+  over_email_send_rate_limit: "Jollimo could not request a sign-in email right now. Please wait a little and try again.",
+  provider_unavailable: "Jollimo could not reach its sign-in email service. Please try again later or ask the organiser for help.",
 };
 
 async function sendLink(formData: FormData) {
@@ -33,35 +37,31 @@ async function sendLink(formData: FormData) {
     const jar = await cookies();
     jar.set("jollimo_next", next, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 });
   }
-  const sb = await supabaseServer();
-  const { error } = await sb.auth.signInWithOtp({
-    email,
-    // The address, exactly — see emailRedirectUrl(). Nothing may be appended to it, and the journey
-    // to finding that out is recorded there.
-    options: { emailRedirectTo: emailRedirectUrl() },
-  });
-  if (error) redirect(`/login?err=${encodeURIComponent(error.message)}&next=${encodeURIComponent(next)}`);
-  redirect(`/login?sent=${encodeURIComponent(email)}`);
+  const result = await requestSignInEmail(email);
+  if (!result.ok) redirect(`/login?err=${encodeURIComponent(result.code)}&next=${encodeURIComponent(next)}&diag=1`);
+  redirect(`/login?sent=${encodeURIComponent(email)}&next=${encodeURIComponent(next)}&diag=1`);
 }
 
-export default async function Login({ searchParams }: { searchParams: Promise<{ sent?: string; err?: string; next?: string }> }) {
-  const { sent, err, next } = await searchParams;
+export default async function Login({ searchParams }: { searchParams: Promise<{ sent?: string; err?: string; next?: string; diag?: string }> }) {
+  const { sent, err, next, diag } = await searchParams;
   const safe = safeNext(next);
   const session = await getSession();
   if (session) redirect(safe);
+  const delivery = diag === "1" ? mailDiagnostic() : null;
   return (
     <main className="min-h-screen px-6 md:px-20 py-16 max-w-6xl mx-auto w-full"><div className="max-w-xl">
       <Logo />
       <h1 className="display text-5xl md:text-6xl mt-16 mb-6">Sign in</h1>
       {sent ? (
         <div className="flex flex-col gap-3">
-          <p className="text-2xl leading-relaxed">Now open your email. Press the link in the one from Jollimo.</p>
+          <p className="text-2xl leading-relaxed">Jollimo accepted the sign-in request. Check your email for the link.</p>
           <p className="text-lg text-ink-soft">Sent to {sent}. <Link href={`/login?next=${encodeURIComponent(safe)}`}>Wrong address?</Link></p>
-          <Why label="Nothing arrived?">Wait two minutes. Look in junk or spam. Still nothing? Go back and type the address again, slowly.</Why>
+          <Why label="Nothing arrived?">Wait two minutes. Look in junk or spam. Still nothing? Go back and type the address again, slowly. If this is an invited planner, ask the organiser to check the invitation&apos;s delivery status and try sending it again.</Why>
         </div>
       ) : (
         <form action={sendLink} className="flex flex-col gap-3">
           <input type="hidden" name="next" value={safe} />
+          <input type="hidden" name="diag" value="1" />
           <label className="label text-base" htmlFor="email">Type your email address</label>
           <input id="email" name="email" type="email" required className="field text-xl py-4" autoComplete="email" placeholder="you@example.com" autoFocus />
           {err ? (
@@ -74,8 +74,20 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           ) : null}
           <button className="btn btn-solid text-lg px-6 py-4 self-start" type="submit">Send me the link</button>
           <Why label="No password?">Jollimo emails you a link. Press it and you are in. Nothing to make up or remember.</Why>
-        </form>
+      </form>
       )}
+
+      {delivery ? (
+        <details className="mt-6 text-sm text-muted" data-mail-diagnostic>
+          <summary style={{ cursor: "pointer" }}>Email delivery diagnostics</summary>
+          <p className="mt-2" data-mail-mode={delivery.mode}>
+            Delivery mode: {delivery.mode}. Sender configured: {delivery.fromConfigured ? "yes" : "no"}.
+            {delivery.endpoint ? ` Provider endpoint: ${delivery.endpoint}.` : ""}
+            {sent ? " Supabase accepted the sign-in request; this does not confirm inbox delivery." : ""}
+          </p>
+          {err ? <p>Sign-in request error code: <code>{err}</code>.</p> : null}
+        </details>
+      ) : null}
 
       {/* The one thing somebody can look at without an account. A sign-in box is a wall to a person who
           has not decided yet, and the app is at its most convincing when you can see a plan. */}

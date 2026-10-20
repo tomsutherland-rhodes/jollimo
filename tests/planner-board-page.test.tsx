@@ -123,14 +123,31 @@ async function render(search = "", data: unknown = PLAN, extra: Record<string, u
 }
 
 describe("the board", () => {
-  it("draws a column per day, with the four rows of a day in every one", async () => {
+  it("draws a column per day, with a row for every period of it", async () => {
     const shown = await render();
     expect(shown).toContain("Day 1");
     expect(shown).toContain("Day 2");
     expect(shown).toContain("Christmas Eve");
-    // Two days, four rows each, plus the tray — which is a drop target too.
-    expect(shown.match(/class="pl-row"/g)?.length).toBe(9);
+    // EVERY PERIOD IS A ROW, because every period is somewhere a block can be dropped. What an empty
+    // period does not carry is a heading or a "Nothing yet": it is a line, and words appear only where
+    // something sits on it. The tray keeps its own row.
+    expect(shown.match(/class="pl-row"/g)?.length).toBeGreaterThanOrEqual(4);
+    expect(shown).toContain(">Morning</span>");
+    expect(shown).toContain(">Afternoon</span>");
     expect(shown).toContain('data-to-day="pool"');
+    expect(shown).toContain("pl-row-dropline");
+  });
+
+  it("gives an empty day one plain prompt and an obvious add action", async () => {
+    const blank = { ...PLAN, days: [{ city: "Shanghai", title: "Saturday", items: [] }] };
+    const shown = await render("", blank);
+    expect(shown).toContain("Nothing planned yet.");
+    expect(shown).toContain("Add the first thing you want to do.");
+    expect(shown).toContain("＋ Add a plan");
+    expect(shown.match(/class="pl-row"/g)?.length).toBe(2); // tray plus the day's plain list
+    expect(shown).not.toContain(">Morning</span>");
+    expect(shown).not.toContain(">Afternoon</span>");
+    expect(shown).not.toContain(">Evening</span>");
   });
 
   it("carries what a drag needs: a handle, and where each thing is", async () => {
@@ -145,7 +162,7 @@ describe("the board", () => {
     expect(shown).toContain('data-from-day="0" data-from-index="1"');
     expect(shown).toContain('data-from-day="pool" data-from-index="0"');
     expect(shown).toContain('data-to-day="0" data-to-slot="morning"');
-    expect(shown).toContain('data-to-day="1" data-to-slot="evening"');
+    expect(shown).toContain('data-to-day="1" data-to-slot=""');
   });
 
   it("says nothing about dragging until the scripts have run", async () => {
@@ -156,17 +173,19 @@ describe("the board", () => {
     expect(shown).toContain("Move to…");
   });
 
-  it("puts every block in the row its slot names, and the unslotted one in Anytime", async () => {
+  it("puts timed blocks in their periods and leaves unslotted blocks in the plain list", async () => {
     const shown = await render();
     const morning = shown.indexOf(">Morning<");
     const afternoon = shown.indexOf(">Afternoon<");
     const walk = shown.indexOf("The long walk");
     const dinner = shown.indexOf("Dinner");
-    // The walk is in a morning row and the dinner is in an afternoon one, which the order of the
-    // markup shows: the walk comes before the afternoon heading and the dinner after it.
+    // The walk is in the morning and dinner is in the afternoon; the untimed market is still visible
+    // without forcing an empty Anytime section onto the day.
     expect(walk).toBeGreaterThan(morning);
     expect(dinner).toBeGreaterThan(afternoon);
     expect(shown).toContain("Market");
+    expect(shown).toContain('data-to-day="1" data-to-slot=""');
+    expect(shown).not.toContain(">Anytime</span>");
   });
 
   it("carries the two positions every gesture needs, on every card", async () => {
@@ -180,9 +199,10 @@ describe("the board", () => {
     expect(shown).toContain('name="toDay"');
     expect(shown).toContain('name="toSlot"');
     expect(shown).toContain('<option value="pool">In the tray</option>');
-    for (const row of ["Anytime", "Morning", "Afternoon", "Evening"]) {
+    for (const row of ["Morning", "Afternoon", "Evening"]) {
       expect(shown, row).toContain(`>${row}</option>`);
     }
+    expect(shown).toContain(">Anytime</option>");
   });
 
   it("says what a block in the tray costs, and that nothing is counting it", async () => {

@@ -4,7 +4,7 @@ import { getSession } from "@/lib/auth";
 import { todayISO } from "@/lib/dates";
 import { feeStateFor } from "@/lib/fee";
 import { MODULES } from "@/lib/modules";
-import { Note, Why } from "@/components/ui";
+import { Why } from "@/components/ui";
 import { startEvent } from "./actions";
 
 // Start an event.
@@ -64,34 +64,46 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
   const canSell = only ? only.sellable === true : MODULES.some((m) => m.sellable);
 
   // THE FORM ADAPTS WITH CSS, generated from the registry rather than written three times: which kind is
-  // chosen decides whether the ticket question is asked and which scale hint is shown. Written here from
-  // MODULES so a fourth type is a module and not a stylesheet edit — the lesson of .cal-span[data-mod].
+  // chosen decides which date range or ticket choices can appear. Written here from MODULES so a fourth
+  // type is a module and not a stylesheet edit.
   const adapts = [
-    // The last day is off until a type that spans is chosen; the rules below turn it on.
-    ".date-range{display:none}",
+    // Choices that are not needed for a useful first draft stay behind the disclosure. Registry-based
+    // selectors keep type-specific fields truthful as the catalogue changes.
+    ".advanced-field{display:none}",
+    "#start:has(details.advanced-options[open]) .advanced-field:not(.ticket-ask){display:block}",
+    // The ticket question is its own gate (a type that can sell), so it is excluded from both show rules:
+    // "advanced is open" would otherwise offer tickets on a trip that can never sell one.
+    // THE ONE THAT IS NOT INSIDE THE FORM. The second-event price is a sibling of <form id="start">, so
+    // the rule above could never reach it: it stayed display:none for ever and the price was disclosed
+    // nowhere. The page container wraps both, so the disclosure is read from there. (The date-range
+    // rules below win over this one, because an id beats an attribute — a party still never offers a
+    // last day.)
+    "[data-start-page]:has(details.advanced-options[open]) .advanced-field:not(.ticket-ask){display:block}",
+    "#start > div > div.advanced-start{display:none}",
+    "#start:has(details.advanced-options[open]) > div > div.advanced-start{display:block}",
+    ...MODULES.filter((m) => m.spans).map(
+      (m) => `#start:has(details.advanced-options[open]):has(#module option[value="${m.key}"]:checked) .date-range{display:block}`,
+    ),
+    ...MODULES.filter((m) => !m.spans).map(
+      (m) => `#start:has(details.advanced-options[open]):has(#module option[value="${m.key}"]:checked) .date-range{display:none}`,
+    ),
     ...MODULES.filter((m) => m.sellable).map(
       (m) => `#start:has(#module option[value="${m.key}"]:checked) .ticket-ask{display:block}`,
     ),
     ...MODULES.filter((m) => m.headcount).map(
       (m) => `#start:has(#module option[value="${m.key}"]:checked) .kind-hint[data-kind="${m.key}"]{display:block}`,
     ),
-    // A type that runs for more than a day is asked for its last day. A party and a BBQ are not: their
-    // header would claim a span their seed cannot fill. Generated from the registry, so a new type says
-    // whether it spans and the form follows.
-    ...MODULES.filter((m) => m.spans).map(
-      (m) => `#start:has(#module option[value="${m.key}"]:checked) .date-range{display:block}`,
-    ),
   ].join("\n");
   return (
-    <div className="px-6 md:px-12 py-10 w-full max-w-5xl mx-auto">
-      <p className="eyebrow text-accent">Day 1</p>
-      <h1 className="display text-5xl md:text-6xl mb-6">What is it?</h1>
+    <div className="px-6 md:px-12 py-10 w-full max-w-5xl mx-auto" data-start-page>
+      <p className="eyebrow text-accent">Start a plan</p>
+      <h1 className="display text-5xl md:text-6xl mb-6">What are you planning?</h1>
 
       <div className="max-w-xl">
-        <Note lead="Five things, and any of it can change later." />
+        <p className="text-lg text-ink-soft mt-0 mb-2">Start with a name and a date. You can add the details as you go.</p>
 
         {fee ? (
-          <p className="text-sm text-muted mt-4 mb-0" data-fee={fee.free ? "free" : "paid"}>
+          <p className="text-sm text-muted mt-4 mb-0 advanced-field" data-fee={fee.free ? "free" : "paid"}>
             {fee.comped ? (
               <>
                 <strong>This event is free.</strong> Your account is comped: every event on it is, and so is
@@ -118,57 +130,6 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
           {/* The rules the form adapts by. Generated from the registry above, and inside the form so the
               `:has()` selectors have the element they look at. */}
           {adapts ? <style>{adapts}</style> : null}
-          {/* THE FIRST QUESTION, and the one that changes what the event means rather than what it
-              contains: is this for us, or am I arranging it for other people? Two taps, no typing —
-              friction here would be paid by everybody, and the answer decides who may press and
-              whose money the figures are. */}
-          <fieldset>
-            <legend className="label mb-2">Who is this for?</legend>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label className="pl-choice">
-                <input type="radio" name="audience" value="us" defaultChecked />
-                <span>
-                  <strong>For us</strong>
-                  <span className="text-sm text-muted">
-                    Me and the people coming. We plan it together, and everybody says what they are in.
-                  </span>
-                </span>
-              </label>
-
-              <label className="pl-choice">
-                <input type="radio" name="audience" value="them" />
-                <span>
-                  <strong>For other people</strong>
-                  <span className="text-sm text-muted">
-                    I am arranging it for them — a school trip, a party for somebody else. I can send
-                    them a link to answer, but nothing waits on them.
-                  </span>
-                </span>
-              </label>
-            </div>
-          </fieldset>
-
-          {only ? (
-            <p className="text-sm text-muted">
-              This will be a <strong>{only.name.toLowerCase()}</strong> event — {only.blurb.toLowerCase()} The
-              other types are being written.
-              <input type="hidden" name="module" value={only.key} />
-            </p>
-          ) : (
-            <div>
-              <label className="label" htmlFor="module">
-                What kind of event
-              </label>
-              <select className="field" id="module" name="module">
-                {MODULES.map((m) => (
-                  <option key={m.key} value={m.key}>
-                    {m.name} — {m.blurb}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
           <div>
             <label className="label" htmlFor="name">
               Name
@@ -186,7 +147,7 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
           <div className="flex gap-4 flex-wrap">
             <div className="flex-1 min-w-[12rem]">
               <label className="label" htmlFor="date">
-                First day
+                When does it start?
               </label>
               <input className="field" id="date" name="date" type="date" defaultValue={todayISO()} required />
             </div>
@@ -196,125 +157,88 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
                 before it is anything else, and the plan should open the right length. Shown only for a
                 type that spans — see `spans` in the registry — because a party asked for an end date it
                 cannot honour is a header that disagrees with its own plan. */}
-            <div
-              className="flex-1 min-w-[12rem] date-range"
-              style={{ display: only?.spans ? "block" : undefined }}
-            >
+            <div className="flex-1 min-w-[12rem] date-range advanced-field">
               <label className="label" htmlFor="endDate">
                 Last day
               </label>
               <input className="field" id="endDate" name="endDate" type="date" />
               <p className="text-sm text-muted" style={{ marginTop: "0.35rem" }}>
-                Leave it for a single day — a visit starts as a week.
+                Leave it blank and the type decides: a party is a day, a trip a weekend, a visit a week.
               </p>
             </div>
 
-            <div className="flex-1 min-w-[10rem]">
-              <label className="label" htmlFor="headcount">
-                Roughly how many people
-              </label>
-              <input
-                className="field"
-                id="headcount"
-                name="headcount"
-                type="number"
-                min="0"
-                max="100000"
-                placeholder={only?.headcount?.placeholder ?? "How many"}
-              />
-              {/* What "roughly how many" means depends on what is being made: three people for a visit,
-                  forty for a party. The type knows its own scale, so it says it — and one line rather
-                  than a placeholder that cannot change without a script. */}
-              {only?.headcount ? (
-                <p className="text-sm text-muted" style={{ marginTop: "0.35rem" }}>
-                  {only.headcount.line}
-                </p>
-              ) : null}
-              {only
-                ? null
-                : MODULES.filter((m) => m.headcount).map((m) => (
-                    <p
-                      key={m.key}
-                      className="text-sm text-muted kind-hint"
-                      data-kind={m.key}
-                      style={{ marginTop: "0.35rem" }}
-                    >
-                      {m.headcount?.line}
-                    </p>
-                  ))}
-            </div>
           </div>
 
-          {/* WHAT THE PLAN HOLDS WHEN IT OPENS. Unticked — the default — the event arrives on its own
-              dates with the right number of days and nothing invented in them. Ticked, Jollimo fills
-              the plan in from the type's own template: days with things on them, a budget, a checklist.
+          <details className="advanced-options">
+            <summary className="text-sm text-muted" style={{ cursor: "pointer" }}>More options</summary>
+            <div className="flex flex-col gap-4 mt-3">
+              <div>
+              {only ? (
+                <p className="text-sm text-muted">
+                  Your plan will be a <strong>{only.name.toLowerCase()}</strong>.
+                  <input type="hidden" name="module" value={only.key} />
+                </p>
+              ) : (
+                <>
+                  <label className="label" htmlFor="module">What kind of plan?</label>
+                  <select className="field" id="module" name="module">
+                    {MODULES.map((m) => <option key={m.key} value={m.key}>{m.name} — {m.blurb}</option>)}
+                  </select>
+                </>
+              )}
+              </div>
+              <fieldset>
+                <legend className="label mb-2">Who is this for?</legend>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="pl-choice">
+                    <input type="radio" name="audience" value="us" defaultChecked />
+                    <span><strong>For us</strong><span className="text-sm text-muted">Me and the people coming. We plan it together.</span></span>
+                  </label>
+                  <label className="pl-choice">
+                    <input type="radio" name="audience" value="them" />
+                    <span><strong>For other people</strong><span className="text-sm text-muted">I am arranging this for somebody else.</span></span>
+                  </label>
+                </div>
+              </fieldset>
 
-              The default is the blank one on purpose. A template is a good answer to "show me what this
-              could be" and a bad answer to "I know what my weekend is", because the first job becomes
-              deleting somebody else's plan. The example is still one press away for anybody who wants
-              to be shown. */}
-          <label className="pl-choice" style={{ gap: "0.7rem" }} htmlFor="example">
-            <input type="checkbox" name="example" id="example" />
-            <span>
-              <strong>Start with an example plan</strong>
-              <span className="text-sm text-muted">
-                Ticked, the plan arrives filled in from the type&rsquo;s own template — days with
-                things on them, a budget, a checklist — and you change whatever is wrong. Left alone,
-                it opens on the dates with nothing in it, ready for the first thing you know.
-              </span>
-            </span>
-          </label>
+              <div className="advanced-field">
+                <label className="label" htmlFor="headcount">About how many people?</label>
+                <input className="field" id="headcount" name="headcount" type="number" min="0" max="100000" placeholder={only?.headcount?.placeholder ?? "Optional"} />
+                {only?.headcount ? <p className="text-sm text-muted mt-1">{only.headcount.line}</p> : null}
+                {only ? null : MODULES.filter((m) => m.headcount).map((m) => (
+                  <p key={m.key} className="text-sm text-muted kind-hint" data-kind={m.key} style={{ marginTop: "0.35rem" }}>{m.headcount?.line}</p>
+                ))}
+              </div>
 
-          {/* THE ONE GENTLE QUESTION, and only for a type that can go either way. A party might be a
-              kitchen supper or a ticketed night; a visit and a BBQ never sell anything, so for them the
-              question is not here at all (see `sellable` in the registry, and sellsTickets() for the rule
-              the server applies). */}
-          {canSell ? (
-            <div className={only ? undefined : "ticket-ask"}>
-              <label className="pl-choice" style={{ gap: "0.7rem" }}>
-                <input type="checkbox" name="tickets" id="tickets" />
-                <span>
-                  <strong>Do people pay to come?</strong>
-                  <span className="text-sm text-muted">
-                    Tick it and this event sells tickets: a price at the door, a list of who has one, and 5%
-                    of each ticket to Jollimo. Leave it and the money is a cost you and your people split,
-                    which is what most events are.
-                  </span>
-                </span>
+              <label className="pl-choice" style={{ gap: "0.7rem" }} htmlFor="example">
+                <input type="checkbox" name="example" id="example" />
+                <span><strong>Show me an example plan</strong><span className="text-sm text-muted">Start with a sample you can change instead of an empty plan.</span></span>
               </label>
+
+              {canSell ? (
+                <div className={`advanced-field ${only ? "" : "ticket-ask"}`}>
+                  <label className="pl-choice" style={{ gap: "0.7rem" }}>
+                    <input type="checkbox" name="tickets" id="tickets" />
+                    <span><strong>Do people pay to come?</strong><span className="text-sm text-muted">For ticketed events, Jollimo charges 5% per ticket.</span></span>
+                  </label>
+                </div>
+              ) : null}
+
+              <fieldset className="ticket-fields">
+                <legend className="label mb-2">Ticket options</legend>
+                <div className="flex flex-col gap-3">
+                  <label className="pl-choice" style={{ gap: "0.7rem" }}>
+                    <input type="checkbox" name="seated" />
+                    <span><strong>Tickets are for named seats</strong><span className="text-sm text-muted">Keep a list of ticket holders rather than just a head count.</span></span>
+                  </label>
+                  <label className="pl-choice" style={{ gap: "0.7rem" }}>
+                    <input type="checkbox" name="passFeeOn" />
+                    <span><strong>Add Jollimo&rsquo;s 5% fee to the ticket price</strong><span className="text-sm text-muted">Otherwise it comes out of what you receive.</span></span>
+                  </label>
+                </div>
+              </fieldset>
             </div>
-          ) : null}
-
-          {/* HOW PEOPLE GET IN. Shown only when there are tickets to get in on: for a split there is
-              nothing to seat and nothing to pass a handling fee on to. */}
-          <fieldset className="ticket-fields">
-            <legend className="label mb-2">How people get in</legend>
-
-            <div className="flex flex-col gap-3">
-              <label className="pl-choice" style={{ gap: "0.7rem" }}>
-                <input type="checkbox" name="seated" />
-                <span>
-                  <strong>Seated</strong>
-                  <span className="text-sm text-muted">
-                    Every ticket is a place, and it carries a name — so the door has a list of people rather
-                    than a count. For a dinner, a table, a hall with chairs.
-                  </span>
-                </span>
-              </label>
-
-              <label className="pl-choice" style={{ gap: "0.7rem" }}>
-                <input type="checkbox" name="passFeeOn" />
-                <span>
-                  <strong>Pass the 5% handling fee on to whoever buys a ticket</strong>
-                  <span className="text-sm text-muted">
-                    Off, and it comes out of what you receive: a R150 ticket is sold for R150 and you keep
-                    R142.50 before card fees. On, and the buyer pays R157.50 — you keep the R150 you asked
-                    for. Either way the 5% is Jollimo&rsquo;s, and a refunded ticket does not bring it back.
-                  </span>
-                </span>
-              </label>
-            </div>
-          </fieldset>
+          </details>
 
           {err ? <p className="text-late">{ERRORS[err] ?? err}</p> : null}
 

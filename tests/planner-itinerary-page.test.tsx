@@ -114,6 +114,30 @@ describe("the itinerary, readable whenever", () => {
     expect(shown).not.toContain("Not printed yet");
   });
 
+  it("lists a day by part of it, then by the clock, then in entry order", async () => {
+    const day = {
+      ...PLAN.days[0],
+      items: [
+        { id: "evening-untimed", label: "Evening note", slot: "evening", kind: "food" },
+        { id: "afternoon-untimed", label: "Afternoon note", slot: "afternoon", kind: "rest" },
+        { id: "late", label: "Dinner", time: "19:00", slot: "evening", kind: "food" },
+        { id: "early", label: "Breakfast", time: "08:00", slot: "morning", kind: "food" },
+        { id: "morning-untimed", label: "Morning note", slot: "morning", kind: "rest" },
+        { id: "anytime", label: "Flexible stop", kind: "activity" },
+      ],
+    };
+    const shown = await render({ ...PLAN, days: [day, PLAN.days[1]] });
+    const dayOne = shown.slice(shown.indexOf('id="day-1"'), shown.indexOf('id="day-2"'));
+
+    // The order somebody reads a day in: the untimed anything first, then morning (its 08:00 before its
+    // note), afternoon, evening. Sorting the clock times to the top instead put the 19:00 dinner above
+    // the morning note, which is a list of two appointments followed by a note that lost its place.
+    const orderedLabels = ["Flexible stop", "Breakfast", "Morning note", "Afternoon note", "Dinner", "Evening note"];
+    const positions = orderedLabels.map((label) => dayOne.indexOf(label));
+    expect(positions.every((position) => position >= 0)).toBe(true);
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+  });
+
   it("reads the same whether the event is ours or arranged for other people", async () => {
     // The audience decides whose money the figures are and who can get in. It does not decide whether
     // the plan can be read — nothing gates the itinerary for either of them any more.
