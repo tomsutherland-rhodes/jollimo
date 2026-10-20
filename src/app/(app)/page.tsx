@@ -78,7 +78,7 @@ export default async function CockpitPage({
   const later = cockpit.events.find((event) => daysToGo(event.endDate, monthStart(month)) >= 0) ?? null;
 
   return (
-    <div className="px-6 md:px-12 py-10 w-full max-w-[1120px] mx-auto">
+    <div className="px-6 md:px-12 py-10 w-full max-w-[var(--page-max)] mx-auto">
       <h1 className="display text-5xl md:text-6xl mb-2">Your plans</h1>
       <p className="text-lg text-muted mb-8 max-w-3xl">
         {cockpit.events.length === 1 ? "One event" : `${cockpit.events.length} events`}

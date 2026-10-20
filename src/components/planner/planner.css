@@ -19,7 +19,7 @@
 
 /* ------------------------------------------------------------------ layout */
 
-.pl-wrap { width: min(100% - 2.4rem, 1120px); margin-inline: auto; }
+.pl-wrap { width: min(100% - 2.4rem, var(--page-max)); margin-inline: auto; }
 .pl-narrow { width: min(100% - 2.4rem, 760px); margin-inline: auto; }
 
 .planner main { display: block; padding-bottom: 4rem; }
@@ -296,7 +296,17 @@
  * dragging it, tapping it or filling the form in.
  */
 .pl-board { display: flex; gap: 1rem; align-items: flex-start; overflow-x: auto; padding: 0.2rem 0.2rem 0.9rem; }
-.pl-board-col { flex: 0 0 290px; }
+/* THE DAYS SHARE THE ROOM THEY ARE GIVEN. They were pinned at 290px, so on a wide screen the whole right
+   half of the board was empty while the columns huddled on the left — it read as a page that had failed to
+   load. Now they grow into the space and stop at 460px, because a day column wider than that is a column
+   with a hundred-character line in it; and 290px is still the floor, so a plan with ten days scrolls
+   sideways exactly as it did. The phone rules further down override all of this with display: block. */
+.pl-board-col { flex: 1 1 290px; min-width: 290px; max-width: 460px; }
+/* The last column is one small form rather than a day: it keeps its size instead of being stretched.
+   min-width has to be reset too — the day columns' 290px floor is a MINIMUM, and a minimum beats both
+   the basis and the maximum, which is how this column stayed 290px wide and pushed the board into a
+   sideways scroll at 1280px. */
+.pl-board-col.is-add { flex: 0 0 190px; width: 190px; min-width: 0; max-width: 190px; }
 .pl-board-col.is-tray { flex: 0 0 250px; }
 .pl-board-head { margin-bottom: 0.7rem; }
 .pl-board-head h3 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; font-size: 1.06rem; margin: 0 0 0.15rem; }
@@ -555,8 +565,12 @@
  */
 @media (max-width: 900px) {
   .pl-board { display: block; overflow-x: visible; padding: 0.2rem 0 0.9rem; }
+  /* Stacked, every column is the width of the phone — including the "another day" form, which is a fixed
+     190px on a desktop and would otherwise be a narrow stub here. The phone layout is the one that was
+     already right, so nothing in this block is allowed to be overridden by a desktop rule above it. */
   .pl-board-col,
-  .pl-board-col.is-tray { flex: none; width: auto; margin-bottom: 1.1rem; }
+  .pl-board-col.is-tray,
+  .pl-board-col.is-add { flex: none; width: auto; max-width: none; min-width: 0; margin-bottom: 1.1rem; }
   .pl-board-col.is-tray .pl-board-rows { margin-bottom: 0.4rem; }
   /* A row inside a stacked day reads as a section, so its label earns the top of the section. */
   .pl-board-col .pl-row { padding: 0.6rem 0.7rem 0.7rem; }

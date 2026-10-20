@@ -38,7 +38,7 @@ export default function Welcome() {
   return (
     <div className="min-h-screen flex flex-col">
       <header className="border-b border-rule">
-        <div className="px-6 md:px-12 py-4 flex items-center gap-6 max-w-[1120px] mx-auto w-full">
+        <div className="px-6 md:px-12 py-4 flex items-center gap-6 max-w-[var(--page-max)] mx-auto w-full">
           <Logo href="/" />
           <nav className="ml-auto flex items-center gap-4 md:gap-7 text-sm">
             <Link className="hidden md:inline text-muted hover:text-ink no-underline" href="#what">
@@ -59,7 +59,7 @@ export default function Welcome() {
 
       <main className="flex-1">
         {/* ── The pitch, and the proof beside it ─────────────────────────── */}
-        <section className="px-6 md:px-12 pt-14 md:pt-24 pb-16 md:pb-24 max-w-[1120px] mx-auto w-full">
+        <section className="px-6 md:px-12 pt-14 md:pt-24 pb-16 md:pb-24 max-w-[var(--page-max)] mx-auto w-full">
           <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-16 items-center">
             <div>
               <p className="eyebrow text-accent">A planning engine</p>
@@ -135,7 +135,7 @@ export default function Welcome() {
 
         {/* ── Three things ───────────────────────────────────────────────── */}
         <section id="what" className="border-t border-rule px-6 md:px-12 py-16 md:py-24">
-          <div className="max-w-[1120px] mx-auto w-full">
+          <div className="max-w-[var(--page-max)] mx-auto w-full">
             <p className="eyebrow text-accent">What it holds</p>
             <h2 className="display text-[clamp(2rem,4vw,3.4rem)] mt-4 max-w-[24ch]">
               Three things. Everything else is made from them.
@@ -172,7 +172,7 @@ export default function Welcome() {
 
         {/* ── Starting ───────────────────────────────────────────────────── */}
         <section className="border-t border-rule px-6 md:px-12 py-16 md:py-24">
-          <div className="max-w-[1120px] mx-auto w-full grid lg:grid-cols-[0.9fr_1.1fr] gap-10 lg:gap-16">
+          <div className="max-w-[var(--page-max)] mx-auto w-full grid lg:grid-cols-[0.9fr_1.1fr] gap-10 lg:gap-16">
             <div>
               <p className="eyebrow text-accent">Starting</p>
               <h2 className="display text-[clamp(2rem,4vw,3.4rem)] mt-4">
@@ -198,7 +198,7 @@ export default function Welcome() {
 
         {/* ── Three kinds ────────────────────────────────────────────────── */}
         <section className="border-t border-rule px-6 md:px-12 py-16 md:py-24">
-          <div className="max-w-[1120px] mx-auto w-full">
+          <div className="max-w-[var(--page-max)] mx-auto w-full">
             <p className="eyebrow text-accent">What you can plan</p>
             <h2 className="display text-[clamp(2rem,4vw,3.4rem)] mt-4 max-w-[26ch]">
               A week away, a party, or somebody coming to stay.
@@ -245,7 +245,7 @@ export default function Welcome() {
 
         {/* ── What it is not ─────────────────────────────────────────────── */}
         <section className="border-t border-rule px-6 md:px-12 py-16 md:py-24">
-          <div className="max-w-[1120px] mx-auto w-full">
+          <div className="max-w-[var(--page-max)] mx-auto w-full">
             <p className="eyebrow text-accent">Honestly</p>
             <h2 className="display text-[clamp(2rem,4vw,3.4rem)] mt-4 mb-12 max-w-[26ch]">
               What it is not.
@@ -278,7 +278,7 @@ export default function Welcome() {
 
         {/* ── The close ──────────────────────────────────────────────────── */}
         <section className="border-t border-rule bg-shade px-6 md:px-12 py-20 md:py-28">
-          <div className="max-w-[1120px] mx-auto w-full">
+          <div className="max-w-[var(--page-max)] mx-auto w-full">
             <h2 className="display text-[clamp(2.3rem,5.5vw,4.4rem)] max-w-[20ch]">
               Start with the first one free.
             </h2>
@@ -301,7 +301,7 @@ export default function Welcome() {
       </main>
 
       <footer className="border-t border-rule">
-        <div className="px-6 md:px-12 py-8 max-w-[1120px] mx-auto w-full flex flex-wrap gap-4 justify-between items-center text-sm text-muted">
+        <div className="px-6 md:px-12 py-8 max-w-[var(--page-max)] mx-auto w-full flex flex-wrap gap-4 justify-between items-center text-sm text-muted">
           <div className="flex items-center gap-3">
             <Logo size="sm" href="/" />
             <span>A planning engine.</span>

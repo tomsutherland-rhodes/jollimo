@@ -31,7 +31,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col">
       <header className="border-b border-rule">
-        <div className="px-6 md:px-12 py-4 flex items-center gap-6 max-w-[1120px] mx-auto w-full">
+        <div className="px-6 md:px-12 py-4 flex items-center gap-6 max-w-[var(--page-max)] mx-auto w-full">
           {/* The logo is home, and home is the calendar — the page that shows everything at once.
               The list of events is one press away in the nav rather than behind the logo. */}
           <Logo href="/" />
@@ -60,7 +60,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       <main className="flex-1">{children}</main>
 
       <footer className="border-t border-rule mt-10">
-        <div className="px-6 md:px-12 py-6 flex flex-wrap gap-2 justify-between text-sm text-muted max-w-[1120px] mx-auto w-full">
+        <div className="px-6 md:px-12 py-6 flex flex-wrap gap-2 justify-between text-sm text-muted max-w-[var(--page-max)] mx-auto w-full">
           <span>{session.email}</span>
           <span>Stuck? Reply to any email from us and a person answers.</span>
         </div>

@@ -18,6 +18,31 @@
   /* The system decides until somebody says otherwise; data-theme overrides it, and the print block
      below forces light so a dark-mode page does not print white text onto white paper. */
   color-scheme: light dark;
+
+  /* ONE MEASURE, AND IT GROWS WITH THE SCREEN.
+     Every page in the signed-in app is a centred column, and that column used to be a flat 1120px. On a
+     phone that is right and on a laptop it is right; on a big desktop it read as broken — a 2560px
+     window got 720px of empty margin on each side, 56% of the screen, with the content marooned in the
+     middle and the plan's day columns pinned at 290px while all that room sat unclaimed to their right.
+
+     A reading column should stay narrow; a WORKING surface should not. So the measure steps up twice, and
+     prose keeps its own 68ch cap inside whatever the measure is — which is what actually protects a line
+     length. Anything that wants to stay readable rather than wide uses .pl-narrow (760px). */
+  --page-max: 1120px;
+}
+
+@media (min-width: 1500px) {
+  :root { --page-max: 1280px; }
+}
+
+@media (min-width: 1900px) {
+  :root { --page-max: 1400px; }
+}
+
+/* A 27" monitor is not a phone with a big margin. One more step, because at 2560px a 1400px column still
+   leaves 580px of nothing either side, which is the same complaint at a smaller number. */
+@media (min-width: 2200px) {
+  :root { --page-max: 1600px; }
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
