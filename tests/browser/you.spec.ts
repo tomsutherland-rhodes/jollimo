@@ -14,7 +14,7 @@ import { PEOPLE, reset } from "./board";
 async function theirLink(page: Page, name: string): Promise<string> {
   await page.goto(PEOPLE);
   const row = page.locator(`[data-person="${name}"]`);
-  await row.locator("summary", { hasText: "Their link" }).click();
+  await row.locator("summary", { hasText: "Their answer link" }).click();
   const href = await row.locator("code").first().innerText();
   return href.trim();
 }

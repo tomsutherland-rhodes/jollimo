@@ -298,32 +298,51 @@ export default async function PeoplePage({
                       </div>
                     </details>
 
-                    {/* Their own link. This is how a block's who's-in question is served: one link,
-                        one page, and no account to make — which is the difference between asking
-                        somebody whether they are in and asking them to sign up first. There is no
-                        link when the deployment has no secret to sign one with, in which case this
-                        says nothing rather than something broken. */}
+                    {/* THE LINK THEY NEED, WHICH DEPENDS ON WHAT THEY ARE.
+                        A planner is somebody who works on the plan: their link signs them in and opens it.
+                        An answer link is for somebody who is coming along: it opens one page with their
+                        own answers and nothing else. The page used to offer the answer link to everybody
+                        on the roster, which for a co-organiser is a dead end — it opens a page that asks
+                        them nothing ("nothing waiting on you"), because the questions are about blocks and
+                        they are not on any. Choosing by role is the whole fix. */}
+                    {onEvent && person.email ? (
+                      <details className="w-full" data-planner-link={person.email}>
+                        <summary className="text-sm text-muted" style={{ cursor: "pointer" }}>
+                          Their link — {person.name}, to help plan
+                        </summary>
+                        <p className="text-sm mt-2 mb-1" style={{ wordBreak: "break-all" }}>
+                          <code>{joinUrl(event.id, person.email)}</code>
+                        </p>
+                        <p className="text-sm text-muted" style={{ maxWidth: "28rem" }}>
+                          Send it to {person.name} however you talk to them. It signs them in as{" "}
+                          {person.email} and opens the whole plan — they can change it, because they are on
+                          it. The address is what lets them in, so it is the address you added that has to
+                          be theirs.
+                        </p>
+                      </details>
+                    ) : null}
+
                     {press ? (
                       <details className="w-full" data-person={person.name}>
                         <summary
                           className="text-sm text-muted"
                           style={{ cursor: "pointer" }}
-                          aria-label={`Their link for ${person.name}`}
+                          aria-label={`Their answer link for ${person.name}`}
                         >
                           {/* The name is on the label, not just in the aria-label. Every row offers the
                               same words, and the rows are a list of people: handing somebody the wrong
                               one is a copy from the line above, and the guest is the one who finds out.
                               "Their link — You" is the pair of facts that stops it. */}
-                          Their link — {person.name}
+                          Their answer link — {person.name}
                         </summary>
                         <p className="text-sm mt-2 mb-1" style={{ wordBreak: "break-all" }}>
                           <code>{press}</code>
                         </p>
                         <p className="text-sm text-muted" style={{ maxWidth: "28rem" }}>
-                          Send it to {person.name} however you talk to them. It opens one page — their
-                          own answers, and nothing else about the plan. If they would rather somebody
-                          answered for them, send them <code>{press}?as=proxy</code> instead, and the
-                          plan records that it was not their own press.
+                          For what they are coming to: one page, their own answers, and nothing else about
+                          the plan. If they would rather somebody answered for them, send them{" "}
+                          <code>{press}?as=proxy</code> instead, and the plan records that it was not their
+                          own press.
                         </p>
                       </details>
                     ) : null}

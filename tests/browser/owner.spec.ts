@@ -59,7 +59,7 @@ test("the person looking after it is told, on their own page", async ({ page }) 
   // Her press link is on the People page, which is where every person's link lives.
   await page.goto(PEOPLE);
   const row = page.locator('[data-person="Sage"]');
-  await row.locator("summary", { hasText: "Their link" }).click();
+  await row.locator("summary", { hasText: "Their answer link" }).click();
   const link = (await row.locator("code").first().innerText()).trim();
   await page.goto(YOU(link.replace("/you/", "")));
 

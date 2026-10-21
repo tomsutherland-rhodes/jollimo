@@ -67,7 +67,7 @@ async function giveRole(page: Page, id: string, role: string): Promise<void> {
 async function theirLink(page: Page, name: string): Promise<string> {
   await page.goto(PEOPLE);
   const details = page.locator(`[data-person="${name}"]`);
-  await details.locator("summary", { hasText: "Their link" }).click();
+  await details.locator("summary", { hasText: "Their answer link" }).click();
   return (await details.locator("code").first().innerText()).trim();
 }
 
