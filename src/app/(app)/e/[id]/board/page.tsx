@@ -518,18 +518,6 @@ function DayColumn({
         </details>
       </div>
 
-      {/* A blank line on this day, ready to be named — above the rows rather than under them, so the
-          rows keep exactly the geometry they had before this page grew controls. It is a form of its
-          own because appending to what is stored cannot lose what is there, whereas posting a day out
-          of a form that carries no blocks would. */}
-      <form action={addBlock} className="pl-block-move" data-add-block>
-        <input type="hidden" name="eventId" value={eventId} />
-        <input type="hidden" name="day" value={index} />
-        <button className="btn btn-sm btn-accent" type="submit" style={{ minHeight: 44 }}>
-          ＋ Add a plan
-        </button>
-      </form>
-
       <div className="pl-board-rows" data-day-plan>
         {ROWS.map((slot) => {
           const row = blocksIn(items, slot);
@@ -610,6 +598,19 @@ function DayColumn({
           );
         })}
       </div>
+
+      {/* A BLANK LINE ON THIS DAY, AT THE FOOT OF IT. It used to sit above the rows, where it read as a
+          heading over a column of nothing; a day grows downward, so the thing that adds to it belongs
+          where the day ends — which is also where you are looking when you have read it. It is a form of
+          its own because appending to what is stored cannot lose what is there, whereas posting a day out
+          of a form that carries no blocks would. */}
+      <form action={addBlock} className="pl-block-move" data-add-block>
+        <input type="hidden" name="eventId" value={eventId} />
+        <input type="hidden" name="day" value={index} />
+        <button className="btn btn-sm btn-accent" type="submit" style={{ minHeight: 44 }}>
+          ＋ Add a plan
+        </button>
+      </form>
 
     </div>
   );

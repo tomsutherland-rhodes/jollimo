@@ -314,7 +314,9 @@
 .pl-day-plan-empty { display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: baseline; padding: 0.45rem 0.1rem 0.7rem; color: var(--color-muted); }
 .pl-day-plan-empty p { margin: 0; color: var(--color-ink-soft); font-weight: 600; }
 .pl-day-plan-empty span { font-size: 0.88rem; }
-.pl-board-col form[data-add-block] { margin: 0.65rem 0; padding-inline: 0.7rem; }
+/* At the foot of the day now, so it separates itself from the last band above rather than from the head.
+   No bottom margin: the column ends with it, and the board's own padding closes the gap. */
+.pl-board-col form[data-add-block] { margin: 0.85rem 0 0; padding-inline: 0.7rem; padding-bottom: 0.35rem; }
 
 /* THE MORNING IN ONE DAY IS THE MORNING IN EVERY DAY.
    Each column drew its own four period rows, so a column with something in "anytime" was taller than one
@@ -350,7 +352,8 @@
   /* The rows container stops being a box and becomes its four bands. */
   .pl-board-rows { display: contents; }
   /* One row gap is now doing the spacing the form's own margins used to add on top of it. */
-  .pl-board-col form[data-add-block] { margin-top: 0; }
+  /* At the FOOT of the column, so it needs its own gap above it rather than inheriting one from the row gap. */
+  .pl-board-col form[data-add-block] { margin-top: 0.85rem; }
   .pl-board-col.is-add { justify-self: start; }
 }
 .pl-board-col form[data-add-block] button { width: 100%; justify-content: center; }
