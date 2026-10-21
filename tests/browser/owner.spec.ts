@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { BOARD, PEOPLE, blockIn, perPerson, reset } from "./board";
+import { BOARD, PEOPLE, blockIn, openTile, perPerson, reset } from "./board";
 
 // Who is looking after it.
 //
@@ -21,6 +21,7 @@ test("a block with nobody on it says so, and can be given an owner", async ({ pa
   await expect(ownerHandle(page, "Wine tasting")).toHaveText("Nobody looking after it");
   await expect(page.getByText(/nobody looking after them yet/)).toBeVisible();
 
+  await openTile(page, "Wine tasting");
   await ownerHandle(page, "Wine tasting").click();
   await card(page, "Wine tasting").locator('select[name="owner"]').selectOption({ label: "Sage" });
   await card(page, "Wine tasting").getByRole("button", { name: "Save" }).click();
@@ -35,6 +36,7 @@ test("a block with nobody on it says so, and can be given an owner", async ({ pa
 test("giving somebody a job moves no money at all", async ({ page }) => {
   const before = await perPerson(page);
 
+  await openTile(page, "Wine tasting");
   await ownerHandle(page, "Wine tasting").click();
   await card(page, "Wine tasting").locator('select[name="owner"]').selectOption({ label: "Dev" });
   await card(page, "Wine tasting").getByRole("button", { name: "Save" }).click();
@@ -48,6 +50,7 @@ test("giving somebody a job moves no money at all", async ({ page }) => {
 
 test("the person looking after it is told, on their own page", async ({ page }) => {
   // Sage's page is reached only by her link, which is exactly the person this has to work for.
+  await openTile(page, "Wine tasting");
   await ownerHandle(page, "Wine tasting").click();
   await card(page, "Wine tasting").locator('select[name="owner"]').selectOption({ label: "Sage" });
   await card(page, "Wine tasting").getByRole("button", { name: "Save" }).click();
@@ -65,12 +68,14 @@ test("the person looking after it is told, on their own page", async ({ page }) 
 });
 
 test("a job can be taken off somebody again", async ({ page }) => {
+  await openTile(page, "Wine tasting");
   await ownerHandle(page, "Wine tasting").click();
   await card(page, "Wine tasting").locator('select[name="owner"]').selectOption({ label: "Sage" });
   await card(page, "Wine tasting").getByRole("button", { name: "Save" }).click();
   await page.waitForLoadState("load");
   await expect(ownerHandle(page, "Wine tasting")).toHaveText("Sage");
 
+  await openTile(page, "Wine tasting");
   await ownerHandle(page, "Wine tasting").click();
   await card(page, "Wine tasting").locator('select[name="owner"]').selectOption("");
   await card(page, "Wine tasting").getByRole("button", { name: "Save" }).click();
@@ -88,6 +93,7 @@ test("with JavaScript off, an owner can still be given", async ({ browser }) => 
   const page = await context.newPage();
   await page.goto(BOARD);
 
+  await openTile(page, "Braai");
   await ownerHandle(page, "Braai").click();
   await card(page, "Braai").locator('select[name="owner"]').selectOption({ label: "Ada" });
   await card(page, "Braai").getByRole("button", { name: "Save" }).click();
@@ -97,6 +103,7 @@ test("with JavaScript off, an owner can still be given", async ({ browser }) => 
 });
 
 test("a day's card shows who has it, which is how a plan is read at a glance", async ({ page }) => {
+  await openTile(page, "The long walk");
   await ownerHandle(page, "The long walk").click();
   await card(page, "The long walk").locator('select[name="owner"]').selectOption({ label: "Tom" });
   await card(page, "The long walk").getByRole("button", { name: "Save" }).click();

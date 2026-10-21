@@ -19,6 +19,25 @@ export const blockIn = (page: Page, day: number, slot: string, label: string) =>
   row(page, day, slot).locator(`[data-block="${label}"]`);
 
 /**
+ * Open a tile's panel, which is where the controls are.
+ *
+ * A card's face is a summary — what it is, when, what it costs, who is in — and pressing the title opens
+ * the panel holding the questions ("What it is", "Move to…", "Who's in", who is looking after it). A test
+ * that reaches for one of those presses the title first, like a person does. The money and the time stay
+ * on the face and need none of this.
+ */
+export async function openTile(page: Page, label: string): Promise<void> {
+  await page.locator(`[data-block="${label}"] .pl-block-title`).first().click();
+  await expect(page.locator(".pl-block-sheet:target")).toBeVisible();
+}
+
+/** Close whatever panel is open, the way the Close button does. */
+export async function closeTile(page: Page): Promise<void> {
+  await page.locator(".pl-block-sheet:target .pl-block-sheet-head a").click();
+  await expect(page.locator(".pl-block-sheet:target")).toHaveCount(0);
+}
+
+/**
  * A leftover: a block on no day, in the strip under the board.
  *
  * There is no row for it any more — the tray that used to be one is gone, so a block with no day has

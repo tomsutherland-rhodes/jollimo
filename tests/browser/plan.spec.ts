@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { BOARD, EVENT, reset } from "./board";
+import { BOARD, EVENT, openTile, reset } from "./board";
 
 // the plan, which is now the only place a plan is written.
 //
@@ -50,6 +50,7 @@ test("a blank line can be added to a day and filled in without going anywhere", 
   await expect(card.locator(".pl-block-money > summary")).toContainText("120");
 
   // The second level is where the decisions are, and it asks them in words a person can answer.
+  await openTile(page, "The long lunch");
   await card.locator("[data-block-fields] > summary").click();
   const more = card.locator("[data-block-more]");
   await more.locator("summary").click();
@@ -181,7 +182,9 @@ test("what is written on a block is the plan the budget page reads", async ({ pa
   // One article, edited and then asserted on: the day's rows are a filter over the day's own list, so
   // "the first cost badge on the page" is not necessarily the block that was just written.
   const article = dayOne(page).locator("article.pl-block").first();
-  const fields = article.locator("[data-block-fields]");
+  // The fields live in the tile's panel, so the tile is opened first — the press a person makes.
+  await article.locator(".pl-block-title").click();
+  const fields = page.locator(".pl-block-sheet:target [data-block-fields]");
   const cost = fields.locator('input[name="cost"]');
   const was = await (async () => {
     // The outer summary, not the one inside "More": the block's form has two levels now, so an
@@ -212,8 +215,10 @@ test("a block taken off the plan is gone, and one press puts it back", async ({ 
   const name = await dayOne(page).locator("[data-block]").first().getAttribute("data-block");
   expect(name).toBeTruthy();
 
-  await article.getByText("Move to…").click();
-  await article.getByRole("button", { name: "Take it off the plan" }).click();
+  await article.locator(".pl-block-title").click();
+  const panel = page.locator(".pl-block-sheet:target");
+  await panel.getByText("Move to…").click();
+  await panel.getByRole("button", { name: "Take it off the plan" }).click();
 
   await expect(page.locator(`[data-block="${name}"]`)).toHaveCount(0);
 

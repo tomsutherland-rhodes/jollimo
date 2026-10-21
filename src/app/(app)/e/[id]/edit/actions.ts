@@ -210,7 +210,13 @@ export async function addBlock(formData: FormData) {
   };
 
   await savePlan(eventId, { ...pack, days });
-  redirect(backToPlan(formData, eventId, index));
+  // THE BLANK ROW ARRIVES WITH ITS PANEL OPEN. A new block is one somebody is about to write, and its
+  // fields live in the tile's panel now — so the press that adds it lands on #open-<day>-<index>, the
+  // QUERY, NOT FRAGMENT: the redirect that lands here drops a hash, so #open- would arrive at the plain board
+  // and the person would be looking at an empty card. Without it "add a plan" drops a blank tile and makes
+  // somebody go and find the form, which is the errand this page exists to avoid.
+  const added = (current.items ?? []).length;
+  redirect(`${board(eventId)}?open=${index}-${added}`);
 }
 
 /**

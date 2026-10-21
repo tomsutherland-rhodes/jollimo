@@ -83,10 +83,10 @@ export default async function BoardPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ err?: string }>;
+  searchParams: Promise<{ err?: string; open?: string }>;
 }) {
   const { id } = await params;
-  const { err } = await searchParams;
+  const { err, open } = await searchParams;
 
   const { event, pack, row } = await openForEdit(id);
   const mod = moduleFor(event.module);
@@ -317,6 +317,7 @@ export default async function BoardPage({
                   days={days}
                   roster={roster}
                   eventId={event.id}
+                  openId={open}
                 />
               ))}
               <div className="pl-board-col is-add">
@@ -387,6 +388,7 @@ function DayColumn({
   days,
   roster,
   eventId,
+  openId,
 }: {
   trip: Trip;
   day: TripDay;
@@ -395,6 +397,7 @@ function DayColumn({
   days: TripDay[];
   roster: TripParticipant[];
   eventId: string;
+  openId?: string;
 }) {
   const items = day.items ?? [];
 
@@ -599,6 +602,7 @@ function DayColumn({
                     scope={scope}
                     roster={roster}
                     eventId={eventId}
+                    openId={openId}
                   />
                 </DraggableBlock>
               ))}
@@ -619,6 +623,7 @@ function BlockCard({
   scope,
   roster,
   eventId,
+  openId,
 }: {
   trip: Trip;
   block: TripItem;
@@ -627,6 +632,7 @@ function BlockCard({
   scope: ReturnType<typeof scopeFor>;
   roster: TripParticipant[];
   eventId: string;
+  openId?: string;
 }) {
   const time = block.time?.trim() || "";
   const slot = blockSlot(block);
@@ -640,6 +646,14 @@ function BlockCard({
   // so: an idea that quietly cost money would be a figure nobody could explain.
   const placed = from.day !== "pool";
   const where = `${from.day}-${from.index}`;
+  // THE TILE, EXPLODED. One fragment per block, so the link on the face and the panel it opens cannot
+  // drift apart; and the way out goes back to the day, which is where the person was standing.
+  const sheetId = `open-${where}`;
+  // A BRAND-NEW BLOCK ARRIVES WITH ITS PANEL OPEN, named by the query rather than a fragment: the
+  // redirect that follows "add a plan" loses a hash, and losing it would put an empty card on the board
+  // and make the person go and find the form they are already looking at.
+  const sheetOpen = openId === where;
+  const sheetBack = from.day === "pool" ? "#top" : `#day-${Number(from.day) + 1}`;
   // Who is looking after it, as a person rather than an id — the card shows a name or says nobody has
   // it, and the id is only ever for the form.
   const owner = block.owner ? roster.find((person) => person.id === block.owner) : undefined;
@@ -647,7 +661,19 @@ function BlockCard({
   return (
     <article className="pl-block" data-block-index={from.index}>
       <div className="pl-block-top">
-        <span className="pl-block-label">{block.label}</span>
+        {/* THE TITLE IS THE WAY IN. It is the biggest thing on the card, and the one thing a person
+            reaches for when they want to know more about it — so it is a link to the panel rather than a
+            label with a button beside it. */}
+        <a
+          className="pl-block-label pl-block-title"
+          href={`#${sheetId}`}
+          aria-label={`Open ${block.label}: what it is, who is in it, where it goes`}
+        >
+          {block.label}
+          <span className="pl-block-chevron" aria-hidden="true">
+            ›
+          </span>
+        </a>
         {/* THE PRICE, AS THE THING YOU PRESS TO CHANGE IT.
             The card has always SHOWN what a thing costs and made you open the block's own form to
             change it, which is the wrong way round for the one number a person adjusts while looking
@@ -784,11 +810,40 @@ function BlockCard({
         {who ? <span className="pl-badge pl-badge-muted">{who}</span> : null}
         {block.basis === "once" ? <span className="pl-badge pl-badge-muted">shared</span> : null}
         {!placed ? <span className="pl-badge pl-badge-muted">not counted</span> : null}
+        {/* WHO HAS IT, AS A NAME AND NOTHING ELSE. The control that changes it is in the panel, but
+            "who is looking after this" is one of the four things this face is for — so a plan that has an
+            owner says so in a chip, and a plan that has not says nothing here. The nudge for the unsaid
+            ones is already on the page above the board, said once rather than once per card. */}
+        {owner ? <span className="pl-badge pl-badge-muted" data-owner>{owner.name}</span> : null}
         {mismatch ? (
           <span className="pl-badge pl-badge-late">
             {time} is {rowName(mismatch).toLowerCase()}
           </span>
         ) : null}
+      </div>
+
+      {/* THE FACE IS THE SUMMARY; THE TILE EXPLODES IN THE PANEL BELOW.
+          Joe reads a board at a glance: what it is, what time, what it costs, who is in. The three
+          disclosures that used to sit on every card — what it is, move to, who's in — were 84px of
+          controls under 60px of facts, which is why a tile was three times taller than what it said and
+          a week did not fit on a screen. They live behind one press on the card now, where there is room
+          to answer them. What stays on the face is the price and the time, both still editable where
+          they are: those are facts a person changes while looking at the whole week.
+
+          :target rather than a script, and every control inside the panel is still a plain form, so the
+          property this page is built on — works with the scripts off, on a keyboard, on a phone —
+          survives a popup, which is the one place it usually does not. The title sets the fragment; the
+          away-link and the Close button clear it and put you back on the day. */}
+      <div className={`pl-block-sheet${sheetOpen ? " is-open" : ""}`} id={sheetId}>
+        <a className="pl-block-sheet-away" href={sheetBack} aria-label="Close" tabIndex={-1} />
+        <div className="pl-block-sheet-panel">
+          <div className="pl-block-sheet-head">
+            <h3>{block.label}</h3>
+            <span className="text-sm text-muted">{trip.money(cost)} each</span>
+            <a className="btn btn-sm ml-auto" href={sheetOpen ? `/e/${eventId}/board${sheetBack}` : sheetBack}>
+              Close
+            </a>
+          </div>
 
         {/* Who is looking after it. A different question from who is IN it — everybody is in on the
             boat and somebody has to book it — so it gets its own control rather than a line in the
@@ -833,7 +888,6 @@ function BlockCard({
             </form>
           </details>
         ) : null}
-      </div>
 
       {/* WHAT IT IS. Two questions, because two are what a block is: what is it, and what does it cost.
           Everything else — the kind, how it is paid, the detail, which part of the day — is a detail, and
@@ -1045,6 +1099,8 @@ function BlockCard({
           </form>
         )}
       </details>
+        </div>
+      </div>
     </article>
   );
 }

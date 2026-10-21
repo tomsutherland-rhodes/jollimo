@@ -373,8 +373,79 @@
 .pl-row-empty { font-size: 0.85rem; color: var(--color-muted); margin: 0; }
 .pl-block { border: 1px solid var(--color-hairline); border-radius: 11px; background: var(--color-surface-lift); padding: 0.55rem 0.65rem; margin-bottom: 0.45rem; }
 .pl-block:last-child { margin-bottom: 0; }
+
+/* ─── the tile, exploded ─────────────────────────────────────────────
+   The face is a summary: what it is, when, what it costs, who is in — and the title is the way in. The
+   three disclosures that used to sit on every card are in the panel now, which is what makes a tile two
+   lines instead of seven and a week fit on a screen.
+
+   Hidden until it is the URL's fragment, which is how a popup works with no script: the title links to
+   #open-<day>-<index>, :target shows the panel over everything, and the away-link behind it (and the Close
+   button on it) go back to the day. Every control inside is an ordinary form, so this behaves like every
+   other disclosure here — keyboard, no JavaScript, phone.
+
+   position: fixed, NOT absolute: the board scrolls sideways, and an absolutely positioned panel would be
+   clipped by that scroll container the moment a plan had more days than the window. */
+.pl-block-sheet { display: none; }
+
+.pl-block-sheet:target,
+.pl-block-sheet.is-open {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  overflow-y: auto;
+  padding: min(6vh, 3rem) 1rem;
+  background: color-mix(in oklab, #000 45%, transparent);
+}
+
+/* The away-link is the backdrop: everything except the panel closes it. */
+.pl-block-sheet-away { position: absolute; inset: 0; cursor: default; }
+
+.pl-block-sheet-panel {
+  position: relative;
+  width: min(100%, 44rem);
+  margin-inline: auto;
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule-strong);
+  border-radius: 14px;
+  padding: 1.1rem 1.2rem 1.3rem;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+}
+
+.pl-block-sheet-head { display: flex; gap: 0.7rem; align-items: baseline; flex-wrap: wrap; margin-bottom: 0.9rem; }
+.pl-block-sheet-head h3 { font-family: var(--font-display); font-weight: 500; font-size: 1.3rem; letter-spacing: -0.01em; margin: 0; }
+
+/* Inside the panel the disclosures are a list of questions, not a stack of links on a card — and they are
+   BLOCKS here, because on the face three of them are inline chips (the time, the price, who is looking
+   after it) sized to sit in a row. Left as chips in the panel they ran onto one line, which read as a menu
+   of four things rather than four questions about one thing. */
+.pl-block-sheet-panel > details { display: block; }
+.pl-block-sheet-panel > .pl-block-move,
+.pl-block-sheet-panel > .pl-block-owner {
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--color-rule);
+  font-size: 0.95rem;
+}
+.pl-block-sheet-panel > .pl-block-move > summary { font-size: 0.95rem; color: var(--color-ink-soft); }
+
+/* The face keeps the price and the time, because those are things a person changes while looking at the
+   week; the same two controls are not repeated inside the panel. */
+.pl-block-sheet .pl-block-money,
+.pl-block-sheet .pl-block-time { display: none; }
+
+/* A block's face reads as one line of facts when it has no time and no people to name. */
+.pl-block-meta:empty { display: none; }
 .pl-block-top { display: flex; gap: 0.6rem; align-items: baseline; flex-wrap: wrap; }
 .pl-block-label { font-weight: 650; flex: 1; min-width: 0; }
+/* THE TITLE IS THE WAY INTO THE TILE: the biggest thing on the card, and the one a person reaches for when
+   they want the rest of it. A summary you can read at a glance, and one obvious thing to press. */
+.pl-block-title { color: inherit; text-decoration: none; display: flex; gap: 0.35rem; align-items: baseline; }
+.pl-block-title:hover { color: var(--color-accent-deep); }
+.pl-block-chevron { color: var(--color-muted); font-weight: 400; flex: none; }
+.pl-block-title:hover .pl-block-chevron { color: var(--color-accent-deep); }
+.pl-block-title:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 4px; }
 .pl-block-cost { font-variant-numeric: tabular-nums; font-weight: 650; color: var(--color-ink-soft); white-space: nowrap; }
 .pl-block-meta { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; margin-top: 0.35rem; font-size: 0.8rem; color: var(--color-muted); }
 .pl-block-move { margin-top: 0.45rem; }
@@ -696,14 +767,9 @@
 @media (max-width: 999px) {
   .pl-board-col:not(.is-tray) .pl-row-empty { display: none; }
 }
-/* A block's chrome sits in a row rather than one line above the other: four lines of disclosures on a card
-   whose whole content is one train is what made a tile tall. The forms are unchanged and still one press
-   away — see the note in HANDOVER about why a POPUP is not here yet. */
-.pl-block .pl-block-move {
-  display: inline-block;
-  margin-right: 1rem;
-}
-
-@media (max-width: 999px) {
-  .pl-block .pl-block-move { margin-right: 1.1rem; }
-}
+/* THE POPUP IS HERE NOW, so the compromise this rule made is gone.
+   It kept a block's chrome inline — "What it is · Move to… · Who's in" on one line — because four lines of
+   disclosures on a card whose whole content is one train made a tile tall. None of them is on the card any
+   more; they are in the panel, where a list of questions is the point. Left in place it went on flattening
+   them, which is exactly what put four summaries on one line the first time the panel rendered.
+   What survives is the note's claim: nothing here is a second implementation, the forms are the same forms. */

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { BOARD, blockIn, dragNameOnto, PEOPLE, reset } from "./board";
+import { BOARD, blockIn, dragNameOnto, openTile, PEOPLE, reset } from "./board";
 
 // Who is on a block, in a browser — and, at the bottom, who is on the event.
 //
@@ -56,7 +56,9 @@ test("a name dropped on a block that is already everybody is refused, and says w
 });
 
 test("the card's own form does the same thing without a drag, and can take somebody off", async ({ page }) => {
-  const card = blockIn(page, 1, "afternoon", "Wine tasting");
+  // Who is in it is one of the questions in the panel, not a disclosure on the card.
+  await openTile(page, "Wine tasting");
+  const card = page.locator(".pl-block-sheet:target");
   await card.locator("summary", { hasText: "Who" }).click();
 
   // Sage and Tom are ticked because they are the two on it.
@@ -70,7 +72,9 @@ test("the card's own form does the same thing without a drag, and can take someb
   await expect(blockIn(page, 1, "afternoon", "Wine tasting")).toContainText("3 of 4");
 
   // And off again, which a drag cannot do: a drag adds, a form decides.
-  const again = blockIn(page, 1, "afternoon", "Wine tasting");
+  // The save reloaded the plan, so the panel is shut again: open the same tile and take somebody off.
+  await openTile(page, "Wine tasting");
+  const again = page.locator(".pl-block-sheet:target");
   await again.locator("summary", { hasText: "Who" }).click();
   await again.locator('input[value="p1"]').uncheck();
   await again.getByRole("button", { name: "Save who is in" }).click();

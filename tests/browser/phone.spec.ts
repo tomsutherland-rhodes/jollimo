@@ -48,9 +48,14 @@ test("a phone can still work the plan: the menu moves a block, and it stays move
   // The whole reason the layout matters: the tool has to be usable, not merely readable. The menu on
   // the card is the path that works on any device, with or without a drag.
   const card = page.locator('[data-block="The long walk"]');
-  await card.locator("summary", { hasText: "Move to" }).click();
-  await card.locator('select[name="toSlot"]').selectOption("evening");
-  await card.getByRole("button", { name: "Move", exact: true }).click();
+  // The card is a summary; its controls are in the panel the title opens — a link, so this is the same
+  // path on a phone as on a desktop and with the scripts off.
+  await card.locator(".pl-block-title").click();
+  const panel = page.locator(".pl-block-sheet:target");
+  await expect(panel).toBeVisible();
+  await panel.locator("summary", { hasText: "Move to" }).click();
+  await panel.locator('select[name="toSlot"]').selectOption("evening");
+  await panel.getByRole("button", { name: "Move", exact: true }).click();
 
   // Wait for the OUTCOME rather than for a load event: that event belongs to the page being left, so
   // reading the row straight after it is a race the test loses on a fast machine.

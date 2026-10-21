@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { BOARD, ORIGIN, blockIn, dragBlock, leftover, perPerson, reset } from "./board";
+import { BOARD, ORIGIN, blockIn, dragBlock, leftover, openTile, perPerson, reset } from "./board";
 
 // The board, driven the way a person drives it.
 //
@@ -54,9 +54,12 @@ test("taking a priced block off the plan takes its money out of the total, and u
   // two-step delete was standing in for.
   const before = await perPerson(page);
 
-  const card = blockIn(page, 1, "evening", "Braai");
-  await card.getByText("Move to…").click();
-  await card.getByRole("button", { name: "Take it off the plan" }).click();
+  // The card's face is a summary; the controls are in the panel the title opens.
+  await openTile(page, "Braai");
+  const panel = page.locator(".pl-block-sheet:target");
+  // Off the plan is the move menu's last option, not a control of its own.
+  await panel.getByText("Move to…").click();
+  await panel.getByRole("button", { name: "Take it off the plan" }).click();
 
   await expect(blockIn(page, 1, "evening", "Braai")).toHaveCount(0);
   expect(await perPerson(page)).not.toBe(before);
@@ -121,10 +124,15 @@ test("with JavaScript off, the menu on a card still moves the block", async ({ b
   // The menu by its name rather than by being the first disclosure on the card: the card has two now —
   // the time at the top and this one below — and a test that depended on their order would break every
   // time the card gained something.
-  await card.locator("summary", { hasText: "Move to" }).click();
-  await card.locator('select[name="toDay"]').selectOption("0");
-  await card.locator('select[name="toSlot"]').selectOption("evening");
-  await card.getByRole("button", { name: "Move", exact: true }).click();
+  // With the scripts off the title is still a link: pressing it opens the panel by navigation, and the
+  // panel's own disclosures are plain details elements.
+  await card.locator(".pl-block-title").click();
+  const panel = noScripts.locator(".pl-block-sheet:target");
+  await expect(panel).toBeVisible();
+  await panel.locator("summary", { hasText: "Move to" }).click();
+  await panel.locator('select[name="toDay"]').selectOption("0");
+  await panel.locator('select[name="toSlot"]').selectOption("evening");
+  await panel.getByRole("button", { name: "Move", exact: true }).click();
 
   await expect(blockIn(noScripts, 0, "evening", "Pack up")).toHaveCount(1);
   await expect(blockIn(noScripts, 2, "morning", "Pack up")).toHaveCount(0);
