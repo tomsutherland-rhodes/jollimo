@@ -209,6 +209,8 @@ describe("who may write a guest list", () => {
     h.session = { account: { id: "somebody-else" }, email: "stranger@example.com" };
     const { pack, where } = await write(saveGuests, row({ guestRsvp: "yes" }));
     expect(pack).toBeNull();
-    expect(where).toBe("/events");
+    // The event EXISTS and is somebody else's, so the list is told which one to explain: somebody who
+    // pressed a stale form gets "that plan is not on this account" rather than an empty page with no word.
+    expect(where).toBe("/events?notyours=e1");
   });
 });

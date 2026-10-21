@@ -16,7 +16,12 @@ import { plural } from "@/lib/planner/summary";
 
 export const metadata: Metadata = { title: "Your events" };
 
-export default async function EventsPage() {
+export default async function EventsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ notyours?: string }>;
+}) {
+  const { notyours } = await searchParams;
   const session = await getSession();
   if (!session) return null;
 
@@ -28,6 +33,19 @@ export default async function EventsPage() {
   return (
     <div className="px-6 md:px-12 py-10 w-full max-w-[var(--page-max)] mx-auto">
       <h1 className="display text-5xl md:text-6xl mb-8">Your events</h1>
+
+      {/* THE ONE THING A BOUNCED LINK OWES SOMEBODY: what happened. This page is where a plan sends you
+          when it is not on your account — which is what a planner's link does for anybody already signed
+          in as themselves. No address is named here, because anyone holding an event id can reach it. */}
+      {notyours ? (
+        <div className="max-w-2xl mb-8" data-not-yours>
+          <p className="text-xl leading-relaxed mb-2">That plan is not on this account.</p>
+          <p className="text-lg text-muted">
+            If somebody added you as a planner, open the link they sent you and sign in with the address
+            they used. A link lets in one address, and this account is not it.
+          </p>
+        </div>
+      ) : null}
 
       {events.length === 0 ? (
         <div className="max-w-2xl">

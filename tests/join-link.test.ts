@@ -31,7 +31,9 @@ describe("the join address", () => {
     });
 
     expect(letter.to).toBe("them@example.com");
-    expect(letter.text).toContain(joinUrl(ID));
+    // The letter hands over the address-carrying link, so the sign-in page it opens knows who it is for.
+    expect(letter.text).toContain(joinUrl(ID, "them@example.com"));
+    expect(letter.text).toContain("for=them%40example.com");
   });
 
   it("still points at the event it was made for, and not another", () => {

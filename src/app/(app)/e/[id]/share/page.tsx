@@ -72,18 +72,36 @@ export default async function SharePage({
           ) : null}
           {!mailReady() ? <p className="text-sm text-muted mt-3">Email is not configured here. Add a planner and ask them to sign in with the email address you entered.</p> : null}
 
-          {/* THE JOIN LINK, WHICH IS ONE LINK FOR THE WHOLE EVENT. It was only ever inside the invitation
-              letter, and that letter cannot be sent on a deployment without mail — so the one thing an
-              organiser needs in order to let somebody in was the one thing the page did not show. It is
-              not personal: what lets a person in is signing in with the address that was added, so this
-              can be pasted into any channel, sent twice, or read aloud. */}
+          {/* THE JOIN LINK. It was only ever inside the invitation letter, and that letter cannot be sent
+              on a deployment without mail — so the one thing an organiser needs in order to let somebody
+              in was the one thing the page did not show.
+
+              IT NAMES THE ADDRESS, because the address is the whole key: the sign-in page can prefill it,
+              say whose link this is, and — the case that was failing — tell somebody already signed in as
+              a different person to switch, instead of bouncing them to their own empty list. A link with
+              no address still works, but it cannot explain itself. */}
           <div className="mt-4" data-join-link>
             <p className="text-sm text-muted" style={{ marginBottom: "0.35rem" }}>
-              Or send them this address. Signing in with the email you added is what lets them in — the
-              link itself is not personal, so it can go by any channel you already use.
+              Send them their own address below. Signing in with the email you added is what lets them in;
+              the link carries it, so the sign-in page knows who it is for.
             </p>
-            <p className="text-sm" style={{ wordBreak: "break-all" }}>
-              <a href={joinUrl(event.id)}>{joinUrl(event.id)}</a>
+            {unsigned.length ? (
+              <ul className="flex flex-col gap-2" style={{ listStyle: "none", padding: 0 }} data-join-links>
+                {unsigned.map((person) => (
+                  <li key={person.id} className="flex gap-2 items-baseline flex-wrap">
+                    <span className="text-sm" style={{ wordBreak: "break-all" }}>
+                      <a href={joinUrl(event.id, person.email)}>{joinUrl(event.id, person.email)}</a>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm" style={{ wordBreak: "break-all" }}>
+                <a href={joinUrl(event.id)}>{joinUrl(event.id)}</a>
+              </p>
+            )}
+            <p className="text-sm text-muted mt-2" style={{ wordBreak: "break-all" }} data-join-link-plain>
+              Without an address: <a href={joinUrl(event.id)}>{joinUrl(event.id)}</a>
             </p>
           </div>
           {unsigned.length ? (

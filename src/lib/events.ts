@@ -148,7 +148,17 @@ export async function openEvent(id: string): Promise<{ event: PlannerEvent; sess
   if (!session) redirect("/login");
 
   const event = await eventFor(id, session.account.id, session.email);
-  if (!event) redirect("/events");
+  // NOT YOURS IS SAID, NOT SILENT. A planner's link lands here as whatever account the browser is already
+  // signed in as, which for anybody who already had one is usually the wrong account — and a bare /events
+  // left them looking at an empty list with no explanation of the one thing that had happened.
+  //
+  // A GONE EVENT GETS NOTHING SAID, because there is nothing to say: it was deleted, and "this plan is not
+  // on this account" would be a lie about somebody's own event. One extra read, on the failure path only.
+  if (!event) {
+    const store = await getStore();
+    const row = await store.findOne("events", { id });
+    redirect(row ? `/events?notyours=${encodeURIComponent(id)}` : "/events");
+  }
 
   return { event, session };
 }

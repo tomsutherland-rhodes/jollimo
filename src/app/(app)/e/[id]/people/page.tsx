@@ -626,10 +626,28 @@ export default async function PeoplePage({
             </p>
 
             {/* THE ADDRESS ITSELF. It was only inside the invitation email, so on a deployment without
-                mail the one thing needed to let somebody in was the one thing the page would not say. */}
-            <p className="text-sm mb-4" data-join-link style={{ wordBreak: "break-all" }}>
-              <a href={joinUrl(event.id)}>{joinUrl(event.id)}</a>
-            </p>
+                mail the one thing needed to let somebody in was the one thing the page would not say.
+                One per planner who has not signed in yet, each naming the address they were added with:
+                the sign-in page prefills it, and — the case that was failing — tells somebody already
+                signed in as another person to switch rather than bouncing them to their own empty list. */}
+            <div className="text-sm mb-4" data-join-link>
+              {members.some((person) => !person.userId && person.email) ? (
+                <ul className="flex flex-col gap-1" style={{ listStyle: "none", padding: 0 }}>
+                  {members
+                    .filter((person) => !person.userId && person.email)
+                    .map((person) => (
+                      <li key={person.id} style={{ wordBreak: "break-all" }}>
+                        <span className="text-muted">{person.email}: </span>
+                        <a href={joinUrl(event.id, person.email)}>{joinUrl(event.id, person.email)}</a>
+                      </li>
+                    ))}
+                </ul>
+              ) : (
+                <p style={{ wordBreak: "break-all" }}>
+                  <a href={joinUrl(event.id)}>{joinUrl(event.id)}</a>
+                </p>
+              )}
+            </div>
 
             <form action={invite} className="flex gap-3 flex-wrap items-end">
               <input type="hidden" name="eventId" value={event.id} />

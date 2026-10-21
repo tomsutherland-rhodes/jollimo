@@ -70,8 +70,16 @@ export function guestInvitationLetter(input: {
  * ONE SOURCE, because it is printed in three places now: the invitation letter, the Share page and the
  * Planners card. A link that is copied by hand in two of them is a link that is wrong in the third.
  */
-export function joinUrl(eventId: string): string {
-  return `${appUrl()}/login?next=${encodeURIComponent(`/e/${eventId}`)}`;
+export function joinUrl(eventId: string, email?: string): string {
+  const next = encodeURIComponent(`/e/${eventId}`);
+  // THE ADDRESS, WHEN WE KNOW IT. A planner was added by address, and the address is the whole key: the
+  // sign-in page can prefill it, say whose link this is, and tell somebody already signed in as a
+  // different person to switch — instead of quietly bouncing them to their own empty list. It is not a
+  // secret (it is the organiser's own record of who they invited) and it is not a credential: signing in
+  // with it is still what proves it.
+  return email
+    ? `${appUrl()}/login?next=${next}&for=${encodeURIComponent(email)}`
+    : `${appUrl()}/login?next=${next}`;
 }
 
 /**
@@ -86,7 +94,10 @@ export function invitationLetter(input: {
   organiser: string;
   to: string;
 }): Invitation {
-  const link = joinUrl(input.eventId);
+  // The letter names the address it was sent to, so the sign-in page it opens can prefill it and say
+  // whose link this is. The letter is already addressed to that person; naming them in the link is the
+  // same fact, put where it stops a mistyped address from quietly doing nothing.
+  const link = joinUrl(input.eventId, input.to);
   const who = input.organiser.trim() || "Somebody";
 
   return {
