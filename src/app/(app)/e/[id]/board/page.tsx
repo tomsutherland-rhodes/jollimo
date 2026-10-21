@@ -658,6 +658,16 @@ function BlockCard({
   // Who is looking after it, as a person rather than an id — the card shows a name or says nobody has
   // it, and the id is only ever for the form.
   const owner = block.owner ? roster.find((person) => person.id === block.owner) : undefined;
+  // THE DIAL OPENS WHERE THE BLOCK ALREADY IS. A clock that starts at 12:00 am and repeats what the card
+  // already says is a clock that makes people correct it. So the minute and the half-day are preselected
+  // from the time in hand, the hour is marked, and the options carry the exact minute even when it is not
+  // on a five — a 09:07 that comes back as 09:05 is the app editing somebody's answer.
+  const onClock = /^(\d{1,2}):(\d{2})$/.exec(time);
+  const clockHour = onClock ? Number(onClock[1]) % 12 || 12 : null;
+  const clockMinute = onClock ? onClock[2] : "00";
+  const clockHalf = onClock && Number(onClock[1]) >= 12 ? "pm" : "am";
+  const minuteChoices = ["00", "05", "10", "15", "20", "25", "30", "35", "40", "45", "50", "55"];
+  if (!minuteChoices.includes(clockMinute)) minuteChoices.push(clockMinute);
 
   return (
     <article className="pl-block" data-block-index={from.index}>
@@ -771,37 +781,104 @@ function BlockCard({
             >
               {time || "Add a time"}
             </summary>
+
+            {/* A CLOCK, NOT A KEYBOARD. The time is the one thing on a card people change while reading the
+                week, and a text box made them type 09:30 into a phone to say it — on a device where the
+                colon is behind a shift key. The dial is one press for the hour, and one press for the
+                minute if it is not on the quarter.
+
+                IT IS ONE FORM. Pressing an hour submits it, and the minute and half-day picks RIDE ALONG
+                with that press — so "9:30 pm" costs two presses and no script. That is what makes a clock
+                possible on this page: nothing here waits for a client to combine the answers.
+
+                AND THE WORDS ARE STILL THERE, one press away, because "after lunch" is a real plan and a
+                dial cannot say it. The text box is the same one it always was; the dial is the fast path
+                beside it, not a replacement. */}
             <form action={setBlockTime} className="pl-time-form">
               <input type="hidden" name="eventId" value={eventId} />
               <input type="hidden" name="fromDay" value={from.day} />
               <input type="hidden" name="fromIndex" value={from.index} />
               <input type="hidden" name="block" value={block.id ?? ""} />
-              <div style={{ flex: "0 0 8rem" }}>
-                <label className="label" htmlFor={`time-${where}`}>
-                  When it is
-                </label>
-                {/* A TEXT BOX, NOT type="time". A clock input cannot hold words, and the plan is allowed
-                    to: "after lunch" is a real answer, the model keeps it, and the row stays where it
-                    was. A time input renders that value EMPTY and posts nothing, which erased the words
-                    on the next save of the day — silent data loss on the ordinary path. Typing 09:30
-                    still moves the row; typing a sentence leaves it alone. */}
-                <input
-                  className="field"
-                  id={`time-${where}`}
-                  name="time"
-                  defaultValue={time}
-                  placeholder="09:30"
-                  aria-describedby={`time-help-${where}`}
-                  style={{ minHeight: 40 }}
-                />
+
+              <div className="pl-clock" data-clock>
+                <div className="pl-clock-face" role="group" aria-label="What hour">
+                  {[12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((hour, i) => (
+                    <button
+                      key={hour}
+                      type="submit"
+                      name="hour"
+                      value={String(hour)}
+                      className={`pl-clock-hour${clockHour === hour ? " is-now" : ""}`}
+                      style={{ ["--at" as string]: `${i * 30}deg` }}
+                    >
+                      {hour}
+                    </button>
+                  ))}
+                  <span className="pl-clock-pin" aria-hidden="true" />
+                </div>
+
+                <div className="pl-clock-picks">
+                  <label className="label" htmlFor={`minute-${where}`}>
+                    Minutes
+                  </label>
+                  <select className="field" id={`minute-${where}`} name="minute" defaultValue={clockMinute}>
+                    {minuteChoices.map((minute) => (
+                      <option key={minute} value={minute}>
+                        :{minute}
+                      </option>
+                    ))}
+                  </select>
+
+                  <div className="pl-clock-half">
+                    <label className="pl-clock-half-one">
+                      <input type="radio" name="half" value="am" defaultChecked={clockHalf === "am"} />
+                      am
+                    </label>
+                    <label className="pl-clock-half-one">
+                      <input type="radio" name="half" value="pm" defaultChecked={clockHalf === "pm"} />
+                      pm
+                    </label>
+                  </div>
+
+                  <p className="text-sm text-muted" style={{ margin: 0 }}>
+                    Press the hour — the minutes and am/pm above go with it.
+                  </p>
+                </div>
               </div>
-              <button className="btn btn-sm btn-accent" type="submit" style={{ minHeight: 40 }}>
-                Set the time
-              </button>
-              <p id={`time-help-${where}`} className="text-sm text-muted" style={{ flex: "1 1 14rem", margin: 0 }}>
-                A time moves the item into that part of the day: before noon is morning, before five the
-                afternoon, after that the evening. Words are fine too — clear it to put it in Anytime.
-              </p>
+
+              <div className="pl-clock-words">
+                <div style={{ flex: "0 0 9rem" }}>
+                  <label className="label" htmlFor={`time-${where}`}>
+                    Or say it in words
+                  </label>
+                  {/* A TEXT BOX, NOT type="time". A clock input cannot hold words, and the plan is allowed
+                      to: "after lunch" is a real answer, the model keeps it, and the row stays where it
+                      was. A time input renders that value EMPTY and posts nothing, which erased the words
+                      on the next save of the day — silent data loss on the ordinary path. */}
+                  <input
+                    className="field"
+                    id={`time-${where}`}
+                    name="time"
+                    defaultValue={time}
+                    placeholder="after lunch"
+                    aria-describedby={`time-help-${where}`}
+                    style={{ minHeight: 40 }}
+                  />
+                </div>
+                <button className="btn btn-sm" type="submit" style={{ minHeight: 40 }}>
+                  Use these words
+                </button>
+                {/* Its own name, NOT name="time" with an empty value: the words box above is also called
+                    "time", and a form with two controls of one name submits the first — so "Anytime" was
+                    posting the box`s contents back and changing nothing. */}
+                <button className="btn btn-sm" type="submit" name="anytime" value="1" style={{ minHeight: 40 }}>
+                  Anytime
+                </button>
+                <p id={`time-help-${where}`} className="text-sm text-muted" style={{ flex: "1 1 14rem", margin: 0 }}>
+                  A time moves the item into that part of the day: before noon is morning, before five the
+                  afternoon, after that the evening.
+                </p>
+              </div>
             </form>
           </details>
         ) : time ? (

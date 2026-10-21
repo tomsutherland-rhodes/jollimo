@@ -424,7 +424,34 @@ export async function setBlockTime(formData: FormData): Promise<void> {
   if (!ref) redirect(`${board(eventId)}?err=no-block`);
 
   const { pack } = await openForEdit(eventId);
-  const outcome = withTime(pack, ref, normaliseTime(String(formData.get("time") ?? "")), String(formData.get("block") ?? ""));
+  // TWO WAYS IN: the dial, and the words.
+  //
+  // The dial posts `hour` from the button that was pressed, and the minute and am/pm picks ride along in
+  // the same form — so one press on "9" is a complete time with no script, and the interesting question
+  // (9:30 or 9:00) is answered by the picks beside the dial rather than by a second press.
+  //
+  // THE DIAL SPEAKS 12 HOURS AND THE PLAN SPEAKS 24, so the reading is done here: 12am is 00, 12pm is 12,
+  // and any other pm is its own number plus twelve. Handing "09:30 pm" to normaliseTime() would not be a
+  // time to it — it matches exactly HH:MM — so it would be stored as words, and the block would not move
+  // to its row. The conversion has to happen on this side of that function, not inside it.
+  //
+  // The words path is unchanged and is still the only one that can carry "after lunch": a clock cannot say
+  // that, and the app has always allowed it.
+  const dialled = formData.get("hour");
+  const clear = formData.get("anytime") !== null;
+  let asked: string;
+  if (clear) {
+    asked = "";
+  } else if (dialled === null) {
+    asked = String(formData.get("time") ?? "");
+  } else {
+    const twelve = Math.min(12, Math.max(1, Number(dialled) || 12));
+    const pm = String(formData.get("half") ?? "am") === "pm";
+    const twentyFour = (twelve % 12) + (pm ? 12 : 0);
+    const minute = String(formData.get("minute") ?? "00").padStart(2, "0").slice(-2);
+    asked = `${String(twentyFour).padStart(2, "0")}:${minute}`;
+  }
+  const outcome = withTime(pack, ref, normaliseTime(asked), String(formData.get("block") ?? ""));
   if (!outcome.ok) redirect(`${board(eventId)}?err=${outcome.why}`);
 
   await savePlan(eventId, outcome.pack);

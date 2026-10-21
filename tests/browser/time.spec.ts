@@ -20,7 +20,7 @@ async function setTime(page: Page, label: string, time: string): Promise<void> {
   await timeHandle(page, label).click();
   const field = card(page, label).locator('input[name="time"]');
   await field.fill(time);
-  await card(page, label).getByRole("button", { name: "Set the time" }).click();
+  await card(page, label).getByRole("button", { name: "Use these words" }).click();
   await page.waitForLoadState("load");
 }
 
@@ -54,7 +54,7 @@ test("setting a time after naming an activity keeps the activity name", async ({
   // erased the words on the next save of the day.
   await expect(activity.locator('input[name="time"]')).not.toHaveAttribute("type", "time");
   await activity.locator('input[name="time"]').fill("10:30");
-  await activity.getByRole("button", { name: "Set the time" }).click();
+  await activity.getByRole("button", { name: "Use these words" }).click();
 
   await expect(card(page, label)).toBeVisible();
   await expect(blockIn(page, 0, "morning", label)).toHaveCount(1);
@@ -120,4 +120,60 @@ test("with JavaScript off, a time can still be set and the row still follows", a
 
   await expect(blockIn(page, 1, "afternoon", "The long walk")).toHaveCount(1);
   await context.close();
+});
+
+/* --------------------------------------------------------------- the clock */
+
+
+test("the dial opens on the block's own time, and one press moves it", async ({ page }) => {
+  // The walk is at 09:30, so the dial opens with 9 marked, :30 chosen and am selected — a clock that
+  // started at midnight would make every change a correction first.
+  await timeHandle(page, "The long walk").click();
+  await expect(card(page, "The long walk").locator(".pl-clock-hour.is-now")).toHaveText("9");
+  await expect(card(page, "The long walk").locator('select[name="minute"]')).toHaveValue("30");
+  await expect(card(page, "The long walk").locator('input[name="half"]:checked')).toHaveValue("am");
+
+  // One press on 11 posts 11:30 — the picks ride along with the press, which is what makes a clock
+  // possible with no script at all.
+  await card(page, "The long walk").locator("[data-clock]").getByRole("button", { name: "11", exact: true }).click();
+  await expect(timeHandle(page, "The long walk")).toHaveText("11:30");
+  await expect(blockIn(page, 1, "morning", "The long walk")).toHaveCount(1);
+});
+
+test("the half of the day is read from the picks, and noon is not midnight", async ({ page }) => {
+  // 12 pm is noon and 12 am is midnight: the reading happens on the server, so this is the one place it can
+  // be checked from the outside. The minutes ride along from the block (09:30), so the minute is chosen
+  // first — which is the point of one form: the hour press posts whatever the picks beside it say.
+  await timeHandle(page, "The long walk").click();
+  await card(page, "The long walk").locator('select[name="minute"]').selectOption("00");
+  await card(page, "The long walk").locator('input[name="half"][value="pm"]').check();
+  await card(page, "The long walk").locator("[data-clock]").getByRole("button", { name: "12", exact: true }).click();
+  await expect(timeHandle(page, "The long walk")).toHaveText("12:00");
+  await expect(blockIn(page, 1, "afternoon", "The long walk")).toHaveCount(1);
+
+  // Noon plus three, still pm, is 15:00 — the same reading, one hour-set later.
+  await timeHandle(page, "The long walk").click();
+  await card(page, "The long walk").locator('input[name="half"][value="pm"]').check();
+  await card(page, "The long walk").locator("[data-clock]").getByRole("button", { name: "3", exact: true }).click();
+  await expect(timeHandle(page, "The long walk")).toHaveText("15:00");
+});
+
+test("words are still a time, one press away", async ({ page }) => {
+  // The dial cannot say "after lunch", and the plan is allowed to keep it: the words path is beside the
+  // dial rather than behind it.
+  await timeHandle(page, "The long walk").click();
+  await card(page, "The long walk").locator('input[name="time"]').fill("after the museum");
+  await card(page, "The long walk").getByRole("button", { name: "Use these words" }).click();
+  await page.waitForLoadState("load");
+  await expect(timeHandle(page, "The long walk")).toHaveText("after the museum");
+  await expect(blockIn(page, 1, "morning", "The long walk")).toHaveCount(1);
+});
+
+test("Anytime is one press, and it is the same as clearing the time", async ({ page }) => {
+  await timeHandle(page, "The long walk").click();
+  await card(page, "The long walk").getByRole("button", { name: "Anytime" }).click();
+  await page.waitForLoadState("load");
+
+  await expect(timeHandle(page, "The long walk")).toHaveText("Add a time");
+  await expect(blockIn(page, 1, "", "The long walk")).toHaveCount(1);
 });
