@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    THE PLANNER'S DESIGN LAYER
    ==========================================================================
    The prototype had its own stylesheet 鈥?417 lines, its own palette, Segoe UI
@@ -308,13 +308,13 @@
    sideways scroll at 1280px. */
 .pl-board-col.is-add { flex: 0 0 190px; width: 190px; min-width: 0; max-width: 190px; }
 .pl-board-col.is-tray { flex: 0 0 250px; }
-.pl-board-head { margin-bottom: 0.7rem; }
+.pl-board-head { margin-bottom: 0.7rem; padding-inline: 0.7rem; }
 .pl-board-head h3 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; font-size: 1.06rem; margin: 0 0 0.15rem; }
 .pl-board-rows { display: grid; gap: 0.6rem; }
 .pl-day-plan-empty { display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: baseline; padding: 0.45rem 0.1rem 0.7rem; color: var(--color-muted); }
 .pl-day-plan-empty p { margin: 0; color: var(--color-ink-soft); font-weight: 600; }
 .pl-day-plan-empty span { font-size: 0.88rem; }
-.pl-board-col form[data-add-block] { margin: 0.65rem 0; }
+.pl-board-col form[data-add-block] { margin: 0.65rem 0; padding-inline: 0.7rem; }
 
 /* THE MORNING IN ONE DAY IS THE MORNING IN EVERY DAY.
    Each column drew its own four period rows, so a column with something in "anytime" was taller than one
@@ -335,7 +335,7 @@
     grid-auto-flow: column;
     grid-auto-columns: minmax(290px, 1fr);
     grid-template-rows: repeat(6, auto);
-    column-gap: 1rem;
+    column-gap: 0;
     /* The period rows' gap used to come from .pl-board-rows, which is display: contents here. */
     row-gap: 0.6rem;
     align-items: start;
@@ -354,10 +354,18 @@
   .pl-board-col.is-add { justify-self: start; }
 }
 .pl-board-col form[data-add-block] button { width: 100%; justify-content: center; }
-.pl-row { border: 1px solid var(--color-rule); border-radius: 12px; padding: 0.5rem 0.6rem 0.6rem; background: var(--color-surface); }
+/* A PERIOD IS A LINE ACROSS THE WHOLE BOARD, not a box in one column.
+   The rows were rounded cards, one per column per period, which is why four days read as four lists that
+   happened to share labels: every box had its own edges and its own height. A rule running the width of the
+   page says the opposite — morning is one band of the week, and each day puts something in it. The board
+   sets column-gap: 0 so the rules meet; the space between columns comes from the padding inside them. */
+.pl-row { border: 0; border-top: 1px solid var(--color-rule); border-radius: 0; background: none; padding: 0.55rem 0.7rem 0.75rem; }
 /* An empty period, kept only so a block can be dragged into it: no border, no head, no words — it is
    the space between the rows until something is over it. */
-.pl-row:has(> .pl-row-dropline) { border-color: transparent; background: none; padding: 0; min-height: 0.5rem; }
+/* An empty period keeps its line: the band exists whether or not this day has anything in it, and a line
+   that vanishes in one column is the drift this was meant to end. It is still the drop target, so a block
+   can be dragged into a morning that has not happened yet. */
+.pl-row:has(> .pl-row-dropline) { border-top-color: var(--color-rule); background: none; padding: 0.55rem 0.7rem 0.75rem; min-height: 2.2rem; }
 .pl-row-dropline { height: 0.5rem; border-radius: 8px; }
 .pl-row:has(> .pl-row-dropline).is-over { border: 1px dashed var(--color-accent); background: var(--color-wash); }
 .pl-row:has(> .pl-row-dropline).is-over .pl-row-dropline { display: none; }

@@ -67,3 +67,33 @@ test("a phone does not inherit the shared rows", async ({ page }) => {
   const display = await page.locator(".pl-board").evaluate((el) => getComputedStyle(el).display);
   expect(display).toBe("block");
 });
+
+test("a period is one line across the board, not a box per column", async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 1100 });
+  await page.goto(BOARD);
+
+  const shape = await page.evaluate(() => {
+    const board = document.querySelector(".pl-board");
+    if (!board) throw new Error("no board");
+    const columns = [...board.querySelectorAll(".pl-board-col")].filter((el) => !el.classList.contains("is-add"));
+    const bands = [...board.querySelectorAll('.pl-board-col [data-to-slot]')].slice(0, 4);
+    const style = getComputedStyle(bands[0]);
+    // How far the rules would be from meeting: a gap between columns breaks every line into pieces.
+    const seams = columns.slice(0, -1).map((col, i) => {
+      const a = col.getBoundingClientRect();
+      const b = columns[i + 1].getBoundingClientRect();
+      return Math.round(b.left - a.right);
+    });
+    return {
+      seams,
+      rule: [style.borderTopWidth, style.borderTopStyle, style.borderTopColor].join(" "),
+      radius: style.borderTopLeftRadius,
+    };
+  });
+
+  // Columns butt up: the line runs through, and the space between days is padding inside them.
+  for (const seam of shape.seams) expect(seam).toBe(0);
+  // A hairline, not a box.
+  expect(shape.rule).toMatch(/^1px solid/);
+  expect(shape.radius).toBe("0px");
+});
