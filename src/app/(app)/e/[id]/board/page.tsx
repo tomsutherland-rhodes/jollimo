@@ -65,6 +65,14 @@ const KIND_WORDS: Record<Kind, string> = {
 // block with no day is in no total, and its card says so rather than leaving
 // somebody to wonder.
 
+/** The times a plan is likely to want, every half hour from six in the morning to midnight. Half-hour steps
+    because a plan is a sketch: a 09:17 on a holiday itinerary is a number nobody meant, and a list with
+    ninety-six entries in it is a worse picker than one with thirty-eight. */
+const TIME_CHOICES: string[] = Array.from({ length: 37 }, (_, i) => {
+  const minutes = 6 * 60 + i * 30;
+  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+});
+
 const ERRORS: Record<string, string> = {
   "no-block":
     "That block is not where this page thought it was, so nothing was moved. Somebody may have moved it, or the page may be out of date.",
@@ -658,16 +666,13 @@ function BlockCard({
   // Who is looking after it, as a person rather than an id — the card shows a name or says nobody has
   // it, and the id is only ever for the form.
   const owner = block.owner ? roster.find((person) => person.id === block.owner) : undefined;
-  // THE DIAL OPENS WHERE THE BLOCK ALREADY IS. A clock that starts at 12:00 am and repeats what the card
-  // already says is a clock that makes people correct it. So the minute and the half-day are preselected
-  // from the time in hand, the hour is marked, and the options carry the exact minute even when it is not
-  // on a five — a 09:07 that comes back as 09:05 is the app editing somebody's answer.
-  const onClock = /^(\d{1,2}):(\d{2})$/.exec(time);
-  const clockHour = onClock ? Number(onClock[1]) % 12 || 12 : null;
-  const clockMinute = onClock ? onClock[2] : "00";
-  const clockHalf = onClock && Number(onClock[1]) >= 12 ? "pm" : "am";
-  const minuteChoices = ["00", "05", "10", "15", "20", "25", "30", "35", "40", "45", "50", "55"];
-  if (!minuteChoices.includes(clockMinute)) minuteChoices.push(clockMinute);
+    // IS THIS A CLOCK TIME, OR WORDS? The picker lists times and keeps words: a block saying "after lunch"
+    // keeps them as its own option, so opening the list can never rewrite somebody into a time they did
+    // not choose. A time on the half hour always exists as an option; a quarter past nine does not, and
+    // picking "09:30" for a block at 09:17 is the app editing an answer — so the current value is carried
+    // into the list as an option of its own.
+    const onClock = /^(\d{1,2}):(\d{2})$/.test(time);
+    const timeChoices = onClock && !TIME_CHOICES.includes(time) ? [time, ...TIME_CHOICES] : TIME_CHOICES;
 
   return (
     <article className="pl-block" data-block-index={from.index}>
@@ -781,104 +786,52 @@ function BlockCard({
             >
               {time || "Add a time"}
             </summary>
+            {/* THE SIMPLEST TIME PICKER THERE IS: one list, one Save.
+                It has been a typed box (a colon behind a shift key on a phone) and a 12-hour dial (three
+                controls doing what one should). This is a native select with the times in it, which the
+                phone answers with its own wheel and the desktop with its own list — the platform is doing
+                the picking and this page is only deciding what the choices are.
 
-            {/* A CLOCK, NOT A KEYBOARD. The time is the one thing on a card people change while reading the
-                week, and a text box made them type 09:30 into a phone to say it — on a device where the
-                colon is behind a shift key. The dial is one press for the hour, and one press for the
-                minute if it is not on the quarter.
-
-                IT IS ONE FORM. Pressing an hour submits it, and the minute and half-day picks RIDE ALONG
-                with that press — so "9:30 pm" costs two presses and no script. That is what makes a clock
-                possible on this page: nothing here waits for a client to combine the answers.
-
-                AND THE WORDS ARE STILL THERE, one press away, because "after lunch" is a real plan and a
-                dial cannot say it. The text box is the same one it always was; the dial is the fast path
-                beside it, not a replacement. */}
+                IT HOLDS WORDS AS WELL AS TIMES, because the plan is allowed to say "after lunch" and that
+                cannot be picked off a list: a block whose time is words keeps them as the selected option,
+                so opening this can never quietly rewrite somebody into a time they did not choose. */}
             <form action={setBlockTime} className="pl-time-form">
               <input type="hidden" name="eventId" value={eventId} />
               <input type="hidden" name="fromDay" value={from.day} />
               <input type="hidden" name="fromIndex" value={from.index} />
               <input type="hidden" name="block" value={block.id ?? ""} />
 
-              <div className="pl-clock" data-clock>
-                <div className="pl-clock-face" role="group" aria-label="What hour">
-                  {[12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((hour, i) => (
-                    <button
-                      key={hour}
-                      type="submit"
-                      name="hour"
-                      value={String(hour)}
-                      className={`pl-clock-hour${clockHour === hour ? " is-now" : ""}`}
-                      style={{ ["--at" as string]: `${i * 30}deg` }}
-                    >
-                      {hour}
-                    </button>
-                  ))}
-                  <span className="pl-clock-pin" aria-hidden="true" />
-                </div>
+              <label className="label" htmlFor={`time-${where}`}>
+                When it is
+              </label>
+              <select
+                className="field"
+                id={`time-${where}`}
+                name="time"
+                defaultValue={time}
+                aria-describedby={`time-help-${where}`}
+              >
+                {/* Anytime first, because "no time" is the commonest answer and means the top row. */}
+                <option value="">Anytime</option>
+                {/* A time in words, kept as its own choice rather than thrown away. */}
+                {time && !onClock ? <option value={time}>{time}</option> : null}
+                {timeChoices.map((choice) => (
+                  <option key={choice} value={choice}>
+                    {choice}
+                  </option>
+                ))}
+              </select>
 
-                <div className="pl-clock-picks">
-                  <label className="label" htmlFor={`minute-${where}`}>
-                    Minutes
-                  </label>
-                  <select className="field" id={`minute-${where}`} name="minute" defaultValue={clockMinute}>
-                    {minuteChoices.map((minute) => (
-                      <option key={minute} value={minute}>
-                        :{minute}
-                      </option>
-                    ))}
-                  </select>
+              {/* Its own words, because the card has other Save buttons in its other disclosures and a
+                  person should not have to guess which one they are pressing. */}
+              <button className="btn btn-sm btn-accent" type="submit" style={{ minHeight: 44 }}>
+                Set the time
+              </button>
 
-                  <div className="pl-clock-half">
-                    <label className="pl-clock-half-one">
-                      <input type="radio" name="half" value="am" defaultChecked={clockHalf === "am"} />
-                      am
-                    </label>
-                    <label className="pl-clock-half-one">
-                      <input type="radio" name="half" value="pm" defaultChecked={clockHalf === "pm"} />
-                      pm
-                    </label>
-                  </div>
-
-                  <p className="text-sm text-muted" style={{ margin: 0 }}>
-                    Press the hour — the minutes and am/pm above go with it.
-                  </p>
-                </div>
-              </div>
-
-              <div className="pl-clock-words">
-                <div style={{ flex: "0 0 9rem" }}>
-                  <label className="label" htmlFor={`time-${where}`}>
-                    Or say it in words
-                  </label>
-                  {/* A TEXT BOX, NOT type="time". A clock input cannot hold words, and the plan is allowed
-                      to: "after lunch" is a real answer, the model keeps it, and the row stays where it
-                      was. A time input renders that value EMPTY and posts nothing, which erased the words
-                      on the next save of the day — silent data loss on the ordinary path. */}
-                  <input
-                    className="field"
-                    id={`time-${where}`}
-                    name="time"
-                    defaultValue={time}
-                    placeholder="after lunch"
-                    aria-describedby={`time-help-${where}`}
-                    style={{ minHeight: 40 }}
-                  />
-                </div>
-                <button className="btn btn-sm" type="submit" style={{ minHeight: 40 }}>
-                  Use these words
-                </button>
-                {/* Its own name, NOT name="time" with an empty value: the words box above is also called
-                    "time", and a form with two controls of one name submits the first — so "Anytime" was
-                    posting the box`s contents back and changing nothing. */}
-                <button className="btn btn-sm" type="submit" name="anytime" value="1" style={{ minHeight: 40 }}>
-                  Anytime
-                </button>
-                <p id={`time-help-${where}`} className="text-sm text-muted" style={{ flex: "1 1 14rem", margin: 0 }}>
-                  A time moves the item into that part of the day: before noon is morning, before five the
-                  afternoon, after that the evening.
-                </p>
-              </div>
+              <p id={`time-help-${where}`} className="text-sm text-muted" style={{ flex: "1 1 14rem", margin: 0 }}>
+                A time puts it in that part of the day: before noon is morning, before five the afternoon,
+                after that the evening. Anytime is the top row, where things with no time live.
+              </p>
             </form>
           </details>
         ) : time ? (

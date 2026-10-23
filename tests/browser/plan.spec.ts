@@ -104,8 +104,8 @@ test("a row reads by the clock, not by the order things were added to it", async
   const walk = dayTwo.locator('[data-block="The long walk"]');
 
   await walk.locator(".pl-block-time > summary").click();
-  await walk.locator('input[name="time"]').fill("19:30");
-  await walk.getByRole("button", { name: "Use these words" }).click();
+  await walk.locator('select[name="time"]').selectOption("19:30");
+  await walk.getByRole("button", { name: "Set the time" }).click();
 
   // Wait for the write to land before reading the order: a server action answers with a redirect, and
   // evaluateAll below does not retry the way an expect() does.
