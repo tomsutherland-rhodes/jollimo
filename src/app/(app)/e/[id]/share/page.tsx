@@ -33,7 +33,7 @@ export default async function SharePage({
   return (
     <>
       <EventTabs event={event} mod={mod} current="share" />
-      <div className="pl-wrap" style={{ paddingTop: "1.8rem", paddingBottom: "5rem", maxWidth: "54rem" }}>
+      <div className="pl-wrap" style={{ paddingTop: "0.9rem", paddingBottom: "2rem", maxWidth: "54rem" }}>
         <p className="eyebrow text-accent">This event</p>
         <h1 className="display text-5xl md:text-6xl mb-4">Share {event.name}</h1>
         <p className="text-lg text-ink-soft mb-6" style={{ maxWidth: "42rem" }}>

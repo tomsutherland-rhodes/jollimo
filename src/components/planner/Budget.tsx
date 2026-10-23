@@ -87,7 +87,7 @@ export function Budget({
     <>
       <PageHero eyebrow="The money" title={headline} lede={heroLede} />
 
-      <div className="pl-wrap" style={{ paddingTop: "1.8rem" }}>
+      <div className="pl-wrap" style={{ paddingTop: "0.9rem" }}>
         {trip.target ? (
           <div style={{ marginBottom: "1.4rem" }}>
             <Note tone={b.diff >= 0 ? "info" : "warn"}>

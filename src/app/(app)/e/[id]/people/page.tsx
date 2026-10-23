@@ -112,7 +112,7 @@ export default async function PeoplePage({
     <>
       <EventTabs event={event} mod={mod} current="people" />
 
-      <div className="pl-wrap" style={{ paddingTop: "1.8rem", paddingBottom: "5rem" }}>
+      <div className="pl-wrap" style={{ paddingTop: "0.9rem", paddingBottom: "2rem" }}>
         <p className="eyebrow text-accent">This event</p>
         <h1 className="display text-5xl md:text-6xl mb-4">The people</h1>
         <p className="text-lg text-ink-soft mb-3" style={{ maxWidth: "38rem" }}>

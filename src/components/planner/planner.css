@@ -22,9 +22,9 @@
 .pl-wrap { width: min(100% - 2.4rem, var(--page-max)); margin-inline: auto; }
 .pl-narrow { width: min(100% - 2.4rem, 760px); margin-inline: auto; }
 
-.planner main { display: block; padding-bottom: 4rem; }
-.pl-section { margin: 3rem 0; }
-.pl-section-head { margin-bottom: 1.2rem; }
+.planner main { display: block; padding-bottom: 2rem; }
+.pl-section { margin: 1.4rem 0; }
+.pl-section-head { margin-bottom: 0.6rem; }
 .pl-section-head h2 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.02em; font-size: clamp(1.35rem, 1rem + 1.1vw, 1.75rem); margin: 0 0 0.25rem; }
 .pl-section-head p { color: var(--color-muted); margin: 0; font-size: 0.95rem; }
 
@@ -60,7 +60,7 @@
 .pl-hero h1 em { font-style: normal; color: var(--color-accent); }
 .pl-hero-lede { font-size: clamp(1rem, 0.95rem + 0.35vw, 1.14rem); color: var(--color-ink-soft); max-width: 62ch; margin-bottom: 1.8rem; }
 
-.pl-page-hero { background: var(--color-shade); border-bottom: 1px solid var(--color-rule); padding: 2.3rem 0 2rem; }
+.pl-page-hero { background: var(--color-shade); border-bottom: 1px solid var(--color-rule); padding: 1.1rem 0 1rem; }
 .pl-page-hero .eyebrow { color: var(--color-accent); }
 .pl-page-hero h1 { font-family: var(--font-display); font-weight: 300; font-variation-settings: "opsz" 144; letter-spacing: -0.03em; font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.5rem); margin: 0 0 0.35rem; line-height: 1.02; }
 .pl-page-hero p { color: var(--color-ink-soft); margin: 0; max-width: 68ch; }
@@ -256,7 +256,7 @@
   -webkit-backdrop-filter: saturate(160%) blur(12px);
   border-bottom: 1px solid var(--color-rule);
 }
-.pl-nav-inner { display: flex; align-items: center; gap: 1.2rem; min-height: 62px; }
+.pl-nav-inner { display: flex; align-items: center; gap: 1.2rem; min-height: 54px; }
 .pl-brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 650; color: var(--color-ink); text-decoration: none; white-space: nowrap; }
 .pl-brand:hover { color: var(--color-accent); }
 .pl-brand-sub { color: var(--color-muted); font-weight: 400; font-size: 0.85rem; }
@@ -295,7 +295,7 @@
  * why. Every block is a card with one menu on it, which is where a move starts whether the person is
  * dragging it, tapping it or filling the form in.
  */
-.pl-board { display: flex; gap: 1rem; align-items: flex-start; overflow-x: auto; padding: 0.2rem 0.2rem 0.9rem; }
+.pl-board { display: flex; gap: 1rem; align-items: flex-start; overflow-x: auto; padding: 0 0.2rem 0.4rem; }
 /* THE DAYS SHARE THE ROOM THEY ARE GIVEN. They were pinned at 290px, so on a wide screen the whole right
    half of the board was empty while the columns huddled on the left — it read as a page that had failed to
    load. Now they grow into the space and stop at 460px, because a day column wider than that is a column
@@ -308,7 +308,7 @@
    sideways scroll at 1280px. */
 .pl-board-col.is-add { flex: 0 0 190px; width: 190px; min-width: 0; max-width: 190px; }
 .pl-board-col.is-tray { flex: 0 0 250px; }
-.pl-board-head { margin-bottom: 0.7rem; padding-inline: 0.7rem; }
+.pl-board-head { margin-bottom: 0.35rem; padding-inline: 0.7rem; }
 .pl-board-head h3 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; font-size: 1.06rem; margin: 0 0 0.15rem; }
 .pl-board-rows { display: grid; gap: 0.6rem; }
 .pl-day-plan-empty { display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: baseline; padding: 0.45rem 0.1rem 0.7rem; color: var(--color-muted); }
@@ -339,7 +339,7 @@
     grid-template-rows: repeat(6, auto);
     column-gap: 0;
     /* The period rows' gap used to come from .pl-board-rows, which is display: contents here. */
-    row-gap: 0.6rem;
+    row-gap: 0.3rem;
     align-items: start;
   }
   .pl-board-col {
@@ -362,7 +362,7 @@
    happened to share labels: every box had its own edges and its own height. A rule running the width of the
    page says the opposite — morning is one band of the week, and each day puts something in it. The board
    sets column-gap: 0 so the rules meet; the space between columns comes from the padding inside them. */
-.pl-row { border: 0; border-top: 1px solid var(--color-rule); border-radius: 0; background: none; padding: 0.55rem 0.7rem 0.75rem; }
+.pl-row { border: 0; border-top: 1px solid var(--color-rule); border-radius: 0; background: none; padding: 0.3rem 0.7rem 0.38rem; }
 /* An empty period, kept only so a block can be dragged into it: no border, no head, no words — it is
    the space between the rows until something is over it. */
 /* An empty period keeps its line: the band exists whether or not this day has anything in it, and a line
@@ -374,7 +374,7 @@
 .pl-row:has(> .pl-row-dropline).is-over .pl-row-dropline { display: none; }
 .pl-row-head { display: flex; justify-content: space-between; gap: 0.5rem; align-items: baseline; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.11em; color: var(--color-muted); font-weight: 700; margin-bottom: 0.4rem; }
 .pl-row-empty { font-size: 0.85rem; color: var(--color-muted); margin: 0; }
-.pl-block { border: 1px solid var(--color-hairline); border-radius: 11px; background: var(--color-surface-lift); padding: 0.55rem 0.65rem; margin-bottom: 0.45rem; }
+.pl-block { border: 1px solid var(--color-hairline); border-radius: 11px; background: var(--color-surface-lift); padding: 0.3rem 0.6rem 0.42rem; margin-bottom: 0.28rem; }
 .pl-block:last-child { margin-bottom: 0; }
 
 /* ─── the tile, exploded ─────────────────────────────────────────────
@@ -450,7 +450,7 @@
 .pl-block-title:hover .pl-block-chevron { color: var(--color-accent-deep); }
 .pl-block-title:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 4px; }
 .pl-block-cost { font-variant-numeric: tabular-nums; font-weight: 650; color: var(--color-ink-soft); white-space: nowrap; }
-.pl-block-meta { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; margin-top: 0.35rem; font-size: 0.8rem; color: var(--color-muted); }
+.pl-block-meta { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; margin-top: 0.18rem; font-size: 0.8rem; color: var(--color-muted); }
 .pl-block-move { margin-top: 0.45rem; }
 .pl-block-move > summary { font-size: 0.8rem; color: var(--color-muted); cursor: pointer; font-weight: 600; }
 .pl-block-move[open] > summary { color: var(--color-accent-deep); }
@@ -546,7 +546,11 @@
   font-weight: 650;
   color: var(--color-ink);
   cursor: pointer;
-  min-height: 44px;
+  /* 26px, not 44. Every control on this card was given a thumb-sized box, and two of them stacked made a
+     card 103px tall for 40px of words — the single biggest cause of the scrolling. 26 still clears the
+     24px minimum, and the dial and the panel forms keep their 40px targets: this is the summary you
+     press while reading the week, not the form you fill in. */
+  min-height: 26px;
   display: inline-flex;
   align-items: center;
   padding: 0 0.35rem;
@@ -597,7 +601,11 @@
   color: var(--color-ink-soft);
   white-space: nowrap;
   cursor: pointer;
-  min-height: 44px;
+  /* 26px, not 44. Every control on this card was given a thumb-sized box, and two of them stacked made a
+     card 103px tall for 40px of words — the single biggest cause of the scrolling. 26 still clears the
+     24px minimum, and the dial and the panel forms keep their 40px targets: this is the summary you
+     press while reading the week, not the form you fill in. */
+  min-height: 26px;
   display: inline-flex;
   align-items: center;
   padding: 0 0.35rem;
@@ -624,6 +632,9 @@
   font-weight: 650;
   color: var(--color-muted);
   cursor: pointer;
+  /* 44px here, unlike the price and the time: this control lives in the tile's PANEL now, which is a form
+     somebody opens on purpose rather than a figure they press while reading the week. The face shows the
+     owner as a badge and costs no height at all. */
   min-height: 44px;
   display: inline-flex;
   align-items: center;

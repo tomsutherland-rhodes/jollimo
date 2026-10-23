@@ -156,7 +156,7 @@ export default async function BoardPage({
         }
       />
 
-      <div className="pl-wrap" style={{ paddingTop: "1.8rem", paddingBottom: "5rem" }}>
+      <div className="pl-wrap" style={{ paddingTop: "0.9rem", paddingBottom: "2rem" }}>
         {err ? (
           <div className="pl-note pl-note-warn" role="alert" style={{ marginBottom: "1.4rem" }}>
             <p>{ERRORS[err] ?? "That did not go through. Nothing was changed."}</p>
