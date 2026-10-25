@@ -126,6 +126,14 @@ export interface TripCategory {
 export interface BlockAnswer {
   in: boolean;
   by: "self" | "proxy";
+  /**
+   * When it was answered, to the second, ISO.
+   *
+   * ABSENT ON EVERY ANSWER GIVEN BEFORE THIS EXISTED, which is why it is optional and why anything showing
+   * answers must cope with not knowing when one arrived: a plan written last month has answers and no
+   * timestamps, and a feed that dropped them would look as though the answers had gone.
+   */
+  at?: string;
 }
 
 export interface TripItem {

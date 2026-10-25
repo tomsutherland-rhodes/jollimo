@@ -5,16 +5,17 @@ import { BoardCanvas, DraggableBlock, DraggablePerson, DroppableRow } from "@/co
 import { PageHero, Section } from "@/components/planner/shell";
 import { openForEdit, undoPointOf } from "@/lib/planner/edit";
 import { ROWS, blockSlot, blocksIn, isUnowned, poolOf, rowName, slotForTime } from "@/lib/planner/blocks";
+import { answerFeed, isSettled, openQuestions, settlement } from "@/lib/planner/answers";
 import { tripFor } from "@/lib/planner/fromEvent";
 import { eventMetadata } from "@/lib/planner/meta";
-import { itemCost, scopedIds, stillToAnswer } from "@/lib/planner/money";
+import { itemCost } from "@/lib/planner/money";
 import { computeBudget, perPersonSpread } from "@/lib/planner/budget";
 import { roleList } from "@/lib/planner/roles";
 import { rosterFor, scopeFor } from "@/lib/planner/sets";
 import { eventPath, moduleFor } from "@/lib/modules";
 import { CURRENCIES } from "@/lib/currencies";
 import { VALID_KINDS } from "@/lib/planner/validate";
-import type { BlockAnswer, ParticipantSet, Trip, TripDay, TripItem, TripParticipant } from "@/lib/planner/types";
+import type { Trip, TripDay, TripItem, TripParticipant } from "@/lib/planner/types";
 import {
   addBlock,
   addDay,
@@ -116,15 +117,14 @@ export default async function BoardPage({
   // showing its working.
   const roster = Array.isArray(pack.participants) ? rosterFor(pack) : [];
 
-  // The other half of the press, and the half the people coming serve themselves: a block the plan has
-  // somebody down for, where that person has not said whether they are in. Until they do, the money on
-  // it is still moving — which is why this is on the page rather than in a report somewhere.
-  const answerable: { participants?: ParticipantSet; answers?: Record<string, BlockAnswer> }[] = days.flatMap(
-    (day) => [...(day.items ?? []), ...(day.lodging ? [day.lodging] : [])],
-  );
-  const waitingBlocks = answerable.filter(
-    (block) => stillToAnswer(scope, scopedIds(scope, block.participants), block.answers).length > 0,
-  ).length;
+  // THE NUMBER THAT ONLY GOES DOWN, and the receipts for it going down. Counted in (block, person) pairs
+  // rather than blocks: three people on a boat nobody has answered is three answers to go, because three
+  // people each have something to do about it. See lib/planner/answers.ts — the roster nudge and the daily
+  // digest read the same functions, so the three surfaces cannot disagree about what is outstanding.
+  const leftToDecide = openQuestions(trip);
+  const feed = answerFeed(trip, 5);
+  const settledNow = isSettled(trip);
+  const settlementOf = settlement(trip);
 
   // The other gap the plan should not be quiet about: things nobody has taken on. An ownerless activity
   // is the one that does not happen, and it costs nothing to say so — which is why it is a count here
@@ -171,26 +171,78 @@ export default async function BoardPage({
           </div>
         ) : null}
 
-        {/* The artifact this page produces, and the two things outstanding on the plan. The itinerary
-            is readable whenever — nothing here collects an agreement first — so the link is simply
-            there, and what is said beside it is information rather than a gate. */}
-        <div className="card" style={{ marginBottom: "1.4rem" }}>
+        {/* The artifact this page produces, the number of questions it is still waiting on, and a receipt
+            for every answer that has come in. The itinerary is readable whenever — nothing here collects an
+            agreement first — so the link is simply there, and what is said beside it is information rather
+            than a gate. */}
+        <div className="card pl-tally" style={{ marginBottom: "1.4rem" }} data-tally>
           <div className="flex gap-3 flex-wrap items-center">
+            {/* THE NUMBER THAT ONLY GOES DOWN. Every press on a person's link takes one off it, which is the
+                one thing here that rewards chasing — and it is a fact rather than a score, because it counts
+                the questions the plan is actually waiting on: three people on a boat nobody answered is
+                three, not one. */}
+            <div className="pl-tally-count">
+              <b data-left-to-decide>{leftToDecide}</b>
+              <span>{leftToDecide === 1 ? "answer to go" : "answers to go"}</span>
+            </div>
+
             <a className="btn btn-accent" href={eventPath(event.id, "itinerary")}>
               Open the itinerary
             </a>
 
-            {waitingBlocks || unowned ? (
-              <p className="text-sm text-muted" style={{ flex: "1 1 22rem", margin: 0 }}>
-                {waitingBlocks
-                  ? `${waitingBlocks} ${waitingBlocks === 1 ? "thing on the plan has" : "things on the plan have"} somebody who has not said whether they are in, so the money on those is still moving.`
-                  : ""}
-                {unowned
-                  ? ` ${unowned} ${unowned === 1 ? "thing has" : "things have"} nobody looking after them yet.`
-                  : ""}
+            {unowned ? (
+              <p className="text-sm text-muted" style={{ flex: "1 1 18rem", margin: 0 }}>
+                {unowned} {unowned === 1 ? "thing has" : "things have"} nobody looking after{" "}
+                {unowned === 1 ? "it" : "them"} yet.
               </p>
             ) : null}
           </div>
+
+          {/* WHAT JUST HAPPENED. An answer lands in the database and, until this existed, nobody was told:
+              the organiser had to go looking to find out that Sage had said no to the boat. A receipt for
+              every press is the reward for chasing, and the money moving is what makes it a receipt. */}
+          {feed.length ? (
+            <ul className="pl-feed" data-answer-feed>
+              {feed.map((entry: { blockId: string; personId: string; personName: string; in: boolean; by: "self" | "proxy"; blockLabel: string; day: number; share: number }) => (
+                <li key={`${entry.blockId}-${entry.personId}`} data-answer={entry.personId}>
+                  <span className={entry.in ? "pl-feed-yes" : "pl-feed-no"}>
+                    {entry.personName} {entry.in ? "is in" : "is out"}
+                  </span>{" "}
+                  <span className="pl-feed-what">
+                    {entry.blockLabel}
+                    {entry.day ? `, day ${entry.day}` : ""}
+                  </span>
+                  {entry.share ? (
+                    <span className="pl-feed-money">
+                      {entry.in ? ` · ${trip.money(entry.share)} each` : ` · ${trip.money(entry.share)} back each`}
+                    </span>
+                  ) : null}
+                  {entry.by === "proxy" ? <span className="pl-feed-by"> · answered for them</span> : null}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted" style={{ margin: "0.6rem 0 0" }} data-feed-empty>
+              Nothing answered yet. A person&rsquo;s own link is on their row on People — send it, and their
+              answer lands here.
+            </p>
+          )}
+
+          {/* THE FINISH LINE. A plan with no questions left is the thing that gets printed, so it says so
+              once and stops asking: a completion state, not a badge. */}
+          {settledNow ? (
+            <p className="pl-settled" data-settled>
+              Everything is decided. {settlementOf.things}{" "}
+              {settlementOf.things === 1 ? "thing" : "things"}, {settlementOf.people}{" "}
+              {settlementOf.people === 1 ? "person" : "people"}
+              {settlementOf.low
+                ? `, ${trip.money(settlementOf.low)}${
+                    settlementOf.high !== settlementOf.low ? `–${trip.money(settlementOf.high)}` : ""
+                  } each`
+                : ""}
+              .
+            </p>
+          ) : null}
 
           {/* The way back, and it is here because this card is where the plan's own facts live rather
               than because undo is a product of the itinerary: every change anybody makes to the plan —

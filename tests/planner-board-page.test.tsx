@@ -296,10 +296,10 @@ describe("the board", () => {
 
   it("still says what is outstanding, as information rather than a gate", async () => {
     const shown = await render();
-    // The plan's own two gaps: a block somebody is down for and has not answered, and a block nobody
-    // has taken on. Saying them costs nothing and is not a condition of anything.
-    expect(shown).toContain("somebody who has not said whether they are in");
-    expect(shown).toContain("nobody looking after them yet");
+    // The plan's own two gaps, both now numbers rather than prose: how many answers are outstanding, and how
+    // many things nobody has taken on. Saying them costs nothing and is not a condition of anything.
+    expect(shown).toContain("answers to go");
+    expect(shown).toContain("nobody looking after");
   });
 
   it("offers the way back when the last change left one, and says a second press undoes it", async () => {

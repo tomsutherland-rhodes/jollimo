@@ -75,7 +75,9 @@ export async function answerBlock(formData: FormData): Promise<void> {
   const expectId = String(formData.get("block") ?? "");
 
   const ref: AnswerRef = where === "lodging" ? { day, lodging: true } : { day, index };
-  const done = withAnswer(pack, ref, person.id, { in: inIt, by: as }, expectId);
+  // The time is stamped here, not inside the model: withAnswer() is pure and a stored answer has no clock
+  // of its own — the action is the only place that knows when the press happened.
+  const done = withAnswer(pack, ref, person.id, { in: inIt, by: as, at: new Date().toISOString() }, expectId);
   if (!done.ok) redirect(`${you(token, as)}?err=${done.why}`);
 
   await savePlan(event.id, done.pack);

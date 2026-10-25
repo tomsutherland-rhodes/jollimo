@@ -9,6 +9,8 @@ import { mailReady } from "@/lib/mail";
 import { eventMetadata } from "@/lib/planner/meta";
 import { canWrite, openForEdit } from "@/lib/planner/edit";
 import { pressPath } from "@/lib/planner/press";
+import { awaitingPeople } from "@/lib/planner/answers";
+import { tripFor } from "@/lib/planner/fromEvent";
 import { ROLE_LABELS, roleList, rolesHeldBy } from "@/lib/planner/roles";
 import { groupMembers, rosterFor } from "@/lib/planner/sets";
 import { addGroup, addPerson, coopt, invite, inviteFromRoster, remove, removeGroup, saveAreas, saveRoster, sendInvitation, setOffice, uncoopt } from "./actions";
@@ -54,6 +56,7 @@ export default async function PeoplePage({
   const { id } = await params;
   const { invited, err, sent, areas, committee: committeeOpen, providerStatus, providerMessage, providerDetail } = await searchParams;
 
+
   const { event } = await openEvent(id);
   const mod = moduleFor(event.module);
 
@@ -65,6 +68,11 @@ export default async function PeoplePage({
   // EDIT_SURFACE in lib/planner/edit.ts, which is the one place that decides it, rather than a second
   // copy of it here that would go stale the moment a fourth type was registered.
   const plan = mod && canWrite(mod.key, "plan") ? (await openForEdit(id)).pack : null;
+  // Who is holding the plan up, from the same function the plan page counts with, so the two surfaces
+  // cannot disagree about what is outstanding.
+  const awaiting = new Map(
+    (plan ? awaitingPeople(tripFor({ ...event, data: plan })) : []).map((row) => [row.personId, row.count]),
+  );
   const roster = plan ? rosterFor(plan) : [];
   const planOwnsRoster = plan ? Array.isArray(plan.participants) : false;
   const names = new Map(roster.map((person) => [person.id, person.name]));
@@ -334,6 +342,12 @@ export default async function PeoplePage({
                               one is a copy from the line above, and the guest is the one who finds out.
                               "Their link — You" is the pair of facts that stops it. */}
                           Their answer link — {person.name}
+                          {awaiting.get(person.id) ? (
+                            <span className="text-late" data-awaiting={person.id}>
+                              {" "}
+                              · {awaiting.get(person.id)} to answer
+                            </span>
+                          ) : null}
                         </summary>
                         <p className="text-sm mt-2 mb-1" style={{ wordBreak: "break-all" }}>
                           <code>{press}</code>
