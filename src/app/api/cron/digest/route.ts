@@ -7,6 +7,7 @@ import { sendMail, mailReady } from "@/lib/mail";
 import { awaitingPeople, openQuestions } from "@/lib/planner/answers";
 import { tripFor } from "@/lib/planner/fromEvent";
 import { appUrl } from "@/lib/url";
+import { cronVerdict } from "@/lib/cron";
 
 // ONE SHORT LETTER A DAY, AND ONLY WHEN THERE IS SOMETHING TO SAY.
 //
@@ -17,20 +18,27 @@ import { appUrl } from "@/lib/url";
 // from us.
 //
 // Cron, not a scheduler: Vercel calls this once a day with `Authorization: Bearer $CRON_SECRET`, and the
-// secret is the only thing standing between the internet and somebody's inbox. Without it configured the
-// route refuses everything rather than sending to the world, which is the right way round for a mistake.
+// secret is the only thing standing between the internet and somebody's inbox.
+//
+// AN UNCONFIGURED DIGEST IS NOT AN AUTHORISATION FAILURE, and saying it was cost a support question: the cron
+// fired at 07:00 with no secret set, this answered 401, and Vercel reported a failed job every morning for a
+// feature nobody had switched on. Three answers now, and only one of them is an error:
+//
+//   no secret configured  → 200 {"why":"not-configured"}   nothing sent; the schedule is simply off
+//   secret set, wrong key → 401 {"why":"not-authorised"}   somebody else is knocking
+//   secret set, right key → the digest                      and it says what it did
 
 export const dynamic = "force-dynamic";
 
-function authorised(request: NextRequest): boolean {
-  const secret = process.env.CRON_SECRET?.trim();
-  if (!secret) return false;
-  const header = request.headers.get("authorization") ?? "";
-  return header === `Bearer ${secret}`;
-}
 
 export async function GET(request: NextRequest) {
-  if (!authorised(request)) {
+  const verdict = cronVerdict(process.env.CRON_SECRET, request.headers.get("authorization"));
+  if (verdict === "not-configured") {
+    // A 200, because nothing is wrong: the schedule exists and the feature is off. A cron that answers "I have
+    // nothing to do" is a healthy cron.
+    return NextResponse.json({ ok: false, why: "not-configured" }, { status: 200 });
+  }
+  if (verdict === "not-authorised") {
     return NextResponse.json({ ok: false, why: "not-authorised" }, { status: 401 });
   }
   if (!mailReady()) {

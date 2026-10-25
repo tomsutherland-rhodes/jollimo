@@ -83,10 +83,12 @@ test("a proxy's answer is a receipt that says so", async ({ page }) => {
   await expect(page.locator("[data-answer-feed]").first()).toContainText("answered for them");
 });
 
-test("the digest refuses anybody without the cron secret", async ({ request }) => {
-  // The one endpoint that sends mail on a schedule, and the only thing between it and somebody's inbox is the
-  // secret. A missing configuration must refuse rather than send to the world.
+test("the digest says it is switched off, rather than claiming a failure", async ({ request }) => {
+  // No CRON_SECRET on this deployment, so the cron has nothing to do — and nothing to do is a 200. Answering
+  // 401 made Vercel report a failed job every morning for a feature nobody had turned on; see lib/cron.ts.
   const response = await request.get("/api/cron/digest");
-  expect(response.status()).toBe(401);
-  expect(await response.text()).toContain("not-authorised");
+  expect(response.status()).toBe(200);
+  const body = (await response.json()) as { ok: boolean; why: string };
+  expect(body).toEqual({ ok: false, why: "not-configured" });
+  // Still nothing sent, which is the part that matters: switched off must never mean "send to everybody".
 });
