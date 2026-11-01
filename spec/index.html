@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jollimo — Product Specification v1.0</title>
+<meta name="description" content="Jollimo product specification v1.0: personal planning software for any event, with n+1 organisers, custom roles, single dates or ranges, an olive-and-cream planning surface, Stripe settlement and Singapore hosting.">
+<meta name="theme-color" content="#FBF8EF">
+<meta property="og:title" content="Jollimo — Product Specification v1.0">
+<meta property="og:description" content="Plan anything, together. A specification for a calmer kind of event planning.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/logo/jollimo-mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/logo/jollimo-app-icon-180.png">
+<link rel="stylesheet" href="assets/spec.css">
+</head>
+<body>
+<a class="skip-link" href="#brief">Skip to the specification</a>
+<div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+<div class="grain" aria-hidden="true"></div>
+
+<svg class="svg-sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 21h16"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7" rx="1"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3c.7 5.2 3.8 8.3 9 9-5.2.7-8.3 3.8-9 9-.7-5.2-3.8-8.3-9-9 5.2-.7 8.3-3.8 9-9Z"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 20V4M6 10l6-6 6 6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 5 3 8.5 7 10 4-1.5 7-5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  </defs>
+</svg>
+
+<div class="shell">
+  <aside class="rail" id="rail" aria-label="Specification contents">
+    <div class="rail-head">
+      <a class="rail-logo" href="#top" aria-label="Jollimo specification home">
+        <img src="assets/logo/jollimo-logo.png" alt="Jollimo" width="2040" height="800">
+      </a>
+      <span class="doc-badge">Product spec <strong>v1.0</strong></span>
+    </div>
+
+    <nav class="rail-nav" aria-label="Sections">
+      <a class="nav-item" href="#brief" data-nav="brief"><span class="nav-num">01</span><span class="nav-label">The brief</span><span class="nav-check" aria-hidden="true"></span></a>
+      <a class="nav-item" href="#product" data-nav="product"><span class="nav-num">02</span><span class="nav-label">Product definition</span><span class="nav-check" aria-hidden="true"></span></a>
+      <a class="nav-item" href="#experience" data-nav="experience"><span class="nav-num">03</span><span class="nav-label">Experience</span><span class="nav-check" aria-hidden="true"></span></a>
+      <a class="nav-item" href="#roles" data-nav="roles"><span class="nav-num">04</span><span class="nav-label">Roles &amp; permissions</span><span class="nav-check" aria-hidden="true"></span></a>
+      <a class="nav-item" href="#dates" data-nav="dates"><span class="nav-num">05</span><span class="nav-label">Dates &amp; time</span><span class="nav-check" aria-hidden="true"></span></a>
+      <a class="nav-item" href="#requirements" data-nav="requirements"><span class="nav-num">06</span><span class="nav-label">Requirements</span><span class="nav-check" aria-hidden="true"></span></a>
+      <a class="nav-item" href="#design" data-nav="design"><span class="nav-num">07</span><span class="nav-label">Brand &amp; UI</span><span class="nav-check" aria-hidden="true"></span></a>
+      <a class="nav-item" href="#technical" data-nav="technical"><span class="nav-num">08</span><span class="nav-label">Technical plan</span><span class="nav-check" aria-hidden="true"></span></a>
+      <a class="nav-item" href="#quality" data-nav="quality"><span class="nav-num">09</span><span class="nav-label">Quality &amp; security</span><span class="nav-check" aria-hidden="true"></span></a>
+      <a class="nav-item" href="#delivery" data-nav="delivery"><span class="nav-num">10</span><span class="nav-label">Delivery</span><span class="nav-check" aria-hidden="true"></span></a>
+      <a class="nav-item nav-item--signoff" href="#signoff" data-nav="signoff"><span class="nav-num">11</span><span class="nav-label">Decisions &amp; sign-off</span><span class="nav-lock" aria-hidden="true"><svg class="icon"><use href="#i-lock"/></svg></span></a>
+    </nav>
+
+    <div class="rail-foot">
+      <div class="review-progress">
+        <div class="ring-wrap" aria-hidden="true">
+          <svg viewBox="0 0 56 56" class="ring">
+            <circle class="ring-track" cx="28" cy="28" r="24"/>
+            <circle class="ring-value" id="ringValue" cx="28" cy="28" r="24"/>
+          </svg>
+          <span class="ring-text" id="ringText">0</span>
+        </div>
+        <div class="review-progress-copy">
+          <p class="micro-label">Review progress</p>
+          <p class="review-count"><span id="approvedCount">0</span> of 10 sections approved</p>
+        </div>
+      </div>
+      <div class="rail-actions">
+        <button class="text-btn" type="button" data-print><svg class="icon"><use href="#i-print"/></svg> Print / PDF</button>
+        <button class="text-btn" type="button" data-export><svg class="icon"><use href="#i-download"/></svg> Export review</button>
+      </div>
+      <div class="save-state" id="railSaveState" aria-live="polite"><span class="save-dot"></span><span>Saved in this browser</span></div>
+      <p class="rail-version">Jollimo / Spec v1.0<br><span id="railFingerprint">Draft · not signed</span></p>
+    </div>
+  </aside>
+
+  <button class="mobile-scrim" id="mobileScrim" type="button" aria-label="Close menu" tabindex="-1"></button>
+
+  <main class="main" id="top">
+    <header class="topbar" id="topbar">
+      <div class="topbar-inner">
+        <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Open contents" aria-expanded="false" aria-controls="rail"><svg class="icon"><use href="#i-menu"/></svg></button>
+        <div class="crumbs" aria-label="Breadcrumb">
+          <span>Jollimo</span><span class="crumb-slash">/</span><span>Product spec</span><span class="crumb-slash">/</span><strong>v1.0</strong>
+          <span class="status-pill" id="docStatus">Draft</span>
+        </div>
+        <div class="topbar-actions">
+          <span class="save-state save-state--top" id="topSaveState" aria-live="polite"><span class="save-dot"></span><span>Saved</span></span>
+          <button class="btn btn--ghost btn--small hide-sm" type="button" data-print><svg class="icon"><use href="#i-print"/></svg> Print</button>
+          <button class="btn btn--outline btn--small hide-sm" type="button" data-export><svg class="icon"><use href="#i-download"/></svg> Export</button>
+          <a class="btn btn--solid btn--small" href="#signoff"><svg class="icon"><use href="#i-lock"/></svg> <span class="hide-xs">Review &amp; sign off</span><span class="show-xs">Sign off</span></a>
+        </div>
+      </div>
+    </header>
+
+    <div class="page">
+
+      <!-- ============================= COVER ============================= -->
+      <section class="cover" aria-labelledby="coverTitle">
+        <div class="cover-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span>Product specification · v1.0</p>
+          <h1 id="coverTitle">Plan anything,<br><em>together.</em></h1>
+          <p class="cover-lede">A personal planning surface for events of every size — from a solo birthday dinner to a five-day wedding with a dozen organisers. One calm place for the dates, the people, the roles and the work in between.</p>
+          <div class="cover-actions">
+            <a class="btn btn--solid" href="#brief">Begin the review <svg class="icon"><use href="#i-arrow-right"/></svg></a>
+            <a class="btn btn--outline" href="assets/jollimo-brand-pack.zip" download="jollimo-brand-pack.zip"><svg class="icon"><use href="#i-download"/></svg> Logo pack</a>
+          </div>
+          <dl class="cover-meta">
+            <div><dt>Prepared for</dt><dd>Jollimo · jollimo.com</dd></div>
+            <div><dt>Date</dt><dd>31 October 2026</dd></div>
+            <div><dt>Build target</dt><dd>Vercel · Supabase · Stripe</dd></div>
+            <div><dt>Hosting</dt><dd>Singapore · sin1 / ap-southeast-1</dd></div>
+            <div><dt>Email</dt><dd>Resend · verified</dd></div>
+            <div><dt>Status</dt><dd><span class="inline-status">Draft for sign-off</span></dd></div>
+          </dl>
+        </div>
+
+        <div class="cover-art" aria-label="Preview of the proposed Jollimo planning surface">
+          <div class="cover-art-top">
+            <img src="assets/logo/jollimo-logo-inverse.png" alt="Jollimo" width="2040" height="800" loading="eager">
+            <span class="cover-art-tag">Spec / 01</span>
+          </div>
+          <div class="cover-art-caption">
+            <span class="mini-dot"></span> A living plan, not a spreadsheet.
+          </div>
+
+          <article class="cover-event cover-event--main">
+            <div class="cover-date"><span>Sat</span><strong>07</strong><span>Nov</span></div>
+            <div class="cover-event-body">
+              <span class="role-pill"><span class="role-dot" style="--dot:#C08A3E"></span>Hosting</span>
+              <h2>Mum&rsquo;s 70th</h2>
+              <p>Hampstead · 4 organisers</p>
+              <div class="avatar-row" aria-label="Maya, Jon, Ravi and Elle">
+                <span class="avatar" style="--avatar:#E4EAD8;--avatar-ink:#3B4727">MA</span>
+                <span class="avatar" style="--avatar:#E9DFC9;--avatar-ink:#5C4A25">JS</span>
+                <span class="avatar" style="--avatar:#DCE3CC;--avatar-ink:#3B4727">RK</span>
+                <span class="avatar" style="--avatar:#F0E3D2;--avatar-ink:#7A4A2F">EL</span>
+                <span class="avatar avatar--more">+1</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="cover-event cover-event--float">
+            <div class="cover-event-top">
+              <span class="role-pill"><span class="role-dot" style="--dot:#4F5F32"></span>Co-planner</span>
+              <span class="soft-date">13–16 Nov</span>
+            </div>
+            <h3>Lisbon long weekend</h3>
+            <div class="cover-event-foot">
+              <div class="avatar-row">
+                <span class="avatar avatar--sm" style="--avatar:#DCE3CC;--avatar-ink:#3B4727">EL</span>
+                <span class="avatar avatar--sm" style="--avatar:#E4EAD8;--avatar-ink:#3B4727">MA</span>
+              </div>
+              <span class="mini-progress"><span style="width:72%"></span></span>
+              <span class="mini-progress-label">8 of 11 done</span>
+            </div>
+          </article>
+
+          <div class="cover-art-bottom">
+            <div class="cover-chip-preview">
+              <span class="chip-swatch"></span>
+              <span>5 responsibilities</span>
+              <span class="chip-divider"></span>
+              <span>2 open</span>
+            </div>
+            <span class="cover-gold-orb" aria-hidden="true"></span>
+          </div>
+        </div>
+      </section>
+
+      <div class="gate-banner" role="note">
+        <span class="gate-icon"><svg class="icon"><use href="#i-lock"/></svg></span>
+        <p><strong>Specification only.</strong> No production code has been written. This page is a working review tool — approvals, comments and decisions save in this browser and can be exported. Sign-off unlocks the build.</p>
+        <span class="gate-tag">Gate 0</span>
+      </div>
+
+      <div class="revision-note">
+        <span class="rev-badge">Rev C</span>
+        <p><strong>31 October 2026 · settled in this revision:</strong> the organiser cap is 10, not 100, following review feedback. Stripe is the payment settlement provider, with the account and API keys already provisioned. All hosting is in Singapore — Vercel functions in <code>sin1</code> and Supabase in <code>ap-southeast-1</code>. These are fixed constraints, not open decisions. If you signed an earlier copy, reopen and re-sign this revision.</p>
+      </div>
+
+      <div class="doc-intro">
+        <p class="doc-intro-kicker">Read this first</p>
+        <p>This document is intentionally opinionated. It makes the product calls that are easy to postpone — the permission model, the date model, the default surface, the scope cut — so that build work starts with fewer unknowns. Where a decision still belongs to the owners, it is collected in <a href="#signoff">section 11</a>. Everything in sections 01–10 is up for approval, comment or rejection.</p>
+      </div>
+
+      <!-- ============================= 01 BRIEF ============================= -->
+      <section class="spec-section" id="brief" data-section="brief" aria-labelledby="briefTitle">
+        <div class="chapter-head">
+          <span class="chapter-no">01</span>
+          <div>
+            <p class="chapter-kicker">The brief</p>
+            <h2 id="briefTitle">One plan. Every hand.</h2>
+          </div>
+        </div>
+
+        <p class="lede">Jollimo is personal planning software for any event, with <strong>n&nbsp;+&nbsp;1 organisers</strong> — where n can be zero and is capped at nine. It replaces the group chat, the shared note and the spreadsheet with one calm, date-led plan that everyone can actually use.</p>
+
+        <div class="thesis">
+          <span class="thesis-mark">“</span>
+          <p>Structure the event, not the people. Give every plan a clear shape — a date, a cast, a set of owned responsibilities — then let the organisers name the roles and define the work themselves.</p>
+          <span class="thesis-rule"></span>
+        </div>
+
+        <div class="grid-3 gap-20 section-block">
+          <article class="card card--soft">
+            <span class="card-label">The problem</span>
+            <h3>Planning leaks.</h3>
+            <p>Dates live in one thread. The running order lives in a note. Who is doing what lives in someone&rsquo;s head. Existing tools are either wedding-shaped and rigid, or generic project boards that make a birthday dinner feel like a sprint review.</p>
+          </article>
+          <article class="card card--soft">
+            <span class="card-label">The opportunity</span>
+            <h3>A surface, not a system.</h3>
+            <p>Most personal events need a handful of things: a date or a range, a small group of people, clear ownership, and a place to look. That is small enough to be beautiful and structured enough to be trusted.</p>
+          </article>
+          <article class="card card--soft">
+            <span class="card-label">The promise</span>
+            <h3>Everyone knows the next thing.</h3>
+            <p>Open Jollimo and see what is happening, who is carrying it, and what needs a decision. No chasing. No duplicate work. No second brain required.</p>
+          </article>
+        </div>
+
+        <h3 class="subhead">The n + 1 model</h3>
+        <div class="equation" aria-label="One lead organiser plus n organisers, where n is zero or more, equals one plan">
+          <div class="equation-part"><span class="equation-num">1</span><span class="equation-label">lead organiser<br><small>owns the plan</small></span></div>
+          <span class="equation-op">+</span>
+          <div class="equation-part"><span class="equation-num">n</span><span class="equation-label">organisers<br><small>0 ≤ n ≤ 9</small></span></div>
+          <span class="equation-op">=</span>
+          <div class="equation-part equation-part--result"><span class="equation-result">One event.<br>Every hand in it.</span></div>
+        </div>
+        <div class="grid-3 gap-16 compact-grid">
+          <div class="mini-card"><span class="mini-card-kicker">n = 0</span><strong>Solo</strong><p>A private, beautiful plan. No collaboration clutter, no empty seats, no guilt.</p></div>
+          <div class="mini-card"><span class="mini-card-kicker">n = 1–4</span><strong>Pair or small crew</strong><p>Custom roles, visible ownership, light coordination. The everyday case.</p></div>
+          <div class="mini-card"><span class="mini-card-kicker">n = 5–9</span><strong>Big day</strong><p>Many hands, clear lanes. Custom responsibilities keep the plan legible.</p></div>
+        </div>
+
+        <h3 class="subhead">Product principles</h3>
+        <div class="principle-grid">
+          <article class="principle"><span class="principle-no">01</span><h3>Calm is a feature</h3><p>No red badges, no streak guilt, no productivity theatre. Urgency is shown with language and placement, not alarm.</p></article>
+          <article class="principle"><span class="principle-no">02</span><h3>Custom by default, clear by design</h3><p>Roles are editable because every group divides work differently. Guardrails keep customisation from becoming chaos.</p></article>
+          <article class="principle"><span class="principle-no">03</span><h3>Solo first, group ready</h3><p>The n = 0 experience is the baseline. Collaboration is an enhancement, never a prerequisite.</p></article>
+          <article class="principle"><span class="principle-no">04</span><h3>Time is the spine</h3><p>Every event has a date shape. Calendar and list are two readings of the same truth, never separate data.</p></article>
+          <article class="principle"><span class="principle-no">05</span><h3>One source of truth</h3><p>A date, a person, a duty is entered once. Every surface reflects the same record, live.</p></article>
+          <article class="principle"><span class="principle-no">06</span><h3>Warm, not cute</h3><p>Editorial olive and cream, plain language, real names. Delight comes from precision and finish, not decoration.</p></article>
+        </div>
+
+        <h3 class="subhead">What success looks like</h3>
+        <div class="metric-grid">
+          <div class="metric"><strong>&lt; 4 min</strong><span>from first visit to a dated event</span></div>
+          <div class="metric"><strong>70%</strong><span>of new events have a date in session one</span></div>
+          <div class="metric"><strong>40%</strong><span>of plans invite someone within 48 hours</span></div>
+          <div class="metric"><strong>60%</strong><span>of multi-organiser plans use a custom role</span></div>
+          <div class="metric"><strong>25%</strong><span>D30 retention in the closed beta</span></div>
+          <div class="metric"><strong>0</strong><span>critical accessibility issues at launch</span></div>
+        </div>
+        <p class="note">Targets are for the first 90 days after a closed beta. They are diagnostic, not contractual. A plan with no collaborators still counts as a success.</p>
+
+        <h3 class="subhead">Assumptions behind this spec</h3>
+        <div class="two-col-list">
+          <ul class="check-list">
+            <li>Web-first and responsive. No native app in v1.</li>
+            <li>English (UK) only at launch; copy is ready for localisation.</li>
+            <li>One primary date or date range per event.</li>
+            <li>Up to 10 organisers per event, including the owner; typical is 1–8.</li>
+            <li>New deployment, new database. No migration from the existing product.</li>
+            <li>No public event pages or guest RSVP in v1.</li>
+          </ul>
+          <ul class="check-list">
+            <li>The domain jollimo.com and Resend email are already owned and working.</li>
+            <li>Stripe is the payment settlement provider; the account and API keys are already provisioned.</li>
+            <li>All hosting is in Singapore: Vercel functions in sin1, Supabase in ap-southeast-1.</li>
+            <li>Build on Vercel + Supabase + Stripe. No new infrastructure vendors unless approved.</li>
+            <li>Free closed beta by default; Stripe billing is prepared and pricing remains D3.</li>
+          </ul>
+        </div>
+
+        <div class="review-block" data-review-block="brief">
+          <div class="review-copy"><span class="micro-label">Section 01 review</span><p>Approve the brief, principles and success measures.</p></div>
+          <label class="review-comment"><span class="sr-only">Comment on section 01</span><textarea data-comment placeholder="Comment or requested change (optional)" rows="1"></textarea></label>
+          <button class="approve-btn" type="button" data-approve aria-pressed="false"><span class="approve-check"><svg class="icon"><use href="#i-check"/></svg></span><span data-approve-label>Approve section</span></button>
+        </div>
+      </section>
+
+      <!-- ============================= 02 PRODUCT ============================= -->
+      <section class="spec-section" id="product" data-section="product" aria-labelledby="productTitle">
+        <div class="chapter-head">
+          <span class="chapter-no">02</span>
+          <div>
+            <p class="chapter-kicker">Product definition</p>
+            <h2 id="productTitle">Built for the people<br>who carry the plan.</h2>
+          </div>
+        </div>
+
+        <p class="lede">Four organiser types, one shared surface. The product should feel complete for one person and legible for twelve — without asking anyone to learn a project-management method.</p>
+
+        <div class="persona-grid">
+          <article class="persona">
+            <div class="persona-top"><span class="persona-avatar" style="--avatar:#E4EAD8;--avatar-ink:#3B4727">A</span><span class="persona-tag">Primary</span></div>
+            <h3>The Anchor</h3>
+            <p class="persona-quote">“I have the whole picture. I don&rsquo;t want to be the only one holding it.”</p>
+            <ul><li>Creates the event and sets the date shape.</li><li>Invites people and defines the roles.</li><li>Needs oversight without micromanagement.</li></ul>
+          </article>
+          <article class="persona">
+            <div class="persona-top"><span class="persona-avatar" style="--avatar:#E9DFC9;--avatar-ink:#5C4A25">C</span><span class="persona-tag">Collaborator</span></div>
+            <h3>The Co-planner</h3>
+            <p class="persona-quote">“Tell me what I own and give me room to do it well.”</p>
+            <ul><li>Joins with a real role, not a generic guest link.</li><li>Owns responsibilities and can act without asking.</li><li>Wants the plan to stay current.</li></ul>
+          </article>
+          <article class="persona">
+            <div class="persona-top"><span class="persona-avatar" style="--avatar:#F0E3D2;--avatar-ink:#7A4A2F">H</span><span class="persona-tag">Light touch</span></div>
+            <h3>The Helper</h3>
+            <p class="persona-quote">“I&rsquo;ll do the one thing. I don&rsquo;t need the whole app.”</p>
+            <ul><li>Arrives by email link, signs in in seconds.</li><li>Sees only what they need to act.</li><li>Can hand work back without friction.</li></ul>
+          </article>
+          <article class="persona">
+            <div class="persona-top"><span class="persona-avatar" style="--avatar:#DCE3CC;--avatar-ink:#3B4727">S</span><span class="persona-tag">n = 0</span></div>
+            <h3>The Solo Planner</h3>
+            <p class="persona-quote">“I&rsquo;m not organising a team. I just want my plan to feel under control.”</p>
+            <ul><li>Uses every planning feature without inviting anyone.</li><li>Never sees an empty member list or invite nudge.</li><li>Gets a private, date-led home for the event.</li></ul>
+          </article>
+        </div>
+
+        <h3 class="subhead">Jobs to be done</h3>
+        <div class="jtbd">
+          <div class="jtbd-row"><span class="jtbd-when">When</span><p>I am planning something that matters,</p><span class="jtbd-want">I want to</span><p>see the whole shape of it at a glance,</p><span class="jtbd-so">so I can</span><p>stop holding it all in my head.</p></div>
+          <div class="jtbd-row"><span class="jtbd-when">When</span><p>other people are helping,</p><span class="jtbd-want">I want to</span><p>name the roles and hand over real ownership,</p><span class="jtbd-so">so I can</span><p>stop chasing and start trusting.</p></div>
+          <div class="jtbd-row"><span class="jtbd-when">When</span><p>I join someone else&rsquo;s plan,</p><span class="jtbd-want">I want to</span><p>know exactly what I can do and what I own,</p><span class="jtbd-so">so I can</span><p>help without stepping on toes.</p></div>
+        </div>
+
+        <h3 class="subhead">Scenarios this must hold</h3>
+        <div class="table-wrap">
+          <table class="data-table scenario-table">
+            <thead><tr><th>Event</th><th>Organisers</th><th>Date shape</th><th>Roles in play</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Dinner for eight</strong></td><td>1 (solo)</td><td>Single date, 19:00</td><td>Host</td></tr>
+              <tr><td><strong>Mum&rsquo;s 70th</strong></td><td>5</td><td>Single date, all day</td><td>Host, Catering lead, Music, Transport, Guest list</td></tr>
+              <tr><td><strong>Lisbon long weekend</strong></td><td>3</td><td>4-day range</td><td>Lead, Flights &amp; stay, Food map</td></tr>
+              <tr><td><strong>Friendsgiving</strong></td><td>6</td><td>Single date, 16:00–late</td><td>Host, Kitchen, Table, Drinks, Playlist, Clean-up</td></tr>
+              <tr><td><strong>House move</strong></td><td>2</td><td>3-day range</td><td>Move lead, Van &amp; muscle</td></tr>
+              <tr><td><strong>Memorial</strong></td><td>4</td><td>Single date, 14:00</td><td>Coordinator, Venue, Words, Reception</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="subhead">Scope</h3>
+        <div class="scope-grid">
+          <article class="scope-col scope-col--in">
+            <div class="scope-head"><span class="scope-dot"></span><h3>In v1</h3><span class="scope-tag">Launch</span></div>
+            <ul class="check-list">
+              <li>Email magic link and Google sign-in</li>
+              <li>Events with single date or inclusive range</li>
+              <li>n + 1 organisers, including solo plans</li>
+              <li>Custom roles, capabilities and responsibilities</li>
+              <li>Email invitations through Resend</li>
+              <li>Calendar smart chips and vertical list</li>
+              <li>Event workspace, comments and activity</li>
+              <li>In-app and email notifications</li>
+              <li>Search, filters, archive and data export</li>
+              <li>Stripe customer and entitlement plumbing, behind a flag</li>
+              <li>Responsive, accessible olive-and-cream UI</li>
+            </ul>
+          </article>
+          <article class="scope-col">
+            <div class="scope-head"><span class="scope-dot scope-dot--next"></span><h3>Next</h3><span class="scope-tag">Post-launch</span></div>
+            <ul class="check-list check-list--muted">
+              <li>Guest RSVP and public event pages</li>
+              <li>Paid-plan go-live through Stripe Checkout and Billing Portal</li>
+              <li>File attachments and moodboards</li>
+              <li>Budgets and shared expenses</li>
+              <li>Event templates and role presets</li>
+              <li>Calendar sync (Google, Apple, Outlook)</li>
+              <li>Mobile apps and offline mode</li>
+              <li>Vendor directory and bookings</li>
+              <li>Multi-language support</li>
+            </ul>
+          </article>
+          <article class="scope-col scope-col--out">
+            <div class="scope-head"><span class="scope-dot scope-dot--out"></span><h3>Not now</h3><span class="scope-tag">Deliberate</span></div>
+            <ul class="check-list check-list--muted">
+              <li>Public ticketing or paid guest events</li>
+              <li>Enterprise project management</li>
+              <li>Chat or direct messaging</li>
+              <li>Public social network or feed</li>
+              <li>SSO, SCIM or workspace admin</li>
+              <li>AI-generated event plans</li>
+              <li>Native desktop apps</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="callout callout--olive">
+          <span class="callout-icon"><svg class="icon"><use href="#i-spark"/></svg></span>
+          <div><strong>The line we will not cross:</strong> Jollimo is not a generic workspace. If a feature only makes sense for a company, it does not belong in v1. Personal scale is the advantage.</div>
+        </div>
+
+        <div class="review-block" data-review-block="product">
+          <div class="review-copy"><span class="micro-label">Section 02 review</span><p>Approve the personas, jobs and v1 scope.</p></div>
+          <label class="review-comment"><span class="sr-only">Comment on section 02</span><textarea data-comment placeholder="Comment or requested change (optional)" rows="1"></textarea></label>
+          <button class="approve-btn" type="button" data-approve aria-pressed="false"><span class="approve-check"><svg class="icon"><use href="#i-check"/></svg></span><span data-approve-label>Approve section</span></button>
+        </div>
+      </section>
+
+      <!-- ============================= 03 EXPERIENCE ============================= -->
+      <section class="spec-section" id="experience" data-section="experience" aria-labelledby="experienceTitle">
+        <div class="chapter-head">
+          <span class="chapter-no">03</span>
+          <div>
+            <p class="chapter-kicker">Experience</p>
+            <h2 id="experienceTitle">Two readings of<br>the same plan.</h2>
+          </div>
+        </div>
+
+        <p class="lede">The home surface is a live calendar with smart chips, or a vertical list. Not two products — the same events, filters and state, read at different densities. The choice is remembered per person, and the data never forks.</p>
+
+        <h3 class="subhead">Information architecture</h3>
+        <div class="ia-map">
+          <article class="ia-col">
+            <p class="micro-label">Signed out</p>
+            <div class="ia-node ia-node--root">Landing</div>
+            <div class="ia-connector"></div>
+            <div class="ia-node">Sign in / magic link</div>
+            <div class="ia-node">Accept invitation</div>
+            <div class="ia-node">Privacy &amp; terms</div>
+          </article>
+          <article class="ia-col">
+            <p class="micro-label">Signed in</p>
+            <div class="ia-node ia-node--root">Your plans</div>
+            <div class="ia-connector"></div>
+            <div class="ia-node">Calendar surface</div>
+            <div class="ia-node">List surface</div>
+            <div class="ia-node">Search &amp; filters</div>
+            <div class="ia-node">Notifications</div>
+            <div class="ia-node">Profile &amp; settings</div>
+          </article>
+          <article class="ia-col">
+            <p class="micro-label">Event workspace</p>
+            <div class="ia-node ia-node--root">Event</div>
+            <div class="ia-connector"></div>
+            <div class="ia-node">Overview</div>
+            <div class="ia-node">People &amp; roles</div>
+            <div class="ia-node">Responsibilities</div>
+            <div class="ia-node">Activity</div>
+            <div class="ia-node">Event settings</div>
+          </article>
+        </div>
+
+        <h3 class="subhead">The five core flows</h3>
+        <ol class="flow-list">
+          <li><span class="flow-no">01</span><div><strong>Create</strong><p>Title → single date or range → timezone → create. Four fields, under a minute, no wizard.</p></div></li>
+          <li><span class="flow-no">02</span><div><strong>Shape</strong><p>Pick a starting role set or start blank. Rename, recolour, toggle capabilities. Nothing is fixed.</p></div></li>
+          <li><span class="flow-no">03</span><div><strong>Invite</strong><p>Add an email, assign a role, send. Resend delivers a branded invite with a single acceptance link.</p></div></li>
+          <li><span class="flow-no">04</span><div><strong>Assign</strong><p>Create responsibilities, give each one an owner, a due date and a status. No hidden work.</p></div></li>
+          <li><span class="flow-no">05</span><div><strong>Return</strong><p>Open the calendar or list. See what changed, what is next and who is carrying it.</p></div></li>
+        </ol>
+
+        <div class="surface-spec">
+          <div class="surface-copy">
+            <p class="micro-label">The home surface</p>
+            <h3>A calendar that behaves like a plan.</h3>
+            <p>The calendar is the default on desktop: a calm month grid with colour-coded event chips, range bars and a live “today” marker. It is not a wall of events. It is a readable shape of the month.</p>
+            <ul class="check-list">
+              <li><strong>Smart chips</strong> carry a title, a time or range, and a small avatar stack. Hover lifts; click opens a peek panel.</li>
+              <li><strong>Ranges</strong> span across days with a continuous treatment and a clear start and end.</li>
+              <li><strong>Filters</strong> cover timeframe, role and “my plans”; they apply to both readings.</li>
+              <li><strong>Live</strong> via Supabase Realtime. A change by one organiser appears for everyone without a refresh.</li>
+            </ul>
+          </div>
+          <div class="surface-copy">
+            <p class="micro-label">The vertical reading</p>
+            <h3>A list that gets out of the way.</h3>
+            <p>The list is the default on mobile and a first-class choice on desktop. Events group by month with sticky headers, a date block, role pill, people and the next open responsibility.</p>
+            <ul class="check-list">
+              <li><strong>Scannable rows</strong> are built around the date, not the event colour.</li>
+              <li><strong>Grouped by month</strong> with upcoming, past and all filters.</li>
+              <li><strong>Keyboard first</strong>: arrow through rows, Enter to open, / to search.</li>
+              <li><strong>Parity</strong>: every action available in calendar is available in list.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="prototype-block">
+          <div class="prototype-heading">
+            <div>
+              <p class="micro-label">Interactive preview · sample data</p>
+              <h3>Try both readings.</h3>
+            </div>
+            <p class="prototype-hint">This is a design prototype inside the spec, not the product build. Switch views, move through months and open an event. Your view choice is saved.</p>
+          </div>
+
+          <div class="proto" id="proto">
+            <div class="proto-toolbar">
+              <div class="proto-title"><span class="proto-mark"></span><span>Your plans</span><span class="proto-sample">Sample</span></div>
+              <div class="proto-controls">
+                <div class="view-toggle" role="group" aria-label="Planning surface view">
+                  <button type="button" class="view-toggle-btn is-active" data-proto-view="calendar" aria-pressed="true"><svg class="icon"><use href="#i-calendar"/></svg> Calendar</button>
+                  <button type="button" class="view-toggle-btn" data-proto-view="list" aria-pressed="false"><svg class="icon"><use href="#i-list"/></svg> List</button>
+                </div>
+                <button class="proto-add" type="button" data-demo-add aria-label="New event (preview)"><svg class="icon"><use href="#i-plus"/></svg><span>New event</span></button>
+              </div>
+            </div>
+
+            <div class="proto-body">
+              <div class="proto-main">
+                <div class="proto-subbar">
+                  <div class="month-nav">
+                    <button type="button" class="mini-icon-btn" data-proto-prev aria-label="Previous month"><svg class="icon"><use href="#i-chevron-left"/></svg></button>
+                    <strong id="protoMonthLabel">November 2026</strong>
+                    <button type="button" class="mini-icon-btn" data-proto-next aria-label="Next month"><svg class="icon"><use href="#i-chevron-right"/></svg></button>
+                    <button type="button" class="today-btn" data-proto-today>Today</button>
+                  </div>
+                  <div class="proto-filter"><span class="live-dot"></span> All plans</div>
+                </div>
+
+                <div class="proto-view" data-proto-panel="calendar">
+                  <div class="cal-head" aria-hidden="true">
+                    <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                  </div>
+                  <div class="cal-grid" id="protoCalendar" role="grid" aria-label="Sample event calendar"></div>
+                </div>
+
+                <div class="proto-view" data-proto-panel="list" hidden>
+                  <div class="list-head"><span>Date</span><span>Event</span><span>Role</span><span>People</span><span>Next up</span></div>
+                  <div id="protoList" class="proto-list"></div>
+                </div>
+              </div>
+
+              <aside class="proto-peek" id="protoPeek" aria-live="polite">
+                <!-- populated by JS -->
+              </aside>
+            </div>
+            <div class="proto-footer">
+              <span><span class="live-dot"></span> Live updates simulated</span>
+              <span>Month view · Europe/London</span>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="subhead">The event workspace</h3>
+        <div class="tab-spec">
+          <div class="tab-rail" aria-hidden="true"><span class="tab-pill is-active">Overview</span><span class="tab-pill">People &amp; roles</span><span class="tab-pill">Responsibilities</span><span class="tab-pill">Activity</span></div>
+          <div class="tab-panels">
+            <article class="tab-card"><span class="tab-card-no">01</span><h3>Overview</h3><p>The date shape, location, organisers and a calm progress line. “Next up” surfaces the nearest owned responsibility, not everything at once.</p></article>
+            <article class="tab-card"><span class="tab-card-no">02</span><h3>People &amp; roles</h3><p>Everyone with access, their role(s), invitation state and what they can do. Role editing happens in a focused side sheet, with a live capability preview.</p></article>
+            <article class="tab-card"><span class="tab-card-no">03</span><h3>Responsibilities</h3><p>Custom work items grouped by status or owner. Create, assign, re-date, comment, complete. “Mine” is one tap away.</p></article>
+            <article class="tab-card"><span class="tab-card-no">04</span><h3>Activity</h3><p>A quiet audit trail: who joined, what changed, what was handed over. Useful, not noisy. Notifications are a subset of this record.</p></article>
+          </div>
+        </div>
+
+        <div class="grid-2 gap-20 section-block">
+          <div class="card">
+            <h3>Empty states are designed, not default.</h3>
+            <ul class="check-list">
+              <li><strong>No events yet:</strong> one sentence, one action, a sample plan that opens read-only.</li>
+              <li><strong>Solo event:</strong> no People prompt; a quiet “Invite someone” in the overflow only.</li>
+              <li><strong>No responsibilities:</strong> a role-aware starter list the owner can accept or dismiss.</li>
+              <li><strong>No notifications:</strong> “You&rsquo;re all caught up.” No illustration graveyard.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Notifications with a bedtime.</h3>
+            <ul class="check-list">
+              <li>Invitation received or accepted.</li>
+              <li>Role changed, or access removed.</li>
+              <li>Responsibility assigned to you.</li>
+              <li>Due within 48 hours (one digest, not a drip).</li>
+              <li>Comment or mention (P2).</li>
+            </ul>
+            <p class="note">Every email has a preference link. No marketing email is sent to an invitee because they accepted an invitation.</p>
+          </div>
+        </div>
+
+        <div class="review-block" data-review-block="experience">
+          <div class="review-copy"><span class="micro-label">Section 03 review</span><p>Approve the information architecture, surfaces and core flows.</p></div>
+          <label class="review-comment"><span class="sr-only">Comment on section 03</span><textarea data-comment placeholder="Comment or requested change (optional)" rows="1"></textarea></label>
+          <button class="approve-btn" type="button" data-approve aria-pressed="false"><span class="approve-check"><svg class="icon"><use href="#i-check"/></svg></span><span data-approve-label>Approve section</span></button>
+        </div>
+      </section>
+
+      <!-- ============================= 04 ROLES ============================= -->
+      <section class="spec-section" id="roles" data-section="roles" aria-labelledby="rolesTitle">
+        <div class="chapter-head">
+          <span class="chapter-no">04</span>
+          <div>
+            <p class="chapter-kicker">Roles &amp; permissions</p>
+            <h2 id="rolesTitle">Let them name<br>the work.</h2>
+          </div>
+        </div>
+
+        <p class="lede">A role is a named bundle of capabilities. A responsibility is an owned outcome. Both are customisable per event, because no two groups divide a wedding, a move or a memorial the same way. The model gives total flexibility without handing out the keys to the database.</p>
+
+        <div class="role-model">
+          <div class="model-card">
+            <span class="model-label">Event</span>
+            <strong>Mum&rsquo;s 70th</strong>
+            <span class="model-meta">n + 1 = 5 organisers</span>
+          </div>
+          <div class="model-arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow-right"/></svg></div>
+          <div class="model-card">
+            <span class="model-label">People</span>
+            <div class="model-people">
+              <span class="avatar" style="--avatar:#E4EAD8;--avatar-ink:#3B4727">MA</span>
+              <span class="avatar" style="--avatar:#E9DFC9;--avatar-ink:#5C4A25">JS</span>
+              <span class="avatar" style="--avatar:#DCE3CC;--avatar-ink:#3B4727">RK</span>
+              <span class="avatar" style="--avatar:#F0E3D2;--avatar-ink:#7A4A2F">EL</span>
+              <span class="avatar avatar--more">+1</span>
+            </div>
+          </div>
+          <div class="model-arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow-right"/></svg></div>
+          <div class="model-card">
+            <span class="model-label">Roles</span>
+            <div class="model-pills"><span class="role-pill">Owner</span><span class="role-pill">Host</span><span class="role-pill">Catering</span></div>
+          </div>
+          <div class="model-arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow-right"/></svg></div>
+          <div class="model-card">
+            <span class="model-label">Responsibilities</span>
+            <div class="model-task"><span class="status-dot status-dot--doing"></span>Confirm the room <em>Maya</em></div>
+            <div class="model-task"><span class="status-dot status-dot--done"></span>Order the cake <em>Jon</em></div>
+          </div>
+        </div>
+
+        <dl class="definition-grid">
+          <div><dt>Organiser</dt><dd>Anyone with access to the event. The owner is organiser 1; every invitee is n.</dd></div>
+          <div><dt>Role</dt><dd>A named, per-event set of capabilities and a colour. Fully editable. One person may hold several roles.</dd></div>
+          <div><dt>Capability</dt><dd>A single permission, such as <code>manage_people</code> or <code>edit_event</code>. Checked on the server, not just hidden in the UI.</dd></div>
+          <div><dt>Responsibility</dt><dd>A concrete outcome with one owner, an optional due date and a status. Independent of permission roles.</dd></div>
+        </dl>
+
+        <h3 class="subhead">Starting roles — a template, not a cage</h3>
+        <p class="body-copy">Every new event is seeded with four roles. They can be renamed, recoloured, cloned, given different capabilities, or ignored entirely. The owner role is the only one with immutable guardrails.</p>
+
+        <div class="table-wrap">
+          <table class="data-table role-table">
+            <thead><tr><th>Role</th><th>What it is for</th><th>Default capabilities</th><th>Editable</th></tr></thead>
+            <tbody>
+              <tr><td><span class="role-pill role-pill--owner"><span class="role-dot" style="--dot:#3B4727"></span>Owner</span></td><td>The person accountable for the event and the account.</td><td>Everything, including delete and transfer.</td><td><span class="tag tag--locked">Guardrailed</span></td></tr>
+              <tr><td><span class="role-pill"><span class="role-dot" style="--dot:#4F5F32"></span>Co-organiser</span></td><td>A trusted partner who can run the plan day to day.</td><td>Edit event, manage people, invite, manage responsibilities, comment, export.</td><td><span class="tag">Yes</span></td></tr>
+              <tr><td><span class="role-pill"><span class="role-dot" style="--dot:#7D8F5B"></span>Contributor</span></td><td>Someone with a lane. They act on their own work.</td><td>View, update own responsibilities, comment.</td><td><span class="tag">Yes</span></td></tr>
+              <tr><td><span class="role-pill"><span class="role-dot" style="--dot:#C08A3E"></span>Viewer</span></td><td>A trusted observer who needs the plan but not edit rights.</td><td>View event and people. Comment optional.</td><td><span class="tag">Yes</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="subhead">The capability set</h3>
+        <p class="body-copy">Nine capabilities, deliberately few. Each maps to a server-side policy. Roles combine them; the app never hard-codes a role name to a permission.</p>
+
+        <div class="table-wrap">
+          <table class="data-table matrix-table">
+            <thead><tr><th>Capability</th><th>Owner</th><th>Co-organiser</th><th>Contributor</th><th>Viewer</th><th>What it unlocks</th></tr></thead>
+            <tbody>
+              <tr><td><code>view_event</code></td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td>See the event, people and responsibilities.</td></tr>
+              <tr><td><code>edit_event</code></td><td class="yes">✓</td><td class="yes">✓</td><td>—</td><td>—</td><td>Change title, date, location, description.</td></tr>
+              <tr><td><code>manage_people</code></td><td class="yes">✓</td><td class="yes">✓</td><td>—</td><td>—</td><td>Invite, remove, resend, revoke.</td></tr>
+              <tr><td><code>manage_roles</code></td><td class="yes">✓</td><td class="opt">Optional</td><td>—</td><td>—</td><td>Create and edit roles and capabilities.</td></tr>
+              <tr><td><code>manage_responsibilities</code></td><td class="yes">✓</td><td class="yes">✓</td><td>—</td><td>—</td><td>Create, assign and edit anyone&rsquo;s work.</td></tr>
+              <tr><td><code>update_own</code></td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td>—</td><td>Move a responsibility assigned to you.</td></tr>
+              <tr><td><code>comment</code></td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="opt">Optional</td><td>Comment on the event and responsibilities.</td></tr>
+              <tr><td><code>export_event</code></td><td class="yes">✓</td><td class="yes">✓</td><td>—</td><td>—</td><td>Download the event as JSON or CSV.</td></tr>
+              <tr><td><code>delete_event</code></td><td class="yes">✓</td><td>—</td><td>—</td><td>—</td><td>Delete or transfer ownership. Owner only.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">✓ included by default · Optional can be switched on <span class="inline-dot">·</span> — not included</p>
+
+        <div class="role-builder" id="roleBuilder">
+          <div class="role-builder-head">
+            <div><p class="micro-label">Interactive role builder</p><h3>Make a role.</h3></div>
+            <p>Rename it, give it a colour, decide what it can do. This demo saves with the rest of your review.</p>
+          </div>
+          <div class="role-builder-grid">
+            <div class="role-form">
+              <label class="field"><span>Role name</span><input type="text" id="roleName" maxlength="40" value="Catering lead" autocomplete="off"></label>
+              <label class="field"><span>Description</span><input type="text" id="roleDesc" maxlength="120" value="Owns the menu, dietary notes and service timing." autocomplete="off"></label>
+              <div class="field"><span>Colour</span><div class="swatch-picker" role="group" aria-label="Role colour" id="roleSwatches">
+                <button type="button" class="swatch is-active" data-color="#4F5F32" style="--sw:#4F5F32" aria-label="Olive" aria-pressed="true"></button>
+                <button type="button" class="swatch" data-color="#7D8F5B" style="--sw:#7D8F5B" aria-label="Sage" aria-pressed="false"></button>
+                <button type="button" class="swatch" data-color="#C08A3E" style="--sw:#C08A3E" aria-label="Gold" aria-pressed="false"></button>
+                <button type="button" class="swatch" data-color="#A94F33" style="--sw:#A94F33" aria-label="Terracotta" aria-pressed="false"></button>
+                <button type="button" class="swatch" data-color="#B47B5A" style="--sw:#B47B5A" aria-label="Clay" aria-pressed="false"></button>
+                <button type="button" class="swatch" data-color="#697A4A" style="--sw:#697A4A" aria-label="Moss" aria-pressed="false"></button>
+                <button type="button" class="swatch" data-color="#2E3920" style="--sw:#2E3920" aria-label="Deep olive" aria-pressed="false"></button>
+                <button type="button" class="swatch" data-color="#8A6A4B" style="--sw:#8A6A4B" aria-label="Walnut" aria-pressed="false"></button>
+              </div></div>
+
+              <div class="field"><span>Capabilities</span><div class="cap-list" id="capList">
+                <label class="cap-row"><input type="checkbox" value="view_event" checked><span class="cap-check"></span><span class="cap-copy"><strong>View event</strong><small>See the event, people and responsibilities.</small></span></label>
+                <label class="cap-row"><input type="checkbox" value="edit_event"><span class="cap-check"></span><span class="cap-copy"><strong>Edit event details</strong><small>Title, dates, location and description.</small></span></label>
+                <label class="cap-row"><input type="checkbox" value="manage_people"><span class="cap-check"></span><span class="cap-copy"><strong>Manage people</strong><small>Invite, remove and resend invitations.</small></span></label>
+                <label class="cap-row"><input type="checkbox" value="manage_roles"><span class="cap-check"></span><span class="cap-copy"><strong>Manage roles</strong><small>Create and change role capabilities.</small></span></label>
+                <label class="cap-row"><input type="checkbox" value="manage_responsibilities" checked><span class="cap-check"></span><span class="cap-copy"><strong>Manage responsibilities</strong><small>Create and assign work for anyone.</small></span></label>
+                <label class="cap-row"><input type="checkbox" value="update_own"><span class="cap-check"></span><span class="cap-copy"><strong>Update own work</strong><small>Move a responsibility assigned to them.</small></span></label>
+                <label class="cap-row"><input type="checkbox" value="comment" checked><span class="cap-check"></span><span class="cap-copy"><strong>Comment</strong><small>Discuss the event and responsibilities.</small></span></label>
+                <label class="cap-row"><input type="checkbox" value="export_event"><span class="cap-check"></span><span class="cap-copy"><strong>Export event</strong><small>Download the plan as JSON or CSV.</small></span></label>
+                <label class="cap-row cap-row--danger"><input type="checkbox" value="delete_event" disabled><span class="cap-check"></span><span class="cap-copy"><strong>Delete event</strong><small>Owner only. Cannot be delegated in v1.</small></span></label>
+              </div></div>
+              <button class="text-btn text-btn--reset" type="button" id="roleReset"><svg class="icon"><use href="#i-rotate"/></svg> Reset this role</button>
+            </div>
+
+            <div class="role-preview-wrap">
+              <p class="micro-label">Preview</p>
+              <article class="role-preview" id="rolePreview">
+                <div class="role-preview-top"><span class="role-pill role-pill--lg" id="rolePreviewPill"><span class="role-dot" id="rolePreviewDot" style="--dot:#4F5F32"></span><span id="rolePreviewName">Catering lead</span></span><span class="tag">Custom role</span></div>
+                <p id="rolePreviewDesc">Owns the menu, dietary notes and service timing.</p>
+                <div class="role-preview-section"><span class="micro-label">Can</span><div class="preview-tags" id="roleCan"></div></div>
+                <div class="role-preview-section"><span class="micro-label">Cannot</span><div class="preview-tags preview-tags--muted" id="roleCannot"></div></div>
+                <div class="role-preview-foot"><svg class="icon"><use href="#i-shield"/></svg> Permissions are enforced on the server, not in the browser.</div>
+              </article>
+              <div class="role-guardrail"><strong>Guardrail:</strong> every event keeps at least one owner. Owner-only capabilities — transfer and delete — cannot be granted to custom roles in v1.</div>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="subhead">Customisation rules</h3>
+        <div class="grid-2 gap-20">
+          <div class="card">
+            <h3>What can be customised</h3>
+            <ul class="check-list">
+              <li>Role name (1–40 characters), description (120) and one of eight palette colours.</li>
+              <li>Any combination of the seven delegable capabilities.</li>
+              <li>Any number of roles per organiser; permissions are the union, one role is marked primary for display.</li>
+              <li>Clone any role and adjust; archive roles that are no longer used.</li>
+              <li>Create any responsibility, assign it to any active member, set a due date and status.</li>
+              <li>Reorder responsibilities and group them by role, owner or status.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Where the rails are</h3>
+            <ul class="check-list">
+              <li>One owner minimum; the last owner cannot be removed or demoted.</li>
+              <li>Ownership transfer is explicit and confirmed by both parties (or by the current owner in v1).</li>
+              <li>No custom role can receive <code>delete_event</code> or ownership transfer.</li>
+              <li>Removing a member requires their responsibilities to be reassigned or explicitly unassigned.</li>
+              <li>Archived roles stay attached to history but cannot be assigned.</li>
+              <li>Limits: 10 members including the owner, 20 roles, 200 responsibilities per event. Small, deliberate, bounded.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="callout-icon"><svg class="icon"><use href="#i-users"/></svg></span>
+          <div><strong>When n = 0:</strong> the owner still has the full role model underneath, but the People tab is quiet, invitations are absent, and the Overview shows a private progress line. Collaboration is never simulated to fill space.</div>
+        </div>
+
+        <div class="review-block" data-review-block="roles">
+          <div class="review-copy"><span class="micro-label">Section 04 review</span><p>Approve the role, capability and responsibility model.</p></div>
+          <label class="review-comment"><span class="sr-only">Comment on section 04</span><textarea data-comment placeholder="Comment or requested change (optional)" rows="1"></textarea></label>
+          <button class="approve-btn" type="button" data-approve aria-pressed="false"><span class="approve-check"><svg class="icon"><use href="#i-check"/></svg></span><span data-approve-label>Approve section</span></button>
+        </div>
+      </section>
+
+      <!-- ============================= 05 DATES ============================= -->
+      <section class="spec-section" id="dates" data-section="dates" aria-labelledby="datesTitle">
+        <div class="chapter-head">
+          <span class="chapter-no">05</span>
+          <div>
+            <p class="chapter-kicker">Dates &amp; time</p>
+            <h2 id="datesTitle">A date, or a<br>shape of days.</h2>
+          </div>
+        </div>
+
+        <p class="lede">Every event has exactly one date shape: a single date or an inclusive range. Both can be all-day or timed. Dates are stored as calendar dates, not instants, so a three-day trip does not become two days when someone opens it in another timezone.</p>
+
+        <div class="date-toggle-demo" aria-label="Date shape illustration">
+          <div class="date-demo-copy">
+            <p class="micro-label">One control, two shapes</p>
+            <div class="segmented segmented--static"><span class="is-active">Single date</span><span>Date range</span></div>
+          </div>
+          <div class="date-demo-cards">
+            <div class="date-card"><span class="date-card-label">Single</span><strong>Sat 7 Nov</strong><span>19:00 · all evening</span></div>
+            <div class="date-card date-card--range"><span class="date-card-label">Range</span><strong>13–16 Nov</strong><span>4 days · all-day</span></div>
+          </div>
+        </div>
+
+        <h3 class="subhead">The rules</h3>
+        <div class="table-wrap">
+          <table class="data-table date-table">
+            <thead><tr><th>Shape</th><th>Stored as</th><th>Valid when</th><th>Rendered as</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Single, all-day</strong></td><td><code>start_date</code>; no end; no times</td><td>One calendar date.</td><td>“Sat 7 Nov” with an all-day chip.</td></tr>
+              <tr><td><strong>Single, timed</strong></td><td><code>start_date</code>, <code>start_time</code>, <code>end_time</code></td><td>End time is after start time on the same date.</td><td>“Sat 7 Nov · 19:00–23:00”.</td></tr>
+              <tr><td><strong>Range, all-day</strong></td><td><code>start_date</code>, <code>end_date</code>; no times</td><td><code>end_date ≥ start_date</code>; max 366 days.</td><td>“13–16 Nov 2026” with a spanning chip.</td></tr>
+              <tr><td><strong>Range, timed</strong></td><td><code>start_date</code>, <code>end_date</code>, <code>start_time</code>, <code>end_time</code></td><td>Start time on the first day; end time on the last; end date/time after start.</td><td>“13 Nov 18:00 → 16 Nov 11:00”.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid-2 gap-20 section-block">
+          <div class="card">
+            <h3>Timezone behaviour</h3>
+            <ul class="check-list">
+              <li>Each event has a timezone, inherited from the creator and editable by anyone with <code>edit_event</code>.</li>
+              <li>Timed events display in the viewer&rsquo;s local time, with the event timezone shown in the detail view when it differs.</li>
+              <li>All-day dates never shift. A birthday on 7 November is 7 November everywhere.</li>
+              <li>DST transitions change the clock, not the date. The date picker never offers a non-existent local time.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Validation &amp; edge cases</h3>
+            <ul class="check-list">
+              <li>Range end before start: inline error, no save, start date stays selected.</li>
+              <li>Range of one day: valid; display as a single date.</li>
+              <li>Timed event crossing midnight: convert to a two-day range with a clear prompt.</li>
+              <li>Leap day: 29 February is a valid date in leap years only.</li>
+              <li>Overlapping events: stack chips in start-time order, then all-day, then title; overflow shows “+n more”.</li>
+              <li>Archived events disappear from the surface but remain searchable in the archive.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3 class="subhead">How dates read</h3>
+        <div class="format-grid">
+          <div class="format-row"><span>Single, near</span><code>Today · Tomorrow · Sat 7 Nov</code></div>
+          <div class="format-row"><span>Single, far</span><code>Sat 7 Nov 2026</code></div>
+          <div class="format-row"><span>Short range</span><code>13–16 Nov 2026</code></div>
+          <div class="format-row"><span>Cross-month</span><code>28 Nov – 2 Dec 2026</code></div>
+          <div class="format-row"><span>Cross-year</span><code>30 Dec 2026 – 2 Jan 2027</code></div>
+          <div class="format-row"><span>Timed</span><code>Sat 7 Nov · 19:00–23:00</code></div>
+        </div>
+        <p class="note">Use en dashes for ranges, never hyphens. Dates are title case and never abbreviated to ambiguous numeric forms such as 07/11/26. Relative labels are only used for the next seven days.</p>
+
+        <div class="callout callout--cream">
+          <span class="callout-icon"><svg class="icon"><use href="#i-calendar"/></svg></span>
+          <div><strong>The picker:</strong> a single popover with a Single / Range segmented control. Range selection previews on hover, supports keyboard arrows, Home/End and Page Up/Down, and offers “Today”, “Tomorrow” and “This weekend” as quick picks. Mobile uses a full-height sheet with the same semantics.</div>
+        </div>
+
+        <div class="review-block" data-review-block="dates">
+          <div class="review-copy"><span class="micro-label">Section 05 review</span><p>Approve the date model, validation and timezone behaviour.</p></div>
+          <label class="review-comment"><span class="sr-only">Comment on section 05</span><textarea data-comment placeholder="Comment or requested change (optional)" rows="1"></textarea></label>
+          <button class="approve-btn" type="button" data-approve aria-pressed="false"><span class="approve-check"><svg class="icon"><use href="#i-check"/></svg></span><span data-approve-label>Approve section</span></button>
+        </div>
+      </section>
+
+      <!-- ============================= 06 REQUIREMENTS ============================= -->
+      <section class="spec-section" id="requirements" data-section="requirements" aria-labelledby="requirementsTitle">
+        <div class="chapter-head">
+          <span class="chapter-no">06</span>
+          <div>
+            <p class="chapter-kicker">Requirements</p>
+            <h2 id="requirementsTitle">The build list,<br>with edges.</h2>
+          </div>
+        </div>
+
+        <p class="lede">Forty-seven functional requirements, grouped by area. P0 is required for launch. P1 is required unless it threatens the date. P2 is explicitly post-launch. Every P0 has an acceptance path in the quality plan.</p>
+
+        <div class="req-toolbar" data-req-toolbar>
+          <label class="search-field"><svg class="icon"><use href="#i-search"/></svg><span class="sr-only">Filter requirements</span><input type="search" id="reqSearch" placeholder="Filter requirements…" autocomplete="off"></label>
+          <div class="segmented req-filter" role="group" aria-label="Filter by priority">
+            <button type="button" class="is-active" data-req-filter="all">All</button>
+            <button type="button" data-req-filter="P0">P0</button>
+            <button type="button" data-req-filter="P1">P1</button>
+            <button type="button" data-req-filter="P2">P2</button>
+          </div>
+          <p class="req-count" id="reqCount" aria-live="polite">47 requirements</p>
+        </div>
+        <p class="note req-note">B1–B4 are P1 when billing is enabled. In a free beta they ship behind a flag and are verified in Stripe test mode, not exposed to customers.</p>
+
+        <div class="table-wrap req-table-wrap">
+          <table class="data-table req-table" id="reqTable">
+            <thead><tr><th class="req-id">ID</th><th>Requirement</th><th class="req-priority">Priority</th><th class="req-accept">Acceptance</th></tr></thead>
+            <tbody>
+              <tr class="req-group"><td colspan="4">Accounts &amp; access</td></tr>
+              <tr data-priority="P0" data-keywords="magic link email sign in auth supabase"><td class="req-id">A1</td><td>Sign in with an email magic link via Supabase Auth.</td><td><span class="pri pri--p0">P0</span></td><td>Link arrives within 60s; expires in 15 min; works on mobile.</td></tr>
+              <tr data-priority="P1" data-keywords="google oauth sign in"><td class="req-id">A2</td><td>Sign in with Google OAuth.</td><td><span class="pri pri--p1">P1</span></td><td>Consent screen shows Jollimo; account links to the same profile.</td></tr>
+              <tr data-priority="P1" data-keywords="profile name avatar timezone"><td class="req-id">A3</td><td>Edit display name, avatar and timezone.</td><td><span class="pri pri--p1">P1</span></td><td>Changes persist and appear on all events.</td></tr>
+              <tr data-priority="P0" data-keywords="session sign out"><td class="req-id">A4</td><td>Persist sessions and allow sign-out on all devices.</td><td><span class="pri pri--p0">P0</span></td><td>Session survives refresh; sign-out invalidates refresh tokens.</td></tr>
+              <tr data-priority="P0" data-keywords="invitation accept account email"><td class="req-id">A5</td><td>Accept an invitation as a new or existing user.</td><td><span class="pri pri--p0">P0</span></td><td>New user verifies email, lands on the event, role applied.</td></tr>
+
+              <tr class="req-group"><td colspan="4">Events</td></tr>
+              <tr data-priority="P0" data-keywords="create event title date single range timezone"><td class="req-id">E1</td><td>Create an event with title, date shape and timezone.</td><td><span class="pri pri--p0">P0</span></td><td>Created in one step; appears on surface immediately.</td></tr>
+              <tr data-priority="P0" data-keywords="edit event title date location"><td class="req-id">E2</td><td>Edit an event&rsquo;s title, date(s), location, description and colour.</td><td><span class="pri pri--p0">P0</span></td><td>Changes propagate to calendar and list in real time.</td></tr>
+              <tr data-priority="P0" data-keywords="switch single range date mode"><td class="req-id">E3</td><td>Switch between single date and range with confirmation.</td><td><span class="pri pri--p0">P0</span></td><td>No data loss; end date cleared or preserved predictably.</td></tr>
+              <tr data-priority="P1" data-keywords="archive restore event"><td class="req-id">E4</td><td>Archive and restore an event.</td><td><span class="pri pri--p1">P1</span></td><td>Archived events leave the surface but remain searchable.</td></tr>
+              <tr data-priority="P0" data-keywords="delete event owner confirm"><td class="req-id">E5</td><td>Delete an event; owner only, with typed confirmation.</td><td><span class="pri pri--p0">P0</span></td><td>Soft-deleted for 30 days; no other role can invoke it.</td></tr>
+              <tr data-priority="P0" data-keywords="search events title"><td class="req-id">E6</td><td>Search events by title.</td><td><span class="pri pri--p0">P0</span></td><td>Results in under 300ms for 50 events; keyboard accessible.</td></tr>
+              <tr data-priority="P1" data-keywords="filter role timeframe"><td class="req-id">E7</td><td>Filter by role and timeframe (upcoming, past, all).</td><td><span class="pri pri--p1">P1</span></td><td>Filters apply consistently to both surface views.</td></tr>
+
+              <tr class="req-group"><td colspan="4">People &amp; roles</td></tr>
+              <tr data-priority="P0" data-keywords="invite email resend copy link"><td class="req-id">R1</td><td>Invite an organiser by email through Resend; copy a fallback link.</td><td><span class="pri pri--p0">P0</span></td><td>Email delivered; link single-use; resend does not duplicate membership; invitation is blocked at 10 members including the owner.</td></tr>
+              <tr data-priority="P0" data-keywords="member list role status"><td class="req-id">R2</td><td>See all members with role, invitation state and join date.</td><td><span class="pri pri--p0">P0</span></td><td>Owner can distinguish invited, active, declined and removed.</td></tr>
+              <tr data-priority="P0" data-keywords="custom role create rename colour clone archive"><td class="req-id">R3</td><td>Create, rename, recolour, clone and archive custom roles.</td><td><span class="pri pri--p0">P0</span></td><td>Changes appear for all members; archived roles cannot be assigned.</td></tr>
+              <tr data-priority="P0" data-keywords="capability toggle permission union"><td class="req-id">R4</td><td>Toggle capabilities per role; multiple roles combine as a union.</td><td><span class="pri pri--p0">P0</span></td><td>Effective permission is the union; server rejects anything else.</td></tr>
+              <tr data-priority="P0" data-keywords="multiple roles primary"><td class="req-id">R5</td><td>Assign one or more roles per organiser, with one primary.</td><td><span class="pri pri--p0">P0</span></td><td>Primary role is displayed; removing it prompts for a new primary.</td></tr>
+              <tr data-priority="P0" data-keywords="owner guardrail last owner transfer"><td class="req-id">R6</td><td>Keep at least one owner; restrict transfer and delete to owners.</td><td><span class="pri pri--p0">P0</span></td><td>Last owner cannot be removed or demoted; transfer is confirmed.</td></tr>
+              <tr data-priority="P0" data-keywords="remove member reassign responsibilities"><td class="req-id">R7</td><td>Remove a member; require reassignment of their open responsibilities.</td><td><span class="pri pri--p0">P0</span></td><td>Removal is blocked until each open item is reassigned or unassigned.</td></tr>
+              <tr data-priority="P1" data-keywords="resend revoke invitation"><td class="req-id">R8</td><td>Resend or revoke a pending invitation.</td><td><span class="pri pri--p1">P1</span></td><td>Revoked token fails; resend uses a fresh token and expiry.</td></tr>
+              <tr data-priority="P1" data-keywords="role change notification"><td class="req-id">R9</td><td>Notify a member when their roles or access change.</td><td><span class="pri pri--p1">P1</span></td><td>In-app and email notification within 60 seconds.</td></tr>
+
+              <tr class="req-group"><td colspan="4">Responsibilities</td></tr>
+              <tr data-priority="P0" data-keywords="responsibility create edit assign due status"><td class="req-id">T1</td><td>Create, edit and delete responsibilities with an owner, due date and status.</td><td><span class="pri pri--p0">P0</span></td><td>Changes save without a page reload; validation is inline.</td></tr>
+              <tr data-priority="P1" data-keywords="group filter mine responsibilities"><td class="req-id">T2</td><td>Group responsibilities by status or owner and filter to “Mine”.</td><td><span class="pri pri--p1">P1</span></td><td>Filter state persists for the session; counts are accurate.</td></tr>
+              <tr data-priority="P0" data-keywords="reassign member removal"><td class="req-id">T3</td><td>Reassign responsibilities when a member leaves.</td><td><span class="pri pri--p0">P0</span></td><td>No responsibility is left pointing at a removed member.</td></tr>
+              <tr data-priority="P1" data-keywords="due soon digest email"><td class="req-id">T4</td><td>Send a single due-soon digest at 48 hours.</td><td><span class="pri pri--p1">P1</span></td><td>One email per person per day, with preference control.</td></tr>
+              <tr data-priority="P2" data-keywords="comments responsibility"><td class="req-id">T5</td><td>Comment on a responsibility and @mention an organiser.</td><td><span class="pri pri--p2">P2</span></td><td>Mention delivers one notification; comment threads are ordered.</td></tr>
+
+              <tr class="req-group"><td colspan="4">Planning surface</td></tr>
+              <tr data-priority="P0" data-keywords="calendar month smart chip"><td class="req-id">V1</td><td>Month calendar with smart event chips and a today marker.</td><td><span class="pri pri--p0">P0</span></td><td>Renders correctly at 320–1920px; keyboard navigable.</td></tr>
+              <tr data-priority="P0" data-keywords="vertical list month group"><td class="req-id">V2</td><td>Vertical list grouped by month.</td><td><span class="pri pri--p0">P0</span></td><td>Same events, filters and counts as calendar.</td></tr>
+              <tr data-priority="P0" data-keywords="range span calendar"><td class="req-id">V3</td><td>Render ranges across days with clear start and end.</td><td><span class="pri pri--p0">P0</span></td><td>A range never appears as unrelated single days.</td></tr>
+              <tr data-priority="P0" data-keywords="event peek panel"><td class="req-id">V4</td><td>Open an event peek from a chip or row.</td><td><span class="pri pri--p0">P0</span></td><td>Peek shows date, role, people and next responsibility; Esc closes.</td></tr>
+              <tr data-priority="P0" data-keywords="view preference persist"><td class="req-id">V5</td><td>Remember calendar or list preference per user.</td><td><span class="pri pri--p0">P0</span></td><td>Preference survives sign-out and new device after login.</td></tr>
+              <tr data-priority="P1" data-keywords="realtime live updates"><td class="req-id">V6</td><td>Update the surface live when another organiser changes an event.</td><td><span class="pri pri--p1">P1</span></td><td>Change appears within 2 seconds without refresh.</td></tr>
+              <tr data-priority="P1" data-keywords="url state filters search"><td class="req-id">V7</td><td>Keep search, filters and month in the URL.</td><td><span class="pri pri--p1">P1</span></td><td>Back/forward restores the same view.</td></tr>
+              <tr data-priority="P0" data-keywords="responsive mobile list"><td class="req-id">V8</td><td>Responsive layout; list is the default on mobile.</td><td><span class="pri pri--p0">P0</span></td><td>No horizontal scroll at 320px; touch targets ≥44px.</td></tr>
+              <tr data-priority="P0" data-keywords="empty loading error states"><td class="req-id">V9</td><td>Designed empty, loading and error states.</td><td><span class="pri pri--p0">P0</span></td><td>Every state has a clear next action and no dead end.</td></tr>
+
+              <tr class="req-group"><td colspan="4">Collaboration</td></tr>
+              <tr data-priority="P1" data-keywords="activity feed"><td class="req-id">C1</td><td>Event activity feed with actor, action and timestamp.</td><td><span class="pri pri--p1">P1</span></td><td>Paginated; no duplicate entries; respects permissions.</td></tr>
+              <tr data-priority="P1" data-keywords="in app notifications unread"><td class="req-id">C2</td><td>In-app notifications with unread state.</td><td><span class="pri pri--p1">P1</span></td><td>Unread count accurate; mark one/all as read.</td></tr>
+              <tr data-priority="P1" data-keywords="email notifications preferences"><td class="req-id">C3</td><td>Email notifications with per-category preferences.</td><td><span class="pri pri--p1">P1</span></td><td>Preferences honoured within one send cycle.</td></tr>
+              <tr data-priority="P2" data-keywords="mentions comments"><td class="req-id">C4</td><td>@mentions in comments.</td><td><span class="pri pri--p2">P2</span></td><td>Only active members are mentionable; one notification per mention.</td></tr>
+
+              <tr class="req-group"><td colspan="4">Payments &amp; settlement (Stripe)</td></tr>
+              <tr data-priority="P1" data-keywords="stripe checkout payment plan upgrade"><td class="req-id">B1</td><td>Start a Stripe Checkout session for a plan upgrade, feature-flagged until billing is enabled.</td><td><span class="pri pri--p1">P1</span></td><td>Test-mode card succeeds; secret key never reaches the client; price IDs are server-side.</td></tr>
+              <tr data-priority="P1" data-keywords="stripe webhook signature idempotent payment"><td class="req-id">B2</td><td>Verify Stripe webhook signatures and process events idempotently.</td><td><span class="pri pri--p1">P1</span></td><td>Invalid signatures are rejected; replaying an event does not duplicate an entitlement.</td></tr>
+              <tr data-priority="P1" data-keywords="stripe subscription entitlement billing status"><td class="req-id">B3</td><td>Mirror Stripe subscription status into the billing account and sync entitlements.</td><td><span class="pri pri--p1">P1</span></td><td>Active, past-due and cancelled states are reflected within one webhook cycle.</td></tr>
+              <tr data-priority="P1" data-keywords="stripe billing portal invoice payment method"><td class="req-id">B4</td><td>Open the Stripe Billing Portal for invoices, payment methods and cancellation.</td><td><span class="pri pri--p1">P1</span></td><td>Owner can update a card, download an invoice and cancel; changes return by webhook.</td></tr>
+
+              <tr class="req-group"><td colspan="4">Data &amp; settings</td></tr>
+              <tr data-priority="P1" data-keywords="export json csv"><td class="req-id">D1</td><td>Export an event as JSON and CSV.</td><td><span class="pri pri--p1">P1</span></td><td>Export respects role permissions; dates are unambiguous.</td></tr>
+              <tr data-priority="P0" data-keywords="delete account data"><td class="req-id">D2</td><td>Delete an account and personal data.</td><td><span class="pri pri--p0">P0</span></td><td>Queued deletion completes within 30 days; owned events transfer or delete.</td></tr>
+              <tr data-priority="P1" data-keywords="settings timezone notifications"><td class="req-id">D3</td><td>Settings for timezone, notifications and appearance.</td><td><span class="pri pri--p1">P1</span></td><td>Changes save immediately and apply across devices.</td></tr>
+              <tr data-priority="P0" data-keywords="rls security policies"><td class="req-id">D4</td><td>Row Level Security on every table and storage bucket.</td><td><span class="pri pri--p0">P0</span></td><td>An unauthorised client cannot read or write another event.</td></tr>
+            </tbody>
+          </table>
+          <p class="req-empty" id="reqEmpty" hidden>No requirements match that filter.</p>
+        </div>
+
+        <h3 class="subhead">Acceptance paths for the critical journeys</h3>
+        <div class="acceptance-grid">
+          <div class="acceptance"><span class="acceptance-id">AC1</span><h3>Create</h3><p>A first-time user creates a dated event in under four minutes, with no validation surprise. The event appears in both views without a refresh.</p></div>
+          <div class="acceptance"><span class="acceptance-id">AC2</span><h3>Invite</h3><p>Owner invites an email, Resend delivers, invitee signs in, accepts, and lands on the event with the assigned role and permissions.</p></div>
+          <div class="acceptance"><span class="acceptance-id">AC3</span><h3>Enforce</h3><p>A contributor attempts a forbidden action via the UI and via a direct API call; both are rejected server-side and the UI explains why.</p></div>
+          <div class="acceptance"><span class="acceptance-id">AC4</span><h3>Parity</h3><p>The same event, date range, role and responsibility appear identically in calendar and list, including after a real-time update.</p></div>
+          <div class="acceptance"><span class="acceptance-id">AC5</span><h3>Solo</h3><p>A solo planner can complete the full create → shape → assign → complete loop with no invitation prompt and no empty collaboration UI.</p></div>
+          <div class="acceptance"><span class="acceptance-id">AC6</span><h3>Dates</h3><p>A four-day range entered in London displays as the same four dates in New York, and timed events show the correct local clock time.</p></div>
+        </div>
+
+        <div class="review-block" data-review-block="requirements">
+          <div class="review-copy"><span class="micro-label">Section 06 review</span><p>Approve the functional scope and acceptance paths.</p></div>
+          <label class="review-comment"><span class="sr-only">Comment on section 06</span><textarea data-comment placeholder="Comment or requested change (optional)" rows="1"></textarea></label>
+          <button class="approve-btn" type="button" data-approve aria-pressed="false"><span class="approve-check"><svg class="icon"><use href="#i-check"/></svg></span><span data-approve-label>Approve section</span></button>
+        </div>
+      </section>
+
+      <!-- ============================= 07 DESIGN ============================= -->
+      <section class="spec-section" id="design" data-section="design" aria-labelledby="designTitle">
+        <div class="chapter-head">
+          <span class="chapter-no">07</span>
+          <div>
+            <p class="chapter-kicker">Brand &amp; UI</p>
+            <h2 id="designTitle">Quietly joyful.<br>Precisely warm.</h2>
+          </div>
+        </div>
+
+        <p class="lede">Olive and cream, editorial type, generous space, and a single marigold spark. The interface should feel like a beautifully printed invitation that happens to be a working plan — not a dashboard with a serif font bolted on.</p>
+
+        <div class="brand-lockup">
+          <div class="brand-panel brand-panel--cream">
+            <span class="micro-label">Primary lockup</span>
+            <img src="assets/logo/jollimo-logo.png" alt="Jollimo primary logo, olive mark and wordmark on cream" width="2040" height="800">
+            <div class="brand-downloads">
+              <a class="btn btn--outline btn--small" href="assets/logo/jollimo-logo.png" download="jollimo-logo.png"><svg class="icon"><use href="#i-download"/></svg> Transparent PNG</a>
+              <a class="btn btn--ghost btn--small" href="assets/logo/jollimo-logo.svg" download="jollimo-logo.svg">SVG</a>
+            </div>
+          </div>
+          <div class="brand-panel brand-panel--olive">
+            <span class="micro-label">Inverse</span>
+            <img src="assets/logo/jollimo-logo-inverse.png" alt="Jollimo inverse logo, cream mark and wordmark on olive" width="2040" height="800">
+            <div class="brand-downloads">
+              <a class="btn btn--cream btn--small" href="assets/logo/jollimo-logo-inverse.png" download="jollimo-logo-inverse.png"><svg class="icon"><use href="#i-download"/></svg> Transparent PNG</a>
+              <a class="btn btn--ghost-light btn--small" href="assets/logo/jollimo-mark.svg" download="jollimo-mark.svg">Mark SVG</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="logo-detail-grid">
+          <div class="logo-detail">
+            <p class="micro-label">The mark</p>
+            <div class="mark-tile"><img src="assets/logo/jollimo-mark.png" alt="Jollimo mark: a cream lowercase j with a marigold dot on an olive rounded tile" width="1024" height="1024"></div>
+          </div>
+          <div class="logo-rationale">
+            <h3>A lowercase j, a date, a page.</h3>
+            <p>The mark is the first letter of Jollimo, set as a warm, rounded lowercase <em>j</em> on an olive tile. The detached marigold dot is the one point in time — a date on a calendar, a spark of joy. The tile is a page: simple, held, ready to be filled.</p>
+            <p>It is deliberately easy to redraw: one rounded square, one cream stroke, one circle. No gradients, no effects, no typography tricks. It works at 24 pixels and at billboard scale.</p>
+            <ul class="check-list">
+              <li><strong>Clear space:</strong> half the height of the j on every side.</li>
+              <li><strong>Minimum size:</strong> 24px mark, 96px lockup.</li>
+              <li><strong>Colour:</strong> olive tile, cream j, marigold dot. Inverse: cream tile, olive j.</li>
+              <li><strong>Never:</strong> stretch, outline, shadow, rotate, or place on a busy photograph.</li>
+            </ul>
+            <div class="canva-recipe">
+              <div class="canva-head"><span class="canva-badge">Canva</span><strong>Recreate it in five steps</strong></div>
+              <ol>
+                <li>Create a 1024 × 1024 transparent canvas. Add a rounded square, 1024 × 1024, corner radius 232, fill <code>#4F5F32</code>.</li>
+                <li>Type a lowercase <strong>j</strong> in Fraunces SemiBold, 640px, colour <code>#FBF8EF</code>. Centre it, with the hook low.</li>
+                <li>Add a circle, 112 × 112, fill <code>#D9A441</code>, centred above the j with a small gap.</li>
+                <li>For the lockup, type <strong>jollimo</strong> in Fraunces Medium, 340px, tracking −1.8%, colour <code>#3B4727</code>.</li>
+                <li>Export as PNG with a transparent background. Use the supplied SVG when exact curves matter.</li>
+              </ol>
+              <p class="note">The supplied PNGs are the source of truth. The Canva recipe is for quick, approximate brand work.</p>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="subhead">Palette</h3>
+        <p class="body-copy">A strict olive-and-cream system with one warm metal accent. Marigold is never used for body text. Terracotta is reserved for destructive or genuinely blocked states; it is never decorative.</p>
+        <div class="palette-grid">
+          <div class="swatch-card" style="--sw:#2E3920;--sw-ink:#FBF8EF"><span class="swatch-block"></span><strong>Olive Ink</strong><code>#2E3920</code><small>Deepest text, inverse surfaces</small></div>
+          <div class="swatch-card" style="--sw:#3B4727;--sw-ink:#FBF8EF"><span class="swatch-block"></span><strong>Deep Olive</strong><code>#3B4727</code><small>Wordmark, strong accents</small></div>
+          <div class="swatch-card" style="--sw:#4F5F32;--sw-ink:#FBF8EF"><span class="swatch-block"></span><strong>Olive Grove</strong><code>#4F5F32</code><small>Primary actions, tile, links</small></div>
+          <div class="swatch-card" style="--sw:#7D8F5B;--sw-ink:#23281C"><span class="swatch-block"></span><strong>Sage</strong><code>#7D8F5B</code><small>Secondary accents, role dots</small></div>
+          <div class="swatch-card" style="--sw:#E4EAD8;--sw-ink:#3B4727"><span class="swatch-block"></span><strong>Olive Mist</strong><code>#E4EAD8</code><small>Tinted panels, selected chips</small></div>
+          <div class="swatch-card" style="--sw:#FBF8EF;--sw-ink:#23281C"><span class="swatch-block"></span><strong>Cream</strong><code>#FBF8EF</code><small>Page background</small></div>
+          <div class="swatch-card" style="--sw:#F5EFDF;--sw-ink:#23281C"><span class="swatch-block"></span><strong>Parchment</strong><code>#F5EFDF</code><small>Rail, cards, quiet surfaces</small></div>
+          <div class="swatch-card" style="--sw:#E9DFC9;--sw-ink:#23281C"><span class="swatch-block"></span><strong>Sand</strong><code>#E9DFC9</code><small>Borders, dividers, avatars</small></div>
+          <div class="swatch-card" style="--sw:#D9A441;--sw-ink:#23281C"><span class="swatch-block"></span><strong>Marigold</strong><code>#D9A441</code><small>Logo dot, today, one spark</small></div>
+          <div class="swatch-card" style="--sw:#A94F33;--sw-ink:#FBF8EF"><span class="swatch-block"></span><strong>Terracotta</strong><code>#A94F33</code><small>Destructive, blocked, warning</small></div>
+          <div class="swatch-card" style="--sw:#666C57;--sw-ink:#FBF8EF"><span class="swatch-block"></span><strong>Slate Olive</strong><code>#666C57</code><small>Secondary text, metadata</small></div>
+          <div class="swatch-card" style="--sw:#FFFDF7;--sw-ink:#23281C"><span class="swatch-block"></span><strong>Paper</strong><code>#FFFDF7</code><small>Raised cards on cream</small></div>
+        </div>
+        <div class="contrast-strip"><span><strong>6.56:1</strong> Olive Grove on Cream</span><span><strong>14.2:1</strong> Ink on Cream</span><span><strong>6.56:1</strong> Cream on Olive</span><span><strong>5.13:1</strong> Terracotta on Cream</span><span class="contrast-note">All body text passes WCAG 2.2 AA.</span></div>
+
+        <h3 class="subhead">Typography</h3>
+        <div class="type-grid">
+          <div class="type-display">
+            <span class="micro-label">Display · Fraunces</span>
+            <p class="type-sample type-sample--xl">Plan anything,<br><em>together.</em></p>
+            <p class="type-sample type-sample--md">A calmer way to hold the whole thing.</p>
+            <p class="type-meta">Fraunces variable · opsz 144 · wght 400–600 · SOFT 50 · WONK 1</p>
+          </div>
+          <div class="type-ui">
+            <span class="micro-label">UI · Manrope</span>
+            <p class="type-ui-large">Everyone knows the next thing.</p>
+            <p class="type-ui-body">The interface uses Manrope for labels, controls, body copy and numbers. It is compact, friendly and highly legible at 13–16px. Dates use tabular figures so columns do not jitter.</p>
+            <div class="type-scale">
+              <div><span>Display</span><code>64–88 / 0.95</code></div>
+              <div><span>H1</span><code>48 / 1.05</code></div>
+              <div><span>H2</span><code>32 / 1.1</code></div>
+              <div><span>Body</span><code>16 / 1.65</code></div>
+              <div><span>UI</span><code>14 / 1.4</code></div>
+              <div><span>Micro</span><code>11 / 1.3 · 0.12em</code></div>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="subhead">The smart chip</h3>
+        <p class="body-copy">The calendar chip is the smallest complete expression of the product. It must work at 28px tall, in a dense month, without becoming a coloured brick.</p>
+        <div class="chip-anatomy">
+          <div class="chip-stage">
+            <div class="chip-demo-row">
+              <button type="button" class="cal-chip cal-chip--demo"><span class="chip-dot" style="--dot:#4F5F32"></span><span class="chip-title">Mum&rsquo;s 70th</span><span class="chip-time">All day</span></button>
+              <button type="button" class="cal-chip cal-chip--demo cal-chip--start"><span class="chip-dot" style="--dot:#C08A3E"></span><span class="chip-title">Lisbon</span></button>
+              <button type="button" class="cal-chip cal-chip--demo cal-chip--mid"><span class="chip-title">Lisbon</span></button>
+              <button type="button" class="cal-chip cal-chip--demo cal-chip--end"><span class="chip-title">Lisbon</span><span class="chip-time">4 days</span></button>
+            </div>
+            <div class="chip-demo-row">
+              <button type="button" class="cal-chip cal-chip--demo"><span class="chip-dot" style="--dot:#A94F33"></span><span class="chip-title">Friendsgiving</span><span class="chip-people">6</span></button>
+              <button type="button" class="cal-chip cal-chip--demo cal-chip--muted"><span class="chip-dot" style="--dot:#7D8F5B"></span><span class="chip-title">Studio move</span><span class="chip-time">3 days</span></button>
+            </div>
+          </div>
+          <ul class="anatomy-list">
+            <li><span class="anatomy-no">1</span><div><strong>Role dot</strong><p>8px, the role colour. The only place a custom colour appears in the chip.</p></div></li>
+            <li><span class="anatomy-no">2</span><div><strong>Title</strong><p>One line, truncates with ellipsis. Never wraps in month view.</p></div></li>
+            <li><span class="anatomy-no">3</span><div><strong>Time or range</strong><p>Right-aligned, 10px, only when it adds information.</p></div></li>
+            <li><span class="anatomy-no">4</span><div><strong>Range treatment</strong><p>Start, middle and end share a continuous tint; only start and end have radius.</p></div></li>
+            <li><span class="anatomy-no">5</span><div><strong>States</strong><p>Rest, hover (lift 1px), focus (2px olive ring), selected (olive outline), muted (archived).</p></div></li>
+          </ul>
+        </div>
+
+        <h3 class="subhead">Component language</h3>
+        <div class="component-grid">
+          <div class="component-card"><span class="micro-label">Buttons</span><div class="component-row"><button class="btn btn--solid btn--small" type="button">Primary</button><button class="btn btn--outline btn--small" type="button">Secondary</button><button class="btn btn--ghost btn--small" type="button">Ghost</button><button class="btn btn--danger btn--small" type="button">Delete</button></div><p>12px radius, 1px border, no gradients. Primary is Olive Grove with cream text. Hover darkens by one step.</p></div>
+          <div class="component-card"><span class="micro-label">Inputs</span><div class="component-row"><label class="demo-input">Event title<input type="text" value="Mum's 70th" readonly></label><label class="demo-input demo-input--error">End date<input type="text" value="9 Nov 2026" readonly><span>Must be after 13 Nov</span></label></div><p>Labels above, 44px targets, inline validation in terracotta. Never placeholder-only.</p></div>
+          <div class="component-card"><span class="micro-label">Role pills</span><div class="component-row"><span class="role-pill"><span class="role-dot" style="--dot:#4F5F32"></span>Host</span><span class="role-pill"><span class="role-dot" style="--dot:#C08A3E"></span>Catering</span><span class="role-pill"><span class="role-dot" style="--dot:#A94F33"></span>Music</span><span class="role-pill role-pill--dashed">+ Add role</span></div><p>Neutral background, dark text, colour only in a 8px dot. Custom colours never reduce contrast.</p></div>
+          <div class="component-card"><span class="micro-label">Avatars &amp; status</span><div class="component-row"><div class="avatar-row"><span class="avatar" style="--avatar:#E4EAD8;--avatar-ink:#3B4727">MA</span><span class="avatar" style="--avatar:#E9DFC9;--avatar-ink:#5C4A25">JS</span><span class="avatar" style="--avatar:#DCE3CC;--avatar-ink:#3B4727">RK</span><span class="avatar avatar--more">+3</span></div><span class="status-label"><span class="status-dot status-dot--doing"></span>In progress</span><span class="status-label"><span class="status-dot status-dot--done"></span>Done</span></div><p>Initials only; no stock photography. Status always has a text label, never colour alone.</p></div>
+        </div>
+
+        <div class="grid-2 gap-20 section-block">
+          <div class="card">
+            <h3>Motion</h3>
+            <p>180–260ms, <code>cubic-bezier(0.22, 1, 0.36, 1)</code>. Chips lift 1px on hover. Peek panels slide 12px and fade. Role sheets rise from the bottom on mobile. No parallax, no confetti, no springy bounce.</p>
+            <p class="note">Respect <code>prefers-reduced-motion</code>: all transforms become opacity-only, durations drop to 1ms.</p>
+          </div>
+          <div class="card">
+            <h3>Art direction</h3>
+            <p>Editorial, not ornate. Generous margins, fine 1px rules, large serif headlines, small caps for metadata. Cream paper, olive ink, one marigold spark. No glassmorphism, no 3D blobs, no gradient mesh.</p>
+            <p class="note">Photography, if added later, should be warm, natural-light and human — never stock “celebration” imagery.</p>
+          </div>
+        </div>
+
+        <div class="review-block" data-review-block="design">
+          <div class="review-copy"><span class="micro-label">Section 07 review</span><p>Approve the logo, palette, type and interface direction.</p></div>
+          <label class="review-comment"><span class="sr-only">Comment on section 07</span><textarea data-comment placeholder="Comment or requested change (optional)" rows="1"></textarea></label>
+          <button class="approve-btn" type="button" data-approve aria-pressed="false"><span class="approve-check"><svg class="icon"><use href="#i-check"/></svg></span><span data-approve-label>Approve section</span></button>
+        </div>
+      </section>
+
+      <!-- ============================= 08 TECHNICAL ============================= -->
+      <section class="spec-section" id="technical" data-section="technical" aria-labelledby="technicalTitle">
+        <div class="chapter-head">
+          <span class="chapter-no">08</span>
+          <div>
+            <p class="chapter-kicker">Technical plan</p>
+            <h2 id="technicalTitle">Boring where it<br>counts.</h2>
+          </div>
+        </div>
+
+        <p class="lede">A small, conventional stack that the owners can operate without a platform team: Next.js on Vercel in Singapore, Supabase for identity and data in Singapore, Resend for mail, and Stripe for payment settlement. The ambition goes into the interface and the permission model, not the infrastructure.</p>
+
+        <div class="architecture">
+          <div class="arch-row">
+            <div class="arch-node"><span class="arch-kicker">Client</span><strong>Browser</strong><small>Next.js App Router<br>React Server Components</small></div>
+            <span class="arch-arrow">→</span>
+            <div class="arch-node arch-node--primary"><span class="arch-kicker">Hosting</span><strong>Vercel</strong><small>Singapore sin1 · previews<br>Server actions · cron</small></div>
+            <span class="arch-arrow">→</span>
+            <div class="arch-node"><span class="arch-kicker">Data &amp; auth</span><strong>Supabase</strong><small>Singapore ap-southeast-1<br>Postgres · RLS · Realtime</small></div>
+          </div>
+          <div class="arch-row arch-row--secondary">
+            <div class="arch-node arch-node--small"><span class="arch-kicker">Email</span><strong>Resend</strong><small>Transactional + React Email</small></div>
+            <span class="arch-arrow">↔</span>
+            <div class="arch-node arch-node--small"><span class="arch-kicker">Domain</span><strong>jollimo.com</strong><small>DNS · SPF · DKIM · DMARC</small></div>
+            <span class="arch-arrow">↔</span>
+            <div class="arch-node arch-node--small"><span class="arch-kicker">Payments</span><strong>Stripe</strong><small>Checkout · Billing · webhooks</small></div>
+            <span class="arch-arrow">↔</span>
+            <div class="arch-node arch-node--small"><span class="arch-kicker">Observe</span><strong>Sentry + Vercel</strong><small>Errors, logs, core web vitals</small></div>
+          </div>
+        </div>
+
+        <div class="grid-2 gap-20 section-block">
+          <div class="card">
+            <h3>Application</h3>
+            <ul class="check-list">
+              <li><strong>Next.js 15</strong>, App Router, TypeScript strict mode.</li>
+              <li><strong>GitHub</strong> repo with a protected <code>main</code>, PR previews on Vercel, and CI for typecheck, lint, unit and Playwright tests.</li>
+              <li><strong>Tailwind CSS v4</strong> with a single token file; no ad-hoc hex values in components.</li>
+              <li><strong>React Aria Components</strong> for date picker, dialog, menu and combobox primitives.</li>
+              <li><strong>Lucide</strong> icons at 1.5px stroke; custom logo and illustrations only where needed.</li>
+              <li><strong>Server actions</strong> for mutations; route handlers only for webhooks and cron.</li>
+              <li><strong>No global state library.</strong> Server data via React Query or native fetch cache; local UI state only.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Data &amp; identity</h3>
+            <ul class="check-list">
+              <li><strong>Supabase Auth</strong>: magic link + Google OAuth, PKCE, refresh rotation.</li>
+              <li><strong>Postgres</strong> with migrations checked into the repo; no dashboard-only schema edits.</li>
+              <li><strong>RLS on every table.</strong> A security-definer <code>has_capability()</code> helper avoids recursive policies.</li>
+              <li><strong>Supabase Realtime</strong> for event, member and responsibility changes.</li>
+              <li><strong>Storage</strong> for avatars only; public read, owner write, 2MB limit.</li>
+              <li><strong>Point-in-time recovery</strong> on the production project.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="grid-2 gap-20 section-block">
+          <div class="card">
+            <h3>Payments · Stripe</h3>
+            <ul class="check-list">
+              <li><strong>Stripe Checkout</strong> for plan upgrades; <strong>Billing Portal</strong> for invoices, payment methods and cancellation.</li>
+              <li>Secret key and webhook secret live only in Vercel server environment variables. No secret reaches the browser.</li>
+              <li>No card data touches Jollimo. Checkout is hosted by Stripe; the app stores Stripe IDs and subscription state only.</li>
+              <li>Webhooks are signature-verified and idempotent; entitlement state is rebuilt from Stripe, never trusted from the client.</li>
+              <li>Feature-flagged until D3 enables billing. Account and API keys are already provisioned.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Hosting · Singapore</h3>
+            <ul class="check-list">
+              <li><strong>Vercel</strong> serverless functions pinned to <code>sin1</code> (Singapore); static assets on the global edge.</li>
+              <li><strong>Supabase</strong> production project in <code>ap-southeast-1</code> (Singapore), including backups and PITR.</li>
+              <li>Local and preview environments use the same region to avoid latency surprises before launch.</li>
+              <li>Singapore is a fixed constraint. There is no EU or US failover region in v1.</li>
+              <li>Stripe is an independent payment processor. Resend remains the email processor; document both in the privacy notice.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3 class="subhead">Data model</h3>
+        <div class="table-wrap">
+          <table class="data-table model-table">
+            <thead><tr><th>Table</th><th>Key columns</th><th>Rules</th></tr></thead>
+            <tbody>
+              <tr><td><code>profiles</code></td><td>id (auth.users), display_name, avatar_url, timezone, created_at</td><td>Created by trigger on sign-up. One per user.</td></tr>
+              <tr><td><code>billing_accounts</code></td><td>id, owner_id, stripe_customer_id, stripe_subscription_id, plan, status, current_period_end, timestamps</td><td>One per owner. Stripe IDs unique. Writes only through verified webhooks; plan and status mirror Stripe.</td></tr>
+              <tr><td><code>stripe_events</code></td><td>id (Stripe event id), type, payload, processed_at</td><td>Webhook idempotency ledger. No client access. Pruned after 90 days.</td></tr>
+              <tr><td><code>events</code></td><td>id, owner_id, title, summary, location, date_mode, start_date, end_date, start_time, end_time, timezone, accent, status, timestamps</td><td><code>date_mode in ('single','range')</code>. Single ⇒ end_date null. Range ⇒ end_date ≥ start_date. Max 366 days.</td></tr>
+              <tr><td><code>event_members</code></td><td>id, event_id, user_id, email, display_name, status, joined_at</td><td>Unique (event_id, user_id) and lower(email). Status: invited, active, declined, removed. Cap 10 per event including the owner, enforced by trigger.</td></tr>
+              <tr><td><code>roles</code></td><td>id, event_id, name, description, color, rank, is_owner, archived_at</td><td>Per event. Owner role seeded once. Name 1–40 chars.</td></tr>
+              <tr><td><code>role_capabilities</code></td><td>role_id, capability</td><td>Composite PK. Capability constrained to the nine-value enum. Owner role is not editable.</td></tr>
+              <tr><td><code>member_roles</code></td><td>member_id, role_id, is_primary</td><td>Composite PK. Exactly one primary per member, enforced by trigger.</td></tr>
+              <tr><td><code>responsibilities</code></td><td>id, event_id, title, notes, assignee_member_id, due_date, status, sort_order, created_by, timestamps</td><td>Status: open, doing, done, blocked. Assignee must be an active member of the same event.</td></tr>
+              <tr><td><code>invitations</code></td><td>id, event_id, email, role_id, token_hash, invited_by, expires_at, accepted_at, revoked_at</td><td>Token only stored as a hash. Single use. Expires in 7 days.</td></tr>
+              <tr><td><code>comments</code></td><td>id, event_id, responsibility_id, author_id, body, created_at</td><td>Author must be a member. Body 1–2000 chars. Soft delete.</td></tr>
+              <tr><td><code>notifications</code></td><td>id, user_id, event_id, type, payload, read_at, created_at</td><td>Indexed by (user_id, read_at). Pruned after 90 days.</td></tr>
+              <tr><td><code>activity_events</code></td><td>id, event_id, actor_id, verb, subject_type, subject_id, metadata, created_at</td><td>Append-only. No client write policy.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid-2 gap-20 section-block">
+          <div class="code-card">
+            <div class="code-card-head"><span class="micro-label">Permission helper</span><span class="code-lang">SQL</span></div>
+            <pre><code>create function public.has_capability(
+  p_event uuid,
+  p_capability text
+) returns boolean
+language sql stable security definer
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from event_members m
+    join member_roles mr on mr.member_id = m.id
+    join role_capabilities rc on rc.role_id = mr.role_id
+    where m.event_id = p_event
+      and m.user_id = auth.uid()
+      and m.status = 'active'
+      and rc.capability = p_capability
+  );
+$$;</code></pre>
+          </div>
+          <div class="card">
+            <h3>RLS, not role names</h3>
+            <ul class="check-list">
+              <li><strong>events SELECT:</strong> the user is an active member.</li>
+              <li><strong>events UPDATE:</strong> <code>has_capability(id, 'edit_event')</code>.</li>
+              <li><strong>roles ALL:</strong> <code>manage_roles</code>; owner role protected by trigger.</li>
+              <li><strong>responsibilities UPDATE:</strong> <code>manage_responsibilities</code> or (assignee is the user and <code>update_own</code>).</li>
+              <li><strong>invitations ALL:</strong> <code>manage_people</code>; accept is a server function using a token hash.</li>
+              <li><strong>activity_events:</strong> insert only via security-definer triggers; no client insert policy.</li>
+              <li><strong>billing_accounts:</strong> owner SELECT only; no client write. Stripe webhooks use the service role and the <code>stripe_events</code> ledger.</li>
+            </ul>
+            <p class="note">The UI hides what a person cannot do. The database refuses it. Both are required.</p>
+          </div>
+        </div>
+
+        <h3 class="subhead">Email &amp; realtime</h3>
+        <div class="grid-2 gap-20">
+          <div class="card">
+            <h3>Resend</h3>
+            <ul class="check-list">
+              <li>From <code>Jollimo &lt;hello@jollimo.com&gt;</code>; reply-to <code>support@jollimo.com</code>.</li>
+              <li>React Email templates, one layout, plain-text alternative.</li>
+              <li>SPF, DKIM and DMARC already configured on jollimo.com; verify the sending domain in the new project before cutover.</li>
+              <li>Webhooks for delivered, bounced and complained; suppress hard bounces.</li>
+              <li>No marketing email to invitees. Transactional only.</li>
+              <li>Rate limit: 20 invites per event per hour; 5 magic links per email per hour.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Realtime</h3>
+            <ul class="check-list">
+              <li>Subscribe to <code>events</code>, <code>event_members</code> and <code>responsibilities</code> for the active event.</li>
+              <li>Home surface subscribes only to events the user belongs to.</li>
+              <li>Optimistic updates for status changes; server response is authoritative.</li>
+              <li>Conflict policy: last write wins on simple fields, with a quiet “updated by” note and a refresh toast on stale writes.</li>
+              <li>Disconnect gracefully: show “Live paused” and retry with backoff.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3 class="subhead">Environments &amp; deployment</h3>
+        <div class="env-grid">
+          <div class="env-card"><span class="env-dot env-dot--local"></span><strong>Local</strong><small>Singapore Supabase CLI · seeded fixtures · Resend and Stripe test mode</small></div>
+          <div class="env-card"><span class="env-dot env-dot--preview"></span><strong>Preview</strong><small>Singapore preview project · branch deploys · Stripe test mode · no real email except test addresses</small></div>
+          <div class="env-card"><span class="env-dot env-dot--prod"></span><strong>Production</strong><small>jollimo.com · Supabase ap-southeast-1 · Vercel sin1 · Resend live · Stripe live when enabled</small></div>
+        </div>
+        <div class="callout callout--cream">
+          <span class="callout-icon"><svg class="icon"><use href="#i-shield"/></svg></span>
+          <div><strong>New deployment, clean data.</strong> Create a new Vercel project in <code>sin1</code> and a new Supabase project in <code>ap-southeast-1</code>. Keep the current deployment live on a temporary host until the new build passes the launch checklist, then move the apex domain. No database migration; existing users are invited to start fresh, with a CSV export of their old data if available. Stripe stays in test mode until D3 enables billing.</div>
+        </div>
+
+        <h3 class="subhead">Running cost (monthly, at launch)</h3>
+        <div class="table-wrap">
+          <table class="data-table cost-table">
+            <thead><tr><th>Service</th><th>Plan</th><th>Estimate</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td>Vercel</td><td>Pro</td><td>~$20</td><td>One team seat; hobby is not appropriate for a commercial product.</td></tr>
+              <tr><td>Supabase</td><td>Pro</td><td>~$25</td><td>Daily backups, PITR add-on optional.</td></tr>
+              <tr><td>Resend</td><td>Starter / Pro</td><td>$0–$20</td><td>3,000 emails/month free; enough for beta.</td></tr>
+              <tr><td>Sentry</td><td>Free / Team</td><td>$0–$26</td><td>Start free; upgrade on error volume.</td></tr>
+              <tr><td>Stripe</td><td>Pay as you go</td><td>Fees only</td><td>Account and keys already provisioned. Transaction fees depend on region and currency.</td></tr>
+              <tr><td>Domain</td><td>Existing</td><td>~$1</td><td>Already owned.</td></tr>
+              <tr class="total-row"><td colspan="2"><strong>Baseline</strong></td><td><strong>~$46–$92</strong></td><td>Before Stripe transaction fees or support tools.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="review-block" data-review-block="technical">
+          <div class="review-copy"><span class="micro-label">Section 08 review</span><p>Approve the stack, data model, permissions enforcement and deployment approach.</p></div>
+          <label class="review-comment"><span class="sr-only">Comment on section 08</span><textarea data-comment placeholder="Comment or requested change (optional)" rows="1"></textarea></label>
+          <button class="approve-btn" type="button" data-approve aria-pressed="false"><span class="approve-check"><svg class="icon"><use href="#i-check"/></svg></span><span data-approve-label>Approve section</span></button>
+        </div>
+      </section>
+
+      <!-- ============================= 09 QUALITY ============================= -->
+      <section class="spec-section" id="quality" data-section="quality" aria-labelledby="qualityTitle">
+        <div class="chapter-head">
+          <span class="chapter-no">09</span>
+          <div>
+            <p class="chapter-kicker">Quality &amp; security</p>
+            <h2 id="qualityTitle">Finished means<br>trusted.</h2>
+          </div>
+        </div>
+
+        <p class="lede">The product handles dates people care about, relationships and access. “It works on my screen” is not a launch standard. Quality is measured in accessibility, permission correctness, date correctness and recovery.</p>
+
+        <h3 class="subhead">Non-functional targets</h3>
+        <div class="table-wrap">
+          <table class="data-table nfr-table">
+            <thead><tr><th>Area</th><th>Target</th><th>How it is verified</th></tr></thead>
+            <tbody>
+              <tr><td>Performance</td><td>LCP ≤ 2.0s p75 · INP ≤ 200ms · CLS ≤ 0.1</td><td>Vercel Speed Insights, Lighthouse CI on mobile.</td></tr>
+              <tr><td>Availability</td><td>99.9% monthly, excluding announced maintenance</td><td>Vercel + Supabase status, uptime check every minute.</td></tr>
+              <tr><td>Accessibility</td><td>WCAG 2.2 AA; no critical or serious axe issues</td><td>Automated axe in CI + manual keyboard and screen-reader pass.</td></tr>
+              <tr><td>Security</td><td>No cross-event read or write; no card data or Stripe secret reaches the client</td><td>RLS test suite with two tenants, a hostile client and a Stripe webhook replay.</td></tr>
+              <tr><td>Data recovery</td><td>RPO 24h (PITR optional) · RTO 4h</td><td>Quarterly restore drill into a scratch project.</td></tr>
+              <tr><td>Email</td><td>99% transactional delivery; bounce rate &lt; 2%</td><td>Resend dashboard + webhook suppression list.</td></tr>
+              <tr><td>Compatibility</td><td>Last 2 versions of Chrome, Safari, Firefox, Edge; iOS 16+; Android 10+</td><td>Playwright matrix + BrowserStack on release candidates.</td></tr>
+              <tr><td>Payload</td><td>≤ 200KB gzip initial JS; fonts ≤ 500KB total</td><td>Build output budget enforced in CI.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="subhead">Accessibility commitments</h3>
+        <div class="grid-2 gap-20">
+          <div class="card">
+            <h3>Interaction</h3>
+            <ul class="check-list">
+              <li>Every action is reachable by keyboard, with a visible 2px focus ring.</li>
+              <li>Calendar grid: arrow keys move by day/week, Home/End by week, Page Up/Down by month, Enter opens.</li>
+              <li>Touch targets at least 44 × 44px; chips have a 44px hit area even when 28px tall.</li>
+              <li>No drag-only interaction. Reordering has a keyboard alternative.</li>
+              <li>Dialogs trap focus, restore it on close, and close on Escape.</li>
+              <li>Toasts announce politely; errors announce assertively.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Perception</h3>
+            <ul class="check-list">
+              <li>Colour is never the only signal: role dots have labels, status has text, errors have icons.</li>
+              <li>Body text ≥ 4.5:1; large text ≥ 3:1; controls ≥ 3:1 against adjacent colour.</li>
+              <li>Respects reduced motion and increased contrast preferences.</li>
+              <li>Works at 200% zoom and 320px width without loss of content.</li>
+              <li>Dates are written, not only drawn on a calendar.</li>
+              <li>Screen-reader labels include the full date range, not “event”.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3 class="subhead">Security &amp; privacy</h3>
+        <div class="grid-2 gap-20">
+          <div class="card">
+            <h3>Application security</h3>
+            <ul class="check-list">
+              <li>RLS on every table; service-role key only in server actions and cron.</li>
+              <li>Invitation tokens hashed at rest, single-use, 7-day expiry, revocable.</li>
+              <li>Rate limits on sign-in, invite, comment and export endpoints.</li>
+              <li>Content Security Policy, HSTS, secure cookies, no inline scripts except a nonce.</li>
+              <li>Dependencies pinned and reviewed; Dependabot enabled.</li>
+              <li>No event data in URLs, logs or analytics payloads.</li>
+              <li>Stripe webhook signatures verified; webhook and secret keys server-side only; PCI scope reduced to SAQ A through hosted Checkout.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Privacy</h3>
+            <ul class="check-list">
+              <li>UK GDPR / EU GDPR aligned: lawful basis, privacy notice, data processing agreements with Vercel, Supabase, Resend and Stripe.</li>
+              <li>Data minimisation: name, email, avatar and timezone. Nothing else is required.</li>
+              <li>Export and delete are self-service. Deletion completes within 30 days.</li>
+              <li>Analytics are aggregate only; no advertising pixels or cross-site tracking.</li>
+              <li>Cookie banner only if a non-essential cookie is introduced. Preference cookies are essential.</li>
+              <li>Data residency: Singapore is fixed — Supabase <code>ap-southeast-1</code>, Vercel <code>sin1</code>. For UK/EU customers, put SCCs or the UK IDTA in place and describe the transfer in the privacy notice.</li>
+              <li>Stripe processes payment and billing data under its own terms. Jollimo stores Stripe customer, subscription and invoice identifiers, not card details.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3 class="subhead">Test plan</h3>
+        <div class="test-grid">
+          <div class="test-card"><span class="test-layer">Unit</span><h3>Date &amp; permission logic</h3><p>Every date shape, timezone boundary, DST transition and capability combination. Target 90% coverage on the permission and date modules.</p></div>
+          <div class="test-card"><span class="test-layer">Integration</span><h3>RLS, invitations &amp; Stripe</h3><p>Two-tenant fixtures. Attempt every forbidden operation with a member and a non-member token. Invite acceptance, expiry, revoke and replay. Stripe test clocks, signed webhooks, replay and entitlement drift.</p></div>
+          <div class="test-card"><span class="test-layer">End-to-end</span><h3>Critical journeys</h3><p>Playwright: create, invite, accept, customise role, assign responsibility, switch views, archive, delete. Run on Chromium, WebKit and mobile Safari.</p></div>
+          <div class="test-card"><span class="test-layer">Manual</span><h3>Keyboard &amp; screen reader</h3><p>VoiceOver + Safari, NVDA + Chrome. Calendar navigation, role builder, sign-off, error recovery. Every release candidate.</p></div>
+          <div class="test-card"><span class="test-layer">Visual</span><h3>Component regression</h3><p>Storybook snapshots for chips, list rows, role pills, empty states and the date picker across 320, 768 and 1440px.</p></div>
+          <div class="test-card"><span class="test-layer">Resilience</span><h3>Failure modes</h3><p>Offline, slow 3G, duplicate submissions, stale realtime, concurrent edits, expired session, Resend outage.</p></div>
+        </div>
+
+        <h3 class="subhead">Definition of done</h3>
+        <div class="done-list">
+          <p><span>01</span> All P0 requirements pass their acceptance path.</p>
+          <p><span>02</span> No critical or serious accessibility issues; keyboard and screen-reader pass recorded.</p>
+          <p><span>03</span> RLS suite proves cross-event isolation with a hostile client.</p>
+          <p><span>04</span> Date tests pass in at least three timezones, including a DST boundary.</p>
+          <p><span>05</span> Invite, reminder and role-change emails delivered through the production domain.</p>
+          <p><span>06</span> Backup restore drill completed and documented.</p>
+          <p><span>07</span> Privacy notice, terms and support email live.</p>
+          <p><span>08</span> The owners have completed a full solo and a full five-person event in production.</p>
+          <p><span>09</span> A Stripe test-mode purchase, webhook replay and entitlement check pass. If billing is live, a real low-value transaction is reconciled and refunded.</p>
+        </div>
+
+        <div class="review-block" data-review-block="quality">
+          <div class="review-copy"><span class="micro-label">Section 09 review</span><p>Approve the quality bar, security posture and definition of done.</p></div>
+          <label class="review-comment"><span class="sr-only">Comment on section 09</span><textarea data-comment placeholder="Comment or requested change (optional)" rows="1"></textarea></label>
+          <button class="approve-btn" type="button" data-approve aria-pressed="false"><span class="approve-check"><svg class="icon"><use href="#i-check"/></svg></span><span data-approve-label>Approve section</span></button>
+        </div>
+      </section>
+
+      <!-- ============================= 10 DELIVERY ============================= -->
+      <section class="spec-section" id="delivery" data-section="delivery" aria-labelledby="deliveryTitle">
+        <div class="chapter-head">
+          <span class="chapter-no">10</span>
+          <div>
+            <p class="chapter-kicker">Delivery</p>
+            <h2 id="deliveryTitle">Five to six<br>focused weeks.</h2>
+          </div>
+        </div>
+
+        <p class="lede">An estimate for one experienced full-stack developer working with the owners for weekly decisions. The phase ranges add up to roughly five to six and a half weeks. This assumes a free beta with Stripe wired behind a flag; enabling paid plans at launch adds roughly 3–4 days. Two developers compress the timeline to roughly three weeks, not two: the permission model and the calendar need care, not parallel bodies.</p>
+
+        <div class="timeline">
+          <div class="phase"><div class="phase-head"><span class="phase-no">0</span><span class="phase-days">1 day</span></div><h3>Sign-off</h3><p>Resolve decisions, lock scope, create the build branch.</p></div>
+          <div class="phase"><div class="phase-head"><span class="phase-no">1</span><span class="phase-days">3–4 days</span></div><h3>Foundation</h3><p>Next.js, Singapore Supabase project, auth, profiles, design tokens, Stripe test config, CI.</p></div>
+          <div class="phase"><div class="phase-head"><span class="phase-no">2</span><span class="phase-days">4–5 days</span></div><h3>Events &amp; dates</h3><p>Event CRUD, single/range model, picker, timezone tests.</p></div>
+          <div class="phase"><div class="phase-head"><span class="phase-no">3</span><span class="phase-days">6–8 days</span></div><h3>People &amp; roles</h3><p>Invitations, Resend, custom roles, capabilities, responsibilities, RLS.</p></div>
+          <div class="phase"><div class="phase-head"><span class="phase-no">4</span><span class="phase-days">5–6 days</span></div><h3>Surfaces</h3><p>Calendar chips, vertical list, peek panel, realtime, mobile.</p></div>
+          <div class="phase"><div class="phase-head"><span class="phase-no">5</span><span class="phase-days">4–5 days</span></div><h3>Polish</h3><p>Empty states, notifications, accessibility, emails, Stripe test-mode wiring, analytics.</p></div>
+          <div class="phase"><div class="phase-head"><span class="phase-no">6</span><span class="phase-days">3–4 days</span></div><h3>Launch</h3><p>QA, RLS suite, restore drill, beta, DNS cutover, monitoring.</p></div>
+        </div>
+
+        <div class="grid-2 gap-20 section-block">
+          <div class="card">
+            <h3>Weekly rhythm</h3>
+            <ul class="check-list">
+              <li><strong>Monday:</strong> 30-minute decision review; one written summary.</li>
+              <li><strong>Wednesday:</strong> preview build on a Vercel branch URL.</li>
+              <li><strong>Friday:</strong> demo on the beta domain; scope changes go to a v1.1 list.</li>
+              <li>All decisions recorded in this document or a linked decision log.</li>
+              <li>No silent scope additions. A P0 list is a promise.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Launch sequence</h3>
+            <ol class="numbered-list">
+              <li>New Vercel project and new Supabase production project.</li>
+              <li>Deploy to <code>beta.jollimo.com</code>; verify Resend domain, DNS and the Stripe test webhook.</li>
+              <li>Run the full acceptance, RLS and Stripe test suites against production.</li>
+              <li>Invite 10–20 beta organisers; observe for one week.</li>
+              <li>Lower DNS TTL to 300s; schedule cutover window.</li>
+              <li>Point apex to Vercel; keep <code>www</code> redirect; verify SSL.</li>
+              <li>Smoke test sign-in, invite, create, calendar/list, email and a Stripe test purchase.</li>
+              <li>Monitor errors and core web vitals for 72 hours.</li>
+            </ol>
+          </div>
+        </div>
+
+        <h3 class="subhead">Cutover &amp; rollback</h3>
+        <div class="callout callout--cream">
+          <span class="callout-icon"><svg class="icon"><use href="#i-rotate"/></svg></span>
+          <div><strong>Keep the old deployment intact until the new one earns the domain.</strong> The existing site stays on a temporary host. DNS is the switch, not a redeploy. Rollback is restoring the previous apex record and TTL — under 15 minutes if the cutover window is respected.</div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table cutover-table">
+            <thead><tr><th>Asset</th><th>Before cutover</th><th>At cutover</th><th>Rollback</th></tr></thead>
+            <tbody>
+              <tr><td>Apex <code>jollimo.com</code></td><td>Old deployment, TTL 300s</td><td>Point to Vercel per project instructions</td><td>Restore previous A/CNAME record</td></tr>
+              <tr><td><code>www.jollimo.com</code></td><td>Redirect to apex</td><td>301 to apex, SSL issued</td><td>Restore previous redirect</td></tr>
+              <tr><td>Email</td><td>Resend domain verified</td><td>No MX change; sending domain re-verified in new project</td><td>Old project remains verified</td></tr>
+              <tr><td>Supabase</td><td>New project in Singapore, empty</td><td>Migrations applied, RLS tested</td><td>Keep old project read-only for 30 days</td></tr>
+              <tr><td>Stripe</td><td>Test mode and test webhook</td><td>Live keys and webhook only if D3 enables billing; otherwise stays dormant</td><td>Disable checkout and revert to test keys</td></tr>
+              <tr><td>Analytics</td><td>New property</td><td>Enabled after consent</td><td>Disable property</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="subhead">Risks &amp; mitigations</h3>
+        <div class="table-wrap">
+          <table class="data-table risk-table">
+            <thead><tr><th>Risk</th><th>Likelihood</th><th>Impact</th><th>Mitigation</th></tr></thead>
+            <tbody>
+              <tr><td>Custom permissions become confusing</td><td>Medium</td><td>High</td><td>Nine capabilities, plain-language preview, sensible templates, server-side tests.</td></tr>
+              <tr><td>Calendar accessibility is underestimated</td><td>Medium</td><td>High</td><td>React Aria primitives; keyboard spec in section 09; manual screen-reader pass before beta.</td></tr>
+              <tr><td>Date/timezone bugs</td><td>Medium</td><td>High</td><td>Date-only storage for all-day events; explicit timezone; cross-zone test suite.</td></tr>
+              <tr><td>Scope creep from “any event”</td><td>High</td><td>Medium</td><td>v1 scope is explicit. Guest RSVP, budgets and files are v1.1.</td></tr>
+              <tr><td>Invite emails land in spam</td><td>Medium</td><td>High</td><td>Verified domain, SPF/DKIM/DMARC, plain-text alternative, warm-up, bounce handling.</td></tr>
+              <tr><td>Realtime races and stale views</td><td>Medium</td><td>Medium</td><td>Optimistic UI, authoritative server response, stale-write toast, manual refresh affordance.</td></tr>
+              <tr><td>Two owners disagree on brand</td><td>Low</td><td>Medium</td><td>Sign-off on section 07; one revision round included before build.</td></tr>
+              <tr><td>Existing users expect continuity</td><td>Medium</td><td>Medium</td><td>Clear communication, CSV export, fresh-start invite, no silent data loss.</td></tr>
+              <tr><td>Stripe webhook or entitlement drift</td><td>Medium</td><td>High</td><td>Signature verification, idempotency ledger, test clocks and a reconciliation job that re-reads Stripe.</td></tr>
+              <tr><td>Singapore data transfer for UK/EU users</td><td>Medium</td><td>Medium</td><td>DPAs with Vercel, Supabase and Stripe; SCCs or UK IDTA; transfer wording in the privacy notice.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="subhead">What is explicitly not included in this estimate</h3>
+        <div class="two-col-list">
+          <ul class="check-list check-list--muted">
+            <li>Guest RSVP, public pages or ticketing.</li>
+            <li>Paid-plan go-live configuration, tax registration or accounting/ERP integration.</li>
+            <li>Native iOS or Android apps.</li>
+            <li>Calendar sync with Google, Apple or Outlook.</li>
+            <li>File attachments or image uploads beyond avatars.</li>
+          </ul>
+          <ul class="check-list check-list--muted">
+            <li>Marketing site, SEO content or launch campaign.</li>
+            <li>Brand photography or custom illustration.</li>
+            <li>Data migration from the current product.</li>
+            <li>24/7 support or a status page.</li>
+            <li>Localisation beyond English (UK).</li>
+          </ul>
+        </div>
+
+        <div class="review-block" data-review-block="delivery">
+          <div class="review-copy"><span class="micro-label">Section 10 review</span><p>Approve the timeline, launch sequence and scope boundaries.</p></div>
+          <label class="review-comment"><span class="sr-only">Comment on section 10</span><textarea data-comment placeholder="Comment or requested change (optional)" rows="1"></textarea></label>
+          <button class="approve-btn" type="button" data-approve aria-pressed="false"><span class="approve-check"><svg class="icon"><use href="#i-check"/></svg></span><span data-approve-label>Approve section</span></button>
+        </div>
+      </section>
+
+      <!-- ============================= 11 SIGN-OFF ============================= -->
+      <section class="spec-section spec-section--signoff" id="signoff" data-nav-section="signoff" aria-labelledby="signoffTitle">
+        <div class="chapter-head">
+          <span class="chapter-no">11</span>
+          <div>
+            <p class="chapter-kicker">Decisions &amp; sign-off</p>
+            <h2 id="signoffTitle">The last page<br>before the build.</h2>
+          </div>
+        </div>
+
+        <p class="lede">Eight decisions remain with the owners. Two constraints are already settled — Stripe for payment settlement and Singapore for hosting — and are not up for review. Recommended answers are pre-selected; change any that should be different. Then approve sections 01–10 and sign the record. The signature is stored in this browser and exported as a JSON review pack.</p>
+
+        <div class="settled-banner" role="note">
+          <div class="settled-head"><span class="micro-label">Settled before this review</span><span class="tag">Fixed</span></div>
+          <div class="settled-grid">
+            <div class="settled-item">
+              <span class="settled-icon"><svg class="icon"><use href="#i-lock"/></svg></span>
+              <div><strong>Payment settlement · Stripe</strong><p>The Stripe account and API keys are already provisioned. Checkout, Billing Portal, invoices and payouts run on Stripe. No other payment processor.</p></div>
+            </div>
+            <div class="settled-item">
+              <span class="settled-icon"><svg class="icon"><use href="#i-shield"/></svg></span>
+              <div><strong>Hosting · Singapore</strong><p>Vercel functions in <code>sin1</code>; Supabase in <code>ap-southeast-1</code>. Data at rest is in Singapore, with transfer safeguards for UK/EU customers.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="decision-list" id="decisionList">
+          <fieldset class="decision" data-decision="surface">
+            <legend><span class="decision-no">D1</span><span>Default planning surface</span></legend>
+            <div class="decision-options">
+              <label class="decision-option"><input type="radio" name="surface" value="adaptive" checked><span class="decision-control"></span><span class="decision-text"><strong>Adaptive <span class="rec">Recommended</span></strong><small>Calendar on desktop, list on mobile. Remember the last explicit choice.</small></span></label>
+              <label class="decision-option"><input type="radio" name="surface" value="calendar"><span class="decision-control"></span><span class="decision-text"><strong>Calendar first</strong><small>Calendar everywhere; list is a secondary tab.</small></span></label>
+              <label class="decision-option"><input type="radio" name="surface" value="list"><span class="decision-control"></span><span class="decision-text"><strong>List first</strong><small>Vertical list everywhere; calendar is a secondary tab.</small></span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="decision" data-decision="roles">
+            <legend><span class="decision-no">D2</span><span>Roles per organiser</span></legend>
+            <div class="decision-options">
+              <label class="decision-option"><input type="radio" name="roles" value="multi" checked><span class="decision-control"></span><span class="decision-text"><strong>Multiple, one primary <span class="rec">Recommended</span></strong><small>Permissions are the union. The primary role is what appears on the surface. Maximum flexibility.</small></span></label>
+              <label class="decision-option"><input type="radio" name="roles" value="single"><span class="decision-control"></span><span class="decision-text"><strong>One role only</strong><small>Simpler mental model; combined permissions require a custom role.</small></span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="decision" data-decision="pricing">
+            <legend><span class="decision-no">D3</span><span>Monetisation at launch</span></legend>
+            <div class="decision-options">
+              <label class="decision-option"><input type="radio" name="pricing" value="free-beta" checked><span class="decision-control"></span><span class="decision-text"><strong>Free closed beta · Stripe ready <span class="rec">Recommended</span></strong><small>Stripe test-mode wiring sits behind a flag. Turn billing on later without a rebuild. Pricing decision after 90 days.</small></span></label>
+              <label class="decision-option"><input type="radio" name="pricing" value="freemium"><span class="decision-control"></span><span class="decision-text"><strong>Freemium at launch · Stripe</strong><small>Free solo plans; paid multi-organiser plans. Checkout, portal and webhooks add 3–4 days.</small></span></label>
+              <label class="decision-option"><input type="radio" name="pricing" value="paid"><span class="decision-control"></span><span class="decision-text"><strong>Paid from day one · Stripe</strong><small>Checkout, tax, trials and support before launch. Adds 3–4 days and more financial risk.</small></span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="decision" data-decision="auth">
+            <legend><span class="decision-no">D4</span><span>Sign-in methods</span></legend>
+            <div class="decision-options">
+              <label class="decision-option"><input type="radio" name="auth" value="magic-google" checked><span class="decision-control"></span><span class="decision-text"><strong>Magic link + Google <span class="rec">Recommended</span></strong><small>Lowest friction for invitees; Google is the most common social login.</small></span></label>
+              <label class="decision-option"><input type="radio" name="auth" value="magic"><span class="decision-control"></span><span class="decision-text"><strong>Magic link only</strong><small>Fewer providers, one less consent screen. Slightly more friction for return visits.</small></span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="decision" data-decision="data">
+            <legend><span class="decision-no">D5</span><span>Existing product data</span></legend>
+            <div class="decision-options">
+              <label class="decision-option"><input type="radio" name="data" value="fresh" checked><span class="decision-control"></span><span class="decision-text"><strong>Fresh start <span class="rec">Recommended</span></strong><small>New database, new accounts. Export old data to CSV. Cleaner and faster; avoids inheriting old schema debt.</small></span></label>
+              <label class="decision-option"><input type="radio" name="data" value="migrate"><span class="decision-control"></span><span class="decision-text"><strong>Migrate existing data</strong><small>Adds discovery, mapping and QA. Only if existing users have meaningful data worth keeping.</small></span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="decision" data-decision="rsvp">
+            <legend><span class="decision-no">D6</span><span>Guest RSVP</span></legend>
+            <div class="decision-options">
+              <label class="decision-option"><input type="radio" name="rsvp" value="later" checked><span class="decision-control"></span><span class="decision-text"><strong>Out of v1 <span class="rec">Recommended</span></strong><small>Keeps the product focused on organisers. Guest experience is a separate product surface.</small></span></label>
+              <label class="decision-option"><input type="radio" name="rsvp" value="v1"><span class="decision-control"></span><span class="decision-text"><strong>Include in v1</strong><small>Adds public pages, privacy, messaging and a second audience. Expect +2–3 weeks.</small></span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="decision" data-decision="brand">
+            <legend><span class="decision-no">D7</span><span>Brand direction</span></legend>
+            <div class="decision-options">
+              <label class="decision-option"><input type="radio" name="brand" value="approve" checked><span class="decision-control"></span><span class="decision-text"><strong>Approve “j.” <span class="rec">Recommended</span></strong><small>Olive tile, cream lowercase j, marigold dot. Wordmark in Fraunces. One revision round included for refinement.</small></span></label>
+              <label class="decision-option"><input type="radio" name="brand" value="revise"><span class="decision-control"></span><span class="decision-text"><strong>Revise direction</strong><small>Keep the palette; explore a different mark. Adds 2–3 design days before build.</small></span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="decision" data-decision="timeline">
+            <legend><span class="decision-no">D8</span><span>Timeline</span></legend>
+            <div class="decision-options">
+              <label class="decision-option"><input type="radio" name="timeline" value="full" checked><span class="decision-control"></span><span class="decision-text"><strong>5–6 weeks <span class="rec">Recommended</span></strong><small>All P0 and P1 scope, Stripe behind a flag, one developer, proper QA. The realistic path.</small></span></label>
+              <label class="decision-option"><input type="radio" name="timeline" value="compressed"><span class="decision-control"></span><span class="decision-text"><strong>3 weeks</strong><small>P0 only, no P1 email preferences/activity, reduced QA. Only with a second developer.</small></span></label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="signoff-shell" id="signoffShell">
+          <div class="signoff-summary">
+            <p class="micro-label">Sign-off gate</p>
+            <h3>Before you sign.</h3>
+            <ul class="gate-list">
+              <li data-gate="sections"><span class="gate-check"></span><span>All 10 sections approved</span><strong id="gateSections">0 / 10</strong></li>
+              <li data-gate="decisions"><span class="gate-check"></span><span>All eight decisions reviewed</span><strong id="gateDecisions">8 / 8</strong></li>
+              <li data-gate="identity"><span class="gate-check"></span><span>Name, email and signature provided</span><strong id="gateIdentity">Missing</strong></li>
+              <li data-gate="confirm"><span class="gate-check"></span><span>Four confirmations checked</span><strong id="gateConfirm">0 / 4</strong></li>
+            </ul>
+            <p class="signoff-note">Signing creates a local record with a document fingerprint. It does not deploy anything. Export the JSON review pack and share it with the build team.</p>
+            <div class="signoff-reopen" id="signoffReopen" hidden>
+              <p>This specification is signed and locked. To make changes, reopen it. The existing signature will be removed and must be re-signed.</p>
+              <button class="btn btn--outline btn--small" type="button" id="reopenSpec"><svg class="icon"><use href="#i-rotate"/></svg> Reopen for changes</button>
+            </div>
+          </div>
+
+          <div class="signoff-form-wrap" id="signoffFormWrap">
+            <form class="signoff-form" id="signoffForm" novalidate>
+              <div class="form-row">
+                <label class="field"><span>Full name <em>required</em></span><input type="text" name="signerName" id="signerName" autocomplete="name" placeholder="e.g. Alex Morgan"></label>
+                <label class="field"><span>Email <em>required</em></span><input type="email" name="signerEmail" id="signerEmail" autocomplete="email" placeholder="you@example.com"></label>
+              </div>
+              <label class="field"><span>Role in the decision <em>required</em></span>
+                <select name="signerRole" id="signerRole">
+                  <option value="">Select one</option>
+                  <option value="product-owner">Product owner</option>
+                  <option value="co-owner">Co-owner</option>
+                  <option value="stakeholder">Stakeholder</option>
+                  <option value="build-lead">Build lead</option>
+                </select>
+              </label>
+              <label class="field"><span>Typed signature <em>required</em></span><input type="text" name="signature" id="signature" autocomplete="off" placeholder="Type your full name as your signature"><span class="field-hint">Typing your name is a legally binding electronic signature for this internal specification.</span></label>
+              <div class="signature-preview" id="signaturePreview" aria-hidden="true">Your signature</div>
+
+              <fieldset class="confirm-list">
+                <legend>Confirmations</legend>
+                <label class="confirm-row"><input type="checkbox" name="confirmScope"><span class="confirm-box"></span><span>I approve the scope, principles and success measures in sections 01–02.</span></label>
+                <label class="confirm-row"><input type="checkbox" name="confirmRoles"><span class="confirm-box"></span><span>I approve the role, permission and responsibility model in section 04.</span></label>
+                <label class="confirm-row"><input type="checkbox" name="confirmBrand"><span class="confirm-box"></span><span>I approve the olive-and-cream brand direction and the “j.” logo in section 07.</span></label>
+                <label class="confirm-row"><input type="checkbox" name="confirmBuild"><span class="confirm-box"></span><span>I understand this signature unlocks build work against this specification.</span></label>
+              </fieldset>
+
+              <div class="form-error" id="signoffError" role="alert" tabindex="-1" hidden></div>
+              <button class="btn btn--solid btn--wide" type="submit" id="signoffBtn"><svg class="icon"><use href="#i-lock"/></svg> <span>Sign &amp; lock specification</span></button>
+              <p class="form-fine">A record will be saved in this browser. Export a copy. No data is sent to a server.</p>
+            </form>
+          </div>
+        </div>
+
+        <div class="signed-certificate" id="signedCertificate" hidden aria-live="polite">
+          <div class="certificate-inner">
+            <div class="certificate-top">
+              <img src="assets/logo/jollimo-logo.png" alt="Jollimo" width="2040" height="800">
+              <span class="certificate-stamp"><svg class="icon"><use href="#i-check"/></svg> Signed</span>
+            </div>
+            <p class="certificate-kicker">Product specification · v1.0 · Revision C · Sign-off record</p>
+            <h2>Approved for build.</h2>
+            <p class="certificate-lede">This record confirms that the owner has reviewed and approved the Jollimo product specification. Build work may begin against the scope, design and quality bar described in this document.</p>
+            <dl class="certificate-meta">
+              <div><dt>Signed by</dt><dd id="certName">—</dd></div>
+              <div><dt>Email</dt><dd id="certEmail">—</dd></div>
+              <div><dt>Role</dt><dd id="certRole">—</dd></div>
+              <div><dt>Signed at</dt><dd id="certDate">—</dd></div>
+              <div><dt>Record ID</dt><dd id="certId">—</dd></div>
+              <div><dt>Fingerprint</dt><dd id="certFingerprint">—</dd></div>
+            </dl>
+            <div class="certificate-signature"><span id="certSignature">—</span><small>Electronic signature</small></div>
+            <div class="certificate-actions">
+              <button class="btn btn--outline btn--small" type="button" data-export><svg class="icon"><use href="#i-download"/></svg> Download review pack</button>
+              <button class="btn btn--ghost btn--small" type="button" data-print><svg class="icon"><use href="#i-print"/></svg> Print record</button>
+              <button class="btn btn--ghost btn--small" type="button" id="reopenSpecCertificate"><svg class="icon"><use href="#i-rotate"/></svg> Reopen for changes</button>
+            </div>
+            <p class="certificate-fine">Stored locally in this browser · Not a server-side audit record · Verify the fingerprint against the exported JSON.</p>
+          </div>
+        </div>
+
+        <div class="next-steps">
+          <p class="micro-label">If signed</p>
+          <h3>What happens next</h3>
+          <div class="next-grid">
+            <div><span>01</span><p><strong>Freeze the spec.</strong> Export the review pack and store it with the build branch.</p></div>
+            <div><span>02</span><p><strong>Set up the new projects.</strong> Vercel, Supabase and Resend verification against jollimo.com.</p></div>
+            <div><span>03</span><p><strong>Build in weekly slices.</strong> Preview URL every Wednesday; decision review every Monday.</p></div>
+            <div><span>04</span><p><strong>Beta, then cut over.</strong> Ten to twenty organisers, one week, then DNS. Keep the old site until the new one earns it.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="doc-footer">
+        <div class="footer-brand">
+          <img src="assets/logo/jollimo-mark.png" alt="" width="1024" height="1024">
+          <div><strong>Jollimo</strong><span>Plan anything, together.</span></div>
+        </div>
+        <div class="footer-meta">
+          <span>Product specification v1.0 · Revision C</span><span>31 October 2026</span><span>jollimo.com</span>
+        </div>
+        <div class="footer-actions">
+          <button class="text-btn" type="button" data-import-trigger><svg class="icon"><use href="#i-download"/></svg> Import review</button>
+          <button class="text-btn" type="button" id="resetReview"><svg class="icon"><use href="#i-rotate"/></svg> Reset review</button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+        </div>
+        <p class="footer-fine">This document is a specification and review tool. No production product code has been written. All review data is stored in this browser via localStorage; export a copy before clearing browser data.</p>
+      </footer>
+    </div>
+  </main>
+</div>
+
+<dialog class="modal" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmBody">
+  <form method="dialog" class="modal-inner">
+    <span class="modal-kicker" id="confirmKicker">Confirm</span>
+    <h2 id="confirmTitle">Are you sure?</h2>
+    <p id="confirmBody">This action cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="btn btn--outline" value="cancel" type="submit">Cancel</button>
+      <button class="btn btn--danger" value="confirm" type="submit" id="confirmAction">Continue</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<button class="back-to-top" id="backToTop" type="button" aria-label="Back to top"><svg class="icon"><use href="#i-arrow-up"/></svg></button>
+
+<script src="assets/spec.js"></script>
+</body>
+</html>
