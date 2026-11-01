@@ -46,7 +46,7 @@ export default async function SignInPage({
         <p className="eyebrow">Jollimo account</p>
         <h1 className="display">Your plans, <em>with you.</em></h1>
         <p className="page-lede" style={{ marginBottom: 26 }}>
-          {withGoogle ? "Sign in with a magic link or Google." : "Sign in with a magic link."} In this build,
+          {withGoogle ? "Sign in with your email and password, a magic link, or Google." : "Sign in with your email and password, or a magic link."} In this build,
           accounts are only enabled when the Supabase project is connected.
         </p>
         {error ? <div className="form-error" role="alert">{error}</div> : null}
