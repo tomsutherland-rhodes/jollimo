@@ -12,7 +12,8 @@
     "dev:wasm": "NEXT_TEST_WASM=1 NEXT_TEST_WASM_DIR=\"$PWD/node_modules/@next/swc-wasm-nodejs\" next dev",
     "build:wasm": "NEXT_TEST_WASM=1 NEXT_TEST_WASM_DIR=\"$PWD/node_modules/@next/swc-wasm-nodejs\" next build",
     "test:schema": "node scripts/verify-schema.mjs",
-    "test:rls": "node scripts/verify-rls.mjs"
+    "test:rls": "node scripts/verify-rls.mjs",
+    "test:live": "node scripts/verify-live.mjs"
   },
   "pnpm": {
     "overrides": {
