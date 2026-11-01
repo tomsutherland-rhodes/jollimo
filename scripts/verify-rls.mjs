@@ -4,13 +4,18 @@
  * This is a local policy test, not a live Supabase integration test.
  */
 import { PGlite } from "@electric-sql/pglite";
+import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const here = dirname(fileURLToPath(import.meta.url));
 let sql = readFileSync(join(here, "..", "supabase", "schema.sql"), "utf8");
-sql = sql.replace("create extension if not exists pgcrypto;\n", "").replace(/-- Realtime:[\s\S]*$/m, "");
+// The schema is executed as written, including its ``create extension pgcrypto``: PGlite ships that
+// extension as a contrib module, so it is loaded rather than the statement being deleted.
+// (Deleting it was fragile anyway - the literal ``;\n`` never matched a CRLF checkout, which is why
+// this suite failed on Windows and passed on macOS.)
+sql = sql.replace(/-- Realtime:[\s\S]*$/m, "");
 
 const ids = {
   owner: "11111111-1111-4111-8111-111111111111",
@@ -20,7 +25,7 @@ const ids = {
   stranger: "55555555-5555-4555-8555-555555555555",
 };
 
-const db = new PGlite();
+const db = new PGlite({ extensions: { pgcrypto } });
 const stubs = `
 create schema if not exists auth;
 create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb);

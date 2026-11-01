@@ -1,0 +1,13 @@
+﻿# Line endings that change behaviour get pinned.
+#
+# Two bugs in this repo came from the same place: a file whose bytes on a Windows checkout are not its bytes
+# anywhere else. A byte-order mark in vercel.json failed every deployment before the build started (October),
+# and a literal ";\n" in a test script never matched a CRLF checkout, so the RLS suite failed on Windows and
+# passed on macOS (November).
+#
+# Everything textual is LF here. CI, Vercel and macOS all agree on that; only a Windows checkout does not.
+* text=auto eol=lf
+
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
