@@ -289,9 +289,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const client = getSupabaseBrowser();
-    // Somebody who chose the demo gets the local store even when a project is connected.
+    // Somebody who chose the demo keeps it across navigations - but a session always wins. An account is a
+    // stronger statement of intent than a button pressed once, and the bug this fix is for was the demo badge
+    // still showing after signing in, which reads as "my plans did not load".
     const wantsDemo = window.localStorage.getItem(DEMO_KEY) === "1";
-    if (!client || wantsDemo) {
+    if (!client) {
       setMode("local");
       setAuthState("local");
       const seed = createSeedState();
@@ -309,6 +311,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
     async function boot(user: User | null) {
       if (!active) return;
       if (!user) {
+        if (wantsDemo) {
+          // No session, and this browser asked to look around: the demo, quietly, in local mode.
+          setMode("local");
+          setAuthState("local");
+          setCloudUser(null);
+          const seed = createSeedState();
+          stateRef.current = seed;
+          setState(seed);
+          setReady(true);
+          return;
+        }
         setCloudUser(null);
         const seed = createSeedState();
         stateRef.current = seed;
@@ -317,6 +330,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setReady(true);
         return;
       }
+      // Signed in: the demo choice has done its job and must not come back on the next visit.
+      window.localStorage.removeItem(DEMO_KEY);
+      setMode("cloud");
       try {
         const next = await loadCloudState(cloud, user);
         if (!active) return;
