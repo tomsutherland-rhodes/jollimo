@@ -4,7 +4,11 @@ import { useState } from "react";
 import { Mail } from "lucide-react";
 import { getSupabaseBrowser } from "@/lib/supabase/client";
 
-export function SignInForm({ next }: { next: string }) {
+// `withGoogle` comes from the server, which asked Supabase which providers this project has. A provider that
+// is not enabled answers its own sign-in flow with a 400 and a wall of JSON, so the button is not drawn at all.
+// Optional, defaulting to no: a caller that has not asked (the in-app gate) must not offer a door it cannot
+// vouch for.
+export function SignInForm({ next, withGoogle = false }: { next: string; withGoogle?: boolean }) {
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState("");
@@ -73,10 +77,14 @@ export function SignInForm({ next }: { next: string }) {
           <Mail className="icon" /> {state === "sending" ? "Sending…" : "Send magic link"}
         </button>
       </form>
-      <div className="auth-divider"><span>or</span></div>
-      <button type="button" className="btn btn-outline btn-block" onClick={google}>
-        Continue with Google
-      </button>
+      {withGoogle ? (
+        <>
+          <div className="auth-divider"><span>or</span></div>
+          <button type="button" className="btn btn-outline btn-block" onClick={google}>
+            Continue with Google
+          </button>
+        </>
+      ) : null}
     </div>
   );
 }
