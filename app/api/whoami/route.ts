@@ -44,8 +44,66 @@ export async function GET(request: Request) {
   const profile = await supabase.from("profiles").select("id,name,email").maybeSingle();
   report.profile = profile.error ? { code: profile.error.code, message: profile.error.message } : profile.data;
 
+  // Two questions, deliberately separated.
+  //
+  //   1. Is there an access token, and does it name this user? (Decoded here; the signature is not checked,
+  //      which is fine - the point is what the token CLAIMS before PostgREST sees it.)
+  //   2. Does a raw request with that token explicitly attached succeed, where the client library's own
+  //      insert does not? If it does, the SDK is not attaching the session and the database was never the
+  //      problem.
+  const session = await supabase.auth.getSession();
+  const token = session.data.session?.access_token ?? null;
+  if (token) {
+    try {
+      const claims = JSON.parse(Buffer.from(token.split(".")[1] ?? "", "base64").toString("utf8")) as Record<string, unknown>;
+      report.token = { sub: claims.sub, role: claims.role, aud: claims.aud, exp: claims.exp };
+    } catch {
+      report.token = { note: "token is not a readable JWT" };
+    }
+  } else {
+    report.token = null;
+  }
+
   const wantsProbe = new URL(request.url).searchParams.get("probe") === "1";
-  if (wantsProbe) {
+  if (wantsProbe && token) {
+    const today = new Date().toISOString().slice(0, 10);
+    const raw = await fetch(`${url}/rest/v1/events`, {
+      method: "POST",
+      headers: {
+        apikey: key,
+        authorization: `Bearer ${token}`,
+        "content-type": "application/json",
+        prefer: "return=representation",
+      },
+      body: JSON.stringify({
+        owner_id: auth.user.id,
+        title: "Diagnostic probe",
+        summary: "",
+        location: "",
+        date_mode: "single",
+        start_date: today,
+        all_day: true,
+        timezone: "Asia/Shanghai",
+      }),
+    });
+    const text = await raw.text();
+    report.rawInsert = { status: raw.status, body: text.slice(0, 400) };
+    try {
+      const created = JSON.parse(text);
+      if (Array.isArray(created) && created[0]?.id) {
+        await fetch(`${url}/rest/v1/events?id=eq.${created[0].id}`, {
+          method: "DELETE",
+          headers: { apikey: key, authorization: `Bearer ${token}` },
+        });
+        report.rawCleanup = "probe deleted";
+      }
+    } catch {
+      // nothing to clean up
+    }
+  }
+
+  const wantsProbeSdk = wantsProbe;
+  if (wantsProbeSdk) {
     const today = new Date().toISOString().slice(0, 10);
     const probe = await supabase
       .from("events")
