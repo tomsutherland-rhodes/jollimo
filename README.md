@@ -10,6 +10,11 @@ the whole site is one page that says so, and it is served at every address.
 | What it runs on | Next.js 15, React 19, two fonts, no database, no auth, no mail |
 | Deployed | Vercel, from `main` |
 
+## Moving to another machine
+
+`KEYS.md` has the whole handover: what credentials exist, why you should reissue rather than copy them, the
+exact dashboard path for each, and the order to revoke things in when the old machine stops being yours.
+
 ## The old app is not lost
 
 Everything that was Jollimo — the planning engine, the four modules, the board, the budget, the people page,
