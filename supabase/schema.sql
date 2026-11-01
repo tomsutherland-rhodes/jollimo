@@ -390,8 +390,13 @@ using (public.is_event_colleague(id));
 create policy "profiles update self" on public.profiles for update
 using (id = auth.uid()) with check (id = auth.uid());
 
+-- Reading is ownership OR membership, and ownership is not redundant. PostgreSQL applies the SELECT policy to
+-- rows returned by INSERT ... RETURNING, and a row inserted by the statement still executing is not visible to
+-- the lookup inside is_event_member. With membership alone, an insert that returns the new row — PostgREST's
+-- return=representation, which the app uses to learn the id it just created — was refused by RLS for the row's
+-- own owner, reported as "new row violates row-level security policy for table events".
 create policy "events read members" on public.events for select
-using (public.is_event_member(id));
+using (owner_id = auth.uid() or public.is_event_member(id));
 create policy "events insert own" on public.events for insert
 with check (owner_id = auth.uid());
 create policy "events update editors" on public.events for update
