@@ -491,3 +491,30 @@ exception
   when duplicate_object then null;
   when undefined_object then null;
 end $$;
+
+-- --------------------------------------------------------------------------
+-- Privileges
+--
+-- RLS decides WHICH ROWS a caller may see. It does not decide whether the caller may touch the table at all:
+-- that is a GRANT, and without one PostgREST answers every request for these tables with 401 - the tables
+-- exist, the key is valid, and nothing works.
+--
+-- Supabase only grants these automatically when the project has "Automatically expose new tables" turned on.
+-- Newer projects ship with it OFF (the dashboard recommends off, because it hands privileges to every new
+-- table by default), so the baseline must say it explicitly: that setting being off is not a reason to have
+-- no API at all, it is a reason to be deliberate about it.
+--
+-- These grants are not the security boundary. They are broad on purpose - anon may address the tables - and
+-- every one of them is row-filtered by the policies above. A caller with no session sees nothing, because
+-- auth.uid() is null and no policy admits an anonymous row.
+-- --------------------------------------------------------------------------
+grant usage on schema public to anon, authenticated, service_role;
+grant all on all tables in schema public to anon, authenticated, service_role;
+grant all on all sequences in schema public to anon, authenticated, service_role;
+grant all on all routines in schema public to anon, authenticated, service_role;
+
+-- And for whatever is created later, so a new table is not silently unreachable.
+alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+alter default privileges in schema public grant all on routines to anon, authenticated, service_role;
+
