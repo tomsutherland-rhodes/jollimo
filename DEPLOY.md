@@ -11,6 +11,8 @@ The production target is Vercel `sin1` and Supabase `ap-southeast-1`. Nothing be
 
 1. Create a project in **Singapore (`ap-southeast-1`)**.
 2. Open the SQL editor and run [`supabase/schema.sql`](supabase/schema.sql). It creates the tables, RLS policies, triggers, ownership-transfer function, billing ledger and Realtime publication.
+
+   **The baseline is single-shot.** Postgres has no `create type if not exists`, and the script guards none of its types, tables, indexes, triggers or policies — so a second run fails immediately with `42710: type "date_mode" already exists`. If it stops part-way, or you need to re-apply it, run [`supabase/reset-public.sql`](supabase/reset-public.sql) first and then the baseline once. That reset drops everything in `public`: on a new project it is only the half-applied baseline; on a live project it is the data.
 3. In **Authentication → URL Configuration**, set:
    - Site URL: the preview/production URL
    - Redirect URLs: `https://<host>/auth/callback`
