@@ -1,0 +1,391 @@
+import type { SupabaseClient, User } from "@supabase/supabase-js";
+import type {
+  Activity,
+  AppState,
+  Capability,
+  EventMember,
+  EventRole,
+  Invitation,
+  JollimoEvent,
+  Profile,
+  Responsibility,
+  ResponsibilityStatus,
+} from "./types";
+import type { EventInput, ResponsibilityInput, RoleInput } from "./store";
+
+export type Action = { ok: true; id?: string; invited?: boolean; message?: string } | { ok: false; error: string };
+
+function fail(error: unknown, fallback = "Something went wrong."): Action {
+  if (error && typeof error === "object" && "message" in error) {
+    return { ok: false, error: String((error as { message: unknown }).message) };
+  }
+  return { ok: false, error: fallback };
+}
+
+function compactTime(value: string | null): string {
+  return value ? value.slice(0, 5) : "";
+}
+
+export async function loadCloudState(supabase: SupabaseClient, user: User): Promise<AppState> {
+  const [eventsRes, rolesRes, capsRes, membersRes, memberRolesRes, responsibilitiesRes, invitationsRes, activitiesRes, profilesRes] = await Promise.all([
+    supabase.from("events").select("*").order("start_date", { ascending: true }),
+    supabase.from("roles").select("*"),
+    supabase.from("role_capabilities").select("role_id, capability"),
+    supabase.from("event_members").select("*"),
+    supabase.from("member_roles").select("member_id, role_id"),
+    supabase.from("responsibilities").select("*"),
+    supabase.from("invitations").select("*").order("created_at", { ascending: false }),
+    supabase.from("activities").select("*").order("created_at", { ascending: false }),
+    supabase.from("profiles").select("*"),
+  ]);
+
+  const firstError = [eventsRes.error, rolesRes.error, capsRes.error, membersRes.error, memberRolesRes.error, responsibilitiesRes.error, invitationsRes.error, activitiesRes.error, profilesRes.error].find(Boolean);
+  if (firstError) throw new Error(firstError.message);
+
+  const capabilitiesByRole = new Map<string, Capability[]>();
+  for (const cap of capsRes.data ?? []) {
+    const list = capabilitiesByRole.get(cap.role_id) ?? [];
+    list.push(cap.capability as Capability);
+    capabilitiesByRole.set(cap.role_id, list);
+  }
+
+  const roleIdsByMember = new Map<string, string[]>();
+  for (const link of memberRolesRes.data ?? []) {
+    const list = roleIdsByMember.get(link.member_id) ?? [];
+    list.push(link.role_id);
+    roleIdsByMember.set(link.member_id, list);
+  }
+
+  const profiles: Profile[] = (profilesRes.data ?? []).map((profile) => ({
+    id: profile.id,
+    name: profile.name,
+    email: profile.email,
+    initials: profile.initials || "??",
+    color: profile.color || "#E4EAD8",
+    ink: profile.ink || "#3B4727",
+    timezone: profile.timezone || "Europe/London",
+  }));
+  if (!profiles.some((profile) => profile.id === user.id)) {
+    profiles.push({
+      id: user.id,
+      name: user.user_metadata?.full_name || user.email?.split("@")[0] || "Organiser",
+      email: user.email || "",
+      initials: "ME",
+      color: "#E4EAD8",
+      ink: "#3B4727",
+      timezone: "Europe/London",
+    });
+  }
+
+  const events: JollimoEvent[] = (eventsRes.data ?? []).map((event) => ({
+    id: event.id,
+    ownerId: event.owner_id,
+    title: event.title,
+    summary: event.summary ?? "",
+    location: event.location ?? "",
+    dateMode: event.date_mode,
+    startDate: event.start_date,
+    endDate: event.end_date ?? event.start_date,
+    startTime: compactTime(event.start_time),
+    endTime: compactTime(event.end_time),
+    allDay: event.all_day,
+    timezone: event.timezone,
+    accent: event.accent || "#4F5F32",
+    status: event.status,
+    createdAt: event.created_at,
+    updatedAt: event.updated_at,
+  }));
+
+  const roles: EventRole[] = (rolesRes.data ?? []).map((role) => ({
+    id: role.id,
+    eventId: role.event_id,
+    name: role.name,
+    description: role.description ?? "",
+    color: role.color || "#4F5F32",
+    capabilities: capabilitiesByRole.get(role.id) ?? [],
+    isOwner: role.is_owner,
+    createdAt: role.created_at,
+  }));
+
+  const members: EventMember[] = (membersRes.data ?? []).map((member) => ({
+    id: member.id,
+    eventId: member.event_id,
+    profileId: member.profile_id,
+    roleIds: roleIdsByMember.get(member.id) ?? [member.primary_role_id],
+    primaryRoleId: member.primary_role_id,
+    status: member.status,
+    joinedAt: member.joined_at,
+  }));
+
+  const responsibilities: Responsibility[] = (responsibilitiesRes.data ?? []).map((item) => ({
+    id: item.id,
+    eventId: item.event_id,
+    title: item.title,
+    notes: item.notes ?? "",
+    assigneeMemberId: item.assignee_member_id,
+    dueDate: item.due_date ?? "",
+    status: item.status as ResponsibilityStatus,
+    sortOrder: item.sort_order ?? 0,
+    createdBy: item.created_by,
+    createdAt: item.created_at,
+    updatedAt: item.updated_at,
+  }));
+
+  const invitations: Invitation[] = (invitationsRes.data ?? []).map((invitation) => ({
+    id: invitation.id,
+    eventId: invitation.event_id,
+    email: invitation.email,
+    roleId: invitation.role_id,
+    invitedBy: invitation.invited_by,
+    expiresAt: invitation.expires_at,
+    acceptedAt: invitation.accepted_at,
+    revokedAt: invitation.revoked_at,
+    createdAt: invitation.created_at,
+  }));
+
+  const activities: Activity[] = (activitiesRes.data ?? []).map((activity) => ({
+    id: activity.id,
+    eventId: activity.event_id,
+    actorId: activity.actor_id,
+    message: activity.message,
+    kind: activity.kind,
+    createdAt: activity.created_at,
+  }));
+
+  return {
+    version: 1,
+    currentProfileId: user.id,
+    profiles,
+    events,
+    roles,
+    members,
+    responsibilities,
+    invitations,
+    activities,
+  };
+}
+
+async function logActivity(supabase: SupabaseClient, eventId: string, actorId: string, message: string, kind: Activity["kind"]) {
+  await supabase.from("activities").insert({ event_id: eventId, actor_id: actorId, message, kind });
+}
+
+export async function cloudCreateEvent(supabase: SupabaseClient, user: User, input: EventInput): Promise<Action> {
+  const { data, error } = await supabase.from("events").insert({
+    owner_id: user.id,
+    title: input.title.trim(),
+    summary: input.summary.trim(),
+    location: input.location.trim(),
+    date_mode: input.dateMode,
+    start_date: input.startDate,
+    end_date: input.dateMode === "range" ? input.endDate : null,
+    start_time: input.allDay ? null : input.startTime,
+    end_time: input.allDay ? null : input.endTime,
+    all_day: input.allDay,
+    timezone: input.timezone,
+    accent: input.accent,
+    status: "active",
+  }).select("id").single();
+  if (error) return fail(error);
+  await logActivity(supabase, data.id, user.id, "created the event", "event");
+  return { ok: true, id: data.id };
+}
+
+export async function cloudUpdateEvent(supabase: SupabaseClient, user: User, eventId: string, input: EventInput): Promise<Action> {
+  const { error } = await supabase.from("events").update({
+    title: input.title.trim(),
+    summary: input.summary.trim(),
+    location: input.location.trim(),
+    date_mode: input.dateMode,
+    start_date: input.startDate,
+    end_date: input.dateMode === "range" ? input.endDate : null,
+    start_time: input.allDay ? null : input.startTime,
+    end_time: input.allDay ? null : input.endTime,
+    all_day: input.allDay,
+    timezone: input.timezone,
+    accent: input.accent,
+  }).eq("id", eventId);
+  if (error) return fail(error);
+  await logActivity(supabase, eventId, user.id, "updated the event details", "event");
+  return { ok: true };
+}
+
+export async function cloudSetEventStatus(supabase: SupabaseClient, user: User, eventId: string, status: "active" | "archived"): Promise<Action> {
+  const { error } = await supabase.from("events").update({ status }).eq("id", eventId);
+  if (error) return fail(error);
+  await logActivity(supabase, eventId, user.id, status === "archived" ? "archived the event" : "restored the event", "event");
+  return { ok: true };
+}
+
+export async function cloudDeleteEvent(supabase: SupabaseClient, user: User, eventId: string): Promise<Action> {
+  const { error } = await supabase.from("events").delete().eq("id", eventId);
+  if (error) return fail(error);
+  return { ok: true };
+}
+
+export async function cloudInviteMember(
+  eventId: string,
+  input: { name: string; email: string; roleId: string },
+): Promise<Action> {
+  const response = await fetch("/api/invitations", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ eventId, email: input.email, name: input.name, roleId: input.roleId }),
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) return { ok: false, error: payload.error || "Could not send the invitation." };
+  return { ok: true, invited: true, message: "Invitation sent." };
+}
+
+export async function cloudRevokeInvitation(supabase: SupabaseClient, user: User, invitationId: string, eventId: string): Promise<Action> {
+  const { error } = await supabase.from("invitations").update({ revoked_at: new Date().toISOString() }).eq("id", invitationId);
+  if (error) return fail(error);
+  await logActivity(supabase, eventId, user.id, "revoked an invitation", "people");
+  return { ok: true };
+}
+
+export async function cloudRemoveMember(supabase: SupabaseClient, user: User, memberId: string, eventId: string): Promise<Action> {
+  const { data: actor } = await supabase
+    .from("event_members")
+    .select("id")
+    .eq("event_id", eventId)
+    .eq("profile_id", user.id)
+    .maybeSingle();
+  if (!actor) return { ok: false, error: "You are not an organiser on this event." };
+  if (actor.id === memberId) return { ok: false, error: "You cannot remove yourself from the event." };
+
+  const { data: tasks, error: taskError } = await supabase
+    .from("responsibilities")
+    .select("id,status")
+    .eq("assignee_member_id", memberId);
+  if (taskError) return fail(taskError);
+  const open = (tasks ?? []).filter((task) => task.status !== "done");
+  if (open.length) {
+    return { ok: false, error: `Reassign ${open.length} open ${open.length === 1 ? "responsibility" : "responsibilities"} first.` };
+  }
+  if (tasks?.length) {
+    const { error: reassignError } = await supabase
+      .from("responsibilities")
+      .update({ assignee_member_id: actor.id })
+      .eq("assignee_member_id", memberId);
+    if (reassignError) return fail(reassignError);
+  }
+
+  const { error } = await supabase.from("event_members").delete().eq("id", memberId);
+  if (error) return fail(error);
+  await logActivity(supabase, eventId, user.id, "removed an organiser", "people");
+  return { ok: true };
+}
+
+export async function cloudUpdateMemberRoles(
+  supabase: SupabaseClient,
+  user: User,
+  memberId: string,
+  eventId: string,
+  roleIds: string[],
+  primaryRoleId: string,
+): Promise<Action> {
+  const { error: deleteError } = await supabase.from("member_roles").delete().eq("member_id", memberId);
+  if (deleteError) return fail(deleteError);
+  const { error: insertError } = await supabase.from("member_roles").insert(roleIds.map((roleId) => ({ member_id: memberId, role_id: roleId })));
+  if (insertError) return fail(insertError);
+  const { error } = await supabase.from("event_members").update({ primary_role_id: primaryRoleId }).eq("id", memberId);
+  if (error) return fail(error);
+  await logActivity(supabase, eventId, user.id, "updated role access", "people");
+  return { ok: true };
+}
+
+export async function cloudTransferOwnership(supabase: SupabaseClient, user: User, eventId: string, memberId: string): Promise<Action> {
+  const { error } = await supabase.rpc("transfer_event_ownership", { p_event: eventId, p_member: memberId });
+  if (error) return fail(error);
+  await logActivity(supabase, eventId, user.id, "transferred ownership", "people");
+  return { ok: true };
+}
+
+export async function cloudCreateRole(supabase: SupabaseClient, user: User, eventId: string, input: RoleInput): Promise<Action> {
+  const { data, error } = await supabase.from("roles").insert({
+    event_id: eventId,
+    name: input.name.trim().slice(0, 40),
+    description: input.description.trim().slice(0, 160),
+    color: input.color,
+    is_owner: false,
+  }).select("id").single();
+  if (error) return fail(error);
+  const caps = input.capabilities.filter((capability) => capability !== "delete_event");
+  const { error: capError } = caps.length
+    ? await supabase.from("role_capabilities").insert(caps.map((capability) => ({ role_id: data.id, capability })))
+    : { error: null };
+  if (capError) {
+    await supabase.from("roles").delete().eq("id", data.id);
+    return fail(capError);
+  }
+  await logActivity(supabase, eventId, user.id, `created the ${input.name.trim()} role`, "role");
+  return { ok: true };
+}
+
+export async function cloudUpdateRole(supabase: SupabaseClient, user: User, roleId: string, eventId: string, isOwner: boolean, input: RoleInput): Promise<Action> {
+  const { error } = await supabase.from("roles").update({
+    name: input.name.trim().slice(0, 40),
+    description: input.description.trim().slice(0, 160),
+    color: input.color,
+  }).eq("id", roleId);
+  if (error) return fail(error);
+  if (!isOwner) {
+    const { error: deleteError } = await supabase.from("role_capabilities").delete().eq("role_id", roleId);
+    if (deleteError) return fail(deleteError);
+    const caps = input.capabilities.filter((capability) => capability !== "delete_event");
+    const { error: capError } = caps.length
+      ? await supabase.from("role_capabilities").insert(caps.map((capability) => ({ role_id: roleId, capability })))
+      : { error: null };
+    if (capError) return fail(capError);
+  }
+  await logActivity(supabase, eventId, user.id, `updated the ${input.name.trim()} role`, "role");
+  return { ok: true };
+}
+
+export async function cloudDeleteRole(supabase: SupabaseClient, user: User, roleId: string, eventId: string): Promise<Action> {
+  const { count, error: countError } = await supabase
+    .from("member_roles")
+    .select("member_id", { count: "exact", head: true })
+    .eq("role_id", roleId);
+  if (countError) return fail(countError);
+  if ((count ?? 0) > 0) return { ok: false, error: "Reassign this role before deleting it." };
+  const { error } = await supabase.from("roles").delete().eq("id", roleId);
+  if (error) return fail(error);
+  await logActivity(supabase, eventId, user.id, "deleted a role", "role");
+  return { ok: true };
+}
+
+export async function cloudCreateResponsibility(supabase: SupabaseClient, user: User, eventId: string, input: ResponsibilityInput): Promise<Action> {
+  const { error } = await supabase.from("responsibilities").insert({
+    event_id: eventId,
+    title: input.title.trim().slice(0, 120),
+    notes: input.notes.trim().slice(0, 2000),
+    assignee_member_id: input.assigneeMemberId,
+    due_date: input.dueDate || null,
+    status: input.status,
+    created_by: user.id,
+  });
+  if (error) return fail(error);
+  await logActivity(supabase, eventId, user.id, `added “${input.title.trim()}”`, "responsibility");
+  return { ok: true };
+}
+
+export async function cloudUpdateResponsibility(supabase: SupabaseClient, user: User, responsibilityId: string, eventId: string, input: ResponsibilityInput): Promise<Action> {
+  const { error } = await supabase.from("responsibilities").update({
+    title: input.title.trim().slice(0, 120),
+    notes: input.notes.trim().slice(0, 2000),
+    assignee_member_id: input.assigneeMemberId,
+    due_date: input.dueDate || null,
+    status: input.status,
+  }).eq("id", responsibilityId);
+  if (error) return fail(error);
+  await logActivity(supabase, eventId, user.id, `updated “${input.title.trim()}”`, "responsibility");
+  return { ok: true };
+}
+
+export async function cloudDeleteResponsibility(supabase: SupabaseClient, user: User, responsibilityId: string, eventId: string): Promise<Action> {
+  const { error } = await supabase.from("responsibilities").delete().eq("id", responsibilityId);
+  if (error) return fail(error);
+  await logActivity(supabase, eventId, user.id, "deleted a responsibility", "responsibility");
+  return { ok: true };
+}

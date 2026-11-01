@@ -1,0 +1,493 @@
+-- Jollimo production baseline
+-- Apply in a new Supabase project in ap-southeast-1 (Singapore).
+-- The local app uses localStorage; this schema is the production target.
+
+create extension if not exists pgcrypto;
+
+create type public.date_mode as enum ('single', 'range');
+create type public.event_status as enum ('active', 'archived');
+create type public.member_status as enum ('invited', 'active', 'declined', 'removed');
+create type public.responsibility_status as enum ('open', 'doing', 'done', 'blocked');
+create type public.capability as enum (
+  'view_event', 'edit_event', 'manage_people', 'manage_roles',
+  'manage_responsibilities', 'update_own', 'comment', 'export_event', 'delete_event'
+);
+create type public.activity_kind as enum ('event', 'people', 'role', 'responsibility');
+
+create table public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  name text not null check (char_length(name) between 1 and 80),
+  email text not null,
+  initials text not null default '??' check (char_length(initials) between 1 and 3),
+  color text not null default '#E4EAD8',
+  ink text not null default '#3B4727',
+  timezone text not null default 'Europe/London',
+  created_at timestamptz not null default now()
+);
+
+create table public.events (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references public.profiles(id) on delete restrict,
+  title text not null check (char_length(title) between 1 and 80),
+  summary text not null default '' check (char_length(summary) <= 180),
+  location text not null default '' check (char_length(location) <= 120),
+  date_mode public.date_mode not null default 'single',
+  start_date date not null,
+  end_date date,
+  start_time time,
+  end_time time,
+  all_day boolean not null default true,
+  timezone text not null default 'Europe/London',
+  accent text not null default '#4F5F32',
+  status public.event_status not null default 'active',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint events_date_shape check (
+    (date_mode = 'single' and end_date is null)
+    or (date_mode = 'range' and end_date is not null and end_date >= start_date)
+  ),
+  constraint events_time_shape check (all_day or (start_time is not null and end_time is not null))
+);
+create index events_owner_idx on public.events(owner_id);
+create index events_dates_idx on public.events(start_date, end_date);
+
+create table public.roles (
+  id uuid primary key default gen_random_uuid(),
+  event_id uuid not null references public.events(id) on delete cascade,
+  name text not null check (char_length(name) between 1 and 40),
+  description text not null default '' check (char_length(description) <= 160),
+  color text not null default '#4F5F32',
+  is_owner boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index roles_event_idx on public.roles(event_id);
+create unique index roles_one_owner_idx on public.roles(event_id) where is_owner;
+
+create table public.role_capabilities (
+  role_id uuid not null references public.roles(id) on delete cascade,
+  capability public.capability not null,
+  primary key (role_id, capability)
+);
+
+create table public.event_members (
+  id uuid primary key default gen_random_uuid(),
+  event_id uuid not null references public.events(id) on delete cascade,
+  profile_id uuid not null references public.profiles(id) on delete cascade,
+  primary_role_id uuid not null references public.roles(id) on delete restrict,
+  status public.member_status not null default 'active',
+  joined_at timestamptz not null default now(),
+  unique (event_id, profile_id)
+);
+create index event_members_profile_idx on public.event_members(profile_id);
+
+create table public.member_roles (
+  member_id uuid not null references public.event_members(id) on delete cascade,
+  role_id uuid not null references public.roles(id) on delete cascade,
+  primary key (member_id, role_id)
+);
+
+create table public.responsibilities (
+  id uuid primary key default gen_random_uuid(),
+  event_id uuid not null references public.events(id) on delete cascade,
+  title text not null check (char_length(title) between 1 and 120),
+  notes text not null default '' check (char_length(notes) <= 2000),
+  assignee_member_id uuid not null references public.event_members(id) on delete restrict,
+  due_date date,
+  status public.responsibility_status not null default 'open',
+  sort_order integer not null default 0,
+  created_by uuid not null references public.profiles(id) on delete restrict,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index responsibilities_event_idx on public.responsibilities(event_id, status);
+create index responsibilities_assignee_idx on public.responsibilities(assignee_member_id);
+
+create table public.invitations (
+  id uuid primary key default gen_random_uuid(),
+  event_id uuid not null references public.events(id) on delete cascade,
+  email text not null,
+  role_id uuid not null references public.roles(id) on delete restrict,
+  token_hash text not null unique,
+  invited_by uuid not null references public.profiles(id) on delete restrict,
+  expires_at timestamptz not null default now() + interval '7 days',
+  accepted_at timestamptz,
+  revoked_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create index invitations_event_idx on public.invitations(event_id, created_at desc);
+create index invitations_email_idx on public.invitations(lower(email));
+
+create table public.activities (
+  id uuid primary key default gen_random_uuid(),
+  event_id uuid not null references public.events(id) on delete cascade,
+  actor_id uuid not null references public.profiles(id) on delete restrict,
+  message text not null check (char_length(message) <= 280),
+  kind public.activity_kind not null default 'event',
+  created_at timestamptz not null default now()
+);
+create index activities_event_idx on public.activities(event_id, created_at desc);
+
+create table public.billing_accounts (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null unique references public.profiles(id) on delete cascade,
+  stripe_customer_id text unique,
+  stripe_subscription_id text unique,
+  plan text not null default 'free',
+  status text not null default 'inactive',
+  current_period_end timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table public.stripe_events (
+  id text primary key,
+  type text not null,
+  payload jsonb not null,
+  processed_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+-- --------------------------------------------------------------------------
+-- Helpers
+-- --------------------------------------------------------------------------
+create or replace function public.is_event_member(p_event uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from public.events e where e.id = p_event and e.owner_id = auth.uid()
+  ) or exists (
+    select 1 from public.event_members m
+    where m.event_id = p_event and m.profile_id = auth.uid() and m.status = 'active'
+  );
+$$;
+
+create or replace function public.is_event_owner(p_event uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.events where id = p_event and owner_id = auth.uid());
+$$;
+
+create or replace function public.has_capability(p_event uuid, p_capability public.capability)
+returns boolean language sql stable security definer set search_path = public as $$
+  select public.is_event_owner(p_event) or exists (
+    select 1
+    from public.event_members m
+    join public.member_roles mr on mr.member_id = m.id
+    join public.role_capabilities rc on rc.role_id = mr.role_id
+    where m.event_id = p_event
+      and m.profile_id = auth.uid()
+      and m.status = 'active'
+      and rc.capability = p_capability
+  );
+$$;
+
+create or replace function public.is_event_colleague(p_profile uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select p_profile = auth.uid() or exists (
+    select 1
+    from public.event_members mine
+    join public.event_members theirs on theirs.event_id = mine.event_id
+    where mine.profile_id = auth.uid() and mine.status = 'active'
+      and theirs.profile_id = p_profile and theirs.status = 'active'
+  );
+$$;
+
+-- --------------------------------------------------------------------------
+-- Guardrails
+-- --------------------------------------------------------------------------
+create or replace function public.touch_updated_at()
+returns trigger language plpgsql as $$
+begin
+  new.updated_at := now();
+  return new;
+end;
+$$;
+create trigger events_touch before update on public.events for each row execute function public.touch_updated_at();
+create trigger responsibilities_touch before update on public.responsibilities for each row execute function public.touch_updated_at();
+create trigger billing_accounts_touch before update on public.billing_accounts for each row execute function public.touch_updated_at();
+
+create or replace function public.enforce_member_limit()
+returns trigger language plpgsql as $$
+declare member_count integer;
+begin
+  select count(*) into member_count from public.event_members where event_id = new.event_id;
+  if member_count >= 10 then
+    raise exception 'An event can have at most 10 organisers, including the owner.';
+  end if;
+  return new;
+end;
+$$;
+create trigger event_members_limit before insert on public.event_members
+for each row execute function public.enforce_member_limit();
+
+create or replace function public.protect_owner_membership()
+returns trigger language plpgsql as $$
+begin
+  if exists (select 1 from public.events where id = old.event_id and owner_id = old.profile_id) then
+    raise exception 'Transfer ownership before removing the owner.';
+  end if;
+  return old;
+end;
+$$;
+create trigger event_members_protect_owner before delete on public.event_members
+for each row execute function public.protect_owner_membership();
+
+create or replace function public.protect_owner_role()
+returns trigger language plpgsql as $$
+begin
+  if tg_op = 'DELETE' and old.is_owner then
+    raise exception 'The Owner role cannot be deleted.';
+  end if;
+  if tg_op = 'UPDATE' and old.is_owner and not new.is_owner then
+    raise exception 'The Owner role cannot be demoted.';
+  end if;
+  return coalesce(new, old);
+end;
+$$;
+create trigger roles_protect_owner before update or delete on public.roles
+for each row execute function public.protect_owner_role();
+
+-- --------------------------------------------------------------------------
+-- Profile creation from Supabase Auth
+-- --------------------------------------------------------------------------
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare display_name text;
+begin
+  display_name := coalesce(new.raw_user_meta_data->>'full_name', split_part(new.email, '@', 1), 'Organiser');
+  insert into public.profiles (id, name, email, initials, timezone)
+  values (
+    new.id,
+    left(display_name, 80),
+    coalesce(new.email, ''),
+    upper(left(regexp_replace(display_name, '[^A-Za-z ]', '', 'g'), 2)),
+    'Europe/London'
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+create trigger on_auth_user_created after insert on auth.users
+for each row execute function public.handle_new_user();
+
+
+-- Bootstrap the owner role, default roles and owner membership for a new event.
+create or replace function public.bootstrap_event()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  owner_role uuid;
+  co_role uuid;
+  contributor_role uuid;
+  viewer_role uuid;
+  owner_member uuid;
+begin
+  insert into public.roles (event_id, name, description, color, is_owner)
+  values (new.id, 'Owner', 'Accountable for the event, access and billing.', '#3B4727', true)
+  returning id into owner_role;
+
+  insert into public.role_capabilities (role_id, capability)
+  select owner_role, unnest(enum_range(null::public.capability));
+
+  insert into public.roles (event_id, name, description, color)
+  values (new.id, 'Co-organiser', 'A trusted partner who can run the plan day to day.', '#4F5F32')
+  returning id into co_role;
+  insert into public.role_capabilities (role_id, capability)
+  values (co_role, 'view_event'), (co_role, 'edit_event'), (co_role, 'manage_people'),
+         (co_role, 'manage_responsibilities'), (co_role, 'comment'), (co_role, 'export_event');
+
+  insert into public.roles (event_id, name, description, color)
+  values (new.id, 'Contributor', 'Someone with a lane. They act on their own work.', '#7D8F5B')
+  returning id into contributor_role;
+  insert into public.role_capabilities (role_id, capability)
+  values (contributor_role, 'view_event'), (contributor_role, 'update_own'), (contributor_role, 'comment');
+
+  insert into public.roles (event_id, name, description, color)
+  values (new.id, 'Viewer', 'A trusted observer who needs the plan but not edit rights.', '#C08A3E')
+  returning id into viewer_role;
+  insert into public.role_capabilities (role_id, capability)
+  values (viewer_role, 'view_event');
+
+  insert into public.event_members (event_id, profile_id, primary_role_id, status)
+  values (new.id, new.owner_id, owner_role, 'active')
+  returning id into owner_member;
+
+  insert into public.member_roles (member_id, role_id) values (owner_member, owner_role);
+  return new;
+end;
+$$;
+create trigger events_bootstrap after insert on public.events
+for each row execute function public.bootstrap_event();
+
+create or replace function public.transfer_event_ownership(p_event uuid, p_member uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  v_owner uuid;
+  v_target uuid;
+  v_owner_role uuid;
+  v_co_role uuid;
+  v_old_member uuid;
+begin
+  select owner_id into v_owner from public.events where id = p_event for update;
+  if v_owner is null then raise exception 'Event not found.'; end if;
+  if v_owner <> auth.uid() then raise exception 'Only the current owner can transfer ownership.'; end if;
+
+  select profile_id into v_target from public.event_members
+  where id = p_member and event_id = p_event and status = 'active';
+  if v_target is null then raise exception 'That organiser is not active on this event.'; end if;
+  if v_target = v_owner then raise exception 'They are already the owner.'; end if;
+
+  select id into v_owner_role from public.roles where event_id = p_event and is_owner = true;
+  if v_owner_role is null then raise exception 'The event has no Owner role.'; end if;
+
+  select id into v_co_role from public.roles
+  where event_id = p_event and not is_owner and name = 'Co-organiser' limit 1;
+  if v_co_role is null then
+    insert into public.roles (event_id, name, description, color)
+    values (p_event, 'Co-organiser', 'A trusted partner who can run the plan day to day.', '#4F5F32')
+    returning id into v_co_role;
+    insert into public.role_capabilities (role_id, capability)
+    values (v_co_role, 'view_event'), (v_co_role, 'edit_event'), (v_co_role, 'manage_people'),
+           (v_co_role, 'manage_responsibilities'), (v_co_role, 'comment'), (v_co_role, 'export_event');
+  end if;
+
+  select id into v_old_member from public.event_members
+  where event_id = p_event and profile_id = v_owner;
+
+  update public.events set owner_id = v_target where id = p_event;
+  delete from public.member_roles
+  using public.event_members m
+  where m.id = member_roles.member_id and m.event_id = p_event and member_roles.role_id = v_owner_role;
+
+  insert into public.member_roles (member_id, role_id) values (p_member, v_owner_role)
+  on conflict do nothing;
+  update public.event_members set primary_role_id = v_owner_role where id = p_member;
+
+  if v_old_member is not null then
+    if not exists (select 1 from public.member_roles where member_id = v_old_member) then
+      insert into public.member_roles (member_id, role_id) values (v_old_member, v_co_role)
+      on conflict do nothing;
+      update public.event_members set primary_role_id = v_co_role where id = v_old_member;
+    end if;
+  end if;
+end;
+$$;
+
+-- --------------------------------------------------------------------------
+-- RLS
+-- --------------------------------------------------------------------------
+alter table public.profiles enable row level security;
+alter table public.events enable row level security;
+alter table public.roles enable row level security;
+alter table public.role_capabilities enable row level security;
+alter table public.event_members enable row level security;
+alter table public.member_roles enable row level security;
+alter table public.responsibilities enable row level security;
+alter table public.invitations enable row level security;
+alter table public.activities enable row level security;
+alter table public.billing_accounts enable row level security;
+alter table public.stripe_events enable row level security;
+
+create policy "profiles read colleagues" on public.profiles for select
+using (public.is_event_colleague(id));
+create policy "profiles update self" on public.profiles for update
+using (id = auth.uid()) with check (id = auth.uid());
+
+create policy "events read members" on public.events for select
+using (public.is_event_member(id));
+create policy "events insert own" on public.events for insert
+with check (owner_id = auth.uid());
+create policy "events update editors" on public.events for update
+using (public.has_capability(id, 'edit_event'))
+with check (public.has_capability(id, 'edit_event'));
+create policy "events delete owner" on public.events for delete
+using (public.is_event_owner(id));
+
+create policy "roles read members" on public.roles for select
+using (public.is_event_member(event_id));
+create policy "roles insert managers" on public.roles for insert
+with check (public.has_capability(event_id, 'manage_roles'));
+create policy "roles update managers" on public.roles for update
+using (public.has_capability(event_id, 'manage_roles'))
+with check (public.has_capability(event_id, 'manage_roles'));
+create policy "roles delete managers" on public.roles for delete
+using (public.has_capability(event_id, 'manage_roles') and not is_owner);
+
+create policy "capabilities read members" on public.role_capabilities for select
+using (exists (select 1 from public.roles r where r.id = role_id and public.is_event_member(r.event_id)));
+create policy "capabilities write managers" on public.role_capabilities for all
+using (exists (
+  select 1 from public.roles r
+  where r.id = role_id and not r.is_owner and public.has_capability(r.event_id, 'manage_roles')
+))
+with check (exists (
+  select 1 from public.roles r
+  where r.id = role_id and not r.is_owner and public.has_capability(r.event_id, 'manage_roles')
+));
+
+create policy "members read members" on public.event_members for select
+using (public.is_event_member(event_id));
+create policy "members insert managers" on public.event_members for insert
+with check (public.has_capability(event_id, 'manage_people'));
+create policy "members update managers" on public.event_members for update
+using (public.has_capability(event_id, 'manage_people'))
+with check (public.has_capability(event_id, 'manage_people'));
+create policy "members delete managers" on public.event_members for delete
+using (public.has_capability(event_id, 'manage_people'));
+
+create policy "member_roles read members" on public.member_roles for select
+using (exists (select 1 from public.event_members m where m.id = member_id and public.is_event_member(m.event_id)));
+create policy "member_roles write managers" on public.member_roles for all
+using (exists (select 1 from public.event_members m where m.id = member_id and public.has_capability(m.event_id, 'manage_people')))
+with check (exists (select 1 from public.event_members m where m.id = member_id and public.has_capability(m.event_id, 'manage_people')));
+
+create policy "responsibilities read members" on public.responsibilities for select
+using (public.is_event_member(event_id));
+create policy "responsibilities insert managers" on public.responsibilities for insert
+with check (public.has_capability(event_id, 'manage_responsibilities'));
+create policy "responsibilities update managers or own" on public.responsibilities for update
+using (
+  public.has_capability(event_id, 'manage_responsibilities')
+  or exists (
+    select 1 from public.event_members m
+    where m.id = assignee_member_id and m.profile_id = auth.uid() and m.status = 'active'
+  ) and public.has_capability(event_id, 'update_own')
+)
+with check (
+  public.has_capability(event_id, 'manage_responsibilities')
+  or exists (
+    select 1 from public.event_members m
+    where m.id = assignee_member_id and m.profile_id = auth.uid() and m.status = 'active'
+  ) and public.has_capability(event_id, 'update_own')
+);
+create policy "responsibilities delete managers" on public.responsibilities for delete
+using (public.has_capability(event_id, 'manage_responsibilities'));
+
+create policy "invitations manage people" on public.invitations for all
+using (public.has_capability(event_id, 'manage_people'))
+with check (public.has_capability(event_id, 'manage_people'));
+
+create policy "activities read members" on public.activities for select
+using (public.is_event_member(event_id));
+create policy "activities insert members" on public.activities for insert
+with check (public.is_event_member(event_id) and actor_id = auth.uid());
+
+create policy "billing read own" on public.billing_accounts for select
+using (owner_id = auth.uid());
+
+-- stripe_events intentionally has no client policy. Webhooks use the service role.
+
+
+-- Realtime: enable the tables the app subscribes to. Supabase respects RLS on
+-- these streams.
+do $$
+begin
+  alter publication supabase_realtime add table
+    public.events,
+    public.roles,
+    public.role_capabilities,
+    public.event_members,
+    public.member_roles,
+    public.responsibilities,
+    public.activities;
+exception
+  when duplicate_object then null;
+  when undefined_object then null;
+end $$;

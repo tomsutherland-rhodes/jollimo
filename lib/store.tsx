@@ -1,0 +1,1217 @@
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import {
+  ALL_CAPABILITIES,
+  canUpdateResponsibility,
+  getEvent,
+  getMember,
+  getOwnerMember,
+  getRole,
+  hasCapability,
+  memberOpenResponsibilities,
+} from "./permissions";
+import { createSeedState } from "./seed";
+import { getSupabaseBrowser } from "./supabase/client";
+import {
+  cloudCreateEvent,
+  cloudCreateResponsibility,
+  cloudCreateRole,
+  cloudDeleteEvent,
+  cloudDeleteResponsibility,
+  cloudDeleteRole,
+  cloudInviteMember,
+  cloudRemoveMember,
+  cloudRevokeInvitation,
+  cloudSetEventStatus,
+  cloudTransferOwnership,
+  cloudUpdateEvent,
+  cloudUpdateMemberRoles,
+  cloudUpdateResponsibility,
+  cloudUpdateRole,
+  loadCloudState,
+  type Action as CloudAction,
+} from "./cloud";
+import type { SupabaseClient, User } from "@supabase/supabase-js";
+import type {
+  Activity,
+  ActivityKind,
+  AppState,
+  Capability,
+  DateMode,
+  EventMember,
+  EventRole,
+  JollimoEvent,
+  Profile,
+  Responsibility,
+  ResponsibilityStatus,
+} from "./types";
+
+const STORAGE_KEY = "jollimo.app.v1";
+
+type Result = CloudAction;
+type AuthState = "local" | "loading" | "unauthenticated" | "authenticated" | "error";
+
+export interface EventInput {
+  title: string;
+  summary: string;
+  location: string;
+  dateMode: DateMode;
+  startDate: string;
+  endDate: string;
+  startTime: string;
+  endTime: string;
+  allDay: boolean;
+  timezone: string;
+  accent: string;
+}
+
+export interface ResponsibilityInput {
+  title: string;
+  notes: string;
+  assigneeMemberId: string;
+  dueDate: string;
+  status: ResponsibilityStatus;
+}
+
+export interface RoleInput {
+  name: string;
+  description: string;
+  color: string;
+  capabilities: Capability[];
+}
+
+interface AppContextValue {
+  state: AppState;
+  ready: boolean;
+  mode: "local" | "cloud";
+  authState: AuthState;
+  authError: string;
+  currentProfile: Profile;
+  currentEvent: (eventId: string) => JollimoEvent | undefined;
+  switchProfile: (profileId: string) => void;
+  resetDemo: () => void;
+  signOut: () => Promise<void>;
+  createEvent: (input: EventInput) => Promise<Result>;
+  updateEvent: (eventId: string, input: EventInput) => Promise<Result>;
+  archiveEvent: (eventId: string) => Promise<Result>;
+  restoreEvent: (eventId: string) => Promise<Result>;
+  deleteEvent: (eventId: string) => Promise<Result>;
+  addMember: (eventId: string, input: { name: string; email: string; roleId: string }) => Promise<Result>;
+  revokeInvitation: (invitationId: string, eventId: string) => Promise<Result>;
+  removeMember: (memberId: string) => Promise<Result>;
+  updateMemberRoles: (memberId: string, roleIds: string[], primaryRoleId: string) => Promise<Result>;
+  transferOwnership: (eventId: string, memberId: string) => Promise<Result>;
+  createRole: (eventId: string, input: RoleInput) => Promise<Result>;
+  updateRole: (roleId: string, input: RoleInput) => Promise<Result>;
+  deleteRole: (roleId: string) => Promise<Result>;
+  createResponsibility: (eventId: string, input: ResponsibilityInput) => Promise<Result>;
+  updateResponsibility: (responsibilityId: string, input: ResponsibilityInput) => Promise<Result>;
+  deleteResponsibility: (responsibilityId: string) => Promise<Result>;
+  logActivity: (eventId: string, message: string, kind?: ActivityKind) => void;
+}
+
+const AppContext = createContext<AppContextValue | null>(null);
+
+function uid(prefix: string): string {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+    return `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
+  }
+  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+}
+
+function nowISO(): string {
+  return new Date().toISOString();
+}
+
+function clone<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
+function initials(name: string): string {
+  const bits = name.trim().split(/\s+/).filter(Boolean);
+  if (!bits.length) return "??";
+  if (bits.length === 1) return bits[0].slice(0, 2).toUpperCase();
+  return `${bits[0][0]}${bits[bits.length - 1][0]}`.toUpperCase();
+}
+
+const PROFILE_COLORS = [
+  ["#E4EAD8", "#3B4727"],
+  ["#E9DFC9", "#5C4A25"],
+  ["#DCE3CC", "#3B4727"],
+  ["#F0E3D2", "#7A4A2F"],
+  ["#E7EBDF", "#58623F"],
+  ["#F1E8D5", "#6A5331"],
+] as const;
+
+function makeProfile(name: string, email: string): Profile {
+  const index = Math.floor(Math.random() * PROFILE_COLORS.length);
+  const [color, ink] = PROFILE_COLORS[index];
+  return {
+    id: uid("p"),
+    name: name.trim(),
+    email: email.trim().toLowerCase(),
+    initials: initials(name),
+    color,
+    ink,
+    timezone: "Europe/London",
+  };
+}
+
+function addActivityTo(
+  state: AppState,
+  eventId: string,
+  actorId: string,
+  message: string,
+  kind: ActivityKind,
+): Activity[] {
+  return [
+    {
+      id: uid("a"),
+      eventId,
+      actorId,
+      message,
+      kind,
+      createdAt: nowISO(),
+    },
+    ...state.activities,
+  ];
+}
+
+function assertCapability(state: AppState, eventId: string, capability: Capability): string | null {
+  if (!hasCapability(state, eventId, state.currentProfileId, capability)) {
+    return "You do not have permission to do that.";
+  }
+  return null;
+}
+
+function defaultRolesForEvent(eventId: string): EventRole[] {
+  const stamp = nowISO();
+  return [
+    {
+      id: uid(`r-${eventId}-owner`),
+      eventId,
+      name: "Owner",
+      description: "Accountable for the event, access and billing.",
+      color: "#3B4727",
+      capabilities: ALL_CAPABILITIES,
+      isOwner: true,
+      createdAt: stamp,
+    },
+    {
+      id: uid(`r-${eventId}-co`),
+      eventId,
+      name: "Co-organiser",
+      description: "A trusted partner who can run the plan day to day.",
+      color: "#4F5F32",
+      capabilities: ["view_event", "edit_event", "manage_people", "manage_responsibilities", "comment", "export_event"],
+      isOwner: false,
+      createdAt: stamp,
+    },
+    {
+      id: uid(`r-${eventId}-contributor`),
+      eventId,
+      name: "Contributor",
+      description: "Someone with a lane. They act on their own work.",
+      color: "#7D8F5B",
+      capabilities: ["view_event", "update_own", "comment"],
+      isOwner: false,
+      createdAt: stamp,
+    },
+    {
+      id: uid(`r-${eventId}-viewer`),
+      eventId,
+      name: "Viewer",
+      description: "A trusted observer who needs the plan but not edit rights.",
+      color: "#C08A3E",
+      capabilities: ["view_event"],
+      isOwner: false,
+      createdAt: stamp,
+    },
+  ];
+}
+
+function validateEvent(input: EventInput): string | null {
+  if (!input.title.trim()) return "Give the event a title.";
+  if (!input.startDate) return "Choose a start date.";
+  if (input.dateMode === "range") {
+    if (!input.endDate) return "Choose an end date.";
+    if (input.endDate < input.startDate) return "The end date must be on or after the start date.";
+  }
+  if (!input.allDay && input.dateMode === "single") {
+    if (!input.startTime || !input.endTime) return "Add both times, or make the event all-day.";
+    if (input.endTime <= input.startTime) return "The end time must be after the start time.";
+  }
+  return null;
+}
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<AppState | null>(null);
+  const [ready, setReady] = useState(false);
+  const [mode, setMode] = useState<"local" | "cloud">("local");
+  const [authState, setAuthState] = useState<AuthState>("loading");
+  const [authError, setAuthError] = useState("");
+  const [cloudUser, setCloudUser] = useState<User | null>(null);
+  const stateRef = useRef<AppState | null>(null);
+  const supabaseRef = useRef<SupabaseClient | null>(null);
+
+  useEffect(() => {
+    const client = getSupabaseBrowser();
+    if (!client) {
+      setMode("local");
+      setAuthState("local");
+      const seed = createSeedState();
+      stateRef.current = seed;
+      setState(seed);
+      setReady(true);
+      return;
+    }
+
+    const cloud = client;
+    supabaseRef.current = cloud;
+    setMode("cloud");
+    let active = true;
+
+    async function boot(user: User | null) {
+      if (!active) return;
+      if (!user) {
+        setCloudUser(null);
+        const seed = createSeedState();
+        stateRef.current = seed;
+        setState(seed);
+        setAuthState("unauthenticated");
+        setReady(true);
+        return;
+      }
+      try {
+        const next = await loadCloudState(cloud, user);
+        if (!active) return;
+        stateRef.current = next;
+        setState(next);
+        setCloudUser(user);
+        setAuthState("authenticated");
+        setAuthError("");
+        setReady(true);
+      } catch (error) {
+        if (!active) return;
+        const seed = createSeedState();
+        stateRef.current = seed;
+        setState(seed);
+        setAuthError(error instanceof Error ? error.message : "Could not load your cloud workspace.");
+        setAuthState("error");
+        setReady(true);
+      }
+    }
+
+    void client.auth.getSession().then(({ data }) => boot(data.session?.user ?? null));
+    const { data: subscription } = client.auth.onAuthStateChange((event, session) => {
+      if (event === "INITIAL_SESSION") return;
+      void boot(session?.user ?? null);
+    });
+
+    return () => {
+      active = false;
+      subscription.subscription.unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    stateRef.current = state;
+    if (!ready || !state || mode !== "local") return;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // Storage can be unavailable in private mode; the in-memory app still works.
+    }
+  }, [ready, state, mode]);
+
+  useEffect(() => {
+    if (mode !== "local") return;
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== STORAGE_KEY || !event.newValue) return;
+      try {
+        const parsed = JSON.parse(event.newValue) as AppState;
+        if (parsed?.version === 1) setState({ ...parsed, invitations: parsed.invitations ?? [] });
+      } catch {
+        // Ignore malformed cross-tab writes.
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [mode]);
+
+  const refreshCloud = useCallback(async () => {
+    const client = supabaseRef.current;
+    if (!client || !cloudUser) return;
+    try {
+      const next = await loadCloudState(client, cloudUser);
+      stateRef.current = next;
+      setState(next);
+      setAuthState("authenticated");
+      setAuthError("");
+    } catch (error) {
+      setAuthError(error instanceof Error ? error.message : "Could not refresh the cloud workspace.");
+      setAuthState("error");
+    }
+  }, [cloudUser]);
+
+  const set = useCallback((updater: (previous: AppState) => AppState) => {
+    const previous = stateRef.current;
+    if (!previous) return;
+    const next = updater(previous);
+    stateRef.current = next;
+    setState(next);
+  }, []);
+
+  const switchProfile = useCallback((profileId: string) => {
+    if (mode === "cloud") return;
+    set((previous) => ({ ...previous, currentProfileId: profileId }));
+  }, [set, mode]);
+
+  const resetDemo = useCallback(() => {
+    if (mode === "cloud") return;
+    const next = clone(createSeedState());
+    stateRef.current = next;
+    setState(next);
+  }, [mode]);
+
+  const signOut = useCallback(async () => {
+    await supabaseRef.current?.auth.signOut();
+    setCloudUser(null);
+    setAuthState("unauthenticated");
+    window.location.href = "/signin";
+  }, []);
+
+  const createEvent = useCallback(async (input: EventInput): Promise<Result> => {
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to create an event." };
+      const remote = await cloudCreateEvent(client, cloudUser, input);
+      if (!remote.ok) return remote;
+      await refreshCloud();
+      return remote;
+    }
+    const eventId = uid("e");
+    const stamp = nowISO();
+    set((previous) => {
+      const roles = defaultRolesForEvent(eventId);
+      const ownerRole = roles[0];
+      const event: JollimoEvent = {
+        id: eventId,
+        ownerId: previous.currentProfileId,
+        title: input.title.trim(),
+        summary: input.summary.trim(),
+        location: input.location.trim(),
+        dateMode: input.dateMode,
+        startDate: input.startDate,
+        endDate: input.dateMode === "range" ? input.endDate : input.startDate,
+        startTime: input.allDay ? "" : input.startTime,
+        endTime: input.allDay ? "" : input.endTime,
+        allDay: input.allDay,
+        timezone: input.timezone,
+        accent: input.accent,
+        status: "active",
+        createdAt: stamp,
+        updatedAt: stamp,
+      };
+      const ownerMember: EventMember = {
+        id: uid("m"),
+        eventId,
+        profileId: previous.currentProfileId,
+        roleIds: [ownerRole.id],
+        primaryRoleId: ownerRole.id,
+        status: "active",
+        joinedAt: stamp,
+      };
+      return {
+        ...previous,
+        events: [event, ...previous.events],
+        roles: [...previous.roles, ...roles],
+        members: [...previous.members, ownerMember],
+        activities: addActivityTo(previous, eventId, previous.currentProfileId, "created the event", "event"),
+      };
+    });
+    return { ok: true, id: eventId };
+  }, [set, mode, cloudUser, refreshCloud]);
+
+  const updateEvent = useCallback(async (eventId: string, input: EventInput): Promise<Result> => {
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to edit this event." };
+      const remote = await cloudUpdateEvent(client, cloudUser, eventId, input);
+      if (!remote.ok) return remote;
+      await refreshCloud();
+      return remote;
+    }
+    let result: Result = { ok: true };
+    set((previous) => {
+      const error = assertCapability(previous, eventId, "edit_event");
+      const validation = validateEvent(input);
+      if (error || validation) {
+        result = { ok: false, error: error ?? validation ?? "Could not save the event." };
+        return previous;
+      }
+      return {
+        ...previous,
+        events: previous.events.map((event) =>
+          event.id === eventId
+            ? {
+                ...event,
+                title: input.title.trim(),
+                summary: input.summary.trim(),
+                location: input.location.trim(),
+                dateMode: input.dateMode,
+                startDate: input.startDate,
+                endDate: input.dateMode === "range" ? input.endDate : input.startDate,
+                startTime: input.allDay ? "" : input.startTime,
+                endTime: input.allDay ? "" : input.endTime,
+                allDay: input.allDay,
+                timezone: input.timezone,
+                accent: input.accent,
+                updatedAt: nowISO(),
+              }
+            : event,
+        ),
+        activities: addActivityTo(previous, eventId, previous.currentProfileId, "updated the event details", "event"),
+      };
+    });
+    return result;
+  }, [set, mode, cloudUser, refreshCloud]);
+
+  const archiveEvent = useCallback(async (eventId: string): Promise<Result> => {
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to archive this event." };
+      const remote = await cloudSetEventStatus(client, cloudUser, eventId, "archived");
+      if (!remote.ok) return remote;
+      await refreshCloud();
+      return remote;
+    }
+    let result: Result = { ok: true };
+    set((previous) => {
+      const error = assertCapability(previous, eventId, "edit_event");
+      if (error) {
+        result = { ok: false, error };
+        return previous;
+      }
+      return {
+        ...previous,
+        events: previous.events.map((event) => event.id === eventId ? { ...event, status: "archived", updatedAt: nowISO() } : event),
+        activities: addActivityTo(previous, eventId, previous.currentProfileId, "archived the event", "event"),
+      };
+    });
+    return result;
+  }, [set, mode, cloudUser, refreshCloud]);
+
+  const restoreEvent = useCallback(async (eventId: string): Promise<Result> => {
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to restore this event." };
+      const remote = await cloudSetEventStatus(client, cloudUser, eventId, "active");
+      if (!remote.ok) return remote;
+      await refreshCloud();
+      return remote;
+    }
+    let result: Result = { ok: true };
+    set((previous) => {
+      const error = assertCapability(previous, eventId, "edit_event");
+      if (error) {
+        result = { ok: false, error };
+        return previous;
+      }
+      return {
+        ...previous,
+        events: previous.events.map((event) => event.id === eventId ? { ...event, status: "active", updatedAt: nowISO() } : event),
+        activities: addActivityTo(previous, eventId, previous.currentProfileId, "restored the event", "event"),
+      };
+    });
+    return result;
+  }, [set, mode, cloudUser, refreshCloud]);
+
+  const deleteEvent = useCallback(async (eventId: string): Promise<Result> => {
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to delete this event." };
+      const remote = await cloudDeleteEvent(client, cloudUser, eventId);
+      if (!remote.ok) return remote;
+      await refreshCloud();
+      return remote;
+    }
+    let result: Result = { ok: true };
+    set((previous) => {
+      const event = getEvent(previous, eventId);
+      if (!event || event.ownerId !== previous.currentProfileId) {
+        result = { ok: false, error: "Only the owner can delete this event." };
+        return previous;
+      }
+      return {
+        ...previous,
+        events: previous.events.filter((item) => item.id !== eventId),
+        roles: previous.roles.filter((role) => role.eventId !== eventId),
+        members: previous.members.filter((member) => member.eventId !== eventId),
+        responsibilities: previous.responsibilities.filter((item) => item.eventId !== eventId),
+        activities: previous.activities.filter((activity) => activity.eventId !== eventId),
+      };
+    });
+    return result;
+  }, [set, mode, cloudUser, refreshCloud]);
+
+  const addMember = useCallback(async (eventId: string, input: { name: string; email: string; roleId: string }): Promise<Result> => {
+    if (mode === "cloud") {
+      if (!cloudUser) return { ok: false, error: "Sign in to invite an organiser." };
+      const remote = await cloudInviteMember(eventId, input);
+      if (remote.ok) await refreshCloud();
+      return remote;
+    }
+    let result: Result = { ok: true };
+    set((previous) => {
+      const error = assertCapability(previous, eventId, "manage_people");
+      if (error) {
+        result = { ok: false, error };
+        return previous;
+      }
+      const eventMembers = previous.members.filter((member) => member.eventId === eventId);
+      if (eventMembers.length >= 10) {
+        result = { ok: false, error: "This event has reached its 10-organiser limit." };
+        return previous;
+      }
+      const email = input.email.trim().toLowerCase();
+      if (!email || !email.includes("@")) {
+        result = { ok: false, error: "Enter a valid email address." };
+        return previous;
+      }
+      if (!input.name.trim()) {
+        result = { ok: false, error: "Add a name for this organiser." };
+        return previous;
+      }
+      let profile = previous.profiles.find((item) => item.email.toLowerCase() === email);
+      if (profile && eventMembers.some((member) => member.profileId === profile?.id)) {
+        result = { ok: false, error: "That person is already an organiser on this event." };
+        return previous;
+      }
+      if (!profile) profile = makeProfile(input.name, email);
+      const role = previous.roles.find((item) => item.id === input.roleId && item.eventId === eventId);
+      if (!role) {
+        result = { ok: false, error: "Choose a role for this organiser." };
+        return previous;
+      }
+      const newMember: EventMember = {
+        id: uid("m"),
+        eventId,
+        profileId: profile.id,
+        roleIds: [role.id],
+        primaryRoleId: role.id,
+        status: "active",
+        joinedAt: nowISO(),
+      };
+      const next = {
+        ...previous,
+        profiles: previous.profiles.some((item) => item.id === profile?.id) ? previous.profiles : [...previous.profiles, profile],
+        members: [...previous.members, newMember],
+      };
+      return {
+        ...next,
+        activities: addActivityTo(next, eventId, previous.currentProfileId, `invited ${profile.name} as ${role.name}`, "people"),
+      };
+    });
+    return result;
+  }, [set]);
+
+  const revokeInvitation = useCallback(async (invitationId: string, eventId: string): Promise<Result> => {
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to revoke an invitation." };
+      const remote = await cloudRevokeInvitation(client, cloudUser, invitationId, eventId);
+      if (!remote.ok) return remote;
+      await refreshCloud();
+      return remote;
+    }
+    const invitation = stateRef.current?.invitations.find((item) => item.id === invitationId);
+    if (!invitation) return { ok: false, error: "Invitation not found." };
+    set((previous) => ({
+      ...previous,
+      invitations: previous.invitations.map((item) => item.id === invitationId ? { ...item, revokedAt: nowISO() } : item),
+    }));
+    return { ok: true };
+  }, [set, mode, cloudUser, refreshCloud]);
+
+  const removeMember = useCallback(async (memberId: string): Promise<Result> => {
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to remove an organiser." };
+      const target = stateRef.current?.members.find((member) => member.id === memberId);
+      if (!target) return { ok: false, error: "That organiser no longer exists." };
+      const remote = await cloudRemoveMember(client, cloudUser, memberId, target.eventId);
+      if (!remote.ok) return remote;
+      await refreshCloud();
+      return remote;
+    }
+    let result: Result = { ok: true };
+    set((previous) => {
+      const member = previous.members.find((item) => item.id === memberId);
+      if (!member) {
+        result = { ok: false, error: "That organiser no longer exists." };
+        return previous;
+      }
+      const error = assertCapability(previous, member.eventId, "manage_people");
+      if (error) {
+        result = { ok: false, error };
+        return previous;
+      }
+      const event = getEvent(previous, member.eventId);
+      if (!event) return previous;
+      if (event.ownerId === member.profileId) {
+        result = { ok: false, error: "Transfer ownership before removing the owner." };
+        return previous;
+      }
+      const open = memberOpenResponsibilities(previous, memberId);
+      if (open.length) {
+        result = { ok: false, error: `Reassign ${open.length} open ${open.length === 1 ? "responsibility" : "responsibilities"} first.` };
+        return previous;
+      }
+      const profile = previous.profiles.find((item) => item.id === member.profileId);
+      const next = {
+        ...previous,
+        members: previous.members.filter((item) => item.id !== memberId),
+      };
+      return {
+        ...next,
+        activities: addActivityTo(next, member.eventId, previous.currentProfileId, `removed ${profile?.name ?? "an organiser"}`, "people"),
+      };
+    });
+    return result;
+  }, [set, mode, cloudUser, refreshCloud]);
+
+  const updateMemberRoles = useCallback(async (memberId: string, roleIds: string[], primaryRoleId: string): Promise<Result> => {
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to change roles." };
+      const target = stateRef.current?.members.find((member) => member.id === memberId);
+      if (!target) return { ok: false, error: "That organiser no longer exists." };
+      const remote = await cloudUpdateMemberRoles(client, cloudUser, memberId, target.eventId, roleIds, primaryRoleId);
+      if (!remote.ok) return remote;
+      await refreshCloud();
+      return remote;
+    }
+    let result: Result = { ok: true };
+    set((previous) => {
+      const member = previous.members.find((item) => item.id === memberId);
+      if (!member) {
+        result = { ok: false, error: "That organiser no longer exists." };
+        return previous;
+      }
+      const error = assertCapability(previous, member.eventId, "manage_people");
+      if (error) {
+        result = { ok: false, error };
+        return previous;
+      }
+      const unique = [...new Set(roleIds)].filter((id) => previous.roles.some((role) => role.id === id && role.eventId === member.eventId));
+      if (!unique.length) {
+        result = { ok: false, error: "An organiser needs at least one role." };
+        return previous;
+      }
+      const primary = unique.includes(primaryRoleId) ? primaryRoleId : unique[0];
+      const event = getEvent(previous, member.eventId);
+      const ownerRole = previous.roles.find((role) => role.eventId === member.eventId && role.isOwner);
+      if (event && ownerRole) {
+        if (event.ownerId === member.profileId && !unique.includes(ownerRole.id)) {
+          result = { ok: false, error: "The owner must keep the Owner role." };
+          return previous;
+        }
+        if (event.ownerId !== member.profileId && unique.includes(ownerRole.id)) {
+          result = { ok: false, error: "Transfer ownership instead of assigning the Owner role." };
+          return previous;
+        }
+      }
+      const next = {
+        ...previous,
+        members: previous.members.map((item) =>
+          item.id === memberId ? { ...item, roleIds: unique, primaryRoleId: primary } : item,
+        ),
+      };
+      return {
+        ...next,
+        activities: addActivityTo(next, member.eventId, previous.currentProfileId, "updated role access", "people"),
+      };
+    });
+    return result;
+  }, [set, mode, cloudUser, refreshCloud]);
+
+  const transferOwnership = useCallback(async (eventId: string, memberId: string): Promise<Result> => {
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to transfer ownership." };
+      const remote = await cloudTransferOwnership(client, cloudUser, eventId, memberId);
+      if (!remote.ok) return remote;
+      await refreshCloud();
+      return remote;
+    }
+    let result: Result = { ok: true };
+    set((previous) => {
+      const event = getEvent(previous, eventId);
+      if (!event) {
+        result = { ok: false, error: "Event not found." };
+        return previous;
+      }
+      if (event.ownerId !== previous.currentProfileId) {
+        result = { ok: false, error: "Only the current owner can transfer ownership." };
+        return previous;
+      }
+      const target = previous.members.find((item) => item.id === memberId && item.eventId === eventId);
+      const ownerRole = previous.roles.find((role) => role.eventId === eventId && role.isOwner);
+      const oldOwner = previous.members.find((item) => item.eventId === eventId && item.profileId === event.ownerId);
+      if (!target || !ownerRole || !oldOwner) {
+        result = { ok: false, error: "That organiser cannot become owner." };
+        return previous;
+      }
+      if (target.profileId === event.ownerId) {
+        result = { ok: false, error: "They are already the owner." };
+        return previous;
+      }
+      let roles = previous.roles;
+      let coRole = roles.find((role) => role.eventId === eventId && !role.isOwner && role.name === "Co-organiser");
+      if (!coRole) {
+        coRole = {
+          id: uid(`r-${eventId}-co`),
+          eventId,
+          name: "Co-organiser",
+          description: "A trusted partner who can run the plan day to day.",
+          color: "#4F5F32",
+          capabilities: ["view_event", "edit_event", "manage_people", "manage_responsibilities", "comment", "export_event"],
+          isOwner: false,
+          createdAt: nowISO(),
+        };
+        roles = [...roles, coRole];
+      }
+      const nextMembers = previous.members.map((member) => {
+        if (member.id === target.id) {
+          return { ...member, roleIds: [...new Set([...member.roleIds, ownerRole.id])], primaryRoleId: ownerRole.id };
+        }
+        if (member.id === oldOwner.id) {
+          const remaining = member.roleIds.filter((id) => id !== ownerRole.id);
+          const withCo = remaining.length ? remaining : [coRole.id];
+          return { ...member, roleIds: withCo, primaryRoleId: withCo[0] };
+        }
+        return member.roleIds.includes(ownerRole.id)
+          ? { ...member, roleIds: member.roleIds.filter((id) => id !== ownerRole.id) }
+          : member;
+      });
+      const next = {
+        ...previous,
+        roles,
+        members: nextMembers,
+        events: previous.events.map((item) => item.id === eventId ? { ...item, ownerId: target.profileId, updatedAt: nowISO() } : item),
+      };
+      const targetProfile = previous.profiles.find((profile) => profile.id === target.profileId);
+      return {
+        ...next,
+        activities: addActivityTo(next, eventId, previous.currentProfileId, `made ${targetProfile?.name ?? "an organiser"} the owner`, "people"),
+      };
+    });
+    return result;
+  }, [set, mode, cloudUser, refreshCloud]);
+
+  const createRole = useCallback(async (eventId: string, input: RoleInput): Promise<Result> => {
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to create a role." };
+      const remote = await cloudCreateRole(client, cloudUser, eventId, input);
+      if (!remote.ok) return remote;
+      await refreshCloud();
+      return remote;
+    }
+    let result: Result = { ok: true };
+    set((previous) => {
+      const error = assertCapability(previous, eventId, "manage_roles");
+      if (error) {
+        result = { ok: false, error };
+        return previous;
+      }
+      if (previous.roles.filter((role) => role.eventId === eventId).length >= 20) {
+        result = { ok: false, error: "This event has reached its 20-role limit." };
+        return previous;
+      }
+      if (!input.name.trim()) {
+        result = { ok: false, error: "Give the role a name." };
+        return previous;
+      }
+      const newRole: EventRole = {
+        id: uid(`r-${eventId}`),
+        eventId,
+        name: input.name.trim().slice(0, 40),
+        description: input.description.trim().slice(0, 160),
+        color: input.color,
+        capabilities: [...new Set(input.capabilities.filter((capability) => capability !== "delete_event"))],
+        isOwner: false,
+        createdAt: nowISO(),
+      };
+      const next = { ...previous, roles: [...previous.roles, newRole] };
+      return {
+        ...next,
+        activities: addActivityTo(next, eventId, previous.currentProfileId, `created the ${newRole.name} role`, "role"),
+      };
+    });
+    return result;
+  }, [set, mode, cloudUser, refreshCloud]);
+
+  const updateRole = useCallback(async (roleId: string, input: RoleInput): Promise<Result> => {
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to update this role." };
+      const role = stateRef.current?.roles.find((item) => item.id === roleId);
+      if (!role) return { ok: false, error: "Role not found." };
+      const remote = await cloudUpdateRole(client, cloudUser, roleId, role.eventId, role.isOwner, input);
+      if (!remote.ok) return remote;
+      await refreshCloud();
+      return remote;
+    }
+    let result: Result = { ok: true };
+    set((previous) => {
+      const role = previous.roles.find((item) => item.id === roleId);
+      if (!role) {
+        result = { ok: false, error: "Role not found." };
+        return previous;
+      }
+      const error = assertCapability(previous, role.eventId, "manage_roles");
+      if (error) {
+        result = { ok: false, error };
+        return previous;
+      }
+      if (!input.name.trim()) {
+        result = { ok: false, error: "Give the role a name." };
+        return previous;
+      }
+      const next = {
+        ...previous,
+        roles: previous.roles.map((item) =>
+          item.id === roleId
+            ? {
+                ...item,
+                name: input.name.trim().slice(0, 40),
+                description: input.description.trim().slice(0, 160),
+                color: input.color,
+                capabilities: item.isOwner
+                  ? ALL_CAPABILITIES
+                  : [...new Set(input.capabilities.filter((capability) => capability !== "delete_event"))],
+              }
+            : item,
+        ),
+      };
+      return {
+        ...next,
+        activities: addActivityTo(next, role.eventId, previous.currentProfileId, `updated the ${input.name.trim()} role`, "role"),
+      };
+    });
+    return result;
+  }, [set, mode, cloudUser, refreshCloud]);
+
+  const deleteRole = useCallback(async (roleId: string): Promise<Result> => {
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to delete this role." };
+      const role = stateRef.current?.roles.find((item) => item.id === roleId);
+      if (!role) return { ok: false, error: "Role not found." };
+      const remote = await cloudDeleteRole(client, cloudUser, roleId, role.eventId);
+      if (!remote.ok) return remote;
+      await refreshCloud();
+      return remote;
+    }
+    let result: Result = { ok: true };
+    set((previous) => {
+      const role = previous.roles.find((item) => item.id === roleId);
+      if (!role) {
+        result = { ok: false, error: "Role not found." };
+        return previous;
+      }
+      const error = assertCapability(previous, role.eventId, "manage_roles");
+      if (error) {
+        result = { ok: false, error };
+        return previous;
+      }
+      if (role.isOwner) {
+        result = { ok: false, error: "The Owner role cannot be deleted." };
+        return previous;
+      }
+      if (previous.members.some((member) => member.roleIds.includes(roleId))) {
+        result = { ok: false, error: "Reassign this role before deleting it." };
+        return previous;
+      }
+      const next = { ...previous, roles: previous.roles.filter((item) => item.id !== roleId) };
+      return {
+        ...next,
+        activities: addActivityTo(next, role.eventId, previous.currentProfileId, `deleted the ${role.name} role`, "role"),
+      };
+    });
+    return result;
+  }, [set, mode, cloudUser, refreshCloud]);
+
+  const createResponsibility = useCallback(async (eventId: string, input: ResponsibilityInput): Promise<Result> => {
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to add a responsibility." };
+      const remote = await cloudCreateResponsibility(client, cloudUser, eventId, input);
+      if (!remote.ok) return remote;
+      await refreshCloud();
+      return remote;
+    }
+    let result: Result = { ok: true };
+    set((previous) => {
+      const error = assertCapability(previous, eventId, "manage_responsibilities");
+      if (error) {
+        result = { ok: false, error };
+        return previous;
+      }
+      if (!input.title.trim()) {
+        result = { ok: false, error: "Give the responsibility a title." };
+        return previous;
+      }
+      const assignee = previous.members.find((member) => member.id === input.assigneeMemberId && member.eventId === eventId);
+      if (!assignee) {
+        result = { ok: false, error: "Choose an organiser for this responsibility." };
+        return previous;
+      }
+      const maxOrder = Math.max(0, ...previous.responsibilities.filter((item) => item.eventId === eventId).map((item) => item.sortOrder));
+      const stamp = nowISO();
+      const responsibility: Responsibility = {
+        id: uid("t"),
+        eventId,
+        title: input.title.trim().slice(0, 120),
+        notes: input.notes.trim().slice(0, 2000),
+        assigneeMemberId: input.assigneeMemberId,
+        dueDate: input.dueDate,
+        status: input.status,
+        sortOrder: maxOrder + 1,
+        createdBy: previous.currentProfileId,
+        createdAt: stamp,
+        updatedAt: stamp,
+      };
+      const next = { ...previous, responsibilities: [...previous.responsibilities, responsibility] };
+      return {
+        ...next,
+        activities: addActivityTo(next, eventId, previous.currentProfileId, `added “${responsibility.title}”`, "responsibility"),
+      };
+    });
+    return result;
+  }, [set, mode, cloudUser, refreshCloud]);
+
+  const updateResponsibility = useCallback(async (responsibilityId: string, input: ResponsibilityInput): Promise<Result> => {
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to update this responsibility." };
+      const task = stateRef.current?.responsibilities.find((item) => item.id === responsibilityId);
+      if (!task) return { ok: false, error: "Responsibility not found." };
+      const remote = await cloudUpdateResponsibility(client, cloudUser, responsibilityId, task.eventId, input);
+      if (!remote.ok) return remote;
+      await refreshCloud();
+      return remote;
+    }
+    let result: Result = { ok: true };
+    set((previous) => {
+      const responsibility = previous.responsibilities.find((item) => item.id === responsibilityId);
+      if (!responsibility) {
+        result = { ok: false, error: "Responsibility not found." };
+        return previous;
+      }
+      if (!canUpdateResponsibility(previous, responsibility.eventId, previous.currentProfileId, responsibility.assigneeMemberId)) {
+        result = { ok: false, error: "You do not have permission to update this responsibility." };
+        return previous;
+      }
+      const canManage = hasCapability(previous, responsibility.eventId, previous.currentProfileId, "manage_responsibilities");
+      if (!canManage && input.assigneeMemberId !== responsibility.assigneeMemberId) {
+        result = { ok: false, error: "Only a manager can reassign this responsibility." };
+        return previous;
+      }
+      if (!input.title.trim()) {
+        result = { ok: false, error: "Give the responsibility a title." };
+        return previous;
+      }
+      const assignee = previous.members.find((member) => member.id === input.assigneeMemberId && member.eventId === responsibility.eventId);
+      if (!assignee) {
+        result = { ok: false, error: "Choose an active organiser." };
+        return previous;
+      }
+      const next = {
+        ...previous,
+        responsibilities: previous.responsibilities.map((item) =>
+          item.id === responsibilityId
+            ? {
+                ...item,
+                title: input.title.trim().slice(0, 120),
+                notes: input.notes.trim().slice(0, 2000),
+                assigneeMemberId: input.assigneeMemberId,
+                dueDate: input.dueDate,
+                status: input.status,
+                updatedAt: nowISO(),
+              }
+            : item,
+        ),
+      };
+      const statusChanged = input.status !== responsibility.status;
+      return {
+        ...next,
+        activities: addActivityTo(
+          next,
+          responsibility.eventId,
+          previous.currentProfileId,
+          statusChanged
+            ? `moved “${input.title.trim()}” to ${input.status === "done" ? "Done" : input.status === "doing" ? "In progress" : input.status === "blocked" ? "Blocked" : "Open"}`
+            : `updated “${input.title.trim()}”`,
+          "responsibility",
+        ),
+      };
+    });
+    return result;
+  }, [set, mode, cloudUser, refreshCloud]);
+
+  const deleteResponsibility = useCallback(async (responsibilityId: string): Promise<Result> => {
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to delete this responsibility." };
+      const task = stateRef.current?.responsibilities.find((item) => item.id === responsibilityId);
+      if (!task) return { ok: false, error: "Responsibility not found." };
+      const remote = await cloudDeleteResponsibility(client, cloudUser, responsibilityId, task.eventId);
+      if (!remote.ok) return remote;
+      await refreshCloud();
+      return remote;
+    }
+    let result: Result = { ok: true };
+    set((previous) => {
+      const responsibility = previous.responsibilities.find((item) => item.id === responsibilityId);
+      if (!responsibility) {
+        result = { ok: false, error: "Responsibility not found." };
+        return previous;
+      }
+      const error = assertCapability(previous, responsibility.eventId, "manage_responsibilities");
+      if (error) {
+        result = { ok: false, error };
+        return previous;
+      }
+      const next = { ...previous, responsibilities: previous.responsibilities.filter((item) => item.id !== responsibilityId) };
+      return {
+        ...next,
+        activities: addActivityTo(next, responsibility.eventId, previous.currentProfileId, `deleted “${responsibility.title}”`, "responsibility"),
+      };
+    });
+    return result;
+  }, [set]);
+
+  const logActivity = useCallback((eventId: string, message: string, kind: ActivityKind = "event") => {
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return;
+      void client.from("activities").insert({ event_id: eventId, actor_id: cloudUser.id, message, kind }).then(() => refreshCloud());
+      return;
+    }
+    set((previous) => ({
+      ...previous,
+      activities: addActivityTo(previous, eventId, previous.currentProfileId, message, kind),
+    }));
+  }, [set, mode, cloudUser, refreshCloud]);
+
+  useEffect(() => {
+    if (mode !== "cloud" || !cloudUser || authState !== "authenticated") return;
+    const client = supabaseRef.current;
+    if (!client) return;
+    let timer: number | undefined;
+    const refresh = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => { void refreshCloud(); }, 350);
+    };
+    let channel = client.channel("jollimo-workspace-live");
+    for (const table of ["events", "roles", "role_capabilities", "event_members", "member_roles", "responsibilities", "activities"]) {
+      channel = channel.on("postgres_changes", { event: "*", schema: "public", table }, refresh);
+    }
+    channel.subscribe();
+    return () => {
+      window.clearTimeout(timer);
+      void client.removeChannel(channel);
+    };
+  }, [mode, cloudUser, authState, refreshCloud]);
+
+  const currentProfile = useMemo(() => {
+    if (!state) return undefined;
+    return state.profiles.find((profile) => profile.id === state.currentProfileId) ?? state.profiles[0];
+  }, [state]);
+
+  if (!state || !currentProfile) {
+    return (
+      <div className="app-loading" role="status" aria-live="polite">
+        <span className="app-loading-mark" />
+        <p>Preparing your plans…</p>
+      </div>
+    );
+  }
+
+  const value: AppContextValue = {
+    state,
+    ready,
+    mode,
+    authState,
+    authError,
+    currentProfile,
+    currentEvent: (eventId) => getEvent(state, eventId),
+    switchProfile,
+    resetDemo,
+    signOut,
+    createEvent,
+    updateEvent,
+    archiveEvent,
+    restoreEvent,
+    deleteEvent,
+    addMember,
+    revokeInvitation,
+    removeMember,
+    updateMemberRoles,
+    transferOwnership,
+    createRole,
+    updateRole,
+    deleteRole,
+    createResponsibility,
+    updateResponsibility,
+    deleteResponsibility,
+    logActivity,
+  };
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+}
+
+export function useApp(): AppContextValue {
+  const context = useContext(AppContext);
+  if (!context) throw new Error("useApp must be used inside AppProvider");
+  return context;
+}
+
+export function useEvent(eventId: string): JollimoEvent | undefined {
+  const { state } = useApp();
+  return getEvent(state, eventId);
+}
+
+export function useMembers(eventId: string): EventMember[] {
+  const { state } = useApp();
+  return state.members.filter((member) => member.eventId === eventId);
+}
+
+export function useOwner(eventId: string): EventMember | undefined {
+  const { state, currentEvent } = useApp();
+  const event = currentEvent(eventId);
+  return event ? getOwnerMember(state, event) : undefined;
+}
+
+export function useMember(eventId: string): EventMember | undefined {
+  const { state, currentProfile } = useApp();
+  return getMember(state, eventId, currentProfile.id);
+}
+
+export function useRole(roleId: string): EventRole | undefined {
+  const { state } = useApp();
+  return getRole(state, roleId);
+}

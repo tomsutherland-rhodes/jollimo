@@ -1,0 +1,62 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { AppShell } from "./AppShell";
+import { SignInForm } from "./auth/SignInForm";
+import { useApp } from "@/lib/store";
+
+function Loading() {
+  return (
+    <div className="app-loading" role="status" aria-live="polite">
+      <span className="app-loading-mark" />
+      <p>Opening your workspace…</p>
+    </div>
+  );
+}
+
+function CloudLanding() {
+  const pathname = usePathname();
+  return (
+    <main className="page page-narrow">
+      <div className="auth-topbar">
+        <Link className="brand" href="/" aria-label="Jollimo home">
+          <img src="/brand/jollimo-logo.png" alt="Jollimo" width={2040} height={800} />
+        </Link>
+        <span className="tag tag-gold">Cloud account</span>
+      </div>
+      <div className="auth-shell" style={{ marginTop: 30 }}>
+        <p className="eyebrow">Jollimo account</p>
+        <h1 className="display">Your plans, <em>with you.</em></h1>
+        <p className="page-lede" style={{ marginBottom: 24 }}>
+          Sign in to open the shared workspace. Every event, role and responsibility follows your account.
+        </p>
+        <SignInForm next={pathname} />
+      </div>
+    </main>
+  );
+}
+
+export function AppGate({ children }: { children: React.ReactNode }) {
+  const { mode, authState, authError } = useApp();
+  const pathname = usePathname();
+
+  if (mode === "cloud" && authState === "loading") return <Loading />;
+  if (mode === "cloud" && authState === "error") {
+    return (
+      <main className="page page-narrow">
+        <div className="not-found">
+          <p className="eyebrow">Cloud workspace</p>
+          <h1>We couldn’t open your plans.</h1>
+          <p>{authError || "The workspace could not be loaded."}</p>
+          <Link className="btn btn-primary btn-sm" href="/signin">Try signing in again</Link>
+        </div>
+      </main>
+    );
+  }
+  if (mode === "cloud" && authState === "unauthenticated") {
+    if (pathname === "/signin" || pathname.startsWith("/invite/")) return <>{children}</>;
+    return <CloudLanding />;
+  }
+  return <AppShell>{children}</AppShell>;
+}

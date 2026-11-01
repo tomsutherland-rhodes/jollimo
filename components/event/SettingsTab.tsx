@@ -1,0 +1,120 @@
+"use client";
+
+import { Archive, Download, Pencil, RotateCcw, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useApp } from "@/lib/store";
+import { getCapabilities } from "@/lib/permissions";
+import type { JollimoEvent } from "@/lib/types";
+import { useToast } from "../ToastProvider";
+
+export function SettingsTab({
+  event,
+  onEdit,
+}: {
+  event: JollimoEvent;
+  onEdit: () => void;
+}) {
+  const { state, currentProfile, archiveEvent, restoreEvent, deleteEvent } = useApp();
+  const { notify } = useToast();
+  const router = useRouter();
+  const caps = getCapabilities(state, event.id, currentProfile.id);
+  const owner = state.profiles.find((profile) => profile.id === event.ownerId);
+
+  function exportJson() {
+    if (!caps.has("export_event")) {
+      notify("You do not have permission to export this event.", "error");
+      return;
+    }
+    const packet = {
+      exportedAt: new Date().toISOString(),
+      event,
+      roles: state.roles.filter((role) => role.eventId === event.id),
+      members: state.members
+        .filter((member) => member.eventId === event.id)
+        .map((member) => ({ ...member, profile: state.profiles.find((profile) => profile.id === member.profileId) })),
+      responsibilities: state.responsibilities.filter((item) => item.eventId === event.id),
+      activities: state.activities.filter((item) => item.eventId === event.id),
+    };
+    const blob = new Blob([JSON.stringify(packet, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${event.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "jollimo-event"}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    notify("Event exported as JSON.");
+  }
+
+  async function archive() {
+    const wasArchived = event.status === "archived";
+    if (!window.confirm(wasArchived ? "Restore this event to your plans?" : "Archive this event? It will leave the surface but stay searchable in the demo data.")) return;
+    const result = await (wasArchived ? restoreEvent(event.id) : archiveEvent(event.id));
+    if (!result.ok) notify(result.error, "error");
+    else notify(wasArchived ? "Event restored." : "Event archived.");
+  }
+
+  async function remove() {
+    if (event.ownerId !== currentProfile.id) {
+      notify("Only the owner can delete this event.", "error");
+      return;
+    }
+    const typed = window.prompt(`This deletes the event and its roles, people and responsibilities. Type “${event.title}” to confirm.`);
+    if (typed !== event.title) {
+      if (typed !== null) notify("The event title did not match. Nothing was deleted.", "error");
+      return;
+    }
+    const result = await deleteEvent(event.id);
+    if (!result.ok) {
+      notify(result.error, "error");
+      return;
+    }
+    notify("Event deleted.");
+    router.push("/");
+  }
+
+  return (
+    <div className="stack">
+      <section className="card">
+        <div className="card-head">
+          <div><p className="micro">Event settings</p><h2>The practical details.</h2></div>
+          {caps.has("edit_event") ? <button type="button" className="btn btn-outline btn-sm" onClick={onEdit}><Pencil className="icon" /> Edit event</button> : null}
+        </div>
+        <div className="settings-list">
+          <div className="settings-row"><div className="settings-copy"><strong>Date shape</strong><span>{event.dateMode === "range" ? "Date range" : "Single date"} · {event.allDay ? "All day" : `${event.startTime}–${event.endTime}`}</span></div><span className="tag">{event.timezone.replace("_", " ")}</span></div>
+          <div className="settings-row"><div className="settings-copy"><strong>Owner</strong><span>{owner?.name ?? "Unknown"} · {owner?.email ?? ""}</span></div><span className="tag tag-gold">Owner</span></div>
+          <div className="settings-row"><div className="settings-copy"><strong>Visibility</strong><span>Invite-only. Only organisers on this event can open it.</span></div><span className="tag">Private</span></div>
+        </div>
+      </section>
+
+      <section className="card">
+        <div className="card-head"><div><p className="micro">Plan &amp; billing</p><h2>Free beta.</h2></div><span className="tag tag-gold">Stripe ready</span></div>
+        <p>This local demo runs on the free beta plan. Stripe settlement is the production provider; checkout and the Billing Portal stay behind a flag until billing is switched on.</p>
+        <div className="settings-row" style={{ marginTop: 8 }}>
+          <div className="settings-copy"><strong>Payment settlement</strong><span>Stripe · account and keys are provisioned in production. Not connected to this local demo.</span></div>
+          <Link className="btn btn-outline btn-sm" href="/billing">View billing</Link>
+        </div>
+      </section>
+
+      <section className="card">
+        <div className="card-head"><div><p className="micro">Data</p><h2>Take the plan with you.</h2></div></div>
+        <p>Download the event, roles, people, responsibilities and activity as a JSON file. Email addresses are included, so keep it private.</p>
+        <button type="button" className="btn btn-outline btn-sm" style={{ marginTop: 12 }} onClick={exportJson} disabled={!caps.has("export_event")}><Download className="icon" /> Export event JSON</button>
+      </section>
+
+      <section className="card danger-zone">
+        <div className="card-head"><div><p className="micro">Danger zone</p><h2>Archive or remove.</h2></div></div>
+        <div className="settings-row">
+          <div className="settings-copy"><strong>{event.status === "archived" ? "Restore this event" : "Archive this event"}</strong><span>{event.status === "archived" ? "Bring it back to your plans." : "It leaves the surface but remains in the local data."}</span></div>
+          <button type="button" className="btn btn-outline btn-sm" onClick={archive} disabled={!caps.has("edit_event")}>{event.status === "archived" ? <RotateCcw className="icon" /> : <Archive className="icon" />} {event.status === "archived" ? "Restore" : "Archive"}</button>
+        </div>
+        <div className="settings-row">
+          <div className="settings-copy"><strong>Delete this event</strong><span>Permanent. Roles, people, responsibilities and activity go with it.</span></div>
+          <button type="button" className="btn btn-danger btn-sm" onClick={remove} disabled={event.ownerId !== currentProfile.id}><Trash2 className="icon" /> Delete</button>
+        </div>
+      </section>
+    </div>
+  );
+}
