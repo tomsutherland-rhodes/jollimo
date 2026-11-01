@@ -12,9 +12,13 @@ the whole site is one page that says so, and it is served at every address.
 
 ## Moving to another machine
 
-`SWITCHOVER.md` is the runbook for prototyping the new deployment on another machine and pushing from there.
-`KEYS.md` has the credentials half of it: what credentials exist, why you should reissue rather than copy them, the
-exact dashboard path for each, and the order to revoke things in when the old machine stops being yours.
+Three documents, for three readers:
+
+| Read | If you are |
+|---|---|
+| [`HANDOVER — for the agent on the cofounder's machine.md`](<HANDOVER — for the agent on the cofounder's machine.md>) | an AI agent executing the switchover: numbered phases, a gate at the end of each, nine rules to refuse |
+| [`SWITCHOVER.md`](SWITCHOVER.md) | a person doing it: the two shapes, the preview route, promotion, rollback |
+| [`KEYS.md`](KEYS.md) | whoever needs the credentials: what exists, why to reissue rather than copy, and the order to revoke in |
 
 ## The old app is not lost
 
