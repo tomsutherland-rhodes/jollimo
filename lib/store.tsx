@@ -254,6 +254,29 @@ function validateEvent(input: EventInput): string | null {
   return null;
 }
 
+// THE DEMO IS A DOOR, NOT A CONSOLATION PRIZE.
+//
+// With a cloud project connected, the app used to stop at a sign-in wall: no session, no workspace, and the
+// seed data sitting in memory unread. Somebody deciding whether this is worth an account should be able to
+// look at a real workspace first — and the owner of the product should be able to show it to a room without
+// waiting for an email to arrive.
+//
+// So the demo is opt-in and repeatable: it runs the local store against the seed, touches no database, and
+// keeps its plans in this browser. Signing in later still opens the real account; the demo data stays where
+// it was.
+export const DEMO_KEY = "jollimo:demo";
+
+/** Leave the sign-in wall and open the demo workspace. Used by the landing page's second button. */
+export function startDemo(): void {
+  window.localStorage.setItem(DEMO_KEY, "1");
+  window.location.assign("/");
+}
+
+/** Stop pretending, and let the cloud session take over again. */
+export function endDemo(): void {
+  window.localStorage.removeItem(DEMO_KEY);
+}
+
 export function AppProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AppState | null>(null);
   const [ready, setReady] = useState(false);
@@ -266,7 +289,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const client = getSupabaseBrowser();
-    if (!client) {
+    // Somebody who chose the demo gets the local store even when a project is connected.
+    const wantsDemo = window.localStorage.getItem(DEMO_KEY) === "1";
+    if (!client || wantsDemo) {
       setMode("local");
       setAuthState("local");
       const seed = createSeedState();

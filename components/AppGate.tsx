@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AppShell } from "./AppShell";
 import { SignInForm } from "./auth/SignInForm";
-import { useApp } from "@/lib/store";
+import { startDemo, useApp } from "@/lib/store";
 
 function Loading() {
   return (
@@ -32,6 +32,14 @@ function CloudLanding() {
           Sign in to open the shared workspace. Every event, role and responsibility follows your account.
         </p>
         <SignInForm next={pathname} />
+        <div className="auth-divider"><span>or</span></div>
+        <button type="button" className="btn btn-outline btn-block" onClick={startDemo}>
+          Look around first — no account
+        </button>
+        <p className="auth-note" style={{ marginTop: 12 }}>
+          The demo is a real workspace with sample plans. It keeps everything in this browser and touches no
+          account. Sign in whenever you want your own plans saved.
+        </p>
       </div>
     </main>
   );
