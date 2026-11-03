@@ -161,6 +161,58 @@ function uid(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 }
 
+/**
+ * A cloud workspace is made of uuids. A demo workspace is made of readable ids ("mums", "m-53cc9303").
+ *
+ * The two must never be mistaken for each other: posting a demo id to Postgres produces
+ * `invalid input syntax for type uuid`, which tells the person nothing and hides the actual fault. These
+ * helpers let the store refuse that write with a sentence instead, and stop a half-loaded cloud workspace
+ * from being edited as though it were real.
+ */
+const UUID_SHAPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function isCloudId(value: string | null | undefined): boolean {
+  return typeof value === "string" && UUID_SHAPE.test(value);
+}
+
+/** True when every id in the loaded workspace looks like a row from Postgres rather than from the seed. */
+function looksLikeCloud(state: AppState): boolean {
+  return (
+    state.events.every((event) => isCloudId(event.id)) &&
+    state.members.every((member) => isCloudId(member.id)) &&
+    state.roles.every((role) => isCloudId(role.id))
+  );
+}
+
+/**
+ * What the demo had last time, or the seed.
+ *
+ * The demo writes to this browser and is *supposed* to come back after a reload; without reading it back the
+ * reset button was the only way to see the seed, and every refresh silently discarded somebody's clicking
+ * about. Anything unreadable falls back to the seed rather than to an empty workspace.
+ */
+function readStoredState(): AppState {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return createSeedState();
+    const parsed = JSON.parse(raw) as AppState;
+    if (parsed?.version !== 1 || !Array.isArray(parsed.events) || !Array.isArray(parsed.members)) {
+      return createSeedState();
+    }
+    return { ...parsed, tasks: parsed.tasks ?? [], invitations: parsed.invitations ?? [] };
+  } catch {
+    return createSeedState();
+  }
+}
+
+/** The demo id that reached a cloud write, if any. */
+function staleDemoId(ids: (string | null | undefined)[]): string | null {
+  for (const id of ids) {
+    if (id && !isCloudId(id)) return id;
+  }
+  return null;
+}
+
 function nowISO(): string {
   return new Date().toISOString();
 }
@@ -328,9 +380,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!client) {
       setMode("local");
       setAuthState("local");
-      const seed = createSeedState();
-      stateRef.current = seed;
-      setState(seed);
+      const restoredLocal = readStoredState();
+      stateRef.current = restoredLocal;
+      setState(restoredLocal);
       setReady(true);
       return;
     }
@@ -348,9 +400,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
           setMode("local");
           setAuthState("local");
           setCloudUser(null);
-          const seed = createSeedState();
-          stateRef.current = seed;
-          setState(seed);
+          const restoredDemo = readStoredState();
+          stateRef.current = restoredDemo;
+          setState(restoredDemo);
           setReady(true);
           return;
         }
@@ -367,6 +419,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setMode("cloud");
       try {
         const next = await loadCloudState(cloud, user);
+        if (!looksLikeCloud(next)) throw new Error("Your plans came back in the wrong shape. Reload to try again.");
         if (!active) return;
         stateRef.current = next;
         setState(next);
@@ -427,6 +480,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!client || !cloudUser) return;
     try {
       const next = await loadCloudState(client, cloudUser);
+      if (!looksLikeCloud(next)) throw new Error("Your plans came back in the wrong shape. Reload to try again.");
       stateRef.current = next;
       setState(next);
       setAuthState("authenticated");
@@ -721,6 +775,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (mode === "cloud") {
       const client = supabaseRef.current;
       if (!client || !cloudUser) return { ok: false, error: "Sign in to remove an organiser." };
+      if (staleDemoId([memberId])) {
+        void refreshCloud();
+        return { ok: false, error: "That organiser came from a demo workspace, not your account. Reloading your plans — try again in a moment." };
+      }
       const target = stateRef.current?.members.find((member) => member.id === memberId);
       if (!target) return { ok: false, error: "That organiser no longer exists." };
       const remote = await cloudRemoveMember(client, cloudUser, memberId, target.eventId);
@@ -768,6 +826,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (mode === "cloud") {
       const client = supabaseRef.current;
       if (!client || !cloudUser) return { ok: false, error: "Sign in to change roles." };
+      const stale = staleDemoId([memberId, ...roleIds, primaryRoleId]);
+      if (stale) {
+        // A demo id reached a cloud write: the workspace on screen is not the one the account has. Say so,
+        // reload the real one, and let them press Save again rather than leaking a Postgres uuid error.
+        void refreshCloud();
+        return { ok: false, error: "That organiser came from a demo workspace, not your account. Reloading your plans — try again in a moment." };
+      }
       const target = stateRef.current?.members.find((member) => member.id === memberId);
       if (!target) return { ok: false, error: "That organiser no longer exists." };
       const remote = await cloudUpdateMemberRoles(client, cloudUser, memberId, target.eventId, roleIds, primaryRoleId);
