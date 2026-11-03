@@ -10,6 +10,8 @@ import type {
   Profile,
   Responsibility,
   ResponsibilityStatus,
+  Task,
+  TaskStatus,
 } from "./types";
 
 const T = "2026-10-31T08:00:00.000Z";
@@ -199,6 +201,34 @@ function activity(eventId: string, id: string, actorId: string, message: string,
   return { id, eventId, actorId, message, kind, createdAt };
 }
 
+// Tasks: the same plans, with time in them. Seeded so the day surface has something to show in demo mode.
+function slot(
+  eventId: string,
+  id: string,
+  title: string,
+  ownerMemberId: string,
+  startsAt: string,
+  endsAt: string,
+  status: TaskStatus = "planned",
+  responsibilityId: string | null = null,
+  notes = "",
+): Task {
+  return {
+    id, eventId, responsibilityId, ownerMemberId, title, notes,
+    startsAt, endsAt, kind: "plan", status,
+    createdBy: "p-maya", createdAt: T, updatedAt: T,
+  };
+}
+
+const tasks: Task[] = [
+  slot("mums", "k-mums-breakfast", "Breakfast together", "m-mums-maya", "2026-11-07T08:30:00.000Z", "2026-11-07T10:00:00.000Z", "planned", null, "The long table at the back."),
+  slot("mums", "k-mums-cake", "Collect the cake", "m-mums-jon", "2026-11-07T11:00:00.000Z", "2026-11-07T12:00:00.000Z", "planned", "t-mums-cake", "Then straight to the garden room."),
+  slot("mums", "k-mums-room", "Set the room", "m-mums-ravi", "2026-11-07T15:00:00.000Z", "2026-11-07T17:00:00.000Z", "planned", "t-mums-room", "Chairs, flowers, the photo table."),
+  slot("mums", "k-mums-photos", "Photos on the wall", "m-mums-elle", "2026-11-07T16:00:00.000Z", "2026-11-07T17:30:00.000Z", "planned", "t-mums-photos"),
+  slot("lisbon", "k-lisbon-dinner", "Dinner at the restaurant", "m-lisbon-elle", "2026-11-13T19:30:00.000Z", "2026-11-13T21:30:00.000Z", "planned", "t-lisbon-restaurant", "Six of us, under the name Jollimo."),
+  slot("lisbon", "k-lisbon-airport", "Airport to the flat", "m-lisbon-elle", "2026-11-12T14:00:00.000Z", "2026-11-12T15:30:00.000Z", "planned", null, "Two taxis, or the metro if the bags are light."),
+];
+
 const activities: Activity[] = [
   activity("mums", "a-mums-1", "p-maya", "moved “Confirm the room” to In progress", "responsibility", "2026-10-31T07:42:00.000Z"),
   activity("mums", "a-mums-2", "p-jon", "completed “Order the cake”", "responsibility", "2026-10-30T15:18:00.000Z"),
@@ -230,6 +260,7 @@ export function createSeedState(): AppState {
     roles,
     members,
     responsibilities,
+    tasks,
     invitations,
     activities,
   };

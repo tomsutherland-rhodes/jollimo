@@ -26,9 +26,11 @@ import {
   cloudCreateEvent,
   cloudCreateResponsibility,
   cloudCreateRole,
+  cloudCreateTask,
   cloudDeleteEvent,
   cloudDeleteResponsibility,
   cloudDeleteRole,
+  cloudDeleteTask,
   cloudInviteMember,
   cloudRemoveMember,
   cloudRevokeInvitation,
@@ -38,6 +40,7 @@ import {
   cloudUpdateMemberRoles,
   cloudUpdateResponsibility,
   cloudUpdateRole,
+  cloudUpdateTask,
   loadCloudState,
   type Action as CloudAction,
 } from "./cloud";
@@ -54,6 +57,8 @@ import type {
   Profile,
   Responsibility,
   ResponsibilityStatus,
+  Task,
+  TaskStatus,
 } from "./types";
 
 const STORAGE_KEY = "jollimo.app.v1";
@@ -81,6 +86,30 @@ export interface ResponsibilityInput {
   assigneeMemberId: string;
   dueDate: string;
   status: ResponsibilityStatus;
+}
+
+export interface TaskInput {
+  title: string;
+  notes: string;
+  /** Never empty: the composer defaults it to the plan owner and lets the person choose otherwise. */
+  ownerMemberId: string;
+  /** The responsibility this time was set aside for, if it came from one. */
+  responsibilityId: string;
+  startsAt: string;
+  endsAt: string;
+  kind: string;
+  status: TaskStatus;
+}
+
+/** The two rules a task must satisfy before anything else sees it. */
+function checkTaskInput(input: TaskInput): string | null {
+  if (!input.title.trim()) return "Give the task a name.";
+  if (!input.ownerMemberId) return "Choose who is on it — no task is unowned.";
+  const starts = Date.parse(input.startsAt);
+  const ends = Date.parse(input.endsAt);
+  if (Number.isNaN(starts) || Number.isNaN(ends)) return "Give the task a start and an end.";
+  if (ends <= starts) return "The end has to come after the start.";
+  return null;
 }
 
 export interface RoleInput {
@@ -117,6 +146,9 @@ interface AppContextValue {
   createResponsibility: (eventId: string, input: ResponsibilityInput) => Promise<Result>;
   updateResponsibility: (responsibilityId: string, input: ResponsibilityInput) => Promise<Result>;
   deleteResponsibility: (responsibilityId: string) => Promise<Result>;
+  createTask: (eventId: string, input: TaskInput) => Promise<Result>;
+  updateTask: (taskId: string, input: TaskInput) => Promise<Result>;
+  deleteTask: (taskId: string) => Promise<Result>;
   logActivity: (eventId: string, message: string, kind?: ActivityKind) => void;
 }
 
@@ -1145,6 +1177,160 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return result;
   }, [set]);
 
+  // -------------------------------------------------------------------------
+  // Tasks — time spent.
+  //
+  // A task is not a responsibility with a time on it: it is a piece of a day, and it can point at the
+  // responsibility it came from. The local branch below mirrors the cloud branch line for line, including the
+  // two rules the database enforces: the owner must be an active organiser of this event, and the times must be
+  // in order.
+  // -------------------------------------------------------------------------
+  const createTask = useCallback(async (eventId: string, input: TaskInput): Promise<Result> => {
+    const problem = checkTaskInput(input);
+    if (problem) return { ok: false, error: problem };
+
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to put something in the day." };
+      const remote = await cloudCreateTask(client, cloudUser, eventId, input);
+      if (!remote.ok) return remote;
+      await refreshCloud();
+      return remote;
+    }
+
+    let result: Result = { ok: true };
+    set((previous) => {
+      const error = assertCapability(previous, eventId, "manage_responsibilities");
+      if (error) {
+        result = { ok: false, error };
+        return previous;
+      }
+      const ownerOk = previous.members.some(
+        (member) => member.id === input.ownerMemberId && member.eventId === eventId && member.status === "active",
+      );
+      if (!ownerOk) {
+        result = { ok: false, error: "A task needs an active organiser from this event." };
+        return previous;
+      }
+      const stamp = nowISO();
+      const created: Task = {
+        id: uid("k"),
+        eventId,
+        responsibilityId: input.responsibilityId || null,
+        ownerMemberId: input.ownerMemberId,
+        title: input.title.trim().slice(0, 120),
+        notes: input.notes.trim().slice(0, 2000),
+        startsAt: input.startsAt,
+        endsAt: input.endsAt,
+        kind: input.kind || "plan",
+        status: input.status,
+        createdBy: previous.currentProfileId,
+        createdAt: stamp,
+        updatedAt: stamp,
+      };
+      const next = { ...previous, tasks: [...previous.tasks, created] };
+      return {
+        ...next,
+        activities: addActivityTo(next, eventId, previous.currentProfileId, `put “${created.title}” in the day`, "responsibility"),
+      };
+    });
+    return result;
+  }, [set, mode, cloudUser, refreshCloud]);
+
+  const updateTask = useCallback(async (taskId: string, input: TaskInput): Promise<Result> => {
+    const problem = checkTaskInput(input);
+    if (problem) return { ok: false, error: problem };
+
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to change this task." };
+      const existing = stateRef.current?.tasks.find((item) => item.id === taskId);
+      if (!existing) return { ok: false, error: "Task not found." };
+      const remote = await cloudUpdateTask(client, cloudUser, taskId, existing.eventId, input);
+      if (!remote.ok) return remote;
+      await refreshCloud();
+      return remote;
+    }
+
+    let result: Result = { ok: true };
+    set((previous) => {
+      const existing = previous.tasks.find((item) => item.id === taskId);
+      if (!existing) {
+        result = { ok: false, error: "Task not found." };
+        return previous;
+      }
+      const error = assertCapability(previous, existing.eventId, "manage_responsibilities");
+      if (error) {
+        result = { ok: false, error };
+        return previous;
+      }
+      const ownerOk = previous.members.some(
+        (member) => member.id === input.ownerMemberId && member.eventId === existing.eventId && member.status === "active",
+      );
+      if (!ownerOk) {
+        result = { ok: false, error: "A task needs an active organiser from this event." };
+        return previous;
+      }
+      const next = {
+        ...previous,
+        tasks: previous.tasks.map((item) =>
+          item.id === taskId
+            ? {
+                ...item,
+                responsibilityId: input.responsibilityId || null,
+                ownerMemberId: input.ownerMemberId,
+                title: input.title.trim().slice(0, 120),
+                notes: input.notes.trim().slice(0, 2000),
+                startsAt: input.startsAt,
+                endsAt: input.endsAt,
+                kind: input.kind || "plan",
+                status: input.status,
+                updatedAt: nowISO(),
+              }
+            : item,
+        ),
+      };
+      return {
+        ...next,
+        activities: addActivityTo(next, existing.eventId, previous.currentProfileId, `changed “${input.title.trim()}”`, "responsibility"),
+      };
+    });
+    return result;
+  }, [set, mode, cloudUser, refreshCloud]);
+
+  const deleteTask = useCallback(async (taskId: string): Promise<Result> => {
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to remove this task." };
+      const existing = stateRef.current?.tasks.find((item) => item.id === taskId);
+      if (!existing) return { ok: false, error: "Task not found." };
+      const remote = await cloudDeleteTask(client, cloudUser, taskId, existing.eventId);
+      if (!remote.ok) return remote;
+      await refreshCloud();
+      return remote;
+    }
+
+    let result: Result = { ok: true };
+    set((previous) => {
+      const existing = previous.tasks.find((item) => item.id === taskId);
+      if (!existing) {
+        result = { ok: false, error: "Task not found." };
+        return previous;
+      }
+      const error = assertCapability(previous, existing.eventId, "manage_responsibilities");
+      if (error) {
+        result = { ok: false, error };
+        return previous;
+      }
+      const next = { ...previous, tasks: previous.tasks.filter((item) => item.id !== taskId) };
+      return {
+        ...next,
+        activities: addActivityTo(next, existing.eventId, previous.currentProfileId, `took “${existing.title}” out of the day`, "responsibility"),
+      };
+    });
+    return result;
+  }, [set, mode, cloudUser, refreshCloud]);
+
   const logActivity = useCallback((eventId: string, message: string, kind: ActivityKind = "event") => {
     if (mode === "cloud") {
       const client = supabaseRef.current;
@@ -1219,6 +1405,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     createResponsibility,
     updateResponsibility,
     deleteResponsibility,
+    createTask,
+    updateTask,
+    deleteTask,
     logActivity,
   };
 

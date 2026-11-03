@@ -10,8 +10,10 @@ import type {
   Profile,
   Responsibility,
   ResponsibilityStatus,
+  Task,
+  TaskStatus,
 } from "./types";
-import type { EventInput, ResponsibilityInput, RoleInput } from "./store";
+import type { EventInput, ResponsibilityInput, RoleInput, TaskInput } from "./store";
 
 export type Action = { ok: true; id?: string; invited?: boolean; message?: string } | { ok: false; error: string };
 
@@ -27,13 +29,14 @@ function compactTime(value: string | null): string {
 }
 
 export async function loadCloudState(supabase: SupabaseClient, user: User): Promise<AppState> {
-  const [eventsRes, rolesRes, capsRes, membersRes, memberRolesRes, responsibilitiesRes, invitationsRes, activitiesRes, profilesRes] = await Promise.all([
+  const [eventsRes, rolesRes, capsRes, membersRes, memberRolesRes, responsibilitiesRes, tasksRes, invitationsRes, activitiesRes, profilesRes] = await Promise.all([
     supabase.from("events").select("*").order("start_date", { ascending: true }),
     supabase.from("roles").select("*"),
     supabase.from("role_capabilities").select("role_id, capability"),
     supabase.from("event_members").select("*"),
     supabase.from("member_roles").select("member_id, role_id"),
     supabase.from("responsibilities").select("*"),
+    supabase.from("tasks").select("*").order("starts_at", { ascending: true }),
     supabase.from("invitations").select("*").order("created_at", { ascending: false }),
     supabase.from("activities").select("*").order("created_at", { ascending: false }),
     supabase.from("profiles").select("*"),
@@ -131,6 +134,22 @@ export async function loadCloudState(supabase: SupabaseClient, user: User): Prom
     updatedAt: item.updated_at,
   }));
 
+  const tasks: Task[] = (tasksRes.data ?? []).map((row) => ({
+    id: row.id,
+    eventId: row.event_id,
+    responsibilityId: row.responsibility_id,
+    ownerMemberId: row.owner_member_id,
+    title: row.title,
+    notes: row.notes ?? "",
+    startsAt: row.starts_at,
+    endsAt: row.ends_at,
+    kind: row.kind ?? "plan",
+    status: row.status as TaskStatus,
+    createdBy: row.created_by,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  }));
+
   const invitations: Invitation[] = (invitationsRes.data ?? []).map((invitation) => ({
     id: invitation.id,
     eventId: invitation.event_id,
@@ -160,6 +179,7 @@ export async function loadCloudState(supabase: SupabaseClient, user: User): Prom
     roles,
     members,
     responsibilities,
+    tasks,
     invitations,
     activities,
   };
@@ -387,5 +407,75 @@ export async function cloudDeleteResponsibility(supabase: SupabaseClient, user: 
   const { error } = await supabase.from("responsibilities").delete().eq("id", responsibilityId);
   if (error) return fail(error);
   await logActivity(supabase, eventId, user.id, "deleted a responsibility", "responsibility");
+  return { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// Tasks — time spent, as opposed to the work owed in responsibilities.
+// ---------------------------------------------------------------------------
+
+export async function cloudCreateTask(
+  supabase: SupabaseClient,
+  user: User,
+  eventId: string,
+  input: TaskInput,
+): Promise<Action> {
+  const title = input.title.trim().slice(0, 120);
+  const { data, error } = await supabase
+    .from("tasks")
+    .insert({
+      event_id: eventId,
+      responsibility_id: input.responsibilityId || null,
+      owner_member_id: input.ownerMemberId,
+      title,
+      notes: input.notes.trim().slice(0, 2000),
+      starts_at: input.startsAt,
+      ends_at: input.endsAt,
+      kind: input.kind || "plan",
+      status: input.status,
+      created_by: user.id,
+    })
+    .select("id")
+    .single();
+  if (error) return fail(error);
+  await logActivity(supabase, eventId, user.id, `put “${title}” in the day`, "responsibility");
+  return { ok: true, id: data?.id };
+}
+
+export async function cloudUpdateTask(
+  supabase: SupabaseClient,
+  user: User,
+  taskId: string,
+  eventId: string,
+  input: TaskInput,
+): Promise<Action> {
+  const title = input.title.trim().slice(0, 120);
+  const { error } = await supabase
+    .from("tasks")
+    .update({
+      responsibility_id: input.responsibilityId || null,
+      owner_member_id: input.ownerMemberId,
+      title,
+      notes: input.notes.trim().slice(0, 2000),
+      starts_at: input.startsAt,
+      ends_at: input.endsAt,
+      kind: input.kind || "plan",
+      status: input.status,
+    })
+    .eq("id", taskId);
+  if (error) return fail(error);
+  await logActivity(supabase, eventId, user.id, `changed “${title}”`, "responsibility");
+  return { ok: true, id: taskId };
+}
+
+export async function cloudDeleteTask(
+  supabase: SupabaseClient,
+  user: User,
+  taskId: string,
+  eventId: string,
+): Promise<Action> {
+  const { error } = await supabase.from("tasks").delete().eq("id", taskId);
+  if (error) return fail(error);
+  await logActivity(supabase, eventId, user.id, "took something out of the day", "responsibility");
   return { ok: true };
 }

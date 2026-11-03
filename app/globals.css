@@ -639,3 +639,41 @@ p { margin: 0; }
 .pending-copy { flex: 1; min-width: 0; }
 .pending-copy strong { display: block; font-size: 10px; color: var(--olive-900); overflow: hidden; text-overflow: ellipsis; }
 .pending-copy span { display: block; font-size: 8px; color: var(--muted); margin-top: 1px; }
+
+/* --- the day surface ------------------------------------------------------ */
+/* A day is a height of hours; a task is a slice of it. Everything below is positioned from the same
+   --hour unit the component sets, so the now line, the hour rules and the blocks cannot drift apart. */
+.day-wrap { display: grid; gap: 14px; }
+.day-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.day-title { font-family: var(--font-display); font-size: 30px; line-height: 1.1; letter-spacing: -0.02em; margin: 2px 0 4px; }
+.day-nav { display: flex; align-items: center; gap: 6px; }
+.day-quick { display: flex; gap: 8px; align-items: center; }
+.day-quick .input { flex: 1; }
+.day-overlap { font-size: 13px; color: var(--terra); background: var(--terra-soft); border-radius: 8px; padding: 8px 12px; margin: 0; }
+.day-grid { position: relative; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); overflow: hidden; }
+.day-hour { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--line); }
+.day-hour span { position: absolute; top: -8px; left: 10px; padding-right: 6px; background: var(--paper); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.day-now { position: absolute; left: 0; right: 0; height: 0; border-top: 2px solid var(--terra); z-index: 3; pointer-events: none; }
+.day-now-dot { position: absolute; left: 6px; top: -5px; width: 8px; height: 8px; border-radius: 50%; background: var(--terra); }
+.day-now-label { position: absolute; right: 10px; top: -9px; font-size: 11px; font-weight: 700; color: var(--terra); background: var(--paper); padding: 0 4px; }
+.day-task { position: absolute; display: grid; gap: 2px; align-content: start; text-align: left; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--cream); box-shadow: var(--shadow-sm); cursor: pointer; overflow: hidden; z-index: 2; }
+.day-task:hover { box-shadow: var(--shadow); }
+.day-task.is-live { border-color: var(--terra); box-shadow: 0 0 0 2px var(--terra-soft); }
+.day-task.is-done { opacity: 0.6; }
+.day-task.is-colliding { border-style: dashed; border-color: var(--gold); }
+.day-task-time { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--muted); }
+.day-task-title { font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1.25; }
+.day-task-meta { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); }
+.day-task-link { color: var(--gold); font-weight: 700; }
+.day-empty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; }
+.day-form { margin-top: 4px; }
+@media (max-width: 640px) {
+  .day-title { font-size: 24px; }
+  .day-head { align-items: flex-start; }
+  .day-nav { width: 100%; justify-content: space-between; }
+}
+
+/* A short task still has to say what it is: under three quarters of an hour the block is too small for three
+   stacked lines, so time and title sit side by side and the owner steps aside. */
+.day-task.is-short { grid-auto-flow: column; align-items: center; justify-content: start; gap: 8px; padding-block: 2px; }
+.day-task.is-short .day-task-meta { display: none; }

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CalendarDays, ListChecks, Settings, Users } from "lucide-react";
+import { ArrowLeft, CalendarDays, Clock, ListChecks, Settings, Users } from "lucide-react";
 import { getMember, getEventMembers, getMemberRoles } from "@/lib/permissions";
 import { useApp } from "@/lib/store";
 import type { EventMember, EventRole, JollimoEvent, Responsibility } from "@/lib/types";
@@ -13,12 +13,13 @@ import { ResponsibilityModal } from "./ResponsibilityModal";
 import { RoleModal } from "./RoleModal";
 import { ActivityTab } from "./ActivityTab";
 import { EventHero } from "./EventHero";
+import { DayTab } from "./DayTab";
 import { OverviewTab } from "./OverviewTab";
 import { PeopleTab } from "./PeopleTab";
 import { ResponsibilitiesTab } from "./ResponsibilitiesTab";
 import { SettingsTab } from "./SettingsTab";
 
-type Tab = "overview" | "people" | "responsibilities" | "activity" | "settings";
+type Tab = "overview" | "day" | "people" | "responsibilities" | "activity" | "settings";
 
 export function EventWorkspace({ eventId }: { eventId: string }) {
   const { state, currentProfile, currentEvent } = useApp();
@@ -95,6 +96,7 @@ export function EventWorkspace({ eventId }: { eventId: string }) {
       <EventHero event={event} onInvite={() => setInviteOpen(true)} onEdit={() => setEditOpen(true)} />
       <div className="tabs" role="tablist" aria-label="Event workspace">
         <button type="button" role="tab" aria-selected={tab === "overview"} className={`tab${tab === "overview" ? " is-active" : ""}`} onClick={() => setTab("overview")}><CalendarDays className="icon" style={{ width: 12, height: 12, display: "inline", marginRight: 5 }} />Overview</button>
+        <button type="button" role="tab" aria-selected={tab === "day"} className={`tab${tab === "day" ? " is-active" : ""}`} onClick={() => setTab("day")}><Clock className="icon" style={{ width: 12, height: 12, display: "inline", marginRight: 5 }} />The day</button>
         <button type="button" role="tab" aria-selected={tab === "people"} className={`tab${tab === "people" ? " is-active" : ""}`} onClick={() => setTab("people")}><Users className="icon" style={{ width: 12, height: 12, display: "inline", marginRight: 5 }} />People &amp; roles <span className="tab-badge">{memberCount}</span></button>
         <button type="button" role="tab" aria-selected={tab === "responsibilities"} className={`tab${tab === "responsibilities" ? " is-active" : ""}`} onClick={() => setTab("responsibilities")}><ListChecks className="icon" style={{ width: 12, height: 12, display: "inline", marginRight: 5 }} />Responsibilities <span className="tab-badge">{workCount}</span></button>
         <button type="button" role="tab" aria-selected={tab === "activity"} className={`tab${tab === "activity" ? " is-active" : ""}`} onClick={() => setTab("activity")}>Activity</button>
@@ -102,6 +104,7 @@ export function EventWorkspace({ eventId }: { eventId: string }) {
       </div>
 
       {tab === "overview" ? <OverviewTab event={event} onInvite={() => setInviteOpen(true)} onEdit={() => setEditOpen(true)} onOpenPeople={() => setTab("people")} onOpenResponsibilities={() => setTab("responsibilities")} /> : null}
+      {tab === "day" ? <DayTab event={event as JollimoEvent} /> : null}
       {tab === "people" ? <PeopleTab event={event} onInvite={() => setInviteOpen(true)} onEditMember={setMemberRoles} onNewRole={openNewRole} onEditRole={openRole} /> : null}
       {tab === "responsibilities" ? <ResponsibilitiesTab event={event} onNew={openNewResponsibility} onEdit={openResponsibility} /> : null}
       {tab === "activity" ? <ActivityTab event={event} /> : null}

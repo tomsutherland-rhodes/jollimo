@@ -94,6 +94,35 @@ export interface Responsibility {
 
 export type ActivityKind = "event" | "people" | "role" | "responsibility";
 
+/**
+ * A TASK IS TIME SPENT; A RESPONSIBILITY IS WORK OWED.
+ *
+ * A responsibility has no time and does not need one ("book the room"). A task is a piece of a day: it starts,
+ * it ends, and somebody is on it. A task may come from a responsibility (responsibilityId), which is how the
+ * work owed becomes time set aside.
+ *
+ * Times are ISO instants. The event carries the timezone, so a day that gains or loses an hour is the
+ * database's problem rather than a string's.
+ */
+export type TaskStatus = "planned" | "doing" | "done" | "skipped";
+
+export interface Task {
+  id: string;
+  eventId: string;
+  responsibilityId: string | null;
+  /** Never empty: there is no such thing as an unowned task. */
+  ownerMemberId: string;
+  title: string;
+  notes: string;
+  startsAt: string;
+  endsAt: string;
+  kind: string;
+  status: TaskStatus;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface Activity {
   id: string;
   eventId: string;
@@ -111,6 +140,7 @@ export interface AppState {
   roles: EventRole[];
   members: EventMember[];
   responsibilities: Responsibility[];
+  tasks: Task[];
   invitations: Invitation[];
   activities: Activity[];
 }
@@ -120,6 +150,13 @@ export const RESPONSIBILITY_LABELS: Record<ResponsibilityStatus, string> = {
   doing: "In progress",
   done: "Done",
   blocked: "Blocked",
+};
+
+export const TASK_LABELS: Record<TaskStatus, string> = {
+  planned: "Planned",
+  doing: "Under way",
+  done: "Done",
+  skipped: "Skipped",
 };
 
 export const ACCENTS = ["#4F5F32", "#C08A3E", "#A94F33", "#7D8F5B", "#8A6A4B", "#2E3920"] as const;
