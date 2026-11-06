@@ -228,6 +228,7 @@ export function DayTab({ event }: { event: JollimoEvent }) {
   const [editing, setEditing] = useState<Task | null>(null);
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
+  const [formDay, setFormDay] = useState(day);
   const [startTime, setStartTime] = useState("09:00");
   const [endTime, setEndTime] = useState("10:00");
   const [owner, setOwner] = useState(defaultOwner);
@@ -244,6 +245,7 @@ export function DayTab({ event }: { event: JollimoEvent }) {
   function beginAdd(atMinutes?: number) {
     setEditing(null);
     setTitle("");
+    setFormDay(day);
     const start = snap(atMinutes ?? Math.max(DAY_START_HOUR * 60, nowMinutes + 30));
     setStartTime(hhmm(start));
     setEndTime(hhmm(Math.min(24 * 60, start + 60)));
@@ -258,6 +260,9 @@ export function DayTab({ event }: { event: JollimoEvent }) {
   function beginEdit(task: Task) {
     setEditing(task);
     setTitle(task.title);
+    // The task's own day, wherever that is: a task in the wrong day has to be movable, and the form is the
+    // only way to move it until dragging exists.
+    setFormDay(dayKeyOf(task.startsAt, timeZone));
     setStartTime(clockLabel(task.startsAt, timeZone));
     setEndTime(clockLabel(task.endsAt, timeZone));
     setOwner(task.ownerMemberId);
@@ -271,13 +276,16 @@ export function DayTab({ event }: { event: JollimoEvent }) {
   async function save() {
     setProblem("");
     setBusy(true);
+    // The form's own day, not the day on screen: moving a task to another day is the whole reason the field
+    // exists. An end time at or before the start means the task runs past midnight, so it ends the next day.
+    const overnight = endTime <= startTime;
     const input = {
       title,
       notes,
       ownerMemberId: owner,
       responsibilityId: linkage,
-      startsAt: zonedISO(day, startTime, timeZone),
-      endsAt: zonedISO(day, endTime, timeZone),
+      startsAt: zonedISO(formDay, startTime, timeZone),
+      endsAt: zonedISO(overnight ? shiftDay(formDay, 1) : formDay, endTime, timeZone),
       kind: "plan",
       status,
     };
@@ -288,6 +296,12 @@ export function DayTab({ event }: { event: JollimoEvent }) {
       return;
     }
     setOpen(false);
+    if (formDay !== day) {
+      // It went somewhere else: follow it, rather than letting it vanish off the screen.
+      setDay(formDay);
+      notify(`Moved to ${dayLabel(formDay, timeZone)}.`);
+      return;
+    }
     notify(editing ? "Changed." : "In the day.");
   }
 
@@ -463,6 +477,17 @@ export function DayTab({ event }: { event: JollimoEvent }) {
             <label className="field" style={{ gridColumn: "1 / -1" }}>
               <span>What is happening</span>
               <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Breakfast at the market" autoFocus />
+            </label>
+            <label className="field">
+              <span>Day</span>
+              <input
+                className="input"
+                type="date"
+                value={formDay}
+                min={event.startDate}
+                max={event.endDate || event.startDate}
+                onChange={(e) => setFormDay(e.target.value)}
+              />
             </label>
             <label className="field">
               <span>Starts</span>
