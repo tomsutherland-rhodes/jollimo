@@ -41,6 +41,15 @@ export function ResponsibilityModal({
   async function submit(formEvent: React.FormEvent) {
     formEvent.preventDefault();
     setError("");
+    // Say what is missing. A submit that does nothing at all reads as a broken button, and people press it again.
+    if (!title.trim()) {
+      setError("Give it a title — one outcome, in a few words.");
+      return;
+    }
+    if (!assignee) {
+      setError("Choose who is on it. Every responsibility has one owner.");
+      return;
+    }
     const input = { title, notes, assigneeMemberId: assignee, dueDate, status };
     const result = await (responsibility ? updateResponsibility(responsibility.id, input) : createResponsibility(event.id, input));
     if (!result.ok) {

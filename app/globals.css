@@ -703,3 +703,28 @@ a.cal-chip { text-decoration: none; color: inherit; display: flex; }
 .delete-confirm { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
 .delete-confirm-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
 .delete-confirm-row .input { flex: 1 1 240px; }
+
+/* THE PHONE GETS THE WHOLE WEEK.
+ *
+ * At 390px the seven day columns were squeezed to ~50px each; the chips' content pushed the row wider than the
+ * card, and the card hid the overflow — so Friday, Saturday and Sunday simply were not there, with no scrollbar
+ * and no hint that anything was missing. Half the week, silently gone.
+ *
+ * The week now has a readable minimum width and the surface scrolls horizontally, which is what every calendar on
+ * a phone does. The same treatment for the event tabs (707px of tabs in a 362px bar, so Activity and Settings were
+ * unreachable), and the primary navigation stops being pushed off the header by wrapping instead.
+ */
+.cal-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.cal-dow, .cal-week { min-width: 672px; }
+
+@media (max-width: 860px) {
+  .topbar-inner { flex-wrap: wrap; gap: 10px; padding: 0 16px 8px; }
+  /* An earlier rule hid this entirely on small screens, which is how "Plans" and "List" disappeared on a phone. */
+  .topnav { display: flex; order: 3; width: 100%; margin-left: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .top-actions { margin-left: auto; }
+  .tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+  .page { padding: 28px 16px 64px; }
+  /* A hair of shadow on the right edge is the hint that the surface scrolls; without it a clipped week looks
+     like a design choice rather than something to swipe. */
+  .cal-wrap { box-shadow: inset -14px 0 12px -12px rgba(35, 40, 28, 0.18); }
+}

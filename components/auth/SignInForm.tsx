@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Mail } from "lucide-react";
 import { getSupabaseBrowser } from "@/lib/supabase/client";
@@ -19,9 +20,10 @@ export function SignInForm({ next, withGoogle = false }: { next: string; withGoo
   const [intent, setIntent] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [busy, setBusy] = useState<null | "password" | "link">(null);
+  const [busy, setBusy] = useState<null | "password" | "link" | "resend">(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [awaitingConfirm, setAwaitingConfirm] = useState("");
   const [linkSent, setLinkSent] = useState(false);
 
   /** Supabase's messages are for developers; these say what the person can do about it. */
@@ -65,7 +67,8 @@ export function SignInForm({ next, withGoogle = false }: { next: string; withGoo
       // With email confirmation on, Supabase returns a user and no session: say what to do rather than
       // pretending it worked.
       if (!data.session) {
-        setNotice("Account created. Confirm it from the email we sent, then sign in here.");
+        setAwaitingConfirm(email.trim());
+        setNotice("Account created. Open the confirmation email, then sign in here.");
         return;
       }
     } else {
@@ -78,6 +81,23 @@ export function SignInForm({ next, withGoogle = false }: { next: string; withGoo
     }
     router.replace(next);
     router.refresh();
+  }
+
+// The confirmation email is the only way in, so it has to be requestable again. An account whose email never
+  // arrived was previously unrecoverable: no resend, no reset, no route at all.
+  async function resendConfirmation() {
+    setError("");
+    setNotice("");
+    const supabase = getSupabaseBrowser();
+    if (!supabase || !awaitingConfirm) return;
+    setBusy("resend");
+    const { error: resendError } = await supabase.auth.resend({
+      type: "signup",
+      email: awaitingConfirm,
+      options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
+    });
+    setBusy(null);
+    setNotice(resendError ? `Could not send it again: ${resendError.message}` : `Sent again to ${awaitingConfirm}. It can take a minute to arrive.`);
   }
 
   async function magicLink() {
@@ -174,9 +194,19 @@ export function SignInForm({ next, withGoogle = false }: { next: string; withGoo
             required
           />
         </label>
+        {intent === "signin" ? (
+          <p className="auth-note" style={{ marginTop: -4 }}>
+            <Link href="/reset">Forgot your password?</Link>
+          </p>
+        ) : null}
         <button type="submit" className="btn btn-primary" disabled={busy !== null}>
           {busy === "password" ? "One moment…" : intent === "signup" ? "Create account" : "Sign in"}
         </button>
+        {awaitingConfirm ? (
+          <button type="button" className="btn btn-outline btn-sm" onClick={resendConfirmation} disabled={busy !== null}>
+            <Mail className="icon" /> {busy === "resend" ? "Sending…" : "Send the confirmation email again"}
+          </button>
+        ) : null}
       </form>
 
       <p className="auth-note" style={{ marginTop: 12 }}>

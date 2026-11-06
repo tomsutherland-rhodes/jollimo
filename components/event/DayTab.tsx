@@ -159,7 +159,14 @@ export function DayTab({ event }: { event: JollimoEvent }) {
   const defaultOwner = ownerMember?.id ?? myMember?.id ?? "";
 
   const timeZone = event.timezone || "Europe/London";
-  const [day, setDay] = useState(() => todayKey(timeZone));
+// Open on the day that matters: today if the plan covers today, otherwise the plan's first day. It used to open
+  // on today always, so a plan for next Saturday greeted its owner with Friday, an empty timeline and "nothing in
+  // it yet" — which reads as a broken page rather than a date choice.
+  const [day, setDay] = useState(() => {
+    const today = todayKey(timeZone);
+    const last = event.endDate || event.startDate;
+    return today >= event.startDate && today <= last ? today : event.startDate;
+  });
   const [nowMinutes, setNowMinutes] = useState(() => {
     const p = zoneParts(new Date(), timeZone);
     return p.hour * 60 + p.minute;
