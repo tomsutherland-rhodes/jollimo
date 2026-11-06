@@ -372,6 +372,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [authError, setAuthError] = useState("");
   const [cloudUser, setCloudUser] = useState<User | null>(null);
   const stateRef = useRef<AppState | null>(null);
+  const mismatchRetry = useRef(false);
   const supabaseRef = useRef<SupabaseClient | null>(null);
 
   useEffect(() => {
@@ -453,26 +454,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // A MIXED WORKSPACE MUST NOT BE USABLE AT ALL.
-  //
-  // Twice now a cloud write has been issued carrying a demo id — a modal opened while the demo was on screen and
-  // submitted after the account arrived — and Postgres answered `invalid input syntax for type uuid`, which tells
-  // the person nothing and hides the real fault.
-  //
-  // Guarding each write path one at a time is how this comes back a third time. Instead: if the workspace is a
-  // cloud one but does not look like one, the app stops and says so. The error page unmounts every tab and modal,
-  // so there is no form left to submit from.
-  //
-  // ONLY WHILE SIGNED IN. Signed out, the store parks the demo seed in state behind the sign-in wall — so a guard
-  // that ignored the session turned every signed-out visit into "we couldn't open your plans", which is the exact
-  // opposite of helpful. The fault is a *signed-in* workspace holding demo rows, not a seed doing its job.
-  useEffect(() => {
-    if (mode !== "cloud" || authState !== "authenticated" || !state) return;
-    if (looksLikeCloud(state)) return;
-    setAuthError("This workspace was showing a demo, not your account. Reload to open your own plans.");
-    setAuthState("error");
-  }, [mode, authState, state]);
-
   useEffect(() => {
     stateRef.current = state;
     if (!ready || !state || mode !== "local") return;
@@ -513,6 +494,35 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setAuthState("error");
     }
   }, [cloudUser]);
+
+  // A MIXED WORKSPACE MUST NOT BE USABLE — AND MUST NOT BE ACCUSED TOO SOON.
+  //
+  // Twice a cloud write has gone out carrying a demo id — a modal opened while the demo was on screen and
+  // submitted after the account arrived — and Postgres answered `invalid input syntax for type uuid`, which tells
+  // the person nothing and hides the real fault. So a signed-in workspace holding demo rows is refused outright.
+  //
+  // Two things that guard got wrong at first, both found by somebody hitting them:
+  //
+  //   * it ran while signed OUT, where the store deliberately parks the demo seed behind the sign-in wall — so
+  //     every signed-out visit became "we couldn't open your plans". The fault is a signed-in workspace.
+  //   * it treated a *moment* as a state. When a session arrives, mode flips to cloud before the cloud rows have
+  //     landed, so for one render the workspace looks mixed while the load is still in flight. The honest answer
+  //     to that is to fetch again, not to accuse somebody's data — so the first mismatch reloads the workspace,
+  //     and only a mismatch that survives the reload is an error worth showing.
+  useEffect(() => {
+    if (mode !== "cloud" || authState !== "authenticated" || !state) return;
+    if (looksLikeCloud(state)) {
+      mismatchRetry.current = false;
+      return;
+    }
+    if (!mismatchRetry.current) {
+      mismatchRetry.current = true;
+      void refreshCloud();
+      return;
+    }
+    setAuthError("This workspace was showing a demo, not your account. Reload to open your own plans.");
+    setAuthState("error");
+  }, [mode, authState, state, refreshCloud]);
 
   const set = useCallback((updater: (previous: AppState) => AppState) => {
     const previous = stateRef.current;
