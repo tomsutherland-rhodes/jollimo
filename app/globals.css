@@ -698,3 +698,8 @@ a.cal-chip { text-decoration: none; color: inherit; display: flex; }
 .all-plans-title:hover { text-decoration: underline; }
 .all-plans-sub { display: block; color: var(--muted); font-size: 13.5px; line-height: 1.45; margin-top: 2px; }
 .all-plans-table .avatar-row { margin-bottom: 3px; }
+
+/* --- the delete confirmation ---------------------------------------------- */
+.delete-confirm { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
+.delete-confirm-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.delete-confirm-row .input { flex: 1 1 240px; }

@@ -10,6 +10,10 @@ import { getCapabilities } from "@/lib/permissions";
 import type { JollimoEvent } from "@/lib/types";
 import { useToast } from "../ToastProvider";
 
+function normalise(value: string): string {
+  return value.toLowerCase().replace(/[‘`'"]/g, "").replace(/\s+/g, " ").trim();
+}
+
 export function SettingsTab({
   event,
   onEdit,
@@ -20,6 +24,8 @@ export function SettingsTab({
   const { state, currentProfile, archiveEvent, restoreEvent, deleteEvent, updateEventSlug } = useApp();
   const [address, setAddress] = useState(event.slug || slugify(event.title));
   const [savingAddress, setSavingAddress] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [typed, setTyped] = useState("");
   const { notify } = useToast();
   const router = useRouter();
   const caps = getCapabilities(state, event.id, currentProfile.id);
@@ -65,11 +71,7 @@ export function SettingsTab({
       notify("Only the owner can delete this event.", "error");
       return;
     }
-    const typed = window.prompt(`This deletes the event and its roles, people and responsibilities. Type “${event.title}” to confirm.`);
-    if (typed !== event.title) {
-      if (typed !== null) notify("The event title did not match. Nothing was deleted.", "error");
-      return;
-    }
+    // No prompt here: the page asked already, and asked in a way that can actually be answered.
     const result = await deleteEvent(event.id);
     if (!result.ok) {
       notify(result.error, "error");
@@ -176,9 +178,59 @@ export function SettingsTab({
           <button type="button" className="btn btn-outline btn-sm" onClick={archive} disabled={!caps.has("edit_event")}>{event.status === "archived" ? <RotateCcw className="icon" /> : <Archive className="icon" />} {event.status === "archived" ? "Restore" : "Archive"}</button>
         </div>
         <div className="settings-row">
-          <div className="settings-copy"><strong>Delete this event</strong><span>Permanent. Roles, people, responsibilities and activity go with it.</span></div>
-          <button type="button" className="btn btn-danger btn-sm" onClick={remove} disabled={event.ownerId !== currentProfile.id}><Trash2 className="icon" /> Delete</button>
+          <div className="settings-copy">
+            <strong>Delete this event</strong>
+            <span>
+              {event.ownerId === currentProfile.id
+                ? "Permanent. Roles, people, responsibilities and activity go with it."
+                : `Only the owner can delete this plan. ${owner?.name ?? "The owner"} owns it.`}
+            </span>
+          </div>
+          <button
+            type="button"
+            className="btn btn-danger btn-sm"
+            onClick={() => { setConfirming(true); setTyped(""); }}
+            disabled={event.ownerId !== currentProfile.id || confirming}
+          >
+            <Trash2 className="icon" /> Delete
+          </button>
         </div>
+
+        {/* A WINDOW PROMPT WAS THE WRONG DOOR.
+            Deleting asked for the exact title in a browser prompt, and the exact title contains a typographic
+            apostrophe: "Mum’s 70th" cannot be typed on most keyboards, so the check could never be satisfied.
+            A blocked prompt returns nothing at all, and either way the button looked broken rather than careful.
+            This asks in the page, ignores case, spacing and which apostrophe somebody used, and says what is
+            about to happen before it happens. */}
+        {confirming ? (
+          <div className="delete-confirm">
+            <p className="micro">Type the plan’s name to confirm</p>
+            <div className="delete-confirm-row">
+              <input
+                className="input"
+                value={typed}
+                onChange={(e) => setTyped(e.target.value)}
+                placeholder={event.title}
+                aria-label={`Type ${event.title} to confirm deletion`}
+                autoFocus
+              />
+              <button
+                type="button"
+                className="btn btn-danger btn-sm"
+                disabled={normalise(typed) !== normalise(event.title)}
+                onClick={async () => {
+                  setConfirming(false);
+                  await remove();
+                }}
+              >
+                Delete for ever
+              </button>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setConfirming(false)}>
+                Keep it
+              </button>
+            </div>
+          </div>
+        ) : null}
       </section>
     </div>
   );
