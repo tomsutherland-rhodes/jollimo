@@ -31,20 +31,25 @@ import {
   cloudDeleteEvent,
   cloudDeleteResponsibility,
   cloudDeleteRole,
+  cloudCreateGuest,
+  cloudDeleteGuest,
   cloudDeleteTask,
   cloudInviteMember,
   cloudRemoveMember,
   cloudRevokeInvitation,
+  cloudSetEventPublic,
   cloudSetEventStatus,
   cloudTransferOwnership,
   cloudUpdateEvent,
   cloudUpdateEventSlug,
+  cloudUpdateGuest,
   cloudUpdateMemberRoles,
   cloudUpdateResponsibility,
   cloudUpdateRole,
   cloudUpdateTask,
   loadCloudState,
   type Action as CloudAction,
+  type GuestInput,
 } from "./cloud";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import type {
@@ -55,6 +60,7 @@ import type {
   DateMode,
   EventMember,
   EventRole,
+  Guest,
   JollimoEvent,
   Profile,
   Responsibility,
@@ -135,6 +141,10 @@ interface AppContextValue {
   createEvent: (input: EventInput) => Promise<Result>;
   updateEvent: (eventId: string, input: EventInput) => Promise<Result>;
   updateEventSlug: (eventId: string, slug: string) => Promise<Result>;
+setEventPublic: (eventId: string, publicRead: boolean) => Promise<Result>;
+  createGuest: (eventId: string, input: GuestInput) => Promise<Result>;
+  updateGuest: (guestId: string, patch: Partial<GuestInput>) => Promise<Result>;
+  deleteGuest: (guestId: string) => Promise<Result>;
   archiveEvent: (eventId: string) => Promise<Result>;
   restoreEvent: (eventId: string) => Promise<Result>;
   deleteEvent: (eventId: string) => Promise<Result>;
@@ -590,6 +600,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         timezone: input.timezone,
         accent: input.accent,
         status: "active",
+        publicRead: false,
         createdAt: stamp,
         updatedAt: stamp,
       };
@@ -1339,6 +1350,144 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [set, mode, cloudUser, refreshCloud]);
 
   // -------------------------------------------------------------------------
+  // Guests — the people the plan is for.
+  //
+  // Not members: no profile, no access, no ten-organiser cap. A dinner for thirty has thirty guests and three
+  // organisers, and the two lists must not be the same list.
+  // -------------------------------------------------------------------------
+  const createGuest = useCallback(async (eventId: string, input: GuestInput): Promise<Result> => {
+    if (!input.name.trim()) return { ok: false, error: "Every guest needs a name." };
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to add a guest." };
+      const remote = await cloudCreateGuest(client, cloudUser, eventId, input);
+      if (!remote.ok) return remote;
+      await refreshCloud();
+      return remote;
+    }
+    let result: Result = { ok: true };
+    set((previous) => {
+      const error = assertCapability(previous, eventId, "manage_people");
+      if (error) {
+        result = { ok: false, error };
+        return previous;
+      }
+      const stamp = nowISO();
+      const guest: Guest = {
+        id: uid("g"),
+        eventId,
+        name: input.name.trim(),
+        email: input.email?.trim() ?? "",
+        status: input.status,
+        partySize: input.partySize,
+        dietary: input.dietary?.trim() ?? "",
+        notes: input.notes?.trim() ?? "",
+        createdAt: stamp,
+        updatedAt: stamp,
+      };
+      const next = { ...previous, guests: [...previous.guests, guest] };
+      return {
+        ...next,
+        activities: addActivityTo(next, eventId, previous.currentProfileId, `added ${guest.name} to the guest list`, "people"),
+      };
+    });
+    return result;
+  }, [set, mode, cloudUser, refreshCloud]);
+
+  const updateGuest = useCallback(async (guestId: string, patch: Partial<GuestInput>): Promise<Result> => {
+    const existing = stateRef.current?.guests.find((item) => item.id === guestId);
+    if (!existing) return { ok: false, error: "That guest is no longer on the list." };
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to change the guest list." };
+      const remote = await cloudUpdateGuest(client, cloudUser, guestId, existing.eventId, patch);
+      if (!remote.ok) return remote;
+      await refreshCloud();
+      return remote;
+    }
+    let result: Result = { ok: true };
+    set((previous) => {
+      const error = assertCapability(previous, existing.eventId, "manage_people");
+      if (error) {
+        result = { ok: false, error };
+        return previous;
+      }
+      return {
+        ...previous,
+        guests: previous.guests.map((item) =>
+          item.id === guestId
+            ? { ...item, ...patch, name: patch.name !== undefined ? patch.name.trim() : item.name, updatedAt: nowISO() }
+            : item,
+        ),
+      };
+    });
+    return result;
+  }, [set, mode, cloudUser, refreshCloud]);
+
+  const deleteGuest = useCallback(async (guestId: string): Promise<Result> => {
+    const existing = stateRef.current?.guests.find((item) => item.id === guestId);
+    if (!existing) return { ok: true };
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to change the guest list." };
+      const remote = await cloudDeleteGuest(client, cloudUser, guestId, existing.eventId);
+      if (!remote.ok) return remote;
+      await refreshCloud();
+      return remote;
+    }
+    let result: Result = { ok: true };
+    set((previous) => {
+      const error = assertCapability(previous, existing.eventId, "manage_people");
+      if (error) {
+        result = { ok: false, error };
+        return previous;
+      }
+      return { ...previous, guests: previous.guests.filter((item) => item.id !== guestId) };
+    });
+    return result;
+  }, [set, mode, cloudUser, refreshCloud]);
+
+  /**
+   * SHARE A PLAN BY LINK, READ-ONLY.
+   *
+   * The loop this product exists for: send the plan to the people in it and let them see it without an account.
+   * What they see is a projection built in the database — no emails, no ids, no activity log — and only while the
+   * plan is marked public.
+   */
+  const setEventPublic = useCallback(async (eventId: string, publicRead: boolean): Promise<Result> => {
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to change sharing." };
+      const remote = await cloudSetEventPublic(client, cloudUser, eventId, publicRead);
+      if (!remote.ok) return remote;
+      await refreshCloud();
+      return remote;
+    }
+    let result: Result = { ok: true };
+    set((previous) => {
+      const error = assertCapability(previous, eventId, "edit_event");
+      if (error) {
+        result = { ok: false, error };
+        return previous;
+      }
+      const next = {
+        ...previous,
+        events: previous.events.map((item) => (item.id === eventId ? { ...item, publicRead, updatedAt: nowISO() } : item)),
+      };
+      return {
+        ...next,
+        activities: addActivityTo(
+          next,
+          eventId,
+          previous.currentProfileId,
+          publicRead ? "made the plan viewable by link" : "stopped sharing the plan by link",
+          "event",
+        ),
+      };
+    });
+    return result;
+  }, [set, mode, cloudUser, refreshCloud]);
+  // -------------------------------------------------------------------------
   // Tasks — time spent.
   //
   // A task is not a responsibility with a time on it: it is a piece of a day, and it can point at the
@@ -1553,6 +1702,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     createEvent,
     updateEvent,
     updateEventSlug,
+    setEventPublic,
+    createGuest,
+    updateGuest,
+    deleteGuest,
     archiveEvent,
     restoreEvent,
     deleteEvent,

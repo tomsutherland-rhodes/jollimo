@@ -12,6 +12,8 @@ import type {
   ResponsibilityStatus,
   Task,
   TaskStatus,
+  Guest,
+  GuestStatus,
 } from "./types";
 import type { EventInput, ResponsibilityInput, RoleInput, TaskInput } from "./store";
 
@@ -29,7 +31,7 @@ function compactTime(value: string | null): string {
 }
 
 export async function loadCloudState(supabase: SupabaseClient, user: User): Promise<AppState> {
-  const [eventsRes, rolesRes, capsRes, membersRes, memberRolesRes, responsibilitiesRes, tasksRes, invitationsRes, activitiesRes, profilesRes] = await Promise.all([
+  const [eventsRes, rolesRes, capsRes, membersRes, memberRolesRes, responsibilitiesRes, tasksRes, guestsRes, invitationsRes, activitiesRes, profilesRes] = await Promise.all([
     supabase.from("events").select("*").order("start_date", { ascending: true }),
     supabase.from("roles").select("*"),
     supabase.from("role_capabilities").select("role_id, capability"),
@@ -37,12 +39,13 @@ export async function loadCloudState(supabase: SupabaseClient, user: User): Prom
     supabase.from("member_roles").select("member_id, role_id"),
     supabase.from("responsibilities").select("*"),
     supabase.from("tasks").select("*").order("starts_at", { ascending: true }),
+    supabase.from("guests").select("*").order("created_at", { ascending: true }),
     supabase.from("invitations").select("*").order("created_at", { ascending: false }),
     supabase.from("activities").select("*").order("created_at", { ascending: false }),
     supabase.from("profiles").select("*"),
   ]);
 
-  const firstError = [eventsRes.error, rolesRes.error, capsRes.error, membersRes.error, memberRolesRes.error, responsibilitiesRes.error, invitationsRes.error, activitiesRes.error, profilesRes.error].find(Boolean);
+  const firstError = [eventsRes.error, rolesRes.error, capsRes.error, membersRes.error, memberRolesRes.error, responsibilitiesRes.error, guestsRes.error, invitationsRes.error, activitiesRes.error, profilesRes.error].find(Boolean);
   if (firstError) throw new Error(firstError.message);
 
   const capabilitiesByRole = new Map<string, Capability[]>();
@@ -96,6 +99,7 @@ export async function loadCloudState(supabase: SupabaseClient, user: User): Prom
     timezone: event.timezone,
     accent: event.accent || "#4F5F32",
     status: event.status,
+    publicRead: Boolean(event.public_read),
     createdAt: event.created_at,
     updatedAt: event.updated_at,
   }));
@@ -151,6 +155,19 @@ export async function loadCloudState(supabase: SupabaseClient, user: User): Prom
     updatedAt: row.updated_at,
   }));
 
+const guests: Guest[] = (guestsRes.data ?? []).map((row) => ({
+    id: row.id,
+    eventId: row.event_id,
+    name: row.name,
+    email: row.email ?? "",
+    status: row.status as GuestStatus,
+    partySize: row.party_size,
+    dietary: row.dietary ?? "",
+    notes: row.notes ?? "",
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  }));
+
   const invitations: Invitation[] = (invitationsRes.data ?? []).map((invitation) => ({
     id: invitation.id,
     eventId: invitation.event_id,
@@ -181,6 +198,7 @@ export async function loadCloudState(supabase: SupabaseClient, user: User): Prom
     members,
     responsibilities,
     tasks,
+    guests,
     invitations,
     activities,
   };
@@ -528,5 +546,96 @@ export async function cloudUpdateEventSlug(
     return fail(error);
   }
   await logActivity(supabase, eventId, user.id, `changed the address to /e/${slug}`, "event");
+  return { ok: true };
+}
+
+/** Mark a plan viewable by anybody with the link, or stop that. */
+export async function cloudSetEventPublic(
+  supabase: SupabaseClient,
+  user: User,
+  eventId: string,
+  publicRead: boolean,
+): Promise<Action> {
+  const { error } = await supabase.from("events").update({ public_read: publicRead }).eq("id", eventId);
+  if (error) return fail(error);
+  await logActivity(
+    supabase,
+    eventId,
+    user.id,
+    publicRead ? "made the plan viewable by link" : "stopped sharing the plan by link",
+    "event",
+  );
+  return { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// Guests — the people the plan is for, who never sign in.
+// ---------------------------------------------------------------------------
+
+export interface GuestInput {
+  name: string;
+  email?: string;
+  status: GuestStatus;
+  partySize: number;
+  dietary?: string;
+  notes?: string;
+}
+
+export async function cloudCreateGuest(
+  supabase: SupabaseClient,
+  user: User,
+  eventId: string,
+  input: GuestInput,
+): Promise<Action> {
+  const { data, error } = await supabase
+    .from("guests")
+    .insert({
+      event_id: eventId,
+      name: input.name.trim(),
+      email: input.email?.trim() || null,
+      status: input.status,
+      party_size: input.partySize,
+      dietary: input.dietary?.trim() || null,
+      notes: input.notes?.trim() || null,
+      created_by: user.id,
+    })
+    .select("id")
+    .single();
+  if (error) return fail(error);
+  await logActivity(supabase, eventId, user.id, `added ${input.name.trim()} to the guest list`, "people");
+  return { ok: true, id: data.id };
+}
+
+export async function cloudUpdateGuest(
+  supabase: SupabaseClient,
+  user: User,
+  guestId: string,
+  eventId: string,
+  input: Partial<GuestInput>,
+): Promise<Action> {
+  const patch: Record<string, unknown> = {};
+  if (input.name !== undefined) patch.name = input.name.trim();
+  if (input.email !== undefined) patch.email = input.email.trim() || null;
+  if (input.status !== undefined) patch.status = input.status;
+  if (input.partySize !== undefined) patch.party_size = input.partySize;
+  if (input.dietary !== undefined) patch.dietary = input.dietary.trim() || null;
+  if (input.notes !== undefined) patch.notes = input.notes.trim() || null;
+  const { error } = await supabase.from("guests").update(patch).eq("id", guestId);
+  if (error) return fail(error);
+  if (input.status) {
+    await logActivity(supabase, eventId, user.id, `marked a guest as ${input.status}`, "people");
+  }
+  return { ok: true };
+}
+
+export async function cloudDeleteGuest(
+  supabase: SupabaseClient,
+  user: User,
+  guestId: string,
+  eventId: string,
+): Promise<Action> {
+  const { error } = await supabase.from("guests").delete().eq("id", guestId);
+  if (error) return fail(error);
+  await logActivity(supabase, eventId, user.id, "removed a guest", "people");
   return { ok: true };
 }

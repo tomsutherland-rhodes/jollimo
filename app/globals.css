@@ -728,3 +728,68 @@ a.cal-chip { text-decoration: none; color: inherit; display: flex; }
      like a design choice rather than something to swipe. */
   .cal-wrap { box-shadow: inset -14px 0 12px -12px rgba(35, 40, 28, 0.18); }
 }
+
+/* --- the front door ------------------------------------------------------- */
+.page-wide { max-width: 1180px; }
+.landing-hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; margin: 26px 0 56px; }
+.landing-hero .display { font-size: clamp(44px, 6vw, 74px); line-height: .98; margin: 6px 0 18px; }
+.landing-lede { font-size: 19px; line-height: 1.55; color: var(--muted); max-width: 46ch; margin: 0; }
+.landing-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+.landing-art { border: 1px solid var(--line); border-radius: 16px; background: var(--paper); padding: 18px; box-shadow: 0 24px 60px -40px rgba(35,40,28,.5); }
+.landing-art-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.landing-art-title { font-family: var(--font-display); font-size: 24px; }
+.landing-art-row { display: grid; grid-template-columns: 62px 1fr auto; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px dashed var(--line); }
+.landing-art-day { font-size: 12.5px; font-weight: 800; letter-spacing: .08em; color: var(--muted); }
+.landing-art-pill { border-radius: 6px; padding: 5px 9px; font-size: 14px; font-weight: 700; background: var(--olive-100); color: var(--olive-900); border-left: 3px solid var(--olive-600); }
+.landing-art-pill.is-gold { background: #f6ecd8; border-left-color: #c08a3e; }
+.landing-art-pill.is-terra { background: #f7e3da; border-left-color: #b4573a; }
+.landing-art-who { font-size: 13px; color: var(--muted); }
+.landing-art-foot { display: flex; align-items: center; gap: 7px; border-top: 1px solid var(--line); margin-top: 10px; padding-top: 12px; font-size: 13.5px; color: var(--muted); }
+.landing-points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 64px; }
+.landing-point { border: 1px solid var(--line); border-radius: 14px; padding: 20px; background: rgba(255,253,247,.7); }
+.landing-point h2 { font-size: 21px; margin: 10px 0 6px; }
+.landing-point p { color: var(--muted); font-size: 15.5px; line-height: 1.55; margin: 0; }
+.landing-point-icon { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: var(--olive-100); color: var(--olive-700); }
+.landing-signin { display: grid; grid-template-columns: 1fr 420px; gap: 40px; align-items: start; border-top: 1px solid var(--line); padding-top: 44px; }
+.landing-signin-card { border: 1px solid var(--line); border-radius: 14px; padding: 20px; background: var(--paper); }
+.landing-foot { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; border-top: 1px solid var(--line); margin-top: 56px; padding-top: 18px; color: var(--muted); font-size: 14px; }
+@media (max-width: 900px) {
+  .landing-hero, .landing-signin { grid-template-columns: 1fr; gap: 26px; }
+  .landing-points { grid-template-columns: 1fr; }
+}
+
+/* --- a shared plan, read only --------------------------------------------- */
+.public-plan { padding-top: 54px; }
+.public-plan-head .display { font-size: clamp(36px, 5vw, 56px); margin: 6px 0 10px; }
+.public-plan-when { color: var(--muted); font-size: 17px; margin: 0; }
+.public-plan-people { display: flex; gap: 10px; flex-wrap: wrap; margin: 26px 0 26px; }
+.public-plan-person { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px 6px 6px; background: rgba(255,253,247,.8); }
+.public-plan-person strong { display: block; font-size: 14.5px; }
+.public-plan-person em { display: block; font-style: normal; font-size: 12.5px; color: var(--muted); }
+.public-plan-duties { list-style: none; margin: 8px 0 0; padding: 0; }
+.public-plan-duties li { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 11px 0; border-top: 1px solid var(--line); }
+.public-plan-duty-title { font-weight: 650; }
+.public-plan-duties li.is-done .public-plan-duty-title { color: var(--muted); text-decoration: line-through; }
+.public-plan-duty-meta { color: var(--muted); font-size: 14px; white-space: nowrap; }
+.public-plan-tasks { list-style: none; margin: 8px 0 0; padding: 0; }
+.public-plan-tasks li { display: flex; gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); }
+.public-plan-task-time { font-variant-numeric: tabular-nums; font-weight: 800; color: var(--olive-700); min-width: 56px; }
+.public-plan-tasks strong { display: block; }
+.public-plan-tasks em { font-style: normal; color: var(--muted); font-size: 13.5px; }
+.public-plan-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; border-top: 1px solid var(--line); margin-top: 34px; padding-top: 20px; color: var(--muted); }
+.public-plan-foot p { margin: 0; max-width: 56ch; }
+
+/* --- the guest list ------------------------------------------------------- */
+.guest-tally { display: flex; gap: 6px; flex-wrap: wrap; }
+.guest-add { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 14px; }
+.guest-add-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+.guest-list { list-style: none; margin: 16px 0 0; padding: 0; }
+.guest-row { display: flex; justify-content: space-between; gap: 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.guest-name { display: inline-flex; align-items: center; gap: 10px; }
+.guest-name .icon { width: 17px; height: 17px; color: var(--olive-600); }
+.guest-name strong { display: block; font-size: 15.5px; }
+.guest-name em { display: block; font-style: normal; color: var(--muted); font-size: 13.5px; }
+.guest-status { display: inline-flex; align-items: center; gap: 2px; }
+.guest-status .btn.is-on { background: var(--olive-100); color: var(--olive-800); font-weight: 750; }
+.guest-row.is-confirmed .guest-name strong { color: var(--olive-800); }
+.guest-row.is-declined .guest-name strong { color: var(--muted); text-decoration: line-through; }

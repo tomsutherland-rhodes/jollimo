@@ -5,6 +5,7 @@ import type {
   Capability,
   EventMember,
   EventRole,
+  Guest,
   Invitation,
   JollimoEvent,
   Profile,
@@ -44,31 +45,31 @@ const events: JollimoEvent[] = [
   {
     id: "mums", slug: "mums-70th", ownerId: "p-maya", title: "Mum’s 70th", summary: "A long lunch, a short speech, and as many old photos as we can find.",
     location: "The Garden Room, Hampstead", dateMode: "single", startDate: "2026-11-07", endDate: "2026-11-07",
-    startTime: "12:30", endTime: "17:00", allDay: true, timezone: "Europe/London", accent: "#C08A3E", status: "active",
+    startTime: "12:30", endTime: "17:00", allDay: true, timezone: "Europe/London", accent: "#C08A3E", status: "active", publicRead: false,
     createdAt: "2026-10-12T09:00:00.000Z", updatedAt: T,
   },
   {
     id: "lisbon", slug: "lisbon-long-weekend", ownerId: "p-elle", title: "Lisbon long weekend", summary: "Four days, three organisers, one very long list of pastries.",
     location: "Alfama, Lisbon", dateMode: "range", startDate: "2026-11-13", endDate: "2026-11-16",
-    startTime: "18:00", endTime: "11:00", allDay: true, timezone: "Europe/Lisbon", accent: "#4F5F32", status: "active",
+    startTime: "18:00", endTime: "11:00", allDay: true, timezone: "Europe/Lisbon", accent: "#4F5F32", status: "active", publicRead: false,
     createdAt: "2026-10-18T14:20:00.000Z", updatedAt: "2026-10-30T16:12:00.000Z",
   },
   {
     id: "friends", slug: "friendsgiving", ownerId: "p-maya", title: "Friendsgiving", summary: "The table is the plan. Everything else is negotiable.",
     location: "Maya’s flat, Peckham", dateMode: "single", startDate: "2026-11-26", endDate: "2026-11-26",
-    startTime: "16:00", endTime: "23:30", allDay: false, timezone: "Europe/London", accent: "#A94F33", status: "active",
+    startTime: "16:00", endTime: "23:30", allDay: false, timezone: "Europe/London", accent: "#A94F33", status: "active", publicRead: false,
     createdAt: "2026-10-20T10:00:00.000Z", updatedAt: "2026-10-30T20:05:00.000Z",
   },
   {
     id: "move", slug: "studio-move", ownerId: "p-jon", title: "Studio move", summary: "Three days, one van, a lot of archive boxes.",
     location: "Studio 4, Hackney", dateMode: "range", startDate: "2026-12-04", endDate: "2026-12-06",
-    startTime: "08:00", endTime: "18:00", allDay: true, timezone: "Europe/London", accent: "#7D8F5B", status: "active",
+    startTime: "08:00", endTime: "18:00", allDay: true, timezone: "Europe/London", accent: "#7D8F5B", status: "active", publicRead: false,
     createdAt: "2026-10-23T08:40:00.000Z", updatedAt: "2026-10-29T11:00:00.000Z",
   },
   {
     id: "halloween", slug: "halloween", ownerId: "p-maya", title: "Halloween drinks", summary: "Low effort, high atmosphere. Costume optional.",
     location: "The Carpenter’s Arms", dateMode: "single", startDate: "2026-10-31", endDate: "2026-10-31",
-    startTime: "19:30", endTime: "23:30", allDay: false, timezone: "Europe/London", accent: "#8A6A4B", status: "active",
+    startTime: "19:30", endTime: "23:30", allDay: false, timezone: "Europe/London", accent: "#8A6A4B", status: "active", publicRead: false,
     createdAt: "2026-10-27T18:00:00.000Z", updatedAt: "2026-10-31T07:10:00.000Z",
   },
 ];
@@ -88,6 +89,16 @@ function role(
 function ownerRole(eventId: string): EventRole {
   return role(`r-${eventId}-owner`, eventId, "Owner", "#3B4727", ALL_CAPABILITIES, "Accountable for the event, access and billing.", true);
 }
+
+// A dinner has guests, not organisers. These exist so the demo shows a real list rather than an empty tab.
+const guests: Guest[] = [
+  { id: "g-1", eventId: "mums", name: "Aunt Rosemary", email: "", status: "confirmed", partySize: 2, dietary: "No shellfish", notes: "Needs a lift from the station", createdAt: T, updatedAt: T },
+  { id: "g-2", eventId: "mums", name: "The Hendersons", email: "", status: "confirmed", partySize: 4, dietary: "One vegetarian", notes: "", createdAt: T, updatedAt: T },
+  { id: "g-3", eventId: "mums", name: "Uncle Peter", email: "", status: "declined", partySize: 1, dietary: "", notes: "Away that week", createdAt: T, updatedAt: T },
+  { id: "g-4", eventId: "mums", name: "Cousin Bea", email: "", status: "invited", partySize: 2, dietary: "", notes: "", createdAt: T, updatedAt: T },
+  { id: "g-5", eventId: "friends", name: "Sam", email: "", status: "confirmed", partySize: 1, dietary: "Vegan", notes: "", createdAt: T, updatedAt: T },
+  { id: "g-6", eventId: "friends", name: "The Okafors", email: "", status: "maybe", partySize: 3, dietary: "", notes: "", createdAt: T, updatedAt: T },
+];
 
 const roles: EventRole[] = [
   ownerRole("mums"),
@@ -261,6 +272,7 @@ export function createSeedState(): AppState {
     members,
     responsibilities,
     tasks,
+    guests,
     invitations,
     activities,
   };

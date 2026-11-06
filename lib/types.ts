@@ -64,6 +64,8 @@ export interface JollimoEvent {
   timezone: string;
   accent: string;
   status: EventStatus;
+  /** When true, /p/<slug> shows a read-only view to anybody holding the link. */
+  publicRead: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -135,6 +137,7 @@ export interface Activity {
 }
 
 export interface AppState {
+  guests: Guest[];
   version: 1;
   currentProfileId: string;
   profiles: Profile[];
@@ -163,3 +166,26 @@ export const TASK_LABELS: Record<TaskStatus, string> = {
 
 export const ACCENTS = ["#4F5F32", "#C08A3E", "#A94F33", "#7D8F5B", "#8A6A4B", "#2E3920"] as const;
 export const ROLE_COLORS = ["#4F5F32", "#7D8F5B", "#C08A3E", "#A94F33", "#B47B5A", "#697A4A", "#2E3920", "#8A6A4B"] as const;
+/** A guest is not a user: no profile, no access, just a line on the list the organisers keep. */
+export type GuestStatus = "invited" | "confirmed" | "declined" | "maybe";
+
+export interface Guest {
+  id: string;
+  eventId: string;
+  name: string;
+  email: string;
+  status: GuestStatus;
+  /** Heads represented by this line: a family of four is one line, four people. */
+  partySize: number;
+  dietary: string;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export const GUEST_LABELS: Record<GuestStatus, string> = {
+  invited: "Invited",
+  confirmed: "Coming",
+  declined: "Can’t",
+  maybe: "Maybe",
+};

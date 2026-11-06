@@ -1,6 +1,6 @@
 "use client";
 
-import { Archive, Download, Pencil, RotateCcw, Trash2 } from "lucide-react";
+import { Archive, Download, Pencil, RotateCcw, Share2, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -21,11 +21,12 @@ export function SettingsTab({
   event: JollimoEvent;
   onEdit: () => void;
 }) {
-  const { state, currentProfile, archiveEvent, restoreEvent, deleteEvent, updateEventSlug } = useApp();
+  const { state, currentProfile, archiveEvent, restoreEvent, deleteEvent, updateEventSlug, setEventPublic } = useApp();
   const [address, setAddress] = useState(event.slug || slugify(event.title));
   const [savingAddress, setSavingAddress] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [typed, setTyped] = useState("");
+  const [savingShare, setSavingShare] = useState(false);
   const { notify } = useToast();
   const router = useRouter();
   const caps = getCapabilities(state, event.id, currentProfile.id);
@@ -142,6 +143,70 @@ export function SettingsTab({
           Assigned from the title when the plan was made. Change it and this becomes the link people use — the
           previous address keeps resolving, and reaching an old link never lands on nothing.
         </p>
+      </section>
+
+      {/* SHARING. The reason people send a plan to anybody is so that the anybody can read it — and until now that
+          meant creating an account and losing the page. A plan can now be readable by link, and the card is
+          explicit about what that does and does not expose. */}
+      <section className="card">
+        <div className="card-head">
+          <div><p className="micro">Sharing</p><h2>Anyone with the link can read it.</h2></div>
+          <span className={`tag ${event.publicRead ? "tag-gold" : ""}`}>{event.publicRead ? "Shared" : "Private"}</span>
+        </div>
+        <div className="settings-row">
+          <div className="settings-copy">
+            <strong>Read-only link</strong>
+            <span>
+              {event.publicRead
+                ? "Anybody with the link can see the plan, its people and the work. They cannot change anything, and no email address is ever shown."
+                : "The plan is private. Turn this on to let somebody read it without an account — an older relative, a client, a co-host who refuses to sign up for things."}
+            </span>
+          </div>
+          <button
+            type="button"
+            className={`btn ${event.publicRead ? "btn-outline" : "btn-primary"} btn-sm`}
+            disabled={!caps.has("edit_event") || savingShare}
+            onClick={async () => {
+              setSavingShare(true);
+              const result = await setEventPublic(event.id, !event.publicRead);
+              setSavingShare(false);
+              if (!result.ok) {
+                notify(result.error, "error");
+                return;
+              }
+              notify(event.publicRead ? "Sharing stopped. The link stops working now." : "Shared. Anybody with the link can read it.");
+            }}
+          >
+            <Share2 className="icon" /> {savingShare ? "Saving…" : event.publicRead ? "Stop sharing" : "Share read-only"}
+          </button>
+        </div>
+        {event.publicRead ? (
+          <div className="settings-row">
+            <div className="settings-copy">
+              <strong>The link</strong>
+              <span className="mono-copy">{eventAddress({ id: event.id, slug: event.slug }).replace(/\/e\//, "/p/")}</span>
+            </div>
+            <div style={{ display: "flex", gap: 8 }}>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(eventAddress({ id: event.id, slug: event.slug }).replace(/\/e\//, "/p/"));
+                    notify("Link copied.");
+                  } catch {
+                    notify("Your browser would not let the clipboard be written.", "error");
+                  }
+                }}
+              >
+                Copy link
+              </button>
+              <Link className="btn btn-ghost btn-sm" href={`/p/${event.slug || event.id}`} target="_blank">
+                Open
+              </Link>
+            </div>
+          </div>
+        ) : null}
       </section>
 
       <section className="card">

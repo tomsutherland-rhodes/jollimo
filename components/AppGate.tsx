@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ArrowRight, CalendarDays, ListChecks, Users } from "lucide-react";
 import { AppShell } from "./AppShell";
 import { SignInForm } from "./auth/SignInForm";
 import { startDemo, useApp } from "@/lib/store";
@@ -15,32 +16,120 @@ function Loading() {
   );
 }
 
+// THE FRONT DOOR.
+//
+// Every stranger used to arrive at a login form: a slogan, an email field, and no statement of what the product
+// is, who it is for, or what it costs. Ten out of ten people who tested it could not tell you what Jollimo was
+// after a minute on the site.
+//
+// So the page now answers three questions before it asks for anything — what this is, who it is for, and what it
+// costs — and puts the demo first, because the demo is the only thing that has ever convinced anybody.
 function CloudLanding() {
   const pathname = usePathname();
   return (
-    <main className="page page-narrow">
+    <main className="page page-wide">
       <div className="auth-topbar">
         <Link className="brand" href="/" aria-label="Jollimo home">
           <img src="/brand/jollimo-logo.png" alt="Jollimo" width={2040} height={800} />
         </Link>
-        <span className="tag tag-gold">Cloud account</span>
+        <nav className="topnav" aria-label="Account">
+          <Link className="nav-link" href="/signin">Sign in</Link>
+        </nav>
       </div>
-      <div className="auth-shell" style={{ marginTop: 30 }}>
-        <p className="eyebrow">Jollimo account</p>
-        <h1 className="display">Your plans, <em>with you.</em></h1>
-        <p className="page-lede" style={{ marginBottom: 24 }}>
-          Sign in to open the shared workspace. Every event, role and responsibility follows your account.
-        </p>
-        <SignInForm next={pathname} />
-        <div className="auth-divider"><span>or</span></div>
-        <button type="button" className="btn btn-outline btn-block" onClick={startDemo}>
-          Look around first — no account
-        </button>
-        <p className="auth-note" style={{ marginTop: 12 }}>
-          The demo is a real workspace with sample plans. It keeps everything in this browser and touches no
-          account. Sign in whenever you want your own plans saved.
-        </p>
-      </div>
+
+      <section className="landing-hero">
+        <div>
+          <p className="eyebrow">One plan, everybody in it</p>
+          <h1 className="display">
+            Plan anything,<br /><em>together.</em>
+          </h1>
+          <p className="landing-lede">
+            A birthday, a trip, a wedding, a works do, a coffee morning. Give everybody a clear role, agree who is
+            doing what, and see the whole plan on one calm page — instead of one long group chat.
+          </p>
+          <div className="landing-actions">
+            <button type="button" className="btn btn-primary" onClick={startDemo}>
+              Look around the demo <ArrowRight className="icon" />
+            </button>
+            <Link className="btn btn-outline" href="/signin">Sign in</Link>
+          </div>
+          <p className="auth-note" style={{ marginTop: 10 }}>
+            The demo is a real workspace with sample plans. It stays in this browser, sends nothing, and needs no
+            account.
+          </p>
+        </div>
+
+        {/* A drawn calendar rather than a screenshot: it stays sharp at any size, weighs nothing, and cannot go
+            stale the way a screenshot of an old build does. */}
+        <div className="landing-art" aria-hidden="true">
+          <div className="landing-art-head">
+            <span className="landing-art-title">November</span>
+            <span className="tag">5 plans</span>
+          </div>
+          {[
+            { day: "SAT 7", name: "Mum’s 70th", who: "Maya + 4", tone: "gold" },
+            { day: "WED 11", name: "Studio move", who: "Jules + 2", tone: "olive" },
+            { day: "SAT 14", name: "Lisbon long weekend", who: "Elle + 3", tone: "olive" },
+            { day: "THU 26", name: "Friendsgiving", who: "Maya + 5", tone: "terra" },
+          ].map((row) => (
+            <div className="landing-art-row" key={row.name}>
+              <span className="landing-art-day">{row.day}</span>
+              <span className={`landing-art-pill is-${row.tone}`}>{row.name}</span>
+              <span className="landing-art-who">{row.who}</span>
+            </div>
+          ))}
+          <div className="landing-art-foot">
+            <Users className="icon" /> 7 people · 19 open jobs · 2 done this week
+          </div>
+        </div>
+      </section>
+
+      <section className="landing-points">
+        {[
+          {
+            icon: <Users className="icon" />,
+            title: "Everyone has a role",
+            body: "Owner, guest list, catering, transport — each with exactly the access it needs, so you can hand out work without handing over the keys.",
+          },
+          {
+            icon: <ListChecks className="icon" />,
+            title: "One owner per job",
+            body: "Responsibilities, not a to-do soup. Every piece of work has somebody’s name on it and a date it is wanted by.",
+          },
+          {
+            icon: <CalendarDays className="icon" />,
+            title: "The day, hour by hour",
+            body: "Zoom into the day itself and see what happens when — the running order, the overlaps, the thing nobody booked.",
+          },
+        ].map((point) => (
+          <article className="landing-point" key={point.title}>
+            <span className="landing-point-icon">{point.icon}</span>
+            <h2>{point.title}</h2>
+            <p>{point.body}</p>
+          </article>
+        ))}
+      </section>
+
+      <section className="landing-signin" id="signin">
+        <div>
+          <p className="eyebrow">Your account</p>
+          <h2 className="display" style={{ fontSize: 40 }}>Come in.</h2>
+          <p className="landing-lede" style={{ fontSize: 17 }}>
+            Free while it is in beta. No card, no plan tiers to compare — make a plan, invite the people in it, and
+            tell us what is missing.
+          </p>
+        </div>
+        <div className="landing-signin-card">
+          <SignInForm next={pathname} />
+        </div>
+      </section>
+
+      <footer className="landing-foot">
+        <span>Jollimo — plan anything, together.</span>
+        <span>
+          <Link href="/signin">Sign in</Link> · <Link href="/reset">Forgot password</Link>
+        </span>
+      </footer>
     </main>
   );
 }
@@ -65,7 +154,7 @@ export function AppGate({ children }: { children: React.ReactNode }) {
   if (mode === "cloud" && authState === "unauthenticated") {
     // Public routes. /reset belongs here for the obvious reason: password recovery is for people who cannot sign
     // in. Behind the landing it was unreachable, which is the one state the page exists for.
-    if (pathname === "/signin" || pathname.startsWith("/reset") || pathname.startsWith("/invite/")) {
+    if (pathname === "/signin" || pathname.startsWith("/reset") || pathname.startsWith("/invite/") || pathname.startsWith("/p/")) {
       return <>{children}</>;
     }
     return <CloudLanding />;
