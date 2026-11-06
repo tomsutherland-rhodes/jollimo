@@ -14,7 +14,7 @@ type View = "calendar" | "list";
 type Timeframe = "upcoming" | "all" | "past";
 
 export function PlansPage() {
-  const { state, currentProfile } = useApp();
+  const { state, currentProfile, mode } = useApp();
   const [view, setView] = useState<View>("calendar");
   const [viewReady, setViewReady] = useState(false);
   const [timeframe, setTimeframe] = useState<Timeframe>("upcoming");
@@ -229,12 +229,17 @@ export function PlansPage() {
         <EventPeek event={selected} />
       </div>
 
-      <p className="demo-note">
-        <span className="demo-pill"><span className="demo-dot" /> Local demo</span>
-        This workspace is stored in this browser — it is an example, not your account.{" "}
-        <a href="/signin">Sign in</a> to open your own plans, or switch profiles from the avatar menu to read this
-        one through another organiser’s permissions.
-      </p>
+      {/* ONLY IN THE DEMO. This banner used to render whatever the mode was, so a signed-in person was told
+          "Local demo" on their own plans — the single most confusing thing the app could say. If there is no
+          mode check here, there is no reason to trust the rest of the line. */}
+      {mode === "local" ? (
+        <p className="demo-note">
+          <span className="demo-pill"><span className="demo-dot" /> Local demo</span>
+          This workspace is stored in this browser — it is an example, not your account.{" "}
+          <a href="/signin">Sign in</a> to open your own plans, or switch profiles from the avatar menu to read
+          this one through another organiser’s permissions.
+        </p>
+      ) : null}
 
       <EventFormModal open={newOpen} onClose={() => setNewOpen(false)} />
     </main>
