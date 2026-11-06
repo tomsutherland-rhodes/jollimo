@@ -462,12 +462,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Guarding each write path one at a time is how this comes back a third time. Instead: if the workspace is a
   // cloud one but does not look like one, the app stops and says so. The error page unmounts every tab and modal,
   // so there is no form left to submit from.
+  //
+  // ONLY WHILE SIGNED IN. Signed out, the store parks the demo seed in state behind the sign-in wall — so a guard
+  // that ignored the session turned every signed-out visit into "we couldn't open your plans", which is the exact
+  // opposite of helpful. The fault is a *signed-in* workspace holding demo rows, not a seed doing its job.
   useEffect(() => {
-    if (mode !== "cloud" || !state) return;
+    if (mode !== "cloud" || authState !== "authenticated" || !state) return;
     if (looksLikeCloud(state)) return;
     setAuthError("This workspace was showing a demo, not your account. Reload to open your own plans.");
     setAuthState("error");
-  }, [mode, state]);
+  }, [mode, authState, state]);
 
   useEffect(() => {
     stateRef.current = state;
