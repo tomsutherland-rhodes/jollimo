@@ -20,6 +20,7 @@ export function SignInForm({ next, withGoogle = false }: { next: string; withGoo
   const [intent, setIntent] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [fullName, setFullName] = useState("");
   const [busy, setBusy] = useState<null | "password" | "link" | "resend">(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -57,7 +58,10 @@ export function SignInForm({ next, withGoogle = false }: { next: string; withGoo
       const { data, error: signUpError } = await supabase.auth.signUp({
         email: email.trim(),
         password,
-        options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
+          data: fullName.trim() ? { full_name: fullName.trim() } : undefined,
+        },
       });
       setBusy(null);
       if (signUpError) {
@@ -169,6 +173,20 @@ export function SignInForm({ next, withGoogle = false }: { next: string; withGoo
       <form className="form-stack" onSubmit={withPassword}>
         {error ? <div className="form-error" role="alert">{error}</div> : null}
         {notice ? <p className="auth-note">{notice}</p> : null}
+        {/* A name, because a name is what every other person in the plan will see — and because without it the
+            account is named after its email address: "tom.sutherland.rhodes" in the organiser stack. */}
+        {intent === "signup" ? (
+          <label className="field">
+            <span>Your name</span>
+            <input
+              className="input"
+              value={fullName}
+              onChange={(event) => setFullName(event.target.value)}
+              autoComplete="name"
+              placeholder="How your name should appear to the others"
+            />
+          </label>
+        ) : null}
         <label className="field">
           <span>Email</span>
           <input
