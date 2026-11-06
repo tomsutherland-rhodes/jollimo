@@ -453,6 +453,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // A MIXED WORKSPACE MUST NOT BE USABLE AT ALL.
+  //
+  // Twice now a cloud write has been issued carrying a demo id — a modal opened while the demo was on screen and
+  // submitted after the account arrived — and Postgres answered `invalid input syntax for type uuid`, which tells
+  // the person nothing and hides the real fault.
+  //
+  // Guarding each write path one at a time is how this comes back a third time. Instead: if the workspace is a
+  // cloud one but does not look like one, the app stops and says so. The error page unmounts every tab and modal,
+  // so there is no form left to submit from.
+  useEffect(() => {
+    if (mode !== "cloud" || !state) return;
+    if (looksLikeCloud(state)) return;
+    setAuthError("This workspace was showing a demo, not your account. Reload to open your own plans.");
+    setAuthState("error");
+  }, [mode, state]);
+
   useEffect(() => {
     stateRef.current = state;
     if (!ready || !state || mode !== "local") return;
