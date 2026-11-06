@@ -29,7 +29,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           </nav>
           <div className="top-actions">
-            <span className="demo-pill"><span className="demo-dot" /> {mode === "cloud" ? "Cloud" : "Demo"}</span>
+            {/* A signed-in person does not need to be told they are in "Cloud" — that is a fact about the
+                infrastructure, not about their plans. The demo keeps its label, because there the word is doing
+                real work: it warns that nothing here is saved to an account. */}
+            {mode === "local" ? (
+              <span className="demo-pill"><span className="demo-dot" /> Demo</span>
+            ) : null}
             <button type="button" className="btn btn-outline btn-sm" onClick={openNewEvent}><Plus className="icon" /> New event</button>
             <ProfileMenu />
           </div>
