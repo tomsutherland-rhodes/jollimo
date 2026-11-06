@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { CalendarDays, Plus } from "lucide-react";
+import { CalendarDays, List, Plus } from "lucide-react";
 import type { ReactNode } from "react";
 import { useApp } from "@/lib/store";
 import { ProfileMenu } from "./ProfileMenu";
@@ -26,6 +26,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           <nav className="topnav" aria-label="Primary">
             <Link className={`nav-link${pathname === "/" ? " is-active" : ""}`} href="/">
               <CalendarDays className="icon" /> Plans
+            </Link>
+            {/* The calendar answers "how does this month look". This answers "what have I got on" — a different
+                question, and one that deserves a click of its own rather than a toggle inside a card header. */}
+            <Link className={`nav-link${pathname === "/plans" ? " is-active" : ""}`} href="/plans">
+              <List className="icon" /> List
             </Link>
           </nav>
           <div className="top-actions">

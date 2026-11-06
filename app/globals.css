@@ -689,3 +689,12 @@ p { margin: 0; }
 
 /* A chip is a link now, so it has to opt out of anchor styling explicitly. */
 a.cal-chip { text-decoration: none; color: inherit; display: flex; }
+
+/* --- every plan, as a list ------------------------------------------------- */
+.all-plans-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.all-plans-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+.all-plans-table td { vertical-align: top; padding-block: 14px; }
+.all-plans-title { font-weight: 750; color: var(--ink); text-decoration: none; font-size: 17px; }
+.all-plans-title:hover { text-decoration: underline; }
+.all-plans-sub { display: block; color: var(--muted); font-size: 13.5px; line-height: 1.45; margin-top: 2px; }
+.all-plans-table .avatar-row { margin-bottom: 3px; }
