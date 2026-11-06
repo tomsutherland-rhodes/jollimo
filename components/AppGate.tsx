@@ -63,7 +63,11 @@ export function AppGate({ children }: { children: React.ReactNode }) {
     );
   }
   if (mode === "cloud" && authState === "unauthenticated") {
-    if (pathname === "/signin" || pathname.startsWith("/invite/")) return <>{children}</>;
+    // Public routes. /reset belongs here for the obvious reason: password recovery is for people who cannot sign
+    // in. Behind the landing it was unreachable, which is the one state the page exists for.
+    if (pathname === "/signin" || pathname.startsWith("/reset") || pathname.startsWith("/invite/")) {
+      return <>{children}</>;
+    }
     return <CloudLanding />;
   }
   return <AppShell>{children}</AppShell>;
