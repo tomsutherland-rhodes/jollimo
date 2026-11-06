@@ -71,9 +71,20 @@ export async function POST(request: Request) {
     </div>`,
   });
   if (mailError) {
-    await supabase.from("invitations").delete().eq("id", invitation.id);
-    return NextResponse.json({ error: "The invitation could not be sent. Try again." }, { status: 502 });
+    // THE INVITATION IS THE THING; THE EMAIL IS ONLY HOW IT TRAVELS.
+    //
+    // This used to delete the invitation and answer 502 with "try again", so a failing mailer produced nothing at
+    // all: no invitation, no person added, no reason. Deleting the invitation to punish the postman is backwards —
+    // the link is still perfectly good, and the person who wanted to invite somebody can send it themselves in ten
+    // seconds if we hand it over.
+    return NextResponse.json({
+      ok: true,
+      invitationId: invitation.id,
+      emailed: false,
+      link,
+      emailError: mailError.message || "The mail service refused the message.",
+    });
   }
 
-  return NextResponse.json({ ok: true, invitationId: invitation.id });
+  return NextResponse.json({ ok: true, invitationId: invitation.id, emailed: true, link });
 }

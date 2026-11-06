@@ -16,6 +16,8 @@ export function InviteModal({ open, onClose, eventId }: { open: boolean; onClose
   const [email, setEmail] = useState("");
   const [roleId, setRoleId] = useState(roles[0]?.id ?? "");
   const [error, setError] = useState("");
+  const [link, setLink] = useState("");
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -23,22 +25,72 @@ export function InviteModal({ open, onClose, eventId }: { open: boolean; onClose
     setEmail("");
     setRoleId(roles[0]?.id ?? "");
     setError("");
+    setLink("");
+    setCopied(false);
   }, [open, roles]);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setError("");
-    const result = await addMember(eventId, { name, email, roleId });
+    // A thrown failure here used to be invisible: the dialog stayed open, said nothing, and the person pressed the
+    // button again. Every outcome now says what happened, including the half-success where the invitation exists
+    // but the mail did not go.
+    let result;
+    try {
+      result = await addMember(eventId, { name, email, roleId });
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Something went wrong while inviting them.");
+      return;
+    }
     if (!result.ok) {
       setError(result.error);
       return;
     }
-    notify(result.invited ? "Invitation sent. It appears in the plan once accepted." : "Organiser added. In this demo, no email is sent.");
+    if (!result.invited && result.link) {
+      // The invitation exists; the postman did not deliver. Keep the dialog open and hand over the link —
+      // closing here would leave the person with a toast and no way to act on it.
+      setLink(result.link);
+      return;
+    }
+    notify(result.message || (result.invited ? "Invitation sent." : "Organiser added."), result.invited ? "default" : "error");
     onClose();
   }
 
   return (
     <Modal open={open} onClose={onClose} title="Invite an organiser" description="Give them one clear role. You can add more roles later.">
+      {link ? (
+        <div className="form-stack">
+          {/* The invitation is made; the email did not go. The link is the invitation, so hand it over rather
+              than pretending the attempt failed. */}
+          <p className="micro">Invitation ready</p>
+          <h3 style={{ margin: "2px 0 4px" }}>Send them this link</h3>
+          <p className="form-hint">
+            The email could not be sent, but the invitation is live. Copy the link and send it however you like —
+            it expires in seven days and works once.
+          </p>
+          <label className="field">
+            <span>Invitation link</span>
+            <input className="input" value={link} readOnly onFocus={(e) => e.currentTarget.select()} />
+          </label>
+          <div className="form-actions">
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(link);
+                  setCopied(true);
+                } catch {
+                  setError("Your browser would not let the clipboard be written — select the link and copy it.");
+                }
+              }}
+            >
+              {copied ? "Copied" : "Copy link"}
+            </button>
+            <button type="button" className="btn btn-primary" onClick={onClose}>Done</button>
+          </div>
+        </div>
+      ) : (
       <form className="form-stack" onSubmit={submit}>
         {error ? <div className="form-error" role="alert">{error}</div> : null}
         <div className="form-grid">
@@ -66,6 +118,7 @@ export function InviteModal({ open, onClose, eventId }: { open: boolean; onClose
           <button type="submit" className="btn btn-primary" disabled={members.length >= 10}><UserPlus className="icon" /> Add organiser</button>
         </div>
       </form>
+      )}
     </Modal>
   );
 }

@@ -15,7 +15,7 @@ import type {
 } from "./types";
 import type { EventInput, ResponsibilityInput, RoleInput, TaskInput } from "./store";
 
-export type Action = { ok: true; id?: string; invited?: boolean; message?: string } | { ok: false; error: string };
+export type Action = { ok: true; id?: string; invited?: boolean; message?: string; link?: string } | { ok: false; error: string };
 
 function fail(error: unknown, fallback = "Something went wrong."): Action {
   if (error && typeof error === "object" && "message" in error) {
@@ -252,8 +252,26 @@ export async function cloudInviteMember(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ eventId, email: input.email, name: input.name, roleId: input.roleId }),
   });
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok) return { ok: false, error: payload.error || "Could not send the invitation." };
+  const payload = (await response.json().catch(() => ({}))) as {
+    ok?: boolean;
+    emailed?: boolean;
+    link?: string;
+    emailError?: string;
+    error?: string;
+  };
+  if (!response.ok) {
+    return { ok: false, error: payload.error || `Could not create the invitation (${response.status}).` };
+  }
+  // The invitation exists whatever the postman did. Say which happened, and say where the link is when the email
+  // did not go — the person who wanted to invite somebody can still get it to them.
+  if (payload.emailed === false) {
+    return {
+      ok: true,
+      invited: false,
+      link: payload.link,
+      message: `Invitation created, but the email failed: ${payload.emailError ?? "unknown reason"}.`,
+    };
+  }
   return { ok: true, invited: true, message: "Invitation sent." };
 }
 
