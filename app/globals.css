@@ -677,3 +677,6 @@ p { margin: 0; }
    stacked lines, so time and title sit side by side and the owner steps aside. */
 .day-task.is-short { grid-auto-flow: column; align-items: center; justify-content: start; gap: 8px; padding-block: 2px; }
 .day-task.is-short .day-task-meta { display: none; }
+
+/* A chip is a link now, so it has to opt out of anchor styling explicitly. */
+a.cal-chip { text-decoration: none; color: inherit; display: flex; }

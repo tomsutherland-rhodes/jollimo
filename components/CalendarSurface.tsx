@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { formatMonth, dateInEvent, isSameDay, monthCells, todayISO, toISODate } from "@/lib/dates";
 import type { JollimoEvent } from "@/lib/types";
 
@@ -72,16 +73,20 @@ export function CalendarSurface({
                       ? (event.allDay ? "All day" : event.startTime)
                       : iso === event.startDate ? "Starts" : iso === event.endDate ? "Ends" : "";
                     return (
-                      <button
+                      // A chip opens its plan: that is what a calendar chip means everywhere, and the peek
+                      // already shows the first event on its own, so a click that only re-selects looks like a
+                      // dead control. Hover and focus still drive the peek, which is where a peek belongs.
+                      <Link
                         key={event.id}
-                        type="button"
+                        href={`/e/${event.id}`}
                         className={`cal-chip ${stateClass} ${toneClass(event.accent)}${selected}`}
-                        onClick={() => onSelect(event.id)}
+                        onMouseEnter={() => onSelect(event.id)}
+                        onFocus={() => onSelect(event.id)}
                         title={`${event.title} · ${event.startDate === event.endDate ? "single date" : "date range"}`}
                       >
                         <span className="chip-title">{event.title}</span>
                         {time ? <span className="chip-time">{time}</span> : null}
-                      </button>
+                      </Link>
                     );
                   })}
                   {dayEvents.length > 3 ? <div className="cal-more">+{dayEvents.length - 3} more</div> : null}
