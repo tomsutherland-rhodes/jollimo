@@ -231,7 +231,9 @@ export function PlansPage() {
 
       <p className="demo-note">
         <span className="demo-pill"><span className="demo-dot" /> Local demo</span>
-        This workspace is stored in this browser. Switch profiles from the avatar menu to see the same plans through another organiser’s permissions.
+        This workspace is stored in this browser — it is an example, not your account.{" "}
+        <a href="/signin">Sign in</a> to open your own plans, or switch profiles from the avatar menu to read this
+        one through another organiser’s permissions.
       </p>
 
       <EventFormModal open={newOpen} onClose={() => setNewOpen(false)} />

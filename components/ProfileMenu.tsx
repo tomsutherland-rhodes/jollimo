@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, LogOut, RotateCcw } from "lucide-react";
+import Link from "next/link";
+import { Check, ChevronDown, LogIn, LogOut, RotateCcw } from "lucide-react";
 import { useApp } from "@/lib/store";
 import { Avatar } from "./Avatar";
 import { useToast } from "./ToastProvider";
@@ -98,11 +99,18 @@ export function ProfileMenu() {
           {mode === "local" ? (
             <>
               <hr />
+              {/* THE DEMO NEEDS A WAY BACK.
+                  Somebody who pressed "look around" and later signed up — or whose session quietly expired —
+                  lands here and finds their own plans replaced by demo strangers, with nothing to click that
+                  says "your account is over there". This is that door. */}
+              <Link className="menu-action" href="/signin" onClick={() => setOpen(false)} style={{ textDecoration: "none" }}>
+                <LogIn className="icon" /> Sign in to your account
+              </Link>
               <button type="button" className="menu-action" onClick={reset}>
                 <RotateCcw className="icon" /> Reset demo workspace
               </button>
               <p style={{ fontSize: 8.5, lineHeight: 1.5, color: "var(--muted)", padding: "5px 9px 3px" }}>
-                Local demo · data stays in this browser.
+                Local demo · data stays in this browser. Signing in opens your own plans instead.
               </p>
             </>
           ) : null}
