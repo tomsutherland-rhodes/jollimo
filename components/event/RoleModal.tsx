@@ -122,7 +122,14 @@ export function RoleModal({
 
         <div className="form-actions" style={{ justifyContent: "space-between" }}>
           <div>
-            {role ? <button type="button" className="btn btn-ghost btn-sm" onClick={remove} style={{ color: "var(--terra)" }}><Trash2 className="icon" /> Delete role</button> : null}
+            {/* The Owner role is fixed: its capabilities are the whole vocabulary, and removing it would leave the
+                plan without an accountable person. Ownership moves by transferring the plan, not by deleting a
+                role — so the control is not offered, and the sentence says where to go instead. */}
+            {role && !role.isOwner ? (
+              <button type="button" className="btn btn-ghost btn-sm" onClick={remove} style={{ color: "var(--terra)" }}><Trash2 className="icon" /> Delete role</button>
+            ) : role?.isOwner ? (
+              <p className="form-hint" style={{ margin: 0 }}>The Owner role is fixed. To move ownership, make somebody else the owner from their row in People.</p>
+            ) : null}
           </div>
           <div style={{ display: "flex", gap: 8 }}>
             <button type="button" className="btn btn-ghost" onClick={onClose}>Cancel</button>

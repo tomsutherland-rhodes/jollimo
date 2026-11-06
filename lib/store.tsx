@@ -1087,6 +1087,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (!client || !cloudUser) return { ok: false, error: "Sign in to delete this role." };
       const role = stateRef.current?.roles.find((item) => item.id === roleId);
       if (!role) return { ok: false, error: "Role not found." };
+      // The Owner role is not deletable. Saying so here means the person gets the reason rather than the
+      // database's verdict: ownership moves by making somebody else the owner, never by removing a role.
+      if (role.isOwner) {
+        return {
+          ok: false,
+          error: "The Owner role cannot be removed. Ownership moves by making somebody else the owner, from their row in People.",
+        };
+      }
       const remote = await cloudDeleteRole(client, cloudUser, roleId, role.eventId);
       if (!remote.ok) return remote;
       await refreshCloud();

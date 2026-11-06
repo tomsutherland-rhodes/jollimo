@@ -371,7 +371,16 @@ export async function cloudDeleteRole(supabase: SupabaseClient, user: User, role
   if (countError) return fail(countError);
   if ((count ?? 0) > 0) return { ok: false, error: "Reassign this role before deleting it." };
   const { error } = await supabase.from("roles").delete().eq("id", roleId);
-  if (error) return fail(error);
+  if (error) {
+    // The trigger's message is already a sentence; it just needs to say what to do instead.
+    if (/owner role cannot be deleted/i.test(error.message)) {
+      return {
+        ok: false,
+        error: "The Owner role cannot be removed. Ownership moves by making somebody else the owner, from their row in People.",
+      };
+    }
+    return fail(error);
+  }
   await logActivity(supabase, eventId, user.id, "deleted a role", "role");
   return { ok: true };
 }
