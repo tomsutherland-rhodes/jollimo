@@ -42,31 +42,31 @@ const profiles: Profile[] = [
 
 const events: JollimoEvent[] = [
   {
-    id: "mums", ownerId: "p-maya", title: "Mum’s 70th", summary: "A long lunch, a short speech, and as many old photos as we can find.",
+    id: "mums", slug: "mums-70th", ownerId: "p-maya", title: "Mum’s 70th", summary: "A long lunch, a short speech, and as many old photos as we can find.",
     location: "The Garden Room, Hampstead", dateMode: "single", startDate: "2026-11-07", endDate: "2026-11-07",
     startTime: "12:30", endTime: "17:00", allDay: true, timezone: "Europe/London", accent: "#C08A3E", status: "active",
     createdAt: "2026-10-12T09:00:00.000Z", updatedAt: T,
   },
   {
-    id: "lisbon", ownerId: "p-elle", title: "Lisbon long weekend", summary: "Four days, three organisers, one very long list of pastries.",
+    id: "lisbon", slug: "lisbon-long-weekend", ownerId: "p-elle", title: "Lisbon long weekend", summary: "Four days, three organisers, one very long list of pastries.",
     location: "Alfama, Lisbon", dateMode: "range", startDate: "2026-11-13", endDate: "2026-11-16",
     startTime: "18:00", endTime: "11:00", allDay: true, timezone: "Europe/Lisbon", accent: "#4F5F32", status: "active",
     createdAt: "2026-10-18T14:20:00.000Z", updatedAt: "2026-10-30T16:12:00.000Z",
   },
   {
-    id: "friends", ownerId: "p-maya", title: "Friendsgiving", summary: "The table is the plan. Everything else is negotiable.",
+    id: "friends", slug: "friendsgiving", ownerId: "p-maya", title: "Friendsgiving", summary: "The table is the plan. Everything else is negotiable.",
     location: "Maya’s flat, Peckham", dateMode: "single", startDate: "2026-11-26", endDate: "2026-11-26",
     startTime: "16:00", endTime: "23:30", allDay: false, timezone: "Europe/London", accent: "#A94F33", status: "active",
     createdAt: "2026-10-20T10:00:00.000Z", updatedAt: "2026-10-30T20:05:00.000Z",
   },
   {
-    id: "move", ownerId: "p-jon", title: "Studio move", summary: "Three days, one van, a lot of archive boxes.",
+    id: "move", slug: "studio-move", ownerId: "p-jon", title: "Studio move", summary: "Three days, one van, a lot of archive boxes.",
     location: "Studio 4, Hackney", dateMode: "range", startDate: "2026-12-04", endDate: "2026-12-06",
     startTime: "08:00", endTime: "18:00", allDay: true, timezone: "Europe/London", accent: "#7D8F5B", status: "active",
     createdAt: "2026-10-23T08:40:00.000Z", updatedAt: "2026-10-29T11:00:00.000Z",
   },
   {
-    id: "halloween", ownerId: "p-maya", title: "Halloween drinks", summary: "Low effort, high atmosphere. Costume optional.",
+    id: "halloween", slug: "halloween", ownerId: "p-maya", title: "Halloween drinks", summary: "Low effort, high atmosphere. Costume optional.",
     location: "The Carpenter’s Arms", dateMode: "single", startDate: "2026-10-31", endDate: "2026-10-31",
     startTime: "19:30", endTime: "23:30", allDay: false, timezone: "Europe/London", accent: "#8A6A4B", status: "active",
     createdAt: "2026-10-27T18:00:00.000Z", updatedAt: "2026-10-31T07:10:00.000Z",

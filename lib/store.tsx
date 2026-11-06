@@ -21,6 +21,7 @@ import {
   memberOpenResponsibilities,
 } from "./permissions";
 import { createSeedState } from "./seed";
+import { slugify } from "./urls";
 import { getSupabaseBrowser } from "./supabase/client";
 import {
   cloudCreateEvent,
@@ -37,6 +38,7 @@ import {
   cloudSetEventStatus,
   cloudTransferOwnership,
   cloudUpdateEvent,
+  cloudUpdateEventSlug,
   cloudUpdateMemberRoles,
   cloudUpdateResponsibility,
   cloudUpdateRole,
@@ -132,6 +134,7 @@ interface AppContextValue {
   signOut: () => Promise<void>;
   createEvent: (input: EventInput) => Promise<Result>;
   updateEvent: (eventId: string, input: EventInput) => Promise<Result>;
+  updateEventSlug: (eventId: string, slug: string) => Promise<Result>;
   archiveEvent: (eventId: string) => Promise<Result>;
   restoreEvent: (eventId: string) => Promise<Result>;
   deleteEvent: (eventId: string) => Promise<Result>;
@@ -530,10 +533,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const eventId = uid("e");
     const stamp = nowISO();
     set((previous) => {
+      // The demo names its plans the way the database does, collision suffix included: two plans called Christmas
+      // become /e/christmas and /e/christmas-2, and no plan is ever left without an address.
+      const base = slugify(input.title) || "plan";
+      let slug = base;
+      let suffix = 1;
+      while (previous.events.some((item) => item.slug === slug)) {
+        suffix += 1;
+        slug = `${base.slice(0, 55)}-${suffix}`;
+      }
       const roles = defaultRolesForEvent(eventId);
       const ownerRole = roles[0];
       const event: JollimoEvent = {
         id: eventId,
+        slug,
         ownerId: previous.currentProfileId,
         title: input.title.trim(),
         summary: input.summary.trim(),
@@ -1242,6 +1255,51 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return result;
   }, [set]);
 
+  /**
+   * CHANGE A PLAN'S ADDRESS.
+   *
+   * Deliberate, never automatic. The slug is written from the title when the plan is made, and after that it only
+   * moves when somebody asks — because a link sent yesterday must keep pointing at the same plan, and a rename
+   * is not a request to move.
+   *
+   * A taken address is the ordinary case of two plans wanting the same word, so it gets a sentence.
+   */
+  const updateEventSlug = useCallback(async (eventId: string, slug: string): Promise<Result> => {
+    const clean = slugify(slug);
+    if (!clean) return { ok: false, error: "An address needs at least one letter or number." };
+
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to change the address." };
+      const remote = await cloudUpdateEventSlug(client, cloudUser, eventId, clean);
+      if (!remote.ok) return remote;
+      await refreshCloud();
+      return remote;
+    }
+
+    let result: Result = { ok: true };
+    set((previous) => {
+      const error = assertCapability(previous, eventId, "edit_event");
+      if (error) {
+        result = { ok: false, error };
+        return previous;
+      }
+      if (previous.events.some((item) => item.slug === clean && item.id !== eventId)) {
+        result = { ok: false, error: "That address is already used by another plan. Try a different one." };
+        return previous;
+      }
+      const next = {
+        ...previous,
+        events: previous.events.map((item) => (item.id === eventId ? { ...item, slug: clean, updatedAt: nowISO() } : item)),
+      };
+      return {
+        ...next,
+        activities: addActivityTo(next, eventId, previous.currentProfileId, `changed the address to /e/${clean}`, "event"),
+      };
+    });
+    return result;
+  }, [set, mode, cloudUser, refreshCloud]);
+
   // -------------------------------------------------------------------------
   // Tasks — time spent.
   //
@@ -1456,6 +1514,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     signOut,
     createEvent,
     updateEvent,
+    updateEventSlug,
     archiveEvent,
     restoreEvent,
     deleteEvent,

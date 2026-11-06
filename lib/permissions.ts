@@ -2,8 +2,15 @@ import { CAPABILITIES, type AppState, type Capability, type EventMember, type Ev
 
 export const ALL_CAPABILITIES: Capability[] = CAPABILITIES.map((capability) => capability.id);
 
-export function getEvent(state: AppState, eventId: string): JollimoEvent | undefined {
-  return state.events.find((event) => event.id === eventId);
+/**
+ * Find a plan by its id OR its address.
+ *
+ * Both must work, for ever: the slug is what people paste, and the uuid is what is already inside every link
+ * sent before slugs existed — and inside every link an API might return. Resolving both in one place means no
+ * caller has to know which it holds.
+ */
+export function getEvent(state: AppState, ref: string): JollimoEvent | undefined {
+  return state.events.find((event) => event.id === ref) ?? state.events.find((event) => event.slug === ref);
 }
 
 export function getMember(state: AppState, eventId: string, profileId: string): EventMember | undefined {

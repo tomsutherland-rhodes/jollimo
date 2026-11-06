@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { eventHref } from "@/lib/urls";
 import { formatMonth, dateInEvent, isSameDay, monthCells, todayISO, toISODate } from "@/lib/dates";
 import type { JollimoEvent } from "@/lib/types";
 
@@ -78,7 +79,7 @@ export function CalendarSurface({
                       // dead control. Hover and focus still drive the peek, which is where a peek belongs.
                       <Link
                         key={event.id}
-                        href={`/e/${event.id}`}
+                        href={eventHref(event)}
                         className={`cal-chip ${stateClass} ${toneClass(event.accent)}${selected}`}
                         onMouseEnter={() => onSelect(event.id)}
                         onFocus={() => onSelect(event.id)}

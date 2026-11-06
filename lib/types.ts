@@ -51,6 +51,8 @@ export interface JollimoEvent {
   id: string;
   ownerId: string;
   title: string;
+  /** Readable address, /e/<slug>. Assigned once from the title; the uuid keeps working regardless. */
+  slug: string;
   summary: string;
   location: string;
   dateMode: DateMode;

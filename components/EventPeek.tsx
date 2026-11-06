@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { eventHref } from "@/lib/urls";
 import { ArrowRight, CalendarDays, MapPin, Users } from "lucide-react";
 import { useApp } from "@/lib/store";
 import { formatRange } from "@/lib/dates";
@@ -58,7 +59,7 @@ export function EventPeek({ event }: { event: JollimoEvent | null }) {
           </div>
         );
       }) : <p style={{ fontSize: 10, color: "var(--muted)" }}>Nothing open. Nicely done.</p>}
-      <Link className="btn btn-outline btn-sm btn-block" href={`/e/${event.id}`}>
+      <Link className="btn btn-outline btn-sm btn-block" href={eventHref(event)}>
         Open event <ArrowRight className="icon" />
       </Link>
       <div style={{ display: "flex", gap: 7, marginTop: 12, flexWrap: "wrap" }}>

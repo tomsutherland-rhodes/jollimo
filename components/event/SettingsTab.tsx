@@ -3,7 +3,9 @@
 import { Archive, Download, Pencil, RotateCcw, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useApp } from "@/lib/store";
+import { eventAddress, slugify } from "@/lib/urls";
 import { getCapabilities } from "@/lib/permissions";
 import type { JollimoEvent } from "@/lib/types";
 import { useToast } from "../ToastProvider";
@@ -15,7 +17,9 @@ export function SettingsTab({
   event: JollimoEvent;
   onEdit: () => void;
 }) {
-  const { state, currentProfile, archiveEvent, restoreEvent, deleteEvent } = useApp();
+  const { state, currentProfile, archiveEvent, restoreEvent, deleteEvent, updateEventSlug } = useApp();
+  const [address, setAddress] = useState(event.slug || slugify(event.title));
+  const [savingAddress, setSavingAddress] = useState(false);
   const { notify } = useToast();
   const router = useRouter();
   const caps = getCapabilities(state, event.id, currentProfile.id);
@@ -77,6 +81,67 @@ export function SettingsTab({
 
   return (
     <div className="stack">
+      {/* THE ADDRESS. A plan is /e/christmas rather than /e/29124c4e-0591-…, and the person who owns it chooses
+          the word. Changing it here never breaks an old link: the uuid keeps resolving, and the field shows what
+          will be saved before it is saved. */}
+      <section className="card">
+        <div className="card-head">
+          <div><p className="micro">Address</p><h2>Where this plan lives.</h2></div>
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(eventAddress(event));
+                notify("Address copied.");
+              } catch {
+                notify("Your browser would not let the clipboard be written.", "error");
+              }
+            }}
+          >
+            Copy link
+          </button>
+        </div>
+        <div className="settings-row" style={{ alignItems: "flex-end", gap: 10, flexWrap: "wrap" }}>
+          <label className="field" style={{ flex: "1 1 260px", margin: 0 }}>
+            <span>jollimo.com/e/</span>
+            <input
+              className="input"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              onBlur={() => setAddress(slugify(address))}
+              placeholder={slugify(event.title) || "address"}
+              disabled={!caps.has("edit_event")}
+              spellCheck={false}
+              autoCapitalize="off"
+              autoComplete="off"
+            />
+          </label>
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            disabled={savingAddress || !address || address === event.slug}
+            onClick={async () => {
+              setSavingAddress(true);
+              const result = await updateEventSlug(event.id, address);
+              setSavingAddress(false);
+              if (!result.ok) {
+                notify(result.error, "error");
+                return;
+              }
+              setAddress(slugify(address));
+              notify("Address updated. Old links still work.");
+            }}
+          >
+            {savingAddress ? "Saving…" : "Save address"}
+          </button>
+        </div>
+        <p className="form-hint" style={{ marginTop: 8 }}>
+          Assigned from the title when the plan was made. Change it and this becomes the link people use — the
+          previous address keeps resolving, and reaching an old link never lands on nothing.
+        </p>
+      </section>
+
       <section className="card">
         <div className="card-head">
           <div><p className="micro">Event settings</p><h2>The practical details.</h2></div>

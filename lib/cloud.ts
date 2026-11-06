@@ -84,6 +84,7 @@ export async function loadCloudState(supabase: SupabaseClient, user: User): Prom
     id: event.id,
     ownerId: event.owner_id,
     title: event.title,
+    slug: event.slug ?? "",
     summary: event.summary ?? "",
     location: event.location ?? "",
     dateMode: event.date_mode,
@@ -477,5 +478,28 @@ export async function cloudDeleteTask(
   const { error } = await supabase.from("tasks").delete().eq("id", taskId);
   if (error) return fail(error);
   await logActivity(supabase, eventId, user.id, "took something out of the day", "responsibility");
+  return { ok: true };
+}
+
+/**
+ * Change a plan's address.
+ *
+ * Deliberate only: the slug is assigned from the title once and never follows a rename, because a link somebody
+ * sent yesterday must not quietly point at nothing. A taken address is the ordinary case of two plans wanting the
+ * same word, so it gets a sentence rather than a raw unique violation.
+ */
+export async function cloudUpdateEventSlug(
+  supabase: SupabaseClient,
+  user: User,
+  eventId: string,
+  slug: string,
+): Promise<Action> {
+  const { error } = await supabase.from("events").update({ slug }).eq("id", eventId);
+  if (error) {
+    if (error.code === "23505") return { ok: false, error: "That address is already used by another plan. Try a different one." };
+    if (error.code === "23514") return { ok: false, error: "An address can only use letters, numbers and hyphens." };
+    return fail(error);
+  }
+  await logActivity(supabase, eventId, user.id, `changed the address to /e/${slug}`, "event");
   return { ok: true };
 }
