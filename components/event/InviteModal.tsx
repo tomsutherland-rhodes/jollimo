@@ -32,6 +32,21 @@ export function InviteModal({ open, onClose, eventId }: { open: boolean; onClose
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setError("");
+    // Say what is missing before the request goes anywhere. An empty email field used to travel all the way to the
+    // route and come back as "Event, email and role are required" — or as nothing at all, which reads as a dead
+    // button.
+    if (!email.trim()) {
+      setError("Add their email address — that is where the invitation goes.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError("That does not look like an email address. It needs an @ and a dot.");
+      return;
+    }
+    if (!roleId) {
+      setError("Choose a role for them. If none is listed, add one from People & roles first.");
+      return;
+    }
     // A thrown failure here used to be invisible: the dialog stayed open, said nothing, and the person pressed the
     // button again. Every outcome now says what happened, including the half-success where the invitation exists
     // but the mail did not go.
