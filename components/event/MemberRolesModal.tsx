@@ -74,7 +74,7 @@ export function MemberRolesModal({
                   onChange={() => toggle(role.id, role.isOwner)}
                 />
                 <RolePill role={role} />
-                <span style={{ marginLeft: "auto", fontSize: 8.5 }}>{role.capabilities.length} permissions</span>
+                <span style={{ marginLeft: "auto", fontSize: 13 }}>{role.capabilities.length} permissions</span>
               </label>
             );
           })}

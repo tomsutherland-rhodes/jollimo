@@ -55,8 +55,8 @@ export function OverviewTab({
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
               <span className="micro" style={{ margin: 0 }}>{event.timezone.replace("_", " ")}</span>
-              <span style={{ fontSize: 11, color: "var(--olive-900)", fontWeight: 650 }}>{formatRange(event)}</span>
-              {event.location ? <span style={{ fontSize: 9.5, color: "var(--muted)", display: "flex", gap: 5, alignItems: "center" }}><MapPin className="icon" style={{ width: 12, height: 12 }} /> {event.location}</span> : null}
+              <span style={{ fontSize: 14, color: "var(--olive-900)", fontWeight: 650 }}>{formatRange(event)}</span>
+              {event.location ? <span style={{ fontSize: 13, color: "var(--muted)", display: "flex", gap: 5, alignItems: "center" }}><MapPin className="icon" style={{ width: 12, height: 12 }} /> {event.location}</span> : null}
             </div>
           </div>
           <p style={{ marginTop: 17, color: event.summary ? "var(--muted)" : "var(--muted)", fontStyle: event.summary ? "normal" : "italic" }}>

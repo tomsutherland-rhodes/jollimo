@@ -113,7 +113,7 @@ export function RoleModal({
                   checked={capabilities.includes(capability.id)}
                   onChange={() => toggle(capability.id)}
                 />
-                <span><strong style={{ color: "var(--olive-900)", display: "block", fontSize: 10 }}>{capability.label}</strong><span style={{ fontSize: 8.5 }}>{capability.description}</span></span>
+                <span><strong style={{ color: "var(--olive-900)", display: "block", fontSize: 14 }}>{capability.label}</strong><span style={{ fontSize: 13 }}>{capability.description}</span></span>
               </label>
             ))}
           </div>

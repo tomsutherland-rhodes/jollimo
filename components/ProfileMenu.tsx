@@ -109,7 +109,7 @@ export function ProfileMenu() {
               <button type="button" className="menu-action" onClick={reset}>
                 <RotateCcw className="icon" /> Reset demo workspace
               </button>
-              <p style={{ fontSize: 8.5, lineHeight: 1.5, color: "var(--muted)", padding: "5px 9px 3px" }}>
+              <p style={{ fontSize: 13, lineHeight: 1.5, color: "var(--muted)", padding: "5px 9px 3px" }}>
                 Local demo · data stays in this browser. Signing in opens your own plans instead.
               </p>
             </>

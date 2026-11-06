@@ -431,7 +431,7 @@ export function DayTab({ event }: { event: JollimoEvent }) {
             <button
               type="button"
               key={task.id}
-              className={`day-task${height < 46 ? " is-short" : ""}${live ? " is-live" : ""}${task.status === "done" ? " is-done" : ""}${collides ? " is-colliding" : ""}`}
+              className={`day-task${height < 54 ? " is-short" : ""}${live ? " is-live" : ""}${task.status === "done" ? " is-done" : ""}${collides ? " is-colliding" : ""}`}
               style={{
                 top,
                 height,

@@ -58,7 +58,7 @@ export function EventPeek({ event }: { event: JollimoEvent | null }) {
             <em>{profile?.name.split(" ")[0] ?? "Unassigned"}</em>
           </div>
         );
-      }) : <p style={{ fontSize: 10, color: "var(--muted)" }}>Nothing open. Nicely done.</p>}
+      }) : <p style={{ fontSize: 14, color: "var(--muted)" }}>Nothing open. Nicely done.</p>}
       <Link className="btn btn-outline btn-sm btn-block" href={eventHref(event)}>
         Open event <ArrowRight className="icon" />
       </Link>
