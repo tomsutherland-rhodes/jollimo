@@ -1,11 +1,13 @@
 "use client";
 
 import { Crown, LockKeyhole, Mail, Pencil, Plus, Trash2, UserCog, UserPlus, X } from "lucide-react";
-import { getCapabilities, getEventMembers, getMemberRoles, getPrimaryRole, getRoles } from "@/lib/permissions";
+import { getCapabilities, getEventMembers, getMemberRoles, getPrimaryRole, getRoles, whoCan } from "@/lib/permissions";
 import { useApp } from "@/lib/store";
 import type { EventMember, EventRole, JollimoEvent } from "@/lib/types";
 import { Avatar } from "../Avatar";
 import { RolePill } from "../RolePill";
+import { GuardedAction } from "./GuardedAction";
+import { GuestsTab } from "./GuestsTab";
 import { useToast } from "../ToastProvider";
 
 export function PeopleTab({
@@ -78,8 +80,15 @@ export function PeopleTab({
     <div className="stack">
       <section className="card">
         <div className="card-head">
-          <div><p className="micro">People &amp; roles</p><h2>{members.length} organiser{members.length === 1 ? "" : "s"}. One plan.</h2></div>
-          {canManagePeople ? <button type="button" className="btn btn-primary btn-sm" onClick={onInvite}><UserPlus className="icon" /> Invite</button> : null}
+          <div><p className="micro">Organisers</p><h2>{members.length} of 10 · {Math.max(0, 10 - members.length)} places left.</h2></div>
+          <GuardedAction
+            allowed={canManagePeople}
+            why={`Only ${whoCan(state, event.id, "manage_people")} can invite organisers.`}
+            onClick={onInvite}
+            className="btn btn-primary btn-sm"
+          >
+            <UserPlus className="icon" /> Invite an organiser
+          </GuardedAction>
         </div>
         <div>
           {members.map((member) => {
@@ -126,8 +135,7 @@ export function PeopleTab({
       {pending.length ? (
         <section className="card">
           <div className="card-head">
-            <div><p className="micro">Pending invitations</p><h2>Waiting for a yes.</h2></div>
-            <span className="tag tag-gold">{pending.length}</span>
+            <div><p className="micro">Invitations</p><h2>{pending.length} waiting to be accepted.</h2></div>
           </div>
           <div className="pending-list">
             {pending.map((invitation) => {
@@ -150,8 +158,15 @@ export function PeopleTab({
 
       <section className="card">
         <div className="card-head">
-          <div><p className="micro">Role library</p><h2>Custom by design.</h2></div>
-          {canManageRoles ? <button type="button" className="btn btn-outline btn-sm" onClick={onNewRole}><Plus className="icon" /> New role</button> : null}
+          <div><p className="micro">Roles</p><h2>{roles.length} roles, {roles.reduce((total, role) => total + role.capabilities.length, 0)} permissions between them.</h2></div>
+          <GuardedAction
+            allowed={canManageRoles}
+            why={`Only ${whoCan(state, event.id, "manage_roles")} can change roles.`}
+            onClick={onNewRole}
+            className="btn btn-outline btn-sm"
+          >
+            <Plus className="icon" /> New role
+          </GuardedAction>
         </div>
         <div className="role-grid">
           {roles.map((role) => (
@@ -178,6 +193,10 @@ export function PeopleTab({
         </div>
         <p className="form-hint" style={{ marginTop: 12 }}>The Owner role cannot be deleted or lose its permissions. Ownership is transferred explicitly from a person’s row.</p>
       </section>
+
+      {/* A guest list and an organiser list are both "who is involved". Splitting them into two navigation items made
+          both harder to find, and a guest list is not a mode of the product — it is a section of one screen. */}
+      <GuestsTab event={event} />
     </div>
   );
 }

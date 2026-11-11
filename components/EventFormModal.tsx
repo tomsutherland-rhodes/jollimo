@@ -72,13 +72,13 @@ export function EventFormModal({
         setSaving(false);
         return;
       }
-      notify("Event updated.");
+      notify("Plan updated.");
       onClose();
       setSaving(false);
       return;
     }
     if (!form.title.trim()) {
-      setError("Give the event a title.");
+      setError("Give the plan a title.");
       setSaving(false);
       return;
     }
@@ -94,11 +94,11 @@ export function EventFormModal({
     }
     const result = await createEvent(form);
     if (!result.ok || !result.id) {
-      setError(result.ok ? "The event could not be opened." : result.error);
+      setError(result.ok ? "The plan could not be opened." : result.error);
       setSaving(false);
       return;
     }
-    notify("Event created.");
+    notify("Plan created.");
     onClose();
     router.push(`/e/${result.id}`);
   }
@@ -107,8 +107,8 @@ export function EventFormModal({
     <Modal
       open={open}
       onClose={onClose}
-      title={event ? "Edit event" : "A new plan"}
-      description={event ? "Change the shape of the event. Everyone will see the update." : "Start with the date shape. You can add people and roles next."}
+      title={event ? "Edit this plan" : "A new plan"}
+      description={event ? "Change the shape of the plan. Everyone will see the update." : "Start with the date shape. You can add people and roles next."}
       size="wide"
     >
       <form className="form-stack" onSubmit={submit}>
@@ -116,7 +116,7 @@ export function EventFormModal({
 
         <div className="form-grid">
           <label className="field span-2">
-            <span>Event title <em>required</em></span>
+            <span>Plan name <em>required</em></span>
             <input
               className="input"
               value={form.title}
@@ -215,7 +215,7 @@ export function EventFormModal({
 
         <label className="check-row" style={{ padding: 0 }}>
           <input type="checkbox" checked={form.allDay} onChange={(e) => update("allDay", e.target.checked)} />
-          <span>All-day event. Turn this off to add start and end times.</span>
+          <span>All day. Turn this off to add start and end times.</span>
         </label>
 
         {!form.allDay ? (
@@ -241,7 +241,7 @@ export function EventFormModal({
                 className={`swatch${form.accent === accent ? " is-active" : ""}`}
                 style={{ "--sw": accent } as React.CSSProperties}
                 onClick={() => update("accent", accent)}
-                aria-label={`Use ${accent} as the event accent`}
+                aria-label={`Use ${accent} as the plan accent`}
                 aria-pressed={form.accent === accent}
               />
             ))}
@@ -252,7 +252,7 @@ export function EventFormModal({
           <button type="button" className="btn btn-ghost" onClick={onClose}>Cancel</button>
           <button type="submit" className="btn btn-primary" disabled={saving}>
             <CalendarDays className="icon" />
-            {event ? "Save changes" : "Create event"}
+            {event ? "Save changes" : "Create plan"}
           </button>
         </div>
       </form>

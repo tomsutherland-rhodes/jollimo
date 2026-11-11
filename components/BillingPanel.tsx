@@ -62,7 +62,7 @@ export function BillingPanel({ stripeReady }: { stripeReady: boolean }) {
           <p>{isPlus ? "Your paid plan is active. Manage it through the Stripe Billing Portal." : "Every plan, every organiser, every role. No card required."}</p>
           <ul className="check-list" style={{ marginTop: 15 }}>
             <li>Unlimited plans during the beta</li>
-            <li>Up to 10 organisers per event</li>
+            <li>Up to 10 organisers per plan</li>
             <li>Custom roles and responsibilities</li>
             <li>Calendar and list surfaces</li>
           </ul>

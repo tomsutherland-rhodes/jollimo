@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Plus, Trash2 } from "lucide-react";
-import { getCapabilities, getMember, getOwnerMember } from "@/lib/permissions";
+import { getCapabilities, getMember, getOwnerMember, whoCan } from "@/lib/permissions";
 import { useApp } from "@/lib/store";
 import { TASK_LABELS, type JollimoEvent, type Task, type TaskStatus } from "@/lib/types";
 import { Avatar } from "../Avatar";
@@ -244,10 +244,31 @@ export function DayTab({ event }: { event: JollimoEvent }) {
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
-  const [quick, setQuick] = useState("");
+const [quick, setQuick] = useState("");
+  const gridRef = useRef<HTMLDivElement | null>(null);
+
+
 
   const isToday = day === todayKey(timeZone);
   const hours = Array.from({ length: DAY_END_HOUR - DAY_START_HOUR + 1 }, (_, index) => DAY_START_HOUR + index);
+
+  // LAND ON THE CONTENT.
+  //
+  // The header says "1 thing · 19:30–21:30" and the grid opened at 06:00, so the thing was off-screen and the
+  // screen looked empty and broken. Today opens just above now; any other day opens just above its first item; a
+  // day with neither opens at eight in the morning rather than at dawn.
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+    const first = tasks.length ? Math.min(...tasks.map((task) => minutesOfDay(task.startsAt, timeZone))) : null;
+    const target = isToday && nowMinutes >= DAY_START_HOUR * 60 && nowMinutes <= DAY_END_HOUR * 60
+      ? nowMinutes - 45
+      : first !== null
+        ? first - 30
+        : 8 * 60;
+    const offset = ((target - DAY_START_HOUR * 60) / 60) * HOUR_PX;
+    grid.scrollTop = Math.max(0, offset);
+  }, [day, isToday, nowMinutes, tasks, timeZone]);
 
   function beginAdd(atMinutes?: number) {
     setEditing(null);
@@ -356,8 +377,9 @@ export function DayTab({ event }: { event: JollimoEvent }) {
           <p className="eyebrow">The day</p>
           <h3 className="day-title">{dayLabel(day, timeZone)}</h3>
           <p className="micro">
-            {tasks.length === 0 ? "Nothing in it yet" : `${tasks.length} ${tasks.length === 1 ? "thing" : "things"}`}
-            {tasks.length > 0 ? ` · ${clockLabel(tasks[0].startsAt, timeZone)}–${clockLabel(tasks[tasks.length - 1].endsAt, timeZone)}` : ""}
+            {tasks.length === 0
+              ? "Nothing on this day yet"
+              : `${tasks.length} ${tasks.length === 1 ? "thing" : "things"} · ${clockLabel(tasks[0].startsAt, timeZone)}–${clockLabel(tasks[tasks.length - 1].endsAt, timeZone)}`}
           </p>
         </div>
         <div className="day-nav">
@@ -370,34 +392,43 @@ export function DayTab({ event }: { event: JollimoEvent }) {
           <button type="button" className="icon-btn icon-btn-sm" onClick={() => setDay(shiftDay(day, 1))} aria-label="Next day">
             <ChevronRight className="icon" />
           </button>
-          {canManage ? (
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => beginAdd()}>
-              <Plus className="icon" /> Add to the day
-            </button>
-          ) : null}
         </div>
       </div>
 
+      {/* ONE WAY IN.
+          There used to be three controls for the same act on this screen: a quick-add field with "Put it in", an
+          "+ Add to the day" button beside it, and a third in the empty state. Now the quick-add IS the action — type
+          the time and the thing, press Add — and detail lives one link below it. */}
       {canManage ? (
-        <div className="day-quick">
-          <input
-            className="input"
-            value={quick}
-            onChange={(e) => setQuick(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                void quickAdd();
-              }
-            }}
-            placeholder="9-11 breakfast at the market"
-            aria-label="Quick add a task with a time"
-          />
-          <button type="button" className="btn btn-outline btn-sm" onClick={() => void quickAdd()} disabled={!quick.trim()}>
-            Put it in
+        <form
+          className="day-quick"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void quickAdd();
+          }}
+        >
+          <label className="day-quick-field">
+            <span className="day-quick-label">Add to this day</span>
+            <input
+              className="input"
+              value={quick}
+              onChange={(e) => setQuick(e.target.value)}
+              placeholder="Time and what it is — e.g. 9-11 breakfast at the market"
+              aria-label="Add something to this day: type a time and what it is"
+            />
+          </label>
+          <button type="submit" className="btn btn-primary btn-sm" disabled={!quick.trim()}>
+            <Plus className="icon" /> Add
           </button>
-        </div>
-      ) : null}
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => beginAdd()}>
+            With details
+          </button>
+        </form>
+      ) : (
+        <p className="form-hint">
+          Only {whoCan(state, event.id, "manage_responsibilities")} can add things to this day. You can still read it.
+        </p>
+      )}
       {problem ? <p className="form-error" role="alert">{problem}</p> : null}
 
       {overlaps.length > 0 ? (
@@ -408,7 +439,7 @@ export function DayTab({ event }: { event: JollimoEvent }) {
         </p>
       ) : null}
 
-      <div className="day-grid" style={{ ["--hour" as string]: `${HOUR_PX}px`, height: (DAY_END_HOUR - DAY_START_HOUR) * HOUR_PX }}>
+      <div className="day-grid" ref={gridRef} style={{ ["--hour" as string]: `${HOUR_PX}px`, height: (DAY_END_HOUR - DAY_START_HOUR) * HOUR_PX }}>
         {hours.map((hour) => (
           <div className="day-hour" key={hour} style={{ top: (hour - DAY_START_HOUR) * HOUR_PX }}>
             <span>{String(hour).padStart(2, "0")}:00</span>
@@ -462,12 +493,7 @@ export function DayTab({ event }: { event: JollimoEvent }) {
 
         {tasks.length === 0 ? (
           <div className="day-empty">
-            <p className="micro">Nothing in this day.</p>
-            {canManage ? (
-              <button type="button" className="btn btn-outline btn-sm" onClick={() => beginAdd()}>
-                <Plus className="icon" /> Put something in it
-              </button>
-            ) : null}
+            <p className="micro">Nothing in this day. Add the first thing above.</p>
           </div>
         ) : null}
       </div>

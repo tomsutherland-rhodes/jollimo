@@ -5,7 +5,7 @@ import { Plus, Trash2, UserRound } from "lucide-react";
 import { useApp } from "@/lib/store";
 import type { GuestStatus, JollimoEvent } from "@/lib/types";
 import { GUEST_LABELS } from "@/lib/types";
-import { getCapabilities } from "@/lib/permissions";
+import { getCapabilities, whoCan } from "@/lib/permissions";
 import { useToast } from "../ToastProvider";
 
 // THE GUEST LIST.
@@ -68,8 +68,8 @@ export function GuestsTab({ event }: { event: JollimoEvent }) {
       <section className="card">
         <div className="card-head">
           <div>
-            <p className="micro">Guest list</p>
-            <h2>{guests.length ? `${heads} ${heads === 1 ? "head" : "heads"} so far.` : "Who is coming?"}</h2>
+            <p className="micro">Guests</p>
+            <h2>{guests.length ? `${heads} ${heads === 1 ? "person" : "people"}${coming.length ? `, ${coming.reduce((n, g) => n + g.partySize, 0)} coming` : ""}.` : "No guest list yet."}</h2>
           </div>
           <div className="guest-tally">
             <span className="tag tag-gold">{coming.reduce((n, g) => n + g.partySize, 0)} coming</span>
@@ -111,11 +111,18 @@ export function GuestsTab({ event }: { event: JollimoEvent }) {
               </button>
             </div>
           </form>
-        ) : null}
+        ) : (
+          /* Never invite an action the viewer cannot take. This was the worst screen in the product: "Who is coming?
+             Nobody yet. Add the first name" with no form and no reason — which reads as broken, not restricted. */
+          <p className="form-hint" style={{ marginTop: 4 }}>
+            Only {whoCan(state, event.id, "manage_people")} can change the guest list. You can still read it.
+          </p>
+        )}
 
         {guests.length === 0 ? (
           <p className="form-hint" style={{ marginTop: 14 }}>
-            Nobody yet. Add the first name — the count sorts itself out as people answer.
+            Nobody is on the list yet. Guests are added here as they are invited or as they answer; the count sorts
+            itself out.
           </p>
         ) : (
           <ul className="guest-list">

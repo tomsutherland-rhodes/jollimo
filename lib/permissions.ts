@@ -88,3 +88,34 @@ export function memberOpenResponsibilities(state: AppState, memberId: string) {
     (responsibility) => responsibility.assigneeMemberId === memberId && responsibility.status !== "done",
   );
 }
+
+/**
+ * WHO CAN DO THIS, IN WORDS.
+ *
+ * Thirty-four controls in this app sit behind a capability check, and when the check fails the control simply
+ * disappears — which reads as a broken page rather than a restricted one. The person is left inventing reasons.
+ *
+ * This answers the only question worth answering at that moment: who should I ask? It names the people who hold the
+ * capability, as people, rather than naming the capability back at them.
+ */
+export function whoCan(state: AppState, eventId: string, capability: Capability): string {
+  const event = getEvent(state, eventId);
+  if (!event) return "somebody with access";
+  const owner = state.profiles.find((profile) => profile.id === event.ownerId);
+  const roleIds = new Set(
+    state.roles
+      .filter((role) => role.eventId === eventId && role.capabilities.includes(capability))
+      .map((role) => role.id),
+  );
+  const names = state.members
+    .filter((member) => member.eventId === eventId && member.status === "active")
+    .filter((member) => member.profileId !== event.ownerId)
+    .filter((member) => member.roleIds.some((roleId) => roleIds.has(roleId)))
+    .map((member) => state.profiles.find((profile) => profile.id === member.profileId)?.name)
+    .filter((name): name is string => Boolean(name));
+
+  const ownerName = owner ? owner.name : "the owner";
+  if (!names.length) return `${ownerName} (the owner)`;
+  const listed = names.slice(0, 2).join(" or ");
+  return names.length > 2 ? `${ownerName}, ${listed}, or ${names.length - 2} others` : `${ownerName} or ${listed}`;
+}

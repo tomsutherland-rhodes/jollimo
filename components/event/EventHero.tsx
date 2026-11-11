@@ -2,11 +2,12 @@
 
 import { CalendarDays, Clock3, MapPin, Pencil, UserPlus, Users } from "lucide-react";
 import { formatLongDate, formatRange } from "@/lib/dates";
-import { getCapabilities, getMember, getMemberRoles, getPrimaryRole } from "@/lib/permissions";
+import { getCapabilities, getMember, getMemberRoles, getPrimaryRole, whoCan } from "@/lib/permissions";
 import { useApp } from "@/lib/store";
 import type { JollimoEvent } from "@/lib/types";
 import { AvatarStack } from "../Avatar";
 import { RolePill } from "../RolePill";
+import { GuardedAction } from "./GuardedAction";
 
 export function EventHero({
   event,
@@ -34,28 +35,38 @@ export function EventHero({
           <div className="event-kicker">
             {event.status === "archived" ? <span className="tag tag-muted">Archived</span> : null}
             {primary ? <RolePill role={primary} /> : null}
-            <span>{event.dateMode === "range" ? "Date range" : "Single date"}</span>
           </div>
           <h1>{event.title}</h1>
           <div className="event-meta">
             <span><CalendarDays className="icon" /> {event.dateMode === "range" ? formatRange(event) : formatLongDate(event.startDate)}</span>
             {event.location ? <span><MapPin className="icon" /> {event.location}</span> : null}
-            <span><Users className="icon" /> {members.length} organiser{members.length === 1 ? "" : "s"}</span>
+            {/* Numbers carry their unit and their denominator: "3 of 10" told nobody anything. */}
+            <span><Users className="icon" /> {members.length} organiser{members.length === 1 ? "" : "s"} (10 max)</span>
             {!event.allDay ? <span><Clock3 className="icon" /> {event.startTime}–{event.endTime}</span> : null}
           </div>
         </div>
         <div className="event-hero-actions">
-          {caps.has("manage_people") ? (
-            <button type="button" className="btn btn-outline btn-sm" onClick={onInvite}><UserPlus className="icon" /> Invite</button>
-          ) : null}
-          {caps.has("edit_event") ? (
-            <button type="button" className="btn btn-primary btn-sm" onClick={onEdit}><Pencil className="icon" /> Edit event</button>
-          ) : null}
+          <GuardedAction
+            allowed={caps.has("manage_people")}
+            why={`Only ${whoCan(state, event.id, "manage_people")} can invite organisers.`}
+            onClick={onInvite}
+            className="btn btn-outline btn-sm"
+          >
+            <UserPlus className="icon" /> Invite
+          </GuardedAction>
+          <GuardedAction
+            allowed={caps.has("edit_event")}
+            why={`Only ${whoCan(state, event.id, "edit_event")} can edit the plan's details.`}
+            onClick={onEdit}
+            className="btn btn-primary btn-sm"
+          >
+            <Pencil className="icon" /> Edit plan
+          </GuardedAction>
         </div>
       </div>
       <div className="event-people">
         <AvatarStack profiles={profiles} max={5} />
-        <span>{members.length} of 10 · {roles.map((role) => role.name).join(" · ")}</span>
+        <span>{roles.length ? roles.map((role) => role.name).join(" · ") : "No role yet"} · one of {members.length} organisers</span>
       </div>
     </header>
   );

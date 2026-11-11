@@ -14,10 +14,10 @@ export function EventPeek({ event }: { event: JollimoEvent | null }) {
   const { state, currentProfile } = useApp();
   if (!event) {
     return (
-      <aside className="peek" aria-label="Event preview">
+      <aside className="peek" aria-label="Plan preview">
         <div className="peek-empty">
           <strong>Pick a plan.</strong>
-          <p>Choose an event in the calendar or list to see the people and the next thing.</p>
+          <p>Choose a plan in the calendar or the list to see its people and its next thing.</p>
         </div>
       </aside>
     );
@@ -32,9 +32,9 @@ export function EventPeek({ event }: { event: JollimoEvent | null }) {
     .slice(0, 3);
 
   return (
-    <aside className="peek" aria-label="Event preview">
+    <aside className="peek" aria-label="Plan preview">
       <div className="peek-kicker">
-        <span className="micro">Event peek</span>
+        <span className="micro">Plan peek</span>
         <span className="peek-date">{formatRange(event)}</span>
       </div>
       <h2 className="peek-title">{event.title}</h2>

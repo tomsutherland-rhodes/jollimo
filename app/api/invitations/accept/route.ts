@@ -17,6 +17,16 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ error: "Sign in to accept the invitation.", signIn: `/signin?next=/invite/${token}` }, { status: 401 });
   if (!user.email) return NextResponse.json({ error: "Your account needs an email address." }, { status: 400 });
 
+  // Accepting writes as the service role: it must add a member row for somebody who is not yet a member, which
+  // RLS cannot allow from their own token. Without the key this used to throw, so the guest saw a bare 500 at
+  // the one moment the invitation was supposed to work. Say what is actually wrong instead.
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return NextResponse.json(
+      { error: "This deployment cannot accept invitations yet: the service-role key is not configured." },
+      { status: 503 },
+    );
+  }
+
   const service = getSupabaseService();
   const { data: invitation } = await service
     .from("invitations")

@@ -5,8 +5,10 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { dueLabel, todayISO } from "@/lib/dates";
 import { canUpdateResponsibility, getCapabilities, getMember } from "@/lib/permissions";
 import { useApp } from "@/lib/store";
+import { whoCan } from "@/lib/permissions";
 import { RESPONSIBILITY_LABELS, type JollimoEvent, type Responsibility, type ResponsibilityStatus } from "@/lib/types";
 import { Avatar } from "../Avatar";
+import { GuardedAction } from "./GuardedAction";
 import { useToast } from "../ToastProvider";
 
 const ORDER: ResponsibilityStatus[] = ["open", "doing", "blocked", "done"];
@@ -68,12 +70,20 @@ export function ResponsibilitiesTab({
   }
 
   const today = todayISO();
+  const openCount = tasks.filter((item) => item.status !== "done").length;
 
   return (
     <section className="card">
       <div className="card-head">
-        <div><p className="micro">Responsibilities</p><h2>The work between the dates.</h2></div>
-        {canManage ? <button type="button" className="btn btn-primary btn-sm" onClick={onNew}><Plus className="icon" /> Add responsibility</button> : null}
+        <div><p className="micro">Work</p><h2>{openCount ? `${openCount} open` : "Everything done"} of {tasks.length} job{tasks.length === 1 ? "" : "s"}.</h2></div>
+        <GuardedAction
+          allowed={canManage}
+          why={`Only ${whoCan(state, event.id, "manage_responsibilities")} can add work to this plan.`}
+          onClick={onNew}
+          className="btn btn-primary btn-sm"
+        >
+          <Plus className="icon" /> Add a job
+        </GuardedAction>
       </div>
       <div className="resp-toolbar">
         <div className="segmented" role="group" aria-label="Responsibility scope">
@@ -86,7 +96,7 @@ export function ResponsibilitiesTab({
             <option key={status} value={status}>{RESPONSIBILITY_LABELS[status]}</option>
           ))}
         </select>
-        <span className="count-label" style={{ marginLeft: "auto" }}>{tasks.length} {tasks.length === 1 ? "item" : "items"}</span>
+        <span className="count-label" style={{ marginLeft: "auto" }}>{openCount} open of {tasks.length} job{tasks.length === 1 ? "" : "s"}</span>
       </div>
 
       {groups.length ? groups.map((group) => (
@@ -129,7 +139,7 @@ export function ResponsibilitiesTab({
       )) : (
         <div className="resp-empty">
           <p style={{ marginBottom: 10 }}>{mine ? "Nothing assigned to you in this view." : "No responsibilities match this filter."}</p>
-          {canManage ? <button type="button" className="btn btn-outline btn-sm" onClick={onNew}><Plus className="icon" /> Add the first one</button> : null}
+          {canManage ? null : <p className="form-hint">Only {whoCan(state, event.id, "manage_responsibilities")} can add work to this plan.</p>}
         </div>
       )}
     </section>

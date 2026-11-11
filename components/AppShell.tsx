@@ -40,7 +40,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {mode === "local" ? (
               <span className="demo-pill"><span className="demo-dot" /> Demo</span>
             ) : null}
-            <button type="button" className="btn btn-outline btn-sm" onClick={openNewEvent}><Plus className="icon" /> New event</button>
+            <button type="button" className="btn btn-outline btn-sm" onClick={openNewEvent}><Plus className="icon" /> New plan</button>
             <ProfileMenu />
           </div>
         </div>
