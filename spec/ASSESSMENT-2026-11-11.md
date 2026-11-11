@@ -206,3 +206,26 @@ Then **3**, because permission silence is the thing that most often reads as bro
 sites, one shared component that renders "disabled + reason".
 
 Then **4, 5, 6** as one pass over the plan's face.
+
+---
+
+## Status: the fix list above is done
+
+Implemented and deployed across `6ede73d` and `7ecc88f`, verified on the live site:
+
+- five tabs — Plan, Work, Day, People, Settings — with Activity folded into Plan and Guests folded into People
+- one word for one object; "hands", "the shape" and every user-facing "event" removed
+- guarded actions: the control is shown disabled with a sentence naming who can, instead of vanishing
+- every number carries its unit and denominator
+- one add action per screen, with the quick-add as the primary and "With details" as the secondary
+- the day opens on its own content (today at now, otherwise at the first item)
+- functional card headings
+- a first-run strip for the owner, explaining the three moving parts
+
+Also closed in the same pass, from the evaluation rather than this document: a skip link, dialog semantics with focus
+in the form, Open Graph/Twitter previews, a clickable "+N more", a price instead of Stripe engineering notes, and
+export copy that names what it exports.
+
+Still open, and deliberately not rushed: the calendar's seven-character chip truncation needs the spanning-bar
+layout from the planner's slice 2, and drag/resize is slice 2 itself. The mail and certificate blockers are outside
+the codebase.
