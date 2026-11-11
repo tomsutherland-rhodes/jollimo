@@ -90,7 +90,13 @@ export function CalendarSurface({
                       </Link>
                     );
                   })}
-                  {dayEvents.length > 3 ? <div className="cal-more">+{dayEvents.length - 3} more</div> : null}
+                  {/* "+N more" was a number that did nothing. It now goes to the first plan it is hiding, which is the
+                    nearest thing to what somebody meant when they clicked it. */}
+                {dayEvents.length > 3 ? (
+                  <Link className="cal-more" href={eventHref(dayEvents[3])} onMouseEnter={() => onSelect(dayEvents[3].id)}>
+                    +{dayEvents.length - 3} more
+                  </Link>
+                ) : null}
                 </div>
               );
             })}

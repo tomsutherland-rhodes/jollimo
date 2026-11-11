@@ -70,7 +70,7 @@ export function PlanTab({
     setIntroSeen(true);
   }
   // Only for somebody who can act on it: advice with dead buttons is worse than no advice.
-  const showIntro = !introSeen && event.status !== "archived" && caps.has("edit_event");
+  const showIntro = !introSeen && event.status !== "archived" && event.ownerId === currentProfile.id;
 
   return (
     <div className="event-grid">

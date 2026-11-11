@@ -211,8 +211,8 @@ export function SettingsTab({
 
       <section className="card">
         <div className="card-head">
-          <div><p className="micro">Event settings</p><h2>The practical details.</h2></div>
-          {caps.has("edit_event") ? <button type="button" className="btn btn-outline btn-sm" onClick={onEdit}><Pencil className="icon" /> Edit event</button> : null}
+          <div><p className="micro">Details</p><h2>Dates, place and owner.</h2></div>
+          {caps.has("edit_event") ? <button type="button" className="btn btn-outline btn-sm" onClick={onEdit}><Pencil className="icon" /> Edit plan</button> : null}
         </div>
         <div className="settings-list">
           <div className="settings-row"><div className="settings-copy"><strong>Date shape</strong><span>{event.dateMode === "range" ? "Date range" : "Single date"} · {event.allDay ? "All day" : `${event.startTime}–${event.endTime}`}</span></div><span className="tag">{event.timezone.replace("_", " ")}</span></div>
@@ -222,18 +222,18 @@ export function SettingsTab({
       </section>
 
       <section className="card">
-        <div className="card-head"><div><p className="micro">Plan &amp; billing</p><h2>Free beta.</h2></div><span className="tag tag-gold">Stripe ready</span></div>
-        <p>This local demo runs on the free beta plan. Stripe settlement is the production provider; checkout and the Billing Portal stay behind a flag until billing is switched on.</p>
+        <div className="card-head"><div><p className="micro">Price</p><h2>Free while it is in beta.</h2></div><span className="tag tag-gold">£0</span></div>
+        <p>No card, no tiers to compare, no trial that expires. When paid plans arrive you will be told before anything is charged.</p>
         <div className="settings-row" style={{ marginTop: 8 }}>
-          <div className="settings-copy"><strong>Payment settlement</strong><span>Stripe · account and keys are provisioned in production. Not connected to this local demo.</span></div>
+          <div className="settings-copy"><strong>Payment</strong><span>Nothing to pay. Card details are not collected in the beta.</span></div>
           <Link className="btn btn-outline btn-sm" href="/billing">View billing</Link>
         </div>
       </section>
 
       <section className="card">
         <div className="card-head"><div><p className="micro">Data</p><h2>Take the plan with you.</h2></div></div>
-        <p>Download the event, roles, people, responsibilities and activity as a JSON file. Email addresses are included, so keep it private.</p>
-        <button type="button" className="btn btn-outline btn-sm" style={{ marginTop: 12 }} onClick={exportJson} disabled={!caps.has("export_event")}><Download className="icon" /> Export event JSON</button>
+        <p>Download the plan, its roles, people, work and history as one JSON file. Email addresses are included, so keep it private.</p>
+        <button type="button" className="btn btn-outline btn-sm" style={{ marginTop: 12 }} onClick={exportJson} disabled={!caps.has("export_event")}><Download className="icon" /> Export this plan (JSON)</button>
       </section>
 
       <section className="card danger-zone">

@@ -18,6 +18,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main">Skip to content</a>
       <header className="topbar">
         <div className="topbar-inner">
           <Link className="brand" href="/" aria-label="Jollimo home">
@@ -45,7 +46,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      {children}
+      <div id="main" tabIndex={-1} className="main-region">{children}</div>
     </div>
   );
 }

@@ -815,3 +815,16 @@ a.cal-chip { text-decoration: none; color: inherit; display: flex; }
 /* --- tabs: the icon sits with the word, not styled as punctuation --------- */
 .tab .tab-icon { display: inline-flex; margin-right: 6px; vertical-align: -2px; }
 .tab .tab-icon .icon { width: 14px; height: 14px; }
+
+/* --- keyboard: skip the header -------------------------------------------- */
+.skip-link {
+  position: absolute; left: -9999px; top: 0; z-index: 100;
+  background: var(--paper); color: var(--ink); padding: 10px 16px;
+  border-radius: 0 0 10px 0; font-weight: 750; text-decoration: none;
+}
+.skip-link:focus { left: 0; }
+.main-region:focus { outline: none; }
+
+/* --- "+N more" is a link now ---------------------------------------------- */
+a.cal-more { color: var(--olive-700); font-weight: 750; text-decoration: none; }
+a.cal-more:hover { text-decoration: underline; }
