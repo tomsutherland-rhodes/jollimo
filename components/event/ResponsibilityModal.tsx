@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { getEventMembers } from "@/lib/permissions";
 import { useApp } from "@/lib/store";
+import { OFFSET_CHOICES, offsetLabel } from "@/lib/due";
 import { RESPONSIBILITY_LABELS, type JollimoEvent, type Responsibility, type ResponsibilityStatus } from "@/lib/types";
 import { Modal } from "../Modal";
 import { useToast } from "../ToastProvider";
@@ -25,6 +26,7 @@ export function ResponsibilityModal({
   const [notes, setNotes] = useState("");
   const [assignee, setAssignee] = useState("");
   const [dueDate, setDueDate] = useState("");
+  const [dueOffset, setDueOffset] = useState<string>("");
   const [status, setStatus] = useState<ResponsibilityStatus>("open");
   const [error, setError] = useState("");
 
@@ -34,6 +36,7 @@ export function ResponsibilityModal({
     setNotes(responsibility?.notes ?? "");
     setAssignee(responsibility?.assigneeMemberId ?? members[0]?.id ?? "");
     setDueDate(responsibility?.dueDate ?? "");
+    setDueOffset(responsibility?.dueOffsetDays != null ? String(responsibility.dueOffsetDays) : "");
     setStatus(responsibility?.status ?? "open");
     setError("");
   }, [open, responsibility, members]);
@@ -50,7 +53,14 @@ export function ResponsibilityModal({
       setError("Choose who is on it. Every responsibility has one owner.");
       return;
     }
-    const input = { title, notes, assigneeMemberId: assignee, dueDate, status };
+    const input = {
+      title,
+      notes,
+      assigneeMemberId: assignee,
+      dueDate: dueOffset !== "" ? "" : dueDate,
+      dueOffsetDays: dueOffset !== "" ? Number(dueOffset) : null,
+      status,
+    };
     const result = await (responsibility ? updateResponsibility(responsibility.id, input) : createResponsibility(event.id, input));
     if (!result.ok) {
       setError(result.error);
@@ -88,8 +98,35 @@ export function ResponsibilityModal({
             </select>
           </label>
           <label className="field">
-            <span>Due date</span>
-            <input className="input" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+            <span>When it is due</span>
+            {/* A deadline is usually a distance from the day, not a date: "book the restaurant two weeks before".
+                Keeping the distance means the plan survives a date change — the date is derived, never stored. */}
+            <select
+              className="select"
+              value={dueOffset}
+              onChange={(e) => setDueOffset(e.target.value)}
+              aria-label="Due relative to the day, or a fixed date"
+            >
+              {OFFSET_CHOICES.map((choice) => (
+                <option key={String(choice.value)} value={choice.value === null ? "" : String(choice.value)}>
+                  {choice.label}
+                </option>
+              ))}
+            </select>
+            {dueOffset === "" ? (
+              <input
+                className="input"
+                type="date"
+                value={dueDate}
+                onChange={(e) => setDueDate(e.target.value)}
+                style={{ marginTop: 6 }}
+                aria-label="Fixed due date"
+              />
+            ) : (
+              <p className="form-hint" style={{ marginTop: 6 }}>
+                Moves with the plan: {offsetLabel(Number(dueOffset))}, whatever the dates become.
+              </p>
+            )}
           </label>
         </div>
         <label className="field">

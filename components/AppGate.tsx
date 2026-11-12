@@ -138,6 +138,19 @@ export function AppGate({ children }: { children: React.ReactNode }) {
   const { mode, authState, authError } = useApp();
   const pathname = usePathname();
 
+  // PUBLIC PAGES DO NOT WAIT FOR A SESSION.
+  //
+  // Everything public used to sit behind the workspace's own loading state, so an invitation link showed "Preparing
+  // your plans…" — a sentence about a workspace the visitor does not have — while a session was checked that the page
+  // never needed. The public routes are decided first and rendered straight away.
+  const isPublic =
+    pathname === "/signin" ||
+    pathname.startsWith("/reset") ||
+    pathname.startsWith("/invite/") ||
+    pathname.startsWith("/p/") ||
+    pathname.startsWith("/r/");
+  if (isPublic) return <>{children}</>;
+
   if (mode === "cloud" && authState === "loading") return <Loading />;
   if (mode === "cloud" && authState === "error") {
     return (
@@ -154,9 +167,7 @@ export function AppGate({ children }: { children: React.ReactNode }) {
   if (mode === "cloud" && authState === "unauthenticated") {
     // Public routes. /reset belongs here for the obvious reason: password recovery is for people who cannot sign
     // in. Behind the landing it was unreachable, which is the one state the page exists for.
-    if (pathname === "/signin" || pathname.startsWith("/reset") || pathname.startsWith("/invite/") || pathname.startsWith("/p/")) {
-      return <>{children}</>;
-    }
+    if (isPublic) return <>{children}</>;
     return <CloudLanding />;
   }
   return <AppShell>{children}</AppShell>;

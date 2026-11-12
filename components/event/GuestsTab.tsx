@@ -157,6 +157,24 @@ export function GuestsTab({ event }: { event: JollimoEvent }) {
                         {GUEST_LABELS[option]}
                       </button>
                     ))}
+                    {/* The RSVP link is the whole point of a guest row: send it, and the answer comes back by itself. */}
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      disabled={!canManage}
+                      onClick={async () => {
+                        const link = `${window.location.origin}/r/${guest.token}`;
+                        try {
+                          await navigator.clipboard.writeText(link);
+                          notify(`RSVP link for ${guest.name} copied.`);
+                        } catch {
+                          notify("Your browser would not let the clipboard be written.", "error");
+                        }
+                      }}
+                      aria-label={`Copy the RSVP link for ${guest.name}`}
+                    >
+                      RSVP link
+                    </button>
                     <button
                       type="button"
                       className="icon-btn icon-btn-sm"

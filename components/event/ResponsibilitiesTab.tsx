@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { dueLabel, todayISO } from "@/lib/dates";
+import { dueDateOf, offsetLabel } from "@/lib/due";
 import { canUpdateResponsibility, getCapabilities, getMember } from "@/lib/permissions";
 import { useApp } from "@/lib/store";
 import { whoCan } from "@/lib/permissions";
@@ -110,7 +111,8 @@ export function ResponsibilitiesTab({
               const assignee = state.members.find((member) => member.id === task.assigneeMemberId);
               const profile = state.profiles.find((item) => item.id === assignee?.profileId);
               const canUpdate = canUpdateResponsibility(state, event.id, currentProfile.id, task.assigneeMemberId);
-              const overdue = task.status !== "done" && task.dueDate && task.dueDate < today;
+              const due = dueDateOf(task, event);
+              const overdue = task.status !== "done" && due && due < today;
               return (
                 <div className="resp-row" key={task.id}>
                   <div className="resp-main">
@@ -121,7 +123,8 @@ export function ResponsibilitiesTab({
                     {profile ? <Avatar profile={profile} size="sm" /> : null}
                     <span>{profile?.name.split(" ")[0] ?? "Unassigned"}</span>
                   </div>
-                  <span className={`resp-due${overdue ? " is-overdue" : ""}`}>{task.dueDate ? dueLabel(task.dueDate) : "No date"}</span>
+                  <span className={`resp-due${overdue ? " is-overdue" : ""}`}>{due ? dueLabel(due) : "No date"}
+                      {task.dueOffsetDays != null ? <span className="due-relative">{offsetLabel(task.dueOffsetDays)}</span> : null}</span>
                   <span>{canUpdate ? (
                     <select className="status-select" value={task.status} onChange={(e) => quickStatus(task, e.target.value as ResponsibilityStatus)} aria-label={`Status for ${task.title}`}>
                       {(Object.keys(RESPONSIBILITY_LABELS) as ResponsibilityStatus[]).map((status) => <option key={status} value={status}>{RESPONSIBILITY_LABELS[status]}</option>)}

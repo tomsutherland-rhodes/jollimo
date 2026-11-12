@@ -642,3 +642,45 @@ input[type="number"] {
   font-size: 13.5px;
   color: var(--muted);
 }
+
+/* --- finding the date ----------------------------------------------------- */
+.find-date-link { display: flex; gap: 8px; margin: 10px 0 4px; }
+.find-date-link .input { flex: 1; font-size: 13px; }
+.find-date-list { list-style: none; margin: 12px 0 0; padding: 0; }
+.find-date-list li {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 10px 0; border-top: 1px solid var(--line);
+}
+.find-date-when strong { display: block; font-size: 14.5px; font-weight: 600; }
+.find-date-when span { font-size: 12.5px; color: var(--faint); }
+.find-date-actions { display: inline-flex; align-items: center; gap: 4px; }
+.find-date-add {
+  display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap;
+  border-top: 1px solid var(--line); margin-top: 10px; padding-top: 12px;
+}
+.find-date-add .field { flex: 1 1 150px; }
+.poll-tally { display: inline-flex; gap: 10px; font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+
+.poll-head, .rsvp-head { margin-bottom: 20px; }
+.poll-head .display, .rsvp-head .display { font-size: clamp(28px, 4vw, 40px); margin: 6px 0 8px; }
+.rsvp-when { color: var(--muted); font-size: 15px; margin: 0; }
+.rsvp-summary { color: var(--muted); font-size: 15.5px; max-width: 60ch; margin: 10px 0 0; }
+.poll-list { list-style: none; margin: 14px 0 0; padding: 0; }
+.poll-option {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  padding: 13px 0; border-top: 1px solid var(--line);
+}
+.poll-option.is-best .poll-when strong { color: var(--accent); }
+.poll-when strong { display: block; font-size: 15px; font-weight: 600; }
+.poll-when span { font-size: 12.5px; color: var(--faint); }
+.poll-when em { display: block; font-style: normal; font-size: 12.5px; color: var(--faint); }
+.poll-when .tag { margin-top: 5px; display: inline-block; }
+.poll-answers { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.rsvp-card { margin-top: 8px; }
+.rsvp-choices { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.rsvp-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  border-top: 1px solid var(--line); margin-top: 22px; padding-top: 16px; color: var(--faint); font-size: 13px;
+}
+.rsvp-foot p { margin: 0; max-width: 52ch; }
+.due-relative { display: block; font-size: 11px; color: var(--faint); letter-spacing: 0.02em; }

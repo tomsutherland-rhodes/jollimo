@@ -25,6 +25,8 @@ interface PublicPlan {
     endTime: string | null;
     allDay: boolean;
     timezone: string;
+    /** True while the plan is collecting availability, so the page can point at the poll. */
+    collectingDates?: boolean;
   };
   people: { name: string; initials: string; isOwner: boolean; roles: string[] }[];
   duties: { title: string; status: string; dueDate: string | null; owner: string }[];
@@ -99,6 +101,11 @@ export default async function PublicPlanPage({ params }: { params: Promise<{ slu
         </p>
         {event.summary ? <p className="landing-lede" style={{ marginTop: 10 }}>{event.summary}</p> : null}
         <p className="tag tag-muted" style={{ marginTop: 14 }}>Read only · you do not need an account</p>
+        {event.collectingDates ? (
+          <p style={{ marginTop: 12 }}>
+            <Link className="btn btn-outline btn-sm" href={`/p/${event.slug}/dates`}>Which date suits you? →</Link>
+          </p>
+        ) : null}
       </header>
 
       <section className="public-plan-people">

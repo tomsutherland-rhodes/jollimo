@@ -66,6 +66,8 @@ export interface JollimoEvent {
   status: EventStatus;
   /** When true, /p/<slug> shows a read-only view to anybody holding the link. */
   publicRead: boolean;
+  /** When true, /p/<slug>/dates collects availability against the candidate dates. */
+  collectingDates: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -89,6 +91,8 @@ export interface Responsibility {
   notes: string;
   assigneeMemberId: string;
   dueDate: string;
+  /** When set, the due date is derived: days relative to the plan's start (-14 = two weeks before). */
+  dueOffsetDays: number | null;
   status: ResponsibilityStatus;
   sortOrder: number;
   createdBy: string;
@@ -138,6 +142,8 @@ export interface Activity {
 
 export interface AppState {
   guests: Guest[];
+  dateOptions: DateOption[];
+  dateVotes: DateVote[];
   version: 1;
   currentProfileId: string;
   profiles: Profile[];
@@ -177,6 +183,8 @@ export interface Guest {
   status: GuestStatus;
   /** Heads represented by this line: a family of four is one line, four people. */
   partySize: number;
+  /** The RSVP link credential: /r/<token>. A uuid, unguessable, and the only thing a guest needs. */
+  token: string;
   dietary: string;
   notes: string;
   createdAt: string;
@@ -188,4 +196,34 @@ export const GUEST_LABELS: Record<GuestStatus, string> = {
   confirmed: "Coming",
   declined: "Can’t",
   maybe: "Maybe",
+};
+
+// ---------------------------------------------------------------------------
+// Finding the date.
+// ---------------------------------------------------------------------------
+
+export interface DateOption {
+  id: string;
+  eventId: string;
+  startsOn: string;
+  endsOn: string;
+  note: string;
+  createdAt: string;
+}
+
+export type DateAnswer = "yes" | "maybe" | "no";
+
+export interface DateVote {
+  id: string;
+  optionId: string;
+  voter: string;
+  name: string;
+  answer: DateAnswer;
+  createdAt: string;
+}
+
+export const DATE_ANSWER_LABELS: Record<DateAnswer, string> = {
+  yes: "Can do",
+  maybe: "Maybe",
+  no: "Can’t",
 };

@@ -38,7 +38,8 @@ as $$
       'endTime', e.end_time,
       'allDay', e.all_day,
       'timezone', e.timezone,
-      'accent', e.accent
+      'accent', e.accent,
+      'collectingDates', e.collecting_dates
     ),
     'people', coalesce((
       select jsonb_agg(jsonb_build_object(

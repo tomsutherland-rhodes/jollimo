@@ -31,7 +31,9 @@ import {
   cloudDeleteEvent,
   cloudDeleteResponsibility,
   cloudDeleteRole,
+  cloudCreateDateOption,
   cloudCreateGuest,
+  cloudDeleteDateOption,
   cloudDeleteGuest,
   cloudDeleteTask,
   cloudInviteMember,
@@ -42,6 +44,7 @@ import {
   cloudTransferOwnership,
   cloudUpdateEvent,
   cloudUpdateEventSlug,
+  cloudSetCollectingDates,
   cloudUpdateGuest,
   cloudUpdateMemberRoles,
   cloudUpdateResponsibility,
@@ -58,6 +61,7 @@ import type {
   AppState,
   Capability,
   DateMode,
+  DateOption,
   EventMember,
   EventRole,
   Guest,
@@ -93,6 +97,8 @@ export interface ResponsibilityInput {
   notes: string;
   assigneeMemberId: string;
   dueDate: string;
+  /** Days relative to the plan's start; when set the due date is derived. */
+  dueOffsetDays?: number | null;
   status: ResponsibilityStatus;
 }
 
@@ -144,7 +150,11 @@ interface AppContextValue {
 setEventPublic: (eventId: string, publicRead: boolean) => Promise<Result>;
   createGuest: (eventId: string, input: GuestInput) => Promise<Result>;
   updateGuest: (guestId: string, patch: Partial<GuestInput>) => Promise<Result>;
-  deleteGuest: (guestId: string) => Promise<Result>;
+deleteGuest: (guestId: string) => Promise<Result>;
+  createDateOption: (eventId: string, startsOn: string, endsOn: string, note: string) => Promise<Result>;
+  deleteDateOption: (optionId: string) => Promise<Result>;
+  setCollectingDates: (eventId: string, collecting: boolean) => Promise<Result>;
+  applyDateOption: (eventId: string, startsOn: string, endsOn: string) => Promise<Result>;
   archiveEvent: (eventId: string) => Promise<Result>;
   restoreEvent: (eventId: string) => Promise<Result>;
   deleteEvent: (eventId: string) => Promise<Result>;
@@ -601,6 +611,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         accent: input.accent,
         status: "active",
         publicRead: false,
+        collectingDates: false,
         createdAt: stamp,
         updatedAt: stamp,
       };
@@ -1188,6 +1199,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         notes: input.notes.trim().slice(0, 2000),
         assigneeMemberId: input.assigneeMemberId,
         dueDate: input.dueDate,
+        dueOffsetDays: input.dueOffsetDays ?? null,
         status: input.status,
         sortOrder: maxOrder + 1,
         createdBy: previous.currentProfileId,
@@ -1249,6 +1261,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
                 notes: input.notes.trim().slice(0, 2000),
                 assigneeMemberId: input.assigneeMemberId,
                 dueDate: input.dueDate,
+        dueOffsetDays: input.dueOffsetDays ?? null,
                 status: input.status,
                 updatedAt: nowISO(),
               }
@@ -1380,6 +1393,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         email: input.email?.trim() ?? "",
         status: input.status,
         partySize: input.partySize,
+        token: crypto.randomUUID(),
         dietary: input.dietary?.trim() ?? "",
         notes: input.notes?.trim() ?? "",
         createdAt: stamp,
@@ -1447,6 +1461,102 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return result;
   }, [set, mode, cloudUser, refreshCloud]);
 
+
+  // -------------------------------------------------------------------------
+  // Finding the date. The poll is public, the answers are the plan's.
+  // -------------------------------------------------------------------------
+  const createDateOption = useCallback(async (eventId: string, startsOn: string, endsOn: string, note: string): Promise<Result> => {
+    if (!startsOn) return { ok: false, error: "Pick a date for this option." };
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to add a date." };
+      const remote = await cloudCreateDateOption(client, cloudUser, eventId, startsOn, endsOn, note);
+      if (!remote.ok) return remote;
+      await refreshCloud();
+      return remote;
+    }
+    let result: Result = { ok: true };
+    set((previous) => {
+      const error = assertCapability(previous, eventId, "manage_people");
+      if (error) { result = { ok: false, error }; return previous; }
+      const option: DateOption = {
+        id: uid("d"),
+        eventId,
+        startsOn,
+        endsOn: endsOn || startsOn,
+        note: note.trim(),
+        createdAt: nowISO(),
+      };
+      return { ...previous, dateOptions: [...previous.dateOptions, option] };
+    });
+    return result;
+  }, [set, mode, cloudUser, refreshCloud]);
+
+  const deleteDateOption = useCallback(async (optionId: string): Promise<Result> => {
+    const option = stateRef.current?.dateOptions.find((item) => item.id === optionId);
+    if (!option) return { ok: true };
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to change the poll." };
+      const remote = await cloudDeleteDateOption(client, cloudUser, optionId, option.eventId);
+      if (!remote.ok) return remote;
+      await refreshCloud();
+      return remote;
+    }
+    set((previous) => ({
+      ...previous,
+      dateOptions: previous.dateOptions.filter((item) => item.id !== optionId),
+      dateVotes: previous.dateVotes.filter((vote) => vote.optionId !== optionId),
+    }));
+    return { ok: true };
+  }, [set, mode, cloudUser, refreshCloud]);
+
+  const setCollectingDates = useCallback(async (eventId: string, collecting: boolean): Promise<Result> => {
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to share the poll." };
+      const remote = await cloudSetCollectingDates(client, cloudUser, eventId, collecting);
+      if (!remote.ok) return remote;
+      await refreshCloud();
+      return remote;
+    }
+    let result: Result = { ok: true };
+    set((previous) => {
+      const error = assertCapability(previous, eventId, "edit_event");
+      if (error) { result = { ok: false, error }; return previous; }
+      return {
+        ...previous,
+        events: previous.events.map((item) => (item.id === eventId ? { ...item, collectingDates: collecting } : item)),
+      };
+    });
+    return result;
+  }, [set, mode, cloudUser, refreshCloud]);
+
+  /** Settle the plan on one of the candidate dates. */
+  const applyDateOption = useCallback(async (eventId: string, startsOn: string, endsOn: string): Promise<Result> => {
+    let result: Result = { ok: true };
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to change the dates." };
+      const remote = await cloudUpdateEvent(client, cloudUser, eventId, { startDate: startsOn, endDate: endsOn || startsOn } as never);
+      if (!remote.ok) return remote;
+      await refreshCloud();
+      return remote;
+    }
+    set((previous) => {
+      const error = assertCapability(previous, eventId, "edit_event");
+      if (error) { result = { ok: false, error }; return previous; }
+      return {
+        ...previous,
+        events: previous.events.map((item) =>
+          item.id === eventId
+            ? { ...item, startDate: startsOn, endDate: endsOn || startsOn, dateMode: endsOn && endsOn !== startsOn ? "range" : "single", updatedAt: nowISO() }
+            : item,
+        ),
+      };
+    });
+    return result;
+  }, [set, mode, cloudUser, refreshCloud]);
   /**
    * SHARE A PLAN BY LINK, READ-ONLY.
    *
@@ -1706,6 +1816,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     createGuest,
     updateGuest,
     deleteGuest,
+    createDateOption,
+    deleteDateOption,
+    setCollectingDates,
+    applyDateOption,
     archiveEvent,
     restoreEvent,
     deleteEvent,

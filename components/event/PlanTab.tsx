@@ -8,6 +8,7 @@ import { useApp } from "@/lib/store";
 import type { JollimoEvent } from "@/lib/types";
 import { Avatar } from "../Avatar";
 import { GuardedAction, WhyLine } from "./GuardedAction";
+import { FindDateCard } from "./FindDateCard";
 
 // THE PLAN'S FACE.
 //
@@ -159,6 +160,8 @@ export function PlanTab({
             <span>{members.length} of 10 organisers</span>
           </div>
         </section>
+
+        <FindDateCard event={event} />
 
         <section className="card">
           <div className="card-head">

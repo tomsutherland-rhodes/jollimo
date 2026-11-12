@@ -14,6 +14,9 @@ import type {
   TaskStatus,
   Guest,
   GuestStatus,
+  DateOption,
+  DateVote,
+  DateAnswer,
 } from "./types";
 import type { EventInput, ResponsibilityInput, RoleInput, TaskInput } from "./store";
 
@@ -31,7 +34,7 @@ function compactTime(value: string | null): string {
 }
 
 export async function loadCloudState(supabase: SupabaseClient, user: User): Promise<AppState> {
-  const [eventsRes, rolesRes, capsRes, membersRes, memberRolesRes, responsibilitiesRes, tasksRes, guestsRes, invitationsRes, activitiesRes, profilesRes] = await Promise.all([
+  const [eventsRes, rolesRes, capsRes, membersRes, memberRolesRes, responsibilitiesRes, tasksRes, guestsRes, dateOptionsRes, dateVotesRes, invitationsRes, activitiesRes, profilesRes] = await Promise.all([
     supabase.from("events").select("*").order("start_date", { ascending: true }),
     supabase.from("roles").select("*"),
     supabase.from("role_capabilities").select("role_id, capability"),
@@ -40,12 +43,14 @@ export async function loadCloudState(supabase: SupabaseClient, user: User): Prom
     supabase.from("responsibilities").select("*"),
     supabase.from("tasks").select("*").order("starts_at", { ascending: true }),
     supabase.from("guests").select("*").order("created_at", { ascending: true }),
+    supabase.from("date_options").select("*").order("starts_on", { ascending: true }),
+    supabase.from("date_votes").select("*"),
     supabase.from("invitations").select("*").order("created_at", { ascending: false }),
     supabase.from("activities").select("*").order("created_at", { ascending: false }),
     supabase.from("profiles").select("*"),
   ]);
 
-  const firstError = [eventsRes.error, rolesRes.error, capsRes.error, membersRes.error, memberRolesRes.error, responsibilitiesRes.error, guestsRes.error, invitationsRes.error, activitiesRes.error, profilesRes.error].find(Boolean);
+  const firstError = [eventsRes.error, rolesRes.error, capsRes.error, membersRes.error, memberRolesRes.error, responsibilitiesRes.error, guestsRes.error, dateOptionsRes.error, dateVotesRes.error, invitationsRes.error, activitiesRes.error, profilesRes.error].find(Boolean);
   if (firstError) throw new Error(firstError.message);
 
   const capabilitiesByRole = new Map<string, Capability[]>();
@@ -100,6 +105,7 @@ export async function loadCloudState(supabase: SupabaseClient, user: User): Prom
     accent: event.accent || "#4F5F32",
     status: event.status,
     publicRead: Boolean(event.public_read),
+    collectingDates: Boolean(event.collecting_dates),
     createdAt: event.created_at,
     updatedAt: event.updated_at,
   }));
@@ -132,6 +138,7 @@ export async function loadCloudState(supabase: SupabaseClient, user: User): Prom
     notes: item.notes ?? "",
     assigneeMemberId: item.assignee_member_id,
     dueDate: item.due_date ?? "",
+    dueOffsetDays: item.due_offset_days ?? null,
     status: item.status as ResponsibilityStatus,
     sortOrder: item.sort_order ?? 0,
     createdBy: item.created_by,
@@ -162,10 +169,29 @@ const guests: Guest[] = (guestsRes.data ?? []).map((row) => ({
     email: row.email ?? "",
     status: row.status as GuestStatus,
     partySize: row.party_size,
+    token: row.token,
     dietary: row.dietary ?? "",
     notes: row.notes ?? "",
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+  }));
+
+const dateOptions: DateOption[] = (dateOptionsRes.data ?? []).map((row) => ({
+    id: row.id,
+    eventId: row.event_id,
+    startsOn: row.starts_on,
+    endsOn: row.ends_on ?? row.starts_on,
+    note: row.note ?? "",
+    createdAt: row.created_at,
+  }));
+
+  const dateVotes: DateVote[] = (dateVotesRes.data ?? []).map((row) => ({
+    id: row.id,
+    optionId: row.option_id,
+    voter: row.voter,
+    name: row.name,
+    answer: row.answer as DateAnswer,
+    createdAt: row.created_at,
   }));
 
   const invitations: Invitation[] = (invitationsRes.data ?? []).map((invitation) => ({
@@ -199,6 +225,8 @@ const guests: Guest[] = (guestsRes.data ?? []).map((row) => ({
     responsibilities,
     tasks,
     guests,
+    dateOptions,
+    dateVotes,
     invitations,
     activities,
   };
@@ -427,7 +455,8 @@ export async function cloudCreateResponsibility(supabase: SupabaseClient, user: 
     title: input.title.trim().slice(0, 120),
     notes: input.notes.trim().slice(0, 2000),
     assignee_member_id: input.assigneeMemberId,
-    due_date: input.dueDate || null,
+    due_date: input.dueOffsetDays != null ? null : (input.dueDate || null),
+    due_offset_days: input.dueOffsetDays ?? null,
     status: input.status,
     created_by: user.id,
   });
@@ -441,7 +470,8 @@ export async function cloudUpdateResponsibility(supabase: SupabaseClient, user: 
     title: input.title.trim().slice(0, 120),
     notes: input.notes.trim().slice(0, 2000),
     assignee_member_id: input.assigneeMemberId,
-    due_date: input.dueDate || null,
+    due_date: input.dueOffsetDays != null ? null : (input.dueDate || null),
+    due_offset_days: input.dueOffsetDays ?? null,
     status: input.status,
   }).eq("id", responsibilityId);
   if (error) return fail(error);
@@ -637,5 +667,45 @@ export async function cloudDeleteGuest(
   const { error } = await supabase.from("guests").delete().eq("id", guestId);
   if (error) return fail(error);
   await logActivity(supabase, eventId, user.id, "removed a guest", "people");
+  return { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// Finding the date.
+// ---------------------------------------------------------------------------
+
+/** Open or close the availability poll. Closing it keeps the answers. */
+export async function cloudSetCollectingDates(
+  supabase: SupabaseClient,
+  user: User,
+  eventId: string,
+  collecting: boolean,
+): Promise<Action> {
+  const { error } = await supabase.from("events").update({ collecting_dates: collecting }).eq("id", eventId);
+  if (error) return fail(error);
+  await logActivity(supabase, eventId, user.id, collecting ? "opened the date poll" : "closed the date poll", "event");
+  return { ok: true };
+}
+
+export async function cloudCreateDateOption(
+  supabase: SupabaseClient,
+  user: User,
+  eventId: string,
+  startsOn: string,
+  endsOn: string,
+  note: string,
+): Promise<Action> {
+  const { data, error } = await supabase
+    .from("date_options")
+    .insert({ event_id: eventId, starts_on: startsOn, ends_on: endsOn || null, note: note.trim() || null, created_by: user.id })
+    .select("id")
+    .single();
+  if (error) return fail(error);
+  return { ok: true, id: data.id };
+}
+
+export async function cloudDeleteDateOption(supabase: SupabaseClient, user: User, optionId: string, eventId: string): Promise<Action> {
+  const { error } = await supabase.from("date_options").delete().eq("id", optionId);
+  if (error) return fail(error);
   return { ok: true };
 }
