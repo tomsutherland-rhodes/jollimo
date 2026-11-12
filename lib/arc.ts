@@ -1,4 +1,5 @@
 import { getCapabilities, getEventMembers } from "./permissions";
+import { dueDateOf } from "./due";
 import type { AppState, JollimoEvent } from "./types";
 
 // THE ARC OF A PLAN.
@@ -100,8 +101,11 @@ export function currentStep(steps: ArcStep[], passed: boolean): ArcStep | undefi
 export function planHealth(state: AppState, event: JollimoEvent, todayISO: string): string[] {
   const jobs = state.responsibilities.filter((item) => item.eventId === event.id);
   const open = jobs.filter((item) => item.status !== "done");
-  const overdue = open.filter((item) => item.dueDate && item.dueDate < todayISO);
-  const undated = open.filter((item) => !item.dueDate);
+  const overdue = open.filter((item) => {
+    const due = dueDateOf(item, event);
+    return Boolean(due && due < todayISO);
+  });
+  const undated = open.filter((item) => !dueDateOf(item, event));
   const days = daysBetween(todayISO, event.startDate);
 
   const parts: string[] = [];
@@ -122,7 +126,10 @@ export function yourNext(state: AppState, event: JollimoEvent, profileId: string
   return state.responsibilities
     .filter((item) => item.eventId === event.id && item.status !== "done")
     .filter((item) => item.assigneeMemberId === member.id && caps.has("view_event"))
-    .sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999"))
+    .sort((a, b) => (dueDateOf(a, event) || "9999").localeCompare(dueDateOf(b, event) || "9999"))
     .slice(0, 3)
-    .map((job) => ({ ...job, overdue: Boolean(job.dueDate && job.dueDate < todayISO) }));
+    .map((job) => {
+      const due = dueDateOf(job, event);
+      return { ...job, dueDate: due, overdue: Boolean(due && due < todayISO) };
+    });
 }

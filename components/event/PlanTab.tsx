@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, MapPin, Pencil, UserPlus, X } from "lucide-react";
 import { dueLabel, formatDateBlock, formatRange } from "@/lib/dates";
+import { dueDateOf } from "@/lib/due";
 import { getCapabilities, getEventMembers, getPrimaryRole, whoCan } from "@/lib/permissions";
 import { useApp } from "@/lib/store";
 import type { JollimoEvent } from "@/lib/types";
@@ -46,7 +47,7 @@ export function PlanTab({
   const done = jobs.filter((item) => item.status === "done").length;
   const open = jobs
     .filter((item) => item.status !== "done")
-    .sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999"));
+    .sort((a, b) => (dueDateOf(a, event) || "9999").localeCompare(dueDateOf(b, event) || "9999"));
   const guests = state.guests.filter((guest) => guest.eventId === event.id);
   const heads = guests.reduce((total, guest) => total + (guest.status === "declined" ? 0 : guest.partySize), 0);
   const coming = guests.filter((guest) => guest.status === "confirmed").reduce((total, guest) => total + guest.partySize, 0);
@@ -113,6 +114,7 @@ export function PlanTab({
                 <div className="next-row" key={job.id}>
                   <span className="status-dot status-open" />
                   <div className="copy"><strong>{job.title}</strong><span>{job.notes || "No notes"}</span></div>
+                  {/* yourNext already hands these over with the derived date, so no arithmetic here. */}
                   <span className={`due${job.overdue ? " is-overdue" : ""}`}>{dueLabel(job.dueDate)}</span>
                 </div>
               ))}
@@ -185,7 +187,7 @@ export function PlanTab({
                       <strong>{job.title}</strong>
                       <span>{profile?.name ?? "Unassigned"}{job.notes ? ` · ${job.notes}` : ""}</span>
                     </div>
-                    <span className={`due${job.dueDate && job.dueDate < new Date().toISOString().slice(0, 10) ? " is-overdue" : ""}`}>
+                    <span className={`due${dueDateOf(job, event) && dueDateOf(job, event) < new Date().toISOString().slice(0, 10) ? " is-overdue" : ""}`}>
                       {dueLabel(job.dueDate)}
                     </span>
                   </div>

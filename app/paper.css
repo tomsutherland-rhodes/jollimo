@@ -684,3 +684,23 @@ input[type="number"] {
 }
 .rsvp-foot p { margin: 0; max-width: 52ch; }
 .due-relative { display: block; font-size: 11px; color: var(--faint); letter-spacing: 0.02em; }
+
+/* --- templates on the new-plan form -------------------------------------- */
+.template-picker { border: 0; padding: 0; margin: 0 0 6px; }
+.template-picker legend {
+  font-size: 11px; font-weight: 650; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint);
+  padding: 0; margin-bottom: 8px;
+}
+.template-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.template-option {
+  display: flex; flex-direction: column; gap: 3px; text-align: left;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--paper);
+  padding: 11px 12px; cursor: pointer; font-family: inherit;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+.template-option:hover { border-color: var(--line-strong); background: var(--paper-3); }
+.template-option.is-active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
+.template-option strong { font-size: 13.5px; font-weight: 650; color: var(--ink); }
+.template-option span { font-size: 12px; line-height: 1.4; color: var(--muted); }
+.template-option em { font-style: normal; font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--faint); margin-top: 2px; }
+@media (max-width: 720px) { .template-grid { grid-template-columns: 1fr 1fr; } }

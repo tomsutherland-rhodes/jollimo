@@ -6,6 +6,7 @@ import { CalendarDays } from "lucide-react";
 import { useApp, type EventInput } from "@/lib/store";
 import { todayISO } from "@/lib/dates";
 import { ACCENTS, type JollimoEvent } from "@/lib/types";
+import { TEMPLATES } from "@/lib/templates";
 import { Modal } from "./Modal";
 import { useToast } from "./ToastProvider";
 
@@ -43,10 +44,11 @@ export function EventFormModal({
   onClose: () => void;
   event?: JollimoEvent;
 }) {
-  const { createEvent, updateEvent, currentProfile } = useApp();
+  const { createEvent, updateEvent, applyTemplate, currentProfile } = useApp();
   const { notify } = useToast();
   const router = useRouter();
   const [form, setForm] = useState<EventInput>(() => inputFromEvent(event, currentProfile.timezone));
+  const [templateId, setTemplateId] = useState("blank");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -98,6 +100,10 @@ export function EventFormModal({
       setSaving(false);
       return;
     }
+    if (templateId !== "blank") {
+      const applied = await applyTemplate(result.id, templateId);
+      if (!applied.ok) notify(applied.error, "error");
+    }
     notify("Plan created.");
     onClose();
     router.push(`/e/${result.id}`);
@@ -113,6 +119,47 @@ export function EventFormModal({
     >
       <form className="form-stack" onSubmit={submit}>
         {error ? <div className="form-error" role="alert">{error}</div> : null}
+
+        {/* A blank plan is the hardest screen in the product. These carry the roles and the jobs a plan of this kind
+            always needs, each dated from the day — so the list arrives in the right order, and a date change moves
+            all of it. */}
+        {event ? null : (
+          <fieldset className="template-picker">
+            <legend>Start from</legend>
+            <div className="template-grid">
+              {TEMPLATES.map((template) => (
+                <button
+                  key={template.id}
+                  type="button"
+                  className={`template-option${templateId === template.id ? " is-active" : ""}`}
+                  aria-pressed={templateId === template.id}
+                  onClick={() => {
+                    setTemplateId(template.id);
+                    // A template's jobs are dated from the plan's first day, so applying one to a plan dated today
+                    // produces a list that is entirely overdue. Nudge the date forward when the person has not chosen
+                    // one yet — the date is the first thing they would set anyway.
+                    if (template.jobs.length && (!form.startDate || form.startDate === todayISO())) {
+                      const later = new Date(`${todayISO()}T00:00:00Z`);
+                      later.setUTCDate(later.getUTCDate() + 56);
+                      const iso = later.toISOString().slice(0, 10);
+                      setForm((previous) => ({ ...previous, startDate: iso, endDate: iso }));
+                    }
+                  }}
+                >
+                  <strong>{template.name}</strong>
+                  <span>{template.blurb}</span>
+                  {template.jobs.length > 0 ? (
+                    <em>
+                      {template.roles.length} roles · {template.jobs.length} jobs, dated from the day
+                    </em>
+                  ) : (
+                    <em>Nothing but the plan</em>
+                  )}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        )}
 
         <div className="form-grid">
           <label className="field span-2">

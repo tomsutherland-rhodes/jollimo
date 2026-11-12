@@ -22,6 +22,7 @@ import {
 } from "./permissions";
 import { createSeedState } from "./seed";
 import { slugify } from "./urls";
+import { getTemplate } from "./templates";
 import { getSupabaseBrowser } from "./supabase/client";
 import {
   cloudCreateEvent,
@@ -155,6 +156,7 @@ deleteGuest: (guestId: string) => Promise<Result>;
   deleteDateOption: (optionId: string) => Promise<Result>;
   setCollectingDates: (eventId: string, collecting: boolean) => Promise<Result>;
   applyDateOption: (eventId: string, startsOn: string, endsOn: string) => Promise<Result>;
+  applyTemplate: (eventId: string, templateId: string) => Promise<Result>;
   archiveEvent: (eventId: string) => Promise<Result>;
   restoreEvent: (eventId: string) => Promise<Result>;
   deleteEvent: (eventId: string) => Promise<Result>;
@@ -1462,6 +1464,94 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [set, mode, cloudUser, refreshCloud]);
 
 
+  /**
+   * APPLY A TEMPLATE.
+   *
+   * The roles and the jobs a plan of this kind always needs, with their distances from the day. The jobs are assigned
+   * to the person applying it, because they are the only member so far, and each one notes the role it belongs to —
+   * "For: Venue" — so reassigning is a matter of handing it to whoever takes that role.
+   */
+  const applyTemplate = useCallback(async (eventId: string, templateId: string): Promise<Result> => {
+    const template = getTemplate(templateId);
+    if (!template || template.id === "blank") return { ok: true };
+
+    const members = stateRef.current?.members.filter((member) => member.eventId === eventId) ?? [];
+    const owner = members.find((member) => member.profileId === stateRef.current?.currentProfileId) ?? members[0];
+    if (!owner) return { ok: false, error: "That plan has no organisers yet." };
+
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to use a template." };
+      for (const role of template.roles) {
+        const created = await cloudCreateRole(client, cloudUser, eventId, {
+          name: role.name,
+          description: role.description,
+          color: role.color,
+          capabilities: role.capabilities,
+        });
+        if (!created.ok) return created;
+      }
+      for (const job of template.jobs) {
+        const roleName = template.roles[job.role]?.name;
+        const created = await cloudCreateResponsibility(client, cloudUser, eventId, {
+          title: job.title,
+          notes: roleName ? `For: ${roleName}${job.notes ? ` · ${job.notes}` : ""}` : job.notes,
+          assigneeMemberId: owner.id,
+          dueDate: "",
+          dueOffsetDays: job.offset,
+          status: "open",
+        });
+        if (!created.ok) return created;
+      }
+      await refreshCloud();
+      return { ok: true };
+    }
+
+    let result: Result = { ok: true };
+    set((previous) => {
+      const stamp = nowISO();
+      const roles: EventRole[] = template.roles.map((role) => ({
+        id: uid("r"),
+        eventId,
+        name: role.name,
+        description: role.description,
+        color: role.color,
+        ink: role.ink,
+        capabilities: role.capabilities,
+        isOwner: false,
+        sortOrder: 0,
+        createdAt: stamp,
+        updatedAt: stamp,
+      }));
+      const jobs: Responsibility[] = template.jobs.map((job, index) => ({
+        id: uid("t"),
+        eventId,
+        title: job.title,
+        notes: template.roles[job.role]?.name
+          ? `For: ${template.roles[job.role].name}${job.notes ? ` · ${job.notes}` : ""}`
+          : job.notes,
+        assigneeMemberId: owner.id,
+        dueDate: "",
+        dueOffsetDays: job.offset,
+        status: "open",
+        sortOrder: index,
+        createdBy: previous.currentProfileId,
+        createdAt: stamp,
+        updatedAt: stamp,
+      }));
+      const next = {
+        ...previous,
+        roles: [...previous.roles, ...roles],
+        responsibilities: [...previous.responsibilities, ...jobs],
+      };
+      return {
+        ...next,
+        activities: addActivityTo(next, eventId, previous.currentProfileId, `started from the “${template.name}” template`, "event"),
+      };
+    });
+    return result;
+  }, [set, mode, cloudUser, refreshCloud]);
+
   // -------------------------------------------------------------------------
   // Finding the date. The poll is public, the answers are the plan's.
   // -------------------------------------------------------------------------
@@ -1820,6 +1910,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     deleteDateOption,
     setCollectingDates,
     applyDateOption,
+    applyTemplate,
     archiveEvent,
     restoreEvent,
     deleteEvent,
