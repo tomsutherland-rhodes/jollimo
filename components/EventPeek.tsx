@@ -60,7 +60,7 @@ export function EventPeek({ event }: { event: JollimoEvent | null }) {
         );
       }) : <p style={{ fontSize: 14, color: "var(--muted)" }}>Nothing open. Nicely done.</p>}
       <Link className="btn btn-outline btn-sm btn-block" href={eventHref(event)}>
-        Open event <ArrowRight className="icon" />
+        Open plan <ArrowRight className="icon" />
       </Link>
       <div style={{ display: "flex", gap: 7, marginTop: 12, flexWrap: "wrap" }}>
         {event.location ? <span className="tag tag-muted"><MapPin className="icon" style={{ width: 10, height: 10, marginRight: 3 }} />{event.location}</span> : null}

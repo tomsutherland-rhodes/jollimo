@@ -6,7 +6,7 @@ import { useApp } from "@/lib/store";
 import type { EventMember, EventRole, JollimoEvent } from "@/lib/types";
 import { Avatar } from "../Avatar";
 import { RolePill } from "../RolePill";
-import { GuardedAction } from "./GuardedAction";
+import { GuardedAction, WhyLine } from "./GuardedAction";
 import { GuestsTab } from "./GuestsTab";
 import { useToast } from "../ToastProvider";
 
@@ -129,6 +129,9 @@ export function PeopleTab({
             );
           })}
         </div>
+        <WhyLine show={!canManagePeople}>
+          Only {whoCan(state, event.id, "manage_people")} can change who is on this plan.
+        </WhyLine>
         <p className="form-hint" style={{ marginTop: 11 }}>Up to 10 organisers including the owner. Removing someone with open responsibilities is blocked until their work is reassigned.</p>
       </section>
 
@@ -191,6 +194,9 @@ export function PeopleTab({
             </article>
           ))}
         </div>
+        <WhyLine show={!canManageRoles}>
+          Only {whoCan(state, event.id, "manage_roles")} can change roles.
+        </WhyLine>
         <p className="form-hint" style={{ marginTop: 12 }}>The Owner role cannot be deleted or lose its permissions. Ownership is transferred explicitly from a person’s row.</p>
       </section>
 

@@ -63,30 +63,41 @@ export function CalendarSurface({
                   <span className="sr-only">{dateLabel}.</span>
                   <span className={`cal-num${iso === today ? " is-today" : ""}`}>{date.getDate()}</span>
                   {dayEvents.slice(0, 3).map((event) => {
+                    const range = event.startDate !== event.endDate;
+                    const isStart = !range || iso === event.startDate;
                     let stateClass = "cal-chip-single";
-                    if (event.startDate !== event.endDate) {
+                    if (range) {
                       if (iso === event.startDate) stateClass = "start";
                       else if (iso === event.endDate) stateClass = "end";
                       else stateClass = "mid";
                     }
                     const selected = selectedId === event.id ? " is-selected" : "";
-                    const time = event.startDate === event.endDate
-                      ? (event.allDay ? "All day" : event.startTime)
-                      : iso === event.startDate ? "Starts" : iso === event.endDate ? "Ends" : "";
+                    // A range carries no time suffix: the bar on the following days is what says it continues.
+                    const time = !range ? (event.allDay ? "All day" : event.startTime) : "";
+                    // A RANGE IS ONE THING, NOT ONE CHIP PER DAY.
+                    //
+                    // A four-day plan used to repeat a truncated title in every cell it touched — "Lisbon l…,
+                    // Lisbon long wee…, Lisbon long wee…" — so the calendar was unreadable at a glance and the plan
+                    // never said what it was. The title now appears once, on the day it starts; the days it
+                    // continues are a ruled bar, which is how a range reads without being spelled out four times.
                     return (
-                      // A chip opens its plan: that is what a calendar chip means everywhere, and the peek
-                      // already shows the first event on its own, so a click that only re-selects looks like a
-                      // dead control. Hover and focus still drive the peek, which is where a peek belongs.
                       <Link
-                        key={event.id}
+                        key={`${event.id}-${iso}`}
                         href={eventHref(event)}
-                        className={`cal-chip ${stateClass} ${toneClass(event.accent)}${selected}`}
+                        className={`cal-chip ${stateClass} ${toneClass(event.accent)}${selected}${isStart ? "" : " is-bar"}`}
                         onMouseEnter={() => onSelect(event.id)}
                         onFocus={() => onSelect(event.id)}
-                        title={`${event.title} · ${event.startDate === event.endDate ? "single date" : "date range"}`}
+                        title={`${event.title} · ${range ? "date range" : "single date"}`}
+                        aria-label={`${event.title}${range && !isStart ? " (continues)" : ""}`}
                       >
-                        <span className="chip-title">{event.title}</span>
-                        {time ? <span className="chip-time">{time}</span> : null}
+                        {isStart ? (
+                          <>
+                            <span className="chip-title">{event.title}</span>
+                            {time ? <span className="chip-time">{time}</span> : null}
+                          </>
+                        ) : (
+                          <span className="chip-bar" aria-hidden="true" />
+                        )}
                       </Link>
                     );
                   })}

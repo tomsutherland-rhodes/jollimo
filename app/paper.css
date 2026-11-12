@@ -1,0 +1,480 @@
+/* PAPERWHITE.
+ *
+ * This is a planning tool, so the page should behave like good paper: white, quiet, ruled, and legible at arm's
+ * length. The previous skin was warm cream with olive gradients, blurred sticky headers, 24px radii and a hero card
+ * that looked like a poster — a lot of personality sitting on top of the work rather than under it.
+ *
+ * The rules of this layer:
+ *
+ *   1. SURFACE IS PAPER. White cards on a very slightly off-white page. No gradients, no radial glows, no
+ *      decorative arcs. One background colour, one card colour, one hairline.
+ *   2. ONE ACCENT. A deep forest ink for the primary action and the active tab, used sparingly. Everything else is
+ *      ink, muted ink, or a 1px rule. Status keeps colour because status is information.
+ *   3. RULES, NOT SHADOWS. Separation is a hairline (10% ink) rather than a drop shadow. Where a shadow survives it
+ *      is a 1-2px hint, never a glow.
+ *   4. SMALLER SURFACES, TIGHTER RADII. 8-12px rather than 16-24px. Premium reads as precise, not rounded.
+ *   5. THE TYPE DOES THE WORK. Fraunces only where a heading genuinely leads; 11px tracked caps for labels;
+ *      15-16px body at 1.55. No 58px titles inside a product screen.
+ *
+ * Loaded after globals.css, so these win at equal specificity. Nothing here is a new component; it is the same
+ * markup, quieter.
+ */
+
+:root {
+  /* Paper */
+  --paper: #ffffff;
+  --paper-2: #fafaf8;
+  --paper-3: #f5f5f2;
+  --cream: #ffffff;
+  --cream-2: #f7f7f4;
+  --cream-3: #f0f0ec;
+  --sand: #ececE7;
+  --sand-dark: #dedeD7;
+
+  /* Ink */
+  --ink: #131311;
+  --muted: #6e6e66;
+  --faint: #98988f;
+
+  /* One accent */
+  --accent: #1d3b2f;
+  --accent-soft: #eef2ef;
+
+  /* The old olive scale, remapped: components still reference these names. */
+  --olive-950: #131311;
+  --olive-900: #1b1b18;
+  --olive-800: #232320;
+  --olive-700: #1d3b2f;
+  --olive-600: #3d5a4b;
+  --olive-500: #6d7d6f;
+  --olive-400: #9aa79c;
+  --olive-200: #d7dfd9;
+  --olive-100: #eef2ef;
+
+  /* Status, desaturated */
+  --gold: #8a6a1f;
+  --gold-soft: #d9c79a;
+  --terra: #8f2f22;
+  --terra-soft: #f4e7e3;
+
+  /* Hairlines */
+  --line: rgba(19, 19, 17, 0.1);
+  --line-strong: rgba(19, 19, 17, 0.16);
+  --line-light: rgba(19, 19, 17, 0.12);
+
+  /* Flat */
+  --shadow-sm: 0 1px 2px rgba(19, 19, 17, 0.04);
+  --shadow: 0 1px 3px rgba(19, 19, 17, 0.06);
+  --shadow-lg: 0 12px 40px rgba(19, 19, 17, 0.12);
+}
+
+/* --- page ---------------------------------------------------------------- */
+body {
+  background: var(--paper-2);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.55;
+  background-image: none;
+}
+.micro,
+.eyebrow {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.eyebrow { gap: 10px; }
+.eyebrow::before { content: ""; width: 18px; height: 1px; background: var(--line-strong); display: inline-block; }
+
+/* --- top bar: a rule, not a pane of glass -------------------------------- */
+.topbar {
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+.topbar-inner { min-height: 58px; gap: 18px; }
+.brand img { width: 108px; }
+.nav-link {
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--muted);
+  padding: 7px 10px;
+  border-radius: 6px;
+  gap: 6px;
+}
+.nav-link:hover { background: var(--paper-3); color: var(--ink); }
+.nav-link.is-active { background: transparent; color: var(--ink); font-weight: 650; }
+.nav-link .icon { width: 14px; height: 14px; }
+
+/* --- buttons: one primary, ruled secondaries ----------------------------- */
+.btn {
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 9px 15px;
+  border: 1px solid transparent;
+  box-shadow: none;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+.btn-sm { padding: 6px 11px; font-size: 13px; border-radius: 7px; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:hover { background: #162e25; border-color: #162e25; }
+.btn-outline { background: var(--paper); border-color: var(--line-strong); color: var(--ink); }
+.btn-outline:hover { background: var(--paper-3); border-color: var(--ink); }
+.btn-ghost { background: transparent; color: var(--muted); }
+.btn-ghost:hover { background: var(--paper-3); color: var(--ink); }
+.btn-danger { background: var(--paper); border-color: rgba(143, 47, 34, 0.35); color: var(--terra); }
+.btn-danger:hover { background: var(--terra-soft); border-color: var(--terra); }
+.btn[disabled] { opacity: 0.45; }
+.btn:focus-visible,
+.icon-btn:focus-visible,
+.tab:focus-visible,
+.input:focus-visible,
+.select:focus-visible {
+  outline: 2px solid rgba(29, 59, 47, 0.35);
+  outline-offset: 2px;
+}
+.icon-btn { border-radius: 7px; color: var(--muted); }
+.icon-btn:hover { background: var(--paper-3); color: var(--ink); }
+
+/* --- fields --------------------------------------------------------------- */
+.input,
+.select,
+.textarea,
+input[type="date"],
+input[type="time"],
+input[type="number"] {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  font-size: 15px;
+  padding: 9px 11px;
+  color: var(--ink);
+  box-shadow: none;
+}
+.input:focus,
+.select:focus,
+.textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(29, 59, 47, 0.1);
+  outline: none;
+}
+.field > span {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+.field > span em { font-style: normal; color: var(--faint); font-weight: 500; }
+.form-hint { font-size: 13px; color: var(--faint); line-height: 1.5; }
+.form-error {
+  border: 1px solid rgba(143, 47, 34, 0.3);
+  background: var(--terra-soft);
+  color: var(--terra);
+  border-radius: 8px;
+  font-size: 13.5px;
+  padding: 9px 11px;
+}
+
+/* --- tabs: text with a rule under the active one -------------------------- */
+.tabs {
+  gap: 20px;
+  border-bottom: 1px solid var(--line);
+  margin: 18px 0 22px;
+}
+.tab {
+  padding: 0 0 10px;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.tab:hover { color: var(--ink); }
+.tab.is-active { color: var(--ink); font-weight: 650; border-bottom-color: var(--ink); }
+.tab .tab-icon .icon { width: 14px; height: 14px; }
+.tab-badge { display: none; }
+
+/* --- hero: a ruled heading, not a poster --------------------------------- */
+.event-hero {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 24px 26px;
+  box-shadow: none;
+}
+.event-hero::after { content: none; }
+.event-hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 3.2vw, 34px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+.event-kicker { color: var(--faint); font-size: 11px; font-weight: 650; letter-spacing: 0.14em; margin-bottom: 12px; }
+.event-kicker .role-pill { background: var(--accent-soft); border-color: var(--line); color: var(--accent); }
+.event-meta { font-size: 14px; color: var(--muted); gap: 6px 16px; }
+.event-meta .icon { width: 13px; height: 13px; color: var(--faint); }
+.event-hero-actions .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.event-hero-actions .btn-primary:hover { background: #162e25; color: #fff; }
+.event-hero-actions .btn-outline { background: var(--paper); border-color: var(--line-strong); color: var(--ink); }
+.event-hero-actions .btn-outline:hover { background: var(--paper-3); border-color: var(--ink); color: var(--ink); }
+.event-people { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.event-people .avatar { border-color: var(--paper); }
+.event-people > span { font-size: 13px; color: var(--muted); }
+.event-hero .guarded-why { color: var(--faint); }
+.event-hero .guarded .btn[disabled] { color: var(--muted); border-color: var(--line); background: var(--paper-3); }
+
+/* --- cards: white, ruled, flat ------------------------------------------- */
+.card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px 22px;
+  box-shadow: none;
+}
+.card h2 { font-family: var(--font-display); font-size: 19px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 8px; }
+.card p { font-size: 15px; line-height: 1.55; color: var(--muted); }
+.card-head { margin-bottom: 12px; align-items: baseline; }
+.card-head h2 { margin: 0; }
+.section-title { font-size: 20px; letter-spacing: -0.01em; }
+.date-tile {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 12px;
+}
+.date-tile .day { font-size: 26px; color: var(--ink); font-weight: 600; }
+.date-tile strong { font-size: 12.5px; color: var(--ink); font-weight: 650; }
+.date-tile span { font-size: 12px; color: var(--faint); }
+.progress-line { height: 3px; background: #ececea; }
+.progress-line span { background: var(--accent); }
+.progress-meta { font-size: 12.5px; color: var(--faint); }
+
+/* --- lists and rows ------------------------------------------------------ */
+.next-row { border-bottom: 1px solid var(--line); padding: 11px 0; }
+.next-row .copy strong { font-size: 14.5px; font-weight: 600; }
+.next-row .copy span { font-size: 13px; color: var(--faint); }
+.due { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.due.is-overdue { color: var(--terra); }
+.resp-row { border-top: 1px solid var(--line); }
+.resp-group-head h3 { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); font-weight: 650; }
+.member-row { border-top: 1px solid var(--line); padding: 12px 0; }
+.pending-row { border-top: 1px solid var(--line); }
+.guest-row { border-top: 1px solid var(--line); }
+.guest-name strong { font-size: 14.5px; font-weight: 600; }
+.guest-name em { font-size: 12.5px; color: var(--faint); }
+
+/* --- tags: ruled chips, not coloured pills ------------------------------- */
+.tag {
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 7px;
+}
+.tag-gold { border-color: rgba(138, 106, 31, 0.4); color: var(--gold); background: transparent; }
+.tag-muted { border-color: var(--line); color: var(--faint); }
+.role-pill { background: var(--accent-soft); border-color: transparent; color: var(--accent); font-size: 11.5px; font-weight: 650; }
+.role-dot { width: 6px; height: 6px; box-shadow: none; }
+.status-dot { width: 6px; height: 6px; }
+.cap-tag { background: var(--paper-3); border-radius: 5px; color: var(--muted); font-size: 11px; }
+
+/* --- peek, modal, toast ------------------------------------------------- */
+.peek {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: none;
+}
+.modal-card { border-radius: 14px; border: 1px solid var(--line); box-shadow: var(--shadow-lg); }
+.modal::backdrop { background: rgba(19, 19, 17, 0.35); backdrop-filter: none; }
+.modal-head h2 { font-family: var(--font-display); font-size: 21px; font-weight: 600; }
+.modal-head p { font-size: 13.5px; color: var(--muted); }
+
+/* --- calendar: ruled grid, quiet chips ---------------------------------- */
+.cal-chip {
+  background: var(--accent-soft);
+  border-left: 2px solid var(--accent);
+  border-radius: 4px;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 550;
+}
+.cal-chip:hover { background: #e4ebe6; }
+.cal-day.is-today { background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.cal-num { font-size: 12px; font-weight: 600; color: var(--muted); }
+.cal-day.is-today .cal-num { background: var(--accent); color: #fff; }
+.cal-more { font-size: 11.5px; color: var(--muted); }
+
+/* --- the day ------------------------------------------------------------- */
+.day-grid { border-radius: 10px; border-color: var(--line); }
+.day-hour span { font-size: 12px; color: var(--faint); background: var(--paper); }
+.day-task { border-radius: 6px; }
+.day-task-title { font-size: 13.5px; }
+.day-task-time { font-size: 11.5px; }
+.day-now { border-top-color: var(--terra); }
+.day-now-label { font-size: 11px; color: var(--terra); }
+.day-quick-label { font-size: 11px; letter-spacing: 0.12em; color: var(--faint); font-weight: 650; }
+.day-overlap { font-size: 13.5px; background: var(--terra-soft); color: var(--terra); }
+
+/* --- first run: a ruled note, not a highlight --------------------------- */
+.intro-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--accent);
+  border-radius: 12px;
+}
+.intro-copy { font-size: 14.5px; line-height: 1.6; color: var(--muted); }
+.intro-copy strong { color: var(--ink); font-weight: 650; }
+
+/* --- landing: paper, with one page of type ------------------------------ */
+.landing-hero .display { font-size: clamp(34px, 4.6vw, 52px); letter-spacing: -0.025em; }
+.landing-lede { font-size: 17px; color: var(--muted); }
+.landing-art { border-radius: 12px; box-shadow: none; background: var(--paper); }
+.landing-art-title { font-size: 18px; }
+.landing-art-pill { background: var(--accent-soft); border-left-color: var(--accent); color: var(--ink); font-size: 13px; font-weight: 550; }
+.landing-art-pill.is-gold { background: #f6efdc; border-left-color: var(--gold); }
+.landing-art-pill.is-terra { background: var(--terra-soft); border-left-color: var(--terra); }
+.landing-point { background: var(--paper); border-radius: 12px; padding: 22px; }
+.landing-point h2 { font-size: 17px; }
+.landing-point p { font-size: 14.5px; }
+.landing-point-icon { background: var(--paper-3); color: var(--ink); width: 30px; height: 30px; border-radius: 7px; }
+.landing-signin-card { background: var(--paper); border-radius: 12px; padding: 22px; }
+.landing-foot { font-size: 12.5px; }
+.display { letter-spacing: -0.025em; }
+
+/* --- public plan -------------------------------------------------------- */
+.public-plan-person { background: var(--paper); border-radius: 8px; padding: 6px 10px 6px 6px; }
+.public-plan-person strong { font-size: 13.5px; font-weight: 600; }
+.public-plan-person em { font-size: 11.5px; color: var(--faint); }
+.public-plan-head .display { font-size: clamp(28px, 4vw, 40px); }
+.public-plan-when { font-size: 15px; }
+
+/* --- auth --------------------------------------------------------------- */
+.auth-shell .display { font-size: clamp(26px, 3.4vw, 34px); }
+.auth-note { font-size: 12.5px; color: var(--faint); }
+
+/* --- tables ------------------------------------------------------------- */
+.data-table th {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+  border-bottom: 1px solid var(--line-strong);
+}
+.data-table td { border-bottom: 1px solid var(--line); }
+.all-plans-title { font-size: 15px; font-weight: 600; }
+.all-plans-sub { font-size: 12.5px; color: var(--faint); }
+
+/* --- second pass: the details that were still shouting ------------------- */
+
+/* A disabled control is a ruled outline with faint text, not a ghost of a filled button. */
+.btn[disabled] { opacity: 1; cursor: not-allowed; }
+.btn-primary[disabled] { background: var(--paper-3); border-color: var(--line); color: var(--faint); }
+.btn-outline[disabled] { background: var(--paper); border-color: var(--line); color: var(--faint); }
+.icon-btn[disabled] { color: var(--faint); background: transparent; }
+
+/* The hero's action row stretched both buttons to the height of the refusal text beside them. */
+.event-hero-actions { align-items: flex-start; }
+.event-hero-actions .guarded { align-items: flex-end; }
+.event-hero-actions .guarded-why { text-align: right; max-width: 26ch; }
+.guarded-why { font-size: 11.5px; line-height: 1.45; color: var(--faint); }
+
+/* An app page's title leads; it does not perform. */
+.page-title {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 2.8vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin: 6px 0 8px;
+  color: var(--ink);
+}
+.page-lede { font-size: 15.5px; line-height: 1.55; color: var(--muted); max-width: 62ch; }
+.home-head { align-items: flex-start; }
+.home-stats strong { font-family: var(--font-ui); font-size: 17px; font-weight: 700; color: var(--ink); }
+.home-stats span { font-size: 13px; color: var(--muted); }
+.home-stats { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 10px 0; }
+.home-profile-note { color: var(--muted); font-size: 13px; }
+
+/* Calendar: white cells, one tint for today, no cream washes. */
+.cal-day { background: var(--paper); }
+.cal-day.is-out { background: var(--paper); }
+.cal-day.is-out .cal-num { color: #c9c9c1; }
+.cal-day.is-weekend { background: var(--paper); }
+.cal-day.is-today { background: var(--accent-soft); box-shadow: none; }
+.cal-chip {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--accent);
+  font-size: 11.5px;
+  font-weight: 550;
+  letter-spacing: -0.005em;
+}
+.cal-chip:hover { background: var(--paper-3); }
+.cal-dow span { font-size: 10.5px; font-weight: 650; letter-spacing: 0.1em; color: var(--faint); }
+.cal-more { font-size: 11px; color: var(--muted); }
+
+/* The Day tab does not need to say "THE DAY" under a tab that says Day. */
+.day-wrap > .day-head .eyebrow { display: none; }
+.day-title { font-size: clamp(24px, 2.6vw, 30px); font-weight: 600; }
+
+/* The peek is a card of facts, not a poster. */
+.peek h3, .peek .display { font-family: var(--font-display); font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+
+/* Section rhythm: more air between blocks, less inside them. */
+.stack { gap: 16px; }
+.event-grid { gap: 20px; }
+.back-link { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+
+/* --- why a control is not available -------------------------------------- */
+.why-line {
+  margin: 10px 0 0;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--faint);
+}
+
+/* --- a range continues as a rule, not a repeated title ------------------- */
+/* A day a range continues through is a tinted block with a left rule — the same visual weight as a chip, without
+   asking the reader to parse a truncated title four times. */
+.cal-chip.is-bar { padding: 0; align-items: center; border: 0; background: transparent; min-height: 20px; }
+.cal-chip .chip-bar {
+  display: block;
+  width: 100%;
+  height: 18px;
+  border-radius: 2px;
+  border-left: 2px solid var(--accent);
+  background: var(--accent-soft);
+  opacity: 1;
+}
+.cal-chip.start { border-left-width: 2px; border-top-right-radius: 2px; border-bottom-right-radius: 2px; }
+.cal-chip.mid { border-radius: 2px; }
+.cal-chip.end { border-left-width: 1px; border-top-left-radius: 2px; border-bottom-left-radius: 2px; }
+.cal-chip.is-bar:hover .chip-bar { background: #e4ebe6; }
+
+/* The selected chip was an outline drawn around every day of a range, which turned one plan into four empty boxes.
+   Selection is now carried by weight and tint, not a ring. */
+.cal-chip.is-selected { outline: none; }
+.cal-chip.is-selected:not(.is-bar) { background: var(--accent-soft); font-weight: 650; }
+.cal-chip.is-selected.is-bar .chip-bar { background: #dfe8e2; }
+.cal-chip .chip-time { color: var(--faint); font-size: 11px; }
+
+/* The italic in a display line is a typographic accent, not a second colour. */
+.landing-hero .display em,
+.display em,
+.page-title em { color: inherit; font-style: italic; }

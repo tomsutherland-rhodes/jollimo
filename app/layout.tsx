@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { AppProviders } from "@/components/AppProviders";
 import "./globals.css";
+// Loaded after the base skin: the paper layer wins at equal specificity.
+import "./paper.css";
 
 export const metadata: Metadata = {
   title: "Jollimo — Plan anything, together",

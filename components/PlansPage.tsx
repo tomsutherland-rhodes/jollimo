@@ -132,12 +132,12 @@ export function PlansPage() {
       <header className="home-head">
         <div>
           <p className="eyebrow">Your plans · {new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long" })}</p>
-          <h1 className="display">Everything you’re <em>planning.</em></h1>
+          <h1 className="page-title">Everything you’re planning.</h1>
           <p className="page-lede">One calm place for the dates, the people and the work in between. Open a plan to see who owns what.</p>
         </div>
         <div className="home-actions">
           <button type="button" className="btn btn-primary" onClick={() => setNewOpen(true)}>
-            <Plus className="icon" /> New event
+            <Plus className="icon" /> New plan
           </button>
         </div>
       </header>

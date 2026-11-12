@@ -7,7 +7,7 @@ import { getCapabilities, getEventMembers, getPrimaryRole, whoCan } from "@/lib/
 import { useApp } from "@/lib/store";
 import type { JollimoEvent } from "@/lib/types";
 import { Avatar } from "../Avatar";
-import { GuardedAction } from "./GuardedAction";
+import { GuardedAction, WhyLine } from "./GuardedAction";
 
 // THE PLAN'S FACE.
 //
@@ -174,10 +174,12 @@ export function PlanTab({
             why={`Only ${whoCan(state, event.id, "manage_responsibilities")} can add work to this plan.`}
             onClick={onAddWork}
             className="btn btn-outline btn-sm"
-            hintStyle={{ marginTop: 11 }}
           >
             Add a job
           </GuardedAction>
+          <WhyLine show={!caps.has("manage_responsibilities")}>
+            Only {whoCan(state, event.id, "manage_responsibilities")} can add work to this plan.
+          </WhyLine>
         </section>
       </div>
 
@@ -198,6 +200,9 @@ export function PlanTab({
               <UserPlus className="icon" />
             </GuardedAction>
           </div>
+          <WhyLine show={!caps.has("manage_people")}>
+            Only {whoCan(state, event.id, "manage_people")} can invite organisers.
+          </WhyLine>
           <div className="people-mini">
             {members.slice(0, 5).map((member) => {
               const profile = state.profiles.find((item) => item.id === member.profileId);
