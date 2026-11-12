@@ -26,6 +26,7 @@ export function PlanTab({
   onOpenWork,
   onOpenPeople,
   onOpenDay,
+  mine,
 }: {
   event: JollimoEvent;
   onInvite: () => void;
@@ -34,6 +35,8 @@ export function PlanTab({
   onOpenWork: () => void;
   onOpenPeople: () => void;
   onOpenDay: () => void;
+  /** The open jobs assigned to the person looking, already sorted by date. */
+  mine: Array<{ id: string; title: string; dueDate: string; notes: string; overdue: boolean }>;
 }) {
   const { state, currentProfile } = useApp();
   const caps = getCapabilities(state, event.id, currentProfile.id);
@@ -70,7 +73,7 @@ export function PlanTab({
     setIntroSeen(true);
   }
   // Only for somebody who can act on it: advice with dead buttons is worse than no advice.
-  const showIntro = !introSeen && event.status !== "archived" && event.ownerId === currentProfile.id;
+  const showIntro = !introSeen && event.status !== "archived" && event.ownerId === currentProfile.id && jobs.length === 0 && guests.length === 0;
 
   return (
     <div className="event-grid">
@@ -92,6 +95,26 @@ export function PlanTab({
               <button type="button" className="btn btn-primary btn-sm" onClick={onAddWork}>Add the work</button>
               <button type="button" className="btn btn-outline btn-sm" onClick={onOpenPeople}>Add the people</button>
               <button type="button" className="btn btn-outline btn-sm" onClick={onOpenDay}>Set the day</button>
+            </div>
+          </section>
+        ) : null}
+
+        {/* The plan seen from one seat: what this person should pick up next. A plan that only shows the whole
+            picture is a plan everybody reads and nobody acts on. */}
+        {mine.length ? (
+          <section className="card">
+            <div className="card-head">
+              <div><p className="micro">For you</p><h2>Your next {mine.length === 1 ? "thing" : `${mine.length} things`}.</h2></div>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={onOpenWork}>All work <ArrowUpRight className="icon" /></button>
+            </div>
+            <div className="next-list">
+              {mine.map((job) => (
+                <div className="next-row" key={job.id}>
+                  <span className="status-dot status-open" />
+                  <div className="copy"><strong>{job.title}</strong><span>{job.notes || "No notes"}</span></div>
+                  <span className={`due${job.overdue ? " is-overdue" : ""}`}>{dueLabel(job.dueDate)}</span>
+                </div>
+              ))}
             </div>
           </section>
         ) : null}

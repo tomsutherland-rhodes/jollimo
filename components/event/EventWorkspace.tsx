@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, CalendarDays, Clock, ListChecks, Settings, Users } from "lucide-react";
-import { getMember } from "@/lib/permissions";
+import { getCapabilities, getMember } from "@/lib/permissions";
 import { useApp } from "@/lib/store";
 import type { EventMember, EventRole, JollimoEvent, Responsibility } from "@/lib/types";
 import { EventFormModal } from "../EventFormModal";
@@ -15,6 +15,9 @@ import { DayTab } from "./DayTab";
 import { EventHero } from "./EventHero";
 import { PeopleTab } from "./PeopleTab";
 import { PlanTab } from "./PlanTab";
+import { ArcRail } from "./ArcRail";
+import { computeArc, currentStep, planHealth, yourNext } from "@/lib/arc";
+import { todayISO } from "@/lib/dates";
 import { ResponsibilitiesTab } from "./ResponsibilitiesTab";
 import { SettingsTab } from "./SettingsTab";
 
@@ -26,7 +29,7 @@ import { SettingsTab } from "./SettingsTab";
 //
 // The badges are gone with it: "Guests 0", "People 3", "Responsibilities 3" were numbers with no unit on a tab that
 // already had a word, and every count that matters is now stated with its unit on the screen it belongs to.
-type Tab = "plan" | "work" | "day" | "people" | "settings";
+export type Tab = "plan" | "work" | "day" | "people" | "settings";
 
 const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: "plan", label: "Plan", icon: <CalendarDays className="icon" /> },
@@ -47,7 +50,38 @@ export function EventWorkspace({ eventId }: { eventId: string }) {
   const [editingRole, setEditingRole] = useState<EventRole | undefined>(undefined);
   const [memberRoles, setMemberRoles] = useState<EventMember | null>(null);
   const [responsibilityOpen, setResponsibilityOpen] = useState(false);
+  const [arcReady, setArcReady] = useState(false);
   const [editingResponsibility, setEditingResponsibility] = useState<Responsibility | undefined>(undefined);
+
+  // Commands from the palette, without a page reload: the palette and the plan surface talk through two events so a
+  // command can move the page it is already on.
+  useEffect(() => {
+    function onTab(event: Event) {
+      const tab = (event as CustomEvent<{ tab?: Tab }>).detail?.tab;
+      if (tab) setTab(tab);
+    }
+    function onNewJob() {
+      setTab("work");
+      setEditingResponsibility(undefined);
+      setResponsibilityOpen(true);
+    }
+    window.addEventListener("jollimo:goto-tab", onTab as EventListener);
+    window.addEventListener("jollimo:new-job", onNewJob);
+    return () => {
+      window.removeEventListener("jollimo:goto-tab", onTab as EventListener);
+      window.removeEventListener("jollimo:new-job", onNewJob);
+    };
+  }, []);
+  // Deep links into a section: /e/<plan>?tab=work, and ?new=job opens the add dialog. The command palette and any
+  // shared link can therefore land somebody in the right place rather than at the top of the plan.
+  useEffect(() => {
+    if (!event || arcReady) return;
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get("tab");
+    if (requested && ["plan", "work", "day", "people", "settings"].includes(requested)) setTab(requested as Tab);
+    if (params.get("new") === "job") setResponsibilityOpen(true);
+    setArcReady(true);
+  }, [event, arcReady]);
 
   useEffect(() => {
     if (!event) return;
@@ -102,10 +136,27 @@ export function EventWorkspace({ eventId }: { eventId: string }) {
     setResponsibilityOpen(true);
   }
 
+  // Everything the rail and the "for you" strip need, computed from state — nothing stored, so nothing drifts.
+  const today = todayISO();
+  const arcSteps = computeArc(state, event, today);
+  const health = planHealth(state, event, today);
+  const mine = yourNext(state, event, currentProfile.id, today);
+
   return (
     <main className="page">
       <Link className="back-link" href="/"><ArrowLeft className="icon" /> All plans</Link>
       <EventHero event={event} onInvite={() => setInviteOpen(true)} onEdit={() => setEditOpen(true)} />
+      <ArcRail
+        steps={arcSteps}
+        health={health}
+        canInvite={getCapabilities(state, event.id, currentProfile.id).has("manage_people")}
+        canEdit={getCapabilities(state, event.id, currentProfile.id).has("edit_event")}
+        onGo={(target) => {
+          if (target === "plan") setEditOpen(true);
+          else if (target === "people") setInviteOpen(true);
+          else setTab(target);
+        }}
+      />
       <div className="tabs" role="tablist" aria-label="Plan sections">
         {TABS.map((item) => (
           <button
@@ -131,6 +182,7 @@ export function EventWorkspace({ eventId }: { eventId: string }) {
           onOpenWork={() => setTab("work")}
           onOpenPeople={() => setTab("people")}
           onOpenDay={() => setTab("day")}
+          mine={mine}
         />
       ) : null}
       {tab === "work" ? <ResponsibilitiesTab event={event} onNew={openNewResponsibility} onEdit={openResponsibility} /> : null}

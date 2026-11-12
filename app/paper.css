@@ -478,3 +478,167 @@ input[type="number"] {
 .landing-hero .display em,
 .display em,
 .page-title em { color: inherit; font-style: italic; }
+
+/* --- the arc: five steps across a plan ----------------------------------- */
+.arc {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  padding: 14px 18px 16px;
+  margin-bottom: 16px;
+}
+.arc-steps {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex-wrap: wrap;
+}
+.arc-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
+  position: relative;
+}
+.arc-step + .arc-step::before {
+  content: "";
+  width: 14px;
+  height: 1px;
+  background: var(--line-strong);
+  margin-right: 6px;
+}
+.arc-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+}
+.arc-step.is-done .arc-dot { background: var(--accent); border-color: var(--accent); }
+.arc-step.is-done { color: var(--muted); }
+.arc-step.is-current { color: var(--ink); }
+.arc-step.is-current .arc-dot { background: transparent; border: 1.5px solid var(--accent); }
+.arc-health {
+  margin-left: auto;
+  font-size: 11.5px;
+  color: var(--faint);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  font-weight: 500;
+  list-style: none;
+}
+.arc-now {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 12px;
+}
+.arc-line { margin: 0; font-size: 14px; color: var(--muted); }
+.arc-now .btn { flex: none; }
+
+/* --- the command palette -------------------------------------------------- */
+.palette-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(19, 19, 17, 0.32);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 12vh;
+}
+.palette {
+  width: min(560px, calc(100vw - 32px));
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+.palette-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 15px;
+  border-bottom: 1px solid var(--line);
+}
+.palette-input .icon { width: 16px; height: 16px; color: var(--faint); }
+.palette-input input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  font-size: 15px;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+}
+.palette-input kbd {
+  font-family: inherit;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 2px 5px;
+}
+.palette-list { list-style: none; margin: 0; padding: 6px; max-height: 52vh; overflow-y: auto; }
+.palette-item {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+.palette-item.is-active { background: var(--paper-3); }
+.palette-label { font-size: 14px; font-weight: 600; color: var(--ink); }
+.palette-hint { font-size: 12px; color: var(--faint); margin-left: auto; }
+.palette-item .icon { width: 14px; height: 14px; color: var(--faint); }
+.palette-empty { padding: 14px 12px; font-size: 13.5px; color: var(--muted); }
+.palette-foot {
+  margin: 0;
+  padding: 9px 15px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+}
+
+/* --- print: the page as paper -------------------------------------------- */
+@media print {
+  .topbar, .tabs, .arc, .peek, .back-link, .btn, .icon-btn, .palette-backdrop,
+  .landing-hero, .landing-points, .landing-foot, .public-plan-foot { display: none !important; }
+  body { background: #fff; color: #000; }
+  .page { max-width: none; padding: 0; }
+  .card, .event-hero, .public-plan-person { border: 1px solid #bbb; box-shadow: none; break-inside: avoid; }
+  .event-hero h1, .card h2 { color: #000; }
+  a { color: #000; text-decoration: none; }
+  .stack, .event-grid { gap: 10px; }
+}
+
+/* The rail's closing line, when there is nothing left to advance before the day. */
+.arc-ready {
+  grid-column: 1 / -1;
+  margin: 12px 0 0;
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
+  color: var(--muted);
+}

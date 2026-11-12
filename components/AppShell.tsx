@@ -6,6 +6,7 @@ import { CalendarDays, List, Plus } from "lucide-react";
 import type { ReactNode } from "react";
 import { useApp } from "@/lib/store";
 import { ProfileMenu } from "./ProfileMenu";
+import { CommandPalette } from "./CommandPalette";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -47,6 +48,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <div id="main" tabIndex={-1} className="main-region">{children}</div>
+      <CommandPalette />
     </div>
   );
 }
