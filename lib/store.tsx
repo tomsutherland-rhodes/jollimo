@@ -1180,7 +1180,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (!client || !cloudUser) return { ok: false, error: "Sign in to add a responsibility." };
       const remote = await cloudCreateResponsibility(client, cloudUser, eventId, input);
       if (!remote.ok) return remote;
-      await refreshCloud();
+      set((previous) => {
+        const job: Responsibility = {
+          id: remote.id ?? uid("t"),
+          eventId,
+          title: input.title.trim(),
+          notes: input.notes.trim(),
+          assigneeMemberId: input.assigneeMemberId,
+          dueDate: input.dueDate,
+          dueOffsetDays: input.dueOffsetDays ?? null,
+          status: input.status,
+          sortOrder: Math.max(0, ...previous.responsibilities.filter((item) => item.eventId === eventId).map((item) => item.sortOrder)) + 1,
+          createdBy: previous.currentProfileId,
+          createdAt: nowISO(),
+          updatedAt: nowISO(),
+        };
+        return { ...previous, responsibilities: [...previous.responsibilities, job] };
+      });
       return remote;
     }
     let result: Result = { ok: true };
@@ -1232,7 +1248,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (!task) return { ok: false, error: "Responsibility not found." };
       const remote = await cloudUpdateResponsibility(client, cloudUser, responsibilityId, task.eventId, input);
       if (!remote.ok) return remote;
-      await refreshCloud();
+      set((previous) => ({
+        ...previous,
+        responsibilities: previous.responsibilities.map((item) =>
+          item.id === responsibilityId
+            ? {
+                ...item,
+                title: input.title.trim(),
+                notes: input.notes.trim(),
+                assigneeMemberId: input.assigneeMemberId,
+                dueDate: input.dueDate,
+                dueOffsetDays: input.dueOffsetDays ?? null,
+                status: input.status,
+                updatedAt: nowISO(),
+              }
+            : item,
+        ),
+      }));
       return remote;
     }
     let result: Result = { ok: true };
@@ -1302,7 +1334,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (!task) return { ok: false, error: "Responsibility not found." };
       const remote = await cloudDeleteResponsibility(client, cloudUser, responsibilityId, task.eventId);
       if (!remote.ok) return remote;
-      await refreshCloud();
+      set((previous) => ({
+        ...previous,
+        responsibilities: previous.responsibilities.filter((item) => item.id !== responsibilityId),
+      }));
       return remote;
     }
     let result: Result = { ok: true };
@@ -1768,7 +1803,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (!client || !cloudUser) return { ok: false, error: "Sign in to put something in the day." };
       const remote = await cloudCreateTask(client, cloudUser, eventId, input);
       if (!remote.ok) return remote;
-      await refreshCloud();
+      // Patch rather than reload: this happens several times a minute on the day surface.
+      set((previous) => {
+        const task: Task = {
+          id: remote.id ?? uid("k"),
+          eventId,
+          responsibilityId: input.responsibilityId || null,
+          ownerMemberId: input.ownerMemberId,
+          title: input.title,
+          notes: input.notes ?? "",
+          startsAt: input.startsAt,
+          endsAt: input.endsAt,
+          kind: input.kind ?? "plan",
+          status: input.status ?? "planned",
+          createdBy: previous.currentProfileId,
+          createdAt: nowISO(),
+          updatedAt: nowISO(),
+        };
+        return { ...previous, tasks: [...previous.tasks, task] };
+      });
       return remote;
     }
 
@@ -1822,7 +1875,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (!existing) return { ok: false, error: "Task not found." };
       const remote = await cloudUpdateTask(client, cloudUser, taskId, existing.eventId, input);
       if (!remote.ok) return remote;
-      await refreshCloud();
+      // A drag lands here. Reloading the whole workspace for a fifteen-minute nudge made the day surface feel broken.
+      set((previous) => ({
+        ...previous,
+        tasks: previous.tasks.map((task) =>
+          task.id === taskId
+            ? {
+                ...task,
+                title: input.title,
+                notes: input.notes ?? "",
+                ownerMemberId: input.ownerMemberId,
+                responsibilityId: input.responsibilityId || null,
+                startsAt: input.startsAt,
+                endsAt: input.endsAt,
+                kind: input.kind ?? task.kind,
+                status: input.status ?? task.status,
+                updatedAt: nowISO(),
+              }
+            : task,
+        ),
+      }));
       return remote;
     }
 
@@ -1880,7 +1952,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (!existing) return { ok: false, error: "Task not found." };
       const remote = await cloudDeleteTask(client, cloudUser, taskId, existing.eventId);
       if (!remote.ok) return remote;
-      await refreshCloud();
+      set((previous) => ({ ...previous, tasks: previous.tasks.filter((task) => task.id !== taskId) }));
       return remote;
     }
 

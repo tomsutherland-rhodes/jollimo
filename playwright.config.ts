@@ -1,19 +1,28 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// THE SUITE THAT CATCHES WHAT I KEEP CATCHING BY HAND.
+//
+// Every bug found in the last week was discovered by driving a browser manually: a push that silently did not deploy, a
+// resize that was read as a move, public pages stuck behind a loading screen, template jobs born overdue, an invitation
+// that crashed on a not-null column. All of them are reachable in a few seconds by a test.
+//
+// These run against whatever BASE_URL is set to, so the same suite proves a deploy or a local build. They are written
+// around the demo (no account, no mail) plus the public pages, which means they can run anywhere, anytime, with no
+// fixtures to seed and no data to clean up afterwards.
+//
+//     BASE_URL=https://jollimo.com pnpm test:e2e
 export default defineConfig({
-  testDir: "./tests",
-  fullyParallel: true,
-  retries: 1,
-  reporter: "list",
+  testDir: "./tests/e2e",
+  timeout: 60_000,
+  expect: { timeout: 15_000 },
+  fullyParallel: false,
+  workers: 1,
+  retries: 0,
+  reporter: [["list"]],
   use: {
-    baseURL: "http://127.0.0.1:3000",
-    trace: "retain-on-failure",
+    baseURL: process.env.BASE_URL || "https://jollimo.com",
+    trace: process.env.CI ? "on-first-retry" : "off",
+    screenshot: "only-on-failure",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: {
-    command: "pnpm dev",
-    url: "http://127.0.0.1:3000",
-    reuseExistingServer: true,
-    timeout: 120_000,
-  },
 });
