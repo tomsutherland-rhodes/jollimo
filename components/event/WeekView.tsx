@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { useApp } from "@/lib/store";
+import { tint } from "@/lib/colour";
 import type { JollimoEvent } from "@/lib/types";
 import {
   DAY_END_HOUR,
@@ -103,7 +104,7 @@ export function WeekView({
                     <span
                       key={task.id}
                       className={`week-block${task.status === "done" ? " is-done" : ""}`}
-                      style={{ top, height }}
+                      style={{ top, height, background: tint(event.accent, 0.16), borderLeftColor: event.accent }}
                       title={`${task.title} · ${clockLabel(task.startsAt, timeZone)}–${clockLabel(task.endsAt, timeZone)}`}
                     >
                       <span className="week-block-time">{clockLabel(task.startsAt, timeZone)}</span>

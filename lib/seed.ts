@@ -45,7 +45,7 @@ const events: JollimoEvent[] = [
   {
     id: "mums", slug: "mums-70th", ownerId: "p-maya", title: "Mum’s 70th", summary: "A long lunch, a short speech, and as many old photos as we can find.",
     location: "The Garden Room, Hampstead", dateMode: "single", startDate: "2026-11-07", endDate: "2026-11-07",
-    startTime: "12:30", endTime: "17:00", allDay: true, timezone: "Europe/London", accent: "#C08A3E", status: "active", publicRead: false, collectingDates: false,
+    startTime: "12:30", endTime: "17:00", allDay: true, timezone: "Europe/London", accent: "#B4703A", status: "active", publicRead: false, collectingDates: false,
     createdAt: "2026-10-12T09:00:00.000Z", updatedAt: T,
   },
   {
@@ -57,7 +57,7 @@ const events: JollimoEvent[] = [
   {
     id: "friends", slug: "friendsgiving", ownerId: "p-maya", title: "Friendsgiving", summary: "The table is the plan. Everything else is negotiable.",
     location: "Maya’s flat, Peckham", dateMode: "single", startDate: "2026-11-26", endDate: "2026-11-26",
-    startTime: "16:00", endTime: "23:30", allDay: false, timezone: "Europe/London", accent: "#A94F33", status: "active", publicRead: false, collectingDates: false,
+    startTime: "16:00", endTime: "23:30", allDay: false, timezone: "Europe/London", accent: "#3F6B7A", status: "active", publicRead: false, collectingDates: false,
     createdAt: "2026-10-20T10:00:00.000Z", updatedAt: "2026-10-30T20:05:00.000Z",
   },
   {

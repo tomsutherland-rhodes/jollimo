@@ -2,15 +2,9 @@
 
 import Link from "next/link";
 import { eventHref } from "@/lib/urls";
+import { tint } from "@/lib/colour";
 import { formatMonth, dateInEvent, isSameDay, monthCells, todayISO, toISODate } from "@/lib/dates";
 import type { JollimoEvent } from "@/lib/types";
-
-function toneClass(accent: string): string {
-  if (accent === "#C08A3E") return "gold";
-  if (accent === "#A94F33") return "terra";
-  if (accent === "#7D8F5B") return "sage";
-  return "";
-}
 
 export function CalendarSurface({
   events,
@@ -84,7 +78,11 @@ export function CalendarSurface({
                       <Link
                         key={`${event.id}-${iso}`}
                         href={eventHref(event)}
-                        className={`cal-chip ${stateClass} ${toneClass(event.accent)}${selected}${isStart ? "" : " is-bar"}`}
+                        className={`cal-chip ${stateClass}${selected}${isStart ? "" : " is-bar"}`}
+                        style={{
+                          background: tint(event.accent, isStart ? 0.14 : 0.1),
+                          borderLeftColor: event.accent,
+                        }}
                         onMouseEnter={() => onSelect(event.id)}
                         onFocus={() => onSelect(event.id)}
                         title={`${event.title} · ${range ? "date range" : "single date"}`}
@@ -92,11 +90,12 @@ export function CalendarSurface({
                       >
                         {isStart ? (
                           <>
+                            <span className="chip-dot" style={{ background: event.accent }} aria-hidden="true" />
                             <span className="chip-title">{event.title}</span>
                             {time ? <span className="chip-time">{time}</span> : null}
                           </>
                         ) : (
-                          <span className="chip-bar" aria-hidden="true" />
+                          <span className="chip-bar" style={{ background: tint(event.accent, 0.34) }} aria-hidden="true" />
                         )}
                       </Link>
                     );

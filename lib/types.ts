@@ -171,7 +171,16 @@ export const TASK_LABELS: Record<TaskStatus, string> = {
   skipped: "Skipped",
 };
 
-export const ACCENTS = ["#4F5F32", "#C08A3E", "#A94F33", "#7D8F5B", "#8A6A4B", "#2E3920"] as const;
+export const ACCENTS = [
+  "#4F5F32", // olive
+  "#B4703A", // ochre
+  "#A94F33", // terracotta
+  "#3F6B7A", // slate blue
+  "#6B5A7E", // plum
+  "#4C7A5A", // green
+  "#8A6A1F", // brass
+  "#2E3920", // deep olive
+] as const;
 export const ROLE_COLORS = ["#4F5F32", "#7D8F5B", "#C08A3E", "#A94F33", "#B47B5A", "#697A4A", "#2E3920", "#8A6A4B"] as const;
 /** A guest is not a user: no profile, no access, just a line on the list the organisers keep. */
 export type GuestStatus = "invited" | "confirmed" | "declined" | "maybe";
