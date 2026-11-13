@@ -33,6 +33,7 @@ test.describe("the day", () => {
   test("a block can be dragged, and keeps the movement", async ({ page }) => {
     await openDay(page);
     const block = page.locator(".day-task", { hasText: "Breakfast together" }).first();
+    await block.scrollIntoViewIfNeeded();
     const before = await block.locator(".day-task-time").innerText();
     const box = (await block.boundingBox())!;
 
@@ -47,6 +48,7 @@ test.describe("the day", () => {
   test("the bottom edge changes a block's length", async ({ page }) => {
     await openDay(page);
     const block = page.locator(".day-task", { hasText: "Breakfast together" }).first();
+    await block.scrollIntoViewIfNeeded();
     const strip = block.locator(".day-task-resize");
     const stripBox = (await strip.boundingBox())!;
     const before = await block.locator(".day-task-time").innerText();
@@ -104,7 +106,10 @@ test.describe("getting anywhere", () => {
   test("the skip link is the first tab stop", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: /look around the demo/i }).click();
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(800);
+    // a fresh document, so the first Tab is the first tab stop and not wherever focus was left
+    await page.reload();
+    await page.waitForTimeout(1500);
     await page.keyboard.press("Tab");
     await expect(page.locator(":focus")).toContainText(/skip to content/i);
   });
