@@ -43,5 +43,26 @@ grant execute on function public.accept_invite_link(uuid) to authenticated;
 grant execute on function public.apply_plan_template(uuid, jsonb, jsonb) to authenticated;
 grant execute on function public.transfer_event_ownership(uuid, uuid) to authenticated;
 
+-- TRIGGER FUNCTIONS ARE EXECUTED AS THE ROLE THAT FIRED THEM, and PostgreSQL checks EXECUTE privilege at fire time.
+-- Revoking these from `authenticated` broke plan creation with a 403 the moment it shipped: the insert into `events`
+-- fired bootstrap_event, the privilege check failed, and the whole statement rolled back. Trigger functions are still
+-- not an API — `anon` stays locked out, and none of them can be usefully called through /rest/v1/rpc — but the roles
+-- that write to those tables must be allowed to fire them.
+grant execute on function public.bootstrap_event() to authenticated;
+grant execute on function public.events_assign_slug() to authenticated;
+grant execute on function public.assign_event_slug(uuid) to authenticated;
+grant execute on function public.handle_new_user() to authenticated;
+grant execute on function public.tasks_check_links() to authenticated;
+grant execute on function public.enforce_member_limit() to authenticated;
+grant execute on function public.protect_owner_membership() to authenticated;
+grant execute on function public.protect_owner_role() to authenticated;
+grant execute on function public.touch_updated_at() to authenticated;
+
+-- Column defaults and trigger bodies call these, so the role doing the insert must be allowed to execute them. The
+-- first version of this file missed that, and creating a plan answered 403 "permission denied for function slugify".
+grant execute on function public.slugify(text) to authenticated;
+grant execute on function public.name_from_email(text) to authenticated;
+grant execute on function public.initials_from_name(text) to authenticated;
+
 -- Stripe's event log is written by the webhook with the service key and read by nobody else.
 revoke all on table public.stripe_events from anon, authenticated;

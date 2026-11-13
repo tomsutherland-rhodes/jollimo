@@ -287,6 +287,15 @@ export function DayTab({ event, initialDay, onDayChange }: { event: JollimoEvent
   // Dragging is a shortcut over the same operation the form performs, as the agreed revision put it. A drag moves a
   // block in snapped quarter hours; the bottom strip changes its length. Nothing is written until the pointer is
   // released, so a mis-drag costs nothing, and a click that never moved is still a click — it opens the form.
+  // The gesture's listeners are attached in the press handler, not in an effect after the state change.
+  //
+  // An effect meant the window only started listening after React had rendered and committed — a frame or two, and
+  // sometimes longer under load. A fast flick moves the pointer in that gap and the drag was simply lost: the block
+  // stayed put and nothing was written. Attaching synchronously means the very first pointermove counts.
+  const gestureRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => () => gestureRef.current?.(), []);
+
   function beginDrag(task: Task, pointer: React.PointerEvent, mode: "move" | "resize") {
     if (!canManage) return;
     // The resize strip sits inside the block, so its pointerdown bubbles to the block's own handler. Whichever ran
@@ -294,14 +303,14 @@ export function DayTab({ event, initialDay, onDayChange }: { event: JollimoEvent
     if (pointer.defaultPrevented) return;
     pointer.preventDefault();
     pointer.stopPropagation();
+
+    // One gesture at a time: a second press while the first is still down replaces it rather than stacking listeners.
+    gestureRef.current?.();
+
     const start = minutesOfDay(task.startsAt, timeZone);
     const end = minutesOfDay(task.endsAt, timeZone) || start + 60;
     dragRef.current = { id: task.id, mode, startY: pointer.clientY, from: start, to: end, delta: 0, moved: false };
     setDrag({ id: task.id, mode, delta: 0, moved: false });
-  }
-
-  useEffect(() => {
-    if (!drag) return;
 
     function onMove(event: PointerEvent) {
       const active = dragRef.current;
@@ -313,42 +322,46 @@ export function DayTab({ event, initialDay, onDayChange }: { event: JollimoEvent
       setDrag({ id: active.id, mode: active.mode, delta, moved: active.moved });
     }
 
+    function detach() {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      gestureRef.current = null;
+    }
+
     async function onUp() {
+      detach();
       const active = dragRef.current;
       dragRef.current = null;
       setDrag(null);
       if (!active || !active.moved) return;
-      const task = tasks.find((item) => item.id === active.id);
-      if (!task) return;
-      let start = active.from + active.delta;
-      let end = active.to + active.delta;
+      const current = tasks.find((item) => item.id === active.id);
+      if (!current) return;
+      let from = active.from + active.delta;
+      let to = active.to + active.delta;
       if (active.mode === "resize") {
-        start = active.from;
-        end = Math.max(active.from + SNAP_MINUTES, active.to + active.delta);
+        from = active.from;
+        to = Math.max(active.from + SNAP_MINUTES, active.to + active.delta);
       }
-      start = Math.max(0, Math.min(24 * 60 - SNAP_MINUTES, start));
-      end = Math.max(start + SNAP_MINUTES, Math.min(24 * 60, end));
-      const result = await updateTask(task.id, {
-        title: task.title,
-        notes: task.notes,
-        ownerMemberId: task.ownerMemberId,
-        responsibilityId: task.responsibilityId ?? "",
-        startsAt: zonedISO(day, hhmm(start), timeZone),
-        endsAt: zonedISO(day, hhmm(end), timeZone),
-        kind: task.kind,
-        status: task.status,
+      from = Math.max(0, Math.min(24 * 60 - SNAP_MINUTES, from));
+      to = Math.max(from + SNAP_MINUTES, Math.min(24 * 60, to));
+      const result = await updateTask(current.id, {
+        title: current.title,
+        notes: current.notes,
+        ownerMemberId: current.ownerMemberId,
+        responsibilityId: current.responsibilityId ?? "",
+        startsAt: zonedISO(day, hhmm(from), timeZone),
+        endsAt: zonedISO(day, hhmm(to), timeZone),
+        kind: current.kind,
+        status: current.status,
       });
       if (!result.ok) notify(result.error, "error");
-      else notify(active.mode === "resize" ? `Now ends at ${hhmm(end)}.` : `Moved to ${hhmm(start)}.`);
+      else notify(active.mode === "resize" ? `Now ends at ${hhmm(to)}.` : `Moved to ${hhmm(from)}.`);
     }
 
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp, { once: true });
-    return () => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-    };
-  }, [drag, tasks, day, timeZone, updateTask, notify]);
+    gestureRef.current = detach;
+  }
 
   return (
     <div className="day-wrap">
