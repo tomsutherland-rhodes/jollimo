@@ -748,3 +748,27 @@ export async function cloudRevokeInviteLink(supabase: SupabaseClient, user: User
   await logActivity(supabase, eventId, user.id, "revoked an invitation link", "people");
   return { ok: true };
 }
+
+/**
+ * Apply a template in one call.
+ *
+ * The client used to write a role, its capabilities and an activity row for every role, then a responsibility and an
+ * activity for every job — thirty sequential requests, measured at 28 seconds, with the dialog frozen throughout. The
+ * database does the same work in one round trip, and checks the same capabilities the policies would have.
+ */
+export async function cloudApplyTemplate(
+  supabase: SupabaseClient,
+  eventId: string,
+  roles: { name: string; description: string; color: string; capabilities: string[] }[],
+  jobs: { title: string; notes: string; offset: number }[],
+): Promise<Action> {
+  const { data, error } = await supabase.rpc("apply_plan_template", {
+    p_event_id: eventId,
+    p_roles: roles,
+    p_jobs: jobs,
+  });
+  if (error) return fail(error);
+  const payload = data as { ok?: boolean; error?: string; roles?: number; jobs?: number } | null;
+  if (!payload?.ok) return { ok: false, error: payload?.error ?? "The template could not be applied." };
+  return { ok: true };
+}

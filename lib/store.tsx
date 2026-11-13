@@ -33,6 +33,7 @@ import {
   cloudDeleteResponsibility,
   cloudDeleteRole,
   cloudCreateDateOption,
+  cloudApplyTemplate,
   cloudCreateGuest,
   cloudCreateInviteLink,
   cloudDeleteDateOption,
@@ -1545,29 +1546,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (mode === "cloud") {
       const client = supabaseRef.current;
       if (!client || !cloudUser) return { ok: false, error: "Sign in to use a template." };
-      for (const role of template.roles) {
-        const created = await cloudCreateRole(client, cloudUser, eventId, {
+      // One call, not thirty sequential ones. The database writes the roles, their capabilities and the jobs, and
+      // checks the same capabilities the policies would have.
+      const remote = await cloudApplyTemplate(
+        client,
+        eventId,
+        template.roles.map((role) => ({
           name: role.name,
           description: role.description,
           color: role.color,
           capabilities: role.capabilities,
-        });
-        if (!created.ok) return created;
-      }
-      for (const job of template.jobs) {
-        const roleName = template.roles[job.role]?.name;
-        const created = await cloudCreateResponsibility(client, cloudUser, eventId, {
+        })),
+        template.jobs.map((job) => ({
           title: job.title,
-          notes: roleName ? `For: ${roleName}${job.notes ? ` · ${job.notes}` : ""}` : job.notes,
-          assigneeMemberId: owner.id,
-          dueDate: "",
-          dueOffsetDays: job.offset,
-          status: "open",
-        });
-        if (!created.ok) return created;
-      }
+          notes: template.roles[job.role]?.name
+            ? `For: ${template.roles[job.role].name}${job.notes ? ` · ${job.notes}` : ""}`
+            : job.notes,
+          offset: job.offset,
+        })),
+      );
+      if (!remote.ok) return remote;
       await refreshCloud();
-      return { ok: true };
+      return remote;
     }
 
     let result: Result = { ok: true };

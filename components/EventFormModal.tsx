@@ -299,7 +299,13 @@ export function EventFormModal({
           <button type="button" className="btn btn-ghost" onClick={onClose}>Cancel</button>
           <button type="submit" className="btn btn-primary" disabled={saving}>
             <CalendarDays className="icon" />
-            {event ? "Save changes" : "Create plan"}
+            {saving
+              ? templateId !== "blank" && !event
+                ? "Building your plan…"
+                : "Saving…"
+              : event
+                ? "Save changes"
+                : "Create plan"}
           </button>
         </div>
       </form>
