@@ -11,7 +11,7 @@ import { InviteModal } from "./InviteModal";
 import { MemberRolesModal } from "./MemberRolesModal";
 import { ResponsibilityModal } from "./ResponsibilityModal";
 import { RoleModal } from "./RoleModal";
-import { DayTab } from "./DayTab";
+import { TimeTab } from "./TimeTab";
 import { EventHero } from "./EventHero";
 import { PeopleTab } from "./PeopleTab";
 import { PlanTab } from "./PlanTab";
@@ -186,7 +186,7 @@ export function EventWorkspace({ eventId }: { eventId: string }) {
         />
       ) : null}
       {tab === "work" ? <ResponsibilitiesTab event={event} onNew={openNewResponsibility} onEdit={openResponsibility} /> : null}
-      {tab === "day" ? <DayTab event={event as JollimoEvent} /> : null}
+      {tab === "day" ? <TimeTab event={event as JollimoEvent} /> : null}
       {tab === "people" ? (
         <PeopleTab
           event={event}

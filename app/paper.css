@@ -704,3 +704,79 @@ input[type="number"] {
 .template-option span { font-size: 12px; line-height: 1.4; color: var(--muted); }
 .template-option em { font-style: normal; font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--faint); margin-top: 2px; }
 @media (max-width: 720px) { .template-grid { grid-template-columns: 1fr 1fr; } }
+
+/* --- the zoom: day, three days, a week ------------------------------------ */
+.time-surface { display: flex; flex-direction: column; gap: 12px; }
+.time-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.time-range { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--muted); }
+
+.week { border: 1px solid var(--line); border-radius: 12px; background: var(--paper); overflow: hidden; }
+.week-strip { display: flex; border-bottom: 1px solid var(--line); }
+.week-day {
+  flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+  padding: 10px 12px; border: 0; border-right: 1px solid var(--line); background: var(--paper);
+  font-family: inherit; text-align: left; cursor: pointer;
+}
+.week-day:last-child { border-right: 0; }
+.week-day:hover { background: var(--paper-3); }
+.week-day.is-today { background: var(--accent-soft); }
+.week-weekday { font-size: 10.5px; font-weight: 650; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); }
+.week-date { font-size: 14px; font-weight: 600; color: var(--ink); }
+.week-count { font-size: 11px; color: var(--faint); }
+
+.week-body { display: flex; overflow-y: auto; max-height: min(66vh, 720px); }
+.week-hours { position: relative; width: 64px; flex: none; border-right: 1px solid var(--line); }
+.week-hours span {
+  position: absolute; right: 8px; transform: translateY(-50%);
+  font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums;
+}
+.week-columns { display: flex; flex: 1; min-width: 0; }
+.week-column { position: relative; flex: 1; min-width: 0; border-right: 1px solid var(--line); cursor: pointer; }
+.week-column:last-child { border-right: 0; }
+.week-column:hover { background: rgba(19, 19, 17, 0.015); }
+.week-column.is-today { background: var(--accent-soft); }
+.week-rule { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--line); }
+.week-block {
+  position: absolute; left: 3px; right: 3px;
+  display: flex; flex-direction: column; gap: 1px;
+  padding: 2px 5px; border-radius: 4px; overflow: hidden;
+  background: var(--accent-soft); border-left: 2px solid var(--accent);
+  font-size: 11px; line-height: 1.25; color: var(--ink);
+}
+.week-block.is-done { opacity: 0.55; text-decoration: line-through; }
+.week-block-time { color: var(--faint); font-variant-numeric: tabular-nums; }
+.week-block-title { font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* --- drag and resize on the day ------------------------------------------ */
+.day-task { cursor: grab; touch-action: none; }
+.day-task[data-dragging="true"] { cursor: grabbing; opacity: 0.9; box-shadow: 0 8px 22px rgba(19, 19, 17, 0.16); }
+.day-task-resize {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 8px;
+  cursor: ns-resize; border-bottom-left-radius: 5px; border-bottom-right-radius: 5px;
+}
+.day-task-resize::after {
+  content: ""; position: absolute; left: 50%; bottom: 2px; width: 22px; height: 2px;
+  transform: translateX(-50%); border-radius: 2px; background: var(--line-strong);
+}
+.day-task:hover .day-task-resize::after { background: var(--accent); }
+
+/* --- live mode ------------------------------------------------------------ */
+.live {
+  position: fixed; inset: 0; z-index: 130; background: var(--paper);
+  display: flex; flex-direction: column; gap: 18px; padding: 28px clamp(20px, 6vw, 80px);
+  overflow-y: auto;
+}
+.live-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
+.live-head h2 { font-family: var(--font-display); font-size: clamp(24px, 3vw, 32px); font-weight: 600; margin: 2px 0 4px; }
+.live-clock { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 14px; margin: 0; font-variant-numeric: tabular-nums; }
+.live-clock .icon { width: 14px; height: 14px; }
+.live-head-actions { display: inline-flex; align-items: center; gap: 8px; }
+.live-now, .live-next { border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; }
+.live-now { border-left: 3px solid var(--accent); }
+.live-now h3 { font-family: var(--font-display); font-size: clamp(28px, 4vw, 44px); font-weight: 600; margin: 4px 0 6px; letter-spacing: -0.02em; }
+.live-next h3 { font-size: clamp(20px, 2.6vw, 26px); font-weight: 600; margin: 4px 0 4px; }
+.live-when { color: var(--muted); font-size: 15px; margin: 0; font-variant-numeric: tabular-nums; }
+.live-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.live-later ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.live-later li { display: flex; gap: 14px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 14.5px; }
+.live-later-time { color: var(--faint); font-variant-numeric: tabular-nums; min-width: 52px; }

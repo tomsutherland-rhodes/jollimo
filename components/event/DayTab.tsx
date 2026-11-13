@@ -23,133 +23,29 @@ import { useToast } from "../ToastProvider";
 // Slice 1 of the revision: form and quick-add, no drag yet. Dragging is slice 2, and it will be a shortcut
 // over the same operations this form performs.
 
-const DAY_START_HOUR = 6;
-const DAY_END_HOUR = 24;
-const HOUR_PX = 62;
-const SNAP_MINUTES = 15;
-
-// --- timezone arithmetic ----------------------------------------------------
-
-function zoneParts(date: Date, timeZone: string): Record<string, number> {
-  const formatter = new Intl.DateTimeFormat("en-GB", {
-    timeZone,
-    hour12: false,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  });
-  const parts: Record<string, number> = {};
-  for (const part of formatter.formatToParts(date)) {
-    if (part.type !== "literal") parts[part.type] = Number(part.value);
-  }
-  // 24:00 comes back for midnight in some engines; midnight is hour zero.
-  if (parts.hour === 24) parts.hour = 0;
-  return parts;
-}
-
-/** How far ahead of UTC this zone is at this instant, in milliseconds. */
-function offsetMs(date: Date, timeZone: string): number {
-  const p = zoneParts(date, timeZone);
-  const asUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
-  return asUtc - date.getTime();
-}
-
-/** A wall-clock time in a zone, as an instant. Two passes, so it is right on the days the clocks move. */
-function zonedISO(dayKey: string, hhmm: string, timeZone: string): string {
-  const [hour, minute] = hhmm.split(":").map(Number);
-  const [year, month, day] = dayKey.split("-").map(Number);
-  const guess = Date.UTC(year, month - 1, day, hour || 0, minute || 0, 0);
-  let stamp = guess - offsetMs(new Date(guess), timeZone);
-  stamp = guess - offsetMs(new Date(stamp), timeZone);
-  return new Date(stamp).toISOString();
-}
-
-function dayKeyOf(iso: string, timeZone: string): string {
-  const p = zoneParts(new Date(iso), timeZone);
-  return `${p.year}-${String(p.month).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`;
-}
-
-function minutesOfDay(iso: string, timeZone: string): number {
-  const p = zoneParts(new Date(iso), timeZone);
-  return p.hour * 60 + p.minute;
-}
-
-function todayKey(timeZone: string): string {
-  return dayKeyOf(new Date().toISOString(), timeZone);
-}
-
-function shiftDay(dayKey: string, days: number): string {
-  const [year, month, day] = dayKey.split("-").map(Number);
-  const shifted = new Date(Date.UTC(year, month - 1, day + days));
-  return shifted.toISOString().slice(0, 10);
-}
-
-function dayLabel(dayKey: string, timeZone: string): string {
-  const instant = zonedISO(dayKey, "12:00", timeZone);
-  return new Intl.DateTimeFormat("en-GB", {
-    timeZone,
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  }).format(new Date(instant));
-}
-
-function clockLabel(iso: string, timeZone: string): string {
-  return new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(iso));
-}
-
-function hhmm(minutes: number): string {
-  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
-}
-
-function snap(minutes: number): number {
-  return Math.round(minutes / SNAP_MINUTES) * SNAP_MINUTES;
-}
-
-// --- quick add --------------------------------------------------------------
-//
-// "9-11 breakfast at the market" is the fastest way to put something in a day, and it is what the revision
-// promised. It understands 9-11, 9.30-11, 9am-11:15am, and leaves the rest to the form.
-
-type Parsed = { title: string; start: number; end: number };
-
-function parseQuickAdd(text: string): Parsed | null {
-  const match = text.match(
-    /^\s*(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?\s*(?:-|–|to)\s*(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?\s+(.+)$/i,
-  );
-  if (!match) return null;
-  const [, h1, m1, ap1, h2, m2, ap2, title] = match;
-
-  const to24 = (hourText: string, minuteText: string | undefined, suffix: string | undefined): number => {
-    let hour = Number(hourText);
-    const minute = minuteText ? Number(minuteText) : 0;
-    const marker = (suffix ?? "").toLowerCase();
-    if (marker === "pm" && hour < 12) hour += 12;
-    if (marker === "am" && hour === 12) hour = 0;
-    // 9-11 with no markers: the evening reading is the common one for plans, but guessing is worse than
-    // asking; treat 1..6 as afternoon only when both ends agree.
-    return Math.min(24 * 60, hour * 60 + minute);
-  };
-
-  let start = snap(to24(h1, m1, ap1));
-  let end = snap(to24(h2, m2, ap2));
-  if (!ap1 && !ap2) {
-    const morning = start < 12 && end <= 12;
-    if (!morning) {
-      if (start >= 1 && start < 12) start += 12 * 60;
-      if (end >= 1 && end < 12) end += 12 * 60;
-    }
-  }
-  if (end <= start) return null;
-  return { title: title.trim(), start, end };
-}
+// The arithmetic and the quick-add grammar live in lib/day.ts, because the week view needs exactly the same
+// answers about the same instants.
+import {
+  DAY_START_HOUR,
+  DAY_END_HOUR,
+  HOUR_PX,
+  SNAP_MINUTES,
+  zoneParts,
+  zonedISO,
+  dayKeyOf,
+  minutesOfDay,
+  todayKey,
+  shiftDay,
+  dayLabel,
+  clockLabel,
+  hhmm,
+  snap,
+  parseQuickAdd,
+} from "@/lib/day";
 
 // --- the surface ------------------------------------------------------------
 
-export function DayTab({ event }: { event: JollimoEvent }) {
+export function DayTab({ event, initialDay, onDayChange }: { event: JollimoEvent; initialDay?: string; onDayChange?: (day: string) => void }) {
   const { state, currentProfile, createTask, updateTask, deleteTask } = useApp();
   const { notify } = useToast();
   const caps = getCapabilities(state, event.id, currentProfile.id);
@@ -163,10 +59,14 @@ export function DayTab({ event }: { event: JollimoEvent }) {
   // on today always, so a plan for next Saturday greeted its owner with Friday, an empty timeline and "nothing in
   // it yet" — which reads as a broken page rather than a date choice.
   const [day, setDay] = useState(() => {
+    if (initialDay) return initialDay;
     const today = todayKey(timeZone);
     const last = event.endDate || event.startDate;
     return today >= event.startDate && today <= last ? today : event.startDate;
   });
+  useEffect(() => {
+    onDayChange?.(day);
+  }, [day, onDayChange]);
   const [nowMinutes, setNowMinutes] = useState(() => {
     const p = zoneParts(new Date(), timeZone);
     return p.hour * 60 + p.minute;
@@ -244,7 +144,19 @@ export function DayTab({ event }: { event: JollimoEvent }) {
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
-const [quick, setQuick] = useState("");
+  const [quick, setQuick] = useState("");
+  // A drag in progress: which block, whether it is being moved or resized, and how far it has travelled in snapped
+  // minutes. The ref carries the truth so the window listeners bind once; the state drives the preview.
+  const [drag, setDrag] = useState<{ id: string; mode: "move" | "resize"; delta: number; moved: boolean } | null>(null);
+  const dragRef = useRef<{
+    id: string;
+    mode: "move" | "resize";
+    startY: number;
+    from: number;
+    to: number;
+    delta: number;
+    moved: boolean;
+  } | null>(null);
   const gridRef = useRef<HTMLDivElement | null>(null);
 
 
@@ -370,6 +282,74 @@ const [quick, setQuick] = useState("");
     notify("In the day.");
   }
 
+  // DRAG AND RESIZE.
+  //
+  // Dragging is a shortcut over the same operation the form performs, as the agreed revision put it. A drag moves a
+  // block in snapped quarter hours; the bottom strip changes its length. Nothing is written until the pointer is
+  // released, so a mis-drag costs nothing, and a click that never moved is still a click — it opens the form.
+  function beginDrag(task: Task, pointer: React.PointerEvent, mode: "move" | "resize") {
+    if (!canManage) return;
+    // The resize strip sits inside the block, so its pointerdown bubbles to the block's own handler. Whichever ran
+    // first claims the gesture by calling preventDefault; without this check every resize was read as a move.
+    if (pointer.defaultPrevented) return;
+    pointer.preventDefault();
+    pointer.stopPropagation();
+    const start = minutesOfDay(task.startsAt, timeZone);
+    const end = minutesOfDay(task.endsAt, timeZone) || start + 60;
+    dragRef.current = { id: task.id, mode, startY: pointer.clientY, from: start, to: end, delta: 0, moved: false };
+    setDrag({ id: task.id, mode, delta: 0, moved: false });
+  }
+
+  useEffect(() => {
+    if (!drag) return;
+
+    function onMove(event: PointerEvent) {
+      const active = dragRef.current;
+      if (!active) return;
+      const raw = ((event.clientY - active.startY) / HOUR_PX) * 60;
+      const delta = snap(raw);
+      active.delta = delta;
+      active.moved = active.moved || Math.abs(event.clientY - active.startY) > 4;
+      setDrag({ id: active.id, mode: active.mode, delta, moved: active.moved });
+    }
+
+    async function onUp() {
+      const active = dragRef.current;
+      dragRef.current = null;
+      setDrag(null);
+      if (!active || !active.moved) return;
+      const task = tasks.find((item) => item.id === active.id);
+      if (!task) return;
+      let start = active.from + active.delta;
+      let end = active.to + active.delta;
+      if (active.mode === "resize") {
+        start = active.from;
+        end = Math.max(active.from + SNAP_MINUTES, active.to + active.delta);
+      }
+      start = Math.max(0, Math.min(24 * 60 - SNAP_MINUTES, start));
+      end = Math.max(start + SNAP_MINUTES, Math.min(24 * 60, end));
+      const result = await updateTask(task.id, {
+        title: task.title,
+        notes: task.notes,
+        ownerMemberId: task.ownerMemberId,
+        responsibilityId: task.responsibilityId ?? "",
+        startsAt: zonedISO(day, hhmm(start), timeZone),
+        endsAt: zonedISO(day, hhmm(end), timeZone),
+        kind: task.kind,
+        status: task.status,
+      });
+      if (!result.ok) notify(result.error, "error");
+      else notify(active.mode === "resize" ? `Now ends at ${hhmm(end)}.` : `Moved to ${hhmm(start)}.`);
+    }
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp, { once: true });
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+    };
+  }, [drag, tasks, day, timeZone, updateTask, notify]);
+
   return (
     <div className="day-wrap">
       <div className="day-head">
@@ -439,7 +419,26 @@ const [quick, setQuick] = useState("");
         </p>
       ) : null}
 
-      <div className="day-grid" ref={gridRef} style={{ ["--hour" as string]: `${HOUR_PX}px`, height: (DAY_END_HOUR - DAY_START_HOUR) * HOUR_PX }}>
+      <div
+        className="day-grid"
+        ref={gridRef}
+        tabIndex={0}
+        aria-label="Day grid: click an empty hour to add something, arrow keys change the day"
+        onClick={(event) => {
+          const target = event.target as HTMLElement;
+          if (target !== event.currentTarget) return;
+          if (!canManage) return;
+          const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+          const y = event.clientY - rect.top + (event.currentTarget as HTMLElement).scrollTop;
+          const minutes = snap(DAY_START_HOUR * 60 + (y / HOUR_PX) * 60);
+          beginAdd(Math.max(DAY_START_HOUR * 60, Math.min(DAY_END_HOUR * 60 - SNAP_MINUTES, minutes)));
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowLeft") { event.preventDefault(); setDay(shiftDay(day, -1)); }
+          if (event.key === "ArrowRight") { event.preventDefault(); setDay(shiftDay(day, 1)); }
+        }}
+        style={{ ["--hour" as string]: `${HOUR_PX}px`, height: (DAY_END_HOUR - DAY_START_HOUR) * HOUR_PX }}
+      >
         {hours.map((hour) => (
           <div className="day-hour" key={hour} style={{ top: (hour - DAY_START_HOUR) * HOUR_PX }}>
             <span>{String(hour).padStart(2, "0")}:00</span>
@@ -472,11 +471,21 @@ const [quick, setQuick] = useState("");
               className={`day-task${height < 54 ? " is-short" : ""}${live ? " is-live" : ""}${task.status === "done" ? " is-done" : ""}${collides ? " is-colliding" : ""}`}
               style={{
                 top,
-                height,
+                // The resize preview replaces the height; the move preview translates the block. Both are previews:
+                // nothing is written until the pointer is released.
+                height: drag?.id === task.id && drag.mode === "resize"
+                  ? Math.max(26, height + (drag.delta / 60) * HOUR_PX)
+                  : height,
                 left: `calc(74px + (100% - 84px) * ${lane / laneCount})`,
                 width: `calc((100% - 84px) / ${laneCount})`,
+                transform: drag?.id === task.id && drag.mode === "move" && drag.delta
+                  ? `translateY(${(drag.delta / 60) * HOUR_PX}px)`
+                  : undefined,
+                zIndex: drag?.id === task.id ? 20 : undefined,
               }}
               onClick={() => (canManage ? beginEdit(task) : undefined)}
+              onPointerDown={(event) => beginDrag(task, event, "move")}
+              data-dragging={drag?.id === task.id && drag.moved ? "true" : undefined}
               aria-label={`${task.title}, ${clockLabel(task.startsAt, timeZone)} to ${clockLabel(task.endsAt, timeZone)}, ${profile?.name ?? "unassigned"}`}
             >
               <span className="day-task-time">{clockLabel(task.startsAt, timeZone)}–{clockLabel(task.endsAt, timeZone)}</span>
@@ -487,6 +496,13 @@ const [quick, setQuick] = useState("");
                 {task.responsibilityId ? <span className="day-task-link"> · duty</span> : null}
                 {task.status !== "planned" ? <span className="day-task-status"> · {TASK_LABELS[task.status]}</span> : null}
               </span>
+              {canManage ? (
+                <span
+                  className="day-task-resize"
+                  aria-hidden="true"
+                  onPointerDown={(event) => beginDrag(task, event, "resize")}
+                />
+              ) : null}
             </button>
           );
         })}
