@@ -64,7 +64,10 @@ test.describe("the day", () => {
   test("arrow keys change the day", async ({ page }) => {
     await openDay(page);
     const before = await page.locator(".day-title").innerText();
-    await page.locator(".day-grid").focus();
+    const grid = page.locator(".day-grid");
+    await grid.focus();
+    // wait for the focus to actually land, or the keypress goes to the document
+    await expect(grid).toBeFocused();
     await page.keyboard.press("ArrowRight");
     await expect(page.locator(".day-title")).not.toHaveText(before);
   });

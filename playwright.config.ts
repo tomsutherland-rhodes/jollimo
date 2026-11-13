@@ -17,7 +17,9 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   fullyParallel: false,
   workers: 1,
-  retries: 0,
+  // One retry: this suite runs against a live deployment over the public internet, so a slow response is a network
+  // fact rather than a regression. A test that only passes on the second attempt still shows up in the report.
+  retries: 1,
   reporter: [["list"]],
   use: {
     baseURL: process.env.BASE_URL || "https://jollimo.com",
