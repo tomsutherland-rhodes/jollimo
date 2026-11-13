@@ -275,6 +275,7 @@ export function createSeedState(): AppState {
     guests,
     dateOptions: [],
     dateVotes: [],
+    inviteLinks: [],
     invitations,
     activities,
   };

@@ -34,12 +34,14 @@ import {
   cloudDeleteRole,
   cloudCreateDateOption,
   cloudCreateGuest,
+  cloudCreateInviteLink,
   cloudDeleteDateOption,
   cloudDeleteGuest,
   cloudDeleteTask,
   cloudInviteMember,
   cloudRemoveMember,
   cloudRevokeInvitation,
+  cloudRevokeInviteLink,
   cloudSetEventPublic,
   cloudSetEventStatus,
   cloudTransferOwnership,
@@ -64,6 +66,7 @@ import type {
   DateMode,
   DateOption,
   EventMember,
+  InviteLink,
   EventRole,
   Guest,
   JollimoEvent,
@@ -157,6 +160,8 @@ deleteGuest: (guestId: string) => Promise<Result>;
   setCollectingDates: (eventId: string, collecting: boolean) => Promise<Result>;
   applyDateOption: (eventId: string, startsOn: string, endsOn: string) => Promise<Result>;
   applyTemplate: (eventId: string, templateId: string) => Promise<Result>;
+  createInviteLink: (eventId: string, roleId: string) => Promise<Result>;
+  revokeInviteLink: (linkId: string) => Promise<Result>;
   archiveEvent: (eventId: string) => Promise<Result>;
   restoreEvent: (eventId: string) => Promise<Result>;
   deleteEvent: (eventId: string) => Promise<Result>;
@@ -1464,6 +1469,64 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [set, mode, cloudUser, refreshCloud]);
 
 
+
+  /**
+   * INVITE BY LINK.
+   *
+   * The same invitation without the postman: a token that grants one role when somebody signs in and opens it. The link
+   * is the credential, so it is revocable and does not leak anything when revoked.
+   */
+  const createInviteLink = useCallback(async (eventId: string, roleId: string): Promise<Result> => {
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to make an invitation link." };
+      const remote = await cloudCreateInviteLink(client, cloudUser, eventId, roleId);
+      if (!remote.ok) return remote;
+      await refreshCloud();
+      return remote;
+    }
+    let result: Result = { ok: true, link: "" };
+    set((previous) => {
+      const error = assertCapability(previous, eventId, "manage_people");
+      if (error) { result = { ok: false, error }; return previous; }
+      const token = crypto.randomUUID();
+      const link: InviteLink = {
+        id: uid("l"),
+        eventId,
+        roleId,
+        token,
+        revokedAt: null,
+        createdAt: nowISO(),
+      };
+      result = { ok: true, link: token };
+      const next = { ...previous, inviteLinks: [...previous.inviteLinks, link] };
+      return {
+        ...next,
+        activities: addActivityTo(next, eventId, previous.currentProfileId, "made an invitation link", "people"),
+      };
+    });
+    return result;
+  }, [set, mode, cloudUser, refreshCloud]);
+
+  const revokeInviteLink = useCallback(async (linkId: string): Promise<Result> => {
+    const link = stateRef.current?.inviteLinks.find((item) => item.id === linkId);
+    if (!link) return { ok: true };
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to revoke a link." };
+      const remote = await cloudRevokeInviteLink(client, cloudUser, linkId, link.eventId);
+      if (!remote.ok) return remote;
+      await refreshCloud();
+      return remote;
+    }
+    set((previous) => ({
+      ...previous,
+      inviteLinks: previous.inviteLinks.map((item) =>
+        item.id === linkId ? { ...item, revokedAt: nowISO() } : item,
+      ),
+    }));
+    return { ok: true };
+  }, [set, mode, cloudUser, refreshCloud]);
   /**
    * APPLY A TEMPLATE.
    *
@@ -1911,6 +1974,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setCollectingDates,
     applyDateOption,
     applyTemplate,
+    createInviteLink,
+    revokeInviteLink,
     archiveEvent,
     restoreEvent,
     deleteEvent,

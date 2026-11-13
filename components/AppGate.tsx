@@ -148,7 +148,8 @@ export function AppGate({ children }: { children: React.ReactNode }) {
     pathname.startsWith("/reset") ||
     pathname.startsWith("/invite/") ||
     pathname.startsWith("/p/") ||
-    pathname.startsWith("/r/");
+    pathname.startsWith("/r/") ||
+    pathname.startsWith("/j/");
   if (isPublic) return <>{children}</>;
 
   if (mode === "cloud" && authState === "loading") return <Loading />;

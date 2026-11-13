@@ -144,6 +144,7 @@ export interface AppState {
   guests: Guest[];
   dateOptions: DateOption[];
   dateVotes: DateVote[];
+  inviteLinks: InviteLink[];
   version: 1;
   currentProfileId: string;
   profiles: Profile[];
@@ -227,3 +228,13 @@ export const DATE_ANSWER_LABELS: Record<DateAnswer, string> = {
   maybe: "Maybe",
   no: "Can’t",
 };
+
+/** A link that grants a role when opened. The token is the credential; revocation is immediate. */
+export interface InviteLink {
+  id: string;
+  eventId: string;
+  roleId: string;
+  token: string;
+  revokedAt: string | null;
+  createdAt: string;
+}

@@ -8,6 +8,7 @@ import { Avatar } from "../Avatar";
 import { RolePill } from "../RolePill";
 import { GuardedAction, WhyLine } from "./GuardedAction";
 import { GuestsTab } from "./GuestsTab";
+import { InviteLinkCard } from "./InviteLinkCard";
 import { useToast } from "../ToastProvider";
 
 export function PeopleTab({
@@ -202,6 +203,8 @@ export function PeopleTab({
 
       {/* A guest list and an organiser list are both "who is involved". Splitting them into two navigation items made
           both harder to find, and a guest list is not a mode of the product — it is a section of one screen. */}
+      <InviteLinkCard event={event} />
+
       <GuestsTab event={event} />
     </div>
   );

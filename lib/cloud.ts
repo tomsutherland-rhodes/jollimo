@@ -6,6 +6,7 @@ import type {
   EventMember,
   EventRole,
   Invitation,
+  InviteLink,
   JollimoEvent,
   Profile,
   Responsibility,
@@ -34,7 +35,7 @@ function compactTime(value: string | null): string {
 }
 
 export async function loadCloudState(supabase: SupabaseClient, user: User): Promise<AppState> {
-  const [eventsRes, rolesRes, capsRes, membersRes, memberRolesRes, responsibilitiesRes, tasksRes, guestsRes, dateOptionsRes, dateVotesRes, invitationsRes, activitiesRes, profilesRes] = await Promise.all([
+  const [eventsRes, rolesRes, capsRes, membersRes, memberRolesRes, responsibilitiesRes, tasksRes, guestsRes, dateOptionsRes, dateVotesRes, inviteLinksRes, invitationsRes, activitiesRes, profilesRes] = await Promise.all([
     supabase.from("events").select("*").order("start_date", { ascending: true }),
     supabase.from("roles").select("*"),
     supabase.from("role_capabilities").select("role_id, capability"),
@@ -45,12 +46,13 @@ export async function loadCloudState(supabase: SupabaseClient, user: User): Prom
     supabase.from("guests").select("*").order("created_at", { ascending: true }),
     supabase.from("date_options").select("*").order("starts_on", { ascending: true }),
     supabase.from("date_votes").select("*"),
+    supabase.from("invite_links").select("*").order("created_at", { ascending: false }),
     supabase.from("invitations").select("*").order("created_at", { ascending: false }),
     supabase.from("activities").select("*").order("created_at", { ascending: false }),
     supabase.from("profiles").select("*"),
   ]);
 
-  const firstError = [eventsRes.error, rolesRes.error, capsRes.error, membersRes.error, memberRolesRes.error, responsibilitiesRes.error, guestsRes.error, dateOptionsRes.error, dateVotesRes.error, invitationsRes.error, activitiesRes.error, profilesRes.error].find(Boolean);
+  const firstError = [eventsRes.error, rolesRes.error, capsRes.error, membersRes.error, memberRolesRes.error, responsibilitiesRes.error, guestsRes.error, dateOptionsRes.error, dateVotesRes.error, inviteLinksRes.error, invitationsRes.error, activitiesRes.error, profilesRes.error].find(Boolean);
   if (firstError) throw new Error(firstError.message);
 
   const capabilitiesByRole = new Map<string, Capability[]>();
@@ -194,6 +196,15 @@ const dateOptions: DateOption[] = (dateOptionsRes.data ?? []).map((row) => ({
     createdAt: row.created_at,
   }));
 
+const inviteLinks: InviteLink[] = (inviteLinksRes.data ?? []).map((row) => ({
+    id: row.id,
+    eventId: row.event_id,
+    roleId: row.role_id,
+    token: row.token,
+    revokedAt: row.revoked_at,
+    createdAt: row.created_at,
+  }));
+
   const invitations: Invitation[] = (invitationsRes.data ?? []).map((invitation) => ({
     id: invitation.id,
     eventId: invitation.event_id,
@@ -227,6 +238,7 @@ const dateOptions: DateOption[] = (dateOptionsRes.data ?? []).map((row) => ({
     guests,
     dateOptions,
     dateVotes,
+    inviteLinks,
     invitations,
     activities,
   };
@@ -707,5 +719,32 @@ export async function cloudCreateDateOption(
 export async function cloudDeleteDateOption(supabase: SupabaseClient, user: User, optionId: string, eventId: string): Promise<Action> {
   const { error } = await supabase.from("date_options").delete().eq("id", optionId);
   if (error) return fail(error);
+  return { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// Invite by link.
+// ---------------------------------------------------------------------------
+
+export async function cloudCreateInviteLink(
+  supabase: SupabaseClient,
+  user: User,
+  eventId: string,
+  roleId: string,
+): Promise<Action> {
+  const { data, error } = await supabase
+    .from("invite_links")
+    .insert({ event_id: eventId, role_id: roleId, created_by: user.id })
+    .select("id, token")
+    .single();
+  if (error) return fail(error);
+  await logActivity(supabase, eventId, user.id, "made an invitation link", "people");
+  return { ok: true, id: data.id, link: data.token };
+}
+
+export async function cloudRevokeInviteLink(supabase: SupabaseClient, user: User, linkId: string, eventId: string): Promise<Action> {
+  const { error } = await supabase.from("invite_links").update({ revoked_at: new Date().toISOString() }).eq("id", linkId);
+  if (error) return fail(error);
+  await logActivity(supabase, eventId, user.id, "revoked an invitation link", "people");
   return { ok: true };
 }
