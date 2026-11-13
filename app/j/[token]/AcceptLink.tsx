@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { getSupabaseBrowser } from "@/lib/supabase/client";
+import { readableError, readableRpcError } from "@/lib/errors";
 
 // JOINING, WHICH REQUIRES A PERSON.
 //
@@ -37,12 +38,12 @@ export function AcceptLink({ token, slug }: { token: string; slug: string }) {
     const { data, error: rpcError } = await supabase.rpc("accept_invite_link", { p_token: token });
     setBusy(false);
     if (rpcError) {
-      setError(rpcError.message);
+      setError(readableRpcError(rpcError, "You could not be added to the plan."));
       return;
     }
     const payload = data as { ok?: boolean; error?: string } | null;
     if (!payload?.ok) {
-      setError(payload?.error ?? "That did not work. Ask for a new link.");
+      setError(readableError(payload?.error, "That did not work."));
       return;
     }
     setJoined(true);

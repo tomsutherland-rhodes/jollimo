@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check, HelpCircle, X } from "lucide-react";
 import { getSupabaseBrowser } from "@/lib/supabase/client";
+import { readableRpcError } from "@/lib/errors";
 
 // ONE QUESTION, THREE ANSWERS.
 //
@@ -47,7 +48,7 @@ export function RsvpForm({
     });
     setBusy(false);
     if (rpcError) {
-      setError(rpcError.message);
+      setError(readableRpcError(rpcError, "Your answer could not be saved."));
       return;
     }
     if (!data) {

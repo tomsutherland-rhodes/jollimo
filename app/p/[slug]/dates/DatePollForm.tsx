@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Check, HelpCircle, X } from "lucide-react";
 import { getSupabaseBrowser } from "@/lib/supabase/client";
+import { readableRpcError } from "@/lib/errors";
 import { DATE_ANSWER_LABELS, type DateAnswer } from "@/lib/types";
 
 // THREE ANSWERS PER DATE, AND A NAME SO THE ORGANISER KNOWS WHO ANSWERED.
@@ -82,7 +83,7 @@ export function DatePollForm({ slug, options }: { slug: string; options: Option[
     });
     setBusy(null);
     if (rpcError) {
-      setError(rpcError.message);
+      setError(readableRpcError(rpcError, "Your answer could not be saved."));
       return;
     }
     if (!data) {

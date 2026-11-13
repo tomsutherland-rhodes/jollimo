@@ -101,8 +101,9 @@ begin
     return jsonb_build_object('ok', false, 'error', 'This plan already has its ten organisers.');
   end if;
 
-  insert into public.event_members (event_id, profile_id, status)
-  values (link.event_id, me, 'active')
+  -- primary_role_id is NOT NULL: the role the link carries is the role they join with.
+  insert into public.event_members (event_id, profile_id, status, primary_role_id)
+  values (link.event_id, me, 'active', link.role_id)
   returning id into member_id;
 
   insert into public.member_roles (member_id, role_id) values (member_id, link.role_id)
