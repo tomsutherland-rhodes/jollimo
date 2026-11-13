@@ -94,7 +94,8 @@ export function EventFormModal({
       setSaving(false);
       return;
     }
-    const result = await createEvent(form);
+    // With a template, the workspace is reloaded once after both writes rather than twice.
+    const result = await createEvent(form, { reload: templateId === "blank" });
     if (!result.ok || !result.id) {
       setError(result.ok ? "The plan could not be opened." : result.error);
       setSaving(false);

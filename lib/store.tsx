@@ -149,7 +149,7 @@ interface AppContextValue {
   switchProfile: (profileId: string) => void;
   resetDemo: () => void;
   signOut: () => Promise<void>;
-  createEvent: (input: EventInput) => Promise<Result>;
+  createEvent: (input: EventInput, options?: { reload?: boolean }) => Promise<Result>;
   updateEvent: (eventId: string, input: EventInput) => Promise<Result>;
   updateEventSlug: (eventId: string, slug: string) => Promise<Result>;
 setEventPublic: (eventId: string, publicRead: boolean) => Promise<Result>;
@@ -579,13 +579,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     window.location.href = "/signin";
   }, []);
 
-  const createEvent = useCallback(async (input: EventInput): Promise<Result> => {
+  const createEvent = useCallback(async (input: EventInput, options?: { reload?: boolean }): Promise<Result> => {
     if (mode === "cloud") {
       const client = supabaseRef.current;
       if (!client || !cloudUser) return { ok: false, error: "Sign in to create an event." };
       const remote = await cloudCreateEvent(client, cloudUser, input);
       if (!remote.ok) return remote;
-      await refreshCloud();
+      // A caller that is about to add a template reloads afterwards instead, so the whole workspace is fetched once.
+      if (options?.reload !== false) await refreshCloud();
       return remote;
     }
     const eventId = uid("e");
