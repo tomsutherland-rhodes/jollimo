@@ -152,6 +152,19 @@ export function AppGate({ children }: { children: React.ReactNode }) {
     pathname.startsWith("/j/");
   if (isPublic) return <>{children}</>;
 
+  // ONLY KNOWN APP ROUTES ARE GATED.
+  //
+  // The gate used to catch everything, so a mistyped address answered 404 with "Preparing your plans…" — an empty
+  // workspace loading screen in place of "this page isn't here", and, once signed out, the marketing landing on a URL
+  // that does not exist. Unknown routes fall straight through to the not-found page, which is outside the workspace
+  // and is what somebody who mistyped deserves to see.
+  const isAppRoute =
+    pathname === "/" ||
+    pathname.startsWith("/plans") ||
+    pathname.startsWith("/e/") ||
+    pathname.startsWith("/billing");
+  if (!isAppRoute) return <>{children}</>;
+
   if (mode === "cloud" && authState === "loading") return <Loading />;
   if (mode === "cloud" && authState === "error") {
     return (
