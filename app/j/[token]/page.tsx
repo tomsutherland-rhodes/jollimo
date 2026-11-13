@@ -34,8 +34,8 @@ async function fetchInvite(token: string): Promise<Invite | null> {
 export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
   const { token } = await params;
   const invite = await fetchInvite(token);
-  if (!invite) return { title: "Invitation — Jollimo" };
-  return { title: `${invite.event.title} — you are invited to help`, description: invite.event.summary ?? undefined };
+  if (!invite) return { title: "Invitation — Jollimo", robots: { index: false, follow: false } };
+  return { title: `${invite.event.title} — you are invited to help`, description: invite.event.summary ?? undefined, robots: { index: false, follow: false } };
 }
 
 function when(invite: Invite) {

@@ -1,6 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 
 // THE PLAN WITHOUT THE WALL.
@@ -51,8 +50,9 @@ async function fetchPlan(slug: string): Promise<PublicPlan | null> {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const plan = await fetchPlan(slug);
-  if (!plan) return { title: "Plan not shared — Jollimo" };
+  if (!plan) return { title: "Plan not shared — Jollimo", robots: { index: false, follow: false } };
   return {
+    robots: { index: false, follow: false },
     title: `${plan.event.title} — Jollimo`,
     description: plan.event.summary || `A shared plan for ${plan.event.title}.`,
     openGraph: { title: plan.event.title, description: plan.event.summary || "A shared plan on Jollimo." },
@@ -79,7 +79,23 @@ const STATUS_LABEL: Record<string, string> = { open: "Open", progress: "In progr
 export default async function PublicPlanPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const plan = await fetchPlan(slug);
-  if (!plan) notFound();
+  // A plan that is not shared is not a missing page: the address is real and the answer is "nothing to see". Saying
+  // that in the page's own words is honest; claiming 404 while the response says 200 is not.
+  if (!plan) {
+    return (
+      <main className="page page-narrow">
+        <div className="not-found">
+          <p className="eyebrow">Shared plan</p>
+          <h1 className="display">This plan isn’t shared.</h1>
+          <p>
+            The address is right, but the plan is private — only its organisers can open it. Ask the owner to share a
+            read-only link if you were meant to see it.
+          </p>
+          <Link className="btn btn-outline btn-sm" href="/">Go to Jollimo</Link>
+        </div>
+      </main>
+    );
+  }
 
   const { event, people, duties, tasks } = plan;
   const done = duties.filter((item) => item.status === "done").length;

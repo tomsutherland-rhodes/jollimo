@@ -45,8 +45,8 @@ async function fetchGuest(token: string): Promise<Payload | null> {
 export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
   const { token } = await params;
   const payload = await fetchGuest(token);
-  if (!payload) return { title: "Invitation — Jollimo" };
-  return { title: `${payload.event.title} — are you coming?`, description: payload.event.summary ?? undefined };
+  if (!payload) return { title: "Invitation — Jollimo", robots: { index: false, follow: false } };
+  return { title: `${payload.event.title} — are you coming?`, description: payload.event.summary ?? undefined, robots: { index: false, follow: false } };
 }
 
 function longDate(value: string) {
