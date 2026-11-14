@@ -122,6 +122,12 @@ export default async function PublicPlanPage({ params }: { params: Promise<{ slu
             <Link className="btn btn-outline btn-sm" href={`/p/${event.slug}/dates`}>Which date suits you? →</Link>
           </p>
         ) : null}
+        {/* A shared plan is a shared calendar: the file is public for the same reason the page is. */}
+        <p style={{ marginTop: 12 }}>
+          <a className="btn btn-outline btn-sm" href={`/p/${event.slug}/ics`} download>
+            Add to calendar →
+          </a>
+        </p>
       </header>
 
       <section className="public-plan-people">

@@ -4,7 +4,7 @@
 // a total that is a penny out and then nobody trusts any of it. Everything is stored and summed as integer pence, and
 // only becomes a string at the edge.
 
-import type { Cost, EventMember } from "./types";
+import type { Cost, EventMember, Settlement } from "./types";
 
 /** "£12.30", "12.30", "12.3", "12" → 1230. Returns null for anything that is not money. */
 export function parseMoney(input: string): number | null {
@@ -105,7 +105,11 @@ export interface Transfer {
  * number of transfers, but it is guaranteed to settle every balance exactly, and it produces the sentences people
  * actually say: "Jon owes Elle £40."
  */
-export function settleUp(costs: Cost[], members: EventMember[]): { balances: { memberId: string; balance: number }[]; transfers: Transfer[] } {
+export function settleUp(
+  costs: Cost[],
+  members: EventMember[],
+  settlements: Settlement[] = [],
+): { balances: { memberId: string; balance: number }[]; transfers: Transfer[] } {
   if (members.length === 0) return { balances: [], transfers: [] };
 
   // What each person put in, and what each person is on the hook for. The two are calculated separately because they
@@ -123,6 +127,14 @@ export function settleUp(costs: Cost[], members: EventMember[]): { balances: { m
     for (const participant of participantsOf(cost, members)) {
       owed.set(participant, (owed.get(participant) ?? 0) + shareOf(cost, participant, members));
     }
+  }
+
+  // Money that has already changed hands moves the balances: the payer's debt is discharged, the receiver's credit is
+  // spent. This is what turns a calculation into a settlement.
+  for (const settlement of settlements) {
+    if (!paid.has(settlement.fromMemberId) || !paid.has(settlement.toMemberId)) continue;
+    paid.set(settlement.fromMemberId, (paid.get(settlement.fromMemberId) ?? 0) + settlement.amountPence);
+    paid.set(settlement.toMemberId, (paid.get(settlement.toMemberId) ?? 0) - settlement.amountPence);
   }
 
   const balances = members.map((member) => ({

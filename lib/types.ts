@@ -186,6 +186,7 @@ export interface AppState {
   dateVotes: DateVote[];
   inviteLinks: InviteLink[];
   costs: Cost[];
+  settlements: Settlement[];
   version: 1;
   currentProfileId: string;
   profiles: Profile[];
@@ -278,6 +279,24 @@ export const DATE_ANSWER_LABELS: Record<DateAnswer, string> = {
   maybe: "Maybe",
   no: "Can’t",
 };
+
+/**
+ * A payment between two organisers, recorded so the ledger can be closed.
+ *
+ * Not a transfer: Jollimo never moves money. This is the note that says Jon paid Elle the £473.20, so the app can stop
+ * telling him he still owes it.
+ */
+export interface Settlement {
+  id: string;
+  eventId: string;
+  fromMemberId: string;
+  toMemberId: string;
+  amountPence: number;
+  note: string;
+  settledAt: string;
+  createdBy: string;
+  createdAt: string;
+}
 
 /** A link that grants a role when opened. The token is the credential; revocation is immediate. */
 export interface InviteLink {

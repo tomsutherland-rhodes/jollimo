@@ -1,10 +1,11 @@
 "use client";
 
-import { Archive, Download, Pencil, RotateCcw, Share2, Trash2 } from "lucide-react";
+import { Archive, CalendarPlus, Download, Pencil, RotateCcw, Share2, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useApp } from "@/lib/store";
+import { buildIcs } from "@/lib/ics";
 import { eventAddress, slugify } from "@/lib/urls";
 import { getCapabilities } from "@/lib/permissions";
 import type { JollimoEvent } from "@/lib/types";
@@ -31,6 +32,51 @@ export function SettingsTab({
   const router = useRouter();
   const caps = getCapabilities(state, event.id, currentProfile.id);
   const owner = state.profiles.find((profile) => profile.id === event.ownerId);
+
+  /**
+   * The plan as a calendar file, built here rather than fetched.
+   *
+   * A server route would need the session, and the session lives in localStorage — which an anchor click does not send.
+   * Building it in the browser also means it works on a phone with no signal, which is when somebody is most likely to
+   * want the day in their calendar.
+   */
+  function downloadCalendar() {
+    const ics = buildIcs({
+      slug: event.slug,
+      title: event.title,
+      summary: event.summary ?? null,
+      location: event.location ?? null,
+      startDate: event.startDate,
+      endDate: event.endDate ?? event.startDate,
+      startTime: event.startTime ?? null,
+      endTime: event.endTime ?? null,
+      timeZone: event.timezone,
+      allDay: event.allDay,
+      tasks: state.tasks
+        .filter((task) => task.eventId === event.id)
+        .map((task) => {
+          const member = state.members.find((item) => item.id === task.ownerMemberId);
+          const profile = member ? state.profiles.find((item) => item.id === member.profileId) : undefined;
+          return {
+            title: task.title,
+            startsAt: task.startsAt,
+            endsAt: task.endsAt,
+            kind: task.kind,
+            owner: profile?.name ?? null,
+          };
+        }),
+    });
+    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${event.slug}.ics`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    notify("Calendar file downloaded.");
+  }
 
   function exportJson() {
     if (!caps.has("export_event")) {
@@ -234,6 +280,16 @@ export function SettingsTab({
         <div className="card-head"><div><p className="micro">Data</p><h2>Take the plan with you.</h2></div></div>
         <p>Download the plan, its roles, people, work and history as one JSON file. Email addresses are included, so keep it private.</p>
         <button type="button" className="btn btn-outline btn-sm" style={{ marginTop: 12 }} onClick={exportJson} disabled={!caps.has("export_event")}><Download className="icon" /> Export this plan (JSON)</button>
+        {/* THE CALENDAR IS THE OTHER HALF OF "TAKE IT WITH YOU" — and the half people actually use. */}
+        <p style={{ marginTop: 18 }}>
+          Or add it to your calendar: the date, the place, and everything with a time. One file every calendar app
+          understands, and it updates nothing else — it is a copy, not a subscription.
+        </p>
+        {/* Built in the browser rather than fetched: Supabase keeps its session in localStorage, which an anchor click
+            does not send, so a server route would refuse the very person looking at the plan. */}
+        <button type="button" className="btn btn-outline btn-sm" style={{ marginTop: 12 }} onClick={downloadCalendar}>
+          <CalendarPlus className="icon" /> Add to calendar (.ics)
+        </button>
       </section>
 
       <section className="card danger-zone">

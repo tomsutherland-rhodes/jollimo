@@ -6,6 +6,7 @@ import type {
   Cost,
   CostCategory,
   CostStatus,
+  Settlement,
   EventMember,
   EventRole,
   Invitation,
@@ -38,7 +39,7 @@ function compactTime(value: string | null): string {
 }
 
 export async function loadCloudState(supabase: SupabaseClient, user: User): Promise<AppState> {
-  const [eventsRes, rolesRes, capsRes, membersRes, memberRolesRes, responsibilitiesRes, tasksRes, guestsRes, dateOptionsRes, dateVotesRes, inviteLinksRes, costsRes, costSharesRes, invitationsRes, activitiesRes, profilesRes] = await Promise.all([
+  const [eventsRes, rolesRes, capsRes, membersRes, memberRolesRes, responsibilitiesRes, tasksRes, guestsRes, dateOptionsRes, dateVotesRes, inviteLinksRes, costsRes, costSharesRes, settlementsRes, invitationsRes, activitiesRes, profilesRes] = await Promise.all([
     supabase.from("events").select("*").order("start_date", { ascending: true }),
     supabase.from("roles").select("*"),
     supabase.from("role_capabilities").select("role_id, capability"),
@@ -52,12 +53,13 @@ export async function loadCloudState(supabase: SupabaseClient, user: User): Prom
     supabase.from("invite_links").select("*").order("created_at", { ascending: false }),
     supabase.from("costs").select("*").order("sort_order", { ascending: true }),
     supabase.from("cost_shares").select("*"),
+    supabase.from("settlements").select("*").order("settled_at", { ascending: false }),
     supabase.from("invitations").select("*").order("created_at", { ascending: false }),
     supabase.from("activities").select("*").order("created_at", { ascending: false }),
     supabase.from("profiles").select("*"),
   ]);
 
-  const firstError = [eventsRes.error, rolesRes.error, capsRes.error, membersRes.error, memberRolesRes.error, responsibilitiesRes.error, guestsRes.error, dateOptionsRes.error, dateVotesRes.error, inviteLinksRes.error, costsRes.error, costSharesRes.error, invitationsRes.error, activitiesRes.error, profilesRes.error].find(Boolean);
+  const firstError = [eventsRes.error, rolesRes.error, capsRes.error, membersRes.error, memberRolesRes.error, responsibilitiesRes.error, guestsRes.error, dateOptionsRes.error, dateVotesRes.error, inviteLinksRes.error, costsRes.error, costSharesRes.error, settlementsRes.error, invitationsRes.error, activitiesRes.error, profilesRes.error].find(Boolean);
   if (firstError) throw new Error(firstError.message);
 
   const capabilitiesByRole = new Map<string, Capability[]>();
@@ -231,6 +233,18 @@ const inviteLinks: InviteLink[] = (inviteLinksRes.data ?? []).map((row) => ({
     updatedAt: row.updated_at,
   }));
 
+  const settlements: Settlement[] = (settlementsRes.data ?? []).map((row) => ({
+    id: row.id,
+    eventId: row.event_id,
+    fromMemberId: row.from_member_id,
+    toMemberId: row.to_member_id,
+    amountPence: Number(row.amount_pence),
+    note: row.note ?? "",
+    settledAt: row.settled_at,
+    createdBy: row.created_by,
+    createdAt: row.created_at,
+  }));
+
   const invitations: Invitation[] = (invitationsRes.data ?? []).map((invitation) => ({
     id: invitation.id,
     eventId: invitation.event_id,
@@ -266,6 +280,7 @@ const inviteLinks: InviteLink[] = (inviteLinksRes.data ?? []).map((row) => ({
     dateVotes,
     inviteLinks,
     costs,
+    settlements,
     invitations,
     activities,
   };
@@ -814,6 +829,36 @@ export async function cloudUpdateCost(
     if (shareError) return fail(shareError);
   }
   await logActivity(supabase, eventId, user.id, input.status === "paid" ? `marked “${input.title.trim()}” paid` : `changed “${input.title.trim()}”`, "budget");
+  return { ok: true };
+}
+
+export async function cloudCreateSettlement(
+  supabase: SupabaseClient,
+  user: User,
+  eventId: string,
+  input: { fromMemberId: string; toMemberId: string; amountPence: number; note: string },
+): Promise<Action> {
+  const { data, error } = await supabase
+    .from("settlements")
+    .insert({
+      event_id: eventId,
+      from_member_id: input.fromMemberId,
+      to_member_id: input.toMemberId,
+      amount_pence: Math.round(input.amountPence),
+      note: input.note,
+      created_by: user.id,
+    })
+    .select("id")
+    .single();
+  if (error) return fail(error);
+  await logActivity(supabase, eventId, user.id, `recorded a payment of ${(input.amountPence / 100).toFixed(2)}`, "budget");
+  return { ok: true, id: data.id };
+}
+
+export async function cloudDeleteSettlement(supabase: SupabaseClient, user: User, settlementId: string, eventId: string): Promise<Action> {
+  const { error } = await supabase.from("settlements").delete().eq("id", settlementId);
+  if (error) return fail(error);
+  await logActivity(supabase, eventId, user.id, "took back a recorded payment", "budget");
   return { ok: true };
 }
 

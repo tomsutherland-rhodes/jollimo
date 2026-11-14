@@ -313,6 +313,7 @@ export function createSeedState(): AppState {
     dateVotes: [],
     inviteLinks: [],
     costs: demoCosts(),
+    settlements: [],
     invitations,
     activities,
   };

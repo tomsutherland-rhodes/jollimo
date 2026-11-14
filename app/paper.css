@@ -901,3 +901,30 @@ input[type="number"] {
 }
 .budget-person.is-on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .budget-row-for { display: block; font-size: 11px; color: var(--faint); margin-top: 1px; }
+
+/* --- settling up --------------------------------------------------------- */
+.budget-transfer, .budget-settled li {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.budget-transfer + .budget-transfer { margin-top: 8px; }
+.budget-settled {
+  border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px;
+}
+.budget-settled h3 {
+  font-family: var(--font-display); font-size: 17px; font-weight: 600; margin: 0 0 8px; color: var(--muted);
+}
+.budget-settled ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.budget-settled li { font-size: 13.5px; color: var(--muted); }
+.budget-settled-date { color: var(--faint); font-size: 12px; }
+
+/* --- offline ------------------------------------------------------------- */
+.offline-banner {
+  position: sticky; top: 0; z-index: 60;
+  display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+  padding: 8px 16px; background: #2e2a22; color: #fdfaf1; font-size: 12.5px; letter-spacing: 0.01em;
+}
+.offline-banner .icon { width: 14px; height: 14px; }
+.offline-more { color: #fdfaf1; text-decoration: underline; text-underline-offset: 2px; }
+.offline-list { display: flex; flex-direction: column; gap: 18px; margin: 22px 0 26px; text-align: left; }
+.offline-list h2 { font-family: var(--font-display); font-size: 20px; font-weight: 600; margin: 0 0 6px; }
+.offline-list p { margin: 0; color: var(--muted); }

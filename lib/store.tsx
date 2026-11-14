@@ -36,6 +36,8 @@ import {
   cloudApplyTemplate,
   cloudCreateGuest,
   cloudCreateCost,
+  cloudCreateSettlement,
+  cloudDeleteSettlement,
   cloudDeleteCost,
   cloudUpdateCost,
   cloudCreateInviteLink,
@@ -74,6 +76,7 @@ import type {
   Cost,
   CostCategory,
   CostStatus,
+  Settlement,
   EventRole,
   Guest,
   JollimoEvent,
@@ -150,6 +153,8 @@ interface AppContextValue {
   mode: "local" | "cloud";
   authState: AuthState;
   authError: string;
+  /** When the snapshot on screen was taken, if the workspace is being served from cache. */
+  offlineSince: string | null;
   currentProfile: Profile;
   currentEvent: (eventId: string) => JollimoEvent | undefined;
   switchProfile: (profileId: string) => void;
@@ -171,6 +176,11 @@ deleteGuest: (guestId: string) => Promise<Result>;
   createCost: (eventId: string, input: CostInput) => Promise<Result>;
   updateCost: (costId: string, input: CostInput) => Promise<Result>;
   deleteCost: (costId: string) => Promise<Result>;
+  recordSettlement: (
+    eventId: string,
+    input: { fromMemberId: string; toMemberId: string; amountPence: number; note?: string },
+  ) => Promise<Result>;
+  deleteSettlement: (settlementId: string) => Promise<Result>;
   revokeInviteLink: (linkId: string) => Promise<Result>;
   archiveEvent: (eventId: string) => Promise<Result>;
   restoreEvent: (eventId: string) => Promise<Result>;
@@ -390,6 +400,50 @@ function validateEvent(input: EventInput): string | null {
 // it was.
 export const DEMO_KEY = "jollimo:demo";
 
+/**
+ * THE LAST THING THIS DEVICE SAW.
+ *
+ * A snapshot of the workspace is written after every successful load. It is what makes the day readable at a venue with
+ * no signal — and it is deliberately a copy, not a queue: nothing read from here is ever written back to the database, so
+ * a stale snapshot can inform somebody but can never corrupt a plan.
+ */
+const SNAPSHOT_KEY = "jollimo:snapshot";
+
+interface Snapshot {
+  at: string;
+  state: AppState;
+}
+
+function writeSnapshot(state: AppState) {
+  try {
+    window.localStorage.setItem(SNAPSHOT_KEY, JSON.stringify({ at: new Date().toISOString(), state } satisfies Snapshot));
+  } catch {
+    // Storage full or disabled. Offline support is an enhancement; it must never break the app.
+  }
+}
+
+export function readSnapshotAt(): string | null {
+  try {
+    const raw = window.localStorage.getItem(SNAPSHOT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Snapshot;
+    return parsed.at ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function readSnapshot(): Snapshot | null {
+  try {
+    const raw = window.localStorage.getItem(SNAPSHOT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Snapshot;
+    return parsed?.state ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 export interface CostInput {
   title: string;
   category: CostCategory;
@@ -428,6 +482,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<"local" | "cloud">("local");
   const [authState, setAuthState] = useState<AuthState>("loading");
   const [authError, setAuthError] = useState("");
+  const [offlineSince, setOfflineSince] = useState<string | null>(null);
   const [cloudUser, setCloudUser] = useState<User | null>(null);
   const stateRef = useRef<AppState | null>(null);
   const mismatchRetry = useRef(false);
@@ -485,12 +540,27 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (!active) return;
         stateRef.current = next;
         setState(next);
+        writeSnapshot(next);
         setCloudUser(user);
         setAuthState("authenticated");
         setAuthError("");
         setReady(true);
       } catch (error) {
         if (!active) return;
+        // No connection is not an error: it is a different, more useful state. Serve the last copy this device saw, and
+        // say so in the interface, so nobody thinks they are looking at live data.
+        const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+        const snapshot = offline ? readSnapshot() : null;
+        if (snapshot) {
+          stateRef.current = snapshot.state;
+          setState(snapshot.state);
+          setCloudUser(user);
+          setAuthState("authenticated");
+          setAuthError("");
+          setOfflineSince(snapshot.at);
+          setReady(true);
+          return;
+        }
         const seed = createSeedState();
         stateRef.current = seed;
         setState(seed);
@@ -1744,6 +1814,97 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [set, mode, cloudUser, refreshCloud]);
 
   /**
+   * SETTLING UP.
+   *
+   * Recording a payment between two organisers closes the loop: the balance moves, so the app stops saying somebody owes
+   * money they have already paid. Undoing one is allowed — people get it wrong, and a ledger you cannot correct is worse
+   * than one you can.
+   */
+  const recordSettlement = useCallback(async (
+    eventId: string,
+    input: { fromMemberId: string; toMemberId: string; amountPence: number; note?: string },
+  ): Promise<Result> => {
+    if (input.fromMemberId === input.toMemberId) return { ok: false, error: "Somebody cannot pay themselves." };
+    if (!Number.isFinite(input.amountPence) || input.amountPence <= 0) return { ok: false, error: "The amount needs to be more than nothing." };
+
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to record a payment." };
+      const remote = await cloudCreateSettlement(client, cloudUser, eventId, {
+        fromMemberId: input.fromMemberId,
+        toMemberId: input.toMemberId,
+        amountPence: input.amountPence,
+        note: input.note ?? "",
+      });
+      if (!remote.ok) return remote;
+      set((previous) => ({
+        ...previous,
+        settlements: [
+          {
+            id: remote.id ?? uid("s"),
+            eventId,
+            fromMemberId: input.fromMemberId,
+            toMemberId: input.toMemberId,
+            amountPence: input.amountPence,
+            note: input.note ?? "",
+            settledAt: new Date().toISOString().slice(0, 10),
+            createdBy: previous.currentProfileId,
+            createdAt: nowISO(),
+          },
+          ...previous.settlements,
+        ],
+      }));
+      return remote;
+    }
+
+    let result: Result = { ok: true };
+    set((previous) => {
+      const error = assertCapability(previous, eventId, "manage_budget");
+      if (error) {
+        result = { ok: false, error };
+        return previous;
+      }
+      const settlement: Settlement = {
+        id: uid("s"),
+        eventId,
+        fromMemberId: input.fromMemberId,
+        toMemberId: input.toMemberId,
+        amountPence: input.amountPence,
+        note: input.note ?? "",
+        settledAt: new Date().toISOString().slice(0, 10),
+        createdBy: previous.currentProfileId,
+        createdAt: nowISO(),
+      };
+      const next = { ...previous, settlements: [settlement, ...previous.settlements] };
+      return { ...next, activities: addActivityTo(next, eventId, previous.currentProfileId, "recorded a payment", "budget") };
+    });
+    return result;
+  }, [set, mode, cloudUser, refreshCloud]);
+
+  const deleteSettlement = useCallback(async (settlementId: string): Promise<Result> => {
+    const existing = stateRef.current?.settlements.find((item) => item.id === settlementId);
+    if (!existing) return { ok: true };
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to take back a payment." };
+      const remote = await cloudDeleteSettlement(client, cloudUser, settlementId, existing.eventId);
+      if (!remote.ok) return remote;
+      set((previous) => ({ ...previous, settlements: previous.settlements.filter((item) => item.id !== settlementId) }));
+      return remote;
+    }
+    let result: Result = { ok: true };
+    set((previous) => {
+      const error = assertCapability(previous, existing.eventId, "manage_budget");
+      if (error) {
+        result = { ok: false, error };
+        return previous;
+      }
+      return { ...previous, settlements: previous.settlements.filter((item) => item.id !== settlementId) };
+    });
+    return result;
+  }, [set, mode, cloudUser]);
+
+  /**
    * APPLY A TEMPLATE.
    *
    * The roles and the jobs a plan of this kind always needs, with their distances from the day. The jobs are assigned
@@ -2209,6 +2370,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     mode,
     authState,
     authError,
+    offlineSince,
     currentProfile,
     currentEvent: (eventId) => getEvent(state, eventId),
     switchProfile,
@@ -2229,6 +2391,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     createCost,
     updateCost,
     deleteCost,
+    recordSettlement,
+    deleteSettlement,
     createInviteLink,
     revokeInviteLink,
     archiveEvent,

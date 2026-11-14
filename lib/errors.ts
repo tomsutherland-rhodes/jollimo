@@ -21,6 +21,10 @@ const INTERNAL = [
 export function readableError(message: string | undefined, fallback = "That did not work. Try again in a moment."): string {
   const text = (message ?? "").trim();
   if (!text) return fallback;
+  // A browser says "Failed to fetch"; a person needs to know that it is the connection, not their mistake.
+  if (/failed to fetch|networkerror|network request failed|load failed/i.test(text)) {
+    return "You appear to be offline. Nothing was saved — make the change again when you have a connection.";
+  }
   if (INTERNAL.some((pattern) => pattern.test(text))) {
     // The detail is still useful to whoever is looking at the console; the person gets an instruction.
     if (typeof console !== "undefined") console.error("[jollimo] database said:", text);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, Trash2 } from "lucide-react";
+import { Check, HandCoins, Trash2, Undo2 } from "lucide-react";
 import { COST_CATEGORIES, type Cost, type CostCategory, type EventMember, type JollimoEvent } from "@/lib/types";
 import { formatMoney, parseMoney, participantsOf, settleUp, shareOf, summariseBudget } from "@/lib/money";
 import { useApp } from "@/lib/store";
@@ -29,10 +29,15 @@ export function BudgetPanel({
   organisers: EventMember[];
   canManage: boolean;
 }) {
-  const { state, createCost, updateCost, deleteCost } = useApp();
+  const { state, createCost, updateCost, deleteCost, recordSettlement, deleteSettlement } = useApp();
   const { notify } = useToast();
   const summary = summariseBudget(costs, organisers.length);
-  const { balances, transfers } = settleUp(costs, organisers);
+  const settlements = useMemo(
+    () => state.settlements.filter((settlement) => settlement.eventId === event.id),
+    [state.settlements, event.id],
+  );
+  const { balances, transfers } = settleUp(costs, organisers, settlements);
+  const settledTotal = settlements.reduce((sum, settlement) => sum + settlement.amountPence, 0);
 
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
@@ -46,6 +51,8 @@ export function BudgetPanel({
   const [saving, setSaving] = useState(false);
 
   const paidCount = costs.filter((cost) => cost.status === "paid").length;
+  // "Square" means settled for real: money has moved, not merely that the shares happen to match.
+  const square = paidCount > 0 && transfers.length === 0 && balances.every((balance) => balance.balance === 0);
   // Settle-up divides what has actually been PAID, not what is committed — different numbers, and quoting the wrong one
   // makes correct arithmetic look broken.
   const paidShare = organisers.length > 0 ? Math.round(summary.paid / organisers.length) : 0;
@@ -306,21 +313,76 @@ export function BudgetPanel({
           <p className="form-hint">No costs yet. The first line is usually the room.</p>
         )}
 
+        {settlements.length ? (
+          <section className="budget-settled">
+            <h3>Already settled</h3>
+            <ul>
+              {settlements.map((settlement) => (
+                <li key={settlement.id}>
+                  <span>
+                    <strong>{nameFor(settlement.fromMemberId)}</strong> paid{" "}
+                    <strong>{nameFor(settlement.toMemberId)}</strong>{" "}
+                    <span className="budget-amount">{formatMoney(settlement.amountPence)}</span>
+                    <span className="budget-settled-date"> · {settlement.settledAt}</span>
+                  </span>
+                  {canManage ? (
+                    <button
+                      type="button"
+                      className="icon-btn icon-btn-sm"
+                      aria-label={`Take back the payment from ${nameFor(settlement.fromMemberId)} to ${nameFor(settlement.toMemberId)}`}
+                      onClick={async () => {
+                        const result = await deleteSettlement(settlement.id);
+                        if (!result.ok) notify(result.error, "error");
+                        else notify("Payment taken back. The balance is as it was.");
+                      }}
+                    >
+                      <Undo2 className="icon" />
+                    </button>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+            <p className="form-hint">{formatMoney(settledTotal)} has changed hands so far.</p>
+          </section>
+        ) : null}
+
         {paidCount === 0 ? (
           <p className="budget-settle-note">
             Nobody has paid anything yet, so there is nothing to settle. Mark a line paid and this is where it says who
             owes whom.
           </p>
+        ) : square ? (
+          <p className="budget-settle-note">Everyone is square. The money has changed hands and the ledger balances.</p>
         ) : transfers.length === 0 ? (
-          <p className="budget-settle-note">Everyone is square. Each organiser has paid their share.</p>
+          <p className="budget-settle-note">Everyone is square on paper. Each organiser has paid their share.</p>
         ) : (
           <section className="budget-settle">
             <h3>To settle up</h3>
             <ul>
               {transfers.map((transfer) => (
-                <li key={`${transfer.fromMemberId}-${transfer.toMemberId}`}>
-                  <strong>{nameFor(transfer.fromMemberId)}</strong> owes <strong>{nameFor(transfer.toMemberId)}</strong>{" "}
-                  <span className="budget-amount">{formatMoney(transfer.amount)}</span>
+                <li key={`${transfer.fromMemberId}-${transfer.toMemberId}`} className="budget-transfer">
+                  <span>
+                    <strong>{nameFor(transfer.fromMemberId)}</strong> owes{" "}
+                    <strong>{nameFor(transfer.toMemberId)}</strong>{" "}
+                    <span className="budget-amount">{formatMoney(transfer.amount)}</span>
+                  </span>
+                  {canManage ? (
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      onClick={async () => {
+                        const result = await recordSettlement(event.id, {
+                          fromMemberId: transfer.fromMemberId,
+                          toMemberId: transfer.toMemberId,
+                          amountPence: transfer.amount,
+                        });
+                        if (!result.ok) notify(result.error, "error");
+                        else notify(`Recorded: ${nameFor(transfer.fromMemberId)} paid ${nameFor(transfer.toMemberId)} ${formatMoney(transfer.amount)}.`);
+                      }}
+                    >
+                      <HandCoins className="icon" /> Mark paid
+                    </button>
+                  ) : null}
                 </li>
               ))}
             </ul>

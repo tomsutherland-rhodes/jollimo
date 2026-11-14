@@ -6,6 +6,7 @@ import { ArrowRight, CalendarDays, ListChecks, Users } from "lucide-react";
 import { AppShell } from "./AppShell";
 import { SignInForm } from "./auth/SignInForm";
 import { startDemo, useApp } from "@/lib/store";
+import { OfflineBanner } from "./OfflineBanner";
 
 function Loading() {
   return (
@@ -135,7 +136,7 @@ function CloudLanding() {
 }
 
 export function AppGate({ children }: { children: React.ReactNode }) {
-  const { mode, authState, authError } = useApp();
+  const { mode, authState, authError, offlineSince } = useApp();
   const pathname = usePathname();
 
   // PUBLIC PAGES DO NOT WAIT FOR A SESSION.
@@ -184,5 +185,10 @@ export function AppGate({ children }: { children: React.ReactNode }) {
     if (isPublic) return <>{children}</>;
     return <CloudLanding />;
   }
-  return <AppShell>{children}</AppShell>;
+  return (
+    <AppShell>
+      <OfflineBanner savedAt={offlineSince} />
+      {children}
+    </AppShell>
+  );
 }
