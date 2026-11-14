@@ -16,6 +16,8 @@
 --     transfers reads like a bug.
 
 alter type public.capability add value if not exists 'manage_budget';
+-- The activity log has a kind per surface; money gets its own, or every budget change is logged as a failure.
+alter type public.activity_kind add value if not exists 'budget';
 
 create table if not exists public.costs (
   id uuid primary key default gen_random_uuid(),
