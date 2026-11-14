@@ -67,8 +67,9 @@ export function BudgetCard({ event }: { event: JollimoEvent }) {
               </div>
             </dl>
             <p className="form-hint" style={{ marginTop: 10 }}>
-              Each cost is divided between the people it is for, not automatically between all {summary.headcount}{" "}
-              {summary.headcount === 1 ? "organiser" : "organisers"}
+              {summary.headcount > 1
+                ? `Each cost is divided between the people it is for, not automatically between all ${summary.headcount} organisers`
+                : "Each cost is divided between the people it is for"}
               {biggest ? `. The largest line is ${biggest.title}, at ${formatMoney(biggest.amountPence)}` : ""}.
             </p>
           </>
