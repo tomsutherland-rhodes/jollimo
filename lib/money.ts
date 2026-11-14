@@ -61,6 +61,32 @@ export function summariseBudget(costs: Cost[], headcount: number): BudgetSummary
   };
 }
 
+/** Who a cost is for, resolved: the named participants, or everybody on the plan when none are named. */
+export function participantsOf(cost: Cost, members: EventMember[]): string[] {
+  return cost.shareMemberIds.length ? cost.shareMemberIds.filter((id) => members.some((member) => member.id === id)) : members.map((member) => member.id);
+}
+
+/**
+ * One person's share of one cost, in pence.
+ *
+ * Division rarely lands on a penny: £4 divided by three is £1.33 each and a penny over. The remainder is given to the
+ * earliest participants rather than dropped, so the shares of a cost always add up to the cost exactly. Members are
+ * ordered by their id here so the answer does not flicker between renders.
+ */
+export function shareOf(cost: Cost, memberId: string, members: EventMember[]): number {
+  const participants = participantsOf(cost, members);
+  if (!participants.length || !participants.includes(memberId)) return 0;
+  const ordered = [...participants].sort();
+  const base = Math.floor(cost.amountPence / ordered.length);
+  const remainder = cost.amountPence - base * ordered.length;
+  return base + (ordered.indexOf(memberId) < remainder ? 1 : 0);
+}
+
+/** What one person owes for everything, paid or not. Their share of every line they are on. */
+export function shareFor(costs: Cost[], memberId: string, members: EventMember[]): number {
+  return costs.reduce((sum, cost) => sum + shareOf(cost, memberId, members), 0);
+}
+
 export interface Transfer {
   fromMemberId: string;
   toMemberId: string;
@@ -80,24 +106,28 @@ export interface Transfer {
  * actually say: "Jon owes Elle £40."
  */
 export function settleUp(costs: Cost[], members: EventMember[]): { balances: { memberId: string; balance: number }[]; transfers: Transfer[] } {
-  const heads = members.length;
-  if (heads === 0) return { balances: [], transfers: [] };
+  if (members.length === 0) return { balances: [], transfers: [] };
 
+  // What each person put in, and what each person is on the hook for. The two are calculated separately because they
+  // are different questions: you can pay for a flight that is yours alone (net zero) or for a room everybody shares.
   const paid = new Map<string, number>();
-  for (const member of members) paid.set(member.id, 0);
-  let total = 0;
-  for (const cost of costs) {
-    if (cost.status !== "paid" || !cost.paidByMemberId) continue;
-    total += cost.amountPence;
-    paid.set(cost.paidByMemberId, (paid.get(cost.paidByMemberId) ?? 0) + cost.amountPence);
+  const owed = new Map<string, number>();
+  for (const member of members) {
+    paid.set(member.id, 0);
+    owed.set(member.id, 0);
   }
 
-  const share = Math.floor(total / heads);
-  const remainder = total - share * heads;
-  const balances = members.map((member, index) => ({
+  for (const cost of costs) {
+    if (cost.status !== "paid" || !cost.paidByMemberId) continue;
+    paid.set(cost.paidByMemberId, (paid.get(cost.paidByMemberId) ?? 0) + cost.amountPence);
+    for (const participant of participantsOf(cost, members)) {
+      owed.set(participant, (owed.get(participant) ?? 0) + shareOf(cost, participant, members));
+    }
+  }
+
+  const balances = members.map((member) => ({
     memberId: member.id,
-    // The odd pennies go to the first organisers rather than vanishing or being invented.
-    balance: (paid.get(member.id) ?? 0) - (share + (index < remainder ? 1 : 0)),
+    balance: (paid.get(member.id) ?? 0) - (owed.get(member.id) ?? 0),
   }));
 
   const debtors = balances.filter((entry) => entry.balance < 0).map((entry) => ({ ...entry })).sort((a, b) => a.balance - b.balance);

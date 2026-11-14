@@ -396,6 +396,8 @@ export interface CostInput {
   amountPence: number;
   status: CostStatus;
   paidByMemberId: string | null;
+  /** Empty means everybody on the plan; a list means exactly those people. */
+  shareMemberIds: string[];
   notes: string;
 }
 
@@ -1617,6 +1619,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           amountPence: input.amountPence,
           status: input.status,
           paidByMemberId: input.status === "paid" ? input.paidByMemberId : null,
+          shareMemberIds: input.shareMemberIds,
           notes: input.notes.trim(),
           sortOrder: Math.max(0, ...previous.costs.filter((item) => item.eventId === eventId).map((item) => item.sortOrder)) + 1,
           createdBy: previous.currentProfileId,
@@ -1643,6 +1646,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         amountPence: input.amountPence,
         status: input.status,
         paidByMemberId: input.status === "paid" ? input.paidByMemberId : null,
+        shareMemberIds: input.shareMemberIds,
         notes: input.notes.trim(),
         sortOrder: Math.max(0, ...previous.costs.filter((item) => item.eventId === eventId).map((item) => item.sortOrder)) + 1,
         createdBy: previous.currentProfileId,
@@ -1677,6 +1681,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
                 amountPence: input.amountPence,
                 status: input.status,
                 paidByMemberId: input.status === "paid" ? input.paidByMemberId : null,
+                shareMemberIds: input.shareMemberIds,
                 notes: input.notes.trim(),
                 updatedAt: nowISO(),
               }
@@ -1704,6 +1709,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
                 amountPence: input.amountPence,
                 status: input.status,
                 paidByMemberId: input.status === "paid" ? input.paidByMemberId : null,
+                shareMemberIds: input.shareMemberIds,
                 notes: input.notes.trim(),
                 updatedAt: nowISO(),
               }

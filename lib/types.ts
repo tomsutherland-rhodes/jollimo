@@ -40,6 +40,14 @@ export interface Cost {
   amountPence: number;
   status: CostStatus;
   paidByMemberId: string | null;
+  /**
+   * WHO THIS COST IS FOR.
+   *
+   * Empty means everybody on the plan. A list means exactly those people: a flight for one, tube tickets for two, the
+   * room for all five. Settle-up divides each line among its own participants, which is the difference between a
+   * budget that is right and one that quietly overcharges the people who travelled light.
+   */
+  shareMemberIds: string[];
   notes: string;
   sortOrder: number;
   createdBy: string;

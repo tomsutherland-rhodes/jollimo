@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { ArrowRight, PoundSterling } from "lucide-react";
 import { COST_CATEGORIES, type Cost, type JollimoEvent } from "@/lib/types";
-import { formatMoney, summariseBudget } from "@/lib/money";
+import { formatMoney, shareFor, summariseBudget } from "@/lib/money";
 import { getCapabilities } from "@/lib/permissions";
 import { useApp } from "@/lib/store";
 import { BudgetPanel } from "./BudgetPanel";
@@ -23,6 +23,10 @@ export function BudgetCard({ event }: { event: JollimoEvent }) {
   const costs = useMemo(() => state.costs.filter((cost) => cost.eventId === event.id), [state.costs, event.id]);
   const organisers = useMemo(() => state.members.filter((member) => member.eventId === event.id), [state.members, event.id]);
   const summary = summariseBudget(costs, organisers.length);
+
+  // What this plan costs the person reading it: their share of every line they are on, paid or not.
+  const myMember = state.members.find((member) => member.eventId === event.id && member.profileId === currentProfile.id);
+  const myShare = myMember ? shareFor(costs, myMember.id, organisers) : 0;
 
   const biggest = useMemo(() => {
     const rows = costs.filter((cost) => cost.amountPence > 0);
@@ -58,13 +62,13 @@ export function BudgetCard({ event }: { event: JollimoEvent }) {
                 <dd>{formatMoney(summary.left)}</dd>
               </div>
               <div>
-                <dt>Per organiser</dt>
-                <dd>{formatMoney(summary.perHead)}</dd>
+                <dt>Your share</dt>
+                <dd>{formatMoney(myShare)}</dd>
               </div>
             </dl>
             <p className="form-hint" style={{ marginTop: 10 }}>
-              Split equally between the {summary.headcount} {summary.headcount === 1 ? "organiser" : "organisers"} on this
-              plan
+              Each cost is divided between the people it is for, not automatically between all {summary.headcount}{" "}
+              {summary.headcount === 1 ? "organiser" : "organisers"}
               {biggest ? `. The largest line is ${biggest.title}, at ${formatMoney(biggest.amountPence)}` : ""}.
             </p>
           </>

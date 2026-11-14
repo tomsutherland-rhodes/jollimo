@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Check, Trash2 } from "lucide-react";
 import { COST_CATEGORIES, type Cost, type CostCategory, type EventMember, type JollimoEvent } from "@/lib/types";
-import { formatMoney, parseMoney, settleUp, summariseBudget } from "@/lib/money";
+import { formatMoney, parseMoney, participantsOf, settleUp, shareOf, summariseBudget } from "@/lib/money";
 import { useApp } from "@/lib/store";
 import { Modal } from "../Modal";
 import { useToast } from "../ToastProvider";
@@ -39,12 +39,20 @@ export function BudgetPanel({
   const [category, setCategory] = useState<CostCategory>("venue");
   const [status, setStatus] = useState<"planned" | "paid">("planned");
   const [payer, setPayer] = useState(organisers[0]?.id ?? "");
+  // Who the cost is for. Blank means everybody, which is what most costs are; a chosen list means exactly those people,
+  // because one person's flight is not a cost the others should carry.
+  const [splitAll, setSplitAll] = useState(true);
+  const [forWhom, setForWhom] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
 
   const paidCount = costs.filter((cost) => cost.status === "paid").length;
   // Settle-up divides what has actually been PAID, not what is committed — different numbers, and quoting the wrong one
   // makes correct arithmetic look broken.
   const paidShare = organisers.length > 0 ? Math.round(summary.paid / organisers.length) : 0;
+
+  // The reader's own share, from the same arithmetic settle-up uses — so the headline and the sentences agree.
+  const me = organisers.find((member) => member.profileId === state.currentProfileId);
+  const myShare = me ? costs.reduce((sum, cost) => sum + shareOf(cost, me.id, organisers), 0) : 0;
 
   const people = useMemo(
     () =>
@@ -74,6 +82,7 @@ export function BudgetPanel({
       amountPence: pence,
       status,
       paidByMemberId: status === "paid" ? payer || organisers[0]?.id || null : null,
+      shareMemberIds: splitAll ? [] : forWhom,
       notes: "",
     });
     setSaving(false);
@@ -94,6 +103,7 @@ export function BudgetPanel({
       amountPence: cost.amountPence,
       status: cost.status === "paid" ? "planned" : "paid",
       paidByMemberId: cost.status === "paid" ? null : payerId,
+      shareMemberIds: cost.shareMemberIds,
       notes: cost.notes,
     });
     if (!result.ok) notify(result.error, "error");
@@ -106,6 +116,7 @@ export function BudgetPanel({
       amountPence: cost.amountPence,
       status: "paid",
       paidByMemberId: memberId,
+      shareMemberIds: cost.shareMemberIds,
       notes: cost.notes,
     });
     if (!result.ok) notify(result.error, "error");
@@ -128,8 +139,8 @@ export function BudgetPanel({
             <dd>{formatMoney(summary.left)}</dd>
           </div>
           <div>
-            <dt>Per organiser</dt>
-            <dd>{formatMoney(summary.perHead)}</dd>
+            <dt>Your share</dt>
+            <dd>{formatMoney(myShare)}</dd>
           </div>
         </dl>
 
@@ -181,6 +192,41 @@ export function BudgetPanel({
                 {saving ? "Adding…" : "Add this cost"}
               </button>
             </div>
+            <div className="budget-split">
+              <span className="budget-split-label">Who is it for</span>
+              <label className="budget-split-choice">
+                <input type="radio" name="split" checked={splitAll} onChange={() => setSplitAll(true)} />
+                Everybody ({organisers.length})
+              </label>
+              <label className="budget-split-choice">
+                <input type="radio" name="split" checked={!splitAll} onChange={() => setSplitAll(false)} />
+                Just some of us
+              </label>
+              {!splitAll ? (
+                <div className="budget-split-people">
+                  {people.map((person) => {
+                    const on = forWhom.includes(person.member.id);
+                    return (
+                      <button
+                        key={person.member.id}
+                        type="button"
+                        className={`budget-person${on ? " is-on" : ""}`}
+                        aria-pressed={on}
+                        onClick={() =>
+                          setForWhom((current) =>
+                            current.includes(person.member.id)
+                              ? current.filter((id) => id !== person.member.id)
+                              : [...current, person.member.id],
+                          )
+                        }
+                      >
+                        {person.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
+            </div>
           </form>
         ) : null}
 
@@ -209,7 +255,16 @@ export function BudgetPanel({
                         >
                           {cost.status === "paid" ? <Check className="icon" /> : null}
                         </button>
-                        <span className="budget-row-title">{cost.title}</span>
+                        <span className="budget-row-title">
+                          {cost.title}
+                          <span className="budget-row-for">
+                            {cost.shareMemberIds.length === 0
+                              ? "everyone"
+                              : cost.shareMemberIds.length === 1
+                                ? `only ${nameFor(cost.shareMemberIds[0])}`
+                                : `${cost.shareMemberIds.map((id) => nameFor(id)).join(", ")}`}
+                          </span>
+                        </span>
                         {cost.status === "paid" && canManage ? (
                           <select
                             className="budget-payer"
@@ -270,9 +325,9 @@ export function BudgetPanel({
               ))}
             </ul>
             <p className="form-hint">
-              Each organiser’s share is {formatMoney(paidShare)}: what has been paid, divided by the {organisers.length}{" "}
-              {organisers.length === 1 ? "organiser" : "organisers"}. Pay it however you already pay each other — Jollimo
-              does not move money.
+              Each line is divided between the people it is for — everybody, unless the cost says otherwise — and the
+              person who paid is credited the whole amount. Pay it however you already pay each other; Jollimo does not
+              move money.
             </p>
           </section>
         )}

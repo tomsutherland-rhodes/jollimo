@@ -171,12 +171,15 @@ const members: EventMember[] = [
  */
 function demoCosts(): Cost[] {
   const stamp = new Date().toISOString();
-  const rows: { title: string; category: Cost["category"]; amount: number; paidBy: string | null }[] = [
-    { title: "The room and the deposit", category: "venue", amount: 185000, paidBy: "m-mums-elle" },
-    { title: "Catering for the day", category: "food", amount: 42000, paidBy: "m-mums-elle" },
-    { title: "Invitations and printing", category: "extras", amount: 9600, paidBy: "m-mums-maya" },
-    { title: "The cake", category: "food", amount: 8500, paidBy: null },
-    { title: "Contingency", category: "contingency", amount: 25000, paidBy: null },
+  const rows: { title: string; category: Cost["category"]; amount: number; paidBy: string | null; share: string[] }[] = [
+    { title: "The room and the deposit", category: "venue", amount: 185000, paidBy: "m-mums-elle", share: [] },
+    { title: "Catering for the day", category: "food", amount: 42000, paidBy: "m-mums-elle", share: [] },
+    { title: "Invitations and printing", category: "extras", amount: 9600, paidBy: "m-mums-maya", share: [] },
+    { title: "The cake", category: "food", amount: 8500, paidBy: null, share: [] },
+    { title: "Contingency", category: "contingency", amount: 25000, paidBy: null, share: [] },
+    // The trip problem, in the demo: Jon flies, Ravi and Priya take the tube, and nobody pays for somebody else's seat.
+    { title: "Jon's flight", category: "travel", amount: 18000, paidBy: "m-mums-jon", share: ["m-mums-jon"] },
+    { title: "Tube tickets", category: "travel", amount: 1200, paidBy: "m-mums-ravi", share: ["m-mums-ravi", "m-mums-priya"] },
   ];
   return rows.map((row, index) => ({
     id: `cost-${index + 1}`,
@@ -186,6 +189,7 @@ function demoCosts(): Cost[] {
     amountPence: row.amount,
     status: row.paidBy ? "paid" : "planned",
     paidByMemberId: row.paidBy,
+    shareMemberIds: row.share,
     notes: "",
     sortOrder: index,
     createdBy: "p-maya",
