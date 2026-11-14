@@ -35,6 +35,9 @@ import {
   cloudCreateDateOption,
   cloudApplyTemplate,
   cloudCreateGuest,
+  cloudCreateCost,
+  cloudDeleteCost,
+  cloudUpdateCost,
   cloudCreateInviteLink,
   cloudDeleteDateOption,
   cloudDeleteGuest,
@@ -68,6 +71,9 @@ import type {
   DateOption,
   EventMember,
   InviteLink,
+  Cost,
+  CostCategory,
+  CostStatus,
   EventRole,
   Guest,
   JollimoEvent,
@@ -162,6 +168,9 @@ deleteGuest: (guestId: string) => Promise<Result>;
   applyDateOption: (eventId: string, startsOn: string, endsOn: string) => Promise<Result>;
   applyTemplate: (eventId: string, templateId: string) => Promise<Result>;
   createInviteLink: (eventId: string, roleId: string) => Promise<Result>;
+  createCost: (eventId: string, input: CostInput) => Promise<Result>;
+  updateCost: (costId: string, input: CostInput) => Promise<Result>;
+  deleteCost: (costId: string) => Promise<Result>;
   revokeInviteLink: (linkId: string) => Promise<Result>;
   archiveEvent: (eventId: string) => Promise<Result>;
   restoreEvent: (eventId: string) => Promise<Result>;
@@ -380,6 +389,25 @@ function validateEvent(input: EventInput): string | null {
 // keeps its plans in this browser. Signing in later still opens the real account; the demo data stays where
 // it was.
 export const DEMO_KEY = "jollimo:demo";
+
+export interface CostInput {
+  title: string;
+  category: CostCategory;
+  amountPence: number;
+  status: CostStatus;
+  paidByMemberId: string | null;
+  notes: string;
+}
+
+/** What the form must satisfy before the database is asked. The same rule the table enforces, said in a sentence. */
+function checkCostInput(input: CostInput): string | null {
+  if (!input.title.trim()) return "Give the cost a name.";
+  if (input.title.trim().length > 120) return "That name is a bit long — 120 characters at most.";
+  if (!Number.isFinite(input.amountPence) || input.amountPence < 0) return "The amount needs to be a number of pounds.";
+  if (input.amountPence > 100_000_000) return "That is more than a million pounds; check the amount.";
+  if (input.status === "paid" && !input.paidByMemberId) return "Say who paid it.";
+  return null;
+}
 
 /** Leave the sign-in wall and open the demo workspace. Used by the landing page's second button. */
 export function startDemo(): void {
@@ -1564,6 +1592,151 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }));
     return { ok: true };
   }, [set, mode, cloudUser, refreshCloud]);
+  // -------------------------------------------------------------------------
+  // THE BUDGET.
+  //
+  // Patched locally like the day's blocks: the panel is where somebody types eight costs in a row, and eight full
+  // workspace reloads would make that feel like a bad connection.
+  // -------------------------------------------------------------------------
+
+  const createCost = useCallback(async (eventId: string, input: CostInput): Promise<Result> => {
+    const problem = checkCostInput(input);
+    if (problem) return { ok: false, error: problem };
+
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to add a cost." };
+      const remote = await cloudCreateCost(client, cloudUser, eventId, input);
+      if (!remote.ok) return remote;
+      set((previous) => {
+        const cost: Cost = {
+          id: remote.id ?? uid("c"),
+          eventId,
+          title: input.title.trim(),
+          category: input.category,
+          amountPence: input.amountPence,
+          status: input.status,
+          paidByMemberId: input.status === "paid" ? input.paidByMemberId : null,
+          notes: input.notes.trim(),
+          sortOrder: Math.max(0, ...previous.costs.filter((item) => item.eventId === eventId).map((item) => item.sortOrder)) + 1,
+          createdBy: previous.currentProfileId,
+          createdAt: nowISO(),
+          updatedAt: nowISO(),
+        };
+        return { ...previous, costs: [...previous.costs, cost] };
+      });
+      return remote;
+    }
+
+    let result: Result = { ok: true };
+    set((previous) => {
+      const error = assertCapability(previous, eventId, "manage_budget");
+      if (error) {
+        result = { ok: false, error };
+        return previous;
+      }
+      const cost: Cost = {
+        id: uid("c"),
+        eventId,
+        title: input.title.trim(),
+        category: input.category,
+        amountPence: input.amountPence,
+        status: input.status,
+        paidByMemberId: input.status === "paid" ? input.paidByMemberId : null,
+        notes: input.notes.trim(),
+        sortOrder: Math.max(0, ...previous.costs.filter((item) => item.eventId === eventId).map((item) => item.sortOrder)) + 1,
+        createdBy: previous.currentProfileId,
+        createdAt: nowISO(),
+        updatedAt: nowISO(),
+      };
+      const next = { ...previous, costs: [...previous.costs, cost] };
+      return { ...next, activities: addActivityTo(next, eventId, previous.currentProfileId, `added “${cost.title}” to the budget`, "budget") };
+    });
+    return result;
+  }, [set, mode, cloudUser, refreshCloud]);
+
+  const updateCost = useCallback(async (costId: string, input: CostInput): Promise<Result> => {
+    const problem = checkCostInput(input);
+    if (problem) return { ok: false, error: problem };
+    const existing = stateRef.current?.costs.find((item) => item.id === costId);
+    if (!existing) return { ok: false, error: "Cost not found." };
+
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to change a cost." };
+      const remote = await cloudUpdateCost(client, cloudUser, costId, existing.eventId, input);
+      if (!remote.ok) return remote;
+      set((previous) => ({
+        ...previous,
+        costs: previous.costs.map((cost) =>
+          cost.id === costId
+            ? {
+                ...cost,
+                title: input.title.trim(),
+                category: input.category,
+                amountPence: input.amountPence,
+                status: input.status,
+                paidByMemberId: input.status === "paid" ? input.paidByMemberId : null,
+                notes: input.notes.trim(),
+                updatedAt: nowISO(),
+              }
+            : cost,
+        ),
+      }));
+      return remote;
+    }
+
+    let result: Result = { ok: true };
+    set((previous) => {
+      const error = assertCapability(previous, existing.eventId, "manage_budget");
+      if (error) {
+        result = { ok: false, error };
+        return previous;
+      }
+      return {
+        ...previous,
+        costs: previous.costs.map((cost) =>
+          cost.id === costId
+            ? {
+                ...cost,
+                title: input.title.trim(),
+                category: input.category,
+                amountPence: input.amountPence,
+                status: input.status,
+                paidByMemberId: input.status === "paid" ? input.paidByMemberId : null,
+                notes: input.notes.trim(),
+                updatedAt: nowISO(),
+              }
+            : cost,
+        ),
+      };
+    });
+    return result;
+  }, [set, mode, cloudUser]);
+
+  const deleteCost = useCallback(async (costId: string): Promise<Result> => {
+    const existing = stateRef.current?.costs.find((item) => item.id === costId);
+    if (!existing) return { ok: true };
+    if (mode === "cloud") {
+      const client = supabaseRef.current;
+      if (!client || !cloudUser) return { ok: false, error: "Sign in to remove a cost." };
+      const remote = await cloudDeleteCost(client, cloudUser, costId, existing.eventId, existing.title);
+      if (!remote.ok) return remote;
+      set((previous) => ({ ...previous, costs: previous.costs.filter((cost) => cost.id !== costId) }));
+      return remote;
+    }
+    let result: Result = { ok: true };
+    set((previous) => {
+      const error = assertCapability(previous, existing.eventId, "manage_budget");
+      if (error) {
+        result = { ok: false, error };
+        return previous;
+      }
+      return { ...previous, costs: previous.costs.filter((cost) => cost.id !== costId) };
+    });
+    return result;
+  }, [set, mode, cloudUser, refreshCloud]);
+
   /**
    * APPLY A TEMPLATE.
    *
@@ -2047,6 +2220,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setCollectingDates,
     applyDateOption,
     applyTemplate,
+    createCost,
+    updateCost,
+    deleteCost,
     createInviteLink,
     revokeInviteLink,
     archiveEvent,

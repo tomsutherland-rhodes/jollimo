@@ -2,6 +2,9 @@ import { CAPABILITIES, type AppState, type Capability, type EventMember, type Ev
 
 export const ALL_CAPABILITIES: Capability[] = CAPABILITIES.map((capability) => capability.id);
 
+/** What an owner gets when a plan is created, and what a co-organiser is trusted with by default. */
+export const BUDGET_CAPABILITY: Capability = "manage_budget";
+
 /**
  * Find a plan by its id OR its address.
  *

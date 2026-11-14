@@ -10,6 +10,7 @@ import type { JollimoEvent } from "@/lib/types";
 import { Avatar } from "../Avatar";
 import { GuardedAction, WhyLine } from "./GuardedAction";
 import { FindDateCard } from "./FindDateCard";
+import { BudgetCard } from "./BudgetCard";
 
 // THE PLAN'S FACE.
 //
@@ -163,7 +164,9 @@ export function PlanTab({
           </div>
         </section>
 
-        <FindDateCard event={event} />
+        <BudgetCard event={event} />
+
+      <FindDateCard event={event} />
 
         <section className="card">
           <div className="card-head">

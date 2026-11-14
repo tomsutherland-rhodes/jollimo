@@ -4,6 +4,7 @@ export const CAPABILITIES = [
   { id: "manage_people", label: "Manage people", description: "Invite, remove and reassign organisers." },
   { id: "manage_roles", label: "Manage roles", description: "Create and change role capabilities." },
   { id: "manage_responsibilities", label: "Manage responsibilities", description: "Create and assign work for anyone." },
+  { id: "manage_budget", label: "Manage the budget", description: "Add costs, mark them paid and say who paid." },
   { id: "update_own", label: "Update own work", description: "Move a responsibility assigned to them." },
   { id: "comment", label: "Comment", description: "Discuss the event and responsibilities." },
   { id: "export_event", label: "Export event", description: "Download the plan as JSON." },
@@ -14,6 +15,37 @@ export type Capability = (typeof CAPABILITIES)[number]["id"];
 export type DateMode = "single" | "range";
 export type EventStatus = "active" | "archived";
 export type ResponsibilityStatus = "open" | "doing" | "done" | "blocked";
+export type CostStatus = "planned" | "paid";
+
+/**
+ * Five categories, fixed. A budget whose categories are free text is a budget where every total is a guess, and the
+ * whole point of this surface is that the totals can be trusted at a glance.
+ */
+export const COST_CATEGORIES = [
+  { id: "venue", label: "Venue", hint: "The room, the hall, the deposit." },
+  { id: "food", label: "Food and drink", hint: "Catering, the cake, the bar." },
+  { id: "travel", label: "Travel", hint: "Transport, fuel, beds for the night." },
+  { id: "extras", label: "Extras", hint: "Decorations, music, the things you forgot." },
+  { id: "contingency", label: "Contingency", hint: "Money set aside for what goes wrong." },
+] as const;
+
+export type CostCategory = (typeof COST_CATEGORIES)[number]["id"];
+
+/** A line in the budget. Money is kept in pence, because floating point cannot hold £12.30. */
+export interface Cost {
+  id: string;
+  eventId: string;
+  title: string;
+  category: CostCategory;
+  amountPence: number;
+  status: CostStatus;
+  paidByMemberId: string | null;
+  notes: string;
+  sortOrder: number;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+}
 export type MemberStatus = "active" | "invited";
 
 export interface Profile {
@@ -100,7 +132,7 @@ export interface Responsibility {
   updatedAt: string;
 }
 
-export type ActivityKind = "event" | "people" | "role" | "responsibility";
+export type ActivityKind = "event" | "people" | "role" | "responsibility" | "budget";
 
 /**
  * A TASK IS TIME SPENT; A RESPONSIBILITY IS WORK OWED.
@@ -145,6 +177,7 @@ export interface AppState {
   dateOptions: DateOption[];
   dateVotes: DateVote[];
   inviteLinks: InviteLink[];
+  costs: Cost[];
   version: 1;
   currentProfileId: string;
   profiles: Profile[];

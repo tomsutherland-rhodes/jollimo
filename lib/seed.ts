@@ -3,6 +3,7 @@ import type {
   Activity,
   AppState,
   Capability,
+  Cost,
   EventMember,
   EventRole,
   Guest,
@@ -162,6 +163,37 @@ const members: EventMember[] = [
   member("halloween", "m-halloween-ravi", "p-ravi", ["r-halloween-drinks"], "r-halloween-drinks"),
 ];
 
+/**
+ * THE DEMO'S BUDGET.
+ *
+ * Deliberately not round numbers: £1,850 for the room, £420 for catering, £96 for printing, and £250 set aside. It gives
+ * the panel something to total, something to mark paid, and a settle-up with an actual figure in it.
+ */
+function demoCosts(): Cost[] {
+  const stamp = new Date().toISOString();
+  const rows: { title: string; category: Cost["category"]; amount: number; paidBy: string | null }[] = [
+    { title: "The room and the deposit", category: "venue", amount: 185000, paidBy: "m-mums-elle" },
+    { title: "Catering for the day", category: "food", amount: 42000, paidBy: "m-mums-elle" },
+    { title: "Invitations and printing", category: "extras", amount: 9600, paidBy: "m-mums-maya" },
+    { title: "The cake", category: "food", amount: 8500, paidBy: null },
+    { title: "Contingency", category: "contingency", amount: 25000, paidBy: null },
+  ];
+  return rows.map((row, index) => ({
+    id: `cost-${index + 1}`,
+    eventId: "mums",
+    title: row.title,
+    category: row.category,
+    amountPence: row.amount,
+    status: row.paidBy ? "paid" : "planned",
+    paidByMemberId: row.paidBy,
+    notes: "",
+    sortOrder: index,
+    createdBy: "p-maya",
+    createdAt: stamp,
+    updatedAt: stamp,
+  }));
+}
+
 function task(
   eventId: string,
   id: string,
@@ -276,6 +308,7 @@ export function createSeedState(): AppState {
     dateOptions: [],
     dateVotes: [],
     inviteLinks: [],
+    costs: demoCosts(),
     invitations,
     activities,
   };

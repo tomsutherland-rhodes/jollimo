@@ -63,6 +63,16 @@ begin
       on conflict do nothing;
     end loop;
 
+    -- Trusted with the work, trusted with what it costs: the same rule the budget's backfill applied to old plans.
+    if exists (
+      select 1 from public.role_capabilities
+       where role_id = new_role and capability = 'manage_responsibilities'
+    ) then
+      insert into public.role_capabilities (role_id, capability)
+      values (new_role, 'manage_budget')
+      on conflict do nothing;
+    end if;
+
     role_ids := role_ids || new_role;
     inserted_roles := inserted_roles + 1;
   end loop;
