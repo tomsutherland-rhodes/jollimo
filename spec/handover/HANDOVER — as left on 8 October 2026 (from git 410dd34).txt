@@ -1,0 +1,314 @@
+JOLLIMO - HANDOVER
+==================
+Written at the end of the session that fixed the clock, fixed the first event anybody makes, built
+a "what is on now" strip and then deleted it again, and took travel out of the app entirely.
+Everything below was true when this was written; verify anything you are about to rely on.
+
+The handover this replaces is at 33d1761. Read it for the two outside reviews it points at and for
+the shape of the app, which has not changed; read this one for what is true now.
+
+
+WHERE THINGS ARE
+----------------
+
+Code       C:\Users\south\Documents\Parent\20 Personal\26 Projects\Event Man Website\jollimo
+Live       https://jollimo.com   (Vercel, builds on every push to main)
+Database   Supabase. Keys in .env.local: SUPABASE_URL, NEXT_PUBLIC_SUPABASE_URL,
+           SUPABASE_SERVICE_ROLE_KEY, NEXT_PUBLIC_SUPABASE_ANON_KEY.
+           NEXT_PUBLIC_APP_URL in .env.local is http://localhost:3000; the real domain lives in
+           Vercel's environment variables.
+
+Local dev  npm run dev      LOCAL mode: a JSON file, no accounts, always signed in as Joe.
+           npm run seed     five example events.   npm run reset  wipes it.
+           The local store caches the whole database in memory for the life of the process, so a
+           running server never notices a hand-edited .data/jollimo.json. Restart it.
+
+Scripts    npm run migrate:check   NEW THIS SESSION. Reads supabase/migrations/*.sql and asks the
+                                  live database for every table, column, type and rename in them.
+                                  Read only. 39 columns, 20 tables, 1 rename, from 31 files.
+           npm run calendar:check ~53 checks on the calendar files.
+           npm run stripe:check   live/test, the account, and puts the S$50 charge through.
+           npm run jobs:census    jobs per kind of event, and the whole corpus.
+           (npm run now:check existed for one commit and went with the strip.)
+
+Tests      They are NOT in the repo. They live in
+           C:\Users\south\Documents\deepseek-harness\default-workspace\*.ps1
+           and drive a throwaway copy: sweep-make.ps1 copies the project, seeds it, plants
+           fixtures, builds it; sweep-run.ps1 starts it on a spare port, runs one test, stops it.
+
+           CHANGED THIS SESSION, and all three matter:
+             - sweep-make.ps1 now takes -Port and writes the copy a one-line .env.local holding its
+               own origin, so the app stops printing localhost:3000 links in the copy. This is what
+               the organiser's "the link you gave me is dead" finding actually was.
+             - sweep-make.ps1 now MIRRORS src/ and scripts/: robocopy /E copies what is there and
+               never removes what is not, so a deleted file used to linger in the copy, still get
+               typechecked, and fail the copy's build while the project built clean.
+             - words-test.ps1 reads the data file as UTF-8 rather than with Get-Content -Raw.
+
+           DELETED THIS SESSION: activities-test.ps1, plant-activities.mjs, and the three browser
+           scripts that drove the activity board. They tested code that no longer exists.
+
+           STILL BROKEN AND NOT FIXED: days-test.ps1, order-sections-test.ps1 and tickets-test.ps1
+           all fetch the day and the running order THROUGH the calendar (?panel=...), which has
+           meant nothing since 7624f21. Those three cannot pass. Fix them before trusting the suite.
+
+
+WHAT LANDED THIS SESSION - nine commits, every one of them pushed and verified live
+-----------------------------------------------------------------------------------
+
+  9592a03  An origin the app does not know is a localhost origin
+  c085813  Say why the form will not go, where the button is
+  908cccb  S$$50 is not what the fee costs
+  fb846f2  A migration check that reads the files, not a list
+  e2e0c65  The day the app is on is the day its users are on
+  99f76a8  What is on now                                     <- deleted again by 660f025
+  9c5a9f2  A Change button that lands where nothing can be changed
+  9a452ce  Travel is out: the trip kind and the optional activities
+  660f025  The strip that read them is gone too
+
+Net across the nine: 27 files, +420 / -1039. Three of them are worth reading rather than skimming:
+e2e0c65, 9a452ce and 660f025.
+
+
+THE CLOCK WAS WRONG, AND IT WAS WRONG EVERY DAY
+-----------------------------------------------
+
+todayISO() was `new Date().toISOString().slice(0, 10)`, which is UTC - in the browser as well as on
+the server. Every user of this app is in UTC+8, so from 16:00 UTC to midnight the app was a day
+behind the people reading it, every day. On the day of the event, at seven in the morning, the
+countdown still said "1 days to go" and dayNumber said the event had not started.
+
+It is now the app's own zone, Asia/Shanghai, written down rather than taken from the machine,
+because Vercel's functions are UTC and a guest's phone is wherever the guest is. todayISO() also
+takes the clock as an argument now, so a check can ask about a Saturday night from a Monday morning.
+
+isDate() joined it in lib/dates.ts, because there were three copies of the same YYYY-MM-DD regex in
+three files and every date in this codebase is sliced into pieces and added up. A value that is not
+that shape does not fail loudly: it becomes NaN, or 1899, or a RangeError from the middle of a page.
+
+
+TRAVEL IS GONE, AND THE KNOWLEDGE IT TOOK WITH IT
+------------------------------------------------
+
+Deleted on request: the trip as a kind of event (its whole knowledge entry - the biggest in the
+file), and the optional-activity machinery that existed to serve it (signup, going_ids,
+money_lines.activity_id, the drag-and-drop board, the breakaway tracker, the picker on the public
+page, four functions in lib/order.ts, two server actions). The create form offers seventeen kinds
+now, and the landing page seventeen tiles.
+
+One live event WAS a trip - Christmas in Shanghai - and it was converted to "retreat" as a single
+row PATCH before the code changed, so the database was never in a state the running code could not
+read. Changing a kind re-labels an event rather than re-stamping it, so its steps, its money and its
+running order are exactly as they were.
+
+WHAT WAS NOT DROPPED: migration 0031's five columns are still on the database. The code has stopped
+writing them. Dropping columns is a second, irreversible decision and a separate one.
+
+WHAT REPLACED WHAT: a running order line can still carry two sentences about itself - what it
+involves and where it happens - so note and place survive, edited by LineDetails and
+saveLineDetails. Everything else that form did is gone.
+
+WHERE THE TRIP'S KNOWLEDGE NOW LIVES, and read this before the facets work: the six trip jobs -
+book transport and accommodation, the itinerary with less in it, emergency contacts and medical
+notes, deposits, the packing list and the meeting point, a headcount at every stop - are exactly
+the material a "people are staying over" facet would need. They are in git at 9a452ce^ and should be
+lifted out of history rather than written again.
+
+
+THE STRIP THAT CAME AND WENT, AND WHY IT IS WORTH KNOWING ABOUT
+---------------------------------------------------------------
+
+99f76a8 built a "what is on now" strip for the calendar, modelled on a school timetable: the day's
+lines in order, which one is live, and - the idea actually worth having - an optional activity you
+are not in is listed but never claimed as being on for you. 660f025 removed it, because the
+optional-activity fields it read no longer exist and without them it had nothing to say that the
+running order does not already say.
+
+Two things in it are worth keeping in mind:
+  - It got the clock as an argument, defaulted, and it compared times as strings with an exclusive
+    end, because a running order line carries a start and no end: the end of a line is the start of
+    the next one. Two optional things at ten o'clock are alternatives happening at once, not a
+    queue, and reading "the next line" literally ended a walk at ten o'clock the instant it began.
+    Seen in a browser, not reasoned about.
+  - The ?at=<ISO> test hook on the calendar page went with it. It was a hook for looking at the
+    strip at a chosen hour and it is gone; if a page ever needs one again, that is the pattern.
+
+
+WHAT THE APP IS, NOW
+--------------------
+
+Seventeen kinds of event (it was eighteen), ten seats, seven stages. An event is stamped from
+Jollimo's knowledge when it is created: steps, a budget, quantities, a what-goes-wrong list and a
+first running order.
+
+From npm run jobs:census, after travel came out:
+  jobs every event gets          43
+  jobs per event                 50 to 63, middle 55
+  distinct jobs in the corpus    182
+  job slots across all kinds     941      <- 941 slots drawn from 182 jobs
+  in every kind / in only one    43 / 121
+
+That last line is the finding the facets proposal rests on, and it is worth reading twice: two
+thirds of the jobs, 84% of the budget lines and 88% of the running-order lines belong to exactly one
+kind. The kinds are not a taxonomy of the knowledge; they are seventeen bundles of it.
+
+Money, access, the words system and the pages have not changed. The words system lost its motivating
+example, though: the trip was the gathering whose people were called something other than guests, and
+words-test.ps1 now demonstrates the same thing with a retreat and its attendees.
+
+
+THE PROPOSAL THAT IS WAITING - a document, not code
+---------------------------------------------------
+
+  PROPOSAL-one-event-and-the-facets.md      (at the repo root, UNTRACKED, unbuilt)
+
+The ask was to delete all event categories so that one thing remains - Event. Three schemes were put
+to Tom and he chose C: one Event, plus facets composed by question. The document proposes
+fourteen - six conditions (outdoors, power, alcohol, children, first aid, tickets: all six already
+exist as named step families in base.ts) and eight programme facets composed from the unique jobs.
+
+Two findings in it are load-bearing and both came from measuring rather than guessing:
+
+  - The base plan is NOT neutral. Ice, cups, serviettes, a door list, a float - it is a school fair
+    with three hundred strangers in it, which is why it read wrong on a trip. Until the base is
+    rewritten as a gathering of people you know, "one Event" means "one kind: a school fair".
+  - knowledgeFor() dedupes JOBS and concatenates everything else, so a live event can be carrying a
+    duplicate line. The Plankie Braai asks for 175.5 kg of ice in two lines (117 + 58.5); the PD Day
+    asks for water twice (54 + 54). Facets would make that constant, and the proposal sets one merge
+    rule per facet - for shopping, the facet's rule REPLACES the base's for the same item, because
+    summing is how you order 175 kg of ice.
+
+The safeguard against the obvious risk (fourteen facets = seventeen kinds with new names) is a test,
+not a count: a facet is legitimate only if switching on two at once produces a sensible plan.
+Outdoors and cooking outside compose; raising money and a field of play compose; if two can never
+co-occur, they are a kind and must be merged.
+
+The cost is editorial, not mechanical: roughly 370 items that belong to exactly one kind have to be
+re-attributed by hand across fourteen facets, and about forty will resist. Four hard cases are named
+in the document so they are not discovered late.
+
+
+MIGRATIONS
+----------
+
+0001 to 0031 are all applied on the live database, and npm run migrate:check asks the database
+rather than trusting the SQL editor's "Success. No rows returned" - which it says for any DDL AND
+for any statement whose WHERE clause matched nothing. It reads the expectations out of the migration
+files themselves, so it cannot go stale:
+
+  39 columns, 20 tables and 1 rename(s) from 31 files are all on the database.
+
+0031's five columns (running_order.note, place, signup, going_ids; money_lines.activity_id) are on
+the database and three of them are now written by nothing. note and place are still written; signup,
+going_ids and activity_id are not. They are harmless and documented here rather than dropped.
+
+0032 is the one the facets proposal needs: events.facets jsonb, nullable, written only when set.
+The compatibility map in the proposal (braai -> [outdoors, cooking-outside], and so on) is what would
+let an event made before the change still be rebuilt from knowledge.
+
+No event is re-stamped by any of this. Knowledge is applied at creation and never read back to
+display an event, so every existing event keeps exactly the plan it has.
+
+
+WHAT IS UNFINISHED
+------------------
+
+In the order I would do them.
+
+1. THREE HARNESS TESTS CANNOT PASS. days-test.ps1, order-sections-test.ps1 and tickets-test.ps1
+   fetch the day and the running order through ?panel= on the calendar, which has meant nothing
+   since 7624f21 took those pages out of the calendar. Not caused by this session and not fixed by
+   it. Until it is done nobody can trust the suite, and most of what this session touched is in
+   those three files' territory.
+
+2. THE OTHER TESTS SHARE AN ENCODING TRAP. words-test.ps1 read the data file with
+   Get-Content -Raw, which decodes UTF-8 using this machine's own ANSI codepage - a multi-byte
+   character ate the delimiter after it and ConvertFrom-Json refused a file that node, the app and
+   an explicit UTF-8 read all parse happily. Only words-test.ps1 was fixed.
+
+3. WHO HAS PAID, from one source of truth. Three screens disagree - the people list, the day sheet
+   and the money page - and ticking "Paid" moves no money figure at all. Unchanged from the last
+   handover.
+
+4. THE NUMBER. An organiser has R18,310 and no divide-by-people; a guest sees no figure at all on
+   any page reachable from their own link. Unchanged.
+
+5. A ROUTE TO THE GROUP. Chat reaches only people holding a role. Unchanged.
+
+6. THE MIXED KNOWLEDGE - a gathering stamped with another kind's purpose line and another kind's
+   sums. The facets scheme is the real answer to this one, which is why it is worth doing rather
+   than patching.
+
+7. THE FACETS THEMSELVES.
+
+8. THE EVENT_TYPES[type] HAZARD IS MOSTLY RETIRED, not fixed. settings/page.tsx indexed
+   EVENT_TYPES[event.type].name directly, so a type the code did not know was a 500. Nothing live
+   is an unknown type now, but a restored backup from before this session would carry one. One
+   `?.` and a fallback closes it.
+
+
+THINGS THAT WILL COST YOU AN HOUR IF YOU DO NOT KNOW THEM
+---------------------------------------------------------
+
+Carried forward and still true: the local store's memory cache; the project directory is not the
+test harness; a server action bound with .bind(null, id) reaches the browser opaque; PowerShell's
+read-only $home, -Path treating [id] as a wildcard, Set-Content writing ANSI, a function returning
+@(...) being unrolled; React's HTML comment between adjacent expressions; React writing a button's
+value before its name; an href's & arriving as &amp;; a 307 with an empty body.
+
+New this session, all paid for:
+
+- robocopy /E COPIES WHAT IS THERE AND NEVER REMOVES WHAT IS NOT. A file deleted from the project
+  stays in the copy for ever, and a stale file is still typechecked - so the copy's build failed on
+  scripts/onnow-check.ts, whose `signup` field no longer existed, while the project's own build was
+  clean. sweep-make.ps1 mirrors src/ and scripts/ now. If you add a third source tree, add it there.
+
+- Get-Content -Raw DECODES UTF-8 WITH THE MACHINE'S ANSI CODEPAGE. This machine's is a double-byte
+  one, so a multi-byte character can swallow the ASCII byte after it - a closing quote - and the
+  JSON is then invalid at that offset. ConvertFrom-Json said "Invalid object passed in, ':' or '}'
+  expected. (5627)". Use [System.IO.File]::ReadAllText(path), which is UTF-8 by default. This bites
+  any test that reads .data/jollimo.json, and it will bite when the content happens to line up.
+
+- PLAYWRIGHT RESOLVES A BARE IMPORT FROM THE SCRIPT'S OWN DIRECTORY, not the working directory. A
+  browser script must live in browser/ or it cannot find playwright. Running it from the browser
+  directory is not enough.
+
+- A CONTROL INSIDE A CLOSED <details> IS INVISIBLE TO fill(), exactly as it is invisible to a person.
+  Open the details the way somebody would rather than reaching past it with evaluate(). The last
+  handover records the same trap from the other side; it caught me anyway.
+
+- A PROBE'S OWN BUGS LOOK EXACTLY LIKE FINDINGS. Three times in one session: a probe counted the
+  currency select's options and reported twenty-four kinds of event; a probe read the calendar
+  feed's URL lines without unfolding RFC 5545 line folding, so it read ".../running-or" and reported
+  correct URLs as broken; and a PowerShell -Include with -Recurse on a non-wildcard path matched
+  every file and reported 622 test files in a repo that has none. Check the instrument before
+  believing the reading, and print the raw evidence rather than a verdict.
+
+- AN edit WHOSE old_string CONTAINS A LINE YOU ALSO PUT IN new_string CORRUPTS THE FILE. I did this
+  to RunningOrderBody.tsx while deleting the board: the replacement re-opened a JSX comment that was
+  already open, and only a read of the region caught it. `git checkout -- <file>` restored it and the
+  cuts were redone against exact anchors. Read the region after a large delete, not just the diff.
+
+
+WHERE I FELL SHORT
+------------------
+
+- I reported that migration 0031 "looks unapplied" because the handover said so. It was applied. The
+  document disagreed with itself and I believed the wrong half instead of asking the database, which
+  takes one query. npm run migrate:check exists now so the next person does not have to.
+
+- I spent four turns on a harness failure that was two unrelated traps stacked: a stale file in the
+  copy failing its build, and a codepage eating a quote in a JSON file. Both are in the list above.
+  The data was never wrong and I checked the data last rather than first.
+
+- An edit I made badly (see the traps) forced a git checkout and a redo. Worth the two minutes; not
+  worth repeating. Read the region after a big delete.
+
+- The travel removal deleted the trip's knowledge from reach, on request, and did not copy it
+  somewhere first. It is recoverable from git and the note above says where. If the facets work
+  wants an overnight facet, lift it from 9a452ce^ rather than writing it again.
+
+- What a test cannot prove, learned here again: the strip's whole behaviour was a client component
+  reacting to a browser refusing a submit, and the only honest check of it was a real browser. The
+  same is true of the create form's new reason text. Reasoning about the markup would have passed a
+  form that did nothing.
