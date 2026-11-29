@@ -6,6 +6,7 @@
   "rewrites": [
     { "source": "/passage/", "destination": "/frankenstein/index.html" },
 
+    { "source": "/privacy", "destination": "/api/privacy" },
     { "source": "/login", "destination": "/api/login" },
     { "source": "/signup", "destination": "/api/signup" },
     { "source": "/logout", "destination": "/api/logout" },
