@@ -99,3 +99,14 @@ blockquote.note p { margin: 0 0 4px; }
 
 .lockup { display: inline-flex; align-items: center; gap: 9px; }
 .lockup strong { font-weight: 700; }
+
+/* profile */
+.profile-list { list-style: none; margin: 0; padding: 0; }
+.profile-book { border-top: 1px solid var(--line); padding: 16px 0; }
+.pb-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 18px; }
+.pb-head a { color: var(--ink); text-decoration: none; font-weight: 500; }
+.pb-head a:hover { text-decoration: underline; }
+.pb-pct { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 12px; color: var(--muted); }
+.pb-bar { height: 4px; background: var(--line); border-radius: 2px; margin: 10px 0 8px; overflow: hidden; }
+.pb-bar span { display: block; height: 100%; background: var(--candle); }
+.pb-meta { margin: 0; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 12px; color: var(--muted); }
