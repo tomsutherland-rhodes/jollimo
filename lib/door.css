@@ -113,3 +113,9 @@ blockquote.note p { margin: 0 0 4px; }
 
 .class-code { border-color: var(--candle); }
 .code-value { margin: 6px 0 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 34px; letter-spacing: .18em; color: var(--accent); }
+
+.own-notes { list-style: none; margin: 0; padding: 0; }
+.own-notes li { border-top: 1px solid var(--line); padding: 12px 0; }
+.own-notes .on-quote { margin: 0 0 6px; font-style: italic; color: var(--muted); }
+.own-notes .on-where { margin: 6px 0 0; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 11.5px; color: var(--muted); }
+label.check { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; }

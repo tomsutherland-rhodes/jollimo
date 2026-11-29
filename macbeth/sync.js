@@ -14,7 +14,7 @@
   const paragraphs = Array.from(text.querySelectorAll("p"));
   if (!book || !paragraphs.length) return;
 
-  const endpoint = (path) => `${location.origin}/api/${path}`;
+  const endpoint = (path) => `${location.origin}/${path}`;
 
   // which paragraph is on screen: the first one whose bottom is below the top edge
   function currentLeaf() {
