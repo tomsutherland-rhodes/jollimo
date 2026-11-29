@@ -1,0 +1,11 @@
+{
+  "name": "jollimo-shelf",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "dependencies": {
+    "@node-rs/argon2": "^2.0.2"
+  }
+}
