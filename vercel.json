@@ -7,6 +7,8 @@
     { "source": "/passage/", "destination": "/frankenstein/index.html" },
 
     { "source": "/privacy", "destination": "/api/privacy" },
+    { "source": "/delete-my-reading", "destination": "/api/delete-my-reading" },
+    { "source": "/delete-reading", "destination": "/api/delete-reading" },
     { "source": "/login", "destination": "/api/login" },
     { "source": "/signup", "destination": "/api/signup" },
     { "source": "/logout", "destination": "/api/logout" },
