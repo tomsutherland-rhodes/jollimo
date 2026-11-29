@@ -39,7 +39,7 @@
   h1 { font-size: clamp(30px, 4.6vw, 44px); line-height: 1.08; letter-spacing: -.015em; margin: 40px 0 12px; font-weight: 600; }
   .lede { color: var(--ink); margin: 10px 0 46px; max-width: 33em; font-size: 18px; line-height: 1.55; font-weight: 400; letter-spacing: -.005em; }
 
-  .shelf { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; }
+  .shelf { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; margin-top: 42px; }
   .book { position: relative; display: block; text-decoration: none; color: inherit; transition: transform .4s cubic-bezier(.2,.7,.3,1); }
   a.book:hover, a.book:focus-visible { transform: translateY(-6px); outline: none; }
   a.book:hover .cover, a.book:focus-visible .cover { box-shadow: 0 20px 36px rgba(28,26,22,.24), 0 2px 0 rgba(28,26,22,.06); }
@@ -111,8 +111,6 @@
     </a>
     <p class="k">public domain texts &nbsp;·&nbsp; <a href="/api/login" style="color:inherit;text-decoration:underline">sign in</a></p>
   </header>
-
-  <p class="lede">Frankenstein is set: the 1818 text, in 28 units, the difficult words glossed above the line, and a margin for what you notice.</p>
 
   <div class="shelf">
     <a class="book live frank" href="/frankenstein/">
