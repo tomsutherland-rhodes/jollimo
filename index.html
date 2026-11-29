@@ -252,5 +252,16 @@
     <p class="k">jollimo.</p>
   </footer>
 </div>
+<script>
+  // retire any service worker left over from an earlier app at this origin
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.getRegistrations().then(function (list) {
+      list.forEach(function (registration) { registration.unregister(); });
+    }).catch(function () {});
+    if (window.caches && caches.keys) {
+      caches.keys().then(function (keys) { keys.forEach(function (key) { caches.delete(key); }); }).catch(function () {});
+    }
+  }
+</script>
 </body>
 </html>
