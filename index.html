@@ -39,7 +39,11 @@
   h1 { font-size: clamp(30px, 4.6vw, 44px); line-height: 1.08; letter-spacing: -.015em; margin: 40px 0 12px; font-weight: 600; }
   .lede { color: var(--ink); margin: 10px 0 46px; max-width: 33em; font-size: 18px; line-height: 1.55; font-weight: 400; letter-spacing: -.005em; }
 
-  .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 24px; margin-top: 42px; }
+  .shelf-section + .shelf-section { margin-top: 54px; }
+  .shelf-head { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; }
+  .shelf-head .k { margin: 0; }
+  .shelf-head span { flex: 1; height: 1px; background: var(--rule); }
+  .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 24px; }
   .book { position: relative; display: block; text-decoration: none; color: inherit; transition: transform .4s cubic-bezier(.2,.7,.3,1); }
   a.book:hover, a.book:focus-visible { transform: translateY(-6px); outline: none; }
   a.book:hover .cover, a.book:focus-visible .cover { box-shadow: 0 20px 36px rgba(28,26,22,.24), 0 2px 0 rgba(28,26,22,.06); }
@@ -64,6 +68,15 @@
 
   /* each book its own colour, all sharing one type system */
   .frank { --a: #12332a; --b: #071a14; --on: #f1e8d2; --edge: rgba(214,178,86,.4); --motif: #d6b256; }
+  .dor { --a: #3a1b3f; --b: #201024; --on: #f0e6ef; --edge: rgba(214,178,86,.34); --motif: #cfa95a; }
+  .drac { --a: #4a1017; --b: #1b0508; --on: #f2e3d6; --edge: rgba(242,227,214,.3); --motif: #e8dcc9; }
+  .gats { --a: #101b2e; --b: #05080f; --on: #e9eef6; --edge: rgba(233,238,246,.24); --motif: #69d2a4; }
+  .ham { --a: #1d1b2a; --b: #0a0912; --on: #ece8f0; --edge: rgba(236,232,240,.26); --motif: #b9a7d6; }
+  .jek { --a: #22213d; --b: #55492a; --on: #efeadb; --edge: rgba(239,234,219,.28); --motif: #d9c98a; }
+  .leaf { --a: #1b2a1c; --b: #0a120b; --on: #e9f0e4; --edge: rgba(233,240,228,.24); --motif: #a8c98a; }
+  .mac { --a: #2a1418; --b: #0d0608; --on: #f0e4e6; --edge: rgba(240,228,230,.24); --motif: #c76b5a; }
+  .screw { --a: #123029; --b: #08120f; --on: #e8efe9; --edge: rgba(232,239,233,.26); --motif: #9fc2ae; }
+
   .drac  { --a: #4a1017; --b: #1b0508; --on: #f2e3d6; --edge: rgba(242,227,214,.3); --motif: #e8dcc9; }
   .jek   { --a: #2b2a4a; --b: #191833; --on: #efeadb; --edge: rgba(239,234,219,.28); --motif: #d9c98a; }
   .dor   { --a: #3a1b3f; --b: #201024; --on: #f0e6ef; --edge: rgba(214,178,86,.34); --motif: #cfa95a; }
@@ -117,16 +130,61 @@
     <p class="k">public domain texts &nbsp;·&nbsp; <a href="/api/login" style="color:inherit;text-decoration:underline">sign in</a></p>
   </header>
 
-  <div class="shelf">
+  <section class="shelf-section">
+    <div class="shelf-head"><p class="k">Poetry</p><span></span></div>
+    <div class="shelf">
+      <a class="book live leaf" href="/leaves-of-grass/">
+      <div class="cover">
+        <div>
+          <div class="t">Leaves of Grass</div>
+          <div class="a">Walt Whitman</div>
+        </div>
+        <div class="mark" aria-hidden="true"><svg viewBox="0 0 200 120" fill="none" stroke-width="1.3"><path d="M84 104 C84 70 90 44 104 24" /><path d="M120 104 C118 74 112 52 100 30" opacity=".7" /><path d="M70 104 C72 82 78 64 88 50" opacity=".45" /></svg></div>
+        <div class="y">1855</div>
+      </div>
+      <div class="label"><span>Open</span><span class="state">36 poems</span></div>
+      </a>
+    </div>
+  </section>
+
+  <section class="shelf-section">
+    <div class="shelf-head"><p class="k">Plays</p><span></span></div>
+    <div class="shelf">
+      <a class="book live ham" href="/hamlet/">
+      <div class="cover">
+        <div>
+          <div class="t">Hamlet,<br>Prince of Denmark</div>
+          <div class="a">William Shakespeare</div>
+        </div>
+        <div class="mark" aria-hidden="true"><svg viewBox="0 0 200 120" fill="none" stroke-width="1.3"><path d="M100 16 L100 92" /><path d="M92 26 L108 26" /><path d="M88 92 L112 92" /><path d="M82 40 L118 40" opacity=".5" /></svg></div>
+        <div class="y">1603</div>
+      </div>
+      <div class="label"><span>Open</span><span class="state">5 acts</span></div>
+      </a>
+      <a class="book live mac" href="/macbeth/">
+      <div class="cover">
+        <div>
+          <div class="t">Macbeth</div>
+          <div class="a">William Shakespeare</div>
+        </div>
+        <div class="mark" aria-hidden="true"><svg viewBox="0 0 200 120" fill="none" stroke-width="1.3"><path d="M70 84 L100 52 L130 84" /><path d="M100 52 L100 24" /><path d="M84 34 L116 34" opacity=".5" /><path d="M64 92 L136 92" opacity=".4" /></svg></div>
+        <div class="y">1606</div>
+      </div>
+      <div class="label"><span>Open</span><span class="state">5 acts</span></div>
+      </a>
+    </div>
+  </section>
+
+  <section class="shelf-section">
+    <div class="shelf-head"><p class="k">Prose</p><span></span></div>
+    <div class="shelf">
       <a class="book live frank" href="/frankenstein/">
       <div class="cover">
         <div>
           <div class="t">Frankenstein;<br>or, The Modern<br>Prometheus</div>
           <div class="a">Mary Shelley</div>
         </div>
-        <div class="mark" aria-hidden="true">
-          <svg viewBox="0 0 200 120" fill="none" stroke-width="1.3"><path d="M100 4 L96 34 L104 52 L94 74 L102 96 L98 116" /><path d="M60 30 L76 44 M140 30 L124 44 M72 84 L88 72 M128 84 L112 72" opacity=".45" /></svg>
-        </div>
+        <div class="mark" aria-hidden="true"><svg viewBox="0 0 200 120" fill="none" stroke-width="1.3"><path d="M100 4 L96 34 L104 52 L94 74 L102 96 L98 116" /><path d="M60 30 L76 44 M140 30 L124 44 M72 84 L88 72 M128 84 L112 72" opacity=".45" /></svg></div>
         <div class="y">1818</div>
       </div>
       <div class="label"><span>Open</span><span class="state">28 chapters</span></div>
@@ -137,9 +195,7 @@
           <div class="t">Dracula</div>
           <div class="a">Bram Stoker</div>
         </div>
-        <div class="mark" aria-hidden="true">
-          <svg viewBox="0 0 200 120" fill="none" stroke-width="1.3"><path d="M100 30 L88 40 L76 36 L62 46 L44 44 L52 56 L40 64 L62 66 L74 60 L86 66 L100 94 L114 66 L126 60 L138 66 L160 64 L148 56 L156 44 L138 46 L124 36 L112 40 Z" /></svg>
-        </div>
+        <div class="mark" aria-hidden="true"><svg viewBox="0 0 200 120" fill="none" stroke-width="1.3"><path d="M100 30 L88 40 L76 36 L62 46 L44 44 L52 56 L40 64 L62 66 L74 60 L86 66 L100 94 L114 66 L126 60 L138 66 L160 64 L148 56 L156 44 L138 46 L124 36 L112 40 Z" /></svg></div>
         <div class="y">1897</div>
       </div>
       <div class="label"><span>Open</span><span class="state">27 chapters</span></div>
@@ -150,9 +206,7 @@
           <div class="t">The Strange Case of Dr Jekyll and Mr Hyde</div>
           <div class="a">R. L. Stevenson</div>
         </div>
-        <div class="mark" aria-hidden="true">
-          <svg viewBox="0 0 200 120" fill="none" stroke-width="1.3"><rect x="52" y="26" width="96" height="68" /><path d="M52 60 L148 60" opacity=".3" /></svg>
-        </div>
+        <div class="mark" aria-hidden="true"><svg viewBox="0 0 200 120" fill="none" stroke-width="1.3"><rect x="52" y="26" width="96" height="68" /><path d="M100 26 L100 94" /><path d="M52 60 L148 60" opacity=".3" /></svg></div>
         <div class="y">1886</div>
       </div>
       <div class="label"><span>Open</span><span class="state">10 chapters</span></div>
@@ -163,9 +217,7 @@
           <div class="t">The Picture of Dorian Gray</div>
           <div class="a">Oscar Wilde</div>
         </div>
-        <div class="mark" aria-hidden="true">
-          <svg viewBox="0 0 200 120" fill="none" stroke-width="1.3"><rect x="58" y="20" width="84" height="80" /><rect x="68" y="30" width="64" height="60" opacity=".4" /><path d="M88 74 C92 64 108 64 112 74" opacity=".7" /></svg>
-        </div>
+        <div class="mark" aria-hidden="true"><svg viewBox="0 0 200 120" fill="none" stroke-width="1.3"><rect x="58" y="20" width="84" height="80" /><rect x="68" y="30" width="64" height="60" opacity=".4" /><path d="M88 74 C92 64 108 64 112 74" opacity=".7" /></svg></div>
         <div class="y">1890</div>
       </div>
       <div class="label"><span>Open</span><span class="state">20 chapters</span></div>
@@ -176,9 +228,7 @@
           <div class="t">The Turn of the Screw</div>
           <div class="a">Henry James</div>
         </div>
-        <div class="mark" aria-hidden="true">
-          <svg viewBox="0 0 200 120" fill="none" stroke-width="1.3"><path d="M100 24a52 52 0 1 0 52 52a40 40 0 1 1-40-40a28 28 0 1 0 28 28a18 18 0 1 1-18-18" /></svg>
-        </div>
+        <div class="mark" aria-hidden="true"><svg viewBox="0 0 200 120" fill="none" stroke-width="1.3"><path d="M100 24a52 52 0 1 0 52 52a40 40 0 1 1-40-40a28 28 0 1 0 28 28a18 18 0 1 1-18-18" /></svg></div>
         <div class="y">1898</div>
       </div>
       <div class="label"><span>Open</span><span class="state">24 chapters</span></div>
@@ -189,14 +239,13 @@
           <div class="t">The Great Gatsby</div>
           <div class="a">F. Scott Fitzgerald</div>
         </div>
-        <div class="mark" aria-hidden="true">
-          <svg viewBox="0 0 200 120" fill="none" stroke-width="1.3"><circle cx="150" cy="42" r="7" /><path d="M126 96 L100 84 L74 96" /><path d="M100 84 L100 62" stroke-dasharray="3 5" opacity=".6" /><path d="M40 108 L160 108" opacity=".35" /></svg>
-        </div>
+        <div class="mark" aria-hidden="true"><svg viewBox="0 0 200 120" fill="none" stroke-width="1.3"><circle cx="150" cy="42" r="7" /><path d="M126 96 L100 84 L74 96" /><path d="M100 84 L100 62" stroke-dasharray="3 5" opacity=".6" /><path d="M40 108 L160 108" opacity=".35" /></svg></div>
         <div class="y">1925</div>
       </div>
       <div class="label"><span>Open</span><span class="state">9 chapters</span></div>
       </a>
-  </div>
+    </div>
+  </section>
 
   <footer>
     <p>Texts are out of copyright.</p>
