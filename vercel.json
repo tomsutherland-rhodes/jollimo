@@ -4,6 +4,26 @@
     { "source": "/passage/:path*", "destination": "/frankenstein/:path*", "permanent": true }
   ],
   "rewrites": [
-    { "source": "/passage/", "destination": "/frankenstein/index.html" }
+    { "source": "/passage/", "destination": "/frankenstein/index.html" },
+
+    { "source": "/login", "destination": "/api/login" },
+    { "source": "/signup", "destination": "/api/signup" },
+    { "source": "/logout", "destination": "/api/logout" },
+    { "source": "/join", "destination": "/api/join" },
+    { "source": "/enrol", "destination": "/api/enrol" },
+    { "source": "/class-join", "destination": "/api/class-join" },
+    { "source": "/sections", "destination": "/api/sections" },
+    { "source": "/slips", "destination": "/api/slips" },
+    { "source": "/tokens", "destination": "/api/tokens" },
+    { "source": "/console", "destination": "/api/console" },
+    { "source": "/telemetry", "destination": "/api/telemetry" },
+    { "source": "/profile", "destination": "/api/profile" },
+    { "source": "/read", "destination": "/api/read" },
+    { "source": "/reader", "destination": "/api/reader" },
+    { "source": "/export.csv", "destination": "/api/export.csv" },
+    { "source": "/me", "destination": "/api/me" },
+    { "source": "/beat", "destination": "/api/beat" },
+    { "source": "/note", "destination": "/api/note" },
+    { "source": "/state", "destination": "/api/state" }
   ]
 }
