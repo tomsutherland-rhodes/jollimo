@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    { "source": "/passage", "destination": "/frankenstein", "permanent": true },
+    { "source": "/passage/:path*", "destination": "/frankenstein/:path*", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/passage/", "destination": "/frankenstein/index.html" }
+  ]
+}
