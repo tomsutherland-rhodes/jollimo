@@ -8,6 +8,10 @@
 <meta name="description" content="Frankenstein, the 1818 text, set for reading on a phone. Public domain.">
 <link rel="icon" href="/icon.svg">
 <style>
+  @font-face { font-family: "Space Grotesk"; src: url("fonts/space-grotesk-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Space Grotesk"; src: url("fonts/space-grotesk-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+  @font-face { font-family: "Space Grotesk"; src: url("fonts/space-grotesk-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
   :root {
     --paper: #f8f5ee;
     --ink: #1c1a16;
@@ -19,7 +23,7 @@
   html { background: var(--paper); }
   body {
     margin: 0; min-height: 100vh; color: var(--ink);
-    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    font-family: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
     background: radial-gradient(90% 50% at 50% -8%, #fffdf7, transparent 62%), var(--paper);
   }
   body::after {
@@ -28,11 +32,12 @@
   }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 56px 26px 90px; }
   header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--rule); padding-bottom: 18px; }
-  .word { font-size: 27px; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; }
-  .word em { color: var(--amber); font-style: normal; }
+  .lockup { display: flex; align-items: center; gap: 11px; }
+  .word { font-size: 25px; letter-spacing: -.02em; font-weight: 700; text-transform: none; }
+  .word .dot { color: var(--violet); }
   .k { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 10px; letter-spacing: .26em; text-transform: uppercase; color: var(--muted); margin: 0; }
   h1 { font-size: clamp(30px, 4.6vw, 44px); line-height: 1.08; letter-spacing: -.015em; margin: 40px 0 12px; font-weight: 600; }
-  .lede { color: var(--muted); margin: 0 0 44px; max-width: 32em; font-size: 17px; line-height: 1.68; }
+  .lede { color: var(--ink); margin: 10px 0 46px; max-width: 33em; font-size: 18px; line-height: 1.55; font-weight: 400; letter-spacing: -.005em; }
 
   .shelf { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; }
   .book { position: relative; display: block; text-decoration: none; color: inherit; transition: transform .4s cubic-bezier(.2,.7,.3,1); }
@@ -50,7 +55,7 @@
   .cover::before {
     content: ""; position: absolute; inset: 9px; border: 1px solid var(--edge); border-radius: 1px; pointer-events: none;
   }
-  .cover .t { font-size: clamp(16px, 1.85vw, 22px); line-height: 1.13; font-weight: 600; letter-spacing: .002em; }
+  .cover .t { font-size: clamp(16px, 1.85vw, 22px); line-height: 1.13; font-weight: 600; letter-spacing: .002em; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
   .cover .a { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 9px; letter-spacing: .22em; text-transform: uppercase; opacity: .78; margin-top: 8px; }
   .cover .y { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 9.5px; letter-spacing: .18em; opacity: .72; }
   .mark { position: absolute; left: 0; right: 0; top: 52%; transform: translateY(-50%); opacity: .9; pointer-events: none; }
@@ -96,7 +101,14 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="word">Jolli<em>mo</em></div>
+    <a class="lockup" href="/" style="text-decoration:none;color:inherit">
+      <svg width="34" height="34" viewBox="0 0 52 52" fill="none" aria-hidden="true">
+        <rect x="2" y="2" width="48" height="48" rx="13" fill="#4c1d95"/>
+        <path d="M31 12v20a5 5 0 0 1-10 0" stroke="#f8f5ee" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <path d="M31 12h7v9l-3.5-2.6L31 21z" fill="#f8f5ee"/>
+      </svg>
+      <span class="word">jollimo<span class="dot">.</span></span>
+    </a>
     <p class="k">public domain texts &nbsp;·&nbsp; <a href="/api/login" style="color:inherit;text-decoration:underline">sign in</a></p>
   </header>
 
@@ -174,7 +186,7 @@
 
   <footer>
     <p>Texts are out of copyright.</p>
-    <p class="k">Jollimo</p>
+    <p class="k">jollimo.</p>
   </footer>
 </div>
 </body>
