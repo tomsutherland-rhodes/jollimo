@@ -87,3 +87,7 @@ ol.toc .w3 { font-family:ui-sans-serif,system-ui,sans-serif; font-size:11px; col
   .unit > *:nth-child(3) { animation-delay:.16s; }
   @keyframes rise { from { opacity:0; transform:translateY(9px); } to { opacity:1; transform:none; } }
 }
+
+/* verse: a line is a line */
+p.stanza { margin: 0 0 1.4em; line-height: 1.75; text-align: left; hyphens: none; }
+p.stanza br { line-height: 1.75; }
