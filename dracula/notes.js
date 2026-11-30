@@ -1,4 +1,4 @@
-// THE NOTE GESTURE, MODELLED ON THE GAME'S: TAP A SENTENCE TO ANCHOR IT, THEN SAY WHAT YOU NOTICE.
+﻿// THE NOTE GESTURE, MODELLED ON THE GAME'S: TAP A SENTENCE TO ANCHOR IT, THEN SAY WHAT YOU NOTICE.
 //
 // The game's own words, from its note form: "tap a sentence to anchor it · then name what you notice", with technique tags
 // and a quote ("no sentence anchored — an observation still counts"). This is an independent implementation of that
@@ -38,7 +38,7 @@
     },
     async put(note) {
       if (!this.server) return;
-      const form = new FormData();
+      const form = new URLSearchParams();
       form.set("book", slug);
       form.set("chapter", chapter);
       form.set("unit", unit);
