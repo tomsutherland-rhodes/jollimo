@@ -215,6 +215,30 @@
   const unitOf = (wordElement) =>
     GENRE === "poetry" ? lineOf(wordElement) : GENRE === "drama" ? speechOf(wordElement) : sentenceOf(wordElement);
 
+  // the words a reader actually highlighted, not the sentence they sit in
+  const selectionOfDOM = () => {
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed || sel.rangeCount === 0) return null;
+    const range = sel.getRangeAt(0);
+    const inside = (node) => node && (node === text || text.contains(node));
+    if (!inside(range.startContainer) || !inside(range.endContainer)) return null;
+    const wordAt = (node) => {
+      const el = node.nodeType === 1 ? node : node.parentElement;
+      const word = el && el.closest ? el.closest(".w") : null;
+      return word && text.contains(word) ? word : null;
+    };
+    const a = wordAt(range.startContainer);
+    const b = wordAt(range.endContainer);
+    if (!a || !b) return null;
+    const all = words();
+    const ai = all.indexOf(a);
+    const bi = all.indexOf(b);
+    if (ai === -1 || bi === -1) return null;
+    const first = Math.min(ai, bi);
+    const last = Math.max(ai, bi);
+    return { start: first, end: last, from: Number(all[first].dataset.i), to: Number(all[last].dataset.i), quote: sel.toString().trim() };
+  };
+
   const quoteOf = (unit) => {
     const all = words();
     if (!unit) return "";
@@ -259,7 +283,7 @@
 
     const quote = document.createElement("span");
     quote.className = "q";
-    quote.textContent = existing ? `“${existing.quote}”` : `“${quoteOf(selection)}”`;
+    quote.textContent = existing ? `“${existing.quote}”` : `“${selection.quote || quoteOf(selection)}”`;
 
     const area = document.createElement("textarea");
     area.placeholder = GENRES[GENRE].question;
@@ -355,6 +379,19 @@
   };
 
   // ---------- tap a sentence ----------
+    let suppressClick = false;
+    text.addEventListener("pointerup", () => {
+      try {
+          if (suppressClick) { suppressClick = false; return; }
+        const found = selectionOfDOM();
+        if (!found) return;
+        suppressClick = true;
+        openEditor(found, null);
+      } catch (error) {
+        console.error("jollimo: could not anchor the selection", error);
+      }
+    });
+
     text.addEventListener("click", async (event) => {
       try {
         const word = event.target.closest(".w");
