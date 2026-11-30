@@ -115,6 +115,15 @@
     }
     return false;
   };
+  // the last word of the line this word is on — where a note about that line belongs
+  const lineEndOf = (wordElement) => {
+    const all = words();
+    const index = all.indexOf(wordElement);
+    if (index === -1) return wordElement;
+    let last = index;
+    while (last < all.length - 1 && !breakBefore(all[last + 1])) last += 1;
+    return all[last];
+  };
 
   const lineOf = (wordElement) => {
     const all = words();
