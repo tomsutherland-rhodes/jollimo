@@ -40,6 +40,7 @@ The Impeccable detector is run against live pages. These findings are accepted d
 | `hero-eyebrow-chip` | The kicker above a title (`Emily Dickinson · 1891`) is attribution, not decoration |
 | `unbalanced-heading` | A title that wraps two lines at display size is a typographic outcome, not a defect |
 | `em-dash-overuse` | The em-dashes are Dickinson's. Editing them would change the text, and the text is certified by hash |
+| `side-tab` | The 1px inset stripe on a jacket is the cover's edge, and it is what makes a card read as a book rather than a tile |
 
 ## The gate
 
