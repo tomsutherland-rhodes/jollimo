@@ -38,7 +38,7 @@ rp { color:var(--ash); }
 .w:hover { background:rgba(90,70,148,.07); }
 .w.hl { background:rgba(90,70,148,.16); box-shadow:inset 0 -1px 0 rgba(90,70,148,.55); }
 .w.hl.on { background:rgba(90,70,148,.3); box-shadow:inset 0 -1px 0 var(--candle); }
-.notebox { margin:.2em 0 1.6em; border-left:2px solid var(--candle); padding:.2em 0 .2em 1em; background:rgba(0,0,0,.18); }
+.notebox { margin:.2em 0 1.6em; border-left:2px solid var(--candle); padding:.2em 0 .2em 1em; background:rgba(23,25,27,.045); }
 .notebox .q { display:block; font-style:italic; color:var(--ash); font-size:.84em; margin-bottom:.5em; }
 .notebox textarea { width:100%; min-height:3.4em; background:rgba(23,25,27,.05); border:1px solid rgba(23,25,27,.2); color:var(--bone); font:inherit; font-size:.86em; padding:.5em; border-radius:2px; resize:vertical; }
 .notebox .tags { display:flex; gap:.35em; flex-wrap:wrap; margin:.5em 0; }

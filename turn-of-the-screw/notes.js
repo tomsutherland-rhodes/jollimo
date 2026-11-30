@@ -13,7 +13,26 @@
 
   const unit = text.dataset.unit;
   const slug = text.dataset.slug;
-  const TAGS = ["observation", "imagery", "narration", "character", "structure", "setting"];
+  // POETRY IS NOT PROSE WITH LINE BREAKS. Each genre has its own vocabulary, its own question, and its own idea of
+  // what an observation is: a poem is noticed in its lines and turns, a play in its speech and silences.
+  const GENRES = {
+    prose: {
+      question: "What do you notice in this sentence?",
+      tags: ["observation", "imagery", "narration", "character", "structure", "setting"],
+    },
+    poetry: {
+      question: "What do you notice in these lines?",
+      tags: ["line", "enjambment", "rhythm", "rhyme", "sound", "image", "diction", "turn"],
+    },
+    drama: {
+      question: "What do you notice in this exchange?",
+      tags: ["speech", "stage", "irony", "soliloquy", "structure", "character", "pace", "silence"],
+    },
+  };
+  // units.json calls a play a "play"; the engine calls that vocabulary "drama"
+  const RAW = String(text.dataset.genre || "").toLowerCase();
+  const GENRE = RAW === "play" || RAW === "drama" ? "drama" : RAW === "poetry" ? "poetry" : "prose";
+  const TAGS = GENRES[GENRE].tags;
 
   // ---------- storage ----------
   const open = () =>
@@ -46,6 +65,43 @@
   };
 
   const words = () => Array.from(text.querySelectorAll(".w"));
+  // POETRY: the line is the unit. A poem's line break is the poem's punctuation, and terminal punctuation is
+  // frequently absent — "Winter Afternoons—" ends a line and no full stop ever arrives.
+  const lineOf = (wordElement) => {
+    const all = words();
+    let index = all.indexOf(wordElement);
+    if (index === -1) return null;
+    const sameLine = (node) => node && (node.nodeType !== 1 || !node.classList.contains("w"));
+    let start = index;
+    while (start > 0) {
+      const previous = all[start - 1].nextSibling;
+      if (previous && previous.nodeName === "BR") break;
+      start -= 1;
+    }
+    let end = index;
+    while (end < all.length - 1) {
+      const next = all[end].nextSibling;
+      if (next && next.nodeName === "BR") break;
+      end += 1;
+    }
+    return all.slice(start, end + 1);
+  };
+
+  // DRAMA: the speech is the unit — everything from a speaker's name to the next one.
+  const speechOf = (wordElement) => {
+    const all = words();
+    const index = all.indexOf(wordElement);
+    if (index === -1) return null;
+    const isSpeaker = (element) => /^[A-Z][A-Z .'-]{2,}$/.test((element.textContent || "").trim()) && (element.textContent || "").trim().split(/\s+/).length <= 3;
+    let start = index;
+    while (start > 0 && !isSpeaker(all[start])) start -= 1;
+    let end = index;
+    while (end < all.length - 1 && !isSpeaker(all[end + 1])) end += 1;
+    return all.slice(start, end + 1);
+  };
+
+  const unitOf = (wordElement) => (GENRE === "poetry" ? lineOf(wordElement) : GENRE === "drama" ? speechOf(wordElement) : sentenceOf(wordElement));
+
   const sentenceOf = (wordElement) => {
     const all = words();
     const index = all.indexOf(wordElement);
@@ -97,7 +153,7 @@
     quote.textContent = existing ? `“${existing.quote}”` : `“${quoteOf(sentence)}”`;
 
     const area = document.createElement("textarea");
-    area.placeholder = "What do you notice in this sentence?";
+    area.placeholder = GENRES[GENRE].question;
     area.maxLength = 240;
     area.value = existing?.body ?? "";
 
@@ -188,7 +244,7 @@
       openEditor({ start: start === -1 ? 0 : start, end: end === -1 ? 0 : end, from: existingHit.from, to: existingHit.to }, existingHit);
       return;
     }
-    const sentence = sentenceOf(word);
+    const sentence = unitOf(word);
     if (!sentence) return;
     openEditor(sentence, null);
   });
