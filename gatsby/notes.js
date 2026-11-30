@@ -439,7 +439,7 @@
     await render();
   });
 
-  render().catch(() => {
-    if (empty) empty.textContent = "Notes need a browser that allows local storage.";
+  render().catch((error) => {
+    console.error("jollimo: render failed", error);
   });
 })();
