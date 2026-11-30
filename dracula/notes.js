@@ -12,7 +12,7 @@
   if (!text) return;
 
   const unit = text.dataset.unit;
-  const slug = text.dataset.slug;
+  const slug = text.dataset.book || text.dataset.slug; // data-slug is the page file, data-book is the book
   const chapter = text.dataset.chapter || "1";
 
   // SIGNED IN? Then notes live on the door and follow the reader to any device. Signed out, they stay in this browser.
