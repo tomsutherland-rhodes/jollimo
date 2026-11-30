@@ -104,3 +104,18 @@ span.notebox .tags, span.notebox .row { display: flex; gap: .35em; flex-wrap: wr
 .note-inline .tagline { display: block; margin-top: .3em; letter-spacing: .18em; text-transform: uppercase; font-size: .72em; color: var(--ash); }
 .note-inline:hover { background: rgba(90,70,148,.06); }
 ul[data-list] { display: none; }
+
+/* the printable sheet: black on white, notes only, nothing of the interface */
+.print-sheet { display: none; }
+@media print {
+  @page { margin: 18mm 16mm; }
+  body { background: #fff !important; color: #000 !important; }
+  body.printing .frame > :not(.print-sheet) { display: none !important; }
+  body.printing .print-sheet { display: block !important; }
+  .print-sheet h1 { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 26pt; margin: 0 0 4mm; }
+  .print-sheet .print-meta { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 9pt; color: #555; }
+  .print-note { border-left: 2px solid #999; padding-left: 4mm; margin: 0 0 6mm; page-break-inside: avoid; }
+  .print-note .print-q { font-style: italic; color: #444; margin: 0 0 1mm; }
+  .print-note p { margin: 0 0 1.5mm; }
+  .print-note .print-meta { font-size: 8pt; text-transform: uppercase; letter-spacing: .12em; }
+}

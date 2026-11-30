@@ -422,6 +422,40 @@
     };
 
 
+  // ---------- export as a printable sheet (Save as PDF) ----------
+  const printSheet = async () => {
+    const notes = (await allNotes()).sort((a, b) => a.from - b.from);
+    const bookTitle = document.title.split("—")[0].trim();
+    const sheet = document.createElement("section");
+    sheet.className = "print-sheet";
+    const rows = notes
+      .map(
+        (note) =>
+          '<article class="print-note">' +
+          (note.quote ? '<p class="print-q">“' + note.quote + '”</p>' : "") +
+          "<p>" + note.body + "</p>" +
+          '<p class="print-meta">' + (note.tag || "observation") + (note.created ? " · " + new Date(note.created).toLocaleDateString("en-GB") : "") + "</p>" +
+          "</article>",
+      )
+      .join("");
+    sheet.innerHTML =
+      '<h1>' + bookTitle + "</h1>" +
+      '<p class="print-meta">' + (notes.length ? notes.length + (notes.length === 1 ? " note" : " notes") : "no notes") + " · " + new Date().toLocaleDateString("en-GB") + "</p>" +
+      (rows || "<p>No notes yet.</p>");
+    document.body.appendChild(sheet);
+    document.body.classList.add("printing");
+    window.print();
+    setTimeout(() => {
+      document.body.classList.remove("printing");
+      sheet.remove();
+    }, 800);
+  };
+
+  document.querySelector("[data-export]")?.addEventListener("click", (event) => {
+    event.preventDefault();
+    printSheet().catch(() => {});
+  });
+
   // ---------- export / import ----------
   document.querySelector("[data-export]")?.addEventListener("click", async () => {
     const payload = { unit, exported: new Date().toISOString(), notes: await allNotes() };

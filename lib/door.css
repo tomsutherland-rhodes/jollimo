@@ -125,3 +125,10 @@ label.check { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5p
 .card.danger { border-color: #e2c3c0; background: #fdf7f6; }
 button.act.danger { background: #8d2f2a; }
 button.act.danger:hover { background: #6f231f; }
+
+@media print {
+  @page { margin: 18mm 16mm; }
+  body { background: #fff !important; color: #000 !important; }
+  .small a, nav, form, .danger { display: none !important; }
+  .card { border: 1px solid #bbb; }
+}
