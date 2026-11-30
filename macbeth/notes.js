@@ -13,6 +13,47 @@
 
   const unit = text.dataset.unit;
   const slug = text.dataset.slug;
+  const chapter = text.dataset.chapter || "1";
+
+  // SIGNED IN? Then notes live on the door and follow the reader to any device. Signed out, they stay in this browser.
+  const API = {
+    server: false,
+    async detect() {
+      try {
+        const response = await fetch("/me", { credentials: "same-origin" });
+        const body = await response.json();
+        this.server = response.ok && body.role === "pupil";
+      } catch {
+        this.server = false;
+      }
+      return this.server;
+    },
+    async list() {
+      if (!this.server) return [];
+      const query = `/notes?book=${encodeURIComponent(slug)}&chapter=${encodeURIComponent(chapter)}&unit=${encodeURIComponent(unit)}`;
+      const response = await fetch(query, { credentials: "same-origin" });
+      if (!response.ok) return [];
+      const body = await response.json();
+      return body.notes || [];
+    },
+    async put(note) {
+      if (!this.server) return;
+      const form = new FormData();
+      form.set("book", slug);
+      form.set("chapter", chapter);
+      form.set("unit", unit);
+      form.set("from", String(note.from));
+      form.set("to", String(note.to));
+      form.set("quote", note.quote || "");
+      form.set("body", note.body || "");
+      form.set("tag", note.tag || "observation");
+      await fetch("/note", { method: "POST", body: form, credentials: "same-origin" });
+    },
+    async drop(id) {
+      if (!this.server) return;
+      await fetch(`/note?id=${encodeURIComponent(id)}`, { method: "DELETE", credentials: "same-origin" });
+    },
+  };
   // POETRY IS NOT PROSE WITH LINE BREAKS. Each genre has its own vocabulary, its own question, and its own idea of
   // what an observation is: a poem is noticed in its lines and turns, a play in its speech and silences.
 
@@ -60,6 +101,7 @@
   const TAGS = GENRES[GENRE].tags;
 
   // ---------- storage ----------
+  const ready = API.detect();
   const open = () =>
     new Promise((resolve, reject) => {
       const request = indexedDB.open("jollimo-notes", 1);
@@ -75,9 +117,18 @@
       request.onerror = () => reject(request.error);
     });
   };
-  const allNotes = async () => ((await tx("readonly", (store) => store.getAll())) || []).filter((n) => n.unit === unit);
-  const putNote = (note) => tx("readwrite", (store) => store.put(note));
-  const dropNote = (id) => tx("readwrite", (store) => store.delete(id));
+  const allNotes = async () => {
+    if (API.server) return API.list();
+    return ((await tx("readonly", (store) => store.getAll())) || []).filter((n) => n.unit === unit);
+  };
+  const putNote = async (note) => {
+    if (API.server) { await API.put(note); return; }
+    return tx("readwrite", (store) => store.put(note));
+  };
+  const dropNote = async (id) => {
+    if (API.server) { await API.drop(id); return; }
+    return tx("readwrite", (store) => store.delete(id));
+  };
 
   // ---------- sentences ----------
   // A sentence is a run of words ending at a terminal mark. The marks are punctuation inside the word itself, so no

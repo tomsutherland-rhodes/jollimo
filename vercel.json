@@ -27,6 +27,7 @@
     { "source": "/me", "destination": "/api/me" },
     { "source": "/beat", "destination": "/api/beat" },
     { "source": "/note", "destination": "/api/note" },
+    { "source": "/notes", "destination": "/api/notes" },
     { "source": "/state", "destination": "/api/state" }
   ]
 }
