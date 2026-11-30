@@ -115,6 +115,8 @@
     while (first > 0 && !isSpeaker(all[first])) first -= 1;
     let last = index;
     while (last < all.length - 1 && !isSpeaker(all[last + 1])) last += 1;
+    // no speaker label anywhere in range: a prologue or a scene heading. The sentence is the honest unit there.
+    if (!isSpeaker(all[first])) return sentenceOf(wordElement);
     return { start: first, end: last, from: Number(all[first].dataset.i), to: Number(all[last].dataset.i) };
   };
 
