@@ -1,142 +1,152 @@
-// THE LOOP, IN THE PAGE, WITH NO ART.
-// A signed-in pupil on a chapter that has items sees one button. Pressing it marks the first sentence in the text and
-// offers three chips in a panel that follows the sentence. Choosing grades on the server, shows one sentence of feedback
-// and the alternative reading, then moves to the next sentence. Nothing is scored on screen.
+// THE THESIS-FREE LOOP, STEP 1 — rewritten small enough to reason about.
+// Tap "Play this chapter". The first sentence is marked in the page. Three chips appear in a panel fixed to the foot of
+// the window. Choosing one is graded on the door, which returns one sentence of feedback and the other defensible
+// reading. Next moves on. Nothing is scored on screen and the poem, or the page, never reflows.
 
 (() => {
   const text = document.querySelector(".text");
-  if (!text || !window.fetch) return;
+  if (!text) return;
   const book = text.dataset.book;
   const unit = text.dataset.unit;
   if (!book || !unit) return;
 
-  const state = { items: [], index: 0, misses: 0, running: false, firstAt: 0 };
+  const state = { items: [], at: 0, misses: 0, running: false };
 
   const panel = document.createElement("div");
   panel.className = "game-panel";
   panel.hidden = true;
   document.body.appendChild(panel);
 
-  const button = document.createElement("button");
-  button.className = "game-open";
-  button.type = "button";
-  button.textContent = "Play this chapter";
-  button.hidden = true;
-  const host = document.querySelector(".margins .row") || document.querySelector(".margins") || document.querySelector(".frame");
-  if (host) host.appendChild(button);
+  const opener = document.createElement("button");
+  opener.type = "button";
+  opener.className = "game-open";
+  opener.textContent = "Play this chapter";
+  opener.hidden = true;
+  const host = document.querySelector(".margins .row") || document.querySelector(".margins") || document.querySelector(".frame") || document.body;
+  host.appendChild(opener);
 
-  const clearMark = () => document.querySelectorAll(".w.gq").forEach((word) => word.classList.remove("gq"));
+  const fail = (where, error) => console.error(`jollimo game: ${where}`, error);
 
-  const mark = (item) => {
-    clearMark();
-    const words = [...text.querySelectorAll(".w")];
+  const itemsUrl = () => `/game-items?book=${encodeURIComponent(book)}&unit=${encodeURIComponent(unit)}`;
+
+  const clearMarks = () => document.querySelectorAll(".w.gq").forEach((word) => word.classList.remove("gq"));
+
+  const markSentence = (item) => {
+    clearMarks();
+    const words = text.querySelectorAll(".w");
+    let first = null;
     for (const word of words) {
       const index = Number(word.dataset.i);
-      if (index >= item.from && index <= item.to) word.classList.add("gq");
+      if (index >= item.from && index <= item.to) {
+        word.classList.add("gq");
+        if (!first) first = word;
+      }
     }
-    const first = text.querySelector(".w.gq");
     if (first) first.scrollIntoView({ block: "center", behavior: "smooth" });
   };
 
-  const finish = () => {
+  const showDone = () => {
     state.running = false;
-    clearMark();
+    clearMarks();
     panel.hidden = true;
-    button.hidden = false;
-    const count = state.items.length;
-    const line = document.createElement("p");
-    line.className = "game-done";
-    line.textContent = `That is ${count} sentence${count === 1 ? "" : "s"} noticed in ${unit}.`;
-    button.after(line);
+    opener.hidden = false;
+    const done = document.createElement("p");
+    done.className = "game-done";
+    done.textContent = `That is ${state.items.length} sentence${state.items.length === 1 ? "" : "s"} noticed in ${unit}.`;
+    opener.after(done);
   };
 
-  const ask = async () => {
-    const item = state.items[state.index];
-    mark(item);
+  const drawItem = () => {
+    const item = state.items[state.at];
+    if (!item) { showDone(); return; }
+    markSentence(item);
     panel.hidden = false;
-    panel.innerHTML = "";
-    const chips = document.createElement("div");
-    chips.className = "game-chips";
+    panel.textContent = "";
     const question = document.createElement("p");
     question.className = "game-q";
     question.textContent = "What is this sentence doing here?";
-    panel.append(question, chips);
+    const chips = document.createElement("div");
+    chips.className = "game-chips";
     for (const chip of item.chips) {
-      const choice = document.createElement("button");
-      choice.type = "button";
-      choice.className = "game-chip";
-      choice.textContent = chip;
-      choice.addEventListener("click", () => answer(item, chip, chips));
-      chips.append(choice);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "game-chip";
+      button.textContent = chip;
+      button.addEventListener("click", () => grade(item, chip, chips));
+      chips.appendChild(button);
     }
+    panel.appendChild(question);
+    panel.appendChild(chips);
   };
 
-  const answer = async (item, chip, chips) => {
-    chips.querySelectorAll("button").forEach((element) => { element.disabled = true; });
-    const payload = new URLSearchParams();
-    payload.set("book", book);
-    payload.set("unit", unit);
-    payload.set("itemId", item.id);
-    payload.set("chip", chip);
-    payload.set("hinted", state.misses >= 2 ? "yes" : "no");
-    let result = null;
+  const grade = async (item, chip, chips) => {
+    chips.querySelectorAll("button").forEach((button) => { button.disabled = true; });
+    let verdict = null;
     try {
-      const response = await fetch("/game-answer", { method: "POST", body: payload, credentials: "same-origin" });
-      if (response.ok) result = await response.json();
-    } catch { /* offline: nothing is lost, the attempt is not recorded */ }
-    state.misses = result && result.correct ? 0 : state.misses + 1;
+      const form = new URLSearchParams();
+      form.set("book", book);
+      form.set("unit", unit);
+      form.set("itemId", item.id);
+      form.set("chip", chip);
+      form.set("hinted", state.misses >= 2 ? "yes" : "no");
+      const response = await fetch("/game-answer", { method: "POST", body: form, credentials: "same-origin" });
+      if (response.ok) verdict = await response.json();
+    } catch (error) { fail("grade", error); }
+
+    state.misses = verdict && verdict.correct ? 0 : state.misses + 1;
 
     const feedback = document.createElement("p");
     feedback.className = "game-feedback";
-    feedback.textContent = result ? result.feedback : "Could not reach the door. Try again in a moment.";
-    panel.append(feedback);
-    if (result && result.alternative) {
+    feedback.textContent = verdict ? verdict.feedback : "Could not reach the door just now. Try again in a moment.";
+    panel.appendChild(feedback);
+    if (verdict && verdict.alternative) {
       const alternative = document.createElement("p");
       alternative.className = "game-alt";
-      alternative.textContent = result.alternative;
-      panel.append(alternative);
+      alternative.textContent = verdict.alternative;
+      panel.appendChild(alternative);
     }
     const next = document.createElement("button");
     next.type = "button";
     next.className = "game-next";
-    next.textContent = state.index + 1 < state.items.length ? "Next sentence" : "Finish";
+    next.textContent = state.at + 1 < state.items.length ? "Next sentence" : "Finish";
     next.addEventListener("click", () => {
-      state.index += 1;
-      if (state.index < state.items.length) ask();
-      else finish();
+      state.at += 1;
+      if (state.at < state.items.length) drawItem();
+      else showDone();
     });
-    panel.append(next);
+    panel.appendChild(next);
     next.focus();
   };
 
-  const start = async () => {
+  const play = async () => {
     if (state.running) return;
-    let data = null;
-    try {
-      const response = await fetch(`/game-items?book=${encodeURIComponent(book)}&unit=${encodeURIComponent(unit)}`, { credentials: "same-origin" });
-      if (response.ok) data = await response.json();
-    } catch { return; }
-    if (!data || !data.items || !data.items.length) { button.hidden = true; return; }
-    state.items = data.items.slice().sort((a, b) => a.from - b.from);
-    state.index = 0;
-    state.misses = 0;
     state.running = true;
-    state.firstAt = Date.now();
-    button.hidden = true;
-    const prompted = new URLSearchParams(location.search).get("p") || "";
     try {
-      const form = new URLSearchParams();
-      form.set("unit", unit);
-      form.set("promptedBy", prompted);
-      await fetch("/game-start", { method: "POST", body: form, credentials: "same-origin" });
-    } catch { /* the session still runs; only the event is missing */ }
-    ask();
+      const response = await fetch(itemsUrl(), { credentials: "same-origin" });
+      if (!response.ok) { state.running = false; opener.hidden = true; return; }
+      const data = await response.json();
+      if (!data || !Array.isArray(data.items) || data.items.length === 0) { state.running = false; opener.hidden = true; return; }
+      state.items = data.items.slice().sort((a, b) => a.from - b.from);
+      state.at = 0;
+      state.misses = 0;
+      opener.hidden = true;
+      const prompted = new URLSearchParams(location.search).get("p") || "";
+      try {
+        const form = new URLSearchParams();
+        form.set("unit", unit);
+        form.set("promptedBy", prompted);
+        await fetch("/game-start", { method: "POST", body: form, credentials: "same-origin" });
+      } catch (error) { fail("start-event", error); }
+      drawItem();
+    } catch (error) {
+      fail("play", error);
+      state.running = false;
+    }
   };
 
-  button.addEventListener("click", start);
+  opener.addEventListener("click", play);
 
-  // only show the button if this chapter has items and the pupil is signed in
-  fetch(`/game-items?book=${encodeURIComponent(book)}&unit=${encodeURIComponent(unit)}`, { credentials: "same-origin" })
-    .then((response) => { if (response.ok) button.hidden = false; })
-    .catch(() => {});
+  fetch(itemsUrl(), { credentials: "same-origin" })
+    .then((response) => { if (response.ok) opener.hidden = false; })
+    .catch((error) => fail("probe", error));
 })();
