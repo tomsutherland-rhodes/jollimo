@@ -119,6 +119,8 @@
       request.onerror = () => reject(request.error);
     });
   };
+  let noteCache = []; // the notes for this unit, held so a tap never waits on the network
+
   const allNotes = async () => {
     await ready;
     if (API.server) return API.list();
@@ -482,6 +484,7 @@
     await render();
   });
 
+  ready.then(async () => { noteCache = await allNotes(); }).catch(() => {}).finally(() => {
   render().catch((error) => {
     console.error("jollimo: render failed", error);
   });
