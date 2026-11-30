@@ -457,7 +457,7 @@
   });
 
   // ---------- export / import ----------
-  document.querySelector("[data-export]")?.addEventListener("click", async () => {
+  document.querySelector("[data-export-json]")?.addEventListener("click", async () => {
     const payload = { unit, exported: new Date().toISOString(), notes: await allNotes() };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const link = document.createElement("a");
