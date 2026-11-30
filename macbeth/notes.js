@@ -67,24 +67,27 @@
   const words = () => Array.from(text.querySelectorAll(".w"));
   // POETRY: the line is the unit. A poem's line break is the poem's punctuation, and terminal punctuation is
   // frequently absent — "Winter Afternoons—" ends a line and no full stop ever arrives.
+  // is there a real line break between this word and the one before it? text nodes are skipped; only a <br> counts
+  const breakBefore = (element) => {
+    let node = element.previousSibling;
+    while (node) {
+      if (node.nodeType === 3) { node = node.previousSibling; continue; }
+      if (node.nodeName === "BR") return true;
+      if (node.nodeType === 1) return false;
+      node = node.previousSibling;
+    }
+    return false;
+  };
+
   const lineOf = (wordElement) => {
     const all = words();
-    let index = all.indexOf(wordElement);
+    const index = all.indexOf(wordElement);
     if (index === -1) return null;
-    const sameLine = (node) => node && (node.nodeType !== 1 || !node.classList.contains("w"));
-    let start = index;
-    while (start > 0) {
-      const previous = all[start - 1].nextSibling;
-      if (previous && previous.nodeName === "BR") break;
-      start -= 1;
-    }
-    let end = index;
-    while (end < all.length - 1) {
-      const next = all[end].nextSibling;
-      if (next && next.nodeName === "BR") break;
-      end += 1;
-    }
-    return all.slice(start, end + 1);
+    let first = index;
+    while (first > 0 && !breakBefore(all[first])) first -= 1;
+    let last = index;
+    while (last < all.length - 1 && !breakBefore(all[last + 1])) last += 1;
+    return all.slice(first, last + 1);
   };
 
   // DRAMA: the speech is the unit — everything from a speaker's name to the next one.
@@ -245,6 +248,7 @@
       return;
     }
     const sentence = unitOf(word);
+    if (!sentence || !sentence.length) return;
     if (!sentence) return;
     openEditor(sentence, null);
   });
