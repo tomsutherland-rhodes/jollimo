@@ -322,7 +322,14 @@
       row.append(del);
     }
 
-    editor.append(quote, area, tags, row);
+      const shareLabel = document.createElement("label");
+      shareLabel.className = "check";
+      const shareBox = document.createElement("input");
+      shareBox.type = "checkbox";
+      shareBox.dataset.share = "yes";
+      shareBox.checked = Boolean(existing && existing.shared);
+      shareLabel.append(shareBox, document.createTextNode(" share with the class"));
+      editor.append(quote, area, tags, shareLabel, row);
 
       // IN LINE: directly under the words that were tapped. If the selection ends at a line break, it sits after that
       // break, so the note belongs to the line it was made on and does not push the line's own words apart.
