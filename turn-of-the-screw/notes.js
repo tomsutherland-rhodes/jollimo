@@ -298,32 +298,53 @@
   // ---------- the margin list ----------
   const list = document.querySelector("[data-list]");
   const empty = document.querySelector("[data-empty]");
-  const render = async () => {
-    const notes = (await allNotes()).sort((a, b) => a.from - b.from);
-    list.innerHTML = "";
-    for (const note of notes) {
-      const item = document.createElement("li");
-      const quote = document.createElement("span");
-      quote.className = "q";
-      quote.textContent = `“${note.quote}”`;
-      const body = document.createElement("span");
-      body.textContent = note.body;
-      const tag = document.createElement("span");
-      tag.className = "tagline";
-      tag.textContent = note.tag ?? "observation";
-      item.append(quote, body, tag);
-      item.style.cursor = "pointer";
-      item.addEventListener("click", async () => {
-        const all = words();
-        const start = all.findIndex((w) => Number(w.dataset.i) === note.from);
-        const end = all.findIndex((w) => Number(w.dataset.i) === note.to);
-        openEditor({ start: start === -1 ? 0 : start, end: end === -1 ? 0 : end, from: note.from, to: note.to }, note);
-      });
-      list.append(item);
-    }
-    if (empty) empty.hidden = notes.length > 0;
-    await paint();
-  };
+    const render = async () => {
+      const notes = (await allNotes()).sort((a, b) => a.from - b.from);
+
+      // clear anything placed before, then put every note back where it belongs: in the text
+      text.querySelectorAll(".note-inline").forEach((el) => el.remove());
+      const all = words();
+
+      for (const note of notes) {
+        const lastAt = all.findIndex((word) => Number(word.dataset.i) === note.to);
+        const anchor = all[lastAt === -1 ? all.length - 1 : lastAt];
+        if (!anchor) continue;
+
+        const box = document.createElement("span");
+        box.className = "note-inline";
+        box.dataset.noteId = note.id;
+
+        const quote = document.createElement("span");
+        quote.className = "q";
+        quote.textContent = note.quote ? `“${note.quote}”` : "";
+
+        const body = document.createElement("span");
+        body.className = "body";
+        body.textContent = note.body;
+
+        const tag = document.createElement("span");
+        tag.className = "tagline";
+        tag.textContent = note.tag ?? "observation";
+
+        box.append(quote, body, tag);
+        box.title = "Tap to edit this note";
+        box.addEventListener("click", (event) => {
+          event.stopPropagation();
+          const from = all.findIndex((word) => Number(word.dataset.i) === note.from);
+          const to = all.findIndex((word) => Number(word.dataset.i) === note.to);
+          openEditor({ start: from === -1 ? 0 : from, end: to === -1 ? 0 : to, from: note.from, to: note.to }, note);
+        });
+
+        const nextNode = anchor.nextSibling;
+        if (nextNode && nextNode.nodeName === "BR") nextNode.after(box);
+        else anchor.after(box);
+      }
+
+      if (list) list.innerHTML = "";
+      if (empty) empty.hidden = notes.length > 0;
+      await paint();
+    };
+
 
   // ---------- export / import ----------
   document.querySelector("[data-export]")?.addEventListener("click", async () => {
