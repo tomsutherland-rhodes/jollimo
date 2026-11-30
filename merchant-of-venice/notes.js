@@ -1,4 +1,4 @@
-// THE NOTE GESTURE, MODELLED ON THE GAME'S: TAP A SENTENCE TO ANCHOR IT, THEN SAY WHAT YOU NOTICE.
+﻿// THE NOTE GESTURE, MODELLED ON THE GAME'S: TAP A SENTENCE TO ANCHOR IT, THEN SAY WHAT YOU NOTICE.
 //
 // The game's own words, from its note form: "tap a sentence to anchor it · then name what you notice", with technique tags
 // and a quote ("no sentence anchored — an observation still counts"). This is an independent implementation of that
@@ -118,14 +118,17 @@
     });
   };
   const allNotes = async () => {
+    await ready;
     if (API.server) return API.list();
     return ((await tx("readonly", (store) => store.getAll())) || []).filter((n) => n.unit === unit);
   };
   const putNote = async (note) => {
+    await ready;
     if (API.server) { await API.put(note); return; }
     return tx("readwrite", (store) => store.put(note));
   };
   const dropNote = async (id) => {
+    await ready;
     if (API.server) { await API.drop(id); return; }
     return tx("readwrite", (store) => store.delete(id));
   };
