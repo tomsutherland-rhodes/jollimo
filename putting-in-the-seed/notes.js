@@ -1,0 +1,274 @@
+// THE NOTE GESTURE, MODELLED ON THE GAME'S: TAP A SENTENCE TO ANCHOR IT, THEN SAY WHAT YOU NOTICE.
+//
+// The game's own words, from its note form: "tap a sentence to anchor it · then name what you notice", with technique tags
+// and a quote ("no sentence anchored — an observation still counts"). This is an independent implementation of that
+// interaction; none of the game's code is copied, and nothing here touches its files.
+//
+// Anchors are SENTENCE word-spans - not paragraphs, which are an inference in this text - and every note is the reader's:
+// stored in this browser, deletable, and exported only on purpose.
+
+(() => {
+  const text = document.querySelector(".text");
+  if (!text) return;
+
+  const unit = text.dataset.unit;
+  const slug = text.dataset.slug;
+  // POETRY IS NOT PROSE WITH LINE BREAKS. Each genre has its own vocabulary, its own question, and its own idea of
+  // what an observation is: a poem is noticed in its lines and turns, a play in its speech and silences.
+  const GENRES = {
+    prose: {
+      question: "What do you notice in this sentence?",
+      tags: ["observation", "imagery", "narration", "character", "structure", "setting"],
+    },
+    poetry: {
+      question: "What do you notice in these lines?",
+      tags: ["line", "enjambment", "rhythm", "rhyme", "sound", "image", "diction", "turn"],
+    },
+    drama: {
+      question: "What do you notice in this exchange?",
+      tags: ["speech", "stage", "irony", "soliloquy", "structure", "character", "pace", "silence"],
+    },
+  };
+  // units.json calls a play a "play"; the engine calls that vocabulary "drama"
+  const RAW = String(text.dataset.genre || "").toLowerCase();
+  const GENRE = RAW === "play" || RAW === "drama" ? "drama" : RAW === "poetry" ? "poetry" : "prose";
+  const TAGS = GENRES[GENRE].tags;
+
+  // ---------- storage ----------
+  const open = () =>
+    new Promise((resolve, reject) => {
+      const request = indexedDB.open("jollimo-notes", 1);
+      request.onupgradeneeded = () => request.result.createObjectStore("notes", { keyPath: "id" });
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  const tx = async (mode, run) => {
+    const db = await open();
+    return new Promise((resolve, reject) => {
+      const request = run(db.transaction("notes", mode).objectStore("notes"));
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  };
+  const allNotes = async () => ((await tx("readonly", (store) => store.getAll())) || []).filter((n) => n.unit === unit);
+  const putNote = (note) => tx("readwrite", (store) => store.put(note));
+  const dropNote = (id) => tx("readwrite", (store) => store.delete(id));
+
+  // ---------- sentences ----------
+  // A sentence is a run of words ending at a terminal mark. The marks are punctuation inside the word itself, so no
+  // separate tokenisation is needed and nothing is invented.
+  // a word's text without its gloss: the annotation is not part of the sentence
+  const plain = (wordElement) => {
+    const clone = wordElement.cloneNode(true);
+    clone.querySelectorAll("rt, rp").forEach((node) => node.remove());
+    return clone.textContent.trim();
+  };
+
+  const words = () => Array.from(text.querySelectorAll(".w"));
+  const sentenceOf = (wordElement) => {
+    const all = words();
+    const index = all.indexOf(wordElement);
+    if (index === -1) return null;
+    let start = index;
+    while (start > 0 && !/[.!?]["'”’)]?$/.test(plain(all[start - 1]))) start -= 1;
+    let end = index;
+    while (end < all.length - 1 && !/[.!?]["'”’)]?$/.test(plain(all[end]))) end += 1;
+    while (end < all.length - 1 && /[.!?]["'”’)]?$/.test(plain(all[end])) && /^["'”’)]/.test(plain(all[end + 1]))) end += 1;
+    return { start, end, from: Number(all[start].dataset.i), to: Number(all[end].dataset.i) };
+  };
+  const quoteOf = (sentence) => {
+    const all = words();
+    return all.slice(sentence.start, sentence.end + 1).map((w) => plain(w)).join(" ").slice(0, 300);
+  };
+
+  // ---------- painting ----------
+  const clear = () => words().forEach((w) => w.classList.remove("hl", "on"));
+  const paint = async (activeId) => {
+    clear();
+    const all = words();
+    for (const note of await allNotes()) {
+      for (const word of all) {
+        const i = Number(word.dataset.i);
+        if (i >= note.from && i <= note.to) word.classList.toggle("on", note.id === activeId), word.classList.add("hl");
+      }
+    }
+  };
+
+  // ---------- the editor, inline under the sentence's paragraph ----------
+  let editor = null;
+  let editing = null;
+
+  const closeEditor = () => {
+    editor?.remove();
+    editor = null;
+    editing = null;
+    paint();
+  };
+
+  const openEditor = (sentence, existing) => {
+    closeEditor();
+    editing = existing ?? null;
+    editor = document.createElement("div");
+    editor.className = "notebox";
+
+    const quote = document.createElement("span");
+    quote.className = "q";
+    quote.textContent = existing ? `“${existing.quote}”` : `“${quoteOf(sentence)}”`;
+
+    const area = document.createElement("textarea");
+    area.placeholder = GENRES[GENRE].question;
+    area.maxLength = 240;
+    area.value = existing?.body ?? "";
+
+    const tags = document.createElement("div");
+    tags.className = "tags";
+    let chosen = existing?.tag ?? TAGS[0];
+    for (const tag of TAGS) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `tag${tag === chosen ? " on" : ""}`;
+      button.textContent = tag;
+      button.addEventListener("click", () => {
+        chosen = tag;
+        tags.querySelectorAll(".tag").forEach((el) => el.classList.toggle("on", el === button));
+      });
+      tags.append(button);
+    }
+
+    const row = document.createElement("div");
+    row.className = "row";
+    const save = document.createElement("button");
+    save.type = "button";
+    save.className = "act";
+    save.textContent = existing ? "Save" : "Keep it";
+    save.addEventListener("click", async () => {
+      const body = area.value.trim();
+      if (!body) return;
+      const anchor = existing ?? sentence;
+      await putNote({
+        id: existing?.id ?? `${unit}:${anchor.from}-${anchor.to}:${Date.now()}`,
+        unit,
+        slug,
+        from: anchor.from,
+        to: anchor.to,
+        quote: existing?.quote ?? quoteOf(sentence),
+        body,
+        tag: chosen,
+        created: existing?.created ?? new Date().toISOString(),
+      });
+      closeEditor();
+      await paint();
+      await render();
+    });
+
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "ghost";
+    cancel.textContent = "cancel";
+    cancel.addEventListener("click", closeEditor);
+
+    row.append(save, cancel);
+
+    if (existing) {
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "ghost";
+      del.textContent = "delete";
+      del.addEventListener("click", async () => {
+        await dropNote(existing.id);
+        closeEditor();
+        await paint();
+        await render();
+      });
+      row.append(del);
+    }
+
+    editor.append(quote, area, tags, row);
+
+    // inline: immediately after the paragraph the sentence lives in, so the note sits where it was made
+    const paragraph = words()[sentence.start]?.closest("p") ?? text;
+    paragraph.after(editor);
+    area.focus();
+    paint(existing?.id);
+  };
+
+  // ---------- tap a sentence ----------
+  text.addEventListener("click", async (event) => {
+    const word = event.target.closest(".w");
+    if (!word) return;
+    const existingHit = (await allNotes()).find((note) => {
+      const i = Number(word.dataset.i);
+      return i >= note.from && i <= note.to;
+    });
+    if (existingHit) {
+      const all = words();
+      const start = all.findIndex((w) => Number(w.dataset.i) === existingHit.from);
+      const end = all.findIndex((w) => Number(w.dataset.i) === existingHit.to);
+      openEditor({ start: start === -1 ? 0 : start, end: end === -1 ? 0 : end, from: existingHit.from, to: existingHit.to }, existingHit);
+      return;
+    }
+    const sentence = sentenceOf(word);
+    if (!sentence) return;
+    openEditor(sentence, null);
+  });
+
+  // ---------- the margin list ----------
+  const list = document.querySelector("[data-list]");
+  const empty = document.querySelector("[data-empty]");
+  const render = async () => {
+    const notes = (await allNotes()).sort((a, b) => a.from - b.from);
+    list.innerHTML = "";
+    for (const note of notes) {
+      const item = document.createElement("li");
+      const quote = document.createElement("span");
+      quote.className = "q";
+      quote.textContent = `“${note.quote}”`;
+      const body = document.createElement("span");
+      body.textContent = note.body;
+      const tag = document.createElement("span");
+      tag.className = "tagline";
+      tag.textContent = note.tag ?? "observation";
+      item.append(quote, body, tag);
+      item.style.cursor = "pointer";
+      item.addEventListener("click", async () => {
+        const all = words();
+        const start = all.findIndex((w) => Number(w.dataset.i) === note.from);
+        const end = all.findIndex((w) => Number(w.dataset.i) === note.to);
+        openEditor({ start: start === -1 ? 0 : start, end: end === -1 ? 0 : end, from: note.from, to: note.to }, note);
+      });
+      list.append(item);
+    }
+    if (empty) empty.hidden = notes.length > 0;
+    await paint();
+  };
+
+  // ---------- export / import ----------
+  document.querySelector("[data-export]")?.addEventListener("click", async () => {
+    const payload = { unit, exported: new Date().toISOString(), notes: await allNotes() };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `${slug}-notes.json`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  });
+
+  const importInput = document.querySelector("[data-import]");
+  document.querySelector("[data-import-button]")?.addEventListener("click", () => importInput?.click());
+  importInput?.addEventListener("change", async () => {
+    const file = importInput.files?.[0];
+    if (!file) return;
+    try {
+      const payload = JSON.parse(await file.text());
+      for (const note of payload.notes || []) await putNote({ ...note, unit });
+    } catch {
+      // a bad file changes nothing
+    }
+    importInput.value = "";
+    await render();
+  });
+
+  render().catch(() => {
+    if (empty) empty.textContent = "Notes need a browser that allows local storage.";
+  });
+})();
