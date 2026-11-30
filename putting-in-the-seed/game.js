@@ -10,7 +10,7 @@
   const unit = text.dataset.unit;
   if (!book || !unit) return;
 
-  const state = { items: [], at: 0, misses: 0, running: false };
+  const state = { items: [], at: 0, misses: 0, running: false, cached: null };
 
   const panel = document.createElement("div");
   panel.className = "game-panel";
@@ -122,22 +122,23 @@
     if (state.running) return;
     state.running = true;
     try {
-      const response = await fetch(itemsUrl(), { credentials: "same-origin" });
-      if (!response.ok) { state.running = false; opener.hidden = false; opener.textContent = "Could not start (" + response.status + ")"; return; }
-      const data = await response.json();
+      let data = state.cached;
+      if (!data) {
+        const response = await fetch(itemsUrl(), { credentials: "same-origin" });
+        if (!response.ok) { state.running = false; opener.hidden = false; opener.textContent = "Could not start (" + response.status + ")"; return; }
+        data = await response.json();
+      }
       if (!data || !Array.isArray(data.items) || data.items.length === 0) { state.running = false; opener.hidden = false; opener.textContent = "No items for this chapter"; return; }
       state.items = data.items.slice().sort((a, b) => a.from - b.from);
       state.at = 0;
       state.misses = 0;
       opener.hidden = true;
+      drawItem(); // the card first; the event is bookkeeping and can travel behind it
       const prompted = new URLSearchParams(location.search).get("p") || "";
-      try {
-        const form = new URLSearchParams();
-        form.set("unit", unit);
-        form.set("promptedBy", prompted);
-        await fetch("/game-start", { method: "POST", body: form, credentials: "same-origin" });
-      } catch (error) { fail("start-event", error); }
-      drawItem();
+      const form = new URLSearchParams();
+      form.set("unit", unit);
+      form.set("promptedBy", prompted);
+      fetch("/game-start", { method: "POST", body: form, credentials: "same-origin" }).catch((error) => fail("start-event", error));
     } catch (error) {
       fail("play", error);
       opener.hidden = false;
@@ -149,6 +150,10 @@
   opener.addEventListener("click", play);
 
   fetch(itemsUrl(), { credentials: "same-origin" })
-    .then((response) => { if (response.ok) opener.hidden = false; })
+    .then(async (response) => {
+      if (!response.ok) return;
+      state.cached = await response.json();
+      opener.hidden = false;
+    })
     .catch((error) => fail("probe", error));
 })();
