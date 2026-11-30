@@ -263,3 +263,4 @@ button.game-open:hover { border-color: var(--candle); color: var(--candle); }
 .notebox button.ghost,
 .notebox .tag { font-size: 11.5px; }
 footer.meta .src, footer.meta small, footer.meta span { font-size: 11px; }
+footer.meta strong { font-size: 11px; }
