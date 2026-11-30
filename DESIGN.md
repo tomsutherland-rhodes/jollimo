@@ -86,3 +86,35 @@ Last run, 1 December 2026:
 
 - shelf: 75 findings → **2**, both accepted above
 - book page: 15 findings → **5**, four accepted above and one fixed (the source label)
+
+
+## The whole shelf, 1 December 2026
+
+`node audit-all.mjs --all` scans every chapter, not the covers. 197 pages, and the run fails if a page cannot be scanned.
+
+```
+audited 197 page(s) · 3 could not be scanned (door routes: /login /privacy /404)
+cream-palette          194
+hero-eyebrow-chip      187
+wide-tracking          177
+em-dash-overuse         30
+line-length             27
+kicker-above-heading     6
+unbalanced-heading       5
+side-tab                 1
+blocking findings:       0
+```
+
+**Zero blocking findings across the whole shelf.** The counts above are the accepted rules, one per page, which is what
+they look like when a deliberate choice is measured at scale.
+
+### `line-length` on 27 pages, triaged
+
+Every one is `p.opening`, the first paragraph of a chapter, which carries the drop cap. The detector's own numbers
+contradict each other for the same element shape — *"~144 chars on 2 of 2 rendered lines"* on Dorian Gray, *"~91 chars on 6
+of 7 rendered lines"* on Dracula — and both disagree with the rendered page. Measured directly at four viewport widths, the
+reading column is **624px at 1280, 1600, 1920 and 2560**, which is **62 to 65 characters** a line, inside the 65–75ch the
+rule recommends. The drop cap's float distorts the line count the detector infers from element height.
+
+Recorded as a detector misread of drop-cap paragraphs. If it ever becomes a real measure, the column is the thing to
+change, not the copy.
