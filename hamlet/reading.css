@@ -92,3 +92,15 @@ p.stanza br { line-height: 1.75; }
 /* the note sits in line, under the words it belongs to */
 span.notebox { display: block; margin: .35em 0 .9em; }
 span.notebox .tags, span.notebox .row { display: flex; gap: .35em; flex-wrap: wrap; align-items: center; }
+
+/* a saved note sits in the text, under the line it belongs to */
+.note-inline {
+  display: block; margin: .25em 0 1.1em; padding: .55em 0 .55em .95em;
+  border-left: 2px solid var(--candle); cursor: pointer;
+  font-family: ui-sans-serif, system-ui, sans-serif; font-size: .82em; line-height: 1.55; max-width: var(--measure);
+}
+.note-inline .q { display: block; font-style: italic; color: var(--ash); margin-bottom: .25em; }
+.note-inline .body { display: block; color: var(--ink); }
+.note-inline .tagline { display: block; margin-top: .3em; letter-spacing: .18em; text-transform: uppercase; font-size: .72em; color: var(--ash); }
+.note-inline:hover { background: rgba(90,70,148,.06); }
+ul[data-list] { display: none; }

@@ -263,9 +263,10 @@
       const all = words();
       const last = all[Math.min(selection.end, all.length - 1)];
       const anchor = last ?? text;
-      const nextNode = anchor.nextSibling;
-      if (nextNode && nextNode.nodeName === "BR") nextNode.after(editor);
-      else anchor.after(editor);
+      const lineEnd = lineEndOf(anchor);
+      const breakNode = lineEnd.nextSibling && lineEnd.nextSibling.nodeName === "BR" ? lineEnd.nextSibling : null;
+      if (breakNode) breakNode.after(editor);
+      else lineEnd.after(editor);
     area.focus();
     paint(existing?.id);
   };
@@ -335,9 +336,10 @@
           openEditor({ start: from === -1 ? 0 : from, end: to === -1 ? 0 : to, from: note.from, to: note.to }, note);
         });
 
-        const nextNode = anchor.nextSibling;
-        if (nextNode && nextNode.nodeName === "BR") nextNode.after(box);
-        else anchor.after(box);
+        const lineEnd = lineEndOf(anchor);
+        const breakNode = lineEnd && lineEnd.nextSibling && lineEnd.nextSibling.nodeName === "BR" ? lineEnd.nextSibling : null;
+        if (breakNode) breakNode.after(box);
+        else lineEnd.after(box);
       }
 
       if (list) list.innerHTML = "";
