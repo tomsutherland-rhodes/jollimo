@@ -144,3 +144,29 @@ ul[data-list] { display: none; }
 /* a poem's stanza keeps its own gap, but tighter than before */
 p.stanza { margin: 0 0 .95em; line-height: 1.5; }
 p.stanza br { line-height: 1.5; }
+/* ---------- setting a play ---------- */
+/* an act or scene heading stands clear of the verse */
+.text[data-genre="play"] p.verse-heading {
+  margin: 1.5em 0 .55em;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: .78em;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+/* a speaker's name sits above the line it introduces, and closer to it than to what came before */
+.text[data-genre="play"] p.speaker {
+  margin: .85em 0 .05em;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: .82em;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+/* a stage direction is an aside: set in italic and pulled in */
+.text[data-genre="play"] p.stage {
+  margin: .25em 0 .45em;
+  font-style: italic;
+  color: var(--muted, #5c5346);
+  padding-left: 1.2em;
+}
