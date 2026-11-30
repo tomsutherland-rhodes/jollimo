@@ -15,6 +15,31 @@
   const slug = text.dataset.slug;
   // POETRY IS NOT PROSE WITH LINE BREAKS. Each genre has its own vocabulary, its own question, and its own idea of
   // what an observation is: a poem is noticed in its lines and turns, a play in its speech and silences.
+
+  // plain-English glosses for the chips: ESL readers should not have to know the term to use it
+  const TAG_GLOSS = {
+    observation: "something you see in the text",
+    imagery: "a picture the words make",
+    narration: "who tells the story",
+    character: "a person in the story",
+    structure: "the order of the text",
+    setting: "where and when it happens",
+    line: "one line of the poem",
+    enjambment: "the sentence goes past the end of the line",
+    rhythm: "the beat of the line",
+    rhyme: "words that end with the same sound",
+    sound: "how the words sound",
+    image: "a picture the words make",
+    diction: "the choice of words",
+    turn: "the place where the poem changes direction",
+    speech: "what one person says",
+    stage: "what happens on the stage",
+    irony: "the opposite of what the words say",
+    soliloquy: "a speech made alone on stage",
+    pace: "how fast the scene moves",
+    silence: "a pause, or no speech",
+  };
+
   const GENRES = {
     prose: {
       question: "What do you notice in this sentence?",
@@ -188,7 +213,7 @@
     const save = document.createElement("button");
     save.type = "button";
     save.className = "act";
-    save.textContent = existing ? "Save" : "Keep it";
+    save.textContent = existing ? "Save note" : "Save note";
     save.addEventListener("click", async () => {
       const body = area.value.trim();
       if (!body) return;
