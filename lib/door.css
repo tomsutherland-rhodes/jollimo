@@ -132,3 +132,6 @@ button.act.danger:hover { background: #6f231f; }
   .small a, nav, form, .danger { display: none !important; }
   .card { border: 1px solid #bbb; }
 }
+
+.doorfoot { margin-top: 44px; padding-top: 14px; border-top: 1px solid var(--line); font-family: ui-sans-serif, system-ui, sans-serif; font-size: 12.5px; }
+.doorfoot a { color: var(--accent); }
