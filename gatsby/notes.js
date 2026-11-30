@@ -67,6 +67,17 @@
   const words = () => Array.from(text.querySelectorAll(".w"));
   // POETRY: the line is the unit. A poem's line break is the poem's punctuation, and terminal punctuation is
   // frequently absent — "Winter Afternoons—" ends a line and no full stop ever arrives.
+  const sentenceOf = (wordElement) => {
+    const all = words();
+    const index = all.indexOf(wordElement);
+    if (index === -1) return null;
+    let first = index;
+    while (first > 0 && !/[.!?]["'”’)]?$/.test(plain(all[first - 1]))) first -= 1;
+    let last = index;
+    while (last < all.length - 1 && !/[.!?]["'”’)]?$/.test(plain(all[last]))) last += 1;
+    return { start: first, end: last, from: Number(all[first].dataset.i), to: Number(all[last].dataset.i) };
+  };
+
   // is there a real line break between this word and the one before it? text nodes are skipped; only a <br> counts
   // is there a real line break between this word and the one before it? whitespace text nodes are skipped.
   const breakBefore = (element) => {
