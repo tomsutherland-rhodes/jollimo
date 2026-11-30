@@ -176,7 +176,7 @@ p.stanza br { line-height: 1.5; }
 body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 h1 { font-size: clamp(34px, 5.6vw, 62px); letter-spacing: -.022em; line-height: 1.02; }
 .kicker { color: var(--brass); letter-spacing: .28em; }
-.dateline { border-top: 1px solid rgba(20,18,14,.14); padding-top: 14px; letter-spacing: .2em; color: var(--ash); }
+.dateline { border-top: 1px solid rgba(20,18,14,.14); padding-top: 14px; letter-spacing: .12em; color: var(--ash); }
 header.top { border-bottom: 1px solid rgba(20,18,14,.12); padding-bottom: 14px; letter-spacing: .18em; font-size: 11px; }
 header.top a { color: var(--muted); }
 header.top a:hover { color: var(--accent); }
