@@ -1,0 +1,173 @@
+[
+  {
+    "slug": "acquainted-with-the-night",
+    "title": "Acquainted with the Night",
+    "author": "Robert Frost",
+    "year": 1928,
+    "chapters": 1,
+    "words": 108,
+    "canonical": "ae996701c5fddb7fafdebce8bfc800441b85b7b449a96cf03779d6b747ada627"
+  },
+  {
+    "slug": "anecdote-of-the-jar",
+    "title": "Anecdote of the Jar",
+    "author": "Wallace Stevens",
+    "year": 1919,
+    "chapters": 1,
+    "words": 71,
+    "canonical": "5a89dda2d65babeb95d09a35211b378e5f16458a1925da4472d06e6848fba7d2"
+  },
+  {
+    "slug": "certain-slant-of-light",
+    "title": "There's a certain Slant of light",
+    "author": "Emily Dickinson",
+    "year": 1891,
+    "chapters": 1,
+    "words": 70,
+    "canonical": "4f202760730049b67794bccc0850e0af6adf5e4e13ba3a191071d36999ed56c4"
+  },
+  {
+    "slug": "dorian-gray",
+    "title": "The Picture of Dorian Gray",
+    "author": "Oscar Wilde",
+    "year": 1890,
+    "chapters": 20,
+    "words": 78484,
+    "canonical": "3d2a690f0241bcbb2754fe8113c714b692c833d99474900c3fdba90b27ed9899"
+  },
+  {
+    "slug": "dracula",
+    "title": "Dracula",
+    "author": "Bram Stoker",
+    "year": 1897,
+    "chapters": 27,
+    "words": 159144,
+    "canonical": "19a7f8ce19daf9654fc28f19099795665d44bb9d9a613ccdcb92ca57a36c6c62"
+  },
+  {
+    "slug": "frankenstein",
+    "title": "Frankenstein; or, The Modern Prometheus",
+    "author": "Mary Shelley",
+    "year": 1818,
+    "chapters": 28,
+    "words": 74906,
+    "canonical": "bca447a1fba95254f9ffe963e6763f805265663ee834226bbb141e6e5da2cbb8"
+  },
+  {
+    "slug": "gatsby",
+    "title": "The Great Gatsby",
+    "author": "F. Scott Fitzgerald",
+    "year": 1925,
+    "chapters": 9,
+    "words": 48064,
+    "canonical": "5db4da538b05295bdd882bf6444babde6e6254a8188ba7de351b40a91a366f0c"
+  },
+  {
+    "slug": "hamlet",
+    "title": "Hamlet",
+    "author": "William Shakespeare",
+    "year": 1603,
+    "chapters": 5,
+    "words": 31847,
+    "canonical": "98f47f6ba80d9e03564bc581aa056300adea8ddf2a325de84cf728b1dbb40254"
+  },
+  {
+    "slug": "jekyll",
+    "title": "The Strange Case of Dr Jekyll and Mr Hyde",
+    "author": "Robert Louis Stevenson",
+    "year": 1886,
+    "chapters": 10,
+    "words": 25556,
+    "canonical": "bb2d1d0ce3ad9ea504e5ea9c66d955c505a9be3c5da580eec6ae748db7d1eb2f"
+  },
+  {
+    "slug": "leaves-of-grass",
+    "title": "Leaves of Grass",
+    "author": "Walt Whitman",
+    "year": 1855,
+    "chapters": 36,
+    "words": 123045,
+    "canonical": "3ddf4ad121f13922e6feb097f4364750cc668908c4bd815cd858e961ed5091ef"
+  },
+  {
+    "slug": "macbeth",
+    "title": "Macbeth",
+    "author": "William Shakespeare",
+    "year": 1606,
+    "chapters": 5,
+    "words": 18191,
+    "canonical": "132f2cf8fdf9c0f625b7d4fb229ceb57650d4999a6fd5b3feb6b8e792049c749"
+  },
+  {
+    "slug": "merchant-of-venice",
+    "title": "The Merchant of Venice",
+    "author": "William Shakespeare",
+    "year": 1600,
+    "chapters": 5,
+    "words": 22171,
+    "canonical": "223e9356380748726091c9f8c064fa2f348edabce8434ceb4db445deee5c8ad7"
+  },
+  {
+    "slug": "midsummer",
+    "title": "A Midsummer Night's Dream",
+    "author": "William Shakespeare",
+    "year": 1600,
+    "chapters": 5,
+    "words": 17122,
+    "canonical": "465e2bc12e2dc54471f926dc680f58be71aab3811da91b8879608a33906708a6"
+  },
+  {
+    "slug": "nothing-gold-can-stay",
+    "title": "Nothing Gold Can Stay",
+    "author": "Robert Frost",
+    "year": 1923,
+    "chapters": 1,
+    "words": 40,
+    "canonical": "b6b4005d328e462d5c5d1a7c226e783ab4b38c4b85caa00f94030d5016ae56b8"
+  },
+  {
+    "slug": "ozymandias",
+    "title": "Ozymandias",
+    "author": "Percy Bysshe Shelley",
+    "year": 1818,
+    "chapters": 1,
+    "words": 114,
+    "canonical": "8cc5044d155f05a5a797c72b9da2ad028f0922a36dffd5d7e0eefd134841b39c"
+  },
+  {
+    "slug": "putting-in-the-seed",
+    "title": "Putting in the Seed",
+    "author": "Robert Frost",
+    "year": 1916,
+    "chapters": 1,
+    "words": 114,
+    "canonical": "91264ec7e3126bdbbcfc1fa1043e5423903f0a12d0b9cf09d7f52c236d9738a6"
+  },
+  {
+    "slug": "romeo-and-juliet",
+    "title": "Romeo and Juliet",
+    "author": "William Shakespeare",
+    "year": 1597,
+    "chapters": 6,
+    "words": 25790,
+    "canonical": "2d8c3699a28284b45a0cd6aa61747153ab7cbba4f24b7957eed6a0114855cbd9"
+  },
+  {
+    "slug": "to-his-coy-mistress",
+    "title": "To His Coy Mistress",
+    "author": "Andrew Marvell",
+    "year": 1681,
+    "chapters": 1,
+    "words": 301,
+    "canonical": "9e6e29836ec4890d1cb0caaa4ae10e549ff8b4c0cc9f7d8728ec971701d88090"
+  },
+  {
+    "slug": "turn-of-the-screw",
+    "title": "The Turn of the Screw",
+    "author": "Henry James",
+    "year": 1898,
+    "chapters": 24,
+    "words": 39447,
+    "canonical": "c8508184b9366b55faff9ce4eb702f255271a3d3837e1c8d1234a4b241b84036"
+  }
+]
