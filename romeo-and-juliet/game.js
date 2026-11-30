@@ -81,7 +81,7 @@
     payload.set("hinted", state.misses >= 2 ? "yes" : "no");
     let result = null;
     try {
-      const response = await fetch("/game/answer", { method: "POST", body: payload, credentials: "same-origin" });
+      const response = await fetch("/game-answer", { method: "POST", body: payload, credentials: "same-origin" });
       if (response.ok) result = await response.json();
     } catch { /* offline: nothing is lost, the attempt is not recorded */ }
     state.misses = result && result.correct ? 0 : state.misses + 1;
@@ -113,7 +113,7 @@
     if (state.running) return;
     let data = null;
     try {
-      const response = await fetch(`/game/items?book=${encodeURIComponent(book)}&unit=${encodeURIComponent(unit)}`, { credentials: "same-origin" });
+      const response = await fetch(`/game-items?book=${encodeURIComponent(book)}&unit=${encodeURIComponent(unit)}`, { credentials: "same-origin" });
       if (response.ok) data = await response.json();
     } catch { return; }
     if (!data || !data.items || !data.items.length) { button.hidden = true; return; }
@@ -128,7 +128,7 @@
       const form = new URLSearchParams();
       form.set("unit", unit);
       form.set("promptedBy", prompted);
-      await fetch("/game/start", { method: "POST", body: form, credentials: "same-origin" });
+      await fetch("/game-start", { method: "POST", body: form, credentials: "same-origin" });
     } catch { /* the session still runs; only the event is missing */ }
     ask();
   };
@@ -136,7 +136,7 @@
   button.addEventListener("click", start);
 
   // only show the button if this chapter has items and the pupil is signed in
-  fetch(`/game/items?book=${encodeURIComponent(book)}&unit=${encodeURIComponent(unit)}`, { credentials: "same-origin" })
+  fetch(`/game-items?book=${encodeURIComponent(book)}&unit=${encodeURIComponent(unit)}`, { credentials: "same-origin" })
     .then((response) => { if (response.ok) button.hidden = false; })
     .catch(() => {});
 })();
