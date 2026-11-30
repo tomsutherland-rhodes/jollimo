@@ -119,3 +119,28 @@ ul[data-list] { display: none; }
   .print-note p { margin: 0 0 1.5mm; }
   .print-note .print-meta { font-size: 8pt; text-transform: uppercase; letter-spacing: .12em; }
 }
+
+/* ---------- verse and plays: a line is a line, not a paragraph ---------- */
+/* In a play, each source line arrives as its own <p>. Prose margins and a first-line indent turn that into a staircase
+   with a gap between every line. A line gets a tight leading, no indent, and only a small gap between speeches. */
+.text[data-genre="play"] p,
+.text[data-genre="poetry"] p {
+  margin: 0 0 .12em;
+  text-indent: 0;
+  line-height: 1.42;
+  text-align: left;
+  hyphens: none;
+}
+.text[data-genre="play"] p + p,
+.text[data-genre="poetry"] p + p { text-indent: 0; }
+
+/* a stage direction or a scene heading may breathe a little more than a spoken line */
+.text[data-genre="play"] p:empty { margin: 0; }
+
+/* no drop cap in a play: "Act I" is a heading, not a paragraph opening */
+.text[data-genre="play"] p.opening::first-letter {
+  float: none; font-size: inherit; line-height: inherit; padding: 0; color: inherit; font-weight: inherit;
+}
+/* a poem's stanza keeps its own gap, but tighter than before */
+p.stanza { margin: 0 0 .95em; line-height: 1.5; }
+p.stanza br { line-height: 1.5; }
