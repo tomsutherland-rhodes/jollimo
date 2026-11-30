@@ -87,7 +87,7 @@
     while (first > 0 && !breakBefore(all[first])) first -= 1;
     let last = index;
     while (last < all.length - 1 && !breakBefore(all[last + 1])) last += 1;
-    return { start: first, end: last };
+    return all.slice(first, last + 1);
   };
 
   // DRAMA: the speech is the unit — everything from a speaker's name to the next one.
@@ -100,7 +100,7 @@
     while (start > 0 && !isSpeaker(all[start])) start -= 1;
     let end = index;
     while (end < all.length - 1 && !isSpeaker(all[end + 1])) end += 1;
-    return { start, end };
+    return all.slice(start, end + 1);
   };
 
   const unitOf = (wordElement) => (GENRE === "poetry" ? lineOf(wordElement) : GENRE === "drama" ? speechOf(wordElement) : sentenceOf(wordElement));
