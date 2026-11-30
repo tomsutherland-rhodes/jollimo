@@ -153,22 +153,22 @@
     paint();
   };
 
-  const openEditor = (sentence, existing) => {
+  const openEditor = (unit, existing) => {
     closeEditor();
     editing = existing ?? null;
-    editor = document.createElement("div");
+    editor = document.createElement("span");
     editor.className = "notebox";
 
     const quote = document.createElement("span");
     quote.className = "q";
-    quote.textContent = existing ? `“${existing.quote}”` : `“${quoteOf(sentence)}”`;
+    quote.textContent = existing ? `“${existing.quote}”` : `“${quoteOf(unit)}”`;
 
     const area = document.createElement("textarea");
     area.placeholder = GENRES[GENRE].question;
     area.maxLength = 240;
     area.value = existing?.body ?? "";
 
-    const tags = document.createElement("div");
+    const tags = document.createElement("span");
     tags.className = "tags";
     let chosen = existing?.tag ?? TAGS[0];
     for (const tag of TAGS) {
@@ -183,7 +183,7 @@
       tags.append(button);
     }
 
-    const row = document.createElement("div");
+    const row = document.createElement("span");
     row.className = "row";
     const save = document.createElement("button");
     save.type = "button";
@@ -233,9 +233,14 @@
 
     editor.append(quote, area, tags, row);
 
-    // inline: immediately after the paragraph the sentence lives in, so the note sits where it was made
-    const paragraph = words()[sentence.start]?.closest("p") ?? text;
-    paragraph.after(editor);
+      // IN LINE: directly under the words that were tapped. If the selection ends at a line break, it sits after that
+      // break, so the note belongs to the line it was made on and does not push the line's own words apart.
+      const all = words();
+      const last = all[Math.min(unit.end, all.length - 1)];
+      const anchor = last ?? text;
+      const nextNode = anchor.nextSibling;
+      if (nextNode && nextNode.nodeName === "BR") nextNode.after(editor);
+      else anchor.after(editor);
     area.focus();
     paint(existing?.id);
   };

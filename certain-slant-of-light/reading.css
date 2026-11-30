@@ -91,3 +91,7 @@ ol.toc .w3 { font-family:ui-sans-serif,system-ui,sans-serif; font-size:11px; col
 /* verse: a line is a line */
 p.stanza { margin: 0 0 1.4em; line-height: 1.75; text-align: left; hyphens: none; }
 p.stanza br { line-height: 1.75; }
+
+/* the note sits in line, under the words it belongs to */
+span.notebox { display: block; margin: .35em 0 .9em; }
+span.notebox .tags, span.notebox .row { display: flex; gap: .35em; flex-wrap: wrap; align-items: center; }
