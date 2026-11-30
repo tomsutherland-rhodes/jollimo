@@ -277,7 +277,7 @@
       </svg>
       <span class="word">jollimo<span class="dot">.</span></span>
     </a>
-    <p class="k">free public-domain books &nbsp;·&nbsp; <a href="/login" style="color:inherit;text-decoration:underline">sign in</a></p>
+    <p class="k">free public-domain books &nbsp;·&nbsp; <span id="masthead-session"><a href="/login" style="color:inherit;text-decoration:underline">sign in</a></span></p>
   </header>
 
 <!-- SHELF:START -->
@@ -502,5 +502,19 @@
     }
   }
 </script>
-</body>
+<script>
+  // the shelf is a static file, so it asks the door who is here and corrects itself
+  if (window.fetch) {
+    fetch("/me", { credentials: "same-origin" }).then(function (r) {
+      if (!r.ok) return;
+      return r.json();
+    }).then(function (me) {
+      if (!me || !me.ok) return;
+      var host = document.getElementById("masthead-session");
+      if (!host) return;
+      if (me.role === "teacher") { host.innerHTML = '<a href="/console" style="color:inherit;text-decoration:underline">your console</a>'; return; }
+      host.innerHTML = '<a href="/profile" style="color:inherit;text-decoration:underline">your reading</a>';
+    }).catch(function () {});
+  }
+</script></body>
 </html>
