@@ -3,7 +3,7 @@
 @font-face { font-family: "Space Grotesk"; src: url("/fonts/space-grotesk-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 
 :root {
-  --paper: #f3ecdc;
+  --paper: #f4ecdc;
   --ink: #1b1916;
   --muted: #5f5a51;
   --line: #e3dccd;
@@ -135,3 +135,28 @@ button.act.danger:hover { background: #6f231f; }
 
 .doorfoot { margin-top: 44px; padding-top: 14px; border-top: 1px solid var(--line); font-family: ui-sans-serif, system-ui, sans-serif; font-size: 12.5px; }
 .doorfoot a { color: var(--accent); }
+
+/* PREMIUM-SKIN — the door */
+:root { --brass: #a87f42; --paper-2: #faf5ea; }
+body { -webkit-font-smoothing: antialiased; }
+.sheet { max-width: 700px; padding: 56px 28px 120px; }
+.head h1 { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-weight: 400; letter-spacing: -.02em; }
+.k { color: var(--brass); letter-spacing: .3em; }
+.card { background: var(--paper-2); border: 1px solid rgba(20,18,14,.12); border-radius: 4px; box-shadow: 0 1px 0 rgba(255,255,255,.6) inset; }
+.form label input, .form label textarea, .form input {
+  border: 1px solid rgba(20,18,14,.18); border-radius: 3px; padding: 12px 13px;
+  box-shadow: 0 1px 0 rgba(255,255,255,.6) inset;
+  transition: border-color 160ms, box-shadow 160ms;
+}
+.form label input:focus, .form label textarea:focus, .form input:focus {
+  outline: none; border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(75,58,134,.14);
+}
+button.act { border-radius: 3px; letter-spacing: .16em; padding: 12px 20px; transition: background 160ms, transform 120ms; }
+button.act:active { transform: translateY(1px); }
+button.ghost { letter-spacing: .12em; }
+table.grid th { letter-spacing: .18em; font-size: 10px; color: var(--brass); border-bottom: 1px solid rgba(20,18,14,.14); }
+table.grid td { border-bottom: 1px solid rgba(20,18,14,.08); }
+.pill { letter-spacing: .14em; font-size: 10.5px; text-transform: uppercase; border-radius: 3px; }
+blockquote.note { border-left: 2px solid var(--brass); }
+.doorfoot { border-top: 1px solid rgba(20,18,14,.12); }
