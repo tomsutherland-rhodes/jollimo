@@ -239,8 +239,14 @@
   let editing = null;
 
   const closeEditor = () => {
-    editor?.remove();
-    editor = null;
+      const sheet = document.querySelector(".note-sheet");
+      if (sheet) {
+        sheet.classList.remove("up");
+        const doomed = sheet;
+        setTimeout(() => doomed.remove(), 200);
+      }
+      if (editor) editor.remove();
+      editor = null;
     editing = null;
     paint();
   };
@@ -338,10 +344,12 @@
       const all = words();
       const last = all[Math.min(selection.end, all.length - 1)];
       const anchor = last ?? text;
-      const lineEnd = lineEndOf(anchor);
-      const breakNode = lineEnd.nextSibling && lineEnd.nextSibling.nodeName === "BR" ? lineEnd.nextSibling : null;
-      if (breakNode) breakNode.after(editor);
-      else lineEnd.after(editor);
+        // the editor is a sheet at the foot of the window: the poem keeps its line breaks
+        const sheet = document.createElement("div");
+        sheet.className = "note-sheet";
+        sheet.appendChild(editor);
+        document.body.appendChild(sheet);
+        requestAnimationFrame(() => sheet.classList.add("up"));
     area.focus();
     paint(existing?.id);
   };
@@ -379,7 +387,15 @@
       window.__jollimoNotesSeen = notes.length;
 
       // clear anything placed before, then put every note back where it belongs: in the text
-      text.querySelectorAll(".note-inline").forEach((el) => el.remove());
+        text.querySelectorAll(".note-mark").forEach((el) => el.remove());
+        document.querySelectorAll(".margin-note").forEach((el) => el.remove());
+        let margin = document.querySelector(".note-margin");
+        if (!margin) {
+          margin = document.createElement("div");
+          margin.className = "note-margin";
+          document.body.appendChild(margin);
+        }
+        margin.innerHTML = "";
       const all = words();
 
       for (const note of notes) {
@@ -412,10 +428,30 @@
           openEditor({ start: from === -1 ? 0 : from, end: to === -1 ? 0 : to, from: note.from, to: note.to }, note);
         });
 
-        const lineEnd = lineEndOf(anchor);
-        const breakNode = lineEnd && lineEnd.nextSibling && lineEnd.nextSibling.nodeName === "BR" ? lineEnd.nextSibling : null;
-        if (breakNode) breakNode.after(box);
-        else lineEnd.after(box);
+          const mark = document.createElement("sup");
+          mark.className = "note-mark";
+          mark.textContent = String(notes.indexOf(note) + 1);
+          mark.title = "Your note on this line";
+          mark.addEventListener("click", (event) => {
+            event.stopPropagation();
+            beginEdit(note);
+          });
+          anchor.after(mark);
+
+          const aside = document.createElement("aside");
+          aside.className = "margin-note";
+          aside.dataset.noteId = note.id;
+          aside.append(quote.cloneNode(true), body.cloneNode(true), tag.cloneNode(true));
+          aside.title = "Tap to edit this note";
+          aside.addEventListener("click", () => beginEdit(note));
+          margin.append(aside);
+
+          const place = () => {
+            const rect = anchor.getBoundingClientRect();
+            aside.style.top = Math.max(0, rect.top + window.scrollY) + "px";
+          };
+          requestAnimationFrame(() => requestAnimationFrame(place));
+          window.addEventListener("resize", place, { passive: true });
       }
 
       if (list) list.innerHTML = "";
@@ -423,6 +459,13 @@
       await paint();
     };
 
+
+    const beginEdit = (note) => {
+      const all = words();
+      const from = all.findIndex((word) => Number(word.dataset.i) === note.from);
+      const to = all.findIndex((word) => Number(word.dataset.i) === note.to);
+      openEditor({ start: from === -1 ? 0 : from, end: to === -1 ? 0 : to, from: note.from, to: note.to }, note);
+    };
 
   // ---------- export as a printable sheet (Save as PDF) ----------
   const printSheet = async () => {
