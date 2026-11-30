@@ -13,26 +13,7 @@
 
   const unit = text.dataset.unit;
   const slug = text.dataset.slug;
-  // POETRY IS NOT PROSE WITH LINE BREAKS. Each genre has its own vocabulary, its own question, and its own idea of
-  // what an observation is: a poem is noticed in its lines and turns, a play in its speech and silences.
-  const GENRES = {
-    prose: {
-      question: "What do you notice in this sentence?",
-      tags: ["observation", "imagery", "narration", "character", "structure", "setting"],
-    },
-    poetry: {
-      question: "What do you notice in these lines?",
-      tags: ["line", "enjambment", "rhythm", "rhyme", "sound", "image", "diction", "turn"],
-    },
-    drama: {
-      question: "What do you notice in this exchange?",
-      tags: ["speech", "stage", "irony", "soliloquy", "structure", "character", "pace", "silence"],
-    },
-  };
-  // units.json calls a play a "play"; the engine calls that vocabulary "drama"
-  const RAW = String(text.dataset.genre || "").toLowerCase();
-  const GENRE = RAW === "play" || RAW === "drama" ? "drama" : RAW === "poetry" ? "poetry" : "prose";
-  const TAGS = GENRES[GENRE].tags;
+  const TAGS = ["observation", "imagery", "narration", "character", "structure", "setting"];
 
   // ---------- storage ----------
   const open = () =>
@@ -116,7 +97,7 @@
     quote.textContent = existing ? `“${existing.quote}”` : `“${quoteOf(sentence)}”`;
 
     const area = document.createElement("textarea");
-    area.placeholder = GENRES[GENRE].question;
+    area.placeholder = "What do you notice in this sentence?";
     area.maxLength = 240;
     area.value = existing?.body ?? "";
 
