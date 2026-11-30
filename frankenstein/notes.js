@@ -1,4 +1,4 @@
-// THE NOTE GESTURE, MODELLED ON THE GAME'S: TAP A SENTENCE TO ANCHOR IT, THEN SAY WHAT YOU NOTICE.
+﻿// THE NOTE GESTURE, MODELLED ON THE GAME'S: TAP A SENTENCE TO ANCHOR IT, THEN SAY WHAT YOU NOTICE.
 //
 // The game's own words, from its note form: "tap a sentence to anchor it · then name what you notice", with technique tags
 // and a quote ("no sentence anchored — an observation still counts"). This is an independent implementation of that
@@ -12,9 +12,76 @@
   if (!text) return;
 
   const unit = text.dataset.unit;
-  const slug = text.dataset.slug;
+  const slug = text.dataset.book || text.dataset.slug; // data-slug is the page file, data-book is the book
+  const chapter = text.dataset.chapter || "1";
+
+  // SIGNED IN? Then notes live on the door and follow the reader to any device. Signed out, they stay in this browser.
+  const API = {
+    server: false,
+    async detect() {
+      try {
+        const response = await fetch("/me", { credentials: "same-origin" });
+        const body = await response.json();
+        this.server = response.ok && body.role === "pupil";
+      } catch {
+        this.server = false;
+      }
+      return this.server;
+    },
+    async list() {
+      if (!this.server) return [];
+      const query = `/notes?book=${encodeURIComponent(slug)}&chapter=${encodeURIComponent(chapter)}&unit=${encodeURIComponent(unit)}`;
+      const response = await fetch(query, { credentials: "same-origin" });
+      if (!response.ok) return [];
+      const body = await response.json();
+      return body.notes || [];
+    },
+    async put(note) {
+      if (!this.server) return;
+      const form = new URLSearchParams();
+      form.set("book", slug);
+      form.set("chapter", chapter);
+      form.set("unit", unit);
+      form.set("from", String(note.from));
+      form.set("to", String(note.to));
+      form.set("quote", note.quote || "");
+      form.set("body", note.body || "");
+      form.set("tag", note.tag || "observation");
+      form.set("shared", note.shared ? "yes" : "no");
+      await fetch("/note", { method: "POST", body: form, credentials: "same-origin" });
+    },
+    async drop(id) {
+      if (!this.server) return;
+      await fetch(`/note?id=${encodeURIComponent(id)}`, { method: "DELETE", credentials: "same-origin" });
+    },
+  };
   // POETRY IS NOT PROSE WITH LINE BREAKS. Each genre has its own vocabulary, its own question, and its own idea of
   // what an observation is: a poem is noticed in its lines and turns, a play in its speech and silences.
+
+  // plain-English glosses for the chips: ESL readers should not have to know the term to use it
+  const TAG_GLOSS = {
+    observation: "something you see in the text",
+    imagery: "a picture the words make",
+    narration: "who tells the story",
+    character: "a person in the story",
+    structure: "the order of the text",
+    setting: "where and when it happens",
+    line: "one line of the poem",
+    enjambment: "the sentence goes past the end of the line",
+    rhythm: "the beat of the line",
+    rhyme: "words that end with the same sound",
+    sound: "how the words sound",
+    image: "a picture the words make",
+    diction: "the choice of words",
+    turn: "the place where the poem changes direction",
+    speech: "what one person says",
+    stage: "what happens on the stage",
+    irony: "the opposite of what the words say",
+    soliloquy: "a speech made alone on stage",
+    pace: "how fast the scene moves",
+    silence: "a pause, or no speech",
+  };
+
   const GENRES = {
     prose: {
       question: "What do you notice in this sentence?",
@@ -35,6 +102,8 @@
   const TAGS = GENRES[GENRE].tags;
 
   // ---------- storage ----------
+  const ready = API.detect();
+  ready.then(() => { window.__jollimoServer = API.server; }).catch(() => {});
   const open = () =>
     new Promise((resolve, reject) => {
       const request = indexedDB.open("jollimo-notes", 1);
@@ -50,9 +119,21 @@
       request.onerror = () => reject(request.error);
     });
   };
-  const allNotes = async () => ((await tx("readonly", (store) => store.getAll())) || []).filter((n) => n.unit === unit);
-  const putNote = (note) => tx("readwrite", (store) => store.put(note));
-  const dropNote = (id) => tx("readwrite", (store) => store.delete(id));
+  const allNotes = async () => {
+    await ready;
+    if (API.server) return API.list();
+    return ((await tx("readonly", (store) => store.getAll())) || []).filter((n) => n.unit === unit);
+  };
+  const putNote = async (note) => {
+    await ready;
+    if (API.server) { await API.put(note); return; }
+    return tx("readwrite", (store) => store.put(note));
+  };
+  const dropNote = async (id) => {
+    await ready;
+    if (API.server) { await API.drop(id); return; }
+    return tx("readwrite", (store) => store.delete(id));
+  };
 
   // ---------- sentences ----------
   // A sentence is a run of words ending at a terminal mark. The marks are punctuation inside the word itself, so no
@@ -65,20 +146,77 @@
   };
 
   const words = () => Array.from(text.querySelectorAll(".w"));
+  // POETRY: the line is the unit. A poem's line break is the poem's punctuation, and terminal punctuation is
+  // frequently absent — "Winter Afternoons—" ends a line and no full stop ever arrives.
   const sentenceOf = (wordElement) => {
     const all = words();
     const index = all.indexOf(wordElement);
     if (index === -1) return null;
-    let start = index;
-    while (start > 0 && !/[.!?]["'”’)]?$/.test(plain(all[start - 1]))) start -= 1;
-    let end = index;
-    while (end < all.length - 1 && !/[.!?]["'”’)]?$/.test(plain(all[end]))) end += 1;
-    while (end < all.length - 1 && /[.!?]["'”’)]?$/.test(plain(all[end])) && /^["'”’)]/.test(plain(all[end + 1]))) end += 1;
-    return { start, end, from: Number(all[start].dataset.i), to: Number(all[end].dataset.i) };
+    let first = index;
+    while (first > 0 && !/[.!?]["'”’)]?$/.test(plain(all[first - 1]))) first -= 1;
+    let last = index;
+    while (last < all.length - 1 && !/[.!?]["'”’)]?$/.test(plain(all[last]))) last += 1;
+    return { start: first, end: last, from: Number(all[first].dataset.i), to: Number(all[last].dataset.i) };
   };
-  const quoteOf = (sentence) => {
+
+  // is there a real line break between this word and the one before it? text nodes are skipped; only a <br> counts
+  // is there a real line break between this word and the one before it? whitespace text nodes are skipped.
+  const breakBefore = (element) => {
+    let node = element.previousSibling;
+    while (node) {
+      if (node.nodeType === 3) { node = node.previousSibling; continue; }
+      if (node.nodeName === "BR") return true;
+      if (node.nodeType === 1) return false;
+      node = node.previousSibling;
+    }
+    return false;
+  };
+  // the last word of the line this word is on — where a note about that line belongs
+  const lineEndOf = (wordElement) => {
     const all = words();
-    return all.slice(sentence.start, sentence.end + 1).map((w) => plain(w)).join(" ").slice(0, 300);
+    const index = all.indexOf(wordElement);
+    if (index === -1) return wordElement;
+    let last = index;
+    while (last < all.length - 1 && !breakBefore(all[last + 1])) last += 1;
+    return all[last];
+  };
+
+  const lineOf = (wordElement) => {
+    const all = words();
+    const index = all.indexOf(wordElement);
+    if (index === -1) return null;
+    let first = index;
+    while (first > 0 && !breakBefore(all[first])) first -= 1;
+    let last = index;
+    while (last < all.length - 1 && !breakBefore(all[last + 1])) last += 1;
+    return { start: first, end: last, from: Number(all[first].dataset.i), to: Number(all[last].dataset.i) };
+  };
+
+  const isSpeaker = (element) => {
+    const text = (element.textContent || "").trim();
+    return /^[A-Z][A-Z .'-]{2,}$/.test(text) && text.split(/\s+/).length <= 3;
+  };
+
+  const speechOf = (wordElement) => {
+    const all = words();
+    const index = all.indexOf(wordElement);
+    if (index === -1) return null;
+    let first = index;
+    while (first > 0 && !isSpeaker(all[first])) first -= 1;
+    let last = index;
+    while (last < all.length - 1 && !isSpeaker(all[last + 1])) last += 1;
+    // no speaker label anywhere in range: a prologue or a scene heading. The sentence is the honest unit there.
+    if (!isSpeaker(all[first])) return sentenceOf(wordElement);
+    return { start: first, end: last, from: Number(all[first].dataset.i), to: Number(all[last].dataset.i) };
+  };
+
+  const unitOf = (wordElement) =>
+    GENRE === "poetry" ? lineOf(wordElement) : GENRE === "drama" ? speechOf(wordElement) : sentenceOf(wordElement);
+
+  const quoteOf = (unit) => {
+    const all = words();
+    if (!unit) return "";
+    return all.slice(unit.start, unit.end + 1).map((w) => plain(w)).join(" ").slice(0, 300);
   };
 
   // ---------- painting ----------
@@ -105,22 +243,22 @@
     paint();
   };
 
-  const openEditor = (sentence, existing) => {
+  const openEditor = (selection, existing) => {
     closeEditor();
     editing = existing ?? null;
-    editor = document.createElement("div");
+    editor = document.createElement("span");
     editor.className = "notebox";
 
     const quote = document.createElement("span");
     quote.className = "q";
-    quote.textContent = existing ? `“${existing.quote}”` : `“${quoteOf(sentence)}”`;
+    quote.textContent = existing ? `“${existing.quote}”` : `“${quoteOf(selection)}”`;
 
     const area = document.createElement("textarea");
     area.placeholder = GENRES[GENRE].question;
     area.maxLength = 240;
     area.value = existing?.body ?? "";
 
-    const tags = document.createElement("div");
+    const tags = document.createElement("span");
     tags.className = "tags";
     let chosen = existing?.tag ?? TAGS[0];
     for (const tag of TAGS) {
@@ -135,25 +273,26 @@
       tags.append(button);
     }
 
-    const row = document.createElement("div");
+    const row = document.createElement("span");
     row.className = "row";
     const save = document.createElement("button");
     save.type = "button";
     save.className = "act";
-    save.textContent = existing ? "Save" : "Keep it";
+    save.textContent = existing ? "Save note" : "Save note";
     save.addEventListener("click", async () => {
       const body = area.value.trim();
       if (!body) return;
-      const anchor = existing ?? sentence;
+      const anchor = existing ?? selection;
       await putNote({
         id: existing?.id ?? `${unit}:${anchor.from}-${anchor.to}:${Date.now()}`,
         unit,
         slug,
         from: anchor.from,
         to: anchor.to,
-        quote: existing?.quote ?? quoteOf(sentence),
+        quote: existing?.quote ?? quoteOf(selection),
         body,
         tag: chosen,
+        shared: Boolean(editor.querySelector("[data-share]") && editor.querySelector("[data-share]").checked),
         created: existing?.created ?? new Date().toISOString(),
       });
       closeEditor();
@@ -183,67 +322,142 @@
       row.append(del);
     }
 
-    editor.append(quote, area, tags, row);
+      const shareLabel = document.createElement("label");
+      shareLabel.className = "check";
+      const shareBox = document.createElement("input");
+      shareBox.type = "checkbox";
+      shareBox.dataset.share = "yes";
+      shareBox.checked = Boolean(existing && existing.shared);
+      shareLabel.append(shareBox, document.createTextNode(" share with the class"));
+      editor.append(quote, area, tags, shareLabel, row);
 
-    // inline: immediately after the paragraph the sentence lives in, so the note sits where it was made
-    const paragraph = words()[sentence.start]?.closest("p") ?? text;
-    paragraph.after(editor);
+      // IN LINE: directly under the words that were tapped. If the selection ends at a line break, it sits after that
+      // break, so the note belongs to the line it was made on and does not push the line's own words apart.
+      const all = words();
+      const last = all[Math.min(selection.end, all.length - 1)];
+      const anchor = last ?? text;
+      const lineEnd = lineEndOf(anchor);
+      const breakNode = lineEnd.nextSibling && lineEnd.nextSibling.nodeName === "BR" ? lineEnd.nextSibling : null;
+      if (breakNode) breakNode.after(editor);
+      else lineEnd.after(editor);
     area.focus();
     paint(existing?.id);
   };
 
   // ---------- tap a sentence ----------
-  text.addEventListener("click", async (event) => {
-    const word = event.target.closest(".w");
-    if (!word) return;
-    const existingHit = (await allNotes()).find((note) => {
-      const i = Number(word.dataset.i);
-      return i >= note.from && i <= note.to;
+    text.addEventListener("click", async (event) => {
+      try {
+        const word = event.target.closest(".w");
+        if (!word) return;
+        const existingHit = (await allNotes()).find((note) => {
+          const i = Number(word.dataset.i);
+          return i >= note.from && i <= note.to;
+        });
+        if (existingHit) {
+          const all = words();
+          const from = all.findIndex((w) => Number(w.dataset.i) === existingHit.from);
+          const to = all.findIndex((w) => Number(w.dataset.i) === existingHit.to);
+          openEditor({ start: from === -1 ? 0 : from, end: to === -1 ? 0 : to, from: existingHit.from, to: existingHit.to }, existingHit);
+          return;
+        }
+        const unit = unitOf(word);
+        if (!unit) return;
+        openEditor(unit, null);
+      } catch (error) {
+        // a silent failure here is what made a tap do nothing on three books; never again
+        console.error("jollimo: could not open the note editor", error);
+      }
     });
-    if (existingHit) {
-      const all = words();
-      const start = all.findIndex((w) => Number(w.dataset.i) === existingHit.from);
-      const end = all.findIndex((w) => Number(w.dataset.i) === existingHit.to);
-      openEditor({ start: start === -1 ? 0 : start, end: end === -1 ? 0 : end, from: existingHit.from, to: existingHit.to }, existingHit);
-      return;
-    }
-    const sentence = sentenceOf(word);
-    if (!sentence) return;
-    openEditor(sentence, null);
-  });
 
   // ---------- the margin list ----------
   const list = document.querySelector("[data-list]");
   const empty = document.querySelector("[data-empty]");
-  const render = async () => {
+    const render = async () => {
+      const notes = (await allNotes()).sort((a, b) => a.from - b.from);
+      window.__jollimoNotesSeen = notes.length;
+
+      // clear anything placed before, then put every note back where it belongs: in the text
+      text.querySelectorAll(".note-inline").forEach((el) => el.remove());
+      const all = words();
+
+      for (const note of notes) {
+        const lastAt = all.findIndex((word) => Number(word.dataset.i) === note.to);
+        const anchor = all[lastAt === -1 ? all.length - 1 : lastAt];
+        if (!anchor) continue;
+
+        const box = document.createElement("span");
+        box.className = "note-inline";
+        box.dataset.noteId = note.id;
+
+        const quote = document.createElement("span");
+        quote.className = "q";
+        quote.textContent = note.quote ? `“${note.quote}”` : "";
+
+        const body = document.createElement("span");
+        body.className = "body";
+        body.textContent = note.body;
+
+        const tag = document.createElement("span");
+        tag.className = "tagline";
+        tag.textContent = note.tag ?? "observation";
+
+        box.append(quote, body, tag);
+        box.title = "Tap to edit this note";
+        box.addEventListener("click", (event) => {
+          event.stopPropagation();
+          const from = all.findIndex((word) => Number(word.dataset.i) === note.from);
+          const to = all.findIndex((word) => Number(word.dataset.i) === note.to);
+          openEditor({ start: from === -1 ? 0 : from, end: to === -1 ? 0 : to, from: note.from, to: note.to }, note);
+        });
+
+        const lineEnd = lineEndOf(anchor);
+        const breakNode = lineEnd && lineEnd.nextSibling && lineEnd.nextSibling.nodeName === "BR" ? lineEnd.nextSibling : null;
+        if (breakNode) breakNode.after(box);
+        else lineEnd.after(box);
+      }
+
+      if (list) list.innerHTML = "";
+      if (empty) empty.hidden = notes.length > 0;
+      await paint();
+    };
+
+
+  // ---------- export as a printable sheet (Save as PDF) ----------
+  const printSheet = async () => {
     const notes = (await allNotes()).sort((a, b) => a.from - b.from);
-    list.innerHTML = "";
-    for (const note of notes) {
-      const item = document.createElement("li");
-      const quote = document.createElement("span");
-      quote.className = "q";
-      quote.textContent = `“${note.quote}”`;
-      const body = document.createElement("span");
-      body.textContent = note.body;
-      const tag = document.createElement("span");
-      tag.className = "tagline";
-      tag.textContent = note.tag ?? "observation";
-      item.append(quote, body, tag);
-      item.style.cursor = "pointer";
-      item.addEventListener("click", async () => {
-        const all = words();
-        const start = all.findIndex((w) => Number(w.dataset.i) === note.from);
-        const end = all.findIndex((w) => Number(w.dataset.i) === note.to);
-        openEditor({ start: start === -1 ? 0 : start, end: end === -1 ? 0 : end, from: note.from, to: note.to }, note);
-      });
-      list.append(item);
-    }
-    if (empty) empty.hidden = notes.length > 0;
-    await paint();
+    const bookTitle = document.title.split("—")[0].trim();
+    const sheet = document.createElement("section");
+    sheet.className = "print-sheet";
+    const rows = notes
+      .map(
+        (note) =>
+          '<article class="print-note">' +
+          (note.quote ? '<p class="print-q">“' + note.quote + '”</p>' : "") +
+          "<p>" + note.body + "</p>" +
+          '<p class="print-meta">' + (note.tag || "observation") + (note.created ? " · " + new Date(note.created).toLocaleDateString("en-GB") : "") + "</p>" +
+          "</article>",
+      )
+      .join("");
+    sheet.innerHTML =
+      '<h1>' + bookTitle + "</h1>" +
+      '<p class="print-meta">' + (notes.length ? notes.length + (notes.length === 1 ? " note" : " notes") : "no notes") + " · " + new Date().toLocaleDateString("en-GB") + "</p>" +
+      (rows || "<p>No notes yet.</p>");
+    document.body.appendChild(sheet);
+    document.body.classList.add("printing");
+    window.print();
+    setTimeout(() => {
+      document.body.classList.remove("printing");
+      sheet.remove();
+    }, 800);
   };
 
+  document.querySelector("[data-export]")?.addEventListener("click", (event) => {
+    event.preventDefault();
+    printSheet().catch(() => {});
+  });
+
   // ---------- export / import ----------
-  document.querySelector("[data-export]")?.addEventListener("click", async () => {
+  document.querySelector("[data-export-json]")?.addEventListener("click", async () => {
     const payload = { unit, exported: new Date().toISOString(), notes: await allNotes() };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const link = document.createElement("a");
@@ -268,7 +482,7 @@
     await render();
   });
 
-  render().catch(() => {
-    if (empty) empty.textContent = "Notes need a browser that allows local storage.";
+  render().catch((error) => {
+    console.error("jollimo: render failed", error);
   });
 })();

@@ -1,17 +1,14 @@
 
 :root {
-  --soot:#0b0a08; --paper:#17140f; --bone:#efe9dc; --ash:#a9a294; --ink:#d8d1c2;
-  --candle:#c69a4e; --oxblood:#8d2f2a; --ice:#7f949b;
+  --soot:#f3ecdc; --paper:#f3ecdc; --bone:#17191b; --ash:#5c5346; --ink:#17191b;
+  --candle:#5a4694; --oxblood:#8d2f2a; --ice:#40586b;
   --measure:33em; --gutter:17em;
 }
 * { box-sizing:border-box; }
 html { background:var(--soot); }
 body {
   margin:0; color:var(--ink);
-  background:
-    radial-gradient(120% 70% at 50% -8%, rgba(198,154,78,.10), transparent 62%),
-    radial-gradient(110% 60% at 50% 118%, rgba(0,0,0,.72), transparent 60%),
-    var(--paper);
+  background: var(--paper);
   font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
   font-size:19.5px; line-height:1.78; -webkit-font-smoothing:antialiased;
 }
@@ -22,11 +19,11 @@ body::before {
 a { color:var(--candle); text-decoration:none; }
 a:hover { text-decoration:underline; text-underline-offset:3px; }
 .frame { max-width:calc(var(--measure) + var(--gutter) + 6em); margin:0 auto; padding:0 3em 7em; display:grid; grid-template-columns:var(--measure) var(--gutter); column-gap:6em; }
-header.top { grid-column:1/-1; display:flex; justify-content:space-between; align-items:baseline; padding:2em 0 1em; border-bottom:1px solid rgba(216,209,194,.12); font-family:ui-sans-serif,system-ui,sans-serif; font-size:11px; letter-spacing:.28em; text-transform:uppercase; color:var(--ash); }
+header.top { grid-column:1/-1; display:flex; justify-content:space-between; align-items:baseline; padding:2em 0 1em; border-bottom:1px solid rgba(23,25,27,.12); font-family:ui-sans-serif,system-ui,sans-serif; font-size:11px; letter-spacing:.28em; text-transform:uppercase; color:var(--ash); }
 .unit { grid-column:1; margin-top:3.2em; }
 .kicker { font-family:ui-sans-serif,system-ui,sans-serif; font-size:10.5px; letter-spacing:.34em; text-transform:uppercase; margin:0 0 1.1em; }
 h1 { font-size:clamp(38px,6.2vw,72px); line-height:1; letter-spacing:-.02em; font-weight:600; margin:0 0 .3em; color:var(--bone); }
-.dateline { font-variant:small-caps; letter-spacing:.14em; color:var(--ash); border-top:1px solid rgba(216,209,194,.12); border-bottom:1px solid rgba(216,209,194,.12); padding:.85em 0; margin:1.5em 0 2.2em; font-size:.8em; }
+.dateline { font-variant:small-caps; letter-spacing:.14em; color:var(--ash); border-top:1px solid rgba(23,25,27,.12); border-bottom:1px solid rgba(23,25,27,.12); padding:.85em 0; margin:1.5em 0 2.2em; font-size:.8em; }
 .text p { margin:0 0 1.05em; text-align:justify; hyphens:auto; text-wrap:pretty; }
 .text p + p { text-indent:1.7em; }
 .text p.opening { text-indent:0; }
@@ -35,17 +32,17 @@ ruby { ruby-position: over; }
 rt { font-family:ui-sans-serif,system-ui,sans-serif; font-size:.46em; color:var(--candle); font-weight:400; letter-spacing:.02em; }
 rp { color:var(--ash); }
 .w { cursor:pointer; border-radius:1px; }
-.w:hover { background:rgba(198,154,78,.07); }
-.w.hl { background:rgba(198,154,78,.16); box-shadow:inset 0 -1px 0 rgba(198,154,78,.55); }
-.w.hl.on { background:rgba(198,154,78,.3); box-shadow:inset 0 -1px 0 var(--candle); }
-.notebox { margin:.2em 0 1.6em; border-left:2px solid var(--candle); padding:.2em 0 .2em 1em; background:rgba(0,0,0,.18); }
+.w:hover { background:rgba(90,70,148,.07); }
+.w.hl { background:rgba(90,70,148,.16); box-shadow:inset 0 -1px 0 rgba(90,70,148,.55); }
+.w.hl.on { background:rgba(90,70,148,.3); box-shadow:inset 0 -1px 0 var(--candle); }
+.notebox { margin:.2em 0 1.6em; border-left:2px solid var(--candle); padding:.2em 0 .2em 1em; background:rgba(23,25,27,.045); }
 .notebox .q { display:block; font-style:italic; color:var(--ash); font-size:.84em; margin-bottom:.5em; }
-.notebox textarea { width:100%; min-height:3.4em; background:rgba(0,0,0,.3); border:1px solid rgba(216,209,194,.2); color:var(--bone); font:inherit; font-size:.86em; padding:.5em; border-radius:2px; resize:vertical; }
+.notebox textarea { width:100%; min-height:3.4em; background:rgba(23,25,27,.05); border:1px solid rgba(23,25,27,.2); color:var(--bone); font:inherit; font-size:.86em; padding:.5em; border-radius:2px; resize:vertical; }
 .notebox .tags { display:flex; gap:.35em; flex-wrap:wrap; margin:.5em 0; }
-.notebox .tag { background:none; border:1px solid rgba(216,209,194,.22); color:var(--ash); font-family:ui-sans-serif,system-ui,sans-serif; font-size:.66em; letter-spacing:.08em; text-transform:uppercase; padding:.3em .55em; cursor:pointer; border-radius:2px; }
-.notebox .tag.on { border-color:var(--candle); color:var(--bone); background:rgba(198,154,78,.12); }
+.notebox .tag { background:none; border:1px solid rgba(23,25,27,.22); color:var(--ash); font-family:ui-sans-serif,system-ui,sans-serif; font-size:.66em; letter-spacing:.08em; text-transform:uppercase; padding:.3em .55em; cursor:pointer; border-radius:2px; }
+.notebox .tag.on { border-color:var(--candle); color:var(--bone); background:rgba(90,70,148,.12); }
 .notebox .row { display:flex; gap:.5em; align-items:center; }
-.notebox button.act { background:rgba(198,154,78,.14); border:1px solid rgba(198,154,78,.5); color:var(--bone); font-family:ui-sans-serif,system-ui,sans-serif; font-size:.72em; letter-spacing:.06em; text-transform:uppercase; padding:.45em .8em; cursor:pointer; border-radius:2px; }
+.notebox button.act { background:rgba(90,70,148,.14); border:1px solid rgba(90,70,148,.5); color:var(--bone); font-family:ui-sans-serif,system-ui,sans-serif; font-size:.72em; letter-spacing:.06em; text-transform:uppercase; padding:.45em .8em; cursor:pointer; border-radius:2px; }
 .notebox button.ghost { background:none; border:0; color:var(--ash); font-size:.72em; text-decoration:underline; cursor:pointer; }
 aside.margin { grid-column:2; margin-top:11.5em; position:sticky; top:2.6em; align-self:start; max-height:80vh; overflow:auto; }
 aside.margin section + section { margin-top:2.2em; }
@@ -58,16 +55,16 @@ aside.margin h2 { font-family:ui-sans-serif,system-ui,sans-serif; font-size:9.5p
 .margins { font-size:.78em; }
 .margins .empty { color:var(--ash); line-height:1.5; margin:0 0 .8em; }
 .margins ul { list-style:none; margin:0 0 .6em; padding:0; }
-.margins li { border-left:2px solid rgba(198,154,78,.45); padding:0 0 0 .8em; margin-bottom:1em; }
+.margins li { border-left:2px solid rgba(90,70,148,.45); padding:0 0 0 .8em; margin-bottom:1em; }
 .margins li .q { display:block; color:var(--ash); font-style:italic; margin-bottom:.3em; }
 .margins li .tagline { display:block; font-family:ui-sans-serif,system-ui,sans-serif; font-size:.72em; letter-spacing:.14em; text-transform:uppercase; color:var(--candle); margin-top:.3em; }
 .margins .row { display:flex; gap:.5em; margin-top:.6em; }
-.margins button.act { background:none; border:1px solid rgba(216,209,194,.22); color:var(--ash); font-family:ui-sans-serif,system-ui,sans-serif; font-size:.7em; padding:.35em .6em; cursor:pointer; border-radius:2px; }
-footer.meta { grid-column:1/-1; margin-top:4.5em; border-top:1px solid rgba(216,209,194,.12); padding-top:1.4em; font-family:ui-sans-serif,system-ui,sans-serif; font-size:12px; color:var(--ash); line-height:1.6; }
+.margins button.act { background:none; border:1px solid rgba(23,25,27,.22); color:var(--ash); font-family:ui-sans-serif,system-ui,sans-serif; font-size:.7em; padding:.35em .6em; cursor:pointer; border-radius:2px; }
+footer.meta { grid-column:1/-1; margin-top:4.5em; border-top:1px solid rgba(23,25,27,.12); padding-top:1.4em; font-family:ui-sans-serif,system-ui,sans-serif; font-size:12px; color:var(--ash); line-height:1.6; }
 footer.meta code { font-size:11px; word-break:break-all; color:var(--ink); }
-nav.pager { grid-column:1; display:flex; justify-content:space-between; gap:1em; margin-top:2.8em; border-top:1px solid rgba(216,209,194,.12); padding-top:1.1em; font-family:ui-sans-serif,system-ui,sans-serif; font-size:12.5px; letter-spacing:.06em; }
+nav.pager { grid-column:1; display:flex; justify-content:space-between; gap:1em; margin-top:2.8em; border-top:1px solid rgba(23,25,27,.12); padding-top:1.1em; font-family:ui-sans-serif,system-ui,sans-serif; font-size:12.5px; letter-spacing:.06em; }
 ol.toc { list-style:none; margin:0; padding:0; }
-ol.toc li { border-bottom:1px solid rgba(216,209,194,.1); }
+ol.toc li { border-bottom:1px solid rgba(23,25,27,.1); }
 ol.toc a { display:flex; justify-content:space-between; gap:1em; align-items:baseline; padding:.75em .1em; color:var(--bone); }
 ol.toc .w3 { font-family:ui-sans-serif,system-ui,sans-serif; font-size:11px; color:var(--ash); }
 [data-voice="arctic"] .kicker { color:var(--ice); }
@@ -86,4 +83,90 @@ ol.toc .w3 { font-family:ui-sans-serif,system-ui,sans-serif; font-size:11px; col
   .unit > *:nth-child(2) { animation-delay:.08s; }
   .unit > *:nth-child(3) { animation-delay:.16s; }
   @keyframes rise { from { opacity:0; transform:translateY(9px); } to { opacity:1; transform:none; } }
+}
+
+/* verse: a line is a line */
+p.stanza { margin: 0 0 1.4em; line-height: 1.75; text-align: left; hyphens: none; }
+p.stanza br { line-height: 1.75; }
+
+/* the note sits in line, under the words it belongs to */
+span.notebox { display: block; margin: .35em 0 .9em; }
+span.notebox .tags, span.notebox .row { display: flex; gap: .35em; flex-wrap: wrap; align-items: center; }
+
+/* a saved note sits in the text, under the line it belongs to */
+.note-inline {
+  display: block; margin: .25em 0 1.1em; padding: .55em 0 .55em .95em;
+  border-left: 2px solid var(--candle); cursor: pointer;
+  font-family: ui-sans-serif, system-ui, sans-serif; font-size: .82em; line-height: 1.55; max-width: var(--measure);
+}
+.note-inline .q { display: block; font-style: italic; color: var(--ash); margin-bottom: .25em; }
+.note-inline .body { display: block; color: var(--ink); }
+.note-inline .tagline { display: block; margin-top: .3em; letter-spacing: .18em; text-transform: uppercase; font-size: .72em; color: var(--ash); }
+.note-inline:hover { background: rgba(90,70,148,.06); }
+ul[data-list] { display: none; }
+
+/* the printable sheet: black on white, notes only, nothing of the interface */
+.print-sheet { display: none; }
+@media print {
+  @page { margin: 18mm 16mm; }
+  body { background: #fff !important; color: #000 !important; }
+  body.printing .frame > :not(.print-sheet) { display: none !important; }
+  body.printing .print-sheet { display: block !important; }
+  .print-sheet h1 { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 26pt; margin: 0 0 4mm; }
+  .print-sheet .print-meta { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 9pt; color: #555; }
+  .print-note { border-left: 2px solid #999; padding-left: 4mm; margin: 0 0 6mm; page-break-inside: avoid; }
+  .print-note .print-q { font-style: italic; color: #444; margin: 0 0 1mm; }
+  .print-note p { margin: 0 0 1.5mm; }
+  .print-note .print-meta { font-size: 8pt; text-transform: uppercase; letter-spacing: .12em; }
+}
+
+/* ---------- verse and plays: a line is a line, not a paragraph ---------- */
+/* In a play, each source line arrives as its own <p>. Prose margins and a first-line indent turn that into a staircase
+   with a gap between every line. A line gets a tight leading, no indent, and only a small gap between speeches. */
+.text[data-genre="play"] p,
+.text[data-genre="poetry"] p {
+  margin: 0 0 .12em;
+  text-indent: 0;
+  line-height: 1.42;
+  text-align: left;
+  hyphens: none;
+}
+.text[data-genre="play"] p + p,
+.text[data-genre="poetry"] p + p { text-indent: 0; }
+
+/* a stage direction or a scene heading may breathe a little more than a spoken line */
+.text[data-genre="play"] p:empty { margin: 0; }
+
+/* no drop cap in a play: "Act I" is a heading, not a paragraph opening */
+.text[data-genre="play"] p.opening::first-letter {
+  float: none; font-size: inherit; line-height: inherit; padding: 0; color: inherit; font-weight: inherit;
+}
+/* a poem's stanza keeps its own gap, but tighter than before */
+p.stanza { margin: 0 0 .95em; line-height: 1.5; }
+p.stanza br { line-height: 1.5; }
+/* ---------- setting a play ---------- */
+/* an act or scene heading stands clear of the verse */
+.text[data-genre="play"] p.verse-heading {
+  margin: 1.5em 0 .55em;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: .78em;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+/* a speaker's name sits above the line it introduces, and closer to it than to what came before */
+.text[data-genre="play"] p.speaker {
+  margin: .85em 0 .05em;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: .82em;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+/* a stage direction is an aside: set in italic and pulled in */
+.text[data-genre="play"] p.stage {
+  margin: .25em 0 .45em;
+  font-style: italic;
+  color: var(--muted, #5c5346);
+  padding-left: 1.2em;
 }
