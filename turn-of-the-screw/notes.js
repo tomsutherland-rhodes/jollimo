@@ -217,14 +217,14 @@
     save.addEventListener("click", async () => {
       const body = area.value.trim();
       if (!body) return;
-      const anchor = existing ?? sentence;
+      const anchor = existing ?? unit;
       await putNote({
         id: existing?.id ?? `${unit}:${anchor.from}-${anchor.to}:${Date.now()}`,
         unit,
         slug,
         from: anchor.from,
         to: anchor.to,
-        quote: existing?.quote ?? quoteOf(sentence),
+        quote: existing?.quote ?? quoteOf(unit),
         body,
         tag: chosen,
         created: existing?.created ?? new Date().toISOString(),
