@@ -68,6 +68,7 @@
   // POETRY: the line is the unit. A poem's line break is the poem's punctuation, and terminal punctuation is
   // frequently absent — "Winter Afternoons—" ends a line and no full stop ever arrives.
   // is there a real line break between this word and the one before it? text nodes are skipped; only a <br> counts
+  // is there a real line break between this word and the one before it? whitespace text nodes are skipped.
   const breakBefore = (element) => {
     let node = element.previousSibling;
     while (node) {
@@ -87,38 +88,32 @@
     while (first > 0 && !breakBefore(all[first])) first -= 1;
     let last = index;
     while (last < all.length - 1 && !breakBefore(all[last + 1])) last += 1;
-    return all.slice(first, last + 1);
+    return { start: first, end: last, from: Number(all[first].dataset.i), to: Number(all[last].dataset.i) };
   };
 
-  // DRAMA: the speech is the unit — everything from a speaker's name to the next one.
+  const isSpeaker = (element) => {
+    const text = (element.textContent || "").trim();
+    return /^[A-Z][A-Z .'-]{2,}$/.test(text) && text.split(/\s+/).length <= 3;
+  };
+
   const speechOf = (wordElement) => {
     const all = words();
     const index = all.indexOf(wordElement);
     if (index === -1) return null;
-    const isSpeaker = (element) => /^[A-Z][A-Z .'-]{2,}$/.test((element.textContent || "").trim()) && (element.textContent || "").trim().split(/\s+/).length <= 3;
-    let start = index;
-    while (start > 0 && !isSpeaker(all[start])) start -= 1;
-    let end = index;
-    while (end < all.length - 1 && !isSpeaker(all[end + 1])) end += 1;
-    return all.slice(start, end + 1);
+    let first = index;
+    while (first > 0 && !isSpeaker(all[first])) first -= 1;
+    let last = index;
+    while (last < all.length - 1 && !isSpeaker(all[last + 1])) last += 1;
+    return { start: first, end: last, from: Number(all[first].dataset.i), to: Number(all[last].dataset.i) };
   };
 
-  const unitOf = (wordElement) => (GENRE === "poetry" ? lineOf(wordElement) : GENRE === "drama" ? speechOf(wordElement) : sentenceOf(wordElement));
+  const unitOf = (wordElement) =>
+    GENRE === "poetry" ? lineOf(wordElement) : GENRE === "drama" ? speechOf(wordElement) : sentenceOf(wordElement);
 
-  const sentenceOf = (wordElement) => {
+  const quoteOf = (unit) => {
     const all = words();
-    const index = all.indexOf(wordElement);
-    if (index === -1) return null;
-    let start = index;
-    while (start > 0 && !/[.!?]["'”’)]?$/.test(plain(all[start - 1]))) start -= 1;
-    let end = index;
-    while (end < all.length - 1 && !/[.!?]["'”’)]?$/.test(plain(all[end]))) end += 1;
-    while (end < all.length - 1 && /[.!?]["'”’)]?$/.test(plain(all[end])) && /^["'”’)]/.test(plain(all[end + 1]))) end += 1;
-    return { start, end, from: Number(all[start].dataset.i), to: Number(all[end].dataset.i) };
-  };
-  const quoteOf = (sentence) => {
-    const all = words();
-    return all.slice(sentence.start, sentence.end + 1).map((w) => plain(w)).join(" ").slice(0, 300);
+    if (!unit) return "";
+    return all.slice(unit.start, unit.end + 1).map((w) => plain(w)).join(" ").slice(0, 300);
   };
 
   // ---------- painting ----------
@@ -233,25 +228,29 @@
   };
 
   // ---------- tap a sentence ----------
-  text.addEventListener("click", async (event) => {
-    const word = event.target.closest(".w");
-    if (!word) return;
-    const existingHit = (await allNotes()).find((note) => {
-      const i = Number(word.dataset.i);
-      return i >= note.from && i <= note.to;
+    text.addEventListener("click", async (event) => {
+      try {
+        const word = event.target.closest(".w");
+        if (!word) return;
+        const existingHit = (await allNotes()).find((note) => {
+          const i = Number(word.dataset.i);
+          return i >= note.from && i <= note.to;
+        });
+        if (existingHit) {
+          const all = words();
+          const from = all.findIndex((w) => Number(w.dataset.i) === existingHit.from);
+          const to = all.findIndex((w) => Number(w.dataset.i) === existingHit.to);
+          openEditor({ start: from === -1 ? 0 : from, end: to === -1 ? 0 : to, from: existingHit.from, to: existingHit.to }, existingHit);
+          return;
+        }
+        const unit = unitOf(word);
+        if (!unit) return;
+        openEditor(unit, null);
+      } catch (error) {
+        // a silent failure here is what made a tap do nothing on three books; never again
+        console.error("jollimo: could not open the note editor", error);
+      }
     });
-    if (existingHit) {
-      const all = words();
-      const start = all.findIndex((w) => Number(w.dataset.i) === existingHit.from);
-      const end = all.findIndex((w) => Number(w.dataset.i) === existingHit.to);
-      openEditor({ start: start === -1 ? 0 : start, end: end === -1 ? 0 : end, from: existingHit.from, to: existingHit.to }, existingHit);
-      return;
-    }
-    const sentence = unitOf(word);
-    if (!sentence || !sentence.length) return;
-    if (!sentence) return;
-    openEditor(sentence, null);
-  });
 
   // ---------- the margin list ----------
   const list = document.querySelector("[data-list]");
