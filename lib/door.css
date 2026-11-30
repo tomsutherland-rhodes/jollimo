@@ -23,7 +23,7 @@ body {
 .head h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.08; letter-spacing: -0.01em; margin: 0.2em 0 0.35em; }
 .k {
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  font-size: 10.5px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.8em;
+  font-size: 11px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.8em;
 }
 .lede { color: var(--muted); margin: 0 0 1.6em; font-size: 16.5px; }
 .card {
@@ -66,7 +66,7 @@ a { color: var(--accent); }
 .pill.complete { border-color: #bfd3c4; background: #f2f8f3; color: var(--good); }
 table.grid { width: 100%; border-collapse: collapse; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 13px; }
 table.grid th {
-  text-align: left; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted);
+  text-align: left; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted);
   border-bottom: 1px solid var(--line); padding: 8px 6px; font-weight: 500;
 }
 table.grid td { border-bottom: 1px solid var(--line); padding: 9px 6px; vertical-align: middle; }
@@ -86,14 +86,14 @@ blockquote.note p { margin: 0 0 4px; }
 .tile.live { border-color: #bfd3c4; background: #f3f8f4; }
 .tile.warn { border-color: #d9b48a; background: #fdf6ec; }
 .tile-value { margin: 0; font-size: 30px; line-height: 1; letter-spacing: -.02em; }
-.tile-label { margin: 8px 0 0; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.tile-label { margin: 8px 0 0; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
 .tile-hint { margin: 4px 0 0; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 11.5px; color: var(--muted); }
 .panel { margin: 0 0 38px; }
 .panel h2 { margin-bottom: 14px; }
 .bars { display: flex; gap: 6px; align-items: flex-end; height: 96px; padding: 6px 0 0; border-bottom: 1px solid var(--line); }
 .bar-col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; }
 .bar-col i { display: block; width: 100%; max-width: 34px; background: var(--candle); border-radius: 2px 2px 0 0; }
-.bar-col b { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 9.5px; font-weight: 400; color: var(--muted); letter-spacing: .04em; }
+.bar-col b { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 11px; font-weight: 400; color: var(--muted); letter-spacing: .04em; }
 .pill.link { text-decoration: none; border-color: var(--candle); color: var(--candle); }
 @media (max-width: 860px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
 
@@ -137,7 +137,7 @@ button.act.danger:hover { background: #6f231f; }
 .doorfoot a { color: var(--accent); }
 
 /* PREMIUM-SKIN — the door */
-:root { --brass: #a87f42; --paper-2: #faf5ea; }
+:root { --brass: #8a6226; --paper-2: #faf5ea; }
 body { -webkit-font-smoothing: antialiased; }
 .sheet { max-width: 700px; padding: 56px 28px 120px; }
 .head h1 { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-weight: 400; letter-spacing: -.02em; }
@@ -155,8 +155,8 @@ body { -webkit-font-smoothing: antialiased; }
 button.act { border-radius: 3px; letter-spacing: .16em; padding: 12px 20px; transition: background 160ms, transform 120ms; }
 button.act:active { transform: translateY(1px); }
 button.ghost { letter-spacing: .12em; }
-table.grid th { letter-spacing: .18em; font-size: 10px; color: var(--brass); border-bottom: 1px solid rgba(20,18,14,.14); }
+table.grid th { letter-spacing: .18em; font-size: 11px; color: var(--brass); border-bottom: 1px solid rgba(20,18,14,.14); }
 table.grid td { border-bottom: 1px solid rgba(20,18,14,.08); }
-.pill { letter-spacing: .14em; font-size: 10.5px; text-transform: uppercase; border-radius: 3px; }
+.pill { letter-spacing: .14em; font-size: 11px; text-transform: uppercase; border-radius: 3px; }
 blockquote.note { border-left: 2px solid var(--brass); }
 .doorfoot { border-top: 1px solid rgba(20,18,14,.12); }

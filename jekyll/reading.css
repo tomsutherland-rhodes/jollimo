@@ -21,7 +21,7 @@ a:hover { text-decoration:underline; text-underline-offset:3px; }
 .frame { max-width:calc(var(--measure) + var(--gutter) + 6em); margin:0 auto; padding:0 3em 7em; display:grid; grid-template-columns:var(--measure) var(--gutter); column-gap:6em; }
 header.top { grid-column:1/-1; display:flex; justify-content:space-between; align-items:baseline; padding:2em 0 1em; border-bottom:1px solid rgba(23,25,27,.12); font-family:ui-sans-serif,system-ui,sans-serif; font-size:11px; letter-spacing:.28em; text-transform:uppercase; color:var(--ash); }
 .unit { grid-column:1; margin-top:3.2em; }
-.kicker { font-family:ui-sans-serif,system-ui,sans-serif; font-size:10.5px; letter-spacing:.34em; text-transform:uppercase; margin:0 0 1.1em; }
+.kicker { font-family:ui-sans-serif,system-ui,sans-serif; font-size:11px; letter-spacing:.34em; text-transform:uppercase; margin:0 0 1.1em; }
 h1 { font-size:clamp(38px,6.2vw,72px); line-height:1; letter-spacing:-.02em; font-weight:600; margin:0 0 .3em; color:var(--bone); }
 .dateline { font-variant:small-caps; letter-spacing:.14em; color:var(--ash); border-top:1px solid rgba(23,25,27,.12); border-bottom:1px solid rgba(23,25,27,.12); padding:.85em 0; margin:1.5em 0 2.2em; font-size:.8em; }
 .text p { margin:0 0 1.05em; text-align:justify; hyphens:auto; text-wrap:pretty; }
@@ -46,7 +46,7 @@ rp { color:var(--ash); }
 .notebox button.ghost { background:none; border:0; color:var(--ash); font-size:.72em; text-decoration:underline; cursor:pointer; }
 aside.margin { grid-column:2; margin-top:11.5em; position:sticky; top:2.6em; align-self:start; max-height:80vh; overflow:auto; }
 aside.margin section + section { margin-top:2.2em; }
-aside.margin h2 { font-family:ui-sans-serif,system-ui,sans-serif; font-size:9.5px; letter-spacing:.3em; text-transform:uppercase; color:var(--ash); margin:0 0 1em; font-weight:500; }
+aside.margin h2 { font-family:ui-sans-serif,system-ui,sans-serif; font-size:11px; letter-spacing:.3em; text-transform:uppercase; color:var(--ash); margin:0 0 1em; font-weight:500; }
 .commentary { border:1px solid rgba(141,47,42,.42); background:rgba(141,47,42,.06); padding:1em; font-size:.8em; line-height:1.55; }
 .commentary .who { display:block; font-family:ui-sans-serif,system-ui,sans-serif; font-size:.7em; letter-spacing:.2em; text-transform:uppercase; color:#c8726c; margin-bottom:.6em; }
 .commentary p { margin:0 0 .5em; }
@@ -172,12 +172,12 @@ p.stanza br { line-height: 1.5; }
 }
 
 /* PREMIUM-SKIN — the reading page */
-:root { --brass: #a87f42; --measure: 32em; }
+:root { --brass: #8a6226; --measure: 32em; }
 body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 h1 { font-size: clamp(34px, 5.6vw, 62px); letter-spacing: -.022em; line-height: 1.02; }
 .kicker { color: var(--brass); letter-spacing: .28em; }
 .dateline { border-top: 1px solid rgba(20,18,14,.14); padding-top: 14px; letter-spacing: .2em; color: var(--ash); }
-header.top { border-bottom: 1px solid rgba(20,18,14,.12); padding-bottom: 14px; letter-spacing: .18em; font-size: 10.5px; }
+header.top { border-bottom: 1px solid rgba(20,18,14,.12); padding-bottom: 14px; letter-spacing: .18em; font-size: 11px; }
 header.top a { color: var(--muted); }
 header.top a:hover { color: var(--accent); }
 .text { font-size: 19px; }
@@ -186,7 +186,7 @@ header.top a:hover { color: var(--accent); }
 footer.meta { border-top: 1px solid rgba(20,18,14,.12); padding-top: 14px; letter-spacing: .04em; }
 footer.meta strong { letter-spacing: .16em; text-transform: uppercase; font-size: .8em; color: var(--brass); font-weight: 500; }
 .querySelector { }
-.pager { letter-spacing: .12em; font-size: 10.5px; text-transform: uppercase; }
+.pager { letter-spacing: .12em; font-size: 11px; text-transform: uppercase; }
 .pager a { color: var(--muted); }
 .pager a:hover { color: var(--accent); }
 
@@ -242,7 +242,7 @@ button.game-open:hover { border-color: var(--candle); color: var(--candle); }
 }
 .margin-note:hover { color: var(--ink); border-left-color: var(--candle); }
 .margin-note .q { display: block; font-style: italic; color: var(--muted); margin-bottom: 3px; }
-.margin-note .tagline { display: block; margin-top: 4px; letter-spacing: .16em; text-transform: uppercase; font-size: 9px; color: var(--brass); }
+.margin-note .tagline { display: block; margin-top: 4px; letter-spacing: .16em; text-transform: uppercase; font-size: 11px; color: var(--brass); }
 .note-sheet {
   position: fixed; left: 50%; bottom: 0; transform: translate(-50%, 110%);
   width: min(620px, calc(100vw - 24px)); z-index: 60;
