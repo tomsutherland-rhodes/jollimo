@@ -178,7 +178,7 @@
     paint();
   };
 
-  const openEditor = (unit, existing) => {
+  const openEditor = (selection, existing) => {
     closeEditor();
     editing = existing ?? null;
     editor = document.createElement("span");
@@ -186,7 +186,7 @@
 
     const quote = document.createElement("span");
     quote.className = "q";
-    quote.textContent = existing ? `“${existing.quote}”` : `“${quoteOf(unit)}”`;
+    quote.textContent = existing ? `“${existing.quote}”` : `“${quoteOf(selection)}”`;
 
     const area = document.createElement("textarea");
     area.placeholder = GENRES[GENRE].question;
@@ -217,14 +217,14 @@
     save.addEventListener("click", async () => {
       const body = area.value.trim();
       if (!body) return;
-      const anchor = existing ?? unit;
+      const anchor = existing ?? selection;
       await putNote({
         id: existing?.id ?? `${unit}:${anchor.from}-${anchor.to}:${Date.now()}`,
         unit,
         slug,
         from: anchor.from,
         to: anchor.to,
-        quote: existing?.quote ?? quoteOf(unit),
+        quote: existing?.quote ?? quoteOf(selection),
         body,
         tag: chosen,
         created: existing?.created ?? new Date().toISOString(),
@@ -261,7 +261,7 @@
       // IN LINE: directly under the words that were tapped. If the selection ends at a line break, it sits after that
       // break, so the note belongs to the line it was made on and does not push the line's own words apart.
       const all = words();
-      const last = all[Math.min(unit.end, all.length - 1)];
+      const last = all[Math.min(selection.end, all.length - 1)];
       const anchor = last ?? text;
       const nextNode = anchor.nextSibling;
       if (nextNode && nextNode.nodeName === "BR") nextNode.after(editor);
