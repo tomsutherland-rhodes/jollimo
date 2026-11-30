@@ -488,4 +488,5 @@
   render().catch((error) => {
     console.error("jollimo: render failed", error);
   });
+    });
 })();
