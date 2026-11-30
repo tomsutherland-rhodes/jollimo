@@ -1,4 +1,4 @@
-// THE NOTE GESTURE, MODELLED ON THE GAME'S: TAP A SENTENCE TO ANCHOR IT, THEN SAY WHAT YOU NOTICE.
+﻿// THE NOTE GESTURE, MODELLED ON THE GAME'S: TAP A SENTENCE TO ANCHOR IT, THEN SAY WHAT YOU NOTICE.
 //
 // The game's own words, from its note form: "tap a sentence to anchor it · then name what you notice", with technique tags
 // and a quote ("no sentence anchored — an observation still counts"). This is an independent implementation of that
@@ -102,6 +102,7 @@
 
   // ---------- storage ----------
   const ready = API.detect();
+  ready.then(() => { window.__jollimoServer = API.server; }).catch(() => {});
   const open = () =>
     new Promise((resolve, reject) => {
       const request = indexedDB.open("jollimo-notes", 1);
@@ -364,6 +365,7 @@
   const empty = document.querySelector("[data-empty]");
     const render = async () => {
       const notes = (await allNotes()).sort((a, b) => a.from - b.from);
+      window.__jollimoNotesSeen = notes.length;
 
       // clear anything placed before, then put every note back where it belongs: in the text
       text.querySelectorAll(".note-inline").forEach((el) => el.remove());
