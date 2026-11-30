@@ -28,6 +28,9 @@
     { "source": "/beat", "destination": "/api/beat" },
     { "source": "/note", "destination": "/api/note" },
     { "source": "/notes", "destination": "/api/notes" },
+    { "source": "/board", "destination": "/api/board" },
+    { "source": "/chat", "destination": "/api/chat" },
+    { "source": "/wall", "destination": "/api/wall" },
     { "source": "/state", "destination": "/api/state" }
   ]
 }

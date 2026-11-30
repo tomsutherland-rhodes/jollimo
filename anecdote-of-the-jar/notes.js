@@ -47,6 +47,7 @@
       form.set("quote", note.quote || "");
       form.set("body", note.body || "");
       form.set("tag", note.tag || "observation");
+      form.set("shared", note.shared ? "yes" : "no");
       await fetch("/note", { method: "POST", body: form, credentials: "same-origin" });
     },
     async drop(id) {
@@ -291,6 +292,7 @@
         quote: existing?.quote ?? quoteOf(selection),
         body,
         tag: chosen,
+        shared: Boolean(editor.querySelector("[data-share]") && editor.querySelector("[data-share]").checked),
         created: existing?.created ?? new Date().toISOString(),
       });
       closeEditor();
