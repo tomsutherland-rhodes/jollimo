@@ -123,9 +123,9 @@
     state.running = true;
     try {
       const response = await fetch(itemsUrl(), { credentials: "same-origin" });
-      if (!response.ok) { state.running = false; opener.hidden = true; return; }
+      if (!response.ok) { state.running = false; opener.hidden = false; opener.textContent = "Could not start (" + response.status + ")"; return; }
       const data = await response.json();
-      if (!data || !Array.isArray(data.items) || data.items.length === 0) { state.running = false; opener.hidden = true; return; }
+      if (!data || !Array.isArray(data.items) || data.items.length === 0) { state.running = false; opener.hidden = false; opener.textContent = "No items for this chapter"; return; }
       state.items = data.items.slice().sort((a, b) => a.from - b.from);
       state.at = 0;
       state.misses = 0;
@@ -140,6 +140,8 @@
       drawItem();
     } catch (error) {
       fail("play", error);
+      opener.hidden = false;
+      opener.textContent = "Game error: " + (error && error.message ? error.message : error);
       state.running = false;
     }
   };
