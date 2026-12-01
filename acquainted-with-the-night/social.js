@@ -36,24 +36,48 @@
   const renderWall = async () => {
     const response = await fetch("/wall?book=" + encodeURIComponent(book), { credentials: "same-origin" });
     if (!response.ok) {
-      body.innerHTML = "<p class='small'>Sign in to see your class's wall.</p>";
+      body.innerHTML = "<p class='small'>Sign in to see your class's notes.</p>";
       return;
     }
     const data = await response.json();
-    if (!data.notes || !data.notes.length) {
-      body.innerHTML = "<p class='small'>Nothing shared yet. When someone shares a note, it appears here.</p>";
-      return;
+    const current = text.dataset.unit || "";
+    const notes = (data.notes || []).filter((note) => !note.unit || note.unit === current);
+
+    // clear anything placed before, then put each note under its own line
+    document.querySelectorAll(".line-note").forEach((el) => el.remove());
+    const byParagraph = new Map();
+    for (const note of notes) {
+      let anchor = null;
+      const at = Number(note.to);
+      if (Number.isFinite(at)) anchor = text.querySelector('.w[data-i="' + at + '"]');
+      if (!anchor) continue;
+      const paragraph = anchor.closest("p") || anchor.parentElement;
+      if (!paragraph) continue;
+      const key = paragraph;
+      const list = byParagraph.get(key) || [];
+      list.push(note);
+      byParagraph.set(key, list);
     }
-    body.innerHTML = data.notes
-      .map(
-        (note) =>
-          '<blockquote class="wall-note">' +
+
+    for (const [paragraph, list] of byParagraph) {
+      const holder = document.createElement("div");
+      holder.className = "line-notes";
+      for (const note of list) {
+        const block = document.createElement("div");
+        block.className = "line-note";
+        block.innerHTML =
           '<p class="q">“' + esc(note.quote) + '”</p>' +
-          "<p>" + esc(note.body) + "</p>" +
-          '<p class="small">' + esc(note.penName) + " · " + esc(note.tag) + " · " + esc(when(note.created)) + "</p>" +
-          "</blockquote>",
-      )
-      .join("");
+          '<p class="b">' + esc(note.body) + '</p>' +
+          '<p class="by">' + esc(note.penName) + " · " + esc(note.tag) + " · " + esc(when(note.created)) + "</p>";
+        holder.appendChild(block);
+      }
+      paragraph.after(holder);
+    }
+
+    const placed = document.querySelectorAll(".line-note").length;
+    body.innerHTML = placed
+      ? "<p class='small'>" + placed + " shared note" + (placed === 1 ? "" : "s") + " marked beside the line" + (placed === 1 ? "" : "s") + " in this text.</p>"
+      : "<p class='small'>Nothing shared on this text yet. When someone shares a note, it appears beside its line.</p>";
   };
 
   const renderChat = async () => {

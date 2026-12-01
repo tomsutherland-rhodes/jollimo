@@ -287,3 +287,16 @@ footer.meta strong { font-size: 11px; }
 
 .text[data-genre="play"] p.furniture { color: var(--muted); font-size: 12px; letter-spacing: .02em; opacity: .6; margin: .1em 0 .6em; }
 .text[data-genre="play"] p.line { margin: 0 0 .18em; }
+
+
+/* a shared note, beside the line it belongs to, at every width */
+.line-notes { margin: .35em 0 1.1em; }
+.line-note {
+  margin: 0 0 .55em; padding: 8px 0 8px 12px;
+  border-left: 2px solid var(--brass, #a87f42);
+  background: rgba(255, 253, 248, .55);
+  font-size: 14px; line-height: 1.55;
+}
+.line-note .q { margin: 0 0 3px; font-style: italic; color: var(--muted, #5b5245); }
+.line-note .b { margin: 0 0 4px; color: var(--ink, #14120e); }
+.line-note .by { margin: 0; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--brass, #8a6226); }
