@@ -423,3 +423,8 @@ nav.sections { flex-wrap: wrap; }
 .op-events li { padding: 5px 0; border-bottom: 1px solid rgba(20,18,14,.06); }
 .op-events li:last-child { border-bottom: 0; }
 .op-when { color: #7a7265; font-size: 11px; margin-right: 6px; }
+
+.op-bulk { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
+.op-bulk input { font: inherit; font-size: 11px; padding: 4px 6px; border: 1px solid var(--rule); width: 180px; }
+.op-check { width: 26px; }
+.op-check input { width: 14px; height: 14px; }
