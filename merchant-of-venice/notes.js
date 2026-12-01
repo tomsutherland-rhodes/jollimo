@@ -305,7 +305,6 @@
     };
 
   const openEditor = (selection, existing) => {
-      console.log("TAPDBG openEditor", Boolean(selection));
     closeEditor();
     editing = existing ?? null;
     editor = document.createElement("span");
@@ -426,13 +425,11 @@
 
     text.addEventListener("click", async (event) => {
       try {
-          console.log("TAPDBG enter", Boolean(API.server));
           await ready;
           if (!API.server) { signInPrompt(); return; }
         const word = event.target.closest(".w");
-          console.log("TAPDBG word", Boolean(word));
         if (!word) return;
-        const existingHit = (await allNotes()).find((note) => {
+        const existingHit = noteCache.find((note) => {
           const i = Number(word.dataset.i);
           return i >= note.from && i <= note.to;
         });
@@ -444,7 +441,6 @@
           return;
         }
         const unit = unitOf(word);
-          console.log("TAPDBG unit", Boolean(unit), unit && unit.start, unit && unit.end);
         if (!unit) return;
         openEditor(unit, null);
       } catch (error) {
