@@ -354,3 +354,13 @@ nav.sections { flex-wrap: wrap; }
 .common-read { border-top: 1px solid var(--rule); padding: 14px 0 4px; }
 .common-read .q { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-style: italic; margin: 4px 0; }
 .inline { display: inline; }
+
+/* ---- operator ---- */
+.op-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin: 18px 0 24px; }
+.op-stat { border: 1px solid var(--rule); padding: 10px 12px; background: #fffdf8; }
+.op-number { margin: 2px 0 0; font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 26px; }
+.op-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.op-table th { text-align: left; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #8a6226; border-bottom: 1px solid var(--rule); padding: 6px 8px; }
+.op-table td { border-bottom: 1px solid rgba(20,18,14,.08); padding: 8px; vertical-align: top; }
+.op-urgent td { background: #fbeeea; }
+.op-events { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; line-height: 1.7; }

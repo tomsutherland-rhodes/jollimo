@@ -227,6 +227,10 @@
     {
       "source": "/claim",
       "destination": "/api/claim"
+    },
+    {
+      "source": "/operator",
+      "destination": "/api/operator"
     }
   ]
 }
