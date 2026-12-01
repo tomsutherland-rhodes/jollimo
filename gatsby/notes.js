@@ -425,6 +425,7 @@
 
     text.addEventListener("click", async (event) => {
       try {
+          console.log("TAPDBG enter", Boolean(API.server));
           await ready;
           if (!API.server) { signInPrompt(); return; }
         const word = event.target.closest(".w");
