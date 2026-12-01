@@ -211,6 +211,10 @@
     {
       "source": "/club",
       "destination": "/api/club"
+    },
+    {
+      "source": "/clubs/board",
+      "destination": "/api/clubs/board"
     }
   ]
 }
