@@ -219,6 +219,14 @@
     {
       "source": "/club-board",
       "destination": "/api/club-board"
+    },
+    {
+      "source": "/steward-request",
+      "destination": "/api/steward-request"
+    },
+    {
+      "source": "/claim",
+      "destination": "/api/claim"
     }
   ]
 }
