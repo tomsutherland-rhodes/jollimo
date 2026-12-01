@@ -327,3 +327,13 @@ table.cockpit td.who .name { font-family: "Iowan Old Style", "Palatino Linotype"
 .assignment.not-started { border-left-color: rgba(20,18,14,.2); }
 
 .flag.pasted, .pasted { display: inline-block; min-width: 18px; padding: 2px 7px; border-radius: 999px; border: 1px solid rgba(168,127,66,.5); color: #7a5a20; background: rgba(168,127,66,.08); font-size: 10.5px; text-align: center; }
+
+
+/* the teacher's screens use the screen */
+.sheet:has(.grid),
+.sheet:has(header.console) { max-width: 1320px; }
+nav.sections { flex-wrap: wrap; }
+.grid th { white-space: nowrap; }
+@media (min-width: 1180px) {
+  .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
