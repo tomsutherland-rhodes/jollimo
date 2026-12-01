@@ -48,6 +48,7 @@
       form.set("body", note.body || "");
       form.set("tag", note.tag || "observation");
       form.set("shared", note.shared ? "yes" : "no");
+      form.set("pasted", String(note.pasted || 0));
       await fetch("/note", { method: "POST", body: form, credentials: "same-origin" });
     },
     async drop(id) {
@@ -315,6 +316,11 @@
     quote.textContent = existing ? `“${existing.quote}”` : `“${selection.quote || quoteOf(selection)}”`;
 
     const area = document.createElement("textarea");
+    let pastedChars = 0;
+    area.addEventListener("paste", (event) => {
+      const clip = (event.clipboardData && event.clipboardData.getData("text")) || "";
+      pastedChars += clip.length;
+    });
     area.placeholder = GENRES[GENRE].question;
     area.maxLength = 240;
     area.value = existing?.body ?? "";
@@ -360,6 +366,7 @@
         tag: chosen,
         shared: Boolean(editor.querySelector("[data-share]") && editor.querySelector("[data-share]").checked),
         created: existing?.created ?? new Date().toISOString(),
+        pasted: existing ? (existing.pasted || 0) : pastedChars,
       });
       closeEditor();
       await paint();

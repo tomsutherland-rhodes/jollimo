@@ -325,3 +325,5 @@ table.cockpit td.who .name { font-family: "Iowan Old Style", "Palatino Linotype"
 .assignment.noted { border-left-color: #2f6b4a; }
 .assignment.reading { border-left-color: #4b3a86; }
 .assignment.not-started { border-left-color: rgba(20,18,14,.2); }
+
+.flag.pasted, .pasted { display: inline-block; min-width: 18px; padding: 2px 7px; border-radius: 999px; border: 1px solid rgba(168,127,66,.5); color: #7a5a20; background: rgba(168,127,66,.08); font-size: 10.5px; text-align: center; }
