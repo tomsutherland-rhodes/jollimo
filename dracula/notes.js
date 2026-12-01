@@ -455,6 +455,7 @@
     const render = async () => {
       const notes = (await allNotes()).sort((a, b) => a.from - b.from);
       window.__jollimoNotesSeen = notes.length;
+      noteCache = notes;
 
       // clear anything placed before, then put every note back where it belongs: in the text
         text.querySelectorAll(".note-mark").forEach((el) => el.remove());
@@ -633,9 +634,5 @@
     await render();
   });
 
-  ready.then(async () => { noteCache = await allNotes(); }).catch(() => {}).finally(() => {
-  render().catch((error) => {
-    console.error("jollimo: render failed", error);
-  });
-    });
+  ready.then(() => render()).catch((error) => console.error("jollimo: render failed", error));
 })();
