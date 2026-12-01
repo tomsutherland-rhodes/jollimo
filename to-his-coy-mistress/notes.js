@@ -22,7 +22,7 @@
       try {
         const response = await fetch("/me", { credentials: "same-origin" });
         const body = await response.json();
-        this.server = response.ok && body.role === "pupil";
+        this.server = response.ok && (body.role === "pupil" || body.role === "teacher");
       } catch {
         this.server = false;
       }
