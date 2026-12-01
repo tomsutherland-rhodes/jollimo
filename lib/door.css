@@ -250,3 +250,18 @@ label.door-check { display: flex !important; align-items: flex-start; gap: 10px;
 label.door-check input { flex: 0 0 auto; margin: 3px 0 0; }
 label.door-check span { display: block; line-height: 1.45; }
 .door-switch a.on { border-bottom-color: #4b3a86; }
+
+
+/* small controls, not underlined text */
+a.door-back-link {
+  display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px;
+  border: 1px solid rgba(20,18,14,.16); border-radius: 999px; text-decoration: none;
+  font-family: ui-sans-serif, system-ui, sans-serif; font-size: 10.5px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--muted); background: transparent;
+  transition: color 150ms, border-color 150ms, background 150ms;
+}
+a.door-back-link:hover { color: var(--ink); border-color: rgba(75,58,134,.5); background: #fffdf8; }
+.doorfoot { display: flex; gap: 14px; align-items: center; }
+.doorfoot a { text-decoration: none; color: var(--muted); border-bottom: 1px solid transparent; padding-bottom: 1px; }
+.doorfoot a:hover { color: var(--ink); border-bottom-color: rgba(20,18,14,.35); }
+.doorfoot span { color: rgba(20,18,14,.28); }
