@@ -331,3 +331,16 @@ footer.meta strong { font-size: 11px; }
 .repair-note p { margin: 0 0 6px; }
 .repair-note p:last-child { margin-bottom: 0; }
 .repair-hash { margin: 0; font-size: 11px; letter-spacing: .08em; color: var(--muted, #5b5245); }
+
+
+/* what this text is, before the text */
+.provenance {
+  margin: 0 0 26px; padding: 14px 16px 12px;
+  border-left: 2px solid rgba(20,18,14,.28);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 12px; line-height: 1.65; letter-spacing: 0; text-transform: none;
+  color: var(--muted, #5b5245); max-width: 40em;
+}
+.provenance p { margin: 0 0 3px; }
+.provenance .prov-line { color: var(--ink, #14120e); }
+.provenance .prov-hash code { font-size: 10.5px; letter-spacing: .02em; word-break: break-all; }

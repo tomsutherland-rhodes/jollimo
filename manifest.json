@@ -36,6 +36,24 @@
     "canonical": "4f202760730049b67794bccc0850e0af6adf5e4e13ba3a191071d36999ed56c4"
   },
   {
+    "slug": "darkling-thrush",
+    "title": "The Darkling Thrush",
+    "author": "Thomas Hardy",
+    "year": 1900,
+    "chapters": 1,
+    "words": 160,
+    "canonical": "76089582ab56f4ec16947479c3dd99429e07cdd15f8e4a03ea11602aa678d61b"
+  },
+  {
+    "slug": "design",
+    "title": "Design",
+    "author": "Robert Frost",
+    "year": 1922,
+    "chapters": 1,
+    "words": 107,
+    "canonical": "231d70b3e0fc95132b7e72c392dcc7b57f323645bb767c283f425a9d886c5756"
+  },
+  {
     "slug": "dolls-house",
     "title": "A Doll's House",
     "author": "Henrik Ibsen",
@@ -79,6 +97,15 @@
     "chapters": 1,
     "words": 48208,
     "canonical": "36315387e2c4cb2c824540936ead69aa5b17f730b15b4ddc4ff14653f58ed1b6"
+  },
+  {
+    "slug": "gods-grandeur",
+    "title": "God's Grandeur",
+    "author": "Gerard Manley Hopkins",
+    "year": 1918,
+    "chapters": 1,
+    "words": 126,
+    "canonical": "3623ed6b740a64d615eae9b61a6589966b6604d8209996bb7285ab985f3af518"
   },
   {
     "slug": "hamlet",
@@ -196,6 +223,15 @@
     "chapters": 4,
     "words": 104504,
     "canonical": "4ab360bfa5b8c1ac42f20de6721a226700a16de74b8274f577791171bd16fafe"
+  },
+  {
+    "slug": "sympathy",
+    "title": "Sympathy",
+    "author": "Paul Laurence Dunbar",
+    "year": 1899,
+    "chapters": 1,
+    "words": 186,
+    "canonical": "6d7b1c9761c5fd140d0ebf89b83281a3239ecf76f854c1d9c87908afb536f508"
   },
   {
     "slug": "tale-of-two-cities",
