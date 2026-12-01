@@ -1,8 +1,8 @@
-// THE FIELD, ON THE PAGE.
+// THE FIELD, ON THE PAGE — THREADS, LIFTS, TRACES.
 //
-// A shared note is a comment on a line. This renders the visible field beside its paragraph, with the lead marked in words
-// only, hidden comments behind one show-all control, and a vote that must be earned: the voter puts the note in their own
-// words first, and a downvote needs a reason about the reading, not the reader.
+// A shared root note is a thread, not a comment. Replies hang from it; voting is on the thread; a lift makes another reader's
+// thread eligible without touching its score; a trace is a typed, evidenced edge to another text. The lead is marked in
+// words only. Nothing here counts anything for a mark.
 (() => {
   const text = document.querySelector(".text");
   if (!text || !window.fetch) return;
@@ -24,6 +24,7 @@
   const tabs = Array.from(panel.querySelectorAll(".tab"));
   let mode = "wall";
   let timer = null;
+  let targets = null;
 
   const esc = (value) =>
     String(value).replace(/[<>&"]/g, (character) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[character]));
@@ -34,6 +35,8 @@
       ? ""
       : date.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   };
+
+  const rel = (value) => ({ echo: "echo", source: "source", answer: "answer", translation: "translation", adaptation: "adaptation" }[value] || value);
 
   const button = (label, value, comment) =>
     '<button class="vote-btn" data-vote="' + value + '" data-note="' + esc(comment.id) + '">' + label + "</button>";
@@ -51,50 +54,146 @@
     '<span class="vf-error" role="alert"></span></div>' +
     "</form>";
 
-  const commentBlock = (comment, field) => {
+  const replyForm = (comment) =>
+    '<form class="reply-form" data-parent="' + esc(comment.id) + '">' +
+    '<textarea name="body" rows="2" maxlength="400" placeholder="Reply to this reading…"></textarea>' +
+    '<div class="vf-row"><button class="act small" type="submit">Reply</button>' +
+    '<button class="ghost small" type="button" data-cancel>cancel</button>' +
+    '<span class="vf-error" role="alert"></span></div></form>';
+
+  const liftForm = (comment) =>
+    '<form class="lift-form" data-note="' + esc(comment.id) + '">' +
+    '<label class="vf-label">What would the class miss without this reading?</label>' +
+    '<textarea name="reason" rows="2" maxlength="300" placeholder="One sentence naming what the reader saw."></textarea>' +
+    '<div class="vf-row"><button class="act small" type="submit">Lift this reading</button>' +
+    '<button class="ghost small" type="button" data-cancel>cancel</button>' +
+    '<span class="vf-error" role="alert"></span></div></form>';
+
+  const traceForm = (comment) => {
+    const options = (targets || []).map((target) => '<option value="' + esc(target.slug) + '">' + esc(target.title) + "</option>").join("");
+    return (
+      '<form class="trace-form" data-note="' + esc(comment.id) + '">' +
+      '<label class="vf-label">Connect this reading to another text</label>' +
+      '<select name="book">' + (options || "<option value=''>loading…</option>") + "</select>" +
+      '<select name="relation"><option value="echo">echo</option><option value="source">source</option><option value="answer">answer</option><option value="translation">translation</option><option value="adaptation">adaptation</option></select>' +
+      '<textarea name="evidence" rows="2" maxlength="400" placeholder="Name the evidence — the phrase, the date, the edition."></textarea>' +
+      '<div class="vf-row"><button class="act small" type="submit">Trace this connection</button>' +
+      '<button class="ghost small" type="button" data-cancel>cancel</button>' +
+      '<span class="vf-error" role="alert"></span></div></form>'
+    );
+  };
+
+  const submitForm = async (form, url, fields) => {
+    const error = form.querySelector(".vf-error");
+    const response = await fetch(url, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams(fields),
+    });
+    const answer = await response.json().catch(() => ({}));
+    if (!answer.ok) {
+      if (error) error.textContent = answer.error || "That was not counted.";
+      return false;
+    }
+    return true;
+  };
+
+  const threadBlock = (comment, field) => {
     const block = document.createElement("div");
-    block.className = "line-note" + (comment.lead ? " lead" : "");
+    block.className = "line-note thread" + (comment.lead ? " lead" : "") + (comment.lifted ? " lifted" : "");
+    const traces = (comment.traces || [])
+      .map((trace) => '<li>traced to <b>' + esc(trace.targetBook) + "</b> · " + esc(rel(trace.relation)) + " — " + esc(trace.evidence) + "</li>")
+      .join("");
     block.innerHTML =
       (comment.lead ? '<p class="lead-badge">Most useful on this line</p>' : "") +
-      '<p class="q">“' + esc(comment.quote) + '”</p>' +
+      (comment.lifted ? '<p class="lift-badge">lifted by ' + esc(comment.liftedBy) + (comment.liftReason ? " · " + esc(comment.liftReason) : "") + "</p>" : "") +
       '<p class="b">' + esc(comment.body) + '</p>' +
       '<p class="by">' + esc(comment.penName) + " · " + esc(comment.tag) + " · " + esc(when(comment.created)) + "</p>" +
+      (traces ? '<ul class="trace-list">' + traces + "</ul>" : "") +
+      ((comment.replies || []).length
+        ? '<details class="replies"><summary>' + comment.replies.length + " repl" + (comment.replies.length === 1 ? "y" : "ies") + "</summary>" +
+          comment.replies.map((reply) => '<div class="reply"><p class="b">' + esc(reply.body) + '</p><p class="by">' + esc(reply.penName) + " · " + esc(when(reply.created)) + "</p></div>").join("") +
+          "</details>"
+        : "") +
+      '<div class="thread-actions">' +
       (field.voting
         ? '<div class="vote-row">' + button("Helps", 1, comment) + button("Doesn&#39;t belong", -1, comment) +
           (comment.myVote ? '<span class="voted">you voted ' + (comment.myVote === 1 ? "helps" : "does not belong") + "</span>" : "") +
           "</div>"
-        : "");
+        : "") +
+      '<div class="act-row">' +
+      '<button class="ghost small" data-act="reply">Reply</button>' +
+      '<button class="ghost small" data-act="lift"' + (comment.lifted ? " disabled" : "") + ">" + (comment.lifted ? "Lifted" : "Lift") + "</button>" +
+      '<button class="ghost small" data-act="trace">Trace</button>' +
+      "</div></div>";
+
+    const open = (html) => {
+      const existing = block.querySelector(".inline-form");
+      if (existing) existing.remove();
+      const holder = document.createElement("div");
+      holder.className = "inline-form";
+      holder.innerHTML = html;
+      block.appendChild(holder);
+      return holder.firstElementChild;
+    };
+
     block.querySelectorAll(".vote-btn").forEach((voteButton) => {
       voteButton.addEventListener("click", () => {
-        const existing = block.querySelector(".vote-form");
-        if (existing) existing.remove();
-        const holder = document.createElement("div");
-        holder.innerHTML = voteForm(comment, Number(voteButton.dataset.vote));
-        const form = holder.firstElementChild;
-        block.appendChild(form);
+        const form = open(voteForm(comment, Number(voteButton.dataset.vote)));
         form.querySelector("textarea").focus();
         form.querySelector("[data-cancel]").addEventListener("click", () => form.remove());
         form.addEventListener("submit", async (event) => {
           event.preventDefault();
-          const error = form.querySelector(".vf-error");
           const restatement = form.querySelector("textarea").value.trim();
           const reason = form.querySelector("select") ? form.querySelector("select").value : "";
-          const response = await fetch("/vote", {
-            method: "POST",
-            credentials: "same-origin",
-            headers: { "content-type": "application/x-www-form-urlencoded" },
-            body: new URLSearchParams({ note: comment.id, value: String(value), restatement, reason }),
-          });
-          const answer = await response.json().catch(() => ({}));
-          if (!answer.ok) {
-            error.textContent = answer.error || "That vote was not counted.";
-            return;
-          }
-          form.remove();
-          await renderField();
+          if (await submitForm(form, "/vote", { note: comment.id, value: String(voteButton.dataset.vote), restatement, reason })) await renderField();
         });
       });
     });
+
+    block.querySelector('[data-act="reply"]').addEventListener("click", () => {
+      const form = open(replyForm(comment));
+      form.querySelector("textarea").focus();
+      form.querySelector("[data-cancel]").addEventListener("click", () => form.remove());
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (await submitForm(form, "/reply", { parent: comment.id, body: form.querySelector("textarea").value })) await renderField();
+      });
+    });
+
+    block.querySelector('[data-act="lift"]').addEventListener("click", async () => {
+      if (comment.lifted) return;
+      const form = open(liftForm(comment));
+      form.querySelector("textarea").focus();
+      form.querySelector("[data-cancel]").addEventListener("click", () => form.remove());
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (await submitForm(form, "/lift", { note: comment.id, reason: form.querySelector("textarea").value })) await renderField();
+      });
+    });
+
+    block.querySelector('[data-act="trace"]').addEventListener("click", async () => {
+      if (!targets) {
+        const response = await fetch("/trace-targets?book=" + encodeURIComponent(book), { credentials: "same-origin" });
+        const data = await response.json().catch(() => ({}));
+        targets = data.targets || [];
+      }
+      const form = open(traceForm(comment));
+      form.querySelector("[data-cancel]").addEventListener("click", () => form.remove());
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const fields = {
+          note: comment.id,
+          book: form.querySelector('select[name="book"]').value,
+          relation: form.querySelector('select[name="relation"]').value,
+          evidence: form.querySelector("textarea").value,
+          unit: "",
+        };
+        if (await submitForm(form, "/trace", fields)) await renderField();
+      });
+    });
+
     return block;
   };
 
@@ -123,7 +222,7 @@
       const holder = document.createElement("div");
       holder.className = "line-notes";
       for (const comment of group.visible) {
-        holder.appendChild(commentBlock(comment, group));
+        holder.appendChild(threadBlock(comment, group));
         shown += 1;
       }
       if (group.hidden.length) {
@@ -133,7 +232,7 @@
         summary.textContent = "show all (" + group.hidden.length + " more)";
         details.appendChild(summary);
         for (const comment of group.hidden) {
-          details.appendChild(commentBlock(comment, group));
+          details.appendChild(threadBlock(comment, group));
           hidden += 1;
         }
         holder.appendChild(details);
@@ -144,10 +243,20 @@
     const note = document.createElement("p");
     note.className = "small field-done";
     note.textContent = shown
-      ? shown + " note" + (shown === 1 ? "" : "s") + " in the field" + (hidden ? " · " + hidden + " behind show-all" : "") + "."
+      ? shown + " thread" + (shown === 1 ? "" : "s") + " in the field" + (hidden ? " · " + hidden + " behind show-all" : "") + "."
       : "Nothing shared on this text yet. When someone shares a note, it appears beside its line.";
     body.innerHTML = "";
     body.appendChild(note);
+
+    const traces = await (await fetch("/traces?book=" + encodeURIComponent(book), { credentials: "same-origin" }).catch(() => null))?.json().catch(() => null);
+    if (traces && traces.traces && traces.traces.length) {
+      const list = document.createElement("div");
+      list.className = "connected";
+      list.innerHTML = '<p class="connected-head">Connected from elsewhere</p><ul>' +
+        traces.traces.map((trace) => '<li><b>' + esc(trace.fromBook) + "</b> · " + esc(rel(trace.relation)) + " — “" + esc((trace.quote || trace.body).slice(0, 110)) + "…” <span class='by'>" + esc(trace.by) + "</span></li>").join("") +
+        "</ul>";
+      body.appendChild(list);
+    }
   };
 
   const renderChat = async () => {
