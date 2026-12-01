@@ -341,8 +341,13 @@
     save.className = "act";
     save.textContent = existing ? "Save note" : "Save note";
     save.addEventListener("click", async () => {
+      if (save.dataset.busy === "yes") return;
+      save.dataset.busy = "yes";
+      save.disabled = true;
+      const label = save.textContent;
+      save.textContent = "Saving…";
       const body = area.value.trim();
-      if (!body) return;
+      if (!body) { save.dataset.busy = "no"; save.disabled = false; save.textContent = label; return; }
       const anchor = existing ?? selection;
       await putNote({
         id: existing?.id ?? `${unit}:${anchor.from}-${anchor.to}:${Date.now()}`,
@@ -359,6 +364,9 @@
       closeEditor();
       await paint();
       await render();
+      save.dataset.busy = "no";
+      save.disabled = false;
+      save.textContent = label;
     });
 
     const cancel = document.createElement("button");
