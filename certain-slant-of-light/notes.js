@@ -275,6 +275,35 @@
     paint();
   };
 
+    // a guest may read every line and may not mark one
+    const signInPrompt = () => {
+      const existing = document.querySelector(".note-sheet");
+      if (existing) existing.remove();
+      const sheet = document.createElement("div");
+      sheet.className = "note-sheet up";
+      const text = document.createElement("p");
+      text.className = "game-q";
+      text.textContent = "Sign in to write what you notice.";
+      const note = document.createElement("p");
+      note.className = "game-alt";
+      note.textContent = "Reading is open to anyone. The margin belongs to your class.";
+      const link = document.createElement("a");
+      link.className = "act";
+      link.href = "/login?as=pupil&next=" + encodeURIComponent(location.pathname);
+      link.textContent = "Sign in or join a class";
+      link.style.display = "inline-block";
+      link.style.marginTop = "12px";
+      link.style.textDecoration = "none";
+      const close = document.createElement("button");
+      close.type = "button";
+      close.className = "ghost";
+      close.textContent = "keep reading";
+      close.style.marginLeft = "14px";
+      close.addEventListener("click", () => sheet.remove());
+      sheet.append(text, note, link, close);
+      document.body.appendChild(sheet);
+    };
+
   const openEditor = (selection, existing) => {
     closeEditor();
     editing = existing ?? null;
@@ -382,6 +411,7 @@
     let suppressClick = false;
     text.addEventListener("pointerup", () => {
       try {
+          if (!API.server) { signInPrompt(); return; }
           if (suppressClick) { suppressClick = false; return; }
         const found = selectionOfDOM();
         if (!found) return;
@@ -394,6 +424,7 @@
 
     text.addEventListener("click", async (event) => {
       try {
+          if (!API.server) { signInPrompt(); return; }
         const word = event.target.closest(".w");
         if (!word) return;
         const existingHit = (await allNotes()).find((note) => {
