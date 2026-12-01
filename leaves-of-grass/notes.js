@@ -511,17 +511,51 @@
           const aside = document.createElement("aside");
           aside.className = "margin-note";
           aside.dataset.noteId = note.id;
+          aside.dataset.anchor = String(note.to);
           aside.append(quote.cloneNode(true), body.cloneNode(true), tag.cloneNode(true));
           aside.title = "Tap to edit this note";
           aside.addEventListener("click", () => beginEdit(note));
           margin.append(aside);
 
-          const place = () => {
+          const wanted = () => {
             const rect = anchor.getBoundingClientRect();
-            aside.style.top = Math.max(0, rect.top + window.scrollY) + "px";
+            aside.dataset.want = String(Math.max(0, rect.top + window.scrollY));
           };
-          requestAnimationFrame(() => requestAnimationFrame(place));
-          window.addEventListener("resize", place, { passive: true });
+          requestAnimationFrame(() => requestAnimationFrame(() => { wanted(); layoutMargin(); }));
+      }
+
+      // stack the margin: each note below the last, never on top of it
+      const layoutMargin = () => {
+        const container = document.querySelector(".note-margin");
+        if (!container) return;
+        const notes = [...container.querySelectorAll(".margin-note")]
+          .map((el) => ({ el, want: Number(el.dataset.want || 0) }))
+          .sort((a, b) => a.want - b.want);
+        let cursor = 0;
+        for (const item of notes) {
+          const top = Math.max(item.want, cursor);
+          item.el.style.top = top + "px";
+          cursor = top + item.el.offsetHeight + 10;
+        }
+        if (notes.length) container.style.height = cursor + "px";
+      };
+      if (!window.__jollimoMarginResize) {
+        window.__jollimoMarginResize = true;
+        let timer = 0;
+        window.addEventListener("resize", () => {
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            document.querySelectorAll(".margin-note").forEach((el) => {
+              const word = el.dataset.anchor ? document.querySelector(`.w[data-i="${el.dataset.anchor}"]`) : null;
+              if (word) {
+                const rect = word.getBoundingClientRect();
+                el.dataset.want = String(Math.max(0, rect.top + window.scrollY));
+              }
+            });
+            layoutMargin();
+          }, 120);
+        }, { passive: true });
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => layoutMargin());
       }
 
       if (list) list.innerHTML = "";
