@@ -186,3 +186,67 @@ a.door-choice-button strong { display: block; font-family: "Iowan Old Style", "P
 .dc-note { display: block; color: var(--muted); font-size: 13.5px; line-height: 1.5; max-width: 30em; }
 .dc-arrow { position: absolute; right: 24px; top: 30px; font-size: 18px; color: var(--muted);
   transition: transform 180ms, color 180ms; }
+
+
+/* the pupil door: a switch, then one card */
+.door-switch { display: flex; gap: 22px; margin: 4px 0 18px; border-bottom: 1px solid rgba(20,18,14,.14); }
+.door-switch a {
+  padding: 0 2px 11px; text-decoration: none; color: var(--muted);
+  font-family: ui-sans-serif, system-ui, sans-serif; font-size: 13px; letter-spacing: .1em; text-transform: uppercase;
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.door-switch a.on { color: var(--ink); border-bottom-color: var(--accent); }
+.door-switch a:hover { color: var(--ink); }
+.door-card {
+  max-width: 540px; padding: 24px 24px 26px;
+  background: color-mix(in srgb, var(--paper-2, #faf5ea) 94%, #fff);
+  border: 1px solid rgba(20,18,14,.14); border-radius: 6px;
+  box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 14px 30px -24px rgba(20,18,14,.5);
+}
+.door-form { margin: 0; }
+.door-field { display: block; margin: 0 0 16px; }
+.door-field > span {
+  display: block; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 11px;
+  letter-spacing: .16em; text-transform: uppercase; color: var(--brass); margin-bottom: 7px;
+}
+.door-field input {
+  display: block; width: 100%; padding: 12px 13px; border: 1px solid rgba(20,18,14,.2); border-radius: 4px;
+  background: #fffdf8; color: var(--ink); font: inherit; font-size: 17px; letter-spacing: .02em;
+  box-shadow: 0 1px 0 rgba(255,255,255,.7) inset; transition: border-color 150ms, box-shadow 150ms;
+}
+.door-field input:focus {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(75,58,134,.14);
+}
+.door-field em {
+  display: block; margin-top: 6px; font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 12px; font-style: normal; color: var(--muted); line-height: 1.45;
+}
+.door-check {
+  display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 18px;
+  font-family: ui-sans-serif, system-ui, sans-serif; font-size: 13px; color: var(--muted); line-height: 1.45;
+}
+.door-check input { margin: 3px 0 0; width: 15px; height: 15px; accent-color: var(--accent); flex: 0 0 auto; }
+.door-check span { display: block; }
+.door-check a { color: var(--accent); }
+.door-submit { width: 100%; padding: 13px 18px; font-size: 12px; letter-spacing: .18em; }
+.door-help {
+  margin: 14px 0 0; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 12.5px; color: var(--muted);
+}
+.door-back { margin-top: 16px; }
+
+
+/* fixes from the first look at the pupil pane */
+.form .door-check input {
+  display: inline-block; width: 15px; height: 15px; padding: 0; margin: 3px 0 0; flex: 0 0 auto;
+  accent-color: #4b3a86; border-radius: 2px; box-shadow: none;
+}
+.door-submit, button.act.door-submit { background: #4b3a86; color: #fdfaf2; }
+.door-submit:hover, button.act.door-submit:hover { background: #3f2f74; }
+.head h1 { font-size: clamp(28px, 3.6vw, 38px); line-height: 1.08; }
+
+
+/* the consent row is one row, whatever .form label says */
+label.door-check { display: flex !important; align-items: flex-start; gap: 10px; margin: 4px 0 18px; }
+label.door-check input { flex: 0 0 auto; margin: 3px 0 0; }
+label.door-check span { display: block; line-height: 1.45; }
+.door-switch a.on { border-bottom-color: #4b3a86; }
