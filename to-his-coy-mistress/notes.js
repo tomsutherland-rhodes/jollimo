@@ -516,6 +516,7 @@
           aside.title = "Tap to edit this note";
           aside.addEventListener("click", () => beginEdit(note));
           margin.append(aside);
+          window.__jollimoPlaced = (window.__jollimoPlaced || 0) + 1;
 
           const wanted = () => {
             const rect = anchor.getBoundingClientRect();
@@ -523,6 +524,7 @@
           };
           requestAnimationFrame(() => requestAnimationFrame(() => { wanted(); layoutMargin(); }));
       }
+      window.__jollimoRendered = window.__jollimoPlaced || 0;
 
       // stack the margin: each note below the last, never on top of it
       const layoutMargin = () => {
