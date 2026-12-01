@@ -310,3 +310,18 @@ table.cockpit td.who .name { font-family: "Iowan Old Style", "Palatino Linotype"
 .flag.has-read { border-color: rgba(20,18,14,.2); }
 .flag.not-started { color: rgba(20,18,14,.4); }
 @media (max-width: 720px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+
+/* homework */
+.homework-set { margin-bottom: 18px; }
+.homework-form { display: grid; gap: 12px; }
+.homework-form select { width: 100%; padding: 11px 12px; border: 1px solid rgba(20,18,14,.2); border-radius: 4px; background: #fffdf8; font: inherit; font-size: 15px; }
+.hw-bar { height: 4px; background: rgba(20,18,14,.1); border-radius: 2px; overflow: hidden; margin-bottom: 5px; }
+.hw-bar span { display: block; height: 100%; background: #4b3a86; }
+.assignments { list-style: none; margin: 0; padding: 0; }
+.assignment { border-left: 2px solid rgba(20,18,14,.15); padding: 2px 0 2px 12px; margin: 0 0 14px; }
+.assignment p { margin: 0 0 4px; }
+.assignment .state { text-transform: uppercase; letter-spacing: .12em; font-size: 10.5px; }
+.assignment.noted { border-left-color: #2f6b4a; }
+.assignment.reading { border-left-color: #4b3a86; }
+.assignment.not-started { border-left-color: rgba(20,18,14,.2); }
