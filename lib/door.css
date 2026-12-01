@@ -367,7 +367,8 @@ nav.sections { flex-wrap: wrap; }
 
 
 /* ---- operator dashboard ---- */
-.op-shell { max-width: 1240px; margin: 0 auto; padding: 40px 24px 90px; }
+.sheet-wide { max-width: 1240px; padding: 40px 24px 90px; }
+.op-shell { width: 100%; }
 .op-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; flex-wrap: wrap; }
 .op-head h1 { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-weight: 400; font-size: clamp(34px, 4vw, 52px); letter-spacing: -.02em; margin: 0 0 8px; }
 .op-lede { max-width: 46em; color: #5f5a51; margin: 0; }
