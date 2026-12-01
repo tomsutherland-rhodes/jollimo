@@ -160,3 +160,15 @@ table.grid td { border-bottom: 1px solid rgba(20,18,14,.08); }
 .pill { letter-spacing: .14em; font-size: 11px; text-transform: uppercase; border-radius: 3px; }
 blockquote.note { border-left: 2px solid var(--brass); }
 .doorfoot { border-top: 1px solid rgba(20,18,14,.12); }
+
+
+/* the front door asks one question */
+.door-choice { display: grid; gap: 12px; margin: 8px 0 18px; }
+a.door-choice-button {
+  display: block; padding: 20px 22px; text-decoration: none; color: var(--ink);
+  background: var(--paper-2, #faf5ea); border: 1px solid rgba(20,18,14,.16); border-radius: 4px;
+  transition: border-color 160ms, transform 120ms;
+}
+a.door-choice-button:hover { border-color: var(--accent); transform: translateY(-1px); }
+a.door-choice-button strong { display: block; font-size: 20px; letter-spacing: -.01em; margin-bottom: 4px; }
+a.door-choice-button span { color: var(--muted); font-size: 14px; }
