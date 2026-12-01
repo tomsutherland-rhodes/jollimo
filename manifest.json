@@ -9,6 +9,15 @@
     "canonical": "ae996701c5fddb7fafdebce8bfc800441b85b7b449a96cf03779d6b747ada627"
   },
   {
+    "slug": "alice",
+    "title": "Alice's Adventures in Wonderland",
+    "author": "Lewis Carroll",
+    "year": 1865,
+    "chapters": 12,
+    "words": 26441,
+    "canonical": "bcebcaf851424320f1c22b39f6a52fe0b29e09298bc68f218a6e25c763856676"
+  },
+  {
     "slug": "anecdote-of-the-jar",
     "title": "Anecdote of the Jar",
     "author": "Wallace Stevens",
@@ -27,13 +36,22 @@
     "canonical": "4f202760730049b67794bccc0850e0af6adf5e4e13ba3a191071d36999ed56c4"
   },
   {
+    "slug": "dolls-house",
+    "title": "A Doll's House",
+    "author": "Henrik Ibsen",
+    "year": 1879,
+    "chapters": 4,
+    "words": 26468,
+    "canonical": "41a4b3a71147f9bf0a0b308dc1afc485883ea5ba6f09160346dbb23ea71df63d"
+  },
+  {
     "slug": "dorian-gray",
     "title": "The Picture of Dorian Gray",
     "author": "Oscar Wilde",
     "year": 1890,
-    "chapters": 20,
-    "words": 78484,
-    "canonical": "3d2a690f0241bcbb2754fe8113c714b692c833d99474900c3fdba90b27ed9899"
+    "chapters": 21,
+    "words": 78930,
+    "canonical": "d41f29a38f1b09f8bc87763745814d7b202544551ae3930a9e2b710750ea3cb8"
   },
   {
     "slug": "dracula",
@@ -41,8 +59,8 @@
     "author": "Bram Stoker",
     "year": 1897,
     "chapters": 27,
-    "words": 159144,
-    "canonical": "19a7f8ce19daf9654fc28f19099795665d44bb9d9a613ccdcb92ca57a36c6c62"
+    "words": 161138,
+    "canonical": "8be5261b6d1e351b551c12125e612c779ee2aadb3f85c527cbf28e2291078db9"
   },
   {
     "slug": "frankenstein",
@@ -144,6 +162,15 @@
     "canonical": "8cc5044d155f05a5a797c72b9da2ad028f0922a36dffd5d7e0eefd134841b39c"
   },
   {
+    "slug": "pride-and-prejudice",
+    "title": "Pride and Prejudice",
+    "author": "Jane Austen",
+    "year": 1813,
+    "chapters": 61,
+    "words": 121561,
+    "canonical": "fccd2bf782f36976d0be04748d43fad313a140ca4beb19fea2ed960b5ad09f8b"
+  },
+  {
     "slug": "putting-in-the-seed",
     "title": "Putting in the Seed",
     "author": "Robert Frost",
@@ -169,6 +196,15 @@
     "chapters": 4,
     "words": 104504,
     "canonical": "4ab360bfa5b8c1ac42f20de6721a226700a16de74b8274f577791171bd16fafe"
+  },
+  {
+    "slug": "tale-of-two-cities",
+    "title": "A Tale of Two Cities",
+    "author": "Charles Dickens",
+    "year": 1859,
+    "chapters": 45,
+    "words": 135654,
+    "canonical": "ceb707288b6674d1429a60f4f2bc2e48abe06771663e52d43ab6cab71fdb834d"
   },
   {
     "slug": "to-his-coy-mistress",
