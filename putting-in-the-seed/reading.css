@@ -277,3 +277,10 @@ footer.meta strong { font-size: 11px; }
 .sitefoot { position: relative; left: 50%; transform: translateX(-50%); width: 100vw; max-width: 100vw; box-sizing: border-box; }
 .sitefoot-inner { width: 100%; box-sizing: border-box; padding-left: 32px; padding-right: 32px; }
 @media (max-width: 600px) { .sitefoot-inner { padding-left: 20px; padding-right: 20px; } }
+
+
+/* the stanza gap must out-rank the line rule above it */
+.text[data-genre="poetry"] p.stanza,
+.text[data-genre="play"] p.stanza { margin: 0 0 1.15em; line-height: 1.42; }
+.text[data-genre="poetry"] p.stanza:last-child,
+.text[data-genre="play"] p.stanza:last-child { margin-bottom: 0; }
