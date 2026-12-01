@@ -300,3 +300,20 @@ footer.meta strong { font-size: 11px; }
 .line-note .q { margin: 0 0 3px; font-style: italic; color: var(--muted, #5b5245); }
 .line-note .b { margin: 0 0 4px; color: var(--ink, #14120e); }
 .line-note .by { margin: 0; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--brass, #8a6226); }
+
+
+/* the field */
+.line-note.lead { border-left-color: var(--brass, #8a6226); background: rgba(255, 252, 242, .9); }
+.lead-badge { margin: 0 0 4px; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--brass, #8a6226); }
+.vote-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.vote-btn { background: none; border: 1px solid rgba(20,18,14,.22); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 11px; letter-spacing: .06em; color: var(--muted, #5b5245); cursor: pointer; }
+.vote-btn:hover { border-color: var(--brass, #8a6226); color: var(--brass, #8a6226); }
+.voted { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--brass, #8a6226); }
+.vote-form { margin-top: 10px; padding: 10px 12px; border: 1px solid rgba(20,18,14,.14); border-radius: 4px; background: #fbf7ee; }
+.vf-label { display: block; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--brass, #8a6226); margin: 0 0 4px; }
+.vote-form textarea, .vote-form select { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; padding: 7px 8px; border: 1px solid rgba(20,18,14,.2); border-radius: 3px; background: #fffdf8; margin: 0 0 8px; }
+.vf-row { display: flex; align-items: center; gap: 8px; }
+.vf-error { color: #8a2b1e; font-size: 12px; }
+.field-hidden { margin-top: 6px; }
+.field-hidden summary { cursor: pointer; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted, #5b5245); }
+.field-hidden .line-note { opacity: .85; margin-top: 8px; }
