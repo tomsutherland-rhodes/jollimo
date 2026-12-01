@@ -4,6 +4,9 @@
     { "source": "/passage/:path*", "destination": "/frankenstein/:path*", "permanent": true }
   ],
   "rewrites": [
+    { "source": "/assignments", "destination": "/api/assignments" },
+    { "source": "/assign-archive", "destination": "/api/assign-archive" },
+    { "source": "/assign", "destination": "/api/assign" },
     { "source": "/passage/", "destination": "/frankenstein/index.html" },
 
     { "source": "/privacy", "destination": "/api/privacy" },
