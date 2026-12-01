@@ -112,6 +112,9 @@
   .night { --a: #1f2a33; --b: #0d1216; --on: #e4edf1; --edge: rgba(150,180,195,.3); --motif: #8fb0bf; }
   .jar { --a: #2e3a45; --b: #141b21; --on: #e8eef2; --edge: rgba(160,190,205,.34); --motif: #9fc0cf; }
   .slant { --a: #3a3350; --b: #1b1728; --on: #ece7f5; --edge: rgba(190,180,230,.34); --motif: #b7aede; }
+  .night { --a: #1f2a33; --b: #0d1216; --on: #e4edf1; --edge: rgba(150,180,195,.3); --motif: #8fb0bf; }
+  .jar { --a: #2e3a45; --b: #141b21; --on: #e8eef2; --edge: rgba(160,190,205,.34); --motif: #9fc0cf; }
+  .slant { --a: #3a3350; --b: #1b1728; --on: #ece7f5; --edge: rgba(190,180,230,.34); --motif: #b7aede; }
   .dor { --a: #3a1b3f; --b: #201024; --on: #f0e6ef; --edge: rgba(214,178,86,.34); --motif: #cfa95a; }
   .drac { --a: #4a1017; --b: #1b0508; --on: #f2e3d6; --edge: rgba(242,227,214,.3); --motif: #e8dcc9; }
   .frank { --a: #12332a; --b: #071a14; --on: #f1e8d2; --edge: rgba(214,178,86,.4); --motif: #d6b256; }
@@ -120,6 +123,14 @@
   .jek { --a: #22213d; --b: #55492a; --on: #efeadb; --edge: rgba(239,234,219,.28); --motif: #d9c98a; }
   .leaf { --a: #1b2a1c; --b: #0a120b; --on: #e9f0e4; --edge: rgba(233,240,228,.24); --motif: #a8c98a; }
   .mac { --a: #2a1418; --b: #0d0608; --on: #f0e4e6; --edge: rgba(240,228,230,.24); --motif: #c76b5a; }
+  .mer { --a: #3a2c18; --b: #1b1308; --on: #f1e6cd; --edge: rgba(220,190,120,.34); --motif: #d9c084; }
+  .mid { --a: #2f3a24; --b: #151c10; --on: #eef0dd; --edge: rgba(190,205,150,.32); --motif: #b9c98f; }
+  .gold { --a: #4a3a1c; --b: #241b0c; --on: #f3e7c8; --edge: rgba(214,178,86,.42); --motif: #e2c06a; }
+  .ozy { --a: #4a3b2a; --b: #241d14; --on: #efe4cc; --edge: rgba(214,178,86,.36); --motif: #d6b256; }
+  .seed { --a: #243a26; --b: #101c12; --on: #e6f0e2; --edge: rgba(160,200,150,.34); --motif: #9fc49a; }
+  .rom { --a: #43121c; --b: #1e070c; --on: #f4e2e2; --edge: rgba(230,150,150,.32); --motif: #d99a9a; }
+  .coy { --a: #4a2334; --b: #241019; --on: #f2e3e9; --edge: rgba(230,170,190,.32); --motif: #d9a3b5; }
+  .screw { --a: #123029; --b: #08120f; --on: #e8efe9; --edge: rgba(232,239,233,.26); --motif: #9fc2ae; }
   .mer { --a: #3a2c18; --b: #1b1308; --on: #f1e6cd; --edge: rgba(220,190,120,.34); --motif: #d9c084; }
   .mid { --a: #2f3a24; --b: #151c10; --on: #eef0dd; --edge: rgba(190,205,150,.32); --motif: #b9c98f; }
   .gold { --a: #4a3a1c; --b: #241b0c; --on: #f3e7c8; --edge: rgba(214,178,86,.42); --motif: #e2c06a; }
@@ -398,6 +409,35 @@
   .sitefoot { position: relative; left: 50%; transform: translateX(-50%); width: 100vw; max-width: 100vw; box-sizing: border-box; }
   .sitefoot-inner { width: 100%; box-sizing: border-box; padding-left: 32px; padding-right: 32px; }
   @media (max-width: 600px) { .sitefoot-inner { padding-left: 20px; padding-right: 20px; } }
+
+  /* homework on the shelf */
+  .hw-strip, .hw-overlay { font-family: ui-sans-serif, system-ui, sans-serif; }
+  .hw-strip {
+    display: none; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+    margin: 0 0 26px; padding: 18px 22px; border: 1px solid rgba(20,18,14,.16); border-radius: 6px;
+    background: #fbf7ee; box-shadow: 0 12px 26px -22px rgba(20,18,14,.5);
+  }
+  .hw-strip.on { display: flex; }
+  .hw-strip .k { color: #8a6226; letter-spacing: .22em; font-size: 11px; text-transform: uppercase; margin: 0 0 6px; }
+  .hw-strip .t { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 21px; letter-spacing: -.01em; margin: 0; }
+  .hw-strip .d { color: #5b5245; font-size: 13px; margin: 4px 0 0; }
+  .hw-strip .go { padding: 10px 16px; border-radius: 4px; background: #4b3a86; color: #fdfaf2; text-decoration: none; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; }
+  .hw-overlay {
+    position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center;
+    background: rgba(20,18,14,.34); padding: 24px;
+  }
+  .hw-overlay.on { display: flex; }
+  .hw-card {
+    width: min(520px, 100%); background: #fbf7ee; border: 1px solid rgba(20,18,14,.18); border-radius: 8px;
+    box-shadow: 0 30px 60px -30px rgba(20,18,14,.6); padding: 28px 28px 24px;
+  }
+  .hw-card .k { color: #8a6226; letter-spacing: .24em; font-size: 11px; text-transform: uppercase; margin: 0 0 10px; }
+  .hw-card h2 { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-weight: 400; font-size: 30px; line-height: 1.1; letter-spacing: -.02em; margin: 0 0 8px; }
+  .hw-card .due { color: #5b5245; font-size: 14px; margin: 0 0 14px; }
+  .hw-card .why { border-left: 2px solid #a87f42; padding-left: 14px; margin: 0 0 22px; color: #14120e; font-size: 15px; line-height: 1.5; }
+  .hw-card .row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .hw-card .go { padding: 12px 20px; border-radius: 4px; background: #4b3a86; color: #fdfaf2; text-decoration: none; font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; }
+  .hw-card .later { background: none; border: 0; color: #5b5245; font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -652,5 +692,57 @@
     <span class="sitefoot-mark">jollimo · a reading shelf</span>
     <a class="sitefoot-link" href="/privacy">what Jollimo keeps</a>
   </div></footer>
+<script>
+  // the shelf asks the door whether this pupil has anything set
+  (function () {
+    if (!window.fetch) return;
+    fetch("/api/assignments", { credentials: "same-origin" })
+      .then(function (response) { return response.ok ? response.json() : null; })
+      .then(function (data) {
+        if (!data || !data.ok || !data.assignments || !data.assignments.length) return;
+        var list = data.assignments.slice().sort(function (a, b) {
+          return (a.due || "9999").localeCompare(b.due || "9999");
+        });
+        var first = list[0];
+        var seenKey = "jollimo:hw:" + first.id;
+        var fmt = function (iso) {
+          if (!iso) return "no date";
+          var d = new Date(iso);
+          return "due " + d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+        };
+
+        var strip = document.createElement("div");
+        strip.className = "hw-strip on";
+        strip.innerHTML = '<div><p class="k">set for you</p><p class="t"></p><p class="d"></p></div><a class="go" href="#">Start reading</a>';
+        strip.querySelector(".t").textContent = first.unit;
+        strip.querySelector(".d").textContent = fmt(first.due) + (first.note ? " · " + first.note : "");
+        strip.querySelector(".go").href = first.href;
+        strip.querySelector(".go").textContent = first.started ? "Keep reading" : "Start reading";
+        var wrap = document.querySelector(".wrap") || document.body;
+        wrap.insertBefore(strip, wrap.firstChild);
+
+        if (localStorage.getItem(seenKey) === "seen") return;
+        var overlay = document.createElement("div");
+        overlay.className = "hw-overlay on";
+        overlay.innerHTML = '<div class="hw-card" role="dialog" aria-modal="true" aria-label="Reading set for you">'
+          + '<p class="k">your teacher set this</p>'
+          + '<h2></h2><p class="due"></p><p class="why"></p>'
+          + '<div class="row"><a class="go" href="#">Start reading</a><button class="later" type="button">later</button></div>'
+          + '</div>';
+        overlay.querySelector("h2").textContent = first.unit;
+        overlay.querySelector(".due").textContent = fmt(first.due) + (first.section ? " · " + first.section : "");
+        var why = overlay.querySelector(".why");
+        if (first.note) why.textContent = first.note; else why.remove();
+        overlay.querySelector(".go").href = first.href;
+        overlay.querySelector(".later").addEventListener("click", function () {
+          localStorage.setItem(seenKey, "seen");
+          overlay.remove();
+        });
+        overlay.addEventListener("click", function (event) { if (event.target === overlay) overlay.remove(); });
+        document.body.appendChild(overlay);
+      })
+      .catch(function () {});
+  })();
+</script>
 </body>
 </html>
