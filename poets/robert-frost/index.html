@@ -28,6 +28,12 @@
   .sitefoot-link:hover { color: #14120e; border-bottom-color: rgba(20,18,14,.35); }
   .sitefoot-mark { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 13px; color: rgba(20,18,14,.38); flex: 1 1 auto; text-align: center; }
   @media (max-width: 560px) { .sitefoot-mark { display: none; } }
+
+
+  /* the band is full-bleed, not a floating strip inside the column */
+  .sitefoot { position: relative; left: 50%; transform: translateX(-50%); width: 100vw; max-width: 100vw; box-sizing: border-box; }
+  .sitefoot-inner { width: 100%; box-sizing: border-box; padding-left: 32px; padding-right: 32px; }
+  @media (max-width: 600px) { .sitefoot-inner { padding-left: 20px; padding-right: 20px; } }
 </style></head><body>
   <main class="wrap">
     <p class="k">poet</p>
