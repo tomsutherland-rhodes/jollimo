@@ -265,3 +265,26 @@ a.door-back-link:hover { color: var(--ink); border-color: rgba(75,58,134,.5); ba
 .doorfoot a { text-decoration: none; color: var(--muted); border-bottom: 1px solid transparent; padding-bottom: 1px; }
 .doorfoot a:hover { color: var(--ink); border-bottom-color: rgba(20,18,14,.35); }
 .doorfoot span { color: rgba(20,18,14,.28); }
+
+
+/* the footer is a band, not an afterthought */
+.doorfoot {
+  display: block; margin-top: 64px; padding: 0 24px 34px;
+  border-top: 1px solid rgba(20,18,14,.12);
+  background: color-mix(in srgb, var(--paper) 88%, #fff);
+}
+.doorfoot-inner {
+  max-width: 700px; margin: 0 auto; padding-top: 22px;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+}
+.foot-link {
+  text-decoration: none; color: var(--muted); padding-bottom: 3px;
+  font-family: ui-sans-serif, system-ui, sans-serif; font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+  border-bottom: 1px solid transparent; transition: color 150ms, border-color 150ms;
+}
+.foot-link:hover { color: var(--ink); border-bottom-color: rgba(20,18,14,.35); }
+.foot-mark {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: 13px; color: rgba(20,18,14,.38); letter-spacing: -.01em; flex: 1 1 auto; text-align: center;
+}
+@media (max-width: 560px) { .foot-mark { display: none; } }
