@@ -58,63 +58,72 @@
     "title": "The Great Gatsby",
     "author": "F. Scott Fitzgerald",
     "year": 1925,
-    "chapters": 9,
-    "words": 48064,
-    "canonical": "5db4da538b05295bdd882bf6444babde6e6254a8188ba7de351b40a91a366f0c"
+    "chapters": 1,
+    "words": 48208,
+    "canonical": "36315387e2c4cb2c824540936ead69aa5b17f730b15b4ddc4ff14653f58ed1b6"
   },
   {
     "slug": "hamlet",
-    "title": "Hamlet",
+    "title": "Hamlet, Prince of Denmark",
     "author": "William Shakespeare",
     "year": 1603,
-    "chapters": 5,
-    "words": 31847,
-    "canonical": "98f47f6ba80d9e03564bc581aa056300adea8ddf2a325de84cf728b1dbb40254"
+    "chapters": 20,
+    "words": 32801,
+    "canonical": "2ee842f619d6c9fc28474eb127ec28dd2ed2b1748a733b445c7baa13f85b2b46"
   },
   {
     "slug": "jekyll",
     "title": "The Strange Case of Dr Jekyll and Mr Hyde",
     "author": "Robert Louis Stevenson",
     "year": 1886,
-    "chapters": 10,
-    "words": 25556,
-    "canonical": "bb2d1d0ce3ad9ea504e5ea9c66d955c505a9be3c5da580eec6ae748db7d1eb2f"
+    "chapters": 1,
+    "words": 25631,
+    "canonical": "6cc028dcd61949433be609630e1271541ee4e3185c991b1ec1453a6bcf6dbe12"
   },
   {
     "slug": "leaves-of-grass",
     "title": "Leaves of Grass",
     "author": "Walt Whitman",
-    "year": 1855,
-    "chapters": 36,
-    "words": 123045,
-    "canonical": "3ddf4ad121f13922e6feb097f4364750cc668908c4bd815cd858e961ed5091ef"
+    "year": 1892,
+    "chapters": 34,
+    "words": 121630,
+    "canonical": "9d03667202690301cb494766a82d2ff1607cde64a3d21b3f423d7e06d4587ffc"
   },
   {
     "slug": "macbeth",
     "title": "Macbeth",
     "author": "William Shakespeare",
     "year": 1606,
-    "chapters": 5,
-    "words": 18191,
-    "canonical": "132f2cf8fdf9c0f625b7d4fb229ceb57650d4999a6fd5b3feb6b8e792049c749"
+    "chapters": 28,
+    "words": 19114,
+    "canonical": "1333d8981b995a50658a387c906ce97415f4a38825ff3dda609d372125095c4f"
   },
   {
     "slug": "merchant-of-venice",
     "title": "The Merchant of Venice",
     "author": "William Shakespeare",
     "year": 1600,
-    "chapters": 5,
-    "words": 22171,
-    "canonical": "223e9356380748726091c9f8c064fa2f348edabce8434ceb4db445deee5c8ad7"
+    "chapters": 20,
+    "words": 22883,
+    "canonical": "334b00df51ec70d60676fc2210edc0f767ce94c30269bab6da0045c5bb54cb4b"
   },
   {
     "slug": "midsummer",
     "title": "A Midsummer Night's Dream",
     "author": "William Shakespeare",
     "year": 1600,
-    "chapters": 5,
-    "words": 17122,
-    "canonical": "465e2bc12e2dc54471f926dc680f58be71aab3811da91b8879608a33906708a6"
+    "chapters": 9,
+    "words": 17385,
+    "canonical": "dd351af139741c0dd7551fe51ec47ffd66f2f1215fde3387d95f92b4e0ebac1e"
+  },
+  {
+    "slug": "modest-proposal",
+    "title": "A Modest Proposal",
+    "author": "Jonathan Swift",
+    "year": 1729,
+    "chapters": 1,
+    "words": 3420,
+    "canonical": "212bf7a60010e59a284d962ab098b2b942d0c6759f3aed127fcc16ab1e67fec7"
   },
   {
     "slug": "nothing-gold-can-stay",
@@ -148,9 +157,18 @@
     "title": "Romeo and Juliet",
     "author": "William Shakespeare",
     "year": 1597,
-    "chapters": 6,
-    "words": 25790,
-    "canonical": "2d8c3699a28284b45a0cd6aa61747153ab7cbba4f24b7957eed6a0114855cbd9"
+    "chapters": 26,
+    "words": 26645,
+    "canonical": "4766bfeeb717e6bf65f29d6624adf8d3d754ce81468c9ab68e7d3b812346d218"
+  },
+  {
+    "slug": "sherlock-holmes",
+    "title": "The Adventures of Sherlock Holmes",
+    "author": "Arthur Conan Doyle",
+    "year": 1892,
+    "chapters": 4,
+    "words": 104504,
+    "canonical": "4ab360bfa5b8c1ac42f20de6721a226700a16de74b8274f577791171bd16fafe"
   },
   {
     "slug": "to-his-coy-mistress",
@@ -160,14 +178,5 @@
     "chapters": 1,
     "words": 301,
     "canonical": "9e6e29836ec4890d1cb0caaa4ae10e549ff8b4c0cc9f7d8728ec971701d88090"
-  },
-  {
-    "slug": "turn-of-the-screw",
-    "title": "The Turn of the Screw",
-    "author": "Henry James",
-    "year": 1898,
-    "chapters": 24,
-    "words": 39447,
-    "canonical": "c8508184b9366b55faff9ce4eb702f255271a3d3837e1c8d1234a4b241b84036"
   }
 ]

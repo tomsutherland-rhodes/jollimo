@@ -284,3 +284,6 @@ footer.meta strong { font-size: 11px; }
 .text[data-genre="play"] p.stanza { margin: 0 0 1.15em; line-height: 1.42; }
 .text[data-genre="poetry"] p.stanza:last-child,
 .text[data-genre="play"] p.stanza:last-child { margin-bottom: 0; }
+
+.text[data-genre="play"] p.furniture { color: var(--muted); font-size: 12px; letter-spacing: .02em; opacity: .6; margin: .1em 0 .6em; }
+.text[data-genre="play"] p.line { margin: 0 0 .18em; }
