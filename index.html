@@ -719,7 +719,9 @@
         strip.querySelector(".go").href = first.href;
         strip.querySelector(".go").textContent = first.started ? "Keep reading" : "Start reading";
         var wrap = document.querySelector(".wrap") || document.body;
-        wrap.insertBefore(strip, wrap.firstChild);
+        var masthead = document.querySelector("header");
+        if (masthead && masthead.parentNode) masthead.parentNode.insertBefore(strip, masthead.nextSibling);
+        else wrap.insertBefore(strip, wrap.firstChild);
 
         if (localStorage.getItem(seenKey) === "seen") return;
         var overlay = document.createElement("div");
