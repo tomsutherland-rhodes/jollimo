@@ -28,6 +28,13 @@
   li a { color: var(--accent); text-decoration: none; font-size: 17px; }
   li a:hover { text-decoration: underline; }
   .small { font-size: 13px; color: var(--muted); }
+
+  .sitefoot { margin-top: 64px; border-top: 1px solid rgba(20,18,14,.12); background: rgba(255,253,248,.4); }
+  .sitefoot-inner { margin: 0 auto; padding: 22px 24px 34px; display: flex; align-items: baseline; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+  .sitefoot-link { text-decoration: none; color: #5b5245; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; border-bottom: 1px solid transparent; padding-bottom: 3px; }
+  .sitefoot-link:hover { color: #14120e; border-bottom-color: rgba(20,18,14,.35); }
+  .sitefoot-mark { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 13px; color: rgba(20,18,14,.38); flex: 1 1 auto; text-align: center; }
+  @media (max-width: 560px) { .sitefoot-mark { display: none; } }
 </style>
 </head>
 <body>
@@ -44,5 +51,10 @@
     </ul>
     <p class="small">If a link inside a book brought you here, tell your teacher which book and which page.</p>
   </main>
+<footer class="sitefoot"><div class="sitefoot-inner" style="max-width:700px">
+    <a class="sitefoot-link" href="/">← the books</a>
+    <span class="sitefoot-mark">jollimo · a reading shelf</span>
+    <a class="sitefoot-link" href="/privacy">what Jollimo keeps</a>
+  </div></footer>
 </body>
 </html>
