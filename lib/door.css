@@ -340,3 +340,17 @@ nav.sections { flex-wrap: wrap; }
 
 .code { display: block; margin-top: 2px; font-size: 11px; letter-spacing: .1em; color: var(--muted); font-variant-numeric: tabular-nums; }
 .code.inline { display: inline; margin: 0 0 0 6px; }
+
+/* ---- clubs ---- */
+.club-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.club-card { border: 1px solid var(--rule); padding: 16px; background: #fffdf8; }
+.club-card h2 { margin: 4px 0 8px; font-size: 22px; }
+.club-card h2 a { text-decoration: none; }
+.club-form { display: flex; flex-direction: column; gap: 10px; max-width: 540px; margin-top: 10px; }
+.club-form input, .club-form textarea, .club-form select { font: inherit; font-size: 14px; padding: 8px; border: 1px solid var(--rule); background: #fffdf8; color: inherit; }
+.club-error { border-left: 3px solid #a33; padding: 8px 12px; background: #fbeeea; margin: 12px 0; }
+.club-notice { border-left: 3px solid #6a7d3a; padding: 8px 12px; background: #f2f5e9; margin: 12px 0; }
+.club-members, .club-shelf { margin: 6px 0 0; padding-left: 18px; line-height: 1.7; }
+.common-read { border-top: 1px solid var(--rule); padding: 14px 0 4px; }
+.common-read .q { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-style: italic; margin: 4px 0; }
+.inline { display: inline; }

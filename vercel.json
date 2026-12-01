@@ -203,6 +203,14 @@
     {
       "source": "/flag-action",
       "destination": "/api/flag-action"
+    },
+    {
+      "source": "/clubs",
+      "destination": "/api/clubs"
+    },
+    {
+      "source": "/club",
+      "destination": "/api/club"
     }
   ]
 }
