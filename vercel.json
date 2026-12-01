@@ -231,6 +231,10 @@
     {
       "source": "/operator",
       "destination": "/api/operator"
+    },
+    {
+      "source": "/password",
+      "destination": "/api/password"
     }
   ]
 }
