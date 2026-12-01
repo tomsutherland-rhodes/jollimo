@@ -163,12 +163,26 @@ blockquote.note { border-left: 2px solid var(--brass); }
 
 
 /* the front door asks one question */
-.door-choice { display: grid; gap: 12px; margin: 8px 0 18px; }
+.door-choice { display: grid; gap: 14px; margin: 10px 0 20px; }
+@media (min-width: 720px) { .door-choice { grid-template-columns: 1fr 1fr; gap: 16px; } }
 a.door-choice-button {
-  display: block; padding: 20px 22px; text-decoration: none; color: var(--ink);
-  background: var(--paper-2, #faf5ea); border: 1px solid rgba(20,18,14,.16); border-radius: 4px;
-  transition: border-color 160ms, transform 120ms;
+  position: relative; display: block; padding: 24px 26px 26px; text-decoration: none; color: var(--ink);
+  background: color-mix(in srgb, var(--paper-2, #faf5ea) 92%, #fff);
+  border: 1px solid rgba(20,18,14,.16); border-radius: 5px;
+  box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 10px 24px -18px rgba(20,18,14,.5);
+  transition: border-color 180ms, transform 180ms cubic-bezier(.2,.7,.2,1), box-shadow 180ms;
 }
-a.door-choice-button:hover { border-color: var(--accent); transform: translateY(-1px); }
-a.door-choice-button strong { display: block; font-size: 20px; letter-spacing: -.01em; margin-bottom: 4px; }
-a.door-choice-button span { color: var(--muted); font-size: 14px; }
+a.door-choice-button:hover, a.door-choice-button:focus-visible {
+  border-color: rgba(75,58,134,.55); transform: translateY(-2px);
+  box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 18px 32px -18px rgba(20,18,14,.45);
+}
+a.door-choice-button:hover .dc-arrow { transform: translateX(4px); color: var(--accent); }
+.dc-icon { display: inline-flex; width: 38px; height: 38px; align-items: center; justify-content: center;
+  border: 1px solid rgba(20,18,14,.18); border-radius: 50%; color: var(--brass); margin-bottom: 16px; }
+.dc-icon svg { width: 21px; height: 21px; }
+.dc-kicker { display: block; font-size: 11px; letter-spacing: .28em; text-transform: uppercase; color: var(--brass); margin-bottom: 8px; }
+a.door-choice-button strong { display: block; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-weight: 400; font-size: clamp(20px, 2.2vw, 23px); line-height: 1.18; letter-spacing: -.015em; margin-bottom: 10px; }
+.dc-note { display: block; color: var(--muted); font-size: 13.5px; line-height: 1.5; max-width: 30em; }
+.dc-arrow { position: absolute; right: 24px; top: 30px; font-size: 18px; color: var(--muted);
+  transition: transform 180ms, color 180ms; }
