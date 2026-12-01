@@ -409,8 +409,9 @@
 
   // ---------- tap a sentence ----------
     let suppressClick = false;
-    text.addEventListener("pointerup", () => {
+    text.addEventListener("pointerup", async () => {
       try {
+          await ready;
           if (!API.server) { signInPrompt(); return; }
           if (suppressClick) { suppressClick = false; return; }
         const found = selectionOfDOM();
@@ -424,6 +425,7 @@
 
     text.addEventListener("click", async (event) => {
       try {
+          await ready;
           if (!API.server) { signInPrompt(); return; }
         const word = event.target.closest(".w");
         if (!word) return;
