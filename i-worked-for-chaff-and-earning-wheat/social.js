@@ -134,6 +134,7 @@
     block.innerHTML =
       (comment.lead ? '<p class="lead-badge">Most useful on this line</p>' : "") +
       (comment.lifted ? '<p class="lift-badge">lifted by ' + esc(comment.liftedBy) + (comment.liftReason ? " · " + esc(comment.liftReason) : "") + "</p>" : "") +
+      (comment.quote ? '<p class="q">“' + esc(comment.quote) + '”</p>' : "") +
       '<p class="b">' + esc(comment.body) + '</p>' +
       '<p class="by">' + esc(comment.penName) + " · " + esc(comment.tag) + " · " + esc(when(comment.created)) + "</p>" +
       '<p class="thread-tally">' + ((helps || against) ? helps + " helpful · " + against + " not useful" : "No votes yet") + ((comment.replies || []).length ? " · " + comment.replies.length + " repl" + (comment.replies.length === 1 ? "y" : "ies") : "") + "</p>" +
@@ -266,46 +267,11 @@
     drawFieldLines();
   };
 
-  // a line from each margin note back to the word it is about
+  // No web of leader lines: the margin card carries its own quotation,
+  // and the reader's eye stays on the novel.
   const drawFieldLines = () => {
-    const margin = document.querySelector(".field-margin");
-    if (!margin) return;
-    let svg = margin.querySelector(".field-lines");
-    if (!svg) {
-      svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      svg.setAttribute("class", "field-lines");
-      svg.setAttribute("aria-hidden", "true");
-      const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
-      defs.innerHTML = '<marker id="field-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="field-line-arrow" d="M0,0 L8,4 L0,8 z"></path></marker>';
-      svg.appendChild(defs);
-      margin.prepend(svg);
-    }
-    const width = Math.max(1, margin.clientWidth);
-    const height = Math.max(1, margin.clientHeight || margin.offsetHeight);
-    svg.setAttribute("viewBox", "0 0 " + width + " " + height);
-    svg.setAttribute("width", String(width));
-    svg.setAttribute("height", String(height));
-    svg.querySelectorAll(".field-line").forEach((line) => line.remove());
-    const mr = margin.getBoundingClientRect();
-    for (const note of margin.querySelectorAll(".line-note")) {
-      if (!note.dataset.anchor) continue;
-      const word = document.querySelector('.w[data-i="' + note.dataset.anchor + '"]');
-      if (!word) continue;
-      const nr = note.getBoundingClientRect();
-      const wr = word.getBoundingClientRect();
-      if (!nr.width || !wr.width) continue;
-      const x1 = nr.left - mr.left;
-      const y1 = nr.top - mr.top + 15;
-      const x2 = wr.right - mr.left + 3;
-      const y2 = wr.top - mr.top + wr.height / 2;
-      if (x1 <= x2) continue;
-      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      const bend = Math.max(24, Math.min(80, (x1 - x2) / 2));
-      path.setAttribute("class", "field-line");
-      path.setAttribute("d", "M" + x1 + "," + y1 + " C" + (x1 - bend) + "," + y1 + " " + (x2 + bend) + "," + y2 + " " + x2 + "," + y2);
-      path.setAttribute("marker-end", "url(#field-arrow)");
-      svg.appendChild(path);
-    }
+    const existing = document.querySelector(".field-lines");
+    if (existing) existing.remove();
   };
 
   const renderField = async () => {
@@ -339,9 +305,22 @@
       if (!paragraph) continue;
       const holder = document.createElement("div");
       holder.className = "line-notes";
-      for (const comment of group.visible) {
+      for (const comment of group.visible.slice(0, 2)) {
         holder.appendChild(threadBlock(comment, group));
         shown += 1;
+      }
+      const more = group.visible.slice(2);
+      if (more.length) {
+        const details = document.createElement("details");
+        details.className = "field-hidden";
+        const summary = document.createElement("summary");
+        summary.textContent = "show " + more.length + " more note" + (more.length === 1 ? "" : "s");
+        details.appendChild(summary);
+        for (const comment of more) {
+          details.appendChild(threadBlock(comment, group));
+          hidden += 1;
+        }
+        holder.appendChild(details);
       }
       if (group.hidden.length) {
         const details = document.createElement("details");
