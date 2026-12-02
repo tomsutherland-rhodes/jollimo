@@ -646,7 +646,7 @@ nav.filter .pill.on { background: #14120e; border-color: #14120e; color: #fdfaf2
 .op-stat:nth-child(4)::before, .op-stat:nth-child(9)::before { background: #a05b4b; }
 .op-stat:nth-child(5)::before, .op-stat:nth-child(10)::before { background: #6d7f8f; }
 .op-number { font-size: 31px; }
-.op-layout { display: grid; grid-template-columns: minmax(240px, .82fr) minmax(480px, 1.7fr) minmax(270px, .95fr); gap: 18px; align-items: start; }
+.op-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
 .op-rail { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .op-center { min-width: 0; }
 .op-card { border-radius: 14px; overflow: hidden; box-shadow: 0 1px 0 rgba(20,18,14,.03); margin: 0; }
@@ -654,12 +654,15 @@ nav.filter .pill.on { background: #14120e; border-color: #14120e; color: #fdfaf2
 .op-card-head { padding: 15px 17px 11px; }
 .op-card-head h2 { font-size: 18px; }
 .op-table th { padding: 8px 10px; }
-.op-table td { padding: 8px 10px; font-size: 12.5px; }
+.op-table td { padding: 7px 9px; font-size: 12px; }
+.op-table th { padding: 7px 9px; }
+.op-people-table .op-groups { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; }
 .op-person { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .op-avatar { width: 28px; height: 28px; border-radius: 50%; background: #efe4d0; color: #5a4a7a; display: grid; place-items: center; font: 500 11px ui-sans-serif, system-ui, sans-serif; flex: none; }
 .op-person-text { min-width: 0; }
+.op-person-name { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .op-people-table td { vertical-align: middle; }
-.op-actions { min-width: 185px; }
+.op-actions { min-width: 170px; }
 .op-inline input { border-radius: 5px; padding: 4px 6px; }
 .op-btn { border-radius: 7px; padding: 5px 9px; }
 .op-filter { padding: 10px 14px; gap: 7px; }
