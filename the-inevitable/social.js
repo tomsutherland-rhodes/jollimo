@@ -138,8 +138,9 @@
       '<p class="b">' + esc(comment.body) + '</p>' +
       '<p class="by">' + esc(comment.penName) + " · " + esc(comment.tag) + " · " + esc(when(comment.created)) + "</p>" +
       '<p class="thread-tally">' + ((helps || against) ? helps + " helpful · " + against + " not useful" : "No votes yet") + ((comment.replies || []).length ? " · " + comment.replies.length + " repl" + (comment.replies.length === 1 ? "y" : "ies") : "") + "</p>" +
+      '<p class="thread-heat">' + [1, 2, 3, 4, 5].map((n) => '<i class="' + (n <= Number(comment.heat?.level || 0) ? "on" : "") + '"></i>').join("") + " heat " + Number(comment.heat?.level || 0) + "/5</p>" +
       (field.voting ? '<div class="quick-vote">' + button("Helpful", 1, comment) + button("Not useful", -1, comment) + "</div>" : "") +
-      '<button class="thread-toggle ghost small" data-act="thread">Open thread</button>' +
+      '<div class="thread-room-row"><a class="ghost small" href="/thread?id=' + encodeURIComponent(comment.id) + '">Open room</a><button class="thread-toggle ghost small" data-act="thread">Open thread</button></div>' +
       (traces ? '<ul class="trace-list">' + traces + "</ul>" : "") +
       ((comment.replies || []).length
         ? '<details class="replies"><summary>' + comment.replies.length + " repl" + (comment.replies.length === 1 ? "y" : "ies") + "</summary>" +
@@ -274,6 +275,28 @@
     if (existing) existing.remove();
   };
 
+  const applyHeatmap = (groups, textElement) => {
+    textElement.querySelectorAll(".w.heat-1, .w.heat-2, .w.heat-3, .w.heat-4, .w.heat-5").forEach((word) => {
+      word.classList.remove("heat-1", "heat-2", "heat-3", "heat-4", "heat-5");
+    });
+    const levels = new Map();
+    for (const group of groups) {
+      for (const comment of group.visible || []) {
+        const level = Number(comment.heat?.level || 0);
+        if (!level) continue;
+        const from = Number(comment.from || 0);
+        const to = Number(comment.to || from);
+        for (let index = from; index <= to; index += 1) {
+          levels.set(index, Math.max(levels.get(index) || 0, level));
+        }
+      }
+    }
+    for (const [index, level] of levels) {
+      const word = textElement.querySelector('.w[data-i="' + index + '"]');
+      if (word) word.classList.add("heat-" + Math.max(1, Math.min(5, level)));
+    }
+  };
+
   const renderField = async () => {
     const chapter = text.dataset.chapter || "";
     const unit = text.dataset.unit || "";
@@ -295,6 +318,7 @@
     }
     const data = await response.json();
     const groups = data.groups || [];
+    applyHeatmap(groups, text);
     let shown = 0;
     let hidden = 0;
 
@@ -305,6 +329,9 @@
       if (!paragraph) continue;
       const holder = document.createElement("div");
       holder.className = "line-notes";
+      if (group.heat && group.heat.level) {
+        holder.insertAdjacentHTML("afterbegin", '<p class="group-heat">' + [1, 2, 3, 4, 5].map((n) => '<i class="' + (n <= Number(group.heat.level) ? "on" : "") + '"></i>').join("") + " paragraph heat " + Number(group.heat.level) + "/5" + (group.heat.overlap ? " · " + group.heat.overlap + " overlapping" : "") + "</p>");
+      }
       for (const comment of group.visible.slice(0, 2)) {
         holder.appendChild(threadBlock(comment, group));
         shown += 1;

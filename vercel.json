@@ -291,6 +291,10 @@
     {
       "source": "/leaderboard",
       "destination": "/api/leaderboard"
+    },
+    {
+      "source": "/thread",
+      "destination": "/api/thread"
     }
   ]
 }
