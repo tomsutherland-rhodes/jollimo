@@ -1,4 +1,4 @@
-/* Jollimo themes. Light is the paperwhite original; dark is warm charcoal, not an inversion. */
+﻿/* Jollimo themes. Light is the paperwhite original; dark is warm charcoal, not an inversion. */
 html[data-theme="dark"] {
   color-scheme: dark;
   --soot: #12100c;
@@ -414,3 +414,7 @@ html[data-theme="dark"] .notif-item:hover { background: #2a241a; }
   html[data-theme="dark"],
   html[data-theme="dark"] body { background: #fff !important; color: #111 !important; }
 }
+
+/* a note with an open reply form must sit above its neighbours */
+.line-note:has(.inline-form) { z-index: 5; background: var(--paper-2, #faf5ea); }
+html[data-theme="dark"] .line-note:has(.inline-form) { background: #211c15; }

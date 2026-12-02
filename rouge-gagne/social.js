@@ -350,6 +350,16 @@
       }
     }
     if (wide) {
+      if (window.ResizeObserver) {
+        if (window.__fieldNoteObserver) window.__fieldNoteObserver.disconnect();
+        let fit = 0;
+        const observer = new ResizeObserver(() => {
+          cancelAnimationFrame(fit);
+          fit = requestAnimationFrame(layoutFieldMargin);
+        });
+        margin.querySelectorAll(".line-notes.margin-field .line-note").forEach((note) => observer.observe(note));
+        window.__fieldNoteObserver = observer;
+      }
       requestAnimationFrame(layoutFieldMargin);
       if (!window.__fieldMarginResize) {
         window.__fieldMarginResize = true;
