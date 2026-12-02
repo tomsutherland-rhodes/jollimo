@@ -382,7 +382,7 @@ html[data-theme="dark"] .discourse-editor textarea { background: #211c15; border
 .rep-nav { display: flex; justify-content: space-between; align-items: center; gap: 16px; max-width: 1180px; margin: 0 auto; padding: 18px 26px 0; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted, #7a7265); }
 .rep-nav a { color: inherit; text-decoration: none; }
 .rep-nav a:hover { color: var(--ink, #14120e); }
-.rep-shell { max-width: 1180px; margin: 0 auto; padding: 26px 26px 90px; }
+.rep-shell { max-width: 1180px; margin: 0 auto; padding: 26px 26px 90px; container-type: inline-size; }
 .rep-hero { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 34px; align-items: stretch; padding: 20px 0 34px; border-bottom: 1px solid var(--rule, rgba(20,18,14,.18)); }
 .rep-kicker { margin: 0 0 10px; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 9px; letter-spacing: .2em; text-transform: uppercase; color: var(--brass, #8a6226); }
 .rep-kicker span { opacity: .5; }
@@ -457,6 +457,16 @@ html[data-theme="dark"] .rep-place-3 { background: linear-gradient(155deg, #2d21
 html[data-theme="dark"] .rep-podium-rank, html[data-theme="dark"] .rep-podium-ten, html[data-theme="dark"] .rep-podium-evidence, html[data-theme="dark"] .rep-podium-lifetime { color: rgba(235,226,210,.5); }
 html[data-theme="dark"] .rep-avatar { border-color: #4a4030; background: rgba(255,255,255,.03); }
 html[data-theme="dark"] .rep-board-bar { background: rgba(235,226,210,.12); }
+@container (max-width: 900px) {
+  .rep-hero { grid-template-columns: 1fr; gap: 22px; }
+  .rep-hero h1 { font-size: clamp(50px, 10cqw, 72px); }
+  .rep-pulse { min-height: 230px; }
+}
+@container (max-width: 700px) {
+  .rep-podium { grid-template-columns: 1fr; align-items: stretch; }
+  .rep-place-1 { order: -1; min-height: 285px; }
+  .rep-podium-card { min-height: 235px; }
+}
 @media (max-width: 900px) {
   .rep-hero { grid-template-columns: 1fr; gap: 22px; }
   .rep-pulse { min-height: 230px; }
