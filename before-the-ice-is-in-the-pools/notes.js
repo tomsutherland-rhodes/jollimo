@@ -475,6 +475,7 @@
       try {
           await ready;
           if (!API.server) { signInPrompt(); return; }
+          if (suppressClick) { suppressClick = false; return; }
         const word = event.target.closest(".w");
         if (!word) return;
         const existingHit = noteCache.find((note) => {
