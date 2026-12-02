@@ -771,3 +771,24 @@ nav.filter .pill.on { background: #14120e; border-color: #14120e; color: #fdfaf2
   .console-hero .console-nav { align-items: flex-start; }
   .console-hero h1 { font-size: 40px; }
 }
+/* console: habit delta and rhythm */
+.console-delta-card { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 16px; align-items: end; border: 1px solid var(--rule); border-radius: 14px; background: #fffdf8; padding: 15px 18px; }
+.delta-metric { border-left: 2px solid #e3d3b6; padding-left: 12px; }
+.delta-metric:first-child { border-left-color: #4b3a86; }
+.delta-metric:nth-child(2) { border-left-color: #8a6226; }
+.delta-value { margin: 2px 0 2px; font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 30px; line-height: 1; }
+.delta-sub { margin: 0; font-size: 10.5px; letter-spacing: .04em; color: #7a7265; }
+.delta-sub.up, .habit-delta.up { color: #2f6b4a; }
+.delta-sub.down, .habit-delta.down { color: #8d2f2a; }
+.delta-rhythm { min-width: 0; }
+.delta-rhythm .k { margin-bottom: 4px; }
+.delta-rhythm .habit-spark { height: 22px; }
+.habit-cell { white-space: nowrap; }
+.habit-delta { display: block; font-size: 11.5px; font-weight: 500; }
+.habit-new { display: block; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #8a6226; }
+.habit-none { color: #9a9285; }
+.habit-notes { display: block; font-size: 9.5px; color: #7a7265; }
+.habit-spark { display: inline-flex; align-items: flex-end; gap: 2px; height: 20px; margin-top: 4px; }
+.habit-spark i { display: block; width: 3px; min-height: 2px; background: rgba(75,58,134,.42); border-radius: 1px 1px 0 0; }
+.habit-spark i:last-child { background: #8a6226; }
+@media (max-width: 900px) { .console-delta-card { grid-template-columns: 1fr 1fr; } .delta-rhythm { grid-column: 1 / -1; } }
