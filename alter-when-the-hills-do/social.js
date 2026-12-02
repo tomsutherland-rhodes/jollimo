@@ -11,6 +11,7 @@
 
   const panel = document.createElement("section");
   panel.className = "social";
+  panel.id = "class-room";
   panel.innerHTML =
     '<div class="social-tabs">' +
     '<button class="tab on" data-tab="wall">Class notes</button>' +

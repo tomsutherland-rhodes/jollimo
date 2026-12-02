@@ -1,280 +1,288 @@
-{
-  "redirects": [
-    {
-      "source": "/passage",
-      "destination": "/frankenstein",
-      "permanent": true
-    },
-    {
-      "source": "/passage/:path*",
-      "destination": "/frankenstein/:path*",
-      "permanent": true
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/assignments",
-      "destination": "/api/assignments"
-    },
-    {
-      "source": "/assign-archive",
-      "destination": "/api/assign-archive"
-    },
-    {
-      "source": "/assign",
-      "destination": "/api/assign"
-    },
-    {
-      "source": "/passage/",
-      "destination": "/frankenstein/index.html"
-    },
-    {
-      "source": "/privacy",
-      "destination": "/api/privacy"
-    },
-    {
-      "source": "/delete-my-reading",
-      "destination": "/api/delete-my-reading"
-    },
-    {
-      "source": "/delete-reading",
-      "destination": "/api/delete-reading"
-    },
-    {
-      "source": "/login",
-      "destination": "/api/login"
-    },
-    {
-      "source": "/signup",
-      "destination": "/api/signup"
-    },
-    {
-      "source": "/logout",
-      "destination": "/api/logout"
-    },
-    {
-      "source": "/join",
-      "destination": "/api/join"
-    },
-    {
-      "source": "/enrol",
-      "destination": "/api/enrol"
-    },
-    {
-      "source": "/class-join",
-      "destination": "/api/class-join"
-    },
-    {
-      "source": "/sections",
-      "destination": "/api/sections"
-    },
-    {
-      "source": "/slips",
-      "destination": "/api/slips"
-    },
-    {
-      "source": "/tokens",
-      "destination": "/api/tokens"
-    },
-    {
-      "source": "/console",
-      "destination": "/api/console"
-    },
-    {
-      "source": "/telemetry",
-      "destination": "/api/telemetry"
-    },
-    {
-      "source": "/profile",
-      "destination": "/api/profile"
-    },
-    {
-      "source": "/read",
-      "destination": "/api/read"
-    },
-    {
-      "source": "/reader",
-      "destination": "/api/reader"
-    },
-    {
-      "source": "/export.csv",
-      "destination": "/api/export.csv"
-    },
-    {
-      "source": "/me",
-      "destination": "/api/me"
-    },
-    {
-      "source": "/beat",
-      "destination": "/api/beat"
-    },
-    {
-      "source": "/note",
-      "destination": "/api/note"
-    },
-    {
-      "source": "/notes",
-      "destination": "/api/notes"
-    },
-    {
-      "source": "/game-answer",
-      "destination": "/api/game-answer"
-    },
-    {
-      "source": "/game-start",
-      "destination": "/api/game-start"
-    },
-    {
-      "source": "/game-items",
-      "destination": "/api/game-items"
-    },
-    {
-      "source": "/board",
-      "destination": "/api/board"
-    },
-    {
-      "source": "/social",
-      "destination": "/api/social"
-    },
-    {
-      "source": "/social-delete",
-      "destination": "/api/social-delete"
-    },
-    {
-      "source": "/chat",
-      "destination": "/api/chat"
-    },
-    {
-      "source": "/wall",
-      "destination": "/api/wall"
-    },
-    {
-      "source": "/state",
-      "destination": "/api/state"
-    },
-    {
-      "source": "/field",
-      "destination": "/api/field"
-    },
-    {
-      "source": "/vote",
-      "destination": "/api/vote"
-    },
-    {
-      "source": "/reply",
-      "destination": "/api/reply"
-    },
-    {
-      "source": "/lift",
-      "destination": "/api/lift"
-    },
-    {
-      "source": "/trace",
-      "destination": "/api/trace"
-    },
-    {
-      "source": "/trace-veto",
-      "destination": "/api/trace-veto"
-    },
-    {
-      "source": "/trace-targets",
-      "destination": "/api/trace-targets"
-    },
-    {
-      "source": "/traces",
-      "destination": "/api/traces"
-    },
-    {
-      "source": "/review",
-      "destination": "/api/review"
-    },
-    {
-      "source": "/review-votes",
-      "destination": "/api/review-votes"
-    },
-    {
-      "source": "/review-vote",
-      "destination": "/api/review-vote"
-    },
-    {
-      "source": "/flags",
-      "destination": "/api/flags"
-    },
-    {
-      "source": "/flag-action",
-      "destination": "/api/flag-action"
-    },
-    {
-      "source": "/clubs",
-      "destination": "/api/clubs"
-    },
-    {
-      "source": "/club",
-      "destination": "/api/club"
-    },
-    {
-      "source": "/clubs/board",
-      "destination": "/api/clubs/board"
-    },
-    {
-      "source": "/club-board",
-      "destination": "/api/club-board"
-    },
-    {
-      "source": "/steward-request",
-      "destination": "/api/steward-request"
-    },
-    {
-      "source": "/claim",
-      "destination": "/api/claim"
-    },
-    {
-      "source": "/operator",
-      "destination": "/api/operator"
-    },
-    {
-      "source": "/password",
-      "destination": "/api/password"
-    },
-    {
-      "source": "/handouts",
-      "destination": "/api/handouts"
-    },
-    {
-      "source": "/handout",
-      "destination": "/api/handout"
-    },
-    {
-      "source": "/handout-note",
-      "destination": "/api/handout-note"
-    },
-    {
-      "source": "/handout-delete",
-      "destination": "/api/handout-delete"
-    },
-    {
-      "source": "/handout-accept",
-      "destination": "/api/handout-accept"
-    },
-    {
-      "source": "/messages",
-      "destination": "/api/messages"
-    },
-    {
-      "source": "/message",
-      "destination": "/api/message"
-    },
-    {
-      "source": "/operator-messages",
-      "destination": "/api/operator-messages"
-    },
-    {
-      "source": "/request-deletion",
-      "destination": "/api/request-deletion"
-    },
-    {
-      "source": "/note-comment",
-      "destination": "/api/note-comment"
-    }
-  ]
+﻿{
+    "redirects":  [
+                      {
+                          "source":  "/passage",
+                          "destination":  "/frankenstein",
+                          "permanent":  true
+                      },
+                      {
+                          "source":  "/passage/:path*",
+                          "destination":  "/frankenstein/:path*",
+                          "permanent":  true
+                      }
+                  ],
+    "rewrites":  [
+                     {
+                         "source":  "/notifications/read",
+                         "destination":  "/api/notifications/read"
+                     },
+                     {
+                         "source":  "/notifications",
+                         "destination":  "/api/notifications"
+                     },
+                     {
+                         "source":  "/assignments",
+                         "destination":  "/api/assignments"
+                     },
+                     {
+                         "source":  "/assign-archive",
+                         "destination":  "/api/assign-archive"
+                     },
+                     {
+                         "source":  "/assign",
+                         "destination":  "/api/assign"
+                     },
+                     {
+                         "source":  "/passage/",
+                         "destination":  "/frankenstein/index.html"
+                     },
+                     {
+                         "source":  "/privacy",
+                         "destination":  "/api/privacy"
+                     },
+                     {
+                         "source":  "/delete-my-reading",
+                         "destination":  "/api/delete-my-reading"
+                     },
+                     {
+                         "source":  "/delete-reading",
+                         "destination":  "/api/delete-reading"
+                     },
+                     {
+                         "source":  "/login",
+                         "destination":  "/api/login"
+                     },
+                     {
+                         "source":  "/signup",
+                         "destination":  "/api/signup"
+                     },
+                     {
+                         "source":  "/logout",
+                         "destination":  "/api/logout"
+                     },
+                     {
+                         "source":  "/join",
+                         "destination":  "/api/join"
+                     },
+                     {
+                         "source":  "/enrol",
+                         "destination":  "/api/enrol"
+                     },
+                     {
+                         "source":  "/class-join",
+                         "destination":  "/api/class-join"
+                     },
+                     {
+                         "source":  "/sections",
+                         "destination":  "/api/sections"
+                     },
+                     {
+                         "source":  "/slips",
+                         "destination":  "/api/slips"
+                     },
+                     {
+                         "source":  "/tokens",
+                         "destination":  "/api/tokens"
+                     },
+                     {
+                         "source":  "/console",
+                         "destination":  "/api/console"
+                     },
+                     {
+                         "source":  "/telemetry",
+                         "destination":  "/api/telemetry"
+                     },
+                     {
+                         "source":  "/profile",
+                         "destination":  "/api/profile"
+                     },
+                     {
+                         "source":  "/read",
+                         "destination":  "/api/read"
+                     },
+                     {
+                         "source":  "/reader",
+                         "destination":  "/api/reader"
+                     },
+                     {
+                         "source":  "/export.csv",
+                         "destination":  "/api/export.csv"
+                     },
+                     {
+                         "source":  "/me",
+                         "destination":  "/api/me"
+                     },
+                     {
+                         "source":  "/beat",
+                         "destination":  "/api/beat"
+                     },
+                     {
+                         "source":  "/note",
+                         "destination":  "/api/note"
+                     },
+                     {
+                         "source":  "/notes",
+                         "destination":  "/api/notes"
+                     },
+                     {
+                         "source":  "/game-answer",
+                         "destination":  "/api/game-answer"
+                     },
+                     {
+                         "source":  "/game-start",
+                         "destination":  "/api/game-start"
+                     },
+                     {
+                         "source":  "/game-items",
+                         "destination":  "/api/game-items"
+                     },
+                     {
+                         "source":  "/board",
+                         "destination":  "/api/board"
+                     },
+                     {
+                         "source":  "/social",
+                         "destination":  "/api/social"
+                     },
+                     {
+                         "source":  "/social-delete",
+                         "destination":  "/api/social-delete"
+                     },
+                     {
+                         "source":  "/chat",
+                         "destination":  "/api/chat"
+                     },
+                     {
+                         "source":  "/wall",
+                         "destination":  "/api/wall"
+                     },
+                     {
+                         "source":  "/state",
+                         "destination":  "/api/state"
+                     },
+                     {
+                         "source":  "/field",
+                         "destination":  "/api/field"
+                     },
+                     {
+                         "source":  "/vote",
+                         "destination":  "/api/vote"
+                     },
+                     {
+                         "source":  "/reply",
+                         "destination":  "/api/reply"
+                     },
+                     {
+                         "source":  "/lift",
+                         "destination":  "/api/lift"
+                     },
+                     {
+                         "source":  "/trace",
+                         "destination":  "/api/trace"
+                     },
+                     {
+                         "source":  "/trace-veto",
+                         "destination":  "/api/trace-veto"
+                     },
+                     {
+                         "source":  "/trace-targets",
+                         "destination":  "/api/trace-targets"
+                     },
+                     {
+                         "source":  "/traces",
+                         "destination":  "/api/traces"
+                     },
+                     {
+                         "source":  "/review",
+                         "destination":  "/api/review"
+                     },
+                     {
+                         "source":  "/review-votes",
+                         "destination":  "/api/review-votes"
+                     },
+                     {
+                         "source":  "/review-vote",
+                         "destination":  "/api/review-vote"
+                     },
+                     {
+                         "source":  "/flags",
+                         "destination":  "/api/flags"
+                     },
+                     {
+                         "source":  "/flag-action",
+                         "destination":  "/api/flag-action"
+                     },
+                     {
+                         "source":  "/clubs",
+                         "destination":  "/api/clubs"
+                     },
+                     {
+                         "source":  "/club",
+                         "destination":  "/api/club"
+                     },
+                     {
+                         "source":  "/clubs/board",
+                         "destination":  "/api/clubs/board"
+                     },
+                     {
+                         "source":  "/club-board",
+                         "destination":  "/api/club-board"
+                     },
+                     {
+                         "source":  "/steward-request",
+                         "destination":  "/api/steward-request"
+                     },
+                     {
+                         "source":  "/claim",
+                         "destination":  "/api/claim"
+                     },
+                     {
+                         "source":  "/operator",
+                         "destination":  "/api/operator"
+                     },
+                     {
+                         "source":  "/password",
+                         "destination":  "/api/password"
+                     },
+                     {
+                         "source":  "/handouts",
+                         "destination":  "/api/handouts"
+                     },
+                     {
+                         "source":  "/handout",
+                         "destination":  "/api/handout"
+                     },
+                     {
+                         "source":  "/handout-note",
+                         "destination":  "/api/handout-note"
+                     },
+                     {
+                         "source":  "/handout-delete",
+                         "destination":  "/api/handout-delete"
+                     },
+                     {
+                         "source":  "/handout-accept",
+                         "destination":  "/api/handout-accept"
+                     },
+                     {
+                         "source":  "/messages",
+                         "destination":  "/api/messages"
+                     },
+                     {
+                         "source":  "/message",
+                         "destination":  "/api/message"
+                     },
+                     {
+                         "source":  "/operator-messages",
+                         "destination":  "/api/operator-messages"
+                     },
+                     {
+                         "source":  "/request-deletion",
+                         "destination":  "/api/request-deletion"
+                     },
+                     {
+                         "source":  "/note-comment",
+                         "destination":  "/api/note-comment"
+                     }
+                 ]
 }
