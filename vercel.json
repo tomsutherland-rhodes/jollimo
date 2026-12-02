@@ -275,6 +275,14 @@
     {
       "source": "/note-comment",
       "destination": "/api/note-comment"
+    },
+    {
+      "source": "/standing",
+      "destination": "/api/standing"
+    },
+    {
+      "source": "/reputation",
+      "destination": "/api/reputation"
     }
   ]
 }
