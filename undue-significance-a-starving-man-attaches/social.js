@@ -229,10 +229,10 @@
     // never rebuild under a reader who is halfway through writing
     if (!force) {
       const active = document.activeElement;
-      if (active && active.closest && active.closest(".line-notes") && /^(TEXTAREA|INPUT|SELECT)$/.test(active.tagName)) return;
-      if (document.querySelector(".line-notes .inline-form")) return;
+      if (active && /^(TEXTAREA|INPUT|SELECT)$/.test(active.tagName)) return;
+      if (document.querySelector(".line-notes .inline-form, .note-sheet.up")) return;
     }
-    const wide = window.matchMedia("(min-width: 1101px)").matches;
+    const wide = window.matchMedia("(min-width: 861px)").matches;
     const margin = fieldMargin();
     margin.innerHTML = "";
     document.querySelectorAll(".line-notes, .field-done").forEach((el) => el.remove());
