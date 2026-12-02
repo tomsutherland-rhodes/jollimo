@@ -1,11 +1,11 @@
 [
   {
-    "slug": "100-poems",
-    "title": "100 Consequential Poems",
-    "author": "Various Poets",
-    "year": "2026",
-    "chapters": 100,
-    "words": 19429,
-    "canonical": "2246a951446653500417f9226b57e01faefb492f4b8bcf9780b9ec3e667954f7"
+    "slug": "poem-henry-wadsworth-longfellow-the-village-blacksmith",
+    "title": "The Village Blacksmith",
+    "author": "Henry Wadsworth Longfellow",
+    "year": "public domain",
+    "chapters": 1,
+    "words": 284,
+    "canonical": "7bc66dfc73f6c271e2f64316804809407bc720fb04ae9d21e7f5986dab042248"
   }
 ]

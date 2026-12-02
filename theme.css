@@ -1,4 +1,4 @@
-﻿/* Jollimo themes. Light is the paperwhite original; dark is warm charcoal, not an inversion. */
+/* Jollimo themes. Light is the paperwhite original; dark is warm charcoal, not an inversion. */
 html[data-theme="dark"] {
   color-scheme: dark;
   --soot: #12100c;
@@ -347,6 +347,23 @@ html[data-theme="dark"] .social-tabs .tab.on { background: #d2ad68; border-color
 html[data-theme="dark"] .chat-log { background: #211c15; border-color: #3a3327; }
 html[data-theme="dark"] .chat-mention { background: rgba(185,166,255,.18); color: #cfc0ff; }
 html[data-theme="dark"] .chat-mention.me { background: rgba(210,173,104,.2); color: #e0c184; }
+
+/* shelf search */
+.shelf-search { position: relative; z-index: 70; margin: 22px 0 4px; max-width: 620px; }
+.shelf-search-label { display: block; margin-bottom: 6px; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--brass, #8a6226); }
+.shelf-search input { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 11px 13px; border: 1px solid var(--rule, rgba(20,18,14,.22)); border-radius: 9px; background: var(--paper-2, #fffdf8); color: var(--ink, #14120e); }
+.shelf-search input:focus { outline: 2px solid rgba(138,98,38,.3); outline-offset: 1px; }
+.shelf-search-panel { position: absolute; left: 0; right: 0; top: calc(100% + 6px); max-height: 420px; overflow-y: auto; border: 1px solid var(--rule, rgba(20,18,14,.2)); border-radius: 12px; background: var(--paper-2, #fffdf8); box-shadow: 0 16px 34px -18px rgba(20,18,14,.4); padding: 6px; }
+.search-state { margin: 0; padding: 12px; font-size: 13px; color: var(--muted, #7a7265); }
+.search-hit { display: block; padding: 9px 10px; border-radius: 8px; color: inherit; text-decoration: none; }
+.search-hit:hover, .search-hit:focus { background: rgba(138,98,38,.1); outline: none; }
+.search-hit-title { display: block; font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 17px; line-height: 1.2; }
+.search-hit-meta { display: block; margin-top: 2px; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--brass, #8a6226); }
+.search-hit-snippet { display: block; margin-top: 3px; font-size: 12px; line-height: 1.45; color: var(--muted, #7a7265); }
+html[data-theme="dark"] .shelf-search input,
+html[data-theme="dark"] .shelf-search-panel { background: #211c15; border-color: #3a3327; color: #ebe2d2; }
+html[data-theme="dark"] .search-hit:hover,
+html[data-theme="dark"] .search-hit:focus { background: #2a241a; }
 
 /* in-app notifications */
 .notif-wrap { position: relative; display: inline-flex; align-items: center; margin-left: 6px; }
