@@ -279,6 +279,66 @@ html[data-theme="dark"] .theme-toggle {
   box-shadow: 0 3px 12px rgba(0,0,0,.35);
 }
 
+/* the class room */
+.chat-log {
+  max-height: 420px;
+  overflow-y: auto;
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--rule, rgba(20,18,14,.18));
+  border-radius: 12px;
+  background: var(--paper-2, #faf5ea);
+}
+.chat-line {
+  margin: 0 0 9px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.chat-line:last-child { margin-bottom: 0; }
+.chat-line .who {
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--brass, #8a6226);
+  margin-right: 3px;
+}
+.chat-line .when {
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 9.5px;
+  color: var(--muted, #7a7265);
+  margin-left: 3px;
+}
+.chat-line a { text-decoration: underline; text-underline-offset: 3px; }
+.chat-mention {
+  color: var(--candle, #4b3a86);
+  background: rgba(75,58,134,.1);
+  padding: 1px 3px;
+  border-radius: 3px;
+  font-weight: 500;
+}
+.chat-mention.me { background: rgba(138,98,38,.18); color: var(--brass, #8a6226); }
+.chat-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.chat-form input {
+  flex: 1 1 240px;
+  min-width: 0;
+  font: inherit;
+  font-size: 14px;
+  padding: 9px 11px;
+  border: 1px solid var(--rule, rgba(20,18,14,.2));
+  border-radius: 8px;
+  background: var(--paper, #fffdf8);
+  color: var(--ink);
+}
+.chat-form .chat-link { border: 1px solid var(--rule, rgba(20,18,14,.2)); border-radius: 8px; padding: 8px 10px; background: none; cursor: pointer; }
+.chat-error { flex: 1 1 100%; margin: 0; font-size: 12px; color: var(--bad, #8d2f2a); }
+html[data-theme="dark"] .social-tabs .tab { background: #211c15; border-color: #3a3327; color: #c8bca6; }
+html[data-theme="dark"] .social-tabs .tab.on { background: #d2ad68; border-color: #d2ad68; color: #181510; }
+html[data-theme="dark"] .chat-log { background: #211c15; border-color: #3a3327; }
+html[data-theme="dark"] .chat-mention { background: rgba(185,166,255,.18); color: #cfc0ff; }
+html[data-theme="dark"] .chat-mention.me { background: rgba(210,173,104,.2); color: #e0c184; }
+
 @media print {
   .theme-toggle { display: none !important; }
   html[data-theme="dark"],

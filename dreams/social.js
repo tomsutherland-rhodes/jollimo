@@ -1,4 +1,4 @@
-// THE FIELD, ON THE PAGE — THREADS, LIFTS, TRACES.
+﻿// THE FIELD, ON THE PAGE — THREADS, LIFTS, TRACES.
 //
 // A shared root note is a thread, not a comment. Replies hang from it; voting is on the thread; a lift makes another reader's
 // thread eligible without touching its score; a trace is a typed, evidenced edge to another text. The lead is marked in
@@ -15,6 +15,7 @@
     '<div class="social-tabs">' +
     '<button class="tab on" data-tab="wall">Class notes</button>' +
     '<button class="tab" data-tab="chat">Chat about this book</button>' +
+    '<button class="tab" data-tab="room">Class room</button>' +
     "</div>" +
     '<div class="social-body" data-body></div>';
   const host = document.querySelector(".unit") || document.querySelector(".frame") || document.body;
@@ -379,41 +380,78 @@
     }
   };
 
-  const renderChat = async () => {
+  const renderChat = async (roomKey = book) => {
     const activeChat = document.activeElement;
     if (activeChat && activeChat.closest && activeChat.closest(".chat-form") && /^(INPUT|TEXTAREA)$/.test(activeChat.tagName)) return;
     const draft = body.querySelector(".chat-form input");
     if (draft && draft.value.trim()) return;
-    const response = await fetch("/chat?book=" + encodeURIComponent(book), { credentials: "same-origin" });
+    const response = await fetch("/chat?book=" + encodeURIComponent(roomKey), { credentials: "same-origin" });
     if (!response.ok) {
       body.innerHTML = "<p class='small'>Sign in to join the room.</p>";
       return;
     }
     const data = await response.json();
     const messages = data.messages || [];
+    const names = (data.people || []).slice().sort((a, b) => b.length - a.length);
+    const myName = data.myPenName || "";
+    const escRe = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const mentionPattern = names.length
+      ? new RegExp("(^|[\\s([{])@(" + names.map(escRe).join("|") + ")(?=[\\s.,!?;:)\\]}]|$)", "g")
+      : null;
+    const renderText = (text) => {
+      let safe = esc(text);
+      safe = safe.replace(/\[([^\]]+)\]\((\S+?)\)/g, (whole, label, rawUrl) => {
+        const url = rawUrl.replace(/&amp;/g, "&");
+        if (!/^\/[a-z0-9][a-z0-9\-/.]*$/i.test(url) && !/^https:\/\/jollimo\.com\//i.test(url)) return whole;
+        return '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + label + "</a>";
+      });
+      if (mentionPattern) {
+        safe = safe.replace(mentionPattern, (whole, before, name) => before + '<span class="chat-mention' + (name === myName ? " me" : "") + '">@' + name + "</span>");
+      }
+      return safe;
+    };
     const log = messages
       .map(
         (message) =>
           '<p class="chat-line"><span class="who">' + esc(message.penName) + "</span> " +
-          esc(message.body) + ' <span class="when">' + esc(when(message.created)) + "</span></p>",
+          renderText(message.body) + ' <span class="when">' + esc(when(message.created)) + "</span></p>",
       )
       .join("");
+    const room = roomKey === "class";
+    const peopleOptions = names.map((name) => '<option value="@' + esc(name) + '"></option>').join("");
     body.innerHTML =
-      '<div class="chat-log">' + (log || "<p class='small'>No messages yet. Say something about the book.</p>") + "</div>" +
-      '<form class="chat-form"><input name="body" maxlength="280" placeholder="Write a message about this book" autocomplete="off"><button class="act" type="submit">Send</button></form>';
+      '<div class="chat-log">' + (log || "<p class='small'>" + (room ? "No messages yet. Say something to the class." : "No messages yet. Say something about the book.") + "</p>") + "</div>" +
+      '<form class="chat-form"><input name="body" maxlength="280" list="chat-people" placeholder="' + (room ? "Message the class · @ a reader · link a text" : "Write a message about this book") + '" autocomplete="off"><datalist id="chat-people">' + peopleOptions + '</datalist><button class="ghost small chat-link" type="button">Link text</button><button class="act" type="submit">Send</button><p class="chat-error" role="status"></p></form>';
 
     const form = body.querySelector(".chat-form");
+    const input = form.querySelector("input");
+    form.querySelector(".chat-link").addEventListener("click", () => {
+      const href = window.prompt("Paste a Jollimo text link, e.g. /frankenstein/chapter-05.html", "/frankenstein/chapter-05.html");
+      if (!href) return;
+      if (!/^\/[a-z0-9][a-z0-9\-/.]*$/i.test(href) && !/^https:\/\/jollimo\.com\//i.test(href)) {
+        form.querySelector(".chat-error").textContent = "That link must be a Jollimo text page.";
+        return;
+      }
+      const label = window.prompt("Link label", "Chapter I") || href;
+      const snippet = "[" + label.replace(/[\[\]]/g, "") + "](" + href + ")";
+      input.value = (input.value ? input.value + " " : "") + snippet;
+      input.focus();
+    });
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      const input = form.querySelector("input");
       const value = input.value.trim();
       if (!value) return;
       const payload = new URLSearchParams();
-      payload.set("book", book);
+      payload.set("book", roomKey);
       payload.set("body", value);
-      await fetch("/chat", { method: "POST", body: payload, credentials: "same-origin" });
+      const sent = await fetch("/chat", { method: "POST", body: payload, credentials: "same-origin" }).catch(() => null);
+      if (!sent || !sent.ok) {
+        const failure = await sent?.json?.().catch(() => null);
+        form.querySelector(".chat-error").textContent = failure?.error || "Not sent. Try again.";
+        return;
+      }
       input.value = "";
-      await renderChat();
+      await renderChat(roomKey);
     });
     const chatLog = body.querySelector(".chat-log");
     if (chatLog) chatLog.scrollTop = chatLog.scrollHeight;
@@ -425,8 +463,9 @@
       await renderField();
       timer = setInterval(renderField, 20000);
     } else {
-      await renderChat();
-      timer = setInterval(renderChat, 7000);
+      const roomKey = mode === "room" ? "class" : book;
+      await renderChat(roomKey);
+      timer = setInterval(() => renderChat(roomKey), 7000);
     }
   };
 
