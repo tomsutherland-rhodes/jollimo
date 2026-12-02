@@ -7,6 +7,7 @@
 <title>Jollimo — public domain books</title>
 <meta name="description" content="Frankenstein, the 1818 text, set for reading on a phone. Public domain.">
 <link rel="icon" href="/icon.svg">
+<script data-shelf-view>(function(){try{var s=localStorage.getItem("jollimo-shelf-view");var v=(s==="spines"||s==="covers")?s:(window.matchMedia&&window.matchMedia("(min-width:861px)").matches?"spines":"covers");document.documentElement.setAttribute("data-shelf-view",v);}catch(e){}})();</script>
 <style>
   @font-face { font-family: "Space Grotesk"; src: url("fonts/space-grotesk-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
   @font-face { font-family: "Space Grotesk"; src: url("fonts/space-grotesk-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
@@ -44,6 +45,27 @@
   .shelf-head .k { margin: 0; }
   .shelf-head span { flex: 1; height: 1px; background: var(--rule); }
   .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 24px; }
+  /* spine-first shelf: compact files; tap one to bring its cover forward */
+  html[data-shelf-view="spines"] .shelf { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 7px; padding: 4px 0 18px; border-bottom: 1px solid var(--rule); }
+  html[data-shelf-view="spines"] .book { width: 52px; height: 240px; flex: 0 0 auto; perspective: 900px; }
+  html[data-shelf-view="spines"] .book .cover { width: 100%; height: 100%; aspect-ratio: auto; padding: 16px 5px; border-radius: 2px 5px 5px 2px; transition: width .32s cubic-bezier(.2,.7,.3,1), height .32s cubic-bezier(.2,.7,.3,1), transform .32s cubic-bezier(.2,.7,.3,1), box-shadow .32s; }
+  html[data-shelf-view="spines"] .book .cover .t { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 12px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 198px; letter-spacing: .01em; }
+  html[data-shelf-view="spines"] .book .cover .a,
+  html[data-shelf-view="spines"] .book .cover .y,
+  html[data-shelf-view="spines"] .book .cover .mark,
+  html[data-shelf-view="spines"] .book .label { display: none; }
+  html[data-shelf-view="spines"] .book:hover { transform: translateY(-5px); }
+  html[data-shelf-view="spines"] .book.spine-open { z-index: 30; }
+  html[data-shelf-view="spines"] .book.spine-open .cover { position: absolute; left: 0; top: 0; width: 168px; height: 252px; padding: 22px 18px; transform-origin: left center; box-shadow: 0 22px 42px rgba(28,26,22,.3), inset 9px 0 16px rgba(0,0,0,.22), inset -1px 0 0 rgba(255,255,255,.14); animation: spine-forward .34s cubic-bezier(.2,.7,.3,1) both; }
+  html[data-shelf-view="spines"] .book.spine-open .cover .t { writing-mode: horizontal-tb; transform: none; font-size: clamp(16px, 1.85vw, 22px); line-height: 1.13; white-space: normal; overflow: visible; max-height: none; }
+  html[data-shelf-view="spines"] .book.spine-open .cover .a,
+  html[data-shelf-view="spines"] .book.spine-open .cover .y,
+  html[data-shelf-view="spines"] .book.spine-open .cover .mark { display: block; }
+  @keyframes spine-forward { from { transform: rotateY(52deg); opacity: .72; } to { transform: rotateY(0); opacity: 1; } }
+  .shelf-view-switch { display: flex; align-items: center; gap: 6px; margin: 18px 0 2px; }
+  .shelf-view-switch .k { margin: 0 4px 0 0; }
+  .shelf-view-switch button { font: inherit; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); background: transparent; border: 1px solid var(--rule); border-radius: 999px; padding: 5px 9px; cursor: pointer; }
+  .shelf-view-switch button[aria-pressed="true"] { color: var(--paper); background: var(--ink); border-color: var(--ink); }
   .book { position: relative; display: block; text-decoration: none; color: inherit; transition: transform .4s cubic-bezier(.2,.7,.3,1); }
   a.book:hover, a.book:focus-visible { transform: translateY(-6px); outline: none; }
   a.book:hover .cover, a.book:focus-visible .cover { box-shadow: 0 20px 36px rgba(28,26,22,.24), 0 2px 0 rgba(28,26,22,.06); }
@@ -241,6 +263,8 @@
     </a>
     <p class="k">free public-domain books &nbsp;·&nbsp; <span id="masthead-session"><a href="/login" style="color:inherit;text-decoration:underline">sign in</a></span> &nbsp;·&nbsp; <a href="/leaderboard" style="color:inherit;text-decoration:underline">leaderboard</a></p>
   </header>
+
+<div class="shelf-view-switch" role="group" aria-label="Shelf view"><span class="k">view</span><button type="button" data-shelf-view="spines">Spines</button><button type="button" data-shelf-view="covers">Covers</button></div>
 
 <!-- SHELF:START -->
   <section class="shelf-section">
@@ -1106,5 +1130,5 @@
       .catch(function () {});
   })();
 </script>
-<script src="/theme.js" defer data-jollimo-theme-js></script><script src="/notifications.js" defer data-jollimo-notifications></script><script src="/search.js" defer></script></body>
+<script src="/theme.js" defer data-jollimo-theme-js></script><script src="/notifications.js" defer data-jollimo-notifications></script><script src="/search.js" defer></script><script src="/shelf.js" defer></script></body>
 </html>
