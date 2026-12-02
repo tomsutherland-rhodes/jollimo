@@ -302,7 +302,7 @@
     },
     {
       "source": "/discourse/open",
-      "destination": "/api/discourse/open"
+      "destination": "/api/discourse-open"
     },
     {
       "source": "/discourse-create",
