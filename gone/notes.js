@@ -73,16 +73,23 @@
     enjambment: "the sentence goes past the end of the line",
     rhythm: "the beat of the line",
     rhyme: "words that end with the same sound",
-    sound: "how the words sound",
+    sound: "how it sounds, including silence",
     image: "a picture the words make",
     diction: "the choice of words",
-    turn: "the place where the poem changes direction",
+    turn: "where the line or exchange changes direction",
     speech: "what one person says",
     stage: "what happens on the stage",
     irony: "the opposite of what the words say",
     soliloquy: "a speech made alone on stage",
     pace: "how fast the scene moves",
     silence: "a pause, or no speech",
+    action: "what someone does, not what they feel",
+    want: "what they are trying to get",
+    tactic: "how they try to get it",
+    subtext: "what they mean but do not say",
+    power: "who has it, who loses it",
+    staging: "blocking, props, the space",
+    address: "aside, soliloquy, speaking to the audience",
   };
 
   const GENRES = {
@@ -95,8 +102,8 @@
       tags: ["line", "enjambment", "rhythm", "rhyme", "sound", "image", "diction", "turn"],
     },
     drama: {
-      question: "What do you notice in this exchange?",
-      tags: ["speech", "stage", "irony", "soliloquy", "structure", "character", "pace", "silence"],
+      question: "What is this exchange doing?",
+      tags: ["action", "want", "tactic", "subtext", "power", "staging", "sound", "address", "turn"],
     },
   };
   // units.json calls a play a "play"; the engine calls that vocabulary "drama"
@@ -341,6 +348,7 @@
       button.type = "button";
       button.className = `tag${tag === chosen ? " on" : ""}`;
       button.textContent = tag;
+      button.title = TAG_GLOSS[tag] || "";
       button.addEventListener("click", () => {
         chosen = tag;
         tags.querySelectorAll(".tag").forEach((el) => el.classList.toggle("on", el === button));
