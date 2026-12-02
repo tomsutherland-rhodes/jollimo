@@ -519,8 +519,9 @@
   const show = async () => {
     clearInterval(timer);
     if (mode === "wall") {
+      // Annotations update after a deliberate action, never on a timer.
+      // A periodic rebuild is what made the margin vanish mid-read and mid-write.
       await renderField();
-      timer = setInterval(renderField, 20000);
     } else {
       const roomKey = mode === "room" ? "class" : book;
       await renderChat(roomKey);
