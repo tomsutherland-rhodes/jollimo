@@ -494,3 +494,6 @@ nav.sections { flex-wrap: wrap; }
 .danger-card { border-color: #e2b8b4; }
 
 .rd-form .act { width: auto; align-self: flex-start; padding: 10px 18px; }
+
+.cockpit .who a { display: block; text-decoration: none; color: inherit; }
+.cockpit .who a:hover .name { text-decoration: underline; }
