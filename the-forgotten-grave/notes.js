@@ -458,13 +458,13 @@
   // ---------- tap a sentence ----------
     let suppressClick = false;
     text.addEventListener("pointerup", async () => {
+      const found = selectionOfDOM();
+      if (!found) return;
+      // set this before awaiting anything: the browser's click event follows immediately
+      suppressClick = true;
       try {
           await ready;
           if (!API.server) { signInPrompt(); return; }
-          if (suppressClick) { suppressClick = false; return; }
-        const found = selectionOfDOM();
-        if (!found) return;
-        suppressClick = true;
         openEditor(found, null);
       } catch (error) {
         console.error("jollimo: could not anchor the selection", error);
