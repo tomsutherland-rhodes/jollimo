@@ -51,7 +51,7 @@
 
   const voteForm = (comment, value) =>
     '<form class="vote-form" data-note="' + esc(comment.id) + '" data-value="' + value + '">' +
-    '<label class="vf-label">Put this note in your own words first</label>' +
+    '<label class="vf-label">Add a sentence (optional)</label>' +
     '<textarea name="restatement" rows="2" maxlength="400" placeholder="They are saying that…"></textarea>' +
     (value === -1
       ? '<label class="vf-label">Why does it not belong?</label>' +
