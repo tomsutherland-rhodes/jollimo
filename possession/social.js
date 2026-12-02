@@ -1,4 +1,4 @@
-// THE FIELD, ON THE PAGE — THREADS, LIFTS, TRACES.
+﻿// THE FIELD, ON THE PAGE — THREADS, LIFTS, TRACES.
 //
 // A shared root note is a thread, not a comment. Replies hang from it; voting is on the thread; a lift makes another reader's
 // thread eligible without touching its score; a trace is a typed, evidenced edge to another text. The lead is marked in
@@ -315,6 +315,10 @@
   };
 
   const renderChat = async () => {
+    const activeChat = document.activeElement;
+    if (activeChat && activeChat.closest && activeChat.closest(".chat-form") && /^(INPUT|TEXTAREA)$/.test(activeChat.tagName)) return;
+    const draft = body.querySelector(".chat-form input");
+    if (draft && draft.value.trim()) return;
     const response = await fetch("/chat?book=" + encodeURIComponent(book), { credentials: "same-origin" });
     if (!response.ok) {
       body.innerHTML = "<p class='small'>Sign in to join the room.</p>";
