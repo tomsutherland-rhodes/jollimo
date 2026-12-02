@@ -66,6 +66,8 @@
   .shelf-view-switch .k { margin: 0 4px 0 0; }
   .shelf-view-switch button { font: inherit; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); background: transparent; border: 1px solid var(--rule); border-radius: 999px; padding: 5px 9px; cursor: pointer; }
   .shelf-view-switch button[aria-pressed="true"] { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+  .shelf-hint { display: none; margin-left: 4px; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  html[data-shelf-view="spines"] .shelf-hint { display: inline; }
   .book { position: relative; display: block; text-decoration: none; color: inherit; transition: transform .4s cubic-bezier(.2,.7,.3,1); }
   a.book:hover, a.book:focus-visible { transform: translateY(-6px); outline: none; }
   a.book:hover .cover, a.book:focus-visible .cover { box-shadow: 0 20px 36px rgba(28,26,22,.24), 0 2px 0 rgba(28,26,22,.06); }
@@ -264,7 +266,7 @@
     <p class="k">free public-domain books &nbsp;·&nbsp; <span id="masthead-session"><a href="/login" style="color:inherit;text-decoration:underline">sign in</a></span> &nbsp;·&nbsp; <a href="/leaderboard" style="color:inherit;text-decoration:underline">leaderboard</a></p>
   </header>
 
-<div class="shelf-view-switch" role="group" aria-label="Shelf view"><span class="k">view</span><button type="button" data-shelf-view="spines">Spines</button><button type="button" data-shelf-view="covers">Covers</button></div>
+<div class="shelf-view-switch" role="group" aria-label="Shelf view"><span class="k">view</span><button type="button" data-shelf-view="spines">Spines</button><button type="button" data-shelf-view="covers">Covers</button><span class="shelf-hint">tap a spine, then its cover</span></div>
 
 <!-- SHELF:START -->
   <section class="shelf-section">
