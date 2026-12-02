@@ -235,6 +235,26 @@
     {
       "source": "/password",
       "destination": "/api/password"
+    },
+    {
+      "source": "/handouts",
+      "destination": "/api/handouts"
+    },
+    {
+      "source": "/handout",
+      "destination": "/api/handout"
+    },
+    {
+      "source": "/handout-note",
+      "destination": "/api/handout-note"
+    },
+    {
+      "source": "/handout-delete",
+      "destination": "/api/handout-delete"
+    },
+    {
+      "source": "/handout-accept",
+      "destination": "/api/handout-accept"
     }
   ]
 }
