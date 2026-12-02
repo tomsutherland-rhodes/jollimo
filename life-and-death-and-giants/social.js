@@ -87,14 +87,29 @@
 
   const submitForm = async (form, url, fields) => {
     const error = form.querySelector(".vf-error");
-    const response = await fetch(url, {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams(fields),
-    });
+    const button = form.querySelector('button[type="submit"]');
+    const label = button ? button.textContent : "";
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Sending…";
+    }
+    if (error) error.textContent = "";
+    let response;
+    try {
+      response = await fetch(url, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams(fields),
+      });
+    } catch {
+      if (button) { button.disabled = false; button.textContent = label; }
+      if (error) error.textContent = "Not sent. Try again.";
+      return false;
+    }
     const answer = await response.json().catch(() => ({}));
     if (!answer.ok) {
+      if (button) { button.disabled = false; button.textContent = label; }
       if (error) error.textContent = answer.error || "That was not counted.";
       return false;
     }
@@ -117,7 +132,6 @@
       '<p class="by">' + esc(comment.penName) + " · " + esc(comment.tag) + " · " + esc(when(comment.created)) + "</p>" +
       '<p class="thread-tally">' + ((helps || against) ? helps + " found this useful · " + against + " did not" : "No votes yet") + ((comment.replies || []).length ? " · " + comment.replies.length + " repl" + (comment.replies.length === 1 ? "y" : "ies") : "") + "</p>" +
       '<button class="thread-toggle ghost small" data-act="thread">Open thread</button>' +
-      '<div class="thread-actions">' +
       (traces ? '<ul class="trace-list">' + traces + "</ul>" : "") +
       ((comment.replies || []).length
         ? '<details class="replies"><summary>' + comment.replies.length + " repl" + (comment.replies.length === 1 ? "y" : "ies") + "</summary>" +
