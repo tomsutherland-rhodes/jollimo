@@ -69,7 +69,7 @@
     if (!ids.length) return;
     var body = new URLSearchParams();
     body.set("ids", ids.join(","));
-    fetch("/notifications/read", { method: "POST", body: body, credentials: "same-origin" }).catch(function () {});
+    fetch("/notifications", { method: "POST", body: body, credentials: "same-origin" }).catch(function () {});
     items = items.map(function (item) {
       return ids.indexOf(item.id) === -1 ? item : Object.assign({}, item, { read_at: new Date().toISOString() });
     });

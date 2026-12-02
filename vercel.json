@@ -13,10 +13,6 @@
   ],
   "rewrites": [
     {
-      "source": "/notifications/read",
-      "destination": "/api/notifications/read"
-    },
-    {
       "source": "/notifications",
       "destination": "/api/notifications"
     },
