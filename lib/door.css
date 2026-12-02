@@ -615,3 +615,14 @@ nav.filter .pill.on { background: #14120e; border-color: #14120e; color: #fdfaf2
 .msg-bubble.theirs .msg-tick.read { color: #8a6226; }
 .msg-bubble.held { border-color: #8d2f2a; background: #fbeeea; color: #14120e; }
 .msg-bubble.held.mine { background: #8d2f2a; color: #fff; }
+
+/* the steward's groups */
+.new-group { position: relative; }
+.new-group > summary { list-style: none; cursor: pointer; }
+.new-group > summary::-webkit-details-marker { display: none; }
+.new-group[open] > summary { border-color: #14120e; }
+.new-group-form { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: 280px; padding: 14px; border: 1px solid var(--rule); background: #fffdf8; box-shadow: 0 14px 30px -18px rgba(20,18,14,.45); display: flex; flex-direction: column; gap: 10px; }
+.new-group-form .door-field { display: flex; flex-direction: column; gap: 5px; }
+.new-group-form .door-field > span { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #8a6226; }
+.new-group-form input { font: inherit; font-size: 14px; padding: 8px 9px; border: 1px solid var(--rule); background: #fff; }
+.new-group-form .club-submit { width: auto; align-self: flex-start; }
