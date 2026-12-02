@@ -1,0 +1,9 @@
+# Never upload development and backup material to Vercel.
+.dsh/
+.review/
+.backups/
+_build/
+node_modules/
+.vercel/
+*.log
+*.zip
