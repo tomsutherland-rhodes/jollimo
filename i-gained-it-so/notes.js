@@ -515,6 +515,24 @@
         margin.innerHTML = "";
       const all = words();
 
+      const commentBlock = (comments) => {
+        if (!Array.isArray(comments) || !comments.length) return null;
+        const wrap = document.createElement("span");
+        wrap.className = "note-comments";
+        wrap.addEventListener("click", (event) => event.stopPropagation());
+        for (const comment of comments) {
+          const line = document.createElement("span");
+          line.className = "note-comment";
+          const who = document.createElement("b");
+          who.textContent = comment.by || "your steward";
+          const text = document.createElement("span");
+          text.textContent = comment.body || "";
+          line.append(who, document.createTextNode(" "), text);
+          wrap.append(line);
+        }
+        return wrap;
+      };
+
       for (const note of notes) {
         const lastAt = all.findIndex((word) => Number(word.dataset.i) === note.to);
         const anchor = all[lastAt === -1 ? all.length - 1 : lastAt];
@@ -537,6 +555,8 @@
         tag.textContent = note.tag ?? "observation";
 
         box.append(quote, body, tag);
+        const inlineComments = commentBlock(note.comments);
+        if (inlineComments) box.append(inlineComments);
         box.title = "Tap to edit this note";
         box.addEventListener("click", (event) => {
           event.stopPropagation();
@@ -560,6 +580,8 @@
           aside.dataset.noteId = note.id;
           aside.dataset.anchor = String(note.to);
           aside.append(quote.cloneNode(true), body.cloneNode(true), tag.cloneNode(true));
+          const asideComments = commentBlock(note.comments);
+          if (asideComments) aside.append(asideComments);
           aside.title = "Tap to edit this note";
           aside.addEventListener("click", () => beginEdit(note));
           margin.append(aside);

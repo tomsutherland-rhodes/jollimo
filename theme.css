@@ -279,6 +279,15 @@ html[data-theme="dark"] .theme-toggle {
   box-shadow: 0 3px 12px rgba(0,0,0,.35);
 }
 
+/* notes with a steward comment in the margin */
+.note-comments { display: block; margin-top: 6px; padding-top: 5px; border-top: 1px solid var(--rule, rgba(20,18,14,.14)); }
+.note-comment { display: block; margin: 0 0 4px; font-size: 11px; line-height: 1.45; color: var(--ink, #14120e); }
+.note-comment:last-child { margin-bottom: 0; }
+.note-comment b { color: var(--brass, #8a6226); font-weight: 500; }
+html[data-theme="dark"] .note-comments { border-color: #3a3327; }
+html[data-theme="dark"] .note-comment { color: #ebe2d2; }
+html[data-theme="dark"] .note-comment b { color: #d2ad68; }
+
 /* the class room */
 .chat-log {
   max-height: 420px;
