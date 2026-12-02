@@ -1,4 +1,4 @@
-﻿// THE FIELD, ON THE PAGE — THREADS, LIFTS, TRACES.
+// THE FIELD, ON THE PAGE — THREADS, LIFTS, TRACES.
 //
 // A shared root note is a thread, not a comment. Replies hang from it; voting is on the thread; a lift makes another reader's
 // thread eligible without touching its score; a trace is a typed, evidenced edge to another text. The lead is marked in
@@ -441,13 +441,20 @@
       event.preventDefault();
       const value = input.value.trim();
       if (!value) return;
+      const sendButton = form.querySelector('button[type="submit"]');
+      const error = form.querySelector(".chat-error");
+      error.textContent = "";
+      sendButton.disabled = true;
+      sendButton.textContent = "Checking…";
       const payload = new URLSearchParams();
       payload.set("book", roomKey);
       payload.set("body", value);
       const sent = await fetch("/chat", { method: "POST", body: payload, credentials: "same-origin" }).catch(() => null);
+      sendButton.disabled = false;
+      sendButton.textContent = "Send";
       if (!sent || !sent.ok) {
         const failure = await sent?.json?.().catch(() => null);
-        form.querySelector(".chat-error").textContent = failure?.error || "Not sent. Try again.";
+        error.textContent = failure?.error || "Not sent. Try again.";
         return;
       }
       input.value = "";
