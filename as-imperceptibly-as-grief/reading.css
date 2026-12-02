@@ -381,3 +381,6 @@ footer.meta strong { font-size: 11px; }
 }
 @media (max-width: 1100px) { .field-margin { display: none; } }
 @media print { .field-margin { display: none !important; } }
+/* the old sidebar is superseded by the two margin layers */
+.frame > aside.margin { display: none !important; }
+@media (max-width: 1320px) { .note-margin { display: none; } }
