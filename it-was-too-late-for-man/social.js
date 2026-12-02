@@ -102,6 +102,9 @@
   const threadBlock = (comment, field) => {
     const block = document.createElement("div");
     block.className = "line-note thread" + (comment.lead ? " lead" : "") + (comment.lifted ? " lifted" : "");
+    block.dataset.anchor = String(comment.to || comment.from || "");
+    const helps = (comment.votes || []).filter((vote) => Number(vote.value) === 1).length;
+    const against = (comment.votes || []).filter((vote) => Number(vote.value) === -1).length;
     const traces = (comment.traces || [])
       .map((trace) => '<li>traced to <b>' + esc(trace.targetBook) + "</b> · " + esc(rel(trace.relation)) + " — " + esc(trace.evidence) + "</li>")
       .join("");
@@ -110,6 +113,9 @@
       (comment.lifted ? '<p class="lift-badge">lifted by ' + esc(comment.liftedBy) + (comment.liftReason ? " · " + esc(comment.liftReason) : "") + "</p>" : "") +
       '<p class="b">' + esc(comment.body) + '</p>' +
       '<p class="by">' + esc(comment.penName) + " · " + esc(comment.tag) + " · " + esc(when(comment.created)) + "</p>" +
+      '<p class="thread-tally">' + ((helps || against) ? helps + " found this useful · " + against + " did not" : "No votes yet") + ((comment.replies || []).length ? " · " + comment.replies.length + " repl" + (comment.replies.length === 1 ? "y" : "ies") : "") + "</p>" +
+      '<button class="thread-toggle ghost small" data-act="thread">Open thread</button>' +
+      '<div class="thread-actions">' +
       (traces ? '<ul class="trace-list">' + traces + "</ul>" : "") +
       ((comment.replies || []).length
         ? '<details class="replies"><summary>' + comment.replies.length + " repl" + (comment.replies.length === 1 ? "y" : "ies") + "</summary>" +
@@ -151,6 +157,24 @@
           if (await submitForm(form, "/vote", { note: comment.id, value: String(voteButton.dataset.vote), restatement, reason })) { form.closest(".inline-form")?.remove(); await renderField(); }
         });
       });
+    });
+
+    block.querySelector('[data-act="thread"]').addEventListener("click", (event) => {
+      event.stopPropagation();
+      const open = block.classList.toggle("thread-open");
+      block.querySelector('[data-act="thread"]').textContent = open ? "Close thread" : "Open thread";
+      const replies = block.querySelector("details.replies");
+      if (replies) replies.open = open;
+      layoutFieldMargin();
+    });
+
+    block.addEventListener("click", (event) => {
+      if (event.target.closest("button, a, form, textarea, select, details, summary")) return;
+      const open = block.classList.toggle("thread-open");
+      block.querySelector('[data-act="thread"]').textContent = open ? "Close thread" : "Open thread";
+      const replies = block.querySelector("details.replies");
+      if (replies) replies.open = open;
+      layoutFieldMargin();
     });
 
     block.querySelector('[data-act="reply"]').addEventListener("click", () => {
@@ -221,6 +245,49 @@
       cursor = top + note.offsetHeight + 14;
     }
     margin.style.height = cursor + "px";
+    drawFieldLines();
+  };
+
+  // a line from each margin note back to the word it is about
+  const drawFieldLines = () => {
+    const margin = document.querySelector(".field-margin");
+    if (!margin) return;
+    let svg = margin.querySelector(".field-lines");
+    if (!svg) {
+      svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "field-lines");
+      svg.setAttribute("aria-hidden", "true");
+      const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+      defs.innerHTML = '<marker id="field-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="field-line-arrow" d="M0,0 L8,4 L0,8 z"></path></marker>';
+      svg.appendChild(defs);
+      margin.prepend(svg);
+    }
+    const width = Math.max(1, margin.clientWidth);
+    const height = Math.max(1, margin.clientHeight || margin.offsetHeight);
+    svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+    svg.setAttribute("width", String(width));
+    svg.setAttribute("height", String(height));
+    svg.querySelectorAll(".field-line").forEach((line) => line.remove());
+    const mr = margin.getBoundingClientRect();
+    for (const note of margin.querySelectorAll(".line-note")) {
+      if (!note.dataset.anchor) continue;
+      const word = document.querySelector('.w[data-i="' + note.dataset.anchor + '"]');
+      if (!word) continue;
+      const nr = note.getBoundingClientRect();
+      const wr = word.getBoundingClientRect();
+      if (!nr.width || !wr.width) continue;
+      const x1 = nr.left - mr.left;
+      const y1 = nr.top - mr.top + 15;
+      const x2 = wr.right - mr.left + 3;
+      const y2 = wr.top - mr.top + wr.height / 2;
+      if (x1 <= x2) continue;
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      const bend = Math.max(24, Math.min(80, (x1 - x2) / 2));
+      path.setAttribute("class", "field-line");
+      path.setAttribute("d", "M" + x1 + "," + y1 + " C" + (x1 - bend) + "," + y1 + " " + (x2 + bend) + "," + y2 + " " + x2 + "," + y2);
+      path.setAttribute("marker-end", "url(#field-arrow)");
+      svg.appendChild(path);
+    }
   };
 
   const renderField = async () => {

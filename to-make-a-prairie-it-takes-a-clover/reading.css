@@ -390,3 +390,21 @@ footer.meta strong { font-size: 11px; }
   .frame { max-width: calc(32em + 13rem + 2em + 2.4em); grid-template-columns: minmax(0, 32em) 13rem; column-gap: 2em; padding: 0 1.2em 6em; }
   .field-margin { right: max(10px, calc(50vw - 22em)); width: 13rem; }
 }
+/* marginalia threads and leader lines */
+.field-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 0; }
+.field-line { fill: none; stroke: rgba(138, 98, 38, .48); stroke-width: 1; }
+.field-line-arrow { fill: rgba(138, 98, 38, .65); }
+.line-notes.margin-field { z-index: 1; }
+.line-note { position: relative; z-index: 2; cursor: pointer; }
+.line-note .thread-actions,
+.line-note .replies,
+.line-note .trace-list { display: none; }
+.line-note.thread-open .thread-actions,
+.line-note.thread-open .replies,
+.line-note.thread-open .trace-list { display: block; }
+.line-note.thread-open { background: #fffdf8; }
+.thread-tally { margin: 6px 0 0; font-size: 10.5px; letter-spacing: .02em; color: #7a7265; }
+.line-note.thread-open .thread-tally { color: #5f5a51; }
+.line-note .thread-actions { margin-top: 8px; }
+.line-note .thread-actions .act-row { margin-top: 8px; }.thread-toggle { display: inline-block; margin-top: 6px; background: none; border: 1px solid rgba(20,18,14,.22); color: #5f5a51; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; padding: 4px 7px; cursor: pointer; }
+.thread-toggle:hover { border-color: #14120e; color: #14120e; }
