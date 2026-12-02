@@ -1,4 +1,4 @@
-﻿// THE FIELD, ON THE PAGE — THREADS, LIFTS, TRACES.
+// THE FIELD, ON THE PAGE — THREADS, LIFTS, TRACES.
 //
 // A shared root note is a thread, not a comment. Replies hang from it; voting is on the thread; a lift makes another reader's
 // thread eligible without touching its score; a trace is a typed, evidenced edge to another text. The lead is marked in
@@ -227,11 +227,9 @@
     const chapter = text.dataset.chapter || "";
     const unit = text.dataset.unit || "";
     // never rebuild under a reader who is halfway through writing
-    if (!force) {
-      const active = document.activeElement;
-      if (active && /^(TEXTAREA|INPUT|SELECT)$/.test(active.tagName)) return;
-      if (document.querySelector(".line-notes .inline-form, .note-sheet.up")) return;
-    }
+    const active = document.activeElement;
+    if (active && /^(TEXTAREA|INPUT|SELECT)$/.test(active.tagName)) return;
+    if (document.querySelector(".line-notes .inline-form, .note-sheet.up")) return;
     const wide = window.matchMedia("(min-width: 861px)").matches;
     const margin = fieldMargin();
     margin.innerHTML = "";
