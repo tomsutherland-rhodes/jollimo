@@ -348,6 +348,16 @@ html[data-theme="dark"] .chat-log { background: #211c15; border-color: #3a3327; 
 html[data-theme="dark"] .chat-mention { background: rgba(185,166,255,.18); color: #cfc0ff; }
 html[data-theme="dark"] .chat-mention.me { background: rgba(210,173,104,.2); color: #e0c184; }
 
+/* note voting */
+.quick-vote { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 7px 0 2px; }
+.quick-vote .vote-btn { display: inline-flex; align-items: center; gap: 5px; margin: 0; }
+.vote-icon { width: 14px; height: 14px; fill: currentColor; flex: none; }
+.vote-label { font-size: 10px; letter-spacing: .05em; }
+.vote-btn.on { background: rgba(138,98,38,.14); border-color: var(--brass, #8a6226); color: var(--brass, #8a6226); }
+.vote-btn.down.on { background: rgba(141,47,42,.09); border-color: #8d2f2a; color: #8d2f2a; }
+html[data-theme="dark"] .vote-btn.on { background: rgba(210,173,104,.16); border-color: #d2ad68; color: #e0c184; }
+html[data-theme="dark"] .vote-btn.down.on { background: rgba(227,154,146,.12); border-color: #e39a92; color: #f0bcb6; }
+
 /* shelf search */
 .shelf-search { position: relative; z-index: 70; margin: 22px 0 4px; max-width: 620px; }
 .shelf-search-label { display: block; margin-bottom: 6px; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--brass, #8a6226); }

@@ -40,8 +40,14 @@
 
   const rel = (value) => ({ echo: "echo", source: "source", answer: "answer", translation: "translation", adaptation: "adaptation" }[value] || value);
 
+  const thumbIcon = (value) =>
+    value === 1
+      ? '<svg class="vote-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v10H4V10h3zm3 10V9l4-6c1.6 0 3 1.4 3 3v3h4.2c1.2 0 2 1 1.8 2.1l-1.2 7.8c-.2 1.2-1.2 2.1-2.4 2.1H10z"/></svg>'
+      : '<svg class="vote-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14V4H4v10h3zm3-10v11l4 6c1.6 0 3-1.4 3-3v-3h4.2c1.2 0 2-1 1.8-2.1l-1.2-7.8C19.6 3.9 18.6 3 17.4 3H10z"/></svg>';
+
   const button = (label, value, comment) =>
-    '<button class="vote-btn" data-vote="' + value + '" data-note="' + esc(comment.id) + '">' + label + "</button>";
+    '<button class="vote-btn ' + (value === 1 ? "up" : "down") + (comment.myVote === value ? " on" : "") + '" data-vote="' + value + '" data-note="' + esc(comment.id) + '" aria-label="' + label + '" title="' + label + '">' +
+    thumbIcon(value) + '<span class="vote-label">' + label + "</span></button>";
 
   const voteForm = (comment, value) =>
     '<form class="vote-form" data-note="' + esc(comment.id) + '" data-value="' + value + '">' +
@@ -51,7 +57,7 @@
       ? '<label class="vf-label">Why does it not belong?</label>' +
         '<select name="reason"><option value="off">off the passage</option><option value="misread">misreads the line</option><option value="hostile">attacks a person, not a reading</option></select>'
       : "") +
-    '<div class="vf-row"><button class="act small" type="submit">' + (value === 1 ? "This helps" : "This does not belong") + "</button>" +
+    '<div class="vf-row"><button class="act small" type="submit">' + (value === 1 ? "Post helpful vote" : "Post concern") + "</button>" +
     '<button class="ghost small" type="button" data-cancel>cancel</button>' +
     '<span class="vf-error" role="alert"></span></div>' +
     "</form>";
@@ -130,7 +136,8 @@
       (comment.lifted ? '<p class="lift-badge">lifted by ' + esc(comment.liftedBy) + (comment.liftReason ? " · " + esc(comment.liftReason) : "") + "</p>" : "") +
       '<p class="b">' + esc(comment.body) + '</p>' +
       '<p class="by">' + esc(comment.penName) + " · " + esc(comment.tag) + " · " + esc(when(comment.created)) + "</p>" +
-      '<p class="thread-tally">' + ((helps || against) ? helps + " found this useful · " + against + " did not" : "No votes yet") + ((comment.replies || []).length ? " · " + comment.replies.length + " repl" + (comment.replies.length === 1 ? "y" : "ies") : "") + "</p>" +
+      '<p class="thread-tally">' + ((helps || against) ? helps + " helpful · " + against + " not useful" : "No votes yet") + ((comment.replies || []).length ? " · " + comment.replies.length + " repl" + (comment.replies.length === 1 ? "y" : "ies") : "") + "</p>" +
+      (field.voting ? '<div class="quick-vote">' + button("Helpful", 1, comment) + button("Not useful", -1, comment) + "</div>" : "") +
       '<button class="thread-toggle ghost small" data-act="thread">Open thread</button>' +
       (traces ? '<ul class="trace-list">' + traces + "</ul>" : "") +
       ((comment.replies || []).length
@@ -139,11 +146,6 @@
           "</details>"
         : "") +
       '<div class="thread-actions">' +
-      (field.voting
-        ? '<div class="vote-row">' + button("Helps", 1, comment) + button("Doesn&#39;t belong", -1, comment) +
-          (comment.myVote ? '<span class="voted">you voted ' + (comment.myVote === 1 ? "helps" : "does not belong") + "</span>" : "") +
-          "</div>"
-        : "") +
       '<div class="act-row">' +
       '<button class="ghost small" data-act="reply">Reply</button>' +
       '<button class="ghost small" data-act="lift"' + (comment.lifted ? " disabled" : "") + ">" + (comment.lifted ? "Lifted" : "Lift") + "</button>" +
