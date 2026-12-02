@@ -78,7 +78,7 @@
   }
 
   function load() {
-    return fetch("/notifications", { credentials: "same-origin" })
+    return fetch("/messages?notifications=1", { credentials: "same-origin" })
       .then(function (response) {
         if (!response.ok) throw new Error("no session");
         return response.json();
