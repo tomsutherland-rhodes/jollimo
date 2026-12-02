@@ -40,6 +40,22 @@
 
   const rel = (value) => ({ echo: "echo", source: "source", answer: "answer", translation: "translation", adaptation: "adaptation" }[value] || value);
 
+  const clearAnchor = () => {
+    text.querySelectorAll(".w.anchor-hit").forEach((word) => word.classList.remove("anchor-hit"));
+    document.querySelectorAll(".line-note.selected").forEach((note) => note.classList.remove("selected"));
+  };
+
+  const highlightAnchor = (from, to, note) => {
+    clearAnchor();
+    const start = Number(from || 0);
+    const end = Math.max(start, Number(to || start));
+    text.querySelectorAll(".w").forEach((word) => {
+      const index = Number(word.dataset.i);
+      if (index >= start && index <= end) word.classList.add("anchor-hit");
+    });
+    if (note) note.classList.add("selected");
+  };
+
   const thumbIcon = (value) =>
     value === 1
       ? '<svg class="vote-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v10H4V10h3zm3 10V9l4-6c1.6 0 3 1.4 3 3v3h4.2c1.2 0 2 1 1.8 2.1l-1.2 7.8c-.2 1.2-1.2 2.1-2.4 2.1H10z"/></svg>'
@@ -126,6 +142,8 @@
     const block = document.createElement("div");
     block.className = "line-note thread" + (comment.lead ? " lead" : "") + (comment.lifted ? " lifted" : "");
     block.dataset.anchor = String(comment.to || comment.from || "");
+    block.dataset.from = String(comment.from || 0);
+    block.dataset.to = String(comment.to || comment.from || 0);
     const helps = (comment.votes || []).filter((vote) => Number(vote.value) === 1).length;
     const against = (comment.votes || []).filter((vote) => Number(vote.value) === -1).length;
     const traces = (comment.traces || [])
@@ -190,6 +208,7 @@
 
     block.addEventListener("click", (event) => {
       if (event.target.closest("button, a, form, textarea, select, details, summary")) return;
+      highlightAnchor(comment.from, comment.to, block);
       const open = block.classList.toggle("thread-open");
       block.querySelector('[data-act="thread"]').textContent = open ? "Close thread" : "Open thread";
       const replies = block.querySelector("details.replies");
@@ -516,6 +535,13 @@
       show();
     }),
   );
+
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest(".line-note")) clearAnchor();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") clearAnchor();
+  });
 
   show();
 })();
