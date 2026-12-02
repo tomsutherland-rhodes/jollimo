@@ -131,13 +131,15 @@
   };
   const putNote = async (note) => {
     await ready;
-    if (API.server) { await API.put(note); return; }
-    return tx("readwrite", (store) => store.put(note));
+    if (API.server) return API.put(note);
+    await tx("readwrite", (store) => store.put(note));
+    return { ok: true };
   };
   const dropNote = async (id) => {
     await ready;
-    if (API.server) { await API.drop(id); return; }
-    return tx("readwrite", (store) => store.delete(id));
+    if (API.server) return API.drop(id);
+    await tx("readwrite", (store) => store.delete(id));
+    return { ok: true };
   };
 
   // ---------- sentences ----------
