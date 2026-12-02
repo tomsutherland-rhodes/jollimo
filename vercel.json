@@ -255,6 +255,18 @@
     {
       "source": "/handout-accept",
       "destination": "/api/handout-accept"
+    },
+    {
+      "source": "/messages",
+      "destination": "/api/messages"
+    },
+    {
+      "source": "/message",
+      "destination": "/api/message"
+    },
+    {
+      "source": "/operator-messages",
+      "destination": "/api/operator-messages"
     }
   ]
 }
