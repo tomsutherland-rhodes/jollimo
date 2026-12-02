@@ -354,6 +354,23 @@ html[data-theme="dark"] .chat-mention.me { background: rgba(210,173,104,.2); col
 html[data-theme="dark"] .w.anchor-hit { background: rgba(210,173,104,.34) !important; box-shadow: inset 0 -1px 0 rgba(210,173,104,.8); }
 html[data-theme="dark"] .line-note.selected { background: #241e16; }
 
+/* essays */
+.essay-shell { max-width: 860px; margin: 0 auto; padding: 24px 22px 90px; }
+.essay-shell h1 { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-weight: 400; font-size: clamp(28px, 4.6vw, 48px); line-height: 1.07; margin: 8px 0 12px; }
+.essay-create { margin: 18px 0 24px; padding: 16px 0; border-top: 1px solid var(--rule, rgba(20,18,14,.18)); border-bottom: 1px solid var(--rule, rgba(20,18,14,.18)); }
+.essay-create textarea { min-height: 82px; }
+.essay-list { list-style: none; margin: 0; padding: 0; }
+.essay-prompt-row { padding: 12px 0; border-bottom: 1px solid var(--rule, rgba(20,18,14,.1)); }
+.essay-prompt-row:last-child { border-bottom: 0; }
+.essay-prompt-row p { margin: 3px 0; }
+.essay-editor textarea { width: 100%; min-height: 56vh; box-sizing: border-box; resize: vertical; padding: 18px; font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 18px; line-height: 1.7; color: var(--ink, #14120e); background: var(--paper-2, #fffdf8); border: 1px solid var(--rule, rgba(20,18,14,.22)); border-radius: 10px; }
+.essay-tools { display: flex; justify-content: space-between; gap: 12px; margin: 7px 0 10px; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted, #7a7265); }
+.essay-actions { display: flex; gap: 10px; align-items: center; }
+.essay-response { margin: 22px 0; padding-top: 14px; border-top: 1px solid var(--rule, rgba(20,18,14,.18)); }
+.essay-response-head { margin: 0 0 8px; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 9.5px; letter-spacing: .13em; text-transform: uppercase; color: var(--brass, #8a6226); }
+.essay-read { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 17px; line-height: 1.7; white-space: normal; }
+html[data-theme="dark"] .essay-editor textarea { background: #211c15; border-color: #3a3327; color: #ebe2d2; }
+
 /* thread heat */
 .group-heat { display: flex; align-items: center; gap: 2px; margin: 0 0 5px; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 8px; letter-spacing: .12em; text-transform: uppercase; color: var(--brass, #8a6226); }
 .group-heat i { width: 6px; height: 6px; border-radius: 1px; background: rgba(20,18,14,.12); display: block; }

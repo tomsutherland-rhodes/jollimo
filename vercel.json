@@ -295,6 +295,22 @@
     {
       "source": "/thread",
       "destination": "/api/thread"
+    },
+    {
+      "source": "/essays",
+      "destination": "/api/essays"
+    },
+    {
+      "source": "/essay",
+      "destination": "/api/essay"
+    },
+    {
+      "source": "/essay-create",
+      "destination": "/api/essay-create"
+    },
+    {
+      "source": "/essay-save",
+      "destination": "/api/essay-save"
     }
   ]
 }
