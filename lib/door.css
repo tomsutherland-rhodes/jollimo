@@ -492,3 +492,5 @@ nav.sections { flex-wrap: wrap; }
 .rd-form { display: flex; flex-direction: column; gap: 8px; }
 .rd-check { font-size: 12px; color: #5f5a51; }
 .danger-card { border-color: #e2b8b4; }
+
+.rd-form .act { width: auto; align-self: flex-start; padding: 10px 18px; }
