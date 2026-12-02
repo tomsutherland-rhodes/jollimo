@@ -148,7 +148,7 @@
           event.preventDefault();
           const restatement = form.querySelector("textarea").value.trim();
           const reason = form.querySelector("select") ? form.querySelector("select").value : "";
-          if (await submitForm(form, "/vote", { note: comment.id, value: String(voteButton.dataset.vote), restatement, reason })) await renderField(true);
+          if (await submitForm(form, "/vote", { note: comment.id, value: String(voteButton.dataset.vote), restatement, reason })) { form.closest(".inline-form")?.remove(); await renderField(); }
         });
       });
     });
@@ -159,7 +159,7 @@
       form.querySelector("[data-cancel]").addEventListener("click", () => form.remove());
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
-        if (await submitForm(form, "/reply", { parent: comment.id, body: form.querySelector("textarea").value })) await renderField(true);
+        if (await submitForm(form, "/reply", { parent: comment.id, body: form.querySelector("textarea").value })) { form.closest(".inline-form")?.remove(); await renderField(); }
       });
     });
 
@@ -170,7 +170,7 @@
       form.querySelector("[data-cancel]").addEventListener("click", () => form.remove());
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
-        if (await submitForm(form, "/lift", { note: comment.id, reason: form.querySelector("textarea").value })) await renderField(true);
+        if (await submitForm(form, "/lift", { note: comment.id, reason: form.querySelector("textarea").value })) { form.closest(".inline-form")?.remove(); await renderField(); }
       });
     });
 
@@ -191,7 +191,7 @@
           evidence: form.querySelector("textarea").value,
           unit: "",
         };
-        if (await submitForm(form, "/trace", fields)) await renderField(true);
+        if (await submitForm(form, "/trace", fields)) { form.closest(".inline-form")?.remove(); await renderField(); }
       });
     });
 
@@ -223,7 +223,7 @@
     margin.style.height = cursor + "px";
   };
 
-  const renderField = async (force = false) => {
+  const renderField = async () => {
     const chapter = text.dataset.chapter || "";
     const unit = text.dataset.unit || "";
     // never rebuild under a reader who is halfway through writing

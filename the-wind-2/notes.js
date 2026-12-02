@@ -1,4 +1,4 @@
-﻿// THE NOTE GESTURE, MODELLED ON THE GAME'S: TAP A SENTENCE TO ANCHOR IT, THEN SAY WHAT YOU NOTICE.
+// THE NOTE GESTURE, MODELLED ON THE GAME'S: TAP A SENTENCE TO ANCHOR IT, THEN SAY WHAT YOU NOTICE.
 //
 // The game's own words, from its note form: "tap a sentence to anchor it · then name what you notice", with technique tags
 // and a quote ("no sentence anchored — an observation still counts"). This is an independent implementation of that
@@ -37,7 +37,7 @@
       return body.notes || [];
     },
     async put(note) {
-      if (!this.server) return;
+      if (!this.server) return { ok: true, offline: true };
       const form = new URLSearchParams();
       form.set("book", slug);
       form.set("chapter", chapter);
@@ -49,11 +49,13 @@
       form.set("tag", note.tag || "observation");
       form.set("shared", note.shared ? "yes" : "no");
       form.set("pasted", String(note.pasted || 0));
-      await fetch("/note", { method: "POST", body: form, credentials: "same-origin" });
+      const response = await fetch("/note", { method: "POST", body: form, credentials: "same-origin" }).catch(() => null);
+      return { ok: Boolean(response && response.ok), status: response ? response.status : 0 };
     },
     async drop(id) {
-      if (!this.server) return;
-      await fetch(`/note?id=${encodeURIComponent(id)}`, { method: "DELETE", credentials: "same-origin" });
+      if (!this.server) return { ok: true, offline: true };
+      const response = await fetch(`/note?id=${encodeURIComponent(id)}`, { method: "DELETE", credentials: "same-origin" }).catch(() => null);
+      return { ok: Boolean(response && response.ok), status: response ? response.status : 0 };
     },
   };
   // POETRY IS NOT PROSE WITH LINE BREAKS. Each genre has its own vocabulary, its own question, and its own idea of
@@ -263,6 +265,13 @@
   let editor = null;
   let editing = null;
 
+  // a draft is text that differs from the note we opened. It must never be replaced silently.
+  const hasDraft = () => {
+    const area = editor && editor.querySelector("textarea");
+    if (!area) return false;
+    return area.value.trim() !== String(editing?.body || "").trim();
+  };
+
   const closeEditor = () => {
       const sheet = document.querySelector(".note-sheet");
       if (sheet) {
@@ -278,6 +287,7 @@
 
     // a guest may read every line and may not mark one
     const signInPrompt = () => {
+      if (document.querySelector(".note-sheet.up")) return;
       const existing = document.querySelector(".note-sheet");
       if (existing) existing.remove();
       const sheet = document.createElement("div");
@@ -306,6 +316,8 @@
     };
 
   const openEditor = (selection, existing) => {
+    // clicking or selecting while writing must not throw the draft away
+    if (hasDraft()) return;
     closeEditor();
     editing = existing ?? null;
     editor = document.createElement("span");
@@ -352,10 +364,11 @@
       save.disabled = true;
       const label = save.textContent;
       save.textContent = "Saving…";
+      const mine = editor;
       const body = area.value.trim();
       if (!body) { save.dataset.busy = "no"; save.disabled = false; save.textContent = label; return; }
       const anchor = existing ?? selection;
-      await putNote({
+      const result = await putNote({
         id: existing?.id ?? `${unit}:${anchor.from}-${anchor.to}:${Date.now()}`,
         unit,
         slug,
@@ -368,6 +381,13 @@
         created: existing?.created ?? new Date().toISOString(),
         pasted: existing ? (existing.pasted || 0) : pastedChars,
       });
+      if (editor !== mine) return;
+      if (!result || !result.ok) {
+        save.dataset.busy = "no";
+        save.disabled = false;
+        save.textContent = "Not saved — try again";
+        return;
+      }
       closeEditor();
       await paint();
       await render();
@@ -390,7 +410,18 @@
       del.className = "ghost";
       del.textContent = "delete";
       del.addEventListener("click", async () => {
-        await dropNote(existing.id);
+        const mine = editor;
+        const result = await dropNote(existing.id);
+        if (editor !== mine) return;
+        if (!result || !result.ok) {
+          row.querySelector(".del-error")?.remove();
+          const error = document.createElement("span");
+          error.className = "small del-error";
+          error.style.color = "#8d2f2a";
+          error.textContent = " Not deleted — try again.";
+          row.append(error);
+          return;
+        }
         closeEditor();
         await paint();
         await render();

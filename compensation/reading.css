@@ -384,3 +384,9 @@ footer.meta strong { font-size: 11px; }
 /* the old sidebar is superseded by the two margin layers */
 .frame > aside.margin { display: none !important; }
 @media (max-width: 1320px) { .note-margin { display: none; } }
+/* Fluid rail: keep marginalia on ordinary laptop widths without covering the text. */
+@media (min-width: 861px) and (max-width: 1000px) {
+  :root { --measure: 32em; --gutter: 13rem; }
+  .frame { max-width: calc(32em + 13rem + 2em + 2.4em); grid-template-columns: minmax(0, 32em) 13rem; column-gap: 2em; padding: 0 1.2em 6em; }
+  .field-margin { right: max(10px, calc(50vw - 22em)); width: 13rem; }
+}
