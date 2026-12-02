@@ -497,3 +497,28 @@ nav.sections { flex-wrap: wrap; }
 
 .cockpit .who a { display: block; text-decoration: none; color: inherit; }
 .cockpit .who a:hover .name { text-decoration: underline; }
+
+
+/* console nav — a real control, not tiny pills */
+.console-nav { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin: 22px 0 24px; }
+.console-tabs { display: inline-flex; align-items: center; gap: 3px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: #f6efe1; box-shadow: inset 0 1px 0 rgba(255,255,255,.65); }
+.console-tabs .pill { border: 0; background: transparent; color: #5f5a51; padding: 9px 16px; border-radius: 999px; font-size: 10.5px; letter-spacing: .12em; transition: background 150ms, color 150ms; }
+.console-tabs .pill:hover { color: #14120e; background: rgba(20,18,14,.06); }
+.console-tabs .pill.on { background: #14120e; color: #fdfaf2; box-shadow: 0 2px 7px rgba(20,18,14,.2); }
+.console-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.console-action { display: inline-flex; align-items: center; gap: 8px; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 12.5px; letter-spacing: .01em; text-decoration: none; padding: 11px 17px; border-radius: 11px; border: 1px solid var(--line); background: #fffdf8; color: #14120e; transition: transform 150ms, box-shadow 150ms, border-color 150ms, background 150ms; }
+.console-action:hover { transform: translateY(-1px); border-color: rgba(20,18,14,.45); box-shadow: 0 7px 16px -10px rgba(20,18,14,.45); }
+.console-action.primary { background: #4b3a86; border-color: #4b3a86; color: #fdfaf2; box-shadow: 0 7px 16px -10px rgba(75,58,134,.8); }
+.console-action.primary:hover { background: #3e2f72; border-color: #3e2f72; }
+.console-action .plus { font-size: 17px; line-height: 1; margin-top: -1px; }
+.console-action .arrow { opacity: .55; transition: transform 150ms, opacity 150ms; }
+.console-action:hover .arrow { transform: translateX(3px); opacity: 1; }
+nav.filter .pill { padding: 7px 12px; border-radius: 999px; background: #fffdf8; transition: background 150ms, border-color 150ms, color 150ms; }
+nav.filter .pill:hover { border-color: rgba(20,18,14,.4); color: #14120e; }
+nav.filter .pill.on { background: #14120e; border-color: #14120e; color: #fdfaf2; }
+@media (max-width: 700px) {
+  .console-nav { align-items: stretch; }
+  .console-tabs { max-width: 100%; overflow-x: auto; }
+  .console-actions { width: 100%; }
+  .console-action { flex: 1 1 auto; justify-content: center; }
+}
