@@ -613,3 +613,5 @@ nav.filter .pill.on { background: #14120e; border-color: #14120e; color: #fdfaf2
 .msg-tick.read { color: #e8c98f; letter-spacing: -2px; }
 .msg-bubble.theirs .msg-tick { color: rgba(20,18,14,.45); }
 .msg-bubble.theirs .msg-tick.read { color: #8a6226; }
+.msg-bubble.held { border-color: #8d2f2a; background: #fbeeea; color: #14120e; }
+.msg-bubble.held.mine { background: #8d2f2a; color: #fff; }
