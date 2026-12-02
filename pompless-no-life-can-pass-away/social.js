@@ -135,6 +135,7 @@
       holder.className = "inline-form";
       holder.innerHTML = html;
       block.appendChild(holder);
+      requestAnimationFrame(() => layoutFieldMargin());
       return holder.firstElementChild;
     };
 
@@ -147,7 +148,7 @@
           event.preventDefault();
           const restatement = form.querySelector("textarea").value.trim();
           const reason = form.querySelector("select") ? form.querySelector("select").value : "";
-          if (await submitForm(form, "/vote", { note: comment.id, value: String(voteButton.dataset.vote), restatement, reason })) await renderField();
+          if (await submitForm(form, "/vote", { note: comment.id, value: String(voteButton.dataset.vote), restatement, reason })) await renderField(true);
         });
       });
     });
@@ -158,7 +159,7 @@
       form.querySelector("[data-cancel]").addEventListener("click", () => form.remove());
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
-        if (await submitForm(form, "/reply", { parent: comment.id, body: form.querySelector("textarea").value })) await renderField();
+        if (await submitForm(form, "/reply", { parent: comment.id, body: form.querySelector("textarea").value })) await renderField(true);
       });
     });
 
@@ -169,7 +170,7 @@
       form.querySelector("[data-cancel]").addEventListener("click", () => form.remove());
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
-        if (await submitForm(form, "/lift", { note: comment.id, reason: form.querySelector("textarea").value })) await renderField();
+        if (await submitForm(form, "/lift", { note: comment.id, reason: form.querySelector("textarea").value })) await renderField(true);
       });
     });
 
@@ -190,16 +191,50 @@
           evidence: form.querySelector("textarea").value,
           unit: "",
         };
-        if (await submitForm(form, "/trace", fields)) await renderField();
+        if (await submitForm(form, "/trace", fields)) await renderField(true);
       });
     });
 
     return block;
   };
 
-  const renderField = async () => {
+  // The class's notes live in the right margin, aligned to their paragraph — never after the text.
+  const fieldMargin = () => {
+    let margin = document.querySelector(".field-margin");
+    if (!margin) {
+      margin = document.createElement("div");
+      margin.className = "field-margin";
+      document.body.appendChild(margin);
+    }
+    return margin;
+  };
+
+  const layoutFieldMargin = () => {
+    const margin = document.querySelector(".field-margin");
+    if (!margin) return;
+    const notes = [...margin.querySelectorAll(".line-notes.margin-field")]
+      .sort((a, b) => Number(a.dataset.want || 0) - Number(b.dataset.want || 0));
+    let cursor = 0;
+    for (const note of notes) {
+      const top = Math.max(Number(note.dataset.want || 0), cursor);
+      note.style.top = top + "px";
+      cursor = top + note.offsetHeight + 14;
+    }
+    margin.style.height = cursor + "px";
+  };
+
+  const renderField = async (force = false) => {
     const chapter = text.dataset.chapter || "";
     const unit = text.dataset.unit || "";
+    // never rebuild under a reader who is halfway through writing
+    if (!force) {
+      const active = document.activeElement;
+      if (active && active.closest && active.closest(".line-notes") && /^(TEXTAREA|INPUT|SELECT)$/.test(active.tagName)) return;
+      if (document.querySelector(".line-notes .inline-form")) return;
+    }
+    const wide = window.matchMedia("(min-width: 1101px)").matches;
+    const margin = fieldMargin();
+    margin.innerHTML = "";
     document.querySelectorAll(".line-notes, .field-done").forEach((el) => el.remove());
     const response = await fetch(
       "/field?book=" + encodeURIComponent(book) + "&chapter=" + encodeURIComponent(chapter) + "&unit=" + encodeURIComponent(unit),
@@ -237,7 +272,27 @@
         }
         holder.appendChild(details);
       }
-      paragraph.after(holder);
+      if (wide) {
+        holder.classList.add("margin-field");
+        margin.appendChild(holder);
+        const rect = paragraph.getBoundingClientRect();
+        holder.dataset.want = String(Math.max(0, rect.top + window.scrollY));
+        holder.style.top = holder.dataset.want + "px";
+      } else {
+        paragraph.after(holder);
+      }
+    }
+    if (wide) {
+      requestAnimationFrame(layoutFieldMargin);
+      if (!window.__fieldMarginResize) {
+        window.__fieldMarginResize = true;
+        let resizeTimer = 0;
+        window.addEventListener("resize", () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(layoutFieldMargin, 160);
+        }, { passive: true });
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => layoutFieldMargin());
+      }
     }
 
     const note = document.createElement("p");
