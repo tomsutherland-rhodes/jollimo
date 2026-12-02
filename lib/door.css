@@ -444,3 +444,51 @@ nav.sections { flex-wrap: wrap; }
 .club-charter { margin: 0 0 8px; color: #5f5a51; }
 .club-actions { display: flex; gap: 8px; align-items: center; margin-top: auto; padding-top: 12px; }
 .club-empty { color: #7a7265; font-size: 14px; }
+
+
+/* reader drill-down */
+.reader-shell { width: 100%; }
+.rd-head { border-bottom: 1px solid var(--rule); padding-bottom: 16px; margin-bottom: 20px; }
+.rd-head h1 { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-weight: 400; font-size: clamp(34px, 4vw, 50px); margin: 4px 0 6px; letter-spacing: -.02em; }
+.rd-sub { margin: 0 0 10px; color: #5f5a51; font-size: 14px; }
+.rd-links { margin: 8px 0 0; display: flex; gap: 8px; }
+.rd-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 0 0 18px; }
+.rd-stat { border: 1px solid var(--rule); background: #fffdf8; padding: 12px 14px; }
+.rd-number { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 28px; margin: 4px 0 0; line-height: 1; }
+.rd-hint { margin: 4px 0 0; font-size: 11px; color: #7a7265; }
+.rd-columns { display: grid; grid-template-columns: minmax(300px, 0.9fr) minmax(420px, 1.4fr); gap: 18px; align-items: start; }
+@media (max-width: 980px) { .rd-columns { grid-template-columns: 1fr; } .rd-stats { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+.rd-card { border: 1px solid var(--rule); background: #fffdf8; margin: 0 0 18px; }
+.rd-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 16px 10px; border-bottom: 1px solid var(--rule); }
+.rd-card-head h2 { margin: 0; font-size: 18px; font-weight: 500; }
+.rd-card-head span { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #8a6226; }
+.rd-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rd-table th { text-align: left; font-size: 9.5px; letter-spacing: .13em; text-transform: uppercase; color: #8a6226; padding: 8px 12px; border-bottom: 1px solid var(--rule); }
+.rd-table td { padding: 9px 12px; border-bottom: 1px solid rgba(20,18,14,.07); vertical-align: top; }
+.rd-table tr:last-child td { border-bottom: 0; }
+.rd-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.rd-name { font-weight: 500; }
+.rd-empty { color: #7a7265; font-size: 12px; padding: 10px 14px; }
+.rd-badge { display: inline-block; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; padding: 2px 6px; border-radius: 999px; border: 1px solid var(--rule); }
+.rd-badge.ok { color: #2f6b4a; border-color: #b7cdb9; }
+.rd-badge.bad { color: #8d2f2a; border-color: #e2b8b4; }
+.rd-badge.warn { color: #8a6226; border-color: #e2cfa9; }
+.rd-notes { padding: 12px 16px; max-height: 1100px; overflow: auto; }
+.rd-unit { border-bottom: 1px solid var(--rule); padding: 0 0 12px; margin: 0 0 12px; }
+.rd-unit:last-child { border-bottom: 0; }
+.rd-unit-head { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0 8px; }
+.rd-unit-head h3 { margin: 0; font-size: 15px; }
+.rd-unit-head span { font-size: 11px; color: #7a7265; }
+.rd-note { border-left: 2px solid var(--rule); padding: 6px 0 6px 12px; margin: 0 0 10px; }
+.rd-note.held { border-left-color: #a33; background: #fbeeea; }
+.rd-quote { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-style: italic; margin: 0 0 4px; color: #4b3a86; }
+.rd-body { margin: 0 0 6px; }
+.rd-meta { margin: 0; font-size: 11px; color: #7a7265; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.rd-events { list-style: none; margin: 0; padding: 8px 14px 12px; font-size: 12px; }
+.rd-events li { padding: 4px 0; border-bottom: 1px solid rgba(20,18,14,.06); }
+.rd-events li:last-child { border-bottom: 0; }
+.rd-when { color: #7a7265; font-size: 11px; margin-right: 6px; }
+.rd-note, .rd-form { padding: 0 16px 14px; }
+.rd-form { display: flex; flex-direction: column; gap: 8px; }
+.rd-check { font-size: 12px; color: #5f5a51; }
+.danger-card { border-color: #e2b8b4; }
