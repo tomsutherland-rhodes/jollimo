@@ -283,6 +283,10 @@
     {
       "source": "/reputation",
       "destination": "/api/reputation"
+    },
+    {
+      "source": "/review-qwen",
+      "destination": "/api/review-qwen"
     }
   ]
 }
