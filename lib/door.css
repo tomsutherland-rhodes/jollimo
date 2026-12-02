@@ -721,3 +721,53 @@ nav.filter .pill.on { background: #14120e; border-color: #14120e; color: #fdfaf2
   .op-thread-list { max-height: 320px; }
   .op-conversation-body { max-height: none; }
 }
+/* console, upgraded */
+.console-shell { width: 100%; }
+.console-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; flex-wrap: wrap; border-bottom: 1px solid var(--rule); padding-bottom: 24px; margin-bottom: 20px; }
+.console-hero h1 { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-weight: 400; font-size: clamp(42px, 4.6vw, 66px); line-height: .98; letter-spacing: -.024em; margin: 6px 0 8px; }
+.console-hero .lede { max-width: 36em; margin: 0; }
+.console-hero .console-nav { margin: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.console-hero .console-tabs { background: #f6efe1; }
+.console-grid { display: grid; grid-template-columns: minmax(0, 1fr) 304px; gap: 18px; align-items: start; }
+.console-main { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.console-rail { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.console-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.console-tiles .tile { position: relative; border: 1px solid var(--rule); border-radius: 13px; background: #fffdf8; padding: 16px 16px 14px; overflow: hidden; box-shadow: 0 1px 0 rgba(20,18,14,.03); }
+.console-tiles .tile::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: #8a6226; }
+.console-tiles .tile:nth-child(2)::before { background: #4b3a86; }
+.console-tiles .tile:nth-child(3)::before { background: #5f7a52; }
+.console-tiles .tile:nth-child(4)::before { background: #a05b4b; }
+.console-filter { margin: 0; }
+.console-readers { border: 1px solid var(--rule); border-radius: 14px; background: #fffdf8; overflow: hidden; }
+.console-readers-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 15px 18px 12px; border-bottom: 1px solid var(--rule); }
+.console-readers-head h2 { margin: 0; font-family: "Iowan Old Style", Palatino, Georgia, serif; font-weight: 400; font-size: 24px; }
+.console-readers-head span { font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: #8a6226; }
+.console-readers .grid { padding: 0 6px 6px; }
+.console-readers .grid th { padding: 9px 10px; }
+.console-readers .grid td { padding: 10px; }
+.console-readers .grid tbody tr:hover { background: #fbf6ea; }
+.console-footnote { margin: 0; padding: 11px 18px 14px; font-size: 11.5px; color: #7a7265; border-top: 1px solid rgba(20,18,14,.08); }
+.console-code-card { background: #14120e; border: 0; border-radius: 14px; padding: 19px 19px 17px; color: #fdfaf2; }
+.console-code-card .k { color: #c9b07e; }
+.console-code-card .code-value { color: #fdfaf2; font-size: 44px; letter-spacing: .08em; margin: 7px 0 10px; }
+.console-code-card .small { color: rgba(253,250,242,.62); line-height: 1.55; margin: 0; }
+.console-rail .card { border-radius: 14px; box-shadow: 0 1px 0 rgba(20,18,14,.03); }
+.console-rail .homework-set { padding: 17px 16px 16px; }
+.console-rail .homework-set h2 { margin-top: 0; }
+.console-rail .homework-form { display: flex; flex-direction: column; gap: 10px; }
+.console-rail .homework-form .door-field { display: flex; flex-direction: column; gap: 5px; }
+.console-rail .homework-form .door-field > span { font-size: 9.5px; letter-spacing: .13em; text-transform: uppercase; color: #8a6226; }
+.console-rail .homework-form select, .console-rail .homework-form input { width: 100%; font: inherit; font-size: 13px; padding: 9px 9px; border: 1px solid var(--rule); border-radius: 7px; background: #fffdf8; }
+.console-rail .homework-form .door-submit { width: 100%; border: 0; border-radius: 8px; padding: 10px 12px; background: #4b3a86; color: #fdfaf2; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+.console-main .card { border-radius: 14px; box-shadow: 0 1px 0 rgba(20,18,14,.03); }
+.console-main .card > .k { margin-top: 0; }
+@media (max-width: 1100px) {
+  .console-grid { grid-template-columns: 1fr; }
+  .console-rail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: start; }
+}
+@media (max-width: 760px) {
+  .console-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .console-rail { grid-template-columns: 1fr; }
+  .console-hero .console-nav { align-items: flex-start; }
+  .console-hero h1 { font-size: 40px; }
+}
