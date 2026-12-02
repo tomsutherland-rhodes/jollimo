@@ -227,20 +227,14 @@
     const range = sel.getRangeAt(0);
     const inside = (node) => node && (node === text || text.contains(node));
     if (!inside(range.startContainer) || !inside(range.endContainer)) return null;
-    const wordAt = (node) => {
-      const el = node.nodeType === 1 ? node : node.parentElement;
-      const word = el && el.closest ? el.closest(".w") : null;
-      return word && text.contains(word) ? word : null;
-    };
-    const a = wordAt(range.startContainer);
-    const b = wordAt(range.endContainer);
-    if (!a || !b) return null;
     const all = words();
-    const ai = all.indexOf(a);
-    const bi = all.indexOf(b);
-    if (ai === -1 || bi === -1) return null;
-    const first = Math.min(ai, bi);
-    const last = Math.max(ai, bi);
+    const selected = all.filter((word) => {
+      try { return range.intersectsNode(word); } catch { return false; }
+    });
+    if (!selected.length) return null;
+    const first = all.indexOf(selected[0]);
+    const last = all.indexOf(selected[selected.length - 1]);
+    if (first === -1 || last === -1) return null;
     return { start: first, end: last, from: Number(all[first].dataset.i), to: Number(all[last].dataset.i), quote: sel.toString().trim() };
   };
 
@@ -457,10 +451,12 @@
 
   // ---------- tap a sentence ----------
     let suppressClick = false;
+    let clickSeq = 0;
     text.addEventListener("pointerup", async () => {
       const found = selectionOfDOM();
       if (!found) return;
-      // set this before awaiting anything: the browser's click event follows immediately
+      // cancel any click handler that is still waiting, then own the next click
+      clickSeq += 1;
       suppressClick = true;
       try {
           await ready;
@@ -472,8 +468,10 @@
     });
 
     text.addEventListener("click", async (event) => {
+      const seq = ++clickSeq;
       try {
           await ready;
+          if (seq !== clickSeq) return;
           if (!API.server) { signInPrompt(); return; }
           if (suppressClick) { suppressClick = false; return; }
         const word = event.target.closest(".w");
