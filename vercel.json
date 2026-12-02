@@ -311,6 +311,18 @@
     {
       "source": "/discourse-save",
       "destination": "/api/discourse-save"
+    },
+    {
+      "source": "/banner",
+      "destination": "/api/banner"
+    },
+    {
+      "source": "/banner-state",
+      "destination": "/api/banner-state"
+    },
+    {
+      "source": "/banner-set",
+      "destination": "/api/banner-set"
     }
   ]
 }
