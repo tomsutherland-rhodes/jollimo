@@ -154,7 +154,7 @@
       (comment.lifted ? '<p class="lift-badge">lifted by ' + esc(comment.liftedBy) + (comment.liftReason ? " · " + esc(comment.liftReason) : "") + "</p>" : "") +
       (comment.quote ? '<p class="q">“' + esc(comment.quote) + '”</p>' : "") +
       '<p class="b">' + esc(comment.body) + '</p>' +
-      '<p class="by">' + esc(comment.penName) + " · " + esc(comment.tag) + " · " + esc(when(comment.created)) + "</p>" +
+      '<p class="by"><a class="note-author" href="/reader?id=' + encodeURIComponent(comment.accountId || "") + '">' + esc(comment.penName) + "</a> · " + esc(comment.tag) + " · " + esc(when(comment.created)) + "</p>" +
       '<p class="thread-tally">' + ((helps || against) ? helps + " helpful · " + against + " not useful" : "No votes yet") + ((comment.replies || []).length ? " · " + comment.replies.length + " repl" + (comment.replies.length === 1 ? "y" : "ies") : "") + "</p>" +
       '<p class="thread-heat">' + [1, 2, 3, 4, 5].map((n) => '<i class="' + (n <= Number(comment.heat?.level || 0) ? "on" : "") + '"></i>').join("") + " heat " + Number(comment.heat?.level || 0) + "/5</p>" +
       (field.voting ? '<div class="quick-vote">' + button("Helpful", 1, comment) + button("Not useful", -1, comment) + "</div>" : "") +
