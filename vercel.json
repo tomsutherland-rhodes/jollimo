@@ -267,6 +267,14 @@
     {
       "source": "/operator-messages",
       "destination": "/api/operator-messages"
+    },
+    {
+      "source": "/request-deletion",
+      "destination": "/api/request-deletion"
+    },
+    {
+      "source": "/note-comment",
+      "destination": "/api/note-comment"
     }
   ]
 }
