@@ -438,7 +438,7 @@
       const shareBox = document.createElement("input");
       shareBox.type = "checkbox";
       shareBox.dataset.share = "yes";
-      shareBox.checked = Boolean(existing && existing.shared);
+      shareBox.checked = existing ? Boolean(existing.shared) : true;
       shareLabel.append(shareBox, document.createTextNode(" share with the class"));
       editor.append(quote, area, tags, shareLabel, row);
 
