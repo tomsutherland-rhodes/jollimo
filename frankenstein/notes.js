@@ -267,6 +267,7 @@
   // ---------- the editor, inline under the sentence's paragraph ----------
   let editor = null;
   let editing = null;
+  let outsideHandler = null;
 
   // a draft is text that differs from the note we opened. It must never be replaced silently.
   const hasDraft = () => {
@@ -276,6 +277,10 @@
   };
 
   const closeEditor = () => {
+      if (outsideHandler) {
+        document.removeEventListener("pointerdown", outsideHandler, true);
+        outsideHandler = null;
+      }
       const sheet = document.querySelector(".note-sheet");
       if (sheet) {
         sheet.classList.remove("up");
@@ -453,6 +458,13 @@
         sheet.appendChild(editor);
         document.body.appendChild(sheet);
         requestAnimationFrame(() => sheet.classList.add("up"));
+        outsideHandler = (event) => {
+          if (!editor || !editor.isConnected) return;
+          if (editor.contains(event.target) || (event.target.closest && event.target.closest(".note-sheet"))) return;
+          if (hasDraft()) return;
+          closeEditor();
+        };
+        document.addEventListener("pointerdown", outsideHandler, true);
     area.focus();
     paint(existing?.id);
   };
