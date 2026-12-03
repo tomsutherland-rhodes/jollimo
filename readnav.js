@@ -8,13 +8,15 @@
   var prev = links[0] || null;
   var next = links[1] || null;
   var header = document.querySelector("header.top");
-  var contents = header ? header.querySelector('a[href$="index.html"]') : null;
+  var contents = header ? header.querySelector('span a[href$="index.html"]') : null;
   var banner = document.querySelector(".chapter-banner");
   var host = unit.parentNode;
   if (!host) return;
-  if (header) {
-    var headerLinks = header.querySelector("span");
-    if (headerLinks) headerLinks.innerHTML = '<a href="/">the shelf</a>';
+  if (contents) {
+    // The sticky rail owns Contents; the masthead keeps only Shelf.
+    var after = contents.nextSibling;
+    if (after && after.nodeType === 3 && after.textContent.trim() === "·") after.remove();
+    contents.remove();
   }
 
   function label(link) {
