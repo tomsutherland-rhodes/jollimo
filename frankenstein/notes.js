@@ -49,8 +49,24 @@
       form.set("tag", note.tag || "observation");
       form.set("shared", note.shared ? "yes" : "no");
       form.set("pasted", String(note.pasted || 0));
-      const response = await fetch("/note", { method: "POST", body: form, credentials: "same-origin" }).catch(() => null);
-      return { ok: Boolean(response && response.ok), status: response ? response.status : 0 };
+      const send = async () => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 15000);
+        try {
+          return await fetch("/note", { method: "POST", body: form, credentials: "same-origin", signal: controller.signal });
+        } finally {
+          clearTimeout(timer);
+        }
+      };
+      let response = null;
+      try { response = await send(); } catch {}
+      // One retry for a dropped connection or a transient edge/function failure. The
+      // note is idempotent by unit + selection, so this cannot create a second note.
+      if (!response || [500, 502, 503, 504].includes(response.status)) {
+        await new Promise((resolve) => setTimeout(resolve, 700));
+        try { response = await send(); } catch {}
+      }
+      return { ok: Boolean(response && response.ok), status: response ? response.status : 0, timedOut: !response };
     },
     async drop(id) {
       if (!this.server) return { ok: true, offline: true };
@@ -373,9 +389,12 @@
       save.disabled = true;
       const label = save.textContent;
       save.textContent = "Saving…";
+      const progressTimer = setTimeout(() => {
+        if (save.textContent === "Saving…") save.textContent = "Still saving…";
+      }, 4000);
       const mine = editor;
       const body = area.value.trim();
-      if (!body) { save.dataset.busy = "no"; save.disabled = false; save.textContent = label; return; }
+      if (!body) { clearTimeout(progressTimer); save.dataset.busy = "no"; save.disabled = false; save.textContent = label; return; }
       const anchor = existing ?? selection;
       const result = await putNote({
         id: existing?.id ?? `${unit}:${anchor.from}-${anchor.to}:${Date.now()}`,
@@ -390,13 +409,15 @@
         created: existing?.created ?? new Date().toISOString(),
         pasted: existing ? (existing.pasted || 0) : pastedChars,
       });
-      if (editor !== mine) return;
+      if (editor !== mine) { clearTimeout(progressTimer); return; }
       if (!result || !result.ok) {
+        clearTimeout(progressTimer);
         save.dataset.busy = "no";
         save.disabled = false;
         save.textContent = "Not saved — try again";
         return;
       }
+      clearTimeout(progressTimer);
       closeEditor();
       await paint();
       await render();
