@@ -158,7 +158,7 @@
       '<p class="thread-tally">' + ((helps || against) ? helps + " helpful · " + against + " not useful" : "No votes yet") + ((comment.replies || []).length ? " · " + comment.replies.length + " repl" + (comment.replies.length === 1 ? "y" : "ies") : "") + "</p>" +
       '<p class="thread-heat">' + [1, 2, 3, 4, 5].map((n) => '<i class="' + (n <= Number(comment.heat?.level || 0) ? "on" : "") + '"></i>').join("") + " heat " + Number(comment.heat?.level || 0) + "/5</p>" +
       (field.voting ? '<div class="quick-vote">' + button("Helpful", 1, comment) + button("Not useful", -1, comment) + "</div>" : "") +
-      '<div class="thread-room-row"><a class="ghost small" href="/thread?id=' + encodeURIComponent(comment.id) + '">Open room</a><button class="thread-toggle ghost small" data-act="thread">Open thread</button></div>' +
+      '<div class="thread-room-row"><a class="ghost small" href="/thread?id=' + encodeURIComponent(comment.id) + '&back=' + encodeURIComponent(location.pathname + location.search) + '">Open room</a><button class="thread-toggle ghost small" data-act="thread">Open thread</button></div>' +
       (traces ? '<ul class="trace-list">' + traces + "</ul>" : "") +
       ((comment.replies || []).length
         ? '<details class="replies"><summary>' + comment.replies.length + " repl" + (comment.replies.length === 1 ? "y" : "ies") + "</summary>" +

@@ -1,4 +1,4 @@
-﻿/* Jollimo themes. Light is the paperwhite original; dark is warm charcoal, not an inversion. */
+/* Jollimo themes. Light is the paperwhite original; dark is warm charcoal, not an inversion. */
 html[data-theme="dark"] {
   color-scheme: dark;
   --soot: #12100c;
@@ -573,6 +573,34 @@ html[data-theme="dark"] .reader-public-score .rep-ring::before { background: #21
   .reader-public { padding: 18px 16px 60px; }
   .reader-public-grid { grid-template-columns: 1fr; gap: 24px; }
   .reader-public h1 { font-size: 56px; }
+}
+
+/* reading navigation */
+.reading-bar { position: sticky; top: 0; z-index: 60; grid-column: 1 / -1; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin: 0 0 20px; padding: 8px 0; background: rgba(247,241,229,.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--rule, rgba(20,18,14,.14)); }
+.rb-btn { display: inline-flex; align-items: center; gap: 5px; max-width: 240px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 6px 10px; border: 1px solid var(--rule, rgba(20,18,14,.2)); border-radius: 999px; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink, #14120e); text-decoration: none; background: var(--paper-2, #fffdf8); }
+.rb-btn:hover, .rb-btn:focus-visible { border-color: var(--brass, #8a6226); color: var(--brass, #8a6226); outline: none; }
+.rb-prev, .rb-next { max-width: 210px; }
+.rb-current { flex: 1 1 100px; min-width: 90px; text-align: center; font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 15px; color: var(--ink, #14120e); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rb-notes { margin-left: auto; background: var(--ink, #14120e); color: var(--paper, #f4ecdc); border-color: var(--ink, #14120e); }
+.rb-notes:hover { background: var(--brass, #8a6226); border-color: var(--brass, #8a6226); color: #fffaf1; }
+.frame header.top span a { display: inline-block; padding: 4px 8px; border: 1px solid var(--rule, rgba(20,18,14,.16)); border-radius: 999px; text-decoration: none; }
+.frame header.top span a:hover { border-color: var(--brass, #8a6226); color: var(--brass, #8a6226); }
+.reading-pager { display: grid !important; grid-template-columns: 1fr 1fr; gap: 12px; margin: 30px 0 24px; }
+.reading-pager > span { display: block; }
+.reading-pager .pager-card { display: block; min-height: 72px; padding: 13px 14px; border: 1px solid var(--rule, rgba(20,18,14,.18)); border-radius: 10px; background: var(--paper-2, #fffdf8); color: var(--ink, #14120e); text-decoration: none; }
+.reading-pager .pager-card:hover { border-color: var(--brass, #8a6226); }
+.reading-pager .pager-card small { display: block; margin-bottom: 6px; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 8px; letter-spacing: .16em; text-transform: uppercase; color: var(--brass, #8a6226); }
+.reading-pager .pager-card:last-child { text-align: right; }
+html[data-theme="dark"] .reading-bar { background: rgba(24,20,15,.94); }
+html[data-theme="dark"] .rb-btn, html[data-theme="dark"] .reading-pager .pager-card { background: #211c15; color: #ebe2d2; border-color: #3a3327; }
+html[data-theme="dark"] .rb-current { color: #ebe2d2; }
+@media (max-width: 720px) {
+  .reading-bar { gap: 5px; padding: 6px 0; }
+  .rb-btn { font-size: 8px; padding: 5px 8px; max-width: 150px; }
+  .rb-current { order: -1; flex-basis: 100%; font-size: 13px; text-align: left; margin-bottom: 2px; }
+  .rb-notes { margin-left: 0; }
+  .reading-pager { grid-template-columns: 1fr; }
+  .reading-pager .pager-card:last-child { text-align: left; }
 }
 
 /* thread heat */
