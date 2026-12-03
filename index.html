@@ -49,7 +49,9 @@
   html[data-shelf-view="spines"] .shelf { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 26px 6px; padding: 4px 0 0; border-bottom: 0; background: repeating-linear-gradient(to bottom, transparent 0 246px, rgba(20,18,14,.16) 246px 247px, transparent 247px 272px); }
   html[data-shelf-view="spines"] .book { width: 72px; height: 246px; flex: 0 0 auto; perspective: 900px; }
   html[data-shelf-view="spines"] .book .cover { width: 100%; height: 100%; aspect-ratio: auto; padding: 12px 4px 8px; border-radius: 2px 5px 5px 2px; transition: width .32s cubic-bezier(.2,.7,.3,1), height .32s cubic-bezier(.2,.7,.3,1), transform .32s cubic-bezier(.2,.7,.3,1), box-shadow .32s; }
-  html[data-shelf-view="spines"] .book .cover .t { position: absolute; left: 50%; top: 50%; right: auto; bottom: auto; width: auto; height: auto; max-height: 212px; transform: translate(-50%, -50%) rotate(180deg); padding: 0; writing-mode: vertical-rl; text-orientation: mixed; display: block; font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 13px; line-height: 1.05; font-weight: 600; letter-spacing: .015em; text-align: center; white-space: normal; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--on); background: none; border-radius: 0; box-shadow: none; text-shadow: 0 1px 2px rgba(0,0,0,.18); }
+  html[data-shelf-view="spines"] .book .cover .t { display: none; }
+  html[data-shelf-view="spines"] .book .cover::after { content: attr(data-spine); position: absolute; left: 50%; top: 50%; width: auto; height: auto; max-height: 212px; transform: translate(-50%, -50%) rotate(180deg); writing-mode: vertical-rl; text-orientation: mixed; font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 13px; line-height: 1.05; font-weight: 600; letter-spacing: .015em; text-align: center; white-space: normal; overflow: hidden; color: var(--on); text-shadow: 0 1px 2px rgba(0,0,0,.18); pointer-events: none; }
+  html[data-shelf-view="spines"] .book.spine-open .cover::after { display: none; }
   html[data-shelf-view="spines"] .book .cover .a,
   html[data-shelf-view="spines"] .book .cover .y,
   html[data-shelf-view="spines"] .book .label { display: none; }
@@ -93,6 +95,31 @@
 
   /* each book its own colour, all sharing one type system */
   .night { --a: #1f2a33; --b: #0d1216; --on: #e4edf1; --edge: rgba(150,180,195,.3); --motif: #8fb0bf; }
+  .alice { --a: #241d3a; --b: #0b0914; --on: #ece7f7; --edge: rgba(236,231,247,.24); --motif: #a99bd8; }
+  .jar { --a: #2e3a45; --b: #141b21; --on: #e8eef2; --edge: rgba(160,190,205,.34); --motif: #9fc0cf; }
+  .slant { --a: #3a3350; --b: #1b1728; --on: #ece7f5; --edge: rgba(190,180,230,.34); --motif: #b7aede; }
+  .doll { --a: #1d2a26; --b: #0a1210; --on: #e9f0ea; --edge: rgba(233,240,234,.24); --motif: #8fb8a6; }
+  .dor { --a: #3a1b3f; --b: #201024; --on: #f0e6ef; --edge: rgba(214,178,86,.34); --motif: #cfa95a; }
+  .drac { --a: #4a1017; --b: #1b0508; --on: #f2e3d6; --edge: rgba(242,227,214,.3); --motif: #e8dcc9; }
+  .frank { --a: #12332a; --b: #071a14; --on: #f1e8d2; --edge: rgba(214,178,86,.4); --motif: #d6b256; }
+  .gats { --a: #101b2e; --b: #05080f; --on: #e9eef6; --edge: rgba(233,238,246,.24); --motif: #69d2a4; }
+  .ham { --a: #1d1b2a; --b: #0a0912; --on: #ece8f0; --edge: rgba(236,232,240,.26); --motif: #b9a7d6; }
+  .jek { --a: #22213d; --b: #55492a; --on: #efeadb; --edge: rgba(239,234,219,.28); --motif: #d9c98a; }
+  .leaf { --a: #1b2a1c; --b: #0a120b; --on: #e9f0e4; --edge: rgba(233,240,228,.24); --motif: #a8c98a; }
+  .mac { --a: #2a1418; --b: #0d0608; --on: #f0e4e6; --edge: rgba(240,228,230,.24); --motif: #c76b5a; }
+  .mer { --a: #3a2c18; --b: #1b1308; --on: #f1e6cd; --edge: rgba(220,190,120,.34); --motif: #d9c084; }
+  .mid { --a: #2f3a24; --b: #151c10; --on: #eef0dd; --edge: rgba(190,205,150,.32); --motif: #b9c98f; }
+  .modest { --a: #2a2a1c; --b: #11110a; --on: #f0efe0; --edge: rgba(240,239,224,.24); --motif: #c2bf86; }
+  .gold { --a: #4a3a1c; --b: #241b0c; --on: #f3e7c8; --edge: rgba(214,178,86,.42); --motif: #e2c06a; }
+  .ozy { --a: #4a3b2a; --b: #241d14; --on: #efe4cc; --edge: rgba(214,178,86,.36); --motif: #d6b256; }
+  .pride { --a: #33182a; --b: #120810; --on: #f2e4ec; --edge: rgba(242,228,236,.24); --motif: #c98fae; }
+  .seed { --a: #243a26; --b: #101c12; --on: #e6f0e2; --edge: rgba(160,200,150,.34); --motif: #9fc49a; }
+  .rom { --a: #43121c; --b: #1e070c; --on: #f4e2e2; --edge: rgba(230,150,150,.32); --motif: #d99a9a; }
+  .sherl { --a: #2a2118; --b: #100c08; --on: #f1e9dc; --edge: rgba(241,233,220,.24); --motif: #c9a878; }
+  .tale { --a: #1a2436; --b: #080c14; --on: #e7edf6; --edge: rgba(231,237,246,.24); --motif: #8aa6cc; }
+  .coy { --a: #4a2334; --b: #241019; --on: #f2e3e9; --edge: rgba(230,170,190,.32); --motif: #d9a3b5; }
+  .anthology { --a: #2a3140; --b: #10141c; --on: #eef1f4; --edge: rgba(210,190,150,.32); --motif: #d8c79a; }
+
   .alice { --a: #241d3a; --b: #0b0914; --on: #ece7f7; --edge: rgba(236,231,247,.24); --motif: #a99bd8; }
   .jar { --a: #2e3a45; --b: #141b21; --on: #e8eef2; --edge: rgba(160,190,205,.34); --motif: #9fc0cf; }
   .slant { --a: #3a3350; --b: #1b1728; --on: #ece7f5; --edge: rgba(190,180,230,.34); --motif: #b7aede; }
@@ -299,7 +326,7 @@
     <div class="shelf-head"><p class="k">Poetry</p><span></span></div>
     <div class="shelf">
       <a class="book live night" href="/poets/alfred-lord-tennyson/">
-      <div class="cover">
+      <div class="cover" data-spine="Alfred, Lord Tennyson">
         <div>
           <div class="t">Tennyson: Poems</div>
           <div class="a">Alfred, Lord Tennyson</div>
@@ -310,7 +337,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live coy" href="/poets/andrew-marvell/">
-      <div class="cover">
+      <div class="cover" data-spine="Andrew Marvell">
         <div>
           <div class="t">Marvell: Poems</div>
           <div class="a">Andrew Marvell</div>
@@ -321,7 +348,7 @@
       <div class="label"><span>Open</span><span class="state">1621–1678</span></div>
     </a>
       <a class="book live slant" href="/poets/anne-bradstreet/">
-      <div class="cover">
+      <div class="cover" data-spine="Anne Bradstreet">
         <div>
           <div class="t">Bradstreet: Poems</div>
           <div class="a">Anne Bradstreet</div>
@@ -332,7 +359,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live seed" href="/poets/anonymous/">
-      <div class="cover">
+      <div class="cover" data-spine="Anonymous">
         <div>
           <div class="t">Anonymous: Poems</div>
           <div class="a">Anonymous</div>
@@ -343,7 +370,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live gold" href="/poets/ben-jonson/">
-      <div class="cover">
+      <div class="cover" data-spine="Ben Jonson">
         <div>
           <div class="t">Jonson: Poems</div>
           <div class="a">Ben Jonson</div>
@@ -354,7 +381,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live coy" href="/poets/carl-sandburg/">
-      <div class="cover">
+      <div class="cover" data-spine="Carl Sandburg">
         <div>
           <div class="t">Sandburg: Poems</div>
           <div class="a">Carl Sandburg</div>
@@ -365,7 +392,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live night" href="/poets/christopher-marlowe/">
-      <div class="cover">
+      <div class="cover" data-spine="Christopher Marlowe">
         <div>
           <div class="t">Marlowe: Poems</div>
           <div class="a">Christopher Marlowe</div>
@@ -376,7 +403,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live jar" href="/poets/edgar-allan-poe/">
-      <div class="cover">
+      <div class="cover" data-spine="Edgar Allan Poe">
         <div>
           <div class="t">Poe: Poems</div>
           <div class="a">Edgar Allan Poe</div>
@@ -387,7 +414,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live slant" href="/poets/edmund-waller/">
-      <div class="cover">
+      <div class="cover" data-spine="Edmund Waller">
         <div>
           <div class="t">Waller: Poems</div>
           <div class="a">Edmund Waller</div>
@@ -398,7 +425,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live seed" href="/poets/edna-st-vincent-millay/">
-      <div class="cover">
+      <div class="cover" data-spine="Edna St. Vincent Millay">
         <div>
           <div class="t">Millay: Poems</div>
           <div class="a">Edna St. Vincent Millay</div>
@@ -409,7 +436,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live gold" href="/poets/edwin-arlington-robinson/">
-      <div class="cover">
+      <div class="cover" data-spine="Edwin Arlington Robinson">
         <div>
           <div class="t">Robinson: Poems</div>
           <div class="a">Edwin Arlington Robinson</div>
@@ -420,7 +447,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live coy" href="/poets/elizabeth-barrett-browning/">
-      <div class="cover">
+      <div class="cover" data-spine="Elizabeth Barrett Browning">
         <div>
           <div class="t">Browning: Poems</div>
           <div class="a">Elizabeth Barrett Browning</div>
@@ -431,7 +458,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live slant" href="/poets/emily-dickinson/">
-      <div class="cover">
+      <div class="cover" data-spine="Emily Dickinson">
         <div>
           <div class="t">Dickinson: Poems</div>
           <div class="a">Emily Dickinson</div>
@@ -442,7 +469,7 @@
       <div class="label"><span>Open</span><span class="state">1830–1886</span></div>
     </a>
       <a class="book live jar" href="/poets/emma-lazarus/">
-      <div class="cover">
+      <div class="cover" data-spine="Emma Lazarus">
         <div>
           <div class="t">Lazarus: Poems</div>
           <div class="a">Emma Lazarus</div>
@@ -453,7 +480,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live slant" href="/poets/george-herbert/">
-      <div class="cover">
+      <div class="cover" data-spine="George Herbert">
         <div>
           <div class="t">Herbert: Poems</div>
           <div class="a">George Herbert</div>
@@ -464,7 +491,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live night" href="/poets/gerard-manley-hopkins/">
-      <div class="cover">
+      <div class="cover" data-spine="Gerard Manley Hopkins">
         <div>
           <div class="t">Hopkins: Poems</div>
           <div class="a">Gerard Manley Hopkins</div>
@@ -475,7 +502,7 @@
       <div class="label"><span>Open</span><span class="state">1844–1889</span></div>
     </a>
       <a class="book live gold" href="/poets/henry-wadsworth-longfellow/">
-      <div class="cover">
+      <div class="cover" data-spine="Henry Wadsworth Longfellow">
         <div>
           <div class="t">Longfellow: Poems</div>
           <div class="a">Henry Wadsworth Longfellow</div>
@@ -486,7 +513,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live coy" href="/poets/james-henry-leigh-hunt/">
-      <div class="cover">
+      <div class="cover" data-spine="James Henry Leigh Hunt">
         <div>
           <div class="t">Hunt: Poems</div>
           <div class="a">James Henry Leigh Hunt</div>
@@ -497,7 +524,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live night" href="/poets/john-donne/">
-      <div class="cover">
+      <div class="cover" data-spine="John Donne">
         <div>
           <div class="t">Donne: Poems</div>
           <div class="a">John Donne</div>
@@ -508,7 +535,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live jar" href="/poets/john-keats/">
-      <div class="cover">
+      <div class="cover" data-spine="John Keats">
         <div>
           <div class="t">Keats: Poems</div>
           <div class="a">John Keats</div>
@@ -519,7 +546,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live slant" href="/poets/john-mccrae/">
-      <div class="cover">
+      <div class="cover" data-spine="John McCrae">
         <div>
           <div class="t">McCrae: Poems</div>
           <div class="a">John McCrae</div>
@@ -530,7 +557,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live seed" href="/poets/john-milton/">
-      <div class="cover">
+      <div class="cover" data-spine="John Milton">
         <div>
           <div class="t">Milton: Poems</div>
           <div class="a">John Milton</div>
@@ -541,7 +568,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live gold" href="/poets/joyce-kilmer/">
-      <div class="cover">
+      <div class="cover" data-spine="Joyce Kilmer">
         <div>
           <div class="t">Kilmer: Poems</div>
           <div class="a">Joyce Kilmer</div>
@@ -552,7 +579,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live coy" href="/poets/lewis-carroll/">
-      <div class="cover">
+      <div class="cover" data-spine="Lewis Carroll">
         <div>
           <div class="t">Carroll: Poems</div>
           <div class="a">Lewis Carroll</div>
@@ -563,7 +590,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live night" href="/poets/lord-byron/">
-      <div class="cover">
+      <div class="cover" data-spine="Lord Byron">
         <div>
           <div class="t">Byron: Poems</div>
           <div class="a">Lord Byron</div>
@@ -574,7 +601,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live jar" href="/poets/matthew-arnold/">
-      <div class="cover">
+      <div class="cover" data-spine="Matthew Arnold">
         <div>
           <div class="t">Arnold: Poems</div>
           <div class="a">Matthew Arnold</div>
@@ -585,7 +612,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live slant" href="/poets/oliver-wendell-holmes-sr/">
-      <div class="cover">
+      <div class="cover" data-spine="Oliver Wendell Holmes Sr.">
         <div>
           <div class="t">Holmes: Poems</div>
           <div class="a">Oliver Wendell Holmes Sr.</div>
@@ -596,7 +623,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live seed" href="/poets/paul-laurence-dunbar/">
-      <div class="cover">
+      <div class="cover" data-spine="Paul Laurence Dunbar">
         <div>
           <div class="t">Dunbar: Poems</div>
           <div class="a">Paul Laurence Dunbar</div>
@@ -607,7 +634,7 @@
       <div class="label"><span>Open</span><span class="state">1872–1906</span></div>
     </a>
       <a class="book live ozy" href="/poets/percy-bysshe-shelley/">
-      <div class="cover">
+      <div class="cover" data-spine="Percy Bysshe Shelley">
         <div>
           <div class="t">Shelley: Poems</div>
           <div class="a">Percy Bysshe Shelley</div>
@@ -618,7 +645,7 @@
       <div class="label"><span>Open</span><span class="state">1792–1822</span></div>
     </a>
       <a class="book live coy" href="/poets/ralph-waldo-emerson/">
-      <div class="cover">
+      <div class="cover" data-spine="Ralph Waldo Emerson">
         <div>
           <div class="t">Emerson: Poems</div>
           <div class="a">Ralph Waldo Emerson</div>
@@ -629,7 +656,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live night" href="/poets/richard-lovelace/">
-      <div class="cover">
+      <div class="cover" data-spine="Richard Lovelace">
         <div>
           <div class="t">Lovelace: Poems</div>
           <div class="a">Richard Lovelace</div>
@@ -640,7 +667,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live jar" href="/poets/robert-browning/">
-      <div class="cover">
+      <div class="cover" data-spine="Robert Browning">
         <div>
           <div class="t">Browning: Poems</div>
           <div class="a">Robert Browning</div>
@@ -651,7 +678,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live slant" href="/poets/robert-burns/">
-      <div class="cover">
+      <div class="cover" data-spine="Robert Burns">
         <div>
           <div class="t">Burns: Poems</div>
           <div class="a">Robert Burns</div>
@@ -662,7 +689,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live gold" href="/poets/robert-frost/">
-      <div class="cover">
+      <div class="cover" data-spine="Robert Frost">
         <div>
           <div class="t">Frost: Poems</div>
           <div class="a">Robert Frost</div>
@@ -673,7 +700,7 @@
       <div class="label"><span>Open</span><span class="state">1874–1963</span></div>
     </a>
       <a class="book live gold" href="/poets/robert-herrick/">
-      <div class="cover">
+      <div class="cover" data-spine="Robert Herrick">
         <div>
           <div class="t">Herrick: Poems</div>
           <div class="a">Robert Herrick</div>
@@ -684,7 +711,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live coy" href="/poets/robert-louis-stevenson/">
-      <div class="cover">
+      <div class="cover" data-spine="Robert Louis Stevenson">
         <div>
           <div class="t">Stevenson: Poems</div>
           <div class="a">Robert Louis Stevenson</div>
@@ -695,7 +722,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live night" href="/poets/rudyard-kipling/">
-      <div class="cover">
+      <div class="cover" data-spine="Rudyard Kipling">
         <div>
           <div class="t">Kipling: Poems</div>
           <div class="a">Rudyard Kipling</div>
@@ -706,7 +733,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live jar" href="/poets/rupert-brooke/">
-      <div class="cover">
+      <div class="cover" data-spine="Rupert Brooke">
         <div>
           <div class="t">Brooke: Poems</div>
           <div class="a">Rupert Brooke</div>
@@ -717,7 +744,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live slant" href="/poets/samuel-taylor-coleridge/">
-      <div class="cover">
+      <div class="cover" data-spine="Samuel Taylor Coleridge">
         <div>
           <div class="t">Coleridge: Poems</div>
           <div class="a">Samuel Taylor Coleridge</div>
@@ -728,7 +755,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live seed" href="/poets/sir-john-suckling/">
-      <div class="cover">
+      <div class="cover" data-spine="Sir John Suckling">
         <div>
           <div class="t">Suckling: Poems</div>
           <div class="a">Sir John Suckling</div>
@@ -739,7 +766,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live gold" href="/poets/thomas-gray/">
-      <div class="cover">
+      <div class="cover" data-spine="Thomas Gray">
         <div>
           <div class="t">Gray: Poems</div>
           <div class="a">Thomas Gray</div>
@@ -750,7 +777,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live leaf" href="/poets/thomas-hardy/">
-      <div class="cover">
+      <div class="cover" data-spine="Thomas Hardy">
         <div>
           <div class="t">Hardy: Poems</div>
           <div class="a">Thomas Hardy</div>
@@ -761,7 +788,7 @@
       <div class="label"><span>Open</span><span class="state">1840–1928</span></div>
     </a>
       <a class="book live night" href="/poets/w-b-yeats/">
-      <div class="cover">
+      <div class="cover" data-spine="W. B. Yeats">
         <div>
           <div class="t">Yeats: Poems</div>
           <div class="a">W. B. Yeats</div>
@@ -772,7 +799,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live jar" href="/poets/wallace-stevens/">
-      <div class="cover">
+      <div class="cover" data-spine="Wallace Stevens">
         <div>
           <div class="t">Stevens: Poems</div>
           <div class="a">Wallace Stevens</div>
@@ -783,7 +810,7 @@
       <div class="label"><span>Open</span><span class="state">1879–1955</span></div>
     </a>
       <a class="book live leaf" href="/poets/walt-whitman/">
-      <div class="cover">
+      <div class="cover" data-spine="Walt Whitman">
         <div>
           <div class="t">Whitman: Poems</div>
           <div class="a">Walt Whitman</div>
@@ -794,7 +821,7 @@
       <div class="label"><span>Open</span><span class="state">1819–1892</span></div>
     </a>
       <a class="book live seed" href="/poets/walter-de-la-mare/">
-      <div class="cover">
+      <div class="cover" data-spine="Walter de la Mare">
         <div>
           <div class="t">Mare: Poems</div>
           <div class="a">Walter de la Mare</div>
@@ -805,7 +832,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live gold" href="/poets/wilfred-owen/">
-      <div class="cover">
+      <div class="cover" data-spine="Wilfred Owen">
         <div>
           <div class="t">Owen: Poems</div>
           <div class="a">Wilfred Owen</div>
@@ -816,7 +843,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live coy" href="/poets/william-blake/">
-      <div class="cover">
+      <div class="cover" data-spine="William Blake">
         <div>
           <div class="t">Blake: Poems</div>
           <div class="a">William Blake</div>
@@ -827,7 +854,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live night" href="/poets/william-carlos-williams/">
-      <div class="cover">
+      <div class="cover" data-spine="William Carlos Williams">
         <div>
           <div class="t">Williams: Poems</div>
           <div class="a">William Carlos Williams</div>
@@ -838,7 +865,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live jar" href="/poets/william-cullen-bryant/">
-      <div class="cover">
+      <div class="cover" data-spine="William Cullen Bryant">
         <div>
           <div class="t">Bryant: Poems</div>
           <div class="a">William Cullen Bryant</div>
@@ -849,7 +876,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live slant" href="/poets/william-ernest-henley/">
-      <div class="cover">
+      <div class="cover" data-spine="William Ernest Henley">
         <div>
           <div class="t">Henley: Poems</div>
           <div class="a">William Ernest Henley</div>
@@ -860,7 +887,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live seed" href="/poets/william-shakespeare/">
-      <div class="cover">
+      <div class="cover" data-spine="William Shakespeare">
         <div>
           <div class="t">Shakespeare: Poems</div>
           <div class="a">William Shakespeare</div>
@@ -871,7 +898,7 @@
       <div class="label"><span>Open</span><span class="state">public domain</span></div>
     </a>
       <a class="book live gold" href="/poets/william-wordsworth/">
-      <div class="cover">
+      <div class="cover" data-spine="William Wordsworth">
         <div>
           <div class="t">Wordsworth: Poems</div>
           <div class="a">William Wordsworth</div>
@@ -888,7 +915,7 @@
     <div class="shelf-head"><p class="k">Plays</p><span></span></div>
     <div class="shelf">
       <a class="book live ham" href="/hamlet/">
-      <div class="cover">
+      <div class="cover" data-spine="William Shakespeare">
         <div>
           <div class="t">Hamlet,<br>Prince of Denmark</div>
           <div class="a">William Shakespeare</div>
@@ -899,7 +926,7 @@
       <div class="label"><span>Open</span><span class="state">20 acts</span></div>
       </a>
       <a class="book live mac" href="/macbeth/">
-      <div class="cover">
+      <div class="cover" data-spine="William Shakespeare">
         <div>
           <div class="t">Macbeth</div>
           <div class="a">William Shakespeare</div>
@@ -910,7 +937,7 @@
       <div class="label"><span>Open</span><span class="state">28 acts</span></div>
       </a>
       <a class="book live mid" href="/midsummer/">
-      <div class="cover">
+      <div class="cover" data-spine="William Shakespeare">
         <div>
           <div class="t">A Midsummer<br>Night's Dream</div>
           <div class="a">William Shakespeare</div>
@@ -921,7 +948,7 @@
       <div class="label"><span>Open</span><span class="state">9 acts</span></div>
       </a>
       <a class="book live rom" href="/romeo-and-juliet/">
-      <div class="cover">
+      <div class="cover" data-spine="William Shakespeare">
         <div>
           <div class="t">Romeo and<br>Juliet</div>
           <div class="a">William Shakespeare</div>
@@ -932,7 +959,7 @@
       <div class="label"><span>Open</span><span class="state">26 acts</span></div>
       </a>
       <a class="book live mer" href="/merchant-of-venice/">
-      <div class="cover">
+      <div class="cover" data-spine="William Shakespeare">
         <div>
           <div class="t">The Merchant<br>of Venice</div>
           <div class="a">William Shakespeare</div>
@@ -943,7 +970,7 @@
       <div class="label"><span>Open</span><span class="state">20 acts</span></div>
       </a>
       <a class="book live doll" href="/dolls-house/">
-      <div class="cover">
+      <div class="cover" data-spine="Henrik Ibsen">
         <div>
           <div class="t">A Doll's House</div>
           <div class="a">Henrik Ibsen</div>
@@ -960,7 +987,7 @@
     <div class="shelf-head"><p class="k">Prose</p><span></span></div>
     <div class="shelf">
       <a class="book live frank" href="/frankenstein/">
-      <div class="cover">
+      <div class="cover" data-spine="Mary Shelley">
         <div>
           <div class="t">Frankenstein;<br>or, The Modern<br>Prometheus</div>
           <div class="a">Mary Shelley</div>
@@ -971,7 +998,7 @@
       <div class="label"><span>Open</span><span class="state">28 chapters</span></div>
       </a>
       <a class="book live drac" href="/dracula/">
-      <div class="cover">
+      <div class="cover" data-spine="Bram Stoker">
         <div>
           <div class="t">Dracula</div>
           <div class="a">Bram Stoker</div>
@@ -982,7 +1009,7 @@
       <div class="label"><span>Open</span><span class="state">27 chapters</span></div>
       </a>
       <a class="book live jek" href="/jekyll/">
-      <div class="cover">
+      <div class="cover" data-spine="R. L. Stevenson">
         <div>
           <div class="t">The Strange Case of Dr Jekyll and Mr Hyde</div>
           <div class="a">R. L. Stevenson</div>
@@ -993,7 +1020,7 @@
       <div class="label"><span>Open</span><span class="state">1 text</span></div>
       </a>
       <a class="book live dor" href="/dorian-gray/">
-      <div class="cover">
+      <div class="cover" data-spine="Oscar Wilde">
         <div>
           <div class="t">The Picture of Dorian Gray</div>
           <div class="a">Oscar Wilde</div>
@@ -1004,7 +1031,7 @@
       <div class="label"><span>Open</span><span class="state">21 chapters</span></div>
       </a>
       <a class="book live gats" href="/gatsby/">
-      <div class="cover">
+      <div class="cover" data-spine="F. Scott Fitzgerald">
         <div>
           <div class="t">The Great Gatsby</div>
           <div class="a">F. Scott Fitzgerald</div>
@@ -1015,7 +1042,7 @@
       <div class="label"><span>Open</span><span class="state">1 text</span></div>
       </a>
       <a class="book live pride" href="/pride-and-prejudice/">
-      <div class="cover">
+      <div class="cover" data-spine="Jane Austen">
         <div>
           <div class="t">Pride and<br>Prejudice</div>
           <div class="a">Jane Austen</div>
@@ -1026,7 +1053,7 @@
       <div class="label"><span>Open</span><span class="state">61 chapters · addition</span></div>
       </a>
       <a class="book live tale" href="/tale-of-two-cities/">
-      <div class="cover">
+      <div class="cover" data-spine="Charles Dickens">
         <div>
           <div class="t">A Tale of<br>Two Cities</div>
           <div class="a">Charles Dickens</div>
@@ -1037,7 +1064,7 @@
       <div class="label"><span>Open</span><span class="state">45 chapters · addition</span></div>
       </a>
       <a class="book live alice" href="/alice/">
-      <div class="cover">
+      <div class="cover" data-spine="Lewis Carroll">
         <div>
           <div class="t">Alice's Adventures<br>in Wonderland</div>
           <div class="a">Lewis Carroll</div>
@@ -1048,7 +1075,7 @@
       <div class="label"><span>Open</span><span class="state">12 chapters · addition</span></div>
       </a>
       <a class="book live sherl" href="/sherlock-holmes/">
-      <div class="cover">
+      <div class="cover" data-spine="Arthur Conan Doyle">
         <div>
           <div class="t">The Adventures of<br>Sherlock Holmes</div>
           <div class="a">Arthur Conan Doyle</div>
@@ -1059,7 +1086,7 @@
       <div class="label"><span>Open</span><span class="state">4 parts · addition</span></div>
       </a>
       <a class="book live modest" href="/modest-proposal/">
-      <div class="cover">
+      <div class="cover" data-spine="Jonathan Swift">
         <div>
           <div class="t">A Modest<br>Proposal</div>
           <div class="a">Jonathan Swift</div>
