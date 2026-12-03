@@ -319,6 +319,19 @@
     <p class="k">free public-domain books &nbsp;·&nbsp; <span id="masthead-session"><a href="/login" style="color:inherit;text-decoration:underline">sign in</a></span> &nbsp;·&nbsp; <a href="/leaderboard" style="color:inherit;text-decoration:underline">leaderboard</a></p>
   </header>
 
+  <section class="shelf-hero">
+    <div class="shelf-hero-copy">
+      <p class="k">the public-domain reading room</p>
+      <h1>Books that stay<br><em>open.</em></h1>
+      <p class="shelf-hero-lede">A quiet shelf of novels, plays and poems — free to read, free to keep, and made to be written in the margins.</p>
+    </div>
+    <div class="shelf-hero-stats" aria-label="Library totals">
+      <div><strong>65</strong><span>writers</span></div>
+      <div><strong>573</strong><span>books</span></div>
+      <div><strong>898</strong><span>reading units</span></div>
+    </div>
+  </section>
+
 <div class="shelf-view-switch" role="group" aria-label="Shelf view"><span class="k">view</span><button type="button" data-shelf-view="spines">Spines</button><button type="button" data-shelf-view="covers">Covers</button><span class="shelf-hint">tap a spine, then its cover</span></div>
 
 <!-- SHELF:START -->
@@ -1141,5 +1154,15 @@
       .catch(function () {});
   })();
 </script>
-<script src="/theme.js" defer data-jollimo-theme-js></script><script src="/notifications.js" defer data-jollimo-notifications></script><script src="/search.js" defer></script><script src="/shelf.js" defer></script></body>
+<script src="/theme.js" defer data-jollimo-theme-js></script><script src="/notifications.js" defer data-jollimo-notifications></script><script src="/search.js" defer></script><script src="/shelf.js" defer></script><script>
+(function(){
+  function putHeroFirst(){
+    var hero=document.querySelector(".shelf-hero");
+    var search=document.querySelector(".shelf-search");
+    if(hero && search && hero.previousElementSibling === search) search.before(hero);
+  }
+  window.addEventListener("load", putHeroFirst);
+  setTimeout(putHeroFirst, 400);
+})();
+</script></body>
 </html>
