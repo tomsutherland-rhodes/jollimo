@@ -1,4 +1,4 @@
-﻿@font-face { font-family: "Space Grotesk"; src: url("/fonts/space-grotesk-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Space Grotesk"; src: url("/fonts/space-grotesk-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Space Grotesk"; src: url("/fonts/space-grotesk-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "Space Grotesk"; src: url("/fonts/space-grotesk-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 
@@ -771,6 +771,36 @@ nav.filter .pill.on { background: #14120e; border-color: #14120e; color: #fdfaf2
   .console-hero .console-nav { align-items: flex-start; }
   .console-hero h1 { font-size: 40px; }
 }
+/* console: tighter cockpit */
+.console-hero { display: grid; grid-template-columns: minmax(0, 1fr) 304px; align-items: end; gap: 24px; padding-bottom: 16px; margin-bottom: 12px; }
+.console-hero-copy { max-width: 780px; }
+.console-hero h1 { font-size: clamp(38px, 4vw, 56px); }
+.console-hero .lede { max-width: 48em; }
+.console-hero .console-code-card { align-self: stretch; display: flex; flex-direction: column; justify-content: center; padding: 16px 18px; }
+.console-code-card .code-value { font-size: 38px; margin: 5px 0 8px; }
+.console-code-card .small { font-size: 11px; }
+.console-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; padding: 0; border: 0; }
+.console-toolbar .console-tabs { flex: 0 1 auto; }
+.console-toolbar .console-actions { flex: 1 1 auto; justify-content: flex-end; }
+.console-grid { gap: 16px; }
+.console-main { gap: 12px; }
+.console-tiles { gap: 10px; }
+.console-tiles .tile { padding: 12px 14px 11px; }
+.console-tiles .tile-value { font-size: 32px; }
+.console-readers .grid td { padding: 8px 10px; }
+.console-readers .grid th { padding: 8px 10px; }
+@media (max-width: 1100px) {
+  .console-hero { grid-template-columns: 1fr; }
+  .console-hero .console-code-card { max-width: none; }
+  .console-toolbar .console-actions { justify-content: flex-start; }
+  .console-rail { display: block; }
+}
+@media (max-width: 760px) {
+  .console-hero h1 { font-size: 40px; }
+  .console-toolbar { align-items: flex-start; }
+  .console-toolbar .console-actions { width: 100%; }
+}
+
 /* console: habit delta and rhythm */
 .console-delta-card { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 16px; align-items: end; border: 1px solid var(--rule); border-radius: 14px; background: #fffdf8; padding: 15px 18px; }
 .delta-metric { border-left: 2px solid #e3d3b6; padding-left: 12px; }
