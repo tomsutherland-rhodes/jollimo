@@ -1,4 +1,4 @@
-@font-face { font-family: "Space Grotesk"; src: url("/fonts/space-grotesk-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+﻿@font-face { font-family: "Space Grotesk"; src: url("/fonts/space-grotesk-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Space Grotesk"; src: url("/fonts/space-grotesk-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "Space Grotesk"; src: url("/fonts/space-grotesk-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 
@@ -799,6 +799,24 @@ nav.filter .pill.on { background: #14120e; border-color: #14120e; color: #fdfaf2
   .console-hero h1 { font-size: 40px; }
   .console-toolbar { align-items: flex-start; }
   .console-toolbar .console-actions { width: 100%; }
+}
+
+.console-readers .grid { table-layout: fixed; width: 100%; }
+.console-readers .grid th:nth-child(1) { width: 16%; }
+.console-readers .grid th:nth-child(2) { width: 24%; }
+.console-readers .grid th:nth-child(3) { width: 9%; }
+.console-readers .grid th:nth-child(4) { width: 12%; }
+.console-readers .grid th:nth-child(5) { width: 7%; }
+.console-readers .grid th:nth-child(6) { width: 7%; }
+.console-readers .grid th:nth-child(7) { width: 10%; }
+.console-readers .grid th:nth-child(8) { width: 15%; }
+.console-readers .grid td { padding: 6px 10px; vertical-align: middle; }
+.console-readers .grid td:nth-child(2) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.console-readers .grid td .name { line-height: 1.15; }
+.console-readers .grid .habit-notes { display: block; }
+@media (max-width: 760px) {
+  .console-readers .grid { table-layout: auto; }
+  .console-readers .grid td { padding: 8px 10px; }
 }
 
 /* console: habit delta and rhythm */
