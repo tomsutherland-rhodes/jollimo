@@ -12,6 +12,10 @@
   var banner = document.querySelector(".chapter-banner");
   var host = unit.parentNode;
   if (!host) return;
+  if (header) {
+    var headerLinks = header.querySelector("span");
+    if (headerLinks) headerLinks.innerHTML = '<a href="/">the shelf</a>';
+  }
 
   function label(link) {
     return link ? link.textContent.replace(/[←→]/g, "").trim() : "";
