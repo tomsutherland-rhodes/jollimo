@@ -112,6 +112,7 @@ perpetually: endless, lasting long time</p> <p class="note-meta">Grey Watchman Â
       });
     }
     const API = "http://127.0.0.1:4322";
+    const previewOnly = document.body.classList.contains("preview");
     const setQuery = (name, value, mode = "replace") => {
       const url = new URL(location.href);
       if (value) url.searchParams.set(name, value);
@@ -168,7 +169,7 @@ perpetually: endless, lasting long time</p> <p class="note-meta">Grey Watchman Â
     };
 
     const loadDefinitions = async () => {
-      if (!definitionForm) return;
+      if (previewOnly || !definitionForm) return;
       try {
         const response = await fetch(`${API}/api/definitions?book=${encodeURIComponent(definitionForm.dataset.book)}&chapter=${definitionForm.dataset.chapter}`, { credentials: "include" });
         const data = await response.json();
@@ -249,7 +250,7 @@ perpetually: endless, lasting long time</p> <p class="note-meta">Grey Watchman Â
     let activeLifted = false;
     let restoreFocus = null;
 
-    fetch(`${API}/api/session`, { credentials: "include" })
+    if (!previewOnly) fetch(`${API}/api/session`, { credentials: "include" })
       .then((response) => response.json())
       .then((data) => {
         if (liftButton && data.account?.role === "teacher") liftButton.hidden = false;
@@ -263,6 +264,7 @@ perpetually: endless, lasting long time</p> <p class="note-meta">Grey Watchman Â
     };
 
     const loadLift = async (id) => {
+      if (previewOnly) return;
       const book = replyForm?.dataset.book;
       const chapter = replyForm?.dataset.chapter;
       if (!book || !chapter) return;
@@ -304,6 +306,7 @@ perpetually: endless, lasting long time</p> <p class="note-meta">Grey Watchman Â
     });
 
     const loadPageLifts = async () => {
+      if (previewOnly) return;
       const book = replyForm?.dataset.book;
       const chapter = replyForm?.dataset.chapter;
       if (!book || !chapter) return;
@@ -375,14 +378,16 @@ perpetually: endless, lasting long time</p> <p class="note-meta">Grey Watchman Â
       replyCount.textContent = "0";
       threadStatus.textContent = "";
       replyForm.reset();
-      try {
-        const response = await fetch(`${API}/api/thread?id=${encodeURIComponent(id)}`, { credentials: "include" });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "thread unavailable");
-        showThread(data, fallback);
-      } catch {
-        // The snapshot is still enough to open the space when the local API is offline.
-        showThread(null, fallback);
+      if (!previewOnly) {
+        try {
+          const response = await fetch(`${API}/api/thread?id=${encodeURIComponent(id)}`, { credentials: "include" });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "thread unavailable");
+          showThread(data, fallback);
+        } catch {
+          // The snapshot is still enough to open the space when the local API is offline.
+          showThread(null, fallback);
+        }
       }
       await loadLift(id);
       if (focus) drawer.querySelector(".thread-close")?.focus();
@@ -487,12 +492,14 @@ perpetually: endless, lasting long time</p> <p class="note-meta">Grey Watchman Â
     });
   </script>  <footer class="footer"> <span>local rebuild Â· no production writes</span> <span>reading Â· margins Â· questions</span> </footer> <script>
       const sessionLink = document.querySelector(".session-link");
-      fetch("http://127.0.0.1:4322/api/session", { credentials: "include" })
-        .then((response) => response.json())
-        .then((data) => {
-          if (!data.account || !sessionLink) return;
-          sessionLink.textContent = data.account.penName;
-          sessionLink.setAttribute("title", `Signed in as local ${data.account.role}`);
-        })
-        .catch(() => {});
+      if (sessionLink) {
+        fetch("http://127.0.0.1:4322/api/session", { credentials: "include" })
+          .then((response) => response.json())
+          .then((data) => {
+            if (!data.account || !sessionLink) return;
+            sessionLink.textContent = data.account.penName;
+            sessionLink.setAttribute("title", `Signed in as local ${data.account.role}`);
+          })
+          .catch(() => {});
+      }
     </script> </body> </html>
