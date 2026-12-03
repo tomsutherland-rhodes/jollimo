@@ -35,6 +35,17 @@
 
   host.insertBefore(nav, banner ? banner.nextSibling : unit);
 
+  var notesLink = nav.querySelector(".rb-notes");
+  if (notesLink) {
+    notesLink.addEventListener("click", function (event) {
+      var firstNote = document.querySelector(".field-margin .line-note, .line-notes .line-note");
+      if (firstNote) {
+        event.preventDefault();
+        firstNote.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    });
+  }
+
   pager.classList.add("reading-pager");
   links.forEach(function (link, index) {
     link.classList.add("pager-card");
