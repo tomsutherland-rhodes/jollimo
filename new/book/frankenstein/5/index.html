@@ -195,14 +195,14 @@ perpetually: endless, lasting long time</p> <p class="note-meta">Grey Watchman �
         if (definitionList.dataset.loaded === "yes") return;
         definitionList.dataset.loaded = "yes";
         try {
-          const response = await fetch("/notes?book=" + encodeURIComponent(definitionForm.dataset.book) + "&chapter=" + encodeURIComponent(definitionForm.dataset.chapter) + "&unit=" + encodeURIComponent(definitionForm.dataset.unit), { credentials: "same-origin" });
+          const response = await fetch("/definitions?book=" + encodeURIComponent(definitionForm.dataset.book) + "&chapter=" + encodeURIComponent(definitionForm.dataset.chapter), { credentials: "same-origin" });
           if (!response.ok) return;
           const data = await response.json();
-          for (const note of (data.notes || []).filter((item) => item.tag === "esl")) {
-            const [level, ...rest] = String(note.body || "").split(" · ");
-            definitionList.append(definitionCard({ word: note.quote || "word", body: rest.join(" · ") || note.body, cefr: level || "C1", quote: note.quote || "", penName: "you" }));
-          }
-          definitionCount.textContent = String(definitionList.querySelectorAll(".definition-card").length);
+          const rows = data.definitions || [];
+          if (!rows.length) return;
+          definitionList.replaceChildren();
+          for (const definition of rows) definitionList.append(definitionCard({ word: definition.word, body: definition.body, cefr: definition.cefr, quote: definition.quote || "", penName: "class" }));
+          definitionCount.textContent = String(rows.length);
         } catch {}
         return;
       }
@@ -242,22 +242,17 @@ perpetually: endless, lasting long time</p> <p class="note-meta">Grey Watchman �
       definitionStatus.textContent = previewOnly ? "saving to staging…" : "checking level…";
       try {
         if (previewOnly) {
-          const reading = document.querySelector(".reading-body");
-          const wordNode = [...document.querySelectorAll(".reading-body .word")].find((node) => node.textContent.trim().toLowerCase() === word.toLowerCase());
-          const anchor = wordNode ? Number(wordNode.dataset.i) : 0;
           const form = new URLSearchParams({
             book: definitionForm.dataset.book,
             chapter: definitionForm.dataset.chapter,
             unit: definitionForm.dataset.unit,
-            from: String(anchor),
-            to: String(anchor),
+            word,
+            cefr: level,
+            body,
+            example: "",
             quote: word,
-            body: level + " · " + body,
-            tag: "esl",
-            shared: "yes",
-            pasted: "0",
           });
-          const response = await fetch("/note", { method: "POST", body: form, credentials: "same-origin" });
+          const response = await fetch("/definitions", { method: "POST", body: form, credentials: "same-origin" });
           const data = await response.json().catch(() => ({}));
           if (!response.ok) throw new Error(data.error || "staging save failed");
           definitionList.querySelector(".thread-empty")?.remove();
