@@ -915,3 +915,14 @@ html[data-theme="dark"] .door-choice-button::after { border-color: rgba(210,173,
   .door-choice-button { min-height: 0; padding: 21px 19px 20px; }
   .door-choice-button strong { font-size: 22px; }
 }
+
+/* held-device release, scoped to the reader row */
+.row-release { display: inline; margin-left: 8px; }
+.row-release button {
+  padding: 3px 7px;
+  font-size: 9px;
+  letter-spacing: .04em;
+  text-transform: none;
+  color: var(--brass);
+  border-color: rgba(138,98,38,.25);
+}
