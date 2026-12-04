@@ -117,6 +117,10 @@
       "destination": "/api/notes"
     },
     {
+      "source": "/definitions",
+      "destination": "/api/definitions"
+    },
+    {
       "source": "/game-answer",
       "destination": "/api/game-answer"
     },
