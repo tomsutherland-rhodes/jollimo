@@ -460,6 +460,8 @@
           panel.append(list);
           const heading = document.querySelector("#margin-notes > h2");
           if (heading) heading.textContent = "Class field · " + notes.length + " notes";
+          const tabCount = document.querySelector('[data-mode="commentary"] span');
+          if (tabCount) tabCount.textContent = String(notes.length);
           const live = document.createElement("p");
           live.className = "live-field-status";
           live.textContent = "Live staging field · read-only in the preview";
