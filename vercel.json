@@ -121,6 +121,10 @@
       "destination": "/api/definitions"
     },
     {
+      "source": "/structure",
+      "destination": "/api/structure"
+    },
+    {
       "source": "/game-answer",
       "destination": "/api/game-answer"
     },
