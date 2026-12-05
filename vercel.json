@@ -121,6 +121,10 @@
       "destination": "/api/definitions"
     },
     {
+      "source": "/definition-vote",
+      "destination": "/api/definition-vote"
+    },
+    {
       "source": "/structure",
       "destination": "/api/structure"
     },
