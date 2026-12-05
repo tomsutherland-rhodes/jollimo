@@ -53,7 +53,8 @@
     setTheme(current() === "dark" ? "light" : "dark", true);
   });
 
-  if (window.matchMedia) {
+  /* Dark is the default; system preference must not override it. */
+  if (false && window.matchMedia) {
     var media = window.matchMedia("(prefers-color-scheme: dark)");
     if (media.addEventListener) {
       media.addEventListener("change", function (event) {
