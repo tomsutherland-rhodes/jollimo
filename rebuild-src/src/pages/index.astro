@@ -1,4 +1,4 @@
-﻿---
+---
 import Base from "../layouts/Base.astro";
 import { books, palette, sections } from "../lib/content";
 import { bookHref, booksBySection, coverTheme, groupsBySection, shelfGroups } from "../lib/shelf";
@@ -11,7 +11,7 @@ const totalAuthors = shelfGroups.length;
 const appRoot = import.meta.env.PUBLIC_APP_ROOT === "true";
 ---
 <Base title={appRoot ? "Jollimo — free public-domain reading" : "Jollimo — local rebuild"}>
-  <main class="shelf-page" id="main" data-shelf="shelf" data-view="covers" tabindex="-1">
+  <main class="shelf-page" id="main" tabindex="-1">
     <section class="shelf-hero">
       <div>
         <p class="eyebrow">{appRoot ? "the reading room" : "local rebuild · reading room"}</p>
@@ -29,13 +29,8 @@ const appRoot = import.meta.env.PUBLIC_APP_ROOT === "true";
 
     <div class="shelf-controls">
       <input id="shelf-filter" type="search" placeholder="find a poet, book or writer…" aria-label="Filter by poet, title or author" autocomplete="off" />
-      <div class="shelf-view" role="group" aria-label="Shelf view">
-        <button type="button" class="on" data-shelf-view="covers" aria-pressed="true">Cards</button>
-        <button type="button" data-shelf-view="spines" aria-pressed="false">Spines</button>
-      </div>
       <span id="shelf-count" aria-live="polite">{shelfCardCount} entries</span>
     </div>
-    <p class="sr-only" id="shelf-status" aria-live="polite"></p>
 
     {sections.map((section) => (
       <section class="shelf-section" data-section={section}>
@@ -50,22 +45,12 @@ const appRoot = import.meta.env.PUBLIC_APP_ROOT === "true";
               <a class="book-card" href={group.href} aria-label={`${group.author} — ${label}`} data-search={`${group.author} ${titles}`.toLowerCase()}>
                 <span class="cover genre-poetry" style={`--cover-a:${cover.a};--cover-b:${cover.b};--cover-ink:${cover.ink}`}>
                   <span class="cover-plate" aria-hidden="true"></span>
-                  <span class="cover-spine"></span>
                   <span class="cover-kicker">Poetry</span>
                   <span class="cover-title">{group.author}</span>
                   <span class="cover-rule"></span>
                   <span class="cover-author">poet</span>
                   <span class="cover-mark">J</span>
                   <span class="cover-foot">{label}</span>
-                </span>
-                <span class="spine-face" style={`--cover-a:${cover.a};--cover-b:${cover.b};--cover-ink:${cover.ink}`}>
-                  <span class="spine-kicker">Poet</span>
-                  <span class="spine-name">{group.author}</span>
-                  <span class="spine-count">{label}</span>
-                </span>
-                <span class="card-label">
-                  <span class="book-title">{group.author}</span>
-                  <span class="card-meta">{label}</span>
                 </span>
               </a>
             );
@@ -78,22 +63,12 @@ const appRoot = import.meta.env.PUBLIC_APP_ROOT === "true";
               <a class="book-card" href={bookHref(book)} aria-label={`${book.title} — ${book.author}`} data-search={`${book.title} ${book.author} ${year}`.toLowerCase()}>
                 <span class={`cover genre-${book.section.toLowerCase()} motif-${cover.motif}`} style={`--cover-a:${cover.a};--cover-b:${cover.b};--cover-ink:${cover.ink}`}>
                   <span class="cover-plate" aria-hidden="true"></span>
-                  <span class="cover-spine"></span>
                   <span class="cover-kicker">{book.section}{year ? ` · ${year}` : ""}</span>
                   <span class="cover-title">{book.title}</span>
                   <span class="cover-rule"></span>
                   <span class="cover-author">{book.author}</span>
                   <span class="cover-mark">J</span>
                   <span class="cover-foot">{label}</span>
-                </span>
-                <span class="spine-face" style={`--cover-a:${cover.a};--cover-b:${cover.b};--cover-ink:${cover.ink}`}>
-                  <span class="spine-kicker">{book.section}</span>
-                  <span class="spine-name">{book.title}</span>
-                  <span class="spine-count">{book.author}</span>
-                </span>
-                <span class="card-label">
-                  <span class="book-title">{book.title}</span>
-                  <span class="card-meta">{book.author}{year ? ` · ${year}` : ""}</span>
                 </span>
               </a>
             );
@@ -106,16 +81,10 @@ const appRoot = import.meta.env.PUBLIC_APP_ROOT === "true";
     const count = document.getElementById("shelf-count");
     const cards = [...document.querySelectorAll(".book-card")];
     const sections = [...document.querySelectorAll(".shelf-section")];
-    const shelf = document.querySelector("[data-shelf]");
-    const shelfStatus = document.getElementById("shelf-status");
-    const viewButtons = [...document.querySelectorAll("[data-shelf-view]")];
 
     const readState = () => {
       const params = new URLSearchParams(location.search);
-      return {
-        q: params.get("q") || "",
-        view: params.get("view") === "spines" ? "spines" : params.get("view") === "covers" ? "covers" : null,
-      };
+      return { q: params.get("q") || "" };
     };
 
     const writeState = (patch) => {
@@ -141,35 +110,9 @@ const appRoot = import.meta.env.PUBLIC_APP_ROOT === "true";
       count.textContent = q ? `${shown} match${shown === 1 ? "" : "es"}` : `${cards.length} entries`;
     };
 
-    const setView = (view, { remember = true, sync = false, animate = true } = {}) => {
-      shelf.dataset.view = view;
-      for (const button of viewButtons) {
-        const on = button.dataset.shelfView === view;
-        button.classList.toggle("on", on);
-        button.setAttribute("aria-pressed", String(on));
-      }
-      if (animate) {
-        shelf.classList.remove("is-flipping");
-        void shelf.offsetWidth;
-        shelf.classList.add("is-flipping");
-        window.setTimeout(() => shelf.classList.remove("is-flipping"), 520);
-      }
-      if (remember) {
-        try { localStorage.setItem("jollimo-shelf-view", view); } catch {}
-      }
-      if (sync) writeState({ view: view === "covers" ? null : view });
-      if (shelfStatus) shelfStatus.textContent = view === "spines" ? "Spine view shown." : "Card view shown.";
-    };
-
-    for (const button of viewButtons) button.addEventListener("click", () => setView(button.dataset.shelfView, { sync: true }));
-
     const initial = readState();
     filter.value = initial.q;
     applyFilter();
-    let remembered = null;
-    try { remembered = localStorage.getItem("jollimo-shelf-view"); } catch {}
-    const initialView = initial.view || (remembered === "spines" ? "spines" : "covers");
-    setView(initialView, { remember: false, animate: false });
 
     filter.addEventListener("input", () => {
       applyFilter();
@@ -177,11 +120,8 @@ const appRoot = import.meta.env.PUBLIC_APP_ROOT === "true";
     });
 
     window.addEventListener("popstate", () => {
-      const state = readState();
-      filter.value = state.q;
+      filter.value = readState().q;
       applyFilter();
-      const view = state.view || "covers";
-      setView(view, { remember: false, animate: true });
     });
   </script>
 </Base>
