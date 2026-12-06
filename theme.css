@@ -961,3 +961,28 @@ html[data-theme="dark"] .door-choice-button::after { border-color: rgba(210,173,
   text-align: left;
   text-transform: none;
 }
+
+/* Reader notes archive */
+.notes-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.notes-count { color: var(--muted, #81745e); font-family: var(--sans, sans-serif); font-size: 9px; letter-spacing: .06em; text-transform: uppercase; }
+.notes-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; padding-bottom: 13px; border-bottom: 1px solid var(--rule, rgba(27,23,16,.14)); }
+.notes-toolbar input, .notes-toolbar select { min-height: 34px; padding: 7px 9px; border: 1px solid var(--rule-strong, rgba(27,23,16,.28)); border-radius: 4px; background: var(--paper-card, #fffaf0); color: var(--ink, #1b1710); font-family: var(--serif, Georgia, serif); font-size: 13px; }
+.notes-toolbar input { flex: 1 1 180px; min-width: 0; }
+.notes-toolbar select { flex: 0 1 180px; }
+.notes-downloads { display: flex; flex-wrap: wrap; gap: 5px; }
+.notes-downloads .pill { font-size: 8px; }
+.own-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.own-note { padding: 15px 0; border-top: 1px solid var(--rule, rgba(27,23,16,.14)); }
+.own-note:first-child { border-top: 0; padding-top: 0; }
+.on-quote { margin: 0 0 6px; color: var(--brass, #9b6c2c); font-family: var(--serif, Georgia, serif); font-size: 15px; font-style: italic; line-height: 1.35; }
+.on-body { margin: 0 0 7px; color: var(--ink, #1b1710); font-family: var(--serif, Georgia, serif); font-size: 15px; line-height: 1.45; }
+.on-where { margin: 0 0 4px; font-family: var(--sans, sans-serif); font-size: 8px; letter-spacing: .04em; }
+.on-where a { color: var(--ink-soft, #4d4437); text-decoration: none; border-bottom: 1px solid var(--rule, rgba(27,23,16,.14)); }
+.on-where a:hover { color: var(--brass, #9b6c2c); }
+.on-meta { margin: 0; color: var(--faint, #a99a82); font-family: var(--sans, sans-serif); font-size: 8px; letter-spacing: .04em; }
+.notes-empty { margin: 12px 0 0; color: var(--muted, #81745e); font-family: var(--sans, sans-serif); font-size: 11px; font-style: italic; }
+@media (max-width: 620px) {
+  .notes-toolbar { align-items: stretch; }
+  .notes-toolbar input, .notes-toolbar select { flex: 1 1 100%; }
+  .notes-downloads { width: 100%; }
+}

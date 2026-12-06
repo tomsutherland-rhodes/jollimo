@@ -129,6 +129,10 @@
       "destination": "/api/definition-vote"
     },
     {
+      "source": "/notes-export",
+      "destination": "/api/notes-export"
+    },
+    {
       "source": "/reading-score",
       "destination": "/api/reading-score"
     },
