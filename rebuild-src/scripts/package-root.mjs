@@ -16,6 +16,11 @@ mkdirSync(classic, { recursive: true });
 if (!existsSync(join(classic, "index.html"))) copyFileSync(join(site, "index.html"), join(classic, "index.html"));
 const builtBook = join(dist, "book");
 const installedBook = join(site, "book");
+for (const entry of readdirSync(dist)) {
+  if (entry.endsWith(".js") || entry.endsWith(".css")) {
+    copyFileSync(join(dist, entry), join(site, entry));
+  }
+}
 if (existsSync(builtBook) && existsSync(installedBook)) {
   const wanted = new Set(readdirSync(builtBook, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name));
   for (const entry of readdirSync(installedBook, { withFileTypes: true })) {
