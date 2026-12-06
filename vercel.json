@@ -125,6 +125,10 @@
       "destination": "/api/definition-vote"
     },
     {
+      "source": "/qwen-status",
+      "destination": "/api/qwen-status"
+    },
+    {
       "source": "/structure",
       "destination": "/api/structure"
     },
