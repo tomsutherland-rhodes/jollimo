@@ -7,7 +7,7 @@
           document.documentElement.setAttribute("data-theme", "dark");
         }
       })();
-    </script><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%233d174f'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-size='20' fill='%23f7efdf'%3EJ%3C/text%3E%3C/svg%3E"><title>Anecdote of the Jar — Jollimo local rebuild</title><link rel="stylesheet" href="/_astro/_chapter_.DUmlN2M9.css"></head> <body class="app-live">  <a class="skip-link" href="#main">Skip to content</a> <header class="masthead"> <a class="wordmark" href="/"><span class="mark">J</span><span>jollimo<span class="dot">.</span></span></a> <nav> <a href="/">Shelf</a>  <a href="/console" class="session-console" hidden>Console</a> <a href="/login" class="session-link">Sign in</a>   <button class="theme-toggle" type="button" data-theme-toggle><span class="theme-icon" aria-hidden="true">☾</span><span data-theme-label>Dark</span></button> </nav> </header>  <main class="contents-page" id="main" tabindex="-1"> <nav class="crumbs" aria-label="Breadcrumb"> <ol> <li> <a href="/">Shelf</a> </li><li> <a href="/poets/wallace-stevens/">Wallace Stevens</a> </li><li> <span aria-current="page">Anecdote of the Jar</span> </li> </ol> </nav> <header class="contents-head"> <div> <p class="eyebrow">Wallace Stevens · 1919</p> <h1>Anecdote of the Jar</h1> <p>1 poem · local read-only text</p> </div> <div class="contents-cover" style="--cover-a:#4c6337;--cover-b:#192415;--cover-ink:#eef0dd" aria-hidden="true"> <span class="cover-spine"></span> <span class="cover-title">Anecdote of the Jar</span> <span class="cover-author">Wallace Stevens</span> </div> </header> <ol class="toc"> <li> <a href="/book/anecdote-of-the-jar/1"> <span>Anecdote of the Jar</span> <small>71 words</small> </a> </li> </ol> </main>  <footer class="footer"> <span>jollimo · the reading shelf</span> <span>reading · margins · questions</span> </footer> <script>
+    </script><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%233d174f'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-size='20' fill='%23f7efdf'%3EJ%3C/text%3E%3C/svg%3E"><title>Anecdote of the Jar — Jollimo local rebuild</title><link rel="stylesheet" href="/_astro/_chapter_.CR9UKW1J.css"></head> <body class="app-live">  <a class="skip-link" href="#main">Skip to content</a> <header class="masthead"> <a class="wordmark" href="/"><span class="mark">J</span><span>jollimo<span class="dot">.</span></span></a> <nav> <a href="/">Shelf</a>  <a href="/console" class="session-console" hidden>Console</a> <a href="/login" class="session-link">Sign in</a>   <button class="theme-toggle" type="button" data-theme-toggle><span class="theme-icon" aria-hidden="true">☾</span><span data-theme-label>Dark</span></button> </nav> </header>  <main class="contents-page" id="main" tabindex="-1"> <nav class="crumbs" aria-label="Breadcrumb"> <ol> <li> <a href="/">Shelf</a> </li><li> <a href="/poets/wallace-stevens/">Wallace Stevens</a> </li><li> <span aria-current="page">Anecdote of the Jar</span> </li> </ol> </nav> <header class="contents-head"> <div> <p class="eyebrow">Wallace Stevens · 1919</p> <h1>Anecdote of the Jar</h1> <p>1 poem · local read-only text</p> </div> <div class="contents-cover" style="--cover-a:#4c6337;--cover-b:#192415;--cover-ink:#eef0dd" aria-hidden="true"> <span class="cover-spine"></span> <span class="cover-title">Anecdote of the Jar</span> <span class="cover-author">Wallace Stevens</span> </div> </header> <ol class="toc"> <li> <a href="/book/anecdote-of-the-jar/1"> <span>Anecdote of the Jar</span> <small>71 words</small> </a> </li> </ol> </main>  <footer class="footer"> <span>jollimo · the reading shelf</span> <span>reading · margins · questions</span> </footer> <script>
       const sessionLink = document.querySelector(".session-link");
       if (sessionLink && !document.body.classList.contains("app-live")) {
         fetch("http://127.0.0.1:4322/api/session", { credentials: "include" })
@@ -20,6 +20,31 @@
           .catch(() => {});
       }
       const consoleLink = document.querySelector(".session-console");
+      const mountReadingScore = (rating) => {
+        if (!Number.isFinite(Number(rating)) || document.querySelector(".reading-score")) return;
+        const value = Math.max(0, Math.min(10, Number(rating))).toFixed(1);
+        const link = document.createElement("a");
+        link.className = "reading-score";
+        link.href = "/leaderboard";
+        link.title = "Weekly reading score — open the leaderboard";
+        link.setAttribute("aria-label", `Weekly reading score ${value} out of 10`);
+        const ring = document.createElement("span");
+        ring.className = "score-ring";
+        ring.style.setProperty("--score", value);
+        const inner = document.createElement("span");
+        inner.className = "score-inner";
+        const strong = document.createElement("strong");
+        strong.textContent = value;
+        const den = document.createElement("small");
+        den.textContent = "/10";
+        inner.append(strong, den);
+        ring.append(inner);
+        const caption = document.createElement("span");
+        caption.className = "score-caption";
+        caption.textContent = "this week";
+        link.append(ring, caption);
+        document.body.append(link);
+      };
       if (consoleLink && sessionLink && document.body.classList.contains("app-live")) {
         fetch("/me", { credentials: "same-origin" })
           .then((response) => response.ok ? response.json() : null)
@@ -30,6 +55,12 @@
             consoleLink.href = data.role === "teacher" ? "/console" : "/profile";
             sessionLink.textContent = "Sign out";
             sessionLink.href = "/logout";
+            if (data.role === "pupil") {
+              fetch("/reading-score", { credentials: "same-origin" })
+                .then((response) => response.ok ? response.json() : null)
+                .then((score) => { if (score && score.rating !== null) mountReadingScore(score.rating); })
+                .catch(() => {});
+            }
           })
           .catch(() => {});
       }

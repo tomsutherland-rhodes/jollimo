@@ -129,6 +129,10 @@
       "destination": "/api/definition-vote"
     },
     {
+      "source": "/reading-score",
+      "destination": "/api/reading-score"
+    },
+    {
       "source": "/qwen-status",
       "destination": "/api/qwen-status"
     },
