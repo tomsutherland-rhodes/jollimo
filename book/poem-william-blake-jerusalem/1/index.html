@@ -377,6 +377,16 @@ Highlight &amp; annotate
     const definitionCount = document.getElementById("definition-count");
     const definitionForm = document.getElementById("definition-form");
     const definitionStatus = definitionForm?.querySelector("[data-definition-status]");
+    if (definitionForm && document.body.classList.contains("app-live")) {
+      fetch("/me", { credentials: "same-origin" })
+        .then((response) => {
+          if (response.status !== 401) return;
+          const submit = definitionForm.querySelector('button[type="submit"]');
+          if (submit) submit.disabled = true;
+          if (definitionStatus) definitionStatus.textContent = "Sign in to add a gloss.";
+        })
+        .catch(() => {});
+    }
     const structurePanel = document.getElementById("structure-panel");
     const structureList = document.getElementById("structure-list");
     const structureCount = document.getElementById("structure-count");
@@ -661,7 +671,10 @@ Highlight &amp; annotate
           });
           const response = await fetch("/definitions", { method: "POST", body: form, credentials: "same-origin" });
           const data = await response.json().catch(() => ({}));
-          if (!response.ok) throw new Error(data.error || "gloss save failed");
+          if (!response.ok) {
+            if (response.status === 401) throw new Error("Your session has ended. Sign in again to save a gloss.");
+            throw new Error(data.error || `Gloss save failed (${response.status}).`);
+          }
           definitionStatus.textContent = languageName(language) + " · saved";
           definitionForm.reset();
           await loadDefinitions();
