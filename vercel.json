@@ -505,6 +505,10 @@
       "destination": "/api/request-deletion"
     },
     {
+      "source": "/note-reply",
+      "destination": "/api/note-reply"
+    },
+    {
       "source": "/note-comment",
       "destination": "/api/note-comment"
     },
