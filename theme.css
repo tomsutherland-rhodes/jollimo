@@ -1078,3 +1078,20 @@ html[data-theme="dark"] .quick-vote .vote-btn:hover { border-color: #d2ad68; col
 html[data-theme="dark"] .line-note .thread-actions .ghost.small[data-act="reply"] { border-color: rgba(210,173,104,.5); color: #d2ad68; }
 html[data-theme="dark"] .quick-vote .vote-btn.up:hover { border-color: #6fae80; color: #8fd0a0; }
 html[data-theme="dark"] .quick-vote .vote-btn.down:hover { border-color: #d98b7f; color: #e8a79d; }
+
+/* Weekly reading-score badge, shared by legacy and server-rendered student pages. */
+.reading-score { position: fixed; right: 22px; bottom: 22px; z-index: 120; display: flex; flex-direction: column; align-items: center; gap: 5px; color: var(--ink, #f1e7d5); text-decoration: none; }
+.score-ring { display: grid; place-items: center; width: 68px; height: 68px; padding: 4px; border-radius: 50%; background: conic-gradient(var(--brass, #d6a95f) calc(var(--score) * 10%), var(--rule, rgba(241,231,213,.15)) 0); box-shadow: 0 8px 30px -12px rgba(0,0,0,.45); }
+.score-inner { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: var(--paper-card, #211b14); padding: 0; }
+.score-value { display: inline-flex; align-items: baseline; justify-content: center; gap: 1px; transform: translateY(-1px); }
+.score-inner strong { font-family: var(--serif, Georgia, serif); font-size: 21px; font-weight: 400; letter-spacing: -.04em; line-height: 1; }
+.score-inner small { color: var(--muted, #a08e74); font-family: var(--sans, sans-serif); font-size: 7px; letter-spacing: .02em; }
+.score-caption { color: var(--muted, #a08e74); font-family: var(--sans, sans-serif); font-size: 7px; letter-spacing: .06em; text-transform: uppercase; text-align: center; }
+.reading-score.read-today .score-caption { color: #5f9d70; }
+.reading-score.no-read-today .score-caption { color: #c57a68; }
+.reading-score:hover .score-caption { color: var(--brass, #d6a95f); }
+.reading-score.trend-up .score-ring { animation: scoreUpPulse 2.8s ease-in-out infinite; }
+.reading-score.trend-down .score-ring { animation: scoreDownPulse 2.8s ease-in-out infinite; }
+@keyframes scoreUpPulse { 0%,100% { box-shadow: 0 8px 30px -12px rgba(0,0,0,.45), 0 0 0 0 rgba(95,157,112,0); } 50% { box-shadow: 0 8px 30px -12px rgba(0,0,0,.45), 0 0 0 7px rgba(95,157,112,.16); } }
+@keyframes scoreDownPulse { 0%,100% { box-shadow: 0 8px 30px -12px rgba(0,0,0,.45), 0 0 0 0 rgba(197,122,104,0); } 50% { box-shadow: 0 8px 30px -12px rgba(0,0,0,.45), 0 0 0 7px rgba(197,122,104,.16); } }
+@media (max-width: 760px) { .reading-score { right: 14px; bottom: 14px; } .score-ring { width: 58px; height: 58px; } .score-inner strong { font-size: 18px; } }

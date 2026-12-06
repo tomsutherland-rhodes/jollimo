@@ -74,4 +74,12 @@
     homework.setAttribute("data-jollimo-homework", "");
     document.head.appendChild(homework);
   }
+
+  if (!document.querySelector("script[data-jollimo-score]")) {
+    var score = document.createElement("script");
+    score.src = "/reading-score.js";
+    score.defer = true;
+    score.setAttribute("data-jollimo-score", "");
+    document.head.appendChild(score);
+  }
 })();
