@@ -1,6 +1,86 @@
 {
   "redirects": [
     {
+      "source": "/book/poem-andrew-marvell-to-his-coy-mistress/1",
+      "destination": "/book/to-his-coy-mistress/1",
+      "permanent": true
+    },
+    {
+      "source": "/book/poem-andrew-marvell-to-his-coy-mistress/1/",
+      "destination": "/book/to-his-coy-mistress/1/",
+      "permanent": true
+    },
+    {
+      "source": "/book/hope/1",
+      "destination": "/book/poem-emily-dickinson-hope-is-the-thing-with-feathers/1",
+      "permanent": true
+    },
+    {
+      "source": "/book/hope/1/",
+      "destination": "/book/poem-emily-dickinson-hope-is-the-thing-with-feathers/1/",
+      "permanent": true
+    },
+    {
+      "source": "/book/poem-emily-dickinson-because-i-could-not-stop-for-death/1",
+      "destination": "/book/because-i-could-not-stop/1",
+      "permanent": true
+    },
+    {
+      "source": "/book/poem-emily-dickinson-because-i-could-not-stop-for-death/1/",
+      "destination": "/book/because-i-could-not-stop/1/",
+      "permanent": true
+    },
+    {
+      "source": "/book/poem-emily-dickinson-i-m-nobody-who-are-you/1",
+      "destination": "/book/im-nobody/1",
+      "permanent": true
+    },
+    {
+      "source": "/book/poem-emily-dickinson-i-m-nobody-who-are-you/1/",
+      "destination": "/book/im-nobody/1/",
+      "permanent": true
+    },
+    {
+      "source": "/book/poem-gerard-manley-hopkins-god-s-grandeur/1",
+      "destination": "/book/gods-grandeur/1",
+      "permanent": true
+    },
+    {
+      "source": "/book/poem-gerard-manley-hopkins-god-s-grandeur/1/",
+      "destination": "/book/gods-grandeur/1/",
+      "permanent": true
+    },
+    {
+      "source": "/book/poem-percy-bysshe-shelley-ozymandias/1",
+      "destination": "/book/ozymandias/1",
+      "permanent": true
+    },
+    {
+      "source": "/book/poem-percy-bysshe-shelley-ozymandias/1/",
+      "destination": "/book/ozymandias/1/",
+      "permanent": true
+    },
+    {
+      "source": "/book/poem-thomas-hardy-the-darkling-thrush/1",
+      "destination": "/book/darkling-thrush/1",
+      "permanent": true
+    },
+    {
+      "source": "/book/poem-thomas-hardy-the-darkling-thrush/1/",
+      "destination": "/book/darkling-thrush/1/",
+      "permanent": true
+    },
+    {
+      "source": "/book/theres-a-certain-slant-of-light/1",
+      "destination": "/book/certain-slant-of-light/1",
+      "permanent": true
+    },
+    {
+      "source": "/book/theres-a-certain-slant-of-light/1/",
+      "destination": "/book/certain-slant-of-light/1/",
+      "permanent": true
+    },
+    {
       "source": "/book/poem-andrew-marvell-to-his-coy-mistress/:path*",
       "destination": "/book/to-his-coy-mistress/:path*",
       "permanent": true
