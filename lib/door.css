@@ -843,3 +843,24 @@ nav.filter .pill.on { background: #14120e; border-color: #14120e; color: #fdfaf2
 /* assigned reading: the chapter and the book are two lines, never one run-on */
 .homework .who .name { display: block; }
 .homework .who .small { display: block; margin-top: 2px; font-size: 11px; line-height: 1.35; }
+/* Pupil profile: use the wide sheet as an actual workspace. */
+.profile-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.profile-main, .profile-side { min-width: 0; }
+.profile-side { display: grid; gap: 16px; align-content: start; }
+.profile-side > .card, .profile-main > .card { margin-bottom: 0; }
+.profile-main .profile-list { margin-bottom: 24px; }
+@media (min-width: 1200px) {
+  .profile-main .profile-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+}
+@media (max-width: 1050px) {
+  .profile-page { grid-template-columns: 1fr; gap: 20px; }
+  .profile-side { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+}
+@media (max-width: 680px) {
+  .profile-side { grid-template-columns: 1fr; }
+}
