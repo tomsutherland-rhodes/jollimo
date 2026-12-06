@@ -1,14 +1,19 @@
-﻿{
-    "name":  "jollimo-shelf",
-    "private":  true,
-    "type":  "module",
-    "engines":  {
-                    "node":  "22.x"
-                },
-    "dependencies":  {
-                         "@node-rs/argon2":  "^2.0.2"
-                     },
-    "scripts":  {
-                    "test":  "node --test tests/auth.test.mjs tests/moderation.test.mjs"
-                }
+{
+  "name": "jollimo-shelf",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "dependencies": {
+    "@node-rs/argon2": "^2.0.2"
+  },
+  "scripts": {
+    "test": "node --test tests/auth.test.mjs tests/moderation.test.mjs",
+    "test:a11y": "node --test tests/accessibility.test.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "jsdom": "^31.0.1"
+  }
 }

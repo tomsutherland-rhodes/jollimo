@@ -35,5 +35,8 @@ jobs:
         run: pnpm --dir rebuild-src exec node scripts/build-content.mjs
       - name: Build Astro reader
         run: pnpm --dir rebuild-src build
+      - name: Accessibility smoke test
+        run: pnpm test:a11y
+
 
 
