@@ -1201,3 +1201,17 @@ html[data-theme="dark"] .reader-week {
 .line-note.teacher .thread-heat,
 .line-note.teacher .thread-tally { color: #d9b8eb !important; }
 .line-note.teacher::before { color: #e5c7f5 !important; }
+
+/* @mentions in literary commentary. */
+.reader-mention {
+  color: var(--plum, #6f4390);
+  background: color-mix(in srgb, var(--plum, #6f4390) 11%, transparent);
+  border-radius: 3px;
+  padding: 0 2px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+html[data-theme="dark"] .reader-mention {
+  color: #d9b8eb;
+  background: color-mix(in srgb, #c9a7e4 14%, transparent);
+}

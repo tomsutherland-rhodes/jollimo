@@ -1,4 +1,4 @@
-﻿// THE FIELD, ON THE PAGE 鈥?THREADS, LIFTS, TRACES.
+// THE FIELD, ON THE PAGE 鈥?THREADS, LIFTS, TRACES.
 //
 // A shared root note is a thread, not a comment. Replies hang from it; voting is on the thread; a lift makes another reader's
 // thread eligible without touching its score; a trace is a typed, evidenced edge to another text. The lead is marked in
@@ -30,6 +30,11 @@
 
   const esc = (value) =>
     String(value).replace(/[<>&"]/g, (character) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[character]));
+
+  const mentionHtml = (value) => esc(value).replace(
+    /(^|[\s([{])@([A-Z][A-Za-z0-9'’\-]*(?:\s+[A-Z][A-Za-z0-9'’\-]*){0,2})/g,
+    (whole, before, name) => before + '<span class="reader-mention">@' + name + "</span>",
+  );
 
   const when = (iso) => {
     const date = new Date(iso);
@@ -162,7 +167,7 @@
       (comment.lead ? '<p class="lead-badge">Most useful on this line</p>' : "") +
       (comment.lifted ? '<p class="lift-badge">lifted by ' + esc(comment.liftedBy) + (comment.liftReason ? " 路 " + esc(comment.liftReason) : "") + "</p>" : "") +
       (comment.quote ? '<p class="q">鈥? + esc(comment.quote) + '鈥?/p>' : "") +
-      '<p class="b">' + esc(comment.body) + '</p>' +
+      '<p class="b">' + mentionHtml(comment.body) + '</p>' +
       '<p class="by"><a class="note-author" href="/reader?id=' + encodeURIComponent(comment.accountId || "") + '">' + esc(comment.penName) + "</a>" + weekBadge(comment) + " 路 " + esc(comment.tag) + " 路 " + esc(when(comment.created)) + "</p>" +
       '<p class="thread-tally">' + ((helps || against) ? helps + " helpful 路 " + against + " not useful" : "No votes yet") + ((comment.replies || []).length ? " 路 " + comment.replies.length + " repl" + (comment.replies.length === 1 ? "y" : "ies") : "") + "</p>" +
       '<p class="thread-heat">' + [1, 2, 3, 4, 5].map((n) => '<i class="' + (n <= Number(comment.heat?.level || 0) ? "on" : "") + '"></i>').join("") + " heat " + Number(comment.heat?.level || 0) + "/5</p>" +
@@ -171,7 +176,7 @@
       (traces ? '<ul class="trace-list">' + traces + "</ul>" : "") +
       ((comment.replies || []).length
         ? '<details class="replies"><summary>' + comment.replies.length + " repl" + (comment.replies.length === 1 ? "y" : "ies") + "</summary>" +
-          comment.replies.map((reply) => '<div class="reply"><p class="b">' + esc(reply.body) + '</p><p class="by">' + esc(reply.penName) + weekBadge(reply) + " 路 " + esc(when(reply.created)) + "</p></div>").join("") +
+          comment.replies.map((reply) => '<div class="reply"><p class="b">' + mentionHtml(reply.body) + '</p><p class="by">' + esc(reply.penName) + weekBadge(reply) + " 路 " + esc(when(reply.created)) + "</p></div>").join("") +
           "</details>"
         : "") +
       '<div class="thread-actions">' +
