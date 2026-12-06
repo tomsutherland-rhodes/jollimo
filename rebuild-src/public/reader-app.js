@@ -837,6 +837,117 @@
       }
     });
 
+    // Word-anchored gloss capture: right-click a word to gloss it where it sits.
+    if (definitionForm) {
+      const readingBody = document.querySelector(".reading-body");
+      const menu = document.createElement("div");
+      menu.className = "word-context-menu";
+      menu.hidden = true;
+      menu.innerHTML = '<button type="button" data-gloss-action>Gloss this word</button>';
+      document.body.appendChild(menu);
+      let menuWord = null;
+
+      const capture = document.createElement("form");
+      capture.className = "gloss-capture";
+      capture.hidden = true;
+      capture.innerHTML = [
+        '<div class="gloss-capture-head"><span class="eyebrow">gloss</span><strong data-gloss-capture-word></strong><button type="button" class="gloss-capture-close" aria-label="Close gloss">×</button></div>',
+        '<label>Language<select name="language"><option value="en">English</option><option value="zh">中文</option></select></label>',
+        '<label>Gloss in your own words<textarea name="body" rows="3" maxlength="240" placeholder="What does it mean here?" required></textarea></label>',
+        '<div class="gloss-capture-actions"><button type="submit">Add gloss</button><button type="button" data-gloss-cancel>Cancel</button><span data-gloss-status></span></div>'
+      ].join("");
+      document.body.appendChild(capture);
+      const captureWord = capture.querySelector("[data-gloss-capture-word]");
+      const captureStatus = capture.querySelector("[data-gloss-status]");
+      let captureWordText = "";
+
+      const closeMenu = () => { menu.hidden = true; menuWord = null; };
+      const closeCapture = () => { capture.hidden = true; captureStatus.textContent = ""; };
+      const openCapture = (word) => {
+        if (!word) return;
+        captureWordText = (word.textContent || "").trim().replace(/\s+/g, " ");
+        if (!captureWordText) return;
+        eslLayer = true;
+        paintEslToggle();
+        captureWord.textContent = "“" + captureWordText + "”";
+        capture.querySelector("textarea").value = "";
+        capture.querySelector("select").value = glossLanguage;
+        capture.hidden = false;
+        const rect = word.getBoundingClientRect();
+        capture.style.left = Math.max(10, Math.min(rect.left, window.innerWidth - 350)) + "px";
+        capture.style.top = (rect.bottom + 260 > window.innerHeight ? Math.max(10, rect.top - 260) : rect.bottom + 10) + "px";
+        capture.querySelector("textarea").focus();
+      };
+      const openMenu = (word, x, y) => {
+        menuWord = word;
+        menu.hidden = false;
+        menu.style.left = Math.max(8, Math.min(x, window.innerWidth - 190)) + "px";
+        menu.style.top = Math.max(8, Math.min(y, window.innerHeight - 52)) + "px";
+        menu.querySelector("[data-gloss-action]").focus();
+      };
+
+      readingBody?.addEventListener("contextmenu", (event) => {
+        const word = event.target.closest(".word");
+        if (!word || event.target.closest(".interlinear-gloss")) return;
+        event.preventDefault();
+        openMenu(word, event.clientX, event.clientY);
+      });
+      menu.querySelector("[data-gloss-action]").addEventListener("click", () => {
+        const word = menuWord;
+        closeMenu();
+        openCapture(word);
+      });
+      capture.querySelector(".gloss-capture-close").addEventListener("click", closeCapture);
+      capture.querySelector("[data-gloss-cancel]").addEventListener("click", closeCapture);
+      document.addEventListener("click", (event) => {
+        if (!menu.hidden && !menu.contains(event.target)) closeMenu();
+      });
+      window.addEventListener("scroll", () => { if (!menu.hidden) closeMenu(); }, true);
+      document.addEventListener("keydown", (event) => { if (event.key === "Escape") { closeMenu(); closeCapture(); } });
+
+      capture.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const body = capture.querySelector("textarea").value.trim();
+        const language = capture.querySelector("select").value;
+        if (!captureWordText || !body) return;
+        const button = capture.querySelector('button[type="submit"]');
+        button.disabled = true;
+        captureStatus.textContent = "saving…";
+        try {
+          const payload = new URLSearchParams({
+            book: definitionForm.dataset.book || "",
+            chapter: definitionForm.dataset.chapter || "",
+            unit: definitionForm.dataset.unit || "",
+            word: captureWordText.toLowerCase(),
+            language,
+            cefr: "C1",
+            body,
+            example: "",
+            quote: captureWordText,
+          });
+          const response = await fetch(previewOnly ? "/definitions" : `${API}/api/definitions`, {
+            method: "POST",
+            body: payload,
+            credentials: "same-origin",
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) {
+            if (response.status === 401) throw new Error("Your session has ended. Sign in again to save a gloss.");
+            throw new Error(data.error || "Could not save that gloss.");
+          }
+          captureStatus.textContent = "saved";
+          capture.querySelector("textarea").value = "";
+          await loadDefinitions();
+          setEslLayer(true, { reload: false });
+          closeCapture();
+        } catch (error) {
+          captureStatus.textContent = error.message;
+        } finally {
+          button.disabled = false;
+        }
+      });
+    }
+
     const initialMarginParam = new URL(location.href).searchParams.get("margin");
     const initialMargin = initialMarginParam === "esl" ? "esl" : initialMarginParam === "structure" ? "structure" : "commentary";
     setMode(initialMargin);

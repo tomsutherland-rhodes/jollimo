@@ -2340,3 +2340,59 @@ html[data-theme="dark"] .reader-mention {
 .esl-toggle:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
 html[data-theme="dark"] .esl-toggle { border-color: #4a4133; color: #c8bca6; }
 html[data-theme="dark"] .esl-toggle.on { border-color: color-mix(in srgb, #c9a7e4 55%, #4a4133); background: rgba(201,167,228,.12); color: #d9b8eb; }
+
+/* Word-anchored gloss capture. */
+.word-context-menu {
+  position: fixed;
+  z-index: 1200;
+  padding: 5px;
+  border: 1px solid var(--rule, #d8cfbc);
+  border-radius: 8px;
+  background: var(--paper, #fffdf8);
+  box-shadow: 0 12px 30px rgba(20, 14, 30, .18);
+}
+.word-context-menu button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink, #1f1b18);
+  font: 650 10px/1.2 var(--sans, sans-serif);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: 9px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.word-context-menu button:hover { color: var(--plum, #5b2a86); background: color-mix(in srgb, var(--plum, #5b2a86) 8%, transparent); }
+.gloss-capture {
+  position: fixed;
+  z-index: 1201;
+  width: 340px;
+  max-width: calc(100vw - 20px);
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--plum, #5b2a86) 45%, var(--rule, #d8cfbc));
+  border-radius: 10px;
+  background: var(--paper, #fffdf8);
+  color: var(--ink, #1f1b18);
+  box-shadow: 0 20px 50px rgba(20, 14, 30, .22);
+}
+.gloss-capture-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.gloss-capture-head strong { font: 500 18px/1.2 var(--serif, Georgia, serif); color: var(--plum, #5b2a86); flex: 1; }
+.gloss-capture-close { appearance: none; border: 0; background: transparent; color: var(--muted, #736b60); font-size: 20px; line-height: 1; cursor: pointer; padding: 2px 4px; }
+.gloss-capture label { display: block; margin: 9px 0 0; color: var(--muted, #736b60); font: 650 8px/1.2 var(--sans, sans-serif); letter-spacing: .1em; text-transform: uppercase; }
+.gloss-capture select,
+.gloss-capture textarea { display: block; width: 100%; margin-top: 5px; border: 1px solid var(--rule, #d8cfbc); border-radius: 6px; background: var(--field, #fff); color: var(--ink, #1f1b18); font: 400 15px/1.45 var(--serif, Georgia, serif); padding: 8px 9px; }
+.gloss-capture textarea { resize: vertical; min-height: 82px; }
+.gloss-capture-actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.gloss-capture-actions button[type="submit"] { appearance: none; border: 1px solid var(--brass, #b48a45); border-radius: 6px; background: var(--brass, #b48a45); color: #241a10; font: 700 9px/1 var(--sans, sans-serif); letter-spacing: .08em; text-transform: uppercase; padding: 9px 12px; cursor: pointer; }
+.gloss-capture-actions button[type="button"] { appearance: none; border: 0; background: transparent; color: var(--muted, #736b60); font: 650 9px/1 var(--sans, sans-serif); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+.gloss-capture-actions [data-gloss-status] { flex-basis: 100%; min-height: 12px; color: var(--muted, #736b60); font: 400 11px/1.3 var(--sans, sans-serif); }
+html[data-theme="dark"] .word-context-menu,
+html[data-theme="dark"] .gloss-capture { background: #211c16; border-color: #5a4b34; color: #f2e9d8; }
+html[data-theme="dark"] .word-context-menu button,
+html[data-theme="dark"] .gloss-capture select,
+html[data-theme="dark"] .gloss-capture textarea { background: #211c16; color: #f2e9d8; border-color: #4d4230; }
+html[data-theme="dark"] .gloss-capture-head strong { color: #d9b8eb; }
+@media (max-width: 600px) {
+  .gloss-capture { left: 10px !important; right: 10px; bottom: 12px; top: auto !important; width: auto; }
+}
