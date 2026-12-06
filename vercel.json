@@ -329,6 +329,10 @@
       "destination": "/api/definition-vote"
     },
     {
+      "source": "/homework-broadcast",
+      "destination": "/api/homework-broadcast"
+    },
+    {
       "source": "/notes-export",
       "destination": "/api/notes-export"
     },

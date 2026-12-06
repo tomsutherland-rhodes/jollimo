@@ -66,4 +66,12 @@
   window.addEventListener("storage", function (event) {
     if (event.key === KEY && event.newValue) setTheme(event.newValue, false);
   });
+
+  if (!document.querySelector("script[data-jollimo-homework]")) {
+    var homework = document.createElement("script");
+    homework.src = "/homework-broadcast.js";
+    homework.defer = true;
+    homework.setAttribute("data-jollimo-homework", "");
+    document.head.appendChild(homework);
+  }
 })();
