@@ -7,3 +7,9 @@ node_modules/
 .vercel/
 *.log
 *.zip
+
+# Source and CI are versioned, but not part of the published static artifact.
+rebuild-src/
+tests/
+.github/
+
