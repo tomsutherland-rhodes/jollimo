@@ -1163,3 +1163,41 @@ html[data-theme="dark"] .reader-week {
   background: color-mix(in srgb, #d2ad68 9%, transparent);
   color: #d2ad68;
 }
+
+/* Teacher prompts are purple, always. Solid card, no subtle tint. */
+.teacher-prompt {
+  border: 1px solid #a66cc4 !important;
+  background: linear-gradient(145deg, #45215b 0%, #2b1337 100%) !important;
+  box-shadow: inset 4px 0 0 #c08ade, 0 16px 32px -26px rgba(132, 73, 169, .8) !important;
+}
+.teacher-prompt .eyebrow { color: #e5c7f5 !important; }
+.teacher-prompt-quote { color: #d9b8eb !important; }
+.teacher-prompt-body { color: #fff7ff !important; }
+.teacher-prompt-open {
+  border-color: #b57bd2 !important;
+  background: #724394 !important;
+  color: #fff7ff !important;
+}
+.teacher-prompt-open:hover { background: #8452a8 !important; }
+
+.note-card.teacher {
+  border-color: #a66cc4 !important;
+  background: linear-gradient(145deg, #3d1d51 0%, #281231 100%) !important;
+  box-shadow: inset 3px 0 0 #b57bd2, 0 12px 26px -24px rgba(132, 73, 169, .65) !important;
+}
+.note-card.teacher .note-meta { color: #e5c7f5 !important; }
+.note-card.teacher .note-body { color: #fff7ff !important; }
+.note-card.teacher .note-quote { color: #d9b8eb !important; }
+
+.line-note.teacher,
+.line-notes.margin-field .line-note.teacher {
+  border-left-color: #b57bd2 !important;
+  background: linear-gradient(145deg, #3d1d51 0%, #281231 100%) !important;
+  box-shadow: inset 3px 0 0 #b57bd2 !important;
+}
+.line-note.teacher .b,
+.line-note.teacher .q { color: #fff7ff !important; }
+.line-note.teacher .by,
+.line-note.teacher .thread-heat,
+.line-note.teacher .thread-tally { color: #d9b8eb !important; }
+.line-note.teacher::before { color: #e5c7f5 !important; }

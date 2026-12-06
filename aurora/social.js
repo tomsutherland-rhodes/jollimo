@@ -1,4 +1,4 @@
-// THE FIELD, ON THE PAGE — THREADS, LIFTS, TRACES.
+﻿// THE FIELD, ON THE PAGE 鈥?THREADS, LIFTS, TRACES.
 //
 // A shared root note is a thread, not a comment. Replies hang from it; voting is on the thread; a lift makes another reader's
 // thread eligible without touching its score; a trace is a typed, evidenced edge to another text. The lead is marked in
@@ -75,7 +75,7 @@
   const voteForm = (comment, value) =>
     '<form class="vote-form" data-note="' + esc(comment.id) + '" data-value="' + value + '">' +
     '<label class="vf-label">Add a sentence (optional)</label>' +
-    '<textarea name="restatement" rows="2" maxlength="400" placeholder="They are saying that…"></textarea>' +
+    '<textarea name="restatement" rows="2" maxlength="400" placeholder="They are saying that鈥?></textarea>' +
     (value === -1
       ? '<label class="vf-label">Why does it not belong?</label>' +
         '<select name="reason"><option value="off">off the passage</option><option value="misread">misreads the line</option><option value="hostile">attacks a person, not a reading</option></select>'
@@ -87,7 +87,7 @@
 
   const replyForm = (comment) =>
     '<form class="reply-form" data-parent="' + esc(comment.id) + '">' +
-    '<textarea name="body" rows="2" maxlength="400" placeholder="Reply to this reading…"></textarea>' +
+    '<textarea name="body" rows="2" maxlength="400" placeholder="Reply to this reading鈥?></textarea>' +
     '<div class="vf-row"><button class="act small" type="submit">Reply</button>' +
     '<button class="ghost small" type="button" data-cancel>cancel</button>' +
     '<span class="vf-error" role="alert"></span></div></form>';
@@ -101,15 +101,15 @@
     '<span class="vf-error" role="alert"></span></div></form>';
 
   const traceForm = (comment) => {
-    const options = (targets || []).map((target) => '<option value="' + esc(target.slug) + '">' + (target.current ? "This text — " : "Another text — ") + esc(target.title) + " — " + esc(target.author) + "</option>").join("");
+    const options = (targets || []).map((target) => '<option value="' + esc(target.slug) + '">' + (target.current ? "This text 鈥?" : "Another text 鈥?") + esc(target.title) + " 鈥?" + esc(target.author) + "</option>").join("");
     return (
       '<form class="trace-form" data-note="' + esc(comment.id) + '">' +
       '<label class="vf-label">Reference text</label>' +
-      '<select name="book">' + (options || "<option value=''>loading…</option>") + "</select>" +
+      '<select name="book">' + (options || "<option value=''>loading鈥?/option>") + "</select>" +
       '<label class="vf-label">Chapter or poem</label>' +
       '<select name="unit"></select>' +
       '<select name="relation"><option value="echo">echo</option><option value="source">source</option><option value="answer">answer</option><option value="translation">translation</option><option value="adaptation">adaptation</option></select>' +
-      '<textarea name="evidence" rows="2" maxlength="400" placeholder="Name the evidence — the phrase, the date, the edition."></textarea>' +
+      '<textarea name="evidence" rows="2" maxlength="400" placeholder="Name the evidence 鈥?the phrase, the date, the edition."></textarea>' +
       '<div class="vf-row"><button class="act small" type="submit">Trace this connection</button>' +
       '<button class="ghost small" type="button" data-cancel>cancel</button>' +
       '<span class="vf-error" role="alert"></span></div></form>'
@@ -122,7 +122,7 @@
     const label = button ? button.textContent : "";
     if (button) {
       button.disabled = true;
-      button.textContent = "Sending…";
+      button.textContent = "Sending鈥?;
     }
     if (error) error.textContent = "";
     let response;
@@ -149,29 +149,29 @@
 
   const threadBlock = (comment, field) => {
     const block = document.createElement("div");
-    block.className = "line-note thread" + (comment.lead ? " lead" : "") + (comment.lifted ? " lifted" : "");
+    block.className = "line-note thread" + (comment.lead ? " lead" : "") + (comment.lifted ? " lifted" : "") + (comment.role === "teacher" ? " teacher" : "");
     block.dataset.anchor = String(comment.to || comment.from || "");
     block.dataset.from = String(comment.from || 0);
     block.dataset.to = String(comment.to || comment.from || 0);
     const helps = (comment.votes || []).filter((vote) => Number(vote.value) === 1).length;
     const against = (comment.votes || []).filter((vote) => Number(vote.value) === -1).length;
     const traces = (comment.traces || [])
-      .map((trace) => '<li>traced to <b>' + esc(trace.targetBook) + (trace.targetUnit ? " · " + esc(trace.targetUnit) : "") + "</b> · " + esc(rel(trace.relation)) + " — " + esc(trace.evidence) + "</li>")
+      .map((trace) => '<li>traced to <b>' + esc(trace.targetBook) + (trace.targetUnit ? " 路 " + esc(trace.targetUnit) : "") + "</b> 路 " + esc(rel(trace.relation)) + " 鈥?" + esc(trace.evidence) + "</li>")
       .join("");
     block.innerHTML =
       (comment.lead ? '<p class="lead-badge">Most useful on this line</p>' : "") +
-      (comment.lifted ? '<p class="lift-badge">lifted by ' + esc(comment.liftedBy) + (comment.liftReason ? " · " + esc(comment.liftReason) : "") + "</p>" : "") +
-      (comment.quote ? '<p class="q">“' + esc(comment.quote) + '”</p>' : "") +
+      (comment.lifted ? '<p class="lift-badge">lifted by ' + esc(comment.liftedBy) + (comment.liftReason ? " 路 " + esc(comment.liftReason) : "") + "</p>" : "") +
+      (comment.quote ? '<p class="q">鈥? + esc(comment.quote) + '鈥?/p>' : "") +
       '<p class="b">' + esc(comment.body) + '</p>' +
-      '<p class="by"><a class="note-author" href="/reader?id=' + encodeURIComponent(comment.accountId || "") + '">' + esc(comment.penName) + "</a>" + weekBadge(comment) + " · " + esc(comment.tag) + " · " + esc(when(comment.created)) + "</p>" +
-      '<p class="thread-tally">' + ((helps || against) ? helps + " helpful · " + against + " not useful" : "No votes yet") + ((comment.replies || []).length ? " · " + comment.replies.length + " repl" + (comment.replies.length === 1 ? "y" : "ies") : "") + "</p>" +
+      '<p class="by"><a class="note-author" href="/reader?id=' + encodeURIComponent(comment.accountId || "") + '">' + esc(comment.penName) + "</a>" + weekBadge(comment) + " 路 " + esc(comment.tag) + " 路 " + esc(when(comment.created)) + "</p>" +
+      '<p class="thread-tally">' + ((helps || against) ? helps + " helpful 路 " + against + " not useful" : "No votes yet") + ((comment.replies || []).length ? " 路 " + comment.replies.length + " repl" + (comment.replies.length === 1 ? "y" : "ies") : "") + "</p>" +
       '<p class="thread-heat">' + [1, 2, 3, 4, 5].map((n) => '<i class="' + (n <= Number(comment.heat?.level || 0) ? "on" : "") + '"></i>').join("") + " heat " + Number(comment.heat?.level || 0) + "/5</p>" +
       (field.voting ? '<div class="quick-vote">' + button("Helpful", 1, comment) + button("Not useful", -1, comment) + "</div>" : "") +
       '<div class="thread-room-row"><a class="ghost small" href="/thread?id=' + encodeURIComponent(comment.id) + '&back=' + encodeURIComponent(location.pathname + location.search) + '">Open room</a><button class="thread-toggle ghost small" data-act="thread">Open thread</button></div>' +
       (traces ? '<ul class="trace-list">' + traces + "</ul>" : "") +
       ((comment.replies || []).length
         ? '<details class="replies"><summary>' + comment.replies.length + " repl" + (comment.replies.length === 1 ? "y" : "ies") + "</summary>" +
-          comment.replies.map((reply) => '<div class="reply"><p class="b">' + esc(reply.body) + '</p><p class="by">' + esc(reply.penName) + weekBadge(reply) + " · " + esc(when(reply.created)) + "</p></div>").join("") +
+          comment.replies.map((reply) => '<div class="reply"><p class="b">' + esc(reply.body) + '</p><p class="by">' + esc(reply.penName) + weekBadge(reply) + " 路 " + esc(when(reply.created)) + "</p></div>").join("") +
           "</details>"
         : "") +
       '<div class="thread-actions">' +
@@ -278,7 +278,7 @@
     return block;
   };
 
-  // The class's notes live in the right margin, aligned to their paragraph — never after the text.
+  // The class's notes live in the right margin, aligned to their paragraph 鈥?never after the text.
   const fieldMargin = () => {
     let margin = document.querySelector(".field-margin");
     if (!margin) {
@@ -366,7 +366,7 @@
       const holder = document.createElement("div");
       holder.className = "line-notes";
       if (group.heat && group.heat.level) {
-        holder.insertAdjacentHTML("afterbegin", '<p class="group-heat">' + [1, 2, 3, 4, 5].map((n) => '<i class="' + (n <= Number(group.heat.level) ? "on" : "") + '"></i>').join("") + " paragraph heat " + Number(group.heat.level) + "/5" + (group.heat.overlap ? " · " + group.heat.overlap + " overlapping" : "") + "</p>");
+        holder.insertAdjacentHTML("afterbegin", '<p class="group-heat">' + [1, 2, 3, 4, 5].map((n) => '<i class="' + (n <= Number(group.heat.level) ? "on" : "") + '"></i>').join("") + " paragraph heat " + Number(group.heat.level) + "/5" + (group.heat.overlap ? " 路 " + group.heat.overlap + " overlapping" : "") + "</p>");
       }
       for (const comment of group.visible.slice(0, 2)) {
         holder.appendChild(threadBlock(comment, group));
@@ -433,7 +433,7 @@
     const note = document.createElement("p");
     note.className = "small field-done";
     note.textContent = shown
-      ? shown + " thread" + (shown === 1 ? "" : "s") + " in the field" + (hidden ? " · " + hidden + " behind show-all" : "") + "."
+      ? shown + " thread" + (shown === 1 ? "" : "s") + " in the field" + (hidden ? " 路 " + hidden + " behind show-all" : "") + "."
       : "Nothing shared on this text yet. When someone shares a note, it appears beside its line.";
     body.innerHTML = "";
     body.appendChild(note);
@@ -443,7 +443,7 @@
       const list = document.createElement("div");
       list.className = "connected";
       list.innerHTML = '<p class="connected-head">Connected from elsewhere</p><ul>' +
-        traces.traces.map((trace) => '<li><b>' + esc(trace.fromBook) + (trace.fromUnit ? " · " + esc(trace.fromUnit) : "") + "</b> · " + esc(rel(trace.relation)) + " — “" + esc((trace.quote || trace.body).slice(0, 110)) + "…” <span class='by'>" + esc(trace.by) + "</span></li>").join("") +
+        traces.traces.map((trace) => '<li><b>' + esc(trace.fromBook) + (trace.fromUnit ? " 路 " + esc(trace.fromUnit) : "") + "</b> 路 " + esc(rel(trace.relation)) + " 鈥?鈥? + esc((trace.quote || trace.body).slice(0, 110)) + "鈥︹€?<span class='by'>" + esc(trace.by) + "</span></li>").join("") +
         "</ul>";
       body.appendChild(list);
     }
@@ -490,7 +490,7 @@
     const peopleOptions = names.map((name) => '<option value="@' + esc(name) + '"></option>').join("");
     body.innerHTML =
       '<div class="chat-log">' + (log || "<p class='small'>" + (room ? "No messages yet. Say something to the class." : "No messages yet. Say something about the book.") + "</p>") + "</div>" +
-      '<form class="chat-form"><input name="body" maxlength="280" list="chat-people" placeholder="' + (room ? "Message the class · @ a reader · link a text" : "Write a message about this book") + '" autocomplete="off"><datalist id="chat-people">' + peopleOptions + '</datalist><button class="ghost small chat-link" type="button">Link text</button><button class="act" type="submit">Send</button><p class="chat-error" role="status"></p></form>';
+      '<form class="chat-form"><input name="body" maxlength="280" list="chat-people" placeholder="' + (room ? "Message the class 路 @ a reader 路 link a text" : "Write a message about this book") + '" autocomplete="off"><datalist id="chat-people">' + peopleOptions + '</datalist><button class="ghost small chat-link" type="button">Link text</button><button class="act" type="submit">Send</button><p class="chat-error" role="status"></p></form>';
 
     const form = body.querySelector(".chat-form");
     const input = form.querySelector("input");
@@ -514,7 +514,7 @@
       const error = form.querySelector(".chat-error");
       error.textContent = "";
       sendButton.disabled = true;
-      sendButton.textContent = "Checking…";
+      sendButton.textContent = "Checking鈥?;
       const payload = new URLSearchParams();
       payload.set("book", roomKey);
       payload.set("body", value);
