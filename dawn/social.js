@@ -61,6 +61,13 @@
       ? '<svg class="vote-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v10H4V10h3zm3 10V9l4-6c1.6 0 3 1.4 3 3v3h4.2c1.2 0 2 1 1.8 2.1l-1.2 7.8c-.2 1.2-1.2 2.1-2.4 2.1H10z"/></svg>'
       : '<svg class="vote-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14V4H4v10h3zm3-10v11l4 6c1.6 0 3-1.4 3-3v-3h4.2c1.2 0 2-1 1.8-2.1l-1.2-7.8C19.6 3.9 18.6 3 17.4 3H10z"/></svg>';
 
+  const weekBadge = (person) => {
+    if (!person || person.role === "teacher") return "";
+    const score = Number(person.weeklyScore);
+    if (!Number.isFinite(score)) return "";
+    return '<span class="reader-week" title="Weekly reading average, Monday to Sunday" aria-label="Weekly reading score ' + score.toFixed(1) + ' out of 10">' + score.toFixed(1) + "</span>";
+  };
+
   const button = (label, value, comment) =>
     '<button class="vote-btn ' + (value === 1 ? "up" : "down") + (comment.myVote === value ? " on" : "") + '" data-vote="' + value + '" data-note="' + esc(comment.id) + '" aria-label="' + label + '" title="' + label + '">' +
     thumbIcon(value) + '<span class="vote-label">' + label + "</span></button>";
@@ -154,7 +161,7 @@
       (comment.lifted ? '<p class="lift-badge">lifted by ' + esc(comment.liftedBy) + (comment.liftReason ? " · " + esc(comment.liftReason) : "") + "</p>" : "") +
       (comment.quote ? '<p class="q">“' + esc(comment.quote) + '”</p>' : "") +
       '<p class="b">' + esc(comment.body) + '</p>' +
-      '<p class="by"><a class="note-author" href="/reader?id=' + encodeURIComponent(comment.accountId || "") + '">' + esc(comment.penName) + "</a> · " + esc(comment.tag) + " · " + esc(when(comment.created)) + "</p>" +
+      '<p class="by"><a class="note-author" href="/reader?id=' + encodeURIComponent(comment.accountId || "") + '">' + esc(comment.penName) + "</a>" + weekBadge(comment) + " · " + esc(comment.tag) + " · " + esc(when(comment.created)) + "</p>" +
       '<p class="thread-tally">' + ((helps || against) ? helps + " helpful · " + against + " not useful" : "No votes yet") + ((comment.replies || []).length ? " · " + comment.replies.length + " repl" + (comment.replies.length === 1 ? "y" : "ies") : "") + "</p>" +
       '<p class="thread-heat">' + [1, 2, 3, 4, 5].map((n) => '<i class="' + (n <= Number(comment.heat?.level || 0) ? "on" : "") + '"></i>').join("") + " heat " + Number(comment.heat?.level || 0) + "/5</p>" +
       (field.voting ? '<div class="quick-vote">' + button("Helpful", 1, comment) + button("Not useful", -1, comment) + "</div>" : "") +
@@ -162,7 +169,7 @@
       (traces ? '<ul class="trace-list">' + traces + "</ul>" : "") +
       ((comment.replies || []).length
         ? '<details class="replies"><summary>' + comment.replies.length + " repl" + (comment.replies.length === 1 ? "y" : "ies") + "</summary>" +
-          comment.replies.map((reply) => '<div class="reply"><p class="b">' + esc(reply.body) + '</p><p class="by">' + esc(reply.penName) + " · " + esc(when(reply.created)) + "</p></div>").join("") +
+          comment.replies.map((reply) => '<div class="reply"><p class="b">' + esc(reply.body) + '</p><p class="by">' + esc(reply.penName) + weekBadge(reply) + " · " + esc(when(reply.created)) + "</p></div>").join("") +
           "</details>"
         : "") +
       '<div class="thread-actions">' +
