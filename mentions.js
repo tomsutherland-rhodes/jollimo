@@ -47,7 +47,10 @@
       .then(function (response) { return response.ok ? response.json() : null; })
       .then(function (data) { names = (data && data.names) || []; })
       .catch(function () { names = []; })
-      .finally(function () { loading = false; });
+      .finally(function () {
+        loading = false;
+        if (target) refresh();
+      });
   }
 
   function eligible(element) {
