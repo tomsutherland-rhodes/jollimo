@@ -29,14 +29,16 @@
   }
 
   function ensureMenu() {
-    if (menu) return menu;
-    addStyles();
-    menu = document.createElement("div");
-    menu.className = "mention-menu";
-    menu.setAttribute("role", "listbox");
-    menu.setAttribute("aria-label", "Classmates");
-    menu.hidden = true;
-    document.body.appendChild(menu);
+    if (!menu) {
+      addStyles();
+      menu = document.createElement("div");
+      menu.className = "mention-menu";
+      menu.setAttribute("role", "listbox");
+      menu.setAttribute("aria-label", "Classmates");
+      menu.hidden = true;
+    }
+    const host = (target && target.closest("dialog[open]")) || document.body;
+    if (menu.parentNode !== host) host.appendChild(menu);
     return menu;
   }
 
