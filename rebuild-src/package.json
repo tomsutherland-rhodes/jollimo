@@ -1,0 +1,30 @@
+{
+  "name": "jollimo-rebuild",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "content": "node scripts/build-content.mjs",
+    "cefr": "node scripts/build-cefr.mjs",
+    "notes": "node scripts/snapshot-notes.mjs",
+    "local-db": "node scripts/local-db.mjs",
+    "parity": "node scripts/parity.mjs",
+    "api": "node scripts/local-api.mjs",
+    "phase0": "node scripts/phase0-check.mjs",
+    "phase1": "node scripts/phase1-check.mjs",
+    "phase4": "node scripts/phase4-check.mjs",
+    "phase5": "node scripts/phase5-check.mjs",
+    "cutover": "node scripts/cutover-rehearsal.mjs",
+    "field-metrics": "node scripts/field-metrics.mjs",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0"
+  }
+}

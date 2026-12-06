@@ -1,0 +1,192 @@
+---
+import Breadcrumbs from "./Breadcrumbs.astro";
+import { bookHref, unitHref, neighboursFor, type ShelfGroup } from "../lib/shelf";
+
+interface Props { group: ShelfGroup; kind: "poet" | "writer"; }
+const { group, kind } = Astro.props;
+const { prev, next } = neighboursFor(group);
+const isPoet = kind === "poet";
+const collectionCount = group.books.length;
+const unitCount = group.books.reduce((sum, book) => sum + book.units.length, 0);
+const total = isPoet ? unitCount : collectionCount;
+const plural = isPoet ? "poems" : "works";
+const singular = isPoet ? "poem" : "work";
+const countLabel = isPoet
+  ? `${unitCount} poem${unitCount === 1 ? "" : "s"} · ${collectionCount} collection${collectionCount === 1 ? "" : "s"}`
+  : `${collectionCount} work${collectionCount === 1 ? "" : "s"}`;
+const totalLabel = `${total} ${total === 1 ? singular : plural}`;
+const poems = isPoet
+  ? group.books.flatMap((book) => book.units.map((unit) => ({ book, unit })))
+  : [];
+const pageSize = 50;
+const showPager = total > pageSize;
+const crumbs = [{ label: "Shelf", href: "/" }, { label: group.section }, { label: group.author, current: true }];
+const letterOf = (title: string) => {
+  const first = title.trim().charAt(0).toUpperCase();
+  return /[A-Z]/.test(first) ? first : "#";
+};
+const letters = [...new Set((isPoet ? poems.map(({ unit }) => unit.title) : group.books.map((book) => book.title)).map(letterOf))].sort((a, b) => a.localeCompare(b));
+const showAlphabet = letters.length > 1;
+const noun = group.section === "Plays" ? "scene" : "chapter";
+const appRoot = import.meta.env.PUBLIC_APP_ROOT === "true";
+const sameTitle = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+---
+<main class="contents-page" id="main" tabindex="-1">
+  <Breadcrumbs items={crumbs} />
+  <header class="contents-head author-head" style="margin-top:32px">
+    <p class="eyebrow">{isPoet ? "poet" : "writer"} · {countLabel}</p>
+    <h1>{group.author}</h1>
+    <p>{appRoot ? (isPoet ? "Poems on the shelf." : "Works on the shelf.") : (isPoet ? "Poems on the local shelf. Read-only content snapshot." : "Works on the local shelf. Read-only content snapshot.")}</p>
+  </header>
+
+  <div class="collection-tools">
+    <label class="sr-only" for="collection-search">Search this collection</label>
+    <input id="collection-search" type="search" placeholder={`Search ${totalLabel}…`} autocomplete="off" />
+    <span id="collection-count" data-noun={plural} data-singular={singular} aria-live="polite">{totalLabel}</span>
+  </div>
+
+  {showAlphabet ? (
+    <nav class="alphabet" aria-label="Jump by first letter">
+      <button type="button" class="on" data-letter="all" aria-pressed="true">All</button>
+      {letters.map((letter) => <button type="button" data-letter={letter} aria-pressed="false">{letter}</button>)}
+    </nav>
+  ) : ""}
+
+  <ol class="toc collection-list" id="collection-list">
+    {isPoet ? poems.map(({ book, unit }) => (
+      <li
+        data-title={`${unit.title} ${book.title}`.toLowerCase()}
+        data-letter={letterOf(unit.title)}
+      >
+        <a href={unitHref(book, unit)}>
+          <span>{unit.title}</span>
+          <small>{[
+            sameTitle(book.title, unit.title) ? "" : book.title,
+            unit.words ? `${unit.words} words` : "",
+          ].filter(Boolean).join(" · ")}</small>
+        </a>
+      </li>
+    )) : group.books.map((book) => (
+      <li
+        data-title={book.title.toLowerCase()}
+        data-letter={letterOf(book.title)}
+      >
+        <a href={bookHref(book)}>
+          <span>{book.title}</span>
+          <small>{`${book.units.length} ${noun}${book.units.length === 1 ? "" : "s"}`}</small>
+        </a>
+      </li>
+    ))}
+  </ol>
+
+  <p class="collection-empty" id="collection-empty" hidden>{isPoet ? "No poems match that search." : "No works match that search."}</p>
+
+  <nav class="collection-pager" aria-label={isPoet ? "Poem pages" : "Collection pages"} hidden={!showPager}>
+    <button type="button" data-page="prev" disabled>← previous</button>
+    <span id="collection-range"></span>
+    <button type="button" data-page="next">next →</button>
+  </nav>
+
+  <nav class="collection-nav" aria-label={isPoet ? "Poets" : "Writers"}>
+    {prev ? <a href={prev.href}>← {prev.author}</a> : <span></span>}
+    {next ? <a href={next.href}>{next.author} →</a> : <span></span>}
+  </nav>
+</main>
+
+<script is:inline>
+  const search = document.getElementById("collection-search");
+  const count = document.getElementById("collection-count");
+  const list = document.getElementById("collection-list");
+  const empty = document.getElementById("collection-empty");
+  const range = document.getElementById("collection-range");
+  const pager = document.querySelector(".collection-pager");
+  const prevPage = document.querySelector('[data-page="prev"]');
+  const nextPage = document.querySelector('[data-page="next"]');
+  const letterButtons = [...document.querySelectorAll(".alphabet [data-letter]")];
+  const items = [...list.children];
+  const pageSize = 50;
+
+  const readState = () => {
+    const params = new URLSearchParams(location.search);
+    return {
+      q: params.get("q") || "",
+      letter: params.get("letter") || "all",
+      page: Math.max(1, Number(params.get("page")) || 1),
+    };
+  };
+
+  let state = readState();
+  const writeState = (patch, mode = "replace") => {
+    const url = new URL(location.href);
+    for (const [key, value] of Object.entries(patch)) {
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    }
+    history[mode === "push" ? "pushState" : "replaceState"](history.state, "", url.pathname + url.search + url.hash);
+  };
+
+  const apply = ({ scroll = false } = {}) => {
+    const q = state.q.toLowerCase().trim();
+    const filtered = items.filter((item) => {
+      const matchText = !q || item.dataset.title.includes(q);
+      const matchLetter = state.letter === "all" || item.dataset.letter === state.letter;
+      return matchText && matchLetter;
+    });
+    const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+    state.page = Math.max(1, Math.min(state.page, pages));
+    const start = (state.page - 1) * pageSize;
+    const visible = new Set(filtered.slice(start, start + pageSize));
+    for (const item of items) item.hidden = !visible.has(item);
+    empty.hidden = filtered.length !== 0;
+
+    for (const button of letterButtons) {
+      const on = button.dataset.letter === state.letter;
+      button.classList.toggle("on", on);
+      button.setAttribute("aria-pressed", String(on));
+    }
+    const nounForCount = filtered.length === 1 ? count.dataset.singular : count.dataset.noun;
+    count.textContent = filtered.length === items.length
+      ? `${items.length} ${items.length === 1 ? count.dataset.singular : count.dataset.noun}`
+      : `${filtered.length} of ${items.length} ${nounForCount}`;
+    pager.hidden = pages <= 1;
+    range.textContent = filtered.length
+      ? `${start + 1}–${Math.min(start + pageSize, filtered.length)} of ${filtered.length}`
+      : `0 ${count.dataset.noun}`;
+    prevPage.disabled = state.page <= 1;
+    nextPage.disabled = state.page >= pages;
+    if (scroll) list.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  search.value = state.q;
+  apply();
+
+  search.addEventListener("input", () => {
+    state.q = search.value;
+    state.page = 1;
+    apply();
+    writeState({ q: state.q.trim() || null, page: null });
+  });
+
+  for (const button of letterButtons) {
+    button.addEventListener("click", () => {
+      state.letter = button.dataset.letter;
+      state.page = 1;
+      apply();
+      writeState({ letter: state.letter === "all" ? null : state.letter, page: null });
+    });
+  }
+
+  const goPage = (direction) => {
+    state.page += direction;
+    apply({ scroll: true });
+    writeState({ page: state.page > 1 ? String(state.page) : null }, "push");
+  };
+  prevPage.addEventListener("click", () => goPage(-1));
+  nextPage.addEventListener("click", () => goPage(1));
+
+  window.addEventListener("popstate", () => {
+    state = readState();
+    search.value = state.q;
+    apply();
+  });
+</script>

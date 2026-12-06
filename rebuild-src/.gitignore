@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.data/
+src/data/books.json
+src/data/notes.local.json
+*.log

@@ -1,0 +1,12 @@
+---
+import Base from "../../layouts/Base.astro";
+import CollectionPage from "../../components/CollectionPage.astro";
+import { shelfGroups } from "../../lib/shelf";
+export function getStaticPaths() {
+  return shelfGroups.filter((group) => group.kind === "poet").map((group) => ({ params: { slug: group.slug }, props: { group } }));
+}
+const { group } = Astro.props;
+---
+<Base title={`${group.author} — Jollimo local rebuild`}>
+  <CollectionPage group={group} kind="poet" />
+</Base>

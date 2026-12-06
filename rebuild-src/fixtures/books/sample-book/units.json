@@ -1,0 +1,16 @@
+{
+  "slug": "sample-book",
+  "title": "Sample Book",
+  "author": "Test Author",
+  "year": 1900,
+  "genre": "poetry",
+  "source": "CI fixture",
+  "units": [
+    {
+      "title": "A Sample Poem",
+      "text": "A small poem for the build.\nIt has two lines and nothing more.",
+      "words": 14,
+      "lines": 2
+    }
+  ]
+}

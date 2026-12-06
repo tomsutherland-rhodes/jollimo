@@ -1,0 +1,39 @@
+﻿name: Code health
+
+on:
+  push:
+    branches: [shelf]
+  pull_request:
+    branches: [shelf]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - name: Install server dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Run unit tests
+        run: pnpm test
+      - name: Syntax-check server JavaScript
+        run: |
+          find lib api -type f \( -name '*.mjs' -o -name '*.js' \) -print0 | xargs -0 -n1 node --check
+          find . -maxdepth 1 -type f \( -name '*.mjs' -o -name '*.js' \) -print0 | xargs -0 -n1 node --check
+      - name: Install rebuild source
+        run: pnpm --dir rebuild-src install --frozen-lockfile
+      - name: Approve native build scripts
+        run: pnpm --dir rebuild-src approve-builds --all
+      - name: Build one-book fixture
+        env:
+          JOLLIMO_BOOKS: ${{ github.workspace }}/rebuild-src/fixtures/books
+        run: pnpm --dir rebuild-src exec node scripts/build-content.mjs
+      - name: Build Astro reader
+        run: pnpm --dir rebuild-src build
+
+

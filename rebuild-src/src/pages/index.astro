@@ -1,0 +1,187 @@
+﻿---
+import Base from "../layouts/Base.astro";
+import { books, palette, sections } from "../lib/content";
+import { bookHref, booksBySection, coverTheme, groupsBySection, shelfGroups } from "../lib/shelf";
+
+const poetryGroups = groupsBySection("Poetry");
+const nonPoetryBooks = books.filter((book) => book.section !== "Poetry");
+const shelfCardCount = poetryGroups.length + nonPoetryBooks.length;
+const totalUnits = books.reduce((sum, book) => sum + book.units.length, 0);
+const totalAuthors = shelfGroups.length;
+const appRoot = import.meta.env.PUBLIC_APP_ROOT === "true";
+---
+<Base title={appRoot ? "Jollimo — free public-domain reading" : "Jollimo — local rebuild"}>
+  <main class="shelf-page" id="main" data-shelf="shelf" data-view="covers" tabindex="-1">
+    <section class="shelf-hero">
+      <div>
+        <p class="eyebrow">{appRoot ? "the reading room" : "local rebuild · reading room"}</p>
+        <h1>Books that stay<br /><em>open.</em></h1>
+      </div>
+      <p class="shelf-intro">{appRoot ? "A quiet shelf of novels, plays and poems — free to read, free to keep, and made to be written in the margins." : "A separate build of Jollimo, generated from the current books and a read-only snapshot of the class field. Nothing here writes to the live database."}</p>
+    </section>
+
+    <div class="shelf-stats" aria-label="Shelf totals">
+      <span class="shelf-stat"><strong>{totalAuthors}</strong> authors</span>
+      <span class="shelf-stat"><strong>{books.length}</strong> works</span>
+      <span class="shelf-stat"><strong>{totalUnits}</strong> reading units</span>
+      <span class="shelf-stat"><strong>{sections.length}</strong> rooms</span>
+    </div>
+
+    <div class="shelf-controls">
+      <input id="shelf-filter" type="search" placeholder="find a poet, book or writer…" aria-label="Filter by poet, title or author" autocomplete="off" />
+      <div class="shelf-view" role="group" aria-label="Shelf view">
+        <button type="button" class="on" data-shelf-view="covers" aria-pressed="true">Cards</button>
+        <button type="button" data-shelf-view="spines" aria-pressed="false">Spines</button>
+      </div>
+      <span id="shelf-count" aria-live="polite">{shelfCardCount} entries</span>
+    </div>
+    <p class="sr-only" id="shelf-status" aria-live="polite"></p>
+
+    {sections.map((section) => (
+      <section class="shelf-section" data-section={section}>
+        <div class="section-head"><h2>{section} · {section === "Poetry" ? `${poetryGroups.length} poets` : `${booksBySection(section).length} books`}</h2></div>
+        <div class="shelf-grid">
+          {section === "Poetry" ? poetryGroups.map((group) => {
+            const cover = palette(group.slug);
+            const units = group.books.reduce((sum, book) => sum + book.units.length, 0);
+            const titles = group.books.map((book) => book.title).join(" ");
+            const label = `${units} poem${units === 1 ? "" : "s"}`;
+            return (
+              <a class="book-card" href={group.href} aria-label={`${group.author} — ${label}`} data-search={`${group.author} ${titles}`.toLowerCase()}>
+                <span class="cover genre-poetry" style={`--cover-a:${cover.a};--cover-b:${cover.b};--cover-ink:${cover.ink}`}>
+                  <span class="cover-plate" aria-hidden="true"></span>
+                  <span class="cover-spine"></span>
+                  <span class="cover-kicker">Poetry</span>
+                  <span class="cover-title">{group.author}</span>
+                  <span class="cover-rule"></span>
+                  <span class="cover-author">poet</span>
+                  <span class="cover-mark">J</span>
+                  <span class="cover-foot">{label}</span>
+                </span>
+                <span class="spine-face" style={`--cover-a:${cover.a};--cover-b:${cover.b};--cover-ink:${cover.ink}`}>
+                  <span class="spine-kicker">Poet</span>
+                  <span class="spine-name">{group.author}</span>
+                  <span class="spine-count">{label}</span>
+                </span>
+                <span class="card-label">
+                  <span class="book-title">{group.author}</span>
+                  <span class="card-meta">{label}</span>
+                </span>
+              </a>
+            );
+          }) : booksBySection(section).map((book) => {
+            const cover = coverTheme(book);
+            const units = book.units.length;
+            const label = `${units} ${units === 1 ? "unit" : "units"}`;
+            const year = /^\d{4}$/.test(String(book.year || "")) ? String(book.year) : "";
+            return (
+              <a class="book-card" href={bookHref(book)} aria-label={`${book.title} — ${book.author}`} data-search={`${book.title} ${book.author} ${year}`.toLowerCase()}>
+                <span class={`cover genre-${book.section.toLowerCase()} motif-${cover.motif}`} style={`--cover-a:${cover.a};--cover-b:${cover.b};--cover-ink:${cover.ink}`}>
+                  <span class="cover-plate" aria-hidden="true"></span>
+                  <span class="cover-spine"></span>
+                  <span class="cover-kicker">{book.section}{year ? ` · ${year}` : ""}</span>
+                  <span class="cover-title">{book.title}</span>
+                  <span class="cover-rule"></span>
+                  <span class="cover-author">{book.author}</span>
+                  <span class="cover-mark">J</span>
+                  <span class="cover-foot">{label}</span>
+                </span>
+                <span class="spine-face" style={`--cover-a:${cover.a};--cover-b:${cover.b};--cover-ink:${cover.ink}`}>
+                  <span class="spine-kicker">{book.section}</span>
+                  <span class="spine-name">{book.title}</span>
+                  <span class="spine-count">{book.author}</span>
+                </span>
+                <span class="card-label">
+                  <span class="book-title">{book.title}</span>
+                  <span class="card-meta">{book.author}{year ? ` · ${year}` : ""}</span>
+                </span>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+    ))} </main>
+  <script is:inline>
+    const filter = document.getElementById("shelf-filter");
+    const count = document.getElementById("shelf-count");
+    const cards = [...document.querySelectorAll(".book-card")];
+    const sections = [...document.querySelectorAll(".shelf-section")];
+    const shelf = document.querySelector("[data-shelf]");
+    const shelfStatus = document.getElementById("shelf-status");
+    const viewButtons = [...document.querySelectorAll("[data-shelf-view]")];
+
+    const readState = () => {
+      const params = new URLSearchParams(location.search);
+      return {
+        q: params.get("q") || "",
+        view: params.get("view") === "spines" ? "spines" : params.get("view") === "covers" ? "covers" : null,
+      };
+    };
+
+    const writeState = (patch) => {
+      const url = new URL(location.href);
+      for (const [key, value] of Object.entries(patch)) {
+        if (value) url.searchParams.set(key, value);
+        else url.searchParams.delete(key);
+      }
+      history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+    };
+
+    const applyFilter = () => {
+      const q = filter.value.toLowerCase().trim();
+      let shown = 0;
+      for (const card of cards) {
+        const ok = !q || card.dataset.search.includes(q);
+        card.hidden = !ok;
+        if (ok) shown += 1;
+      }
+      for (const section of sections) {
+        section.hidden = [...section.querySelectorAll(".book-card")].every((card) => card.hidden);
+      }
+      count.textContent = q ? `${shown} match${shown === 1 ? "" : "es"}` : `${cards.length} entries`;
+    };
+
+    const setView = (view, { remember = true, sync = false, animate = true } = {}) => {
+      shelf.dataset.view = view;
+      for (const button of viewButtons) {
+        const on = button.dataset.shelfView === view;
+        button.classList.toggle("on", on);
+        button.setAttribute("aria-pressed", String(on));
+      }
+      if (animate) {
+        shelf.classList.remove("is-flipping");
+        void shelf.offsetWidth;
+        shelf.classList.add("is-flipping");
+        window.setTimeout(() => shelf.classList.remove("is-flipping"), 520);
+      }
+      if (remember) {
+        try { localStorage.setItem("jollimo-shelf-view", view); } catch {}
+      }
+      if (sync) writeState({ view: view === "covers" ? null : view });
+      if (shelfStatus) shelfStatus.textContent = view === "spines" ? "Spine view shown." : "Card view shown.";
+    };
+
+    for (const button of viewButtons) button.addEventListener("click", () => setView(button.dataset.shelfView, { sync: true }));
+
+    const initial = readState();
+    filter.value = initial.q;
+    applyFilter();
+    let remembered = null;
+    try { remembered = localStorage.getItem("jollimo-shelf-view"); } catch {}
+    const initialView = initial.view || (remembered === "spines" ? "spines" : "covers");
+    setView(initialView, { remember: false, animate: false });
+
+    filter.addEventListener("input", () => {
+      applyFilter();
+      writeState({ q: filter.value.trim() || null });
+    });
+
+    window.addEventListener("popstate", () => {
+      const state = readState();
+      filter.value = state.q;
+      applyFilter();
+      const view = state.view || "covers";
+      setView(view, { remember: false, animate: true });
+    });
+  </script>
+</Base>

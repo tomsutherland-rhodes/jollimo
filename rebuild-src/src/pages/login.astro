@@ -1,0 +1,60 @@
+---
+import Base from "../layouts/Base.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+---
+<Base title="Sign in — Jollimo local rebuild">
+  <main class="login-page" id="main" tabindex="-1">
+    <Breadcrumbs items={[{ label: "Shelf", href: "/" }, { label: "Sign in", current: true }]} />
+    <header class="login-head">
+      <p class="eyebrow">local session</p>
+      <h1>Enter the reading room.</h1>
+      <p>This is local role testing, not production authentication. No password is sent anywhere.</p>
+    </header>
+    <div class="login-actions" role="group" aria-label="Choose a local role">
+      <button type="button" data-as="pupil">Enter as reader</button>
+      <button type="button" data-as="teacher">Enter as teacher</button>
+    </div>
+    <button type="button" class="login-out" id="login-out" hidden>Sign out of this browser</button>
+    <p class="login-status" id="login-status" aria-live="polite"></p>
+  </main>
+  <script is:inline>
+    const API = "http://127.0.0.1:4322";
+    const next = new URLSearchParams(location.search).get("next");
+    const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+    const status = document.getElementById("login-status");
+    const out = document.getElementById("login-out");
+    const enter = (as) => {
+      status.textContent = "opening…";
+      fetch(`${API}/api/session`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ as }),
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          if (!data.ok) throw new Error(data.error || "session failed");
+          location.assign(safeNext);
+        })
+        .catch((error) => { status.textContent = error.message; });
+    };
+    for (const button of document.querySelectorAll("[data-as]")) button.addEventListener("click", () => enter(button.dataset.as));
+    fetch(`${API}/api/session`, { credentials: "include" })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.account) {
+          status.textContent = `Signed in locally as ${data.account.penName} (${data.account.role}).`;
+          out.hidden = false;
+        }
+      })
+      .catch(() => {});
+    out.addEventListener("click", () => {
+      fetch(`${API}/api/session`, { method: "DELETE", credentials: "include" })
+        .then(() => {
+          status.textContent = "Signed out.";
+          out.hidden = true;
+        })
+        .catch((error) => { status.textContent = error.message; });
+    });
+  </script>
+</Base>

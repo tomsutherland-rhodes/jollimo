@@ -1,0 +1,89 @@
+---
+import Base from "../layouts/Base.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+---
+<Base title="Search — Jollimo local rebuild">
+  <main class="search-page" id="main" tabindex="-1">
+    <Breadcrumbs items={[{ label: "Shelf", href: "/" }, { label: "Search", current: true }]} />
+    <header class="search-head">
+      <p class="eyebrow">the whole shelf</p>
+      <h1>Search the reading room.</h1>
+      <p>Find a phrase, a line, a chapter or an author across the local corpus.</p>
+    </header>
+    <form class="search-form" id="search-form" role="search">
+      <label class="sr-only" for="search-input">Search all books</label>
+      <input id="search-input" name="q" type="search" placeholder="Try “creature”, “grief”, “Lucerne”…" autocomplete="off" />
+      <button type="submit">Search</button>
+    </form>
+    <p class="search-status" id="search-status" aria-live="polite">Enter at least two letters.</p>
+    <ol class="search-results" id="search-results"></ol>
+    <p class="search-empty" id="search-empty" hidden>No passage matches that search.</p>
+  </main>
+  <script is:inline>
+    const API = "http://127.0.0.1:4322";
+    const form = document.getElementById("search-form");
+    const input = document.getElementById("search-input");
+    const status = document.getElementById("search-status");
+    const results = document.getElementById("search-results");
+    const empty = document.getElementById("search-empty");
+
+    const render = (items, query, total = items.length) => {
+      results.replaceChildren();
+      empty.hidden = items.length !== 0;
+      for (const item of items) {
+        const li = document.createElement("li");
+        li.className = "search-result";
+        const link = document.createElement("a");
+        link.href = item.href;
+        const title = document.createElement("strong");
+        title.textContent = item.bookTitle;
+        const meta = document.createElement("span");
+        meta.className = "search-result-meta";
+        meta.textContent = `${item.author} · ${item.chapterTitle}`;
+        const snippet = document.createElement("p");
+        snippet.className = "search-result-snippet";
+        snippet.textContent = item.snippet;
+        link.append(title, meta, snippet);
+        li.append(link);
+        results.append(li);
+      }
+      status.textContent = query
+        ? total > items.length
+          ? `Showing ${items.length} of ${total} passages for “${query}”`
+          : `${total} passage${total === 1 ? "" : "s"} for “${query}”`
+        : "Enter at least two letters.";
+    };
+
+    const run = async (query) => {
+      if (query.length < 2) {
+        render([], "");
+        return;
+      }
+      status.textContent = "searching…";
+      try {
+        const response = await fetch(`${API}/api/search?q=${encodeURIComponent(query)}`);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "search failed");
+        render(data.results || [], query, data.total || (data.results || []).length);
+      } catch (error) {
+        results.replaceChildren();
+        empty.hidden = true;
+        status.textContent = error.message;
+      }
+    };
+
+    const initial = new URLSearchParams(location.search).get("q") || "";
+    input.value = initial;
+    if (initial) run(initial);
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const query = input.value.trim();
+      const url = new URL(location.href);
+      if (query) url.searchParams.set("q", query);
+      else url.searchParams.delete("q");
+      history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+      run(query);
+    });
+  </script>
+</Base>

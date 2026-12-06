@@ -1,0 +1,39 @@
+---
+import Base from "../../../layouts/Base.astro";
+import Breadcrumbs from "../../../components/Breadcrumbs.astro";
+import { books } from "../../../lib/content";
+import { groupForBook } from "../../../lib/shelf";
+export function getStaticPaths() {
+  return books.map((book) => ({ params: { slug: book.slug }, props: { book } }));
+}
+const { book } = Astro.props;
+const group = groupForBook(book);
+const kind = book.genre === "poetry" ? "poem" : book.genre === "play" ? "scene" : "chapter";
+const crumbs = [
+  { label: "Shelf", href: "/" },
+  ...(group ? [{ label: group.author, href: group.href }] : []),
+  { label: book.title, current: true },
+];
+---
+<Base title={`${book.title} — Jollimo local rebuild`}>
+  <main class="contents-page" id="main" tabindex="-1">
+    <Breadcrumbs items={crumbs} />
+    <header class="contents-head">
+      <div>
+        <p class="eyebrow">{book.author}{book.year ? ` · ${book.year}` : ""}</p>
+        <h1>{book.title}</h1>
+        <p>{book.units.length} {kind}{book.units.length === 1 ? "" : "s"} · local read-only text</p>
+      </div>
+    </header>
+    <ol class="toc">
+      {book.units.map((unit) => (
+        <li>
+          <a href={`/book/${book.slug}/${unit.index}`}>
+            <span>{unit.title}</span>
+            <small>{unit.words} words</small>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </main>
+</Base>
