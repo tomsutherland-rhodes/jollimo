@@ -1,4 +1,4 @@
-﻿@font-face { font-family: "Space Grotesk"; src: url("/fonts/space-grotesk-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Space Grotesk"; src: url("/fonts/space-grotesk-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Space Grotesk"; src: url("/fonts/space-grotesk-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "Space Grotesk"; src: url("/fonts/space-grotesk-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 
@@ -850,6 +850,8 @@ nav.filter .pill.on { background: #14120e; border-color: #14120e; color: #fdfaf2
   gap: 28px;
   align-items: start;
 }
+.profile-tools { grid-column: 1 / -1; display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-height: 0; margin-bottom: -12px; }
+.profile-tools:empty { display: none; }
 .profile-main, .profile-side { min-width: 0; }
 .profile-side { display: grid; gap: 16px; align-content: start; }
 .profile-side > .card, .profile-main > .card { margin-bottom: 0; }

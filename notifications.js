@@ -8,7 +8,8 @@
   var wrapEl = null;
 
   function host() {
-    return document.querySelector(".console-hero .console-nav")
+    return document.querySelector(".profile-tools")
+      || document.querySelector(".console-hero .console-nav")
       || document.querySelector(".console-hero-side")
       || document.querySelector(".op-hero-side")
       || document.querySelector("header.top")

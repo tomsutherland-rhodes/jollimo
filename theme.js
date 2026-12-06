@@ -30,7 +30,8 @@
     var button = document.createElement("button");
     button.type = "button";
     button.className = "theme-toggle";
-    var host = document.querySelector(".console-hero .console-nav")
+    var host = document.querySelector(".profile-tools")
+      || document.querySelector(".console-hero .console-nav")
       || document.querySelector(".console-hero-side")
       || document.querySelector(".op-hero-side")
       || document.querySelector("header.top")
