@@ -1104,3 +1104,36 @@ html[data-theme="dark"] .quick-vote .vote-btn.down:hover { border-color: #d98b7f
 .text[data-genre="play"] p.speaker,
 .text[data-genre="play"] p.stage,
 .text[data-genre="play"] p.line { display: block; }
+
+/* Persistent class field: comments stay in a Reddit-style rail instead of
+   sliding out of view as their paragraph scrolls past. */
+@media (min-width: 861px) {
+  .field-margin {
+    position: fixed;
+    top: 92px;
+    right: max(16px, calc(50vw - 30em));
+    bottom: 24px;
+    width: min(300px, 26vw);
+    height: auto !important;
+    max-height: calc(100vh - 116px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 4px 8px 20px 0;
+    pointer-events: auto;
+    scrollbar-width: thin;
+  }
+  .line-notes.margin-field {
+    position: static !important;
+    top: auto !important;
+    margin: 0 0 12px !important;
+    padding: 0;
+  }
+  .line-notes.margin-field .line-note {
+    margin: 0;
+    box-shadow: 0 1px 0 rgba(20,18,14,.05);
+  }
+  .line-notes.margin-field .group-heat { margin-bottom: 8px; }
+}
+@media (min-width: 861px) and (max-width: 1000px) {
+  .field-margin { right: max(10px, calc(50vw - 22em)); width: 13rem; }
+}
