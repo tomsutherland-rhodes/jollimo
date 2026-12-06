@@ -1095,3 +1095,12 @@ html[data-theme="dark"] .quick-vote .vote-btn.down:hover { border-color: #d98b7f
 @keyframes scoreUpPulse { 0%,100% { box-shadow: 0 8px 30px -12px rgba(0,0,0,.45), 0 0 0 0 rgba(95,157,112,0); } 50% { box-shadow: 0 8px 30px -12px rgba(0,0,0,.45), 0 0 0 7px rgba(95,157,112,.16); } }
 @keyframes scoreDownPulse { 0%,100% { box-shadow: 0 8px 30px -12px rgba(0,0,0,.45), 0 0 0 0 rgba(197,122,104,0); } 50% { box-shadow: 0 8px 30px -12px rgba(0,0,0,.45), 0 0 0 7px rgba(197,122,104,.16); } }
 @media (max-width: 760px) { .reading-score { right: 14px; bottom: 14px; } .score-ring { width: 58px; height: 58px; } .score-inner strong { font-size: 18px; } }
+
+/* Plays: keep the mirror's navigation out of the verse, and force one line per block. */
+.text[data-genre="play"] p.furniture { display: none; }
+.text[data-genre="play"] > p.verse-heading:first-of-type { display: none; }
+.text[data-genre="play"] > p.verse-heading + p.line { display: none; }
+.text[data-genre="play"] p.verse-heading,
+.text[data-genre="play"] p.speaker,
+.text[data-genre="play"] p.stage,
+.text[data-genre="play"] p.line { display: block; }
