@@ -101,11 +101,13 @@
     '<span class="vf-error" role="alert"></span></div></form>';
 
   const traceForm = (comment) => {
-    const options = (targets || []).map((target) => '<option value="' + esc(target.slug) + '">' + esc(target.title) + "</option>").join("");
+    const options = (targets || []).map((target) => '<option value="' + esc(target.slug) + '">' + (target.current ? "This text — " : "Another text — ") + esc(target.title) + " — " + esc(target.author) + "</option>").join("");
     return (
       '<form class="trace-form" data-note="' + esc(comment.id) + '">' +
-      '<label class="vf-label">Connect this reading to another text</label>' +
+      '<label class="vf-label">Reference text</label>' +
       '<select name="book">' + (options || "<option value=''>loading…</option>") + "</select>" +
+      '<label class="vf-label">Chapter or poem</label>' +
+      '<select name="unit"></select>' +
       '<select name="relation"><option value="echo">echo</option><option value="source">source</option><option value="answer">answer</option><option value="translation">translation</option><option value="adaptation">adaptation</option></select>' +
       '<textarea name="evidence" rows="2" maxlength="400" placeholder="Name the evidence — the phrase, the date, the edition."></textarea>' +
       '<div class="vf-row"><button class="act small" type="submit">Trace this connection</button>' +
@@ -154,7 +156,7 @@
     const helps = (comment.votes || []).filter((vote) => Number(vote.value) === 1).length;
     const against = (comment.votes || []).filter((vote) => Number(vote.value) === -1).length;
     const traces = (comment.traces || [])
-      .map((trace) => '<li>traced to <b>' + esc(trace.targetBook) + "</b> · " + esc(rel(trace.relation)) + " — " + esc(trace.evidence) + "</li>")
+      .map((trace) => '<li>traced to <b>' + esc(trace.targetBook) + (trace.targetUnit ? " · " + esc(trace.targetUnit) : "") + "</b> · " + esc(rel(trace.relation)) + " — " + esc(trace.evidence) + "</li>")
       .join("");
     block.innerHTML =
       (comment.lead ? '<p class="lead-badge">Most useful on this line</p>' : "") +
@@ -251,6 +253,14 @@
         targets = data.targets || [];
       }
       const form = open(traceForm(comment));
+      const bookSelect = form.querySelector('select[name="book"]');
+      const unitSelect = form.querySelector('select[name="unit"]');
+      const paintUnits = () => {
+        const selected = (targets || []).find((target) => target.slug === bookSelect.value);
+        unitSelect.innerHTML = (selected?.units || []).map((unit) => '<option value="' + esc(unit.title) + '">' + esc(unit.title) + "</option>").join("");
+      };
+      bookSelect.addEventListener("change", paintUnits);
+      paintUnits();
       form.querySelector("[data-cancel]").addEventListener("click", () => form.remove());
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -259,7 +269,7 @@
           book: form.querySelector('select[name="book"]').value,
           relation: form.querySelector('select[name="relation"]').value,
           evidence: form.querySelector("textarea").value,
-          unit: "",
+          unit: unitSelect.value,
         };
         if (await submitForm(form, "/trace", fields)) { form.closest(".inline-form")?.remove(); await renderField(); }
       });
@@ -433,7 +443,7 @@
       const list = document.createElement("div");
       list.className = "connected";
       list.innerHTML = '<p class="connected-head">Connected from elsewhere</p><ul>' +
-        traces.traces.map((trace) => '<li><b>' + esc(trace.fromBook) + "</b> · " + esc(rel(trace.relation)) + " — “" + esc((trace.quote || trace.body).slice(0, 110)) + "…” <span class='by'>" + esc(trace.by) + "</span></li>").join("") +
+        traces.traces.map((trace) => '<li><b>' + esc(trace.fromBook) + (trace.fromUnit ? " · " + esc(trace.fromUnit) : "") + "</b> · " + esc(rel(trace.relation)) + " — “" + esc((trace.quote || trace.body).slice(0, 110)) + "…” <span class='by'>" + esc(trace.by) + "</span></li>").join("") +
         "</ul>";
       body.appendChild(list);
     }
