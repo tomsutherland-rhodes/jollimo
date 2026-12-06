@@ -1,6 +1,86 @@
 {
   "redirects": [
     {
+      "source": "/book/poem-andrew-marvell-to-his-coy-mistress/:path*",
+      "destination": "/book/to-his-coy-mistress/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/poem-andrew-marvell-to-his-coy-mistress/:path*",
+      "destination": "/to-his-coy-mistress/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/book/hope/:path*",
+      "destination": "/book/poem-emily-dickinson-hope-is-the-thing-with-feathers/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/hope/:path*",
+      "destination": "/poem-emily-dickinson-hope-is-the-thing-with-feathers/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/book/poem-emily-dickinson-because-i-could-not-stop-for-death/:path*",
+      "destination": "/book/because-i-could-not-stop/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/poem-emily-dickinson-because-i-could-not-stop-for-death/:path*",
+      "destination": "/because-i-could-not-stop/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/book/poem-emily-dickinson-i-m-nobody-who-are-you/:path*",
+      "destination": "/book/im-nobody/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/poem-emily-dickinson-i-m-nobody-who-are-you/:path*",
+      "destination": "/im-nobody/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/book/poem-gerard-manley-hopkins-god-s-grandeur/:path*",
+      "destination": "/book/gods-grandeur/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/poem-gerard-manley-hopkins-god-s-grandeur/:path*",
+      "destination": "/gods-grandeur/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/book/poem-percy-bysshe-shelley-ozymandias/:path*",
+      "destination": "/book/ozymandias/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/poem-percy-bysshe-shelley-ozymandias/:path*",
+      "destination": "/ozymandias/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/book/poem-thomas-hardy-the-darkling-thrush/:path*",
+      "destination": "/book/darkling-thrush/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/poem-thomas-hardy-the-darkling-thrush/:path*",
+      "destination": "/darkling-thrush/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/book/theres-a-certain-slant-of-light/:path*",
+      "destination": "/book/certain-slant-of-light/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/theres-a-certain-slant-of-light/:path*",
+      "destination": "/certain-slant-of-light/:path*",
+      "permanent": true
+    },
+    {
       "source": "/passage",
       "destination": "/frankenstein",
       "permanent": true
