@@ -47,3 +47,13 @@
     })
     .catch(function () {});
 })();
+
+/* Mention autocomplete rides the shared reader script so every student surface gets it. */
+(function () {
+  if (document.querySelector("script[data-jollimo-mentions]")) return;
+  var script = document.createElement("script");
+  script.src = "/mentions.js";
+  script.defer = true;
+  script.setAttribute("data-jollimo-mentions", "");
+  document.head.appendChild(script);
+})();

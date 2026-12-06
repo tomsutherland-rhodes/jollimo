@@ -393,6 +393,10 @@
       "destination": "/api/field"
     },
     {
+      "source": "/mention-names",
+      "destination": "/api/mention-names"
+    },
+    {
       "source": "/vote",
       "destination": "/api/vote"
     },
