@@ -1007,3 +1007,74 @@ html[data-theme="dark"] .door-choice-button::after { border-color: rgba(210,173,
 }
 .rd-comment span { display: block; margin-bottom: 3px; color: var(--brass, #d2ad68); font-family: var(--sans, sans-serif); font-size: 8px; letter-spacing: .08em; text-transform: uppercase; }
 .rd-reply, .rd-reply-body { opacity: 1; }
+
+/* Legacy thread controls — editorial, not native buttons. */
+.line-note .ghost.small {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 5px 9px;
+  border: 1px solid rgba(20,18,14,.22);
+  border-radius: 999px;
+  background: transparent;
+  color: #5f5a51;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .07em;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: none;
+}
+.line-note .ghost.small:hover { border-color: var(--brass, #8a6226); color: var(--brass, #8a6226); background: rgba(138,98,38,.06); }
+.line-note .ghost.small:disabled { opacity: .45; cursor: default; }
+.line-note .thread-actions .act-row { gap: 6px; }
+.line-note .thread-actions .ghost.small[data-act="reply"] { border-color: rgba(138,98,38,.45); color: var(--brass, #8a6226); }
+.line-note .thread-actions .ghost.small[data-act="reply"]:hover { background: rgba(138,98,38,.1); }
+.thread-room-row .ghost.small { text-decoration: none; }
+.quick-vote .vote-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 6px 10px;
+  border: 1px solid rgba(20,18,14,.22);
+  border-radius: 999px;
+  background: transparent;
+  color: #5f5a51;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 10px;
+  letter-spacing: .04em;
+  cursor: pointer;
+  box-shadow: none;
+}
+.quick-vote .vote-btn:hover { border-color: var(--brass, #8a6226); color: var(--brass, #8a6226); background: rgba(138,98,38,.06); }
+.quick-vote .vote-btn.up:hover { border-color: #5f9d70; color: #4d8760; background: rgba(95,157,112,.07); }
+.quick-vote .vote-btn.down:hover { border-color: #b06a5d; color: #a35a4d; background: rgba(176,106,93,.06); }
+.quick-vote .vote-btn.on { background: rgba(138,98,38,.12); border-color: var(--brass, #8a6226); color: var(--brass, #8a6226); }
+.line-note .thread-toggle {
+  min-height: 28px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: transparent;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 10px;
+  letter-spacing: .07em;
+  box-shadow: none;
+}
+html[data-theme="dark"] .line-note .ghost.small,
+html[data-theme="dark"] .quick-vote .vote-btn {
+  border-color: #4a4133;
+  color: #c8bca6;
+  background: transparent;
+}
+html[data-theme="dark"] .line-note .ghost.small:hover,
+html[data-theme="dark"] .quick-vote .vote-btn:hover { border-color: #d2ad68; color: #e0c184; background: rgba(210,173,104,.06); }
+html[data-theme="dark"] .line-note .thread-actions .ghost.small[data-act="reply"] { border-color: rgba(210,173,104,.5); color: #d2ad68; }
+html[data-theme="dark"] .quick-vote .vote-btn.up:hover { border-color: #6fae80; color: #8fd0a0; }
+html[data-theme="dark"] .quick-vote .vote-btn.down:hover { border-color: #d98b7f; color: #e8a79d; }
