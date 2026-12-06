@@ -313,6 +313,10 @@
       "destination": "/api/note"
     },
     {
+      "source": "/pseudonym",
+      "destination": "/api/pseudonym"
+    },
+    {
       "source": "/notes",
       "destination": "/api/notes"
     },
