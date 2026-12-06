@@ -4,3 +4,5 @@ dist/
 src/data/books.json
 src/data/notes.local.json
 *.log
+.astro/
+
