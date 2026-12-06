@@ -384,6 +384,46 @@
     }
     const API = "http://127.0.0.1:4322";
     const previewOnly = (document.body.classList.contains("preview") || document.body.classList.contains("app-live"));
+
+    // The reply/vote gates read from the same per-leaf reading rows as the legacy reader.
+    // Keep the heartbeat here so reading in the new app actually qualifies.
+    {
+      const reading = document.querySelector(".reading-body");
+      if (reading) {
+        let visibleSince = document.visibilityState === "visible" ? Date.now() : 0;
+        const sendBeat = async () => {
+          if (!visibleSince) return;
+          const elapsed = (Date.now() - visibleSince) / 1000;
+          visibleSince = Date.now();
+          if (elapsed < 1) return;
+          try {
+            const payload = new URLSearchParams({
+              book: reading.dataset.book || "",
+              chapter: reading.dataset.chapter || "",
+              unit: reading.dataset.unit || "",
+              leaf: "0",
+              words: String(document.querySelectorAll(".reading-body .word").length),
+              elapsed: String(elapsed),
+            });
+            await fetch(previewOnly ? "/beat" : `${API}/api/beat`, {
+              method: "POST",
+              body: payload,
+              credentials: "same-origin",
+            });
+          } catch {}
+        };
+        window.setInterval(sendBeat, 5000);
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "hidden") {
+            sendBeat();
+            visibleSince = 0;
+          } else {
+            visibleSince = Date.now();
+          }
+        });
+      }
+    }
+
     const setQuery = (name, value, mode = "replace") => {
       const url = new URL(location.href);
       if (value) url.searchParams.set(name, value);
@@ -1248,7 +1288,9 @@
         textarea.value = "";
         threadStatus.textContent = "reply saved inside the anchor";
       } catch (error) {
-        threadStatus.textContent = error.message;
+        threadStatus.textContent = /read this text/i.test(error.message)
+          ? "Read for a few seconds first — Jollimo records reading time every 5 seconds, then post again."
+          : error.message;
       } finally {
         button.disabled = false;
       }
