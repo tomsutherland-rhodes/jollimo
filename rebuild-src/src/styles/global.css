@@ -2396,3 +2396,7 @@ html[data-theme="dark"] .gloss-capture-head strong { color: #d9b8eb; }
 @media (max-width: 600px) {
   .gloss-capture { left: 10px !important; right: 10px; bottom: 12px; top: auto !important; width: auto; }
 }
+.definition-fallback { margin: 12px 0 14px; border-top: 1px solid var(--rule, #d8cfbc); border-bottom: 1px solid var(--rule, #d8cfbc); }
+.definition-fallback summary { cursor: pointer; padding: 8px 0; color: var(--muted, #736b60); font: 650 9px/1.4 var(--sans, sans-serif); letter-spacing: .08em; text-transform: uppercase; }
+.definition-fallback summary:hover { color: var(--plum, #5b2a86); }
+.definition-fallback .definition-form { padding: 4px 0 10px; }

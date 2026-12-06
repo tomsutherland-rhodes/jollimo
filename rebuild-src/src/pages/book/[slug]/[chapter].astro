@@ -172,12 +172,27 @@ const words = (line) => line.split(/\s+/).filter(Boolean).map((word) => {
           <div class="esl-head">
             <p class="eyebrow">ESL support · separate function</p>
             <h3>Words worth knowing</h3>
-            <p class="esl-rule">Student-written glosses. Click a gloss above a word to vote.</p>
+            <p class="esl-rule">Student-written glosses. Click a gloss above a word to vote. Right-click any word to gloss it in place.</p>
             <div class="gloss-langs" role="group" aria-label="Gloss language">
               <button type="button" class="on" data-gloss-language="en">English</button>
               <button type="button" data-gloss-language="zh">中文</button>
             </div>
           </div>
+          <details class="definition-fallback">
+            <summary>Prefer typing a word?</summary>
+            <form class="definition-form" id="definition-form" data-book={book.slug} data-chapter={unit.index} data-unit={unit.title}>
+              <label for="definition-language">Language</label>
+              <select id="definition-language" name="language">
+                <option value="en">English</option>
+                <option value="zh">中文</option>
+              </select>
+              <label for="definition-word">Word from this text</label>
+              <input id="definition-word" name="word" type="text" maxlength="60" placeholder="e.g. subsistence" required />
+              <label for="definition-body">Gloss in your own words</label>
+              <textarea id="definition-body" name="body" rows="3" maxlength="240" placeholder="What does it mean here?" required></textarea>
+              <div><button type="submit">Add gloss</button><span data-definition-status></span></div>
+            </form>
+          </details>
           <div class="gloss-glow" id="gloss-glow">
             <div class="glow-head">
               <p class="eyebrow">Gloss Glow</p>
@@ -203,18 +218,6 @@ const words = (line) => line.split(/\s+/).filter(Boolean).map((word) => {
               </article>
             )) : <p class="empty">No ESL glosses for this unit yet.</p>}
           </div>
-          <form class="definition-form" id="definition-form" data-book={book.slug} data-chapter={unit.index} data-unit={unit.title}>
-            <label for="definition-language">Language</label>
-            <select id="definition-language" name="language">
-              <option value="en">English</option>
-              <option value="zh">中文</option>
-            </select>
-            <label for="definition-word">Word from this text</label>
-            <input id="definition-word" name="word" type="text" maxlength="60" placeholder="e.g. subsistence" required />
-            <label for="definition-body">Gloss in your own words</label>
-            <textarea id="definition-body" name="body" rows="3" maxlength="240" placeholder="What does it mean here?" required></textarea>
-            <div><button type="submit">Add gloss</button><span data-definition-status></span></div>
-          </form>
           <p class="cefr-note">The best-voted gloss appears above the word.</p>
         </section>
 
