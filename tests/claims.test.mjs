@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PLOT_ELEMENTS, CRAFT_ELEMENTS, claimTag, isClaimTag, boostActive, createClaim, isReservedClaimTag, claimInSection, canChallengeStatus, samePassage } from "../lib/claims.mjs";
+import { PLOT_ELEMENTS, CRAFT_ELEMENTS, claimTag, isClaimTag, boostActive, createClaim, isReservedClaimTag, claimInSection, canChallengeStatus, samePassage, awardIdFor } from "../lib/claims.mjs";
 
 test("claim elements cover plot and craft", () => {
   assert.equal(PLOT_ELEMENTS.length, 6);
@@ -66,4 +66,11 @@ test("closed claims cannot be challenged", () => {
 test("identical anchors are not a different passage", () => {
   assert.equal(samePassage({ from_word: 4, to_word: 8 }, { from_word: 4, to_word: 8 }), true);
   assert.equal(samePassage({ from_word: 4, to_word: 8 }, { from_word: 5, to_word: 8 }), false);
+});
+
+test("award identity is deterministic and role-specific", () => {
+  const base = { accountId: "a", unit: "araby::1::Araby", claimId: "c" };
+  assert.equal(awardIdFor({ ...base, role: "claim" }), awardIdFor({ ...base, role: "claim" }));
+  assert.notEqual(awardIdFor({ ...base, role: "claim" }), awardIdFor({ ...base, role: "upheld" }));
+  assert.notEqual(awardIdFor({ ...base, role: "claim" }), awardIdFor({ ...base, accountId: "b", role: "claim" }));
 });
