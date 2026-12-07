@@ -945,3 +945,18 @@ html[data-theme="dark"] .claim-status,
 html[data-theme="dark"] .claim-form label { color: #b8aa92; }
 html[data-theme="dark"] .claim-vote { color: #d8cbb8; border-color: #4d4230; }
 html[data-theme="dark"] .claims-boost.live { color: #d9b8eb; }
+
+.claim-map { margin: 0 0 18px; padding: 14px 15px; border: 1px solid rgba(20,18,14,.14); border-radius: 5px; background: rgba(255,253,248,.55); }
+.claim-map h2 { margin: 0 0 10px; }
+.claim-map ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 5px 12px; margin: 0; padding: 0; list-style: none; }
+.claim-map li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid rgba(20,18,14,.06); color: #736a5e; font: 400 10px/1.3 ui-sans-serif, system-ui, sans-serif; }
+.claim-map li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.claim-map li strong { color: #4d4438; font-weight: 600; text-align: right; }
+.claim-map li.status-super strong { color: #4c1d95; }
+.claim-map li.status-challenged strong { color: #b45309; }
+.claim-title { margin: 0 0 8px; color: #4c1d95; font: 650 9px/1.3 ui-sans-serif, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+html[data-theme="dark"] .claim-map { background: rgba(33,28,22,.7); border-color: #4d4230; }
+html[data-theme="dark"] .claim-map li { color: #b8aa92; border-bottom-color: #3b3226; }
+html[data-theme="dark"] .claim-map li strong { color: #f2e9d8; }
+html[data-theme="dark"] .claim-map li.status-super strong,
+html[data-theme="dark"] .claim-title { color: #d9b8eb; }
