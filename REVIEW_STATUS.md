@@ -2,46 +2,56 @@
 
 **Review 1 on `cbfed12572`: BLOCK.**  
 **Review 2 on `f8e4404bf5`: BLOCK.**  
-Current fixes are in the working tree; they are **not** independently re-reviewed.
+**Review 3 on `e60d8ad03a`: BLOCK (B3 unproven, verdict reuse unordered).**  
+Current code: `5f07746510`; independent re-review still required.
 
-## Review 2 blockers and fixes
+## Second/third-review fixes
 
-### B1 — forged verdict disables teacher arbitration
+### B1 — forged verdict row
 
-- `settleClaim()` now reuses a verdict row only when it is authored by the acting teacher and `shared === false`.
-- A foreign forged row causes a new teacher-authored verdict row to be inserted.
-- Added `scripts/repair-claim-verdicts.mjs`, dry-run by default, which retags legacy foreign verdict rows to `claim-verdict-quarantine:` so they are ignored rather than deleted.
-- `claimsFor()` still accepts only teacher-authored, private verdicts.
+- `settleClaim()` reuses only a verdict row authored by the acting teacher with `shared === false`.
+- Existing verdict lookup is now ordered newest-first.
+- A foreign forged row causes a new teacher-authored verdict; the forged row remains but is ignored.
+- Added `scripts/repair-claim-verdicts.mjs`, dry-run by default, to quarantine legacy foreign rows.
 
-### B2 — confirmed claim remains challengeable
+### B2 — confirmed claim challenge
 
-- `createChallenge()` now rejects `current.verdict === "confirmed"` and `"overturned"` before the status check.
-- Vote-based `super` remains challengeable; teacher-confirmed settle does not.
+- `createChallenge()` rejects `verdict === "confirmed"` and `"overturned"` before the status check.
+- Vote-based `super` remains challengeable.
 
-### B3 — duplicate awards under concurrent page loads
+### B3 — duplicate awards
 
-- Award settlement was removed from the `GET /claims` render path.
-- Settlement now runs on claim vote and teacher settlement writes.
-- In-process settlement lock prevents concurrent duplicate awards in one process.
-- Awards use a deterministic 53-bit `events.id` derived from `(account, unit, claim, role)` and insert with `resolution=ignore-duplicates`, using the existing event primary key as the idempotency key. No new schema is required.
-- Added a pure test for award identity.
+- Settlement was removed from `GET /claims`.
+- Settlement now runs after a claim vote or teacher decision.
+- In-process lock plus deterministic `events.id` (`(account, unit, claim, role)`) and `resolution=ignore-duplicates`.
+- Award insert failures are no longer swallowed; they log and return false.
 
-## Evidence
+## Live disposable verification
+
+The reviewer's `db-verify.mjs` was run against this code with a unique test prefix and scoped cleanup.
 
 ```text
-19 unit/source tests passed
+19 assertions passed
 0 failed
+CLEANUP_VERIFY accounts=0 sections=0 notes=0 errors=0
 ```
 
-Not run: database-backed concurrency replay against a disposable section. That requires explicit Tom approval and destructive cleanup; no live credentials were used for this fix.
+Covered live:
 
-## Still blocked
+- cross-section vote and challenge refusal;
+- forged verdict ignored;
+- teacher verdict effective with forged row present;
+- closed-claim challenge refusal;
+- identical-anchor refusal;
+- valid different-anchor challenge;
+- no award at challenge filing;
+- five concurrent settlements producing exactly one `claim` award.
 
-The code changes are **awaiting a third independent review**. Required before any live classroom use:
+## Still required
 
-1. replay the reviewer’s disposable database tests, including the forged-verdict and concurrent-award cases;
-2. verify the deterministic `events.id` insert is accepted by production and that duplicate inserts are ignored;
-3. run the legacy verdict repair in dry-run, then under explicit approval;
-4. confirm whether the removed challenge filing-time +2 is intentional product policy.
+- Independent third/fourth review of this commit.
+- Dry-run, then explicit approval, for the legacy verdict quarantine.
+- Explicit product decision: is the removed challenge filing-time +2 intentional?
+- No browser/real-person pass for the teacher claims page or pupil claim flow yet.
 
-Do not treat the builder's fixes as a cleared review.
+Do not treat the builder's live run as the independent verdict.
