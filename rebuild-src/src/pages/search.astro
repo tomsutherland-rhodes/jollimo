@@ -20,12 +20,43 @@ import Breadcrumbs from "../components/Breadcrumbs.astro";
     <p class="search-empty" id="search-empty" hidden>No passage matches that search.</p>
   </main>
   <script is:inline>
-    const API = "http://127.0.0.1:4322";
     const form = document.getElementById("search-form");
     const input = document.getElementById("search-input");
     const status = document.getElementById("search-status");
     const results = document.getElementById("search-results");
     const empty = document.getElementById("search-empty");
+    let index = null;
+
+    const extraEntries = [{
+      title: "Araby",
+      author: "James Joyce",
+      book: "Dubliners",
+      genre: "short story",
+      href: "/araby/",
+      text: "North Richmond Street, being blind, was a quiet street except at the hour when the Christian Brothers' School set the boys free.",
+    }];
+
+    const loadIndex = async () => {
+      if (index) return index;
+      const response = await fetch("/search-index.json", { credentials: "same-origin" });
+      if (!response.ok) throw new Error("The search index could not be loaded.");
+      const data = await response.json();
+      index = extraEntries.concat(Array.isArray(data) ? data : []);
+      return index;
+    };
+
+    const makeSnippet = (text, terms) => {
+      const source = String(text || "");
+      const lower = source.toLowerCase();
+      let at = -1;
+      for (const term of terms) {
+        const found = lower.indexOf(term);
+        if (found !== -1 && (at === -1 || found < at)) at = found;
+      }
+      if (at < 0) return source.slice(0, 160) + (source.length > 160 ? "…" : "");
+      const start = Math.max(0, at - 70);
+      return (start ? "…" : "") + source.slice(start, at + 150) + (source.length > at + 150 ? "…" : "");
+    };
 
     const render = (items, query, total = items.length) => {
       results.replaceChildren();
@@ -61,10 +92,35 @@ import Breadcrumbs from "../components/Breadcrumbs.astro";
       }
       status.textContent = "searching…";
       try {
-        const response = await fetch(`${API}/api/search?q=${encodeURIComponent(query)}`);
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "search failed");
-        render(data.results || [], query, data.total || (data.results || []).length);
+        const entries = await loadIndex();
+        const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+        const hits = [];
+        for (const entry of entries) {
+          const title = String(entry.title || "").toLowerCase();
+          const author = String(entry.author || "").toLowerCase();
+          const book = String(entry.book || "").toLowerCase();
+          const text = String(entry.text || "").toLowerCase();
+          let score = 0;
+          let ok = true;
+          for (const term of terms) {
+            if (title.includes(term)) score += 8;
+            else if (author.includes(term)) score += 5;
+            else if (book.includes(term)) score += 3;
+            else if (text.includes(term)) score += 1;
+            else { ok = false; break; }
+          }
+          if (!ok) continue;
+          hits.push({
+            score,
+            href: entry.href,
+            bookTitle: entry.book,
+            author: entry.author,
+            chapterTitle: entry.title,
+            snippet: makeSnippet(entry.text, terms),
+          });
+        }
+        hits.sort((a, b) => b.score - a.score || String(a.bookTitle).localeCompare(String(b.bookTitle)));
+        render(hits.slice(0, 80), query, hits.length);
       } catch (error) {
         results.replaceChildren();
         empty.hidden = true;

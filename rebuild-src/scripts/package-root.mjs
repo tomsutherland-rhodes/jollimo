@@ -27,7 +27,7 @@ if (existsSync(builtBook) && existsSync(installedBook)) {
     if (entry.isDirectory() && !wanted.has(entry.name)) rmSync(join(installedBook, entry.name), { recursive: true, force: true });
   }
 }
-for (const dir of ["book", "poets", "writers", "_astro"]) {
+for (const dir of ["book", "poets", "writers", "search", "_astro"]) {
   const from = join(dist, dir);
   if (!existsSync(from)) continue;
   cpSync(from, join(site, dir), { recursive: true, force: true });
