@@ -321,6 +321,10 @@
       "destination": "/api/claim-challenge"
     },
     {
+      "source": "/gloss-debate",
+      "destination": "/api/gloss-debate"
+    },
+    {
       "source": "/telemetry",
       "destination": "/api/telemetry"
     },

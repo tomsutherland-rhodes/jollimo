@@ -479,6 +479,7 @@
     const glossPopBody = glossPop?.querySelector("[data-gloss-body]");
     const glossPopScore = glossPop?.querySelector("[data-gloss-score]");
     const glossPopAuthor = glossPop?.querySelector("[data-gloss-author]");
+    const glossDebateLink = glossPop?.querySelector("[data-gloss-debate]");
     const glossLanguageButtons = [...document.querySelectorAll("[data-gloss-language]")];
     const glowBoard = document.getElementById("gloss-glow-board");
     const glowNote = document.getElementById("gloss-glow-note");
@@ -632,6 +633,7 @@
       glossPopBody.textContent = definition.body;
       glossPopScore.textContent = String(definition.score || 0) + " points";
       glossPopAuthor.textContent = definition.penName || "a reader";
+      if (glossDebateLink) glossDebateLink.href = "/gloss-debate?id=" + encodeURIComponent(definition.id);
       for (const button of glossPop.querySelectorAll("[data-gloss-vote]")) {
         button.classList.toggle("on", Number(button.dataset.glossVote) === Number(definition.myVote || 0));
       }

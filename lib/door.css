@@ -960,3 +960,7 @@ html[data-theme="dark"] .claim-map li { color: #b8aa92; border-bottom-color: #3b
 html[data-theme="dark"] .claim-map li strong { color: #f2e9d8; }
 html[data-theme="dark"] .claim-map li.status-super strong,
 html[data-theme="dark"] .claim-title { color: #d9b8eb; }
+
+.gloss-debate-page { max-width: 760px; }
+.gloss-debate-page .lede { font-size: 20px; line-height: 1.55; }
+.gloss-debate-list { display: grid; gap: 12px; margin: 18px 0 26px; }

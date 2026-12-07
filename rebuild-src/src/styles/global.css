@@ -2264,3 +2264,6 @@ html[data-theme="dark"] .gloss-capture-head strong { color: #d9b8eb; }
 .reader-claim-link:hover { color: var(--plum); border-color: var(--plum); }
 .selection-tool a { color: inherit; text-decoration: none; font-size: 10px; font-weight: 650; letter-spacing: .05em; text-transform: uppercase; padding: 7px 9px; }
 .selection-tool a:hover { color: var(--plum); }
+
+.gloss-debate-link { color: var(--plum); font: 650 9px/1.3 var(--sans, ui-sans-serif, system-ui, sans-serif); letter-spacing: .04em; text-decoration: none; padding: 7px 4px; white-space: nowrap; }
+.gloss-debate-link:hover { text-decoration: underline; }
