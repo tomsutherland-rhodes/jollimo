@@ -1,4 +1,5 @@
 import rawBooks from "../data/books.json";
+import arabyBook from "../data/araby-book.json";
 import rawNotes from "../data/notes.local.json";
 
 export type Line = string;
@@ -14,7 +15,8 @@ export type Note = {
 };
 export type Person = { penName: string; role: string };
 
-export const books = rawBooks as Book[];
+export const books = [...(rawBooks as Book[]), arabyBook as Book]
+  .sort((a, b) => a.section.localeCompare(b.section) || a.title.localeCompare(b.title));
 export const sections = ["Poetry", "Plays", "Prose"].filter((section) => books.some((book) => book.section === section));
 export const people = rawNotes.people as Record<string, Person>;
 export const notes = rawNotes.notes as Note[];

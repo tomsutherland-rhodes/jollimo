@@ -46,7 +46,7 @@ const words = (line) => line.split(/\s+/).filter(Boolean).map((word) => {
   return `<span class="word${noted.has(i) ? " noted" : ""}" data-i="${i}">${esc(word)}</span>`;
 });
 ---
-<Base title={`${unit.title} — ${book.title} — Jollimo local rebuild`}>
+<Base title={unit.title === book.title ? `${book.title} — Jollimo` : `${unit.title} — ${book.title} — Jollimo`}>
   <main class="reader-page" id="main" tabindex="-1">
     <Breadcrumbs items={crumbs} />
     <a class="skip-link skip-link-notes" href="#margin-notes">Skip to notes</a>
