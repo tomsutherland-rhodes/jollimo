@@ -34,7 +34,7 @@ jobs:
           JOLLIMO_BOOKS: ${{ github.workspace }}/rebuild-src/fixtures/books
         run: pnpm --dir rebuild-src exec node scripts/build-content.mjs
       - name: Build certified Araby surface
-        run: pnpm --dir rebuild-src arby
+        run: pnpm --dir rebuild-src araby
       - name: Build Astro reader
         run: pnpm --dir rebuild-src build
       - name: Accessibility smoke test

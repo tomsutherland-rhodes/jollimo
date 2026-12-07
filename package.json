@@ -9,7 +9,7 @@
     "@node-rs/argon2": "^2.0.2"
   },
   "scripts": {
-    "test": "node --test tests/auth.test.mjs tests/moderation.test.mjs",
+    "test": "node --test tests/auth.test.mjs tests/moderation.test.mjs tests/claims.test.mjs",
     "test:a11y": "node --test tests/accessibility.test.mjs"
   },
   "devDependencies": {
