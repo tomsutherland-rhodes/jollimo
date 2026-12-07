@@ -1,6 +1,11 @@
 {
   "redirects": [
     {
+      "source": "/araby/",
+      "destination": "/book/araby/1/",
+      "permanent": true
+    },
+    {
       "source": "/araby",
       "destination": "/book/araby/1/",
       "permanent": true
