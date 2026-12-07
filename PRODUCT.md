@@ -40,3 +40,22 @@ the person who matters. The teacher is the second reader, not the audience.
 
 A pupil reads a page without noticing the interface, marks one line because it did something to them, and can say what
 that thing was. A teacher opens the console and sees, in ten seconds, who is reading and what they are noticing.
+
+## Catalogue-first rule
+
+**Every new text goes into the reader catalogue by default.** The reader is the product. A standalone/static
+reading surface is never the delivery.
+
+Installation briefs that ask for "no accounts", "nothing recorded", "no notes", "static only" or a separate
+reading surface do not override this rule. Those constraints apply to an optional print/mirror copy; the reader
+entry is still built first.
+
+A text is not installed until it has:
+
+1. a Book + Unit in the reader catalogue;
+2. a working `/book/<slug>/<unit>/` page;
+3. a shelf card and a search result pointing at that page;
+4. notes, annotations, class field, ESL support and reading heartbeat;
+5. a verified text hash and retained edition/provenance.
+
+When instructions conflict, the reader wins. Report the conflict rather than shipping standalone-only.

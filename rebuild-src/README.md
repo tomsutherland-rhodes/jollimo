@@ -42,3 +42,13 @@ the legacy shell. Legacy pages remain reachable.
 `.github/workflows/health.yml` installs both workspaces, runs the Node test
 suite, syntax-checks server JavaScript, builds a one-book fixture through
 `build-content`, and runs `astro build`. The full corpus is not required for CI.
+
+## Catalogue-first rule
+
+Every new work enters the reader catalogue by default. The reader is the product: a standalone static page is
+never the delivery, even when an installation brief asks for "no accounts", "nothing recorded", "static" or a
+separate surface. Those constraints apply only to an optional mirror/print copy.
+
+A work is installed only when it has a Book + Unit, a `/book/<slug>/<unit>/` page, a shelf card, a search result,
+notes/annotations/class field/ESL, a verified text hash, and retained edition/provenance. If a brief conflicts,
+the reader wins.
