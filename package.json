@@ -10,6 +10,7 @@
   },
   "scripts": {
     "test": "node --test tests/auth.test.mjs tests/moderation.test.mjs tests/claims.test.mjs tests/routes.test.mjs",
+    "verify:claims-live": "node scripts/db-verify-claims.mjs",
     "test:a11y": "node --test tests/accessibility.test.mjs"
   },
   "devDependencies": {

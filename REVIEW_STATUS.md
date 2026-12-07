@@ -2,33 +2,18 @@
 
 **Review 1 on `cbfed12572`: BLOCK.**  
 **Review 2 on `f8e4404bf5`: BLOCK.**  
-**Review 3 on `e60d8ad03a`: BLOCK (B3 unproven, verdict reuse unordered).**  
-Current code: `5f07746510`; independent re-review still required.
+**Review 3 on `e60d8ad03a`: BLOCK.**  
+Current branch `shelf` contains the code fixes plus the reproducible DB verification script. Independent re-review is still required.
 
-## Second/third-review fixes
+## Fixes
 
-### B1 — forged verdict row
+- **B1:** `settleClaim()` reuses only teacher-authored, private verdict rows; existing lookup is ordered newest-first. A foreign forged row causes a new teacher-authored verdict. `scripts/repair-claim-verdicts.mjs` quarantines legacy foreign rows in dry-run by default.
+- **B2:** `createChallenge()` rejects `verdict === "confirmed"` and `"overturned"` before the status check.
+- **B3:** settlement is off `GET /claims`; settlement runs after a vote or teacher decision. An in-process lock and deterministic `events.id` with `resolution=ignore-duplicates` provide idempotency. Award insert failures are logged and return false instead of being swallowed.
 
-- `settleClaim()` reuses only a verdict row authored by the acting teacher with `shared === false`.
-- Existing verdict lookup is now ordered newest-first.
-- A foreign forged row causes a new teacher-authored verdict; the forged row remains but is ignored.
-- Added `scripts/repair-claim-verdicts.mjs`, dry-run by default, to quarantine legacy foreign rows.
+## Builder-run database evidence
 
-### B2 — confirmed claim challenge
-
-- `createChallenge()` rejects `verdict === "confirmed"` and `"overturned"` before the status check.
-- Vote-based `super` remains challengeable.
-
-### B3 — duplicate awards
-
-- Settlement was removed from `GET /claims`.
-- Settlement now runs after a claim vote or teacher decision.
-- In-process lock plus deterministic `events.id` (`(account, unit, claim, role)`) and `resolution=ignore-duplicates`.
-- Award insert failures are no longer swallowed; they log and return false.
-
-## Live disposable verification
-
-The reviewer's `db-verify.mjs` was run against this code with a unique test prefix and scoped cleanup.
+`scripts/db-verify-claims.mjs` is now included in the repository and review bundle. See `DB_VERIFY_EVIDENCE.md` for the full output.
 
 ```text
 19 assertions passed
@@ -36,22 +21,12 @@ The reviewer's `db-verify.mjs` was run against this code with a unique test pref
 CLEANUP_VERIFY accounts=0 sections=0 notes=0 errors=0
 ```
 
-Covered live:
-
-- cross-section vote and challenge refusal;
-- forged verdict ignored;
-- teacher verdict effective with forged row present;
-- closed-claim challenge refusal;
-- identical-anchor refusal;
-- valid different-anchor challenge;
-- no award at challenge filing;
-- five concurrent settlements producing exactly one `claim` award.
+This is builder-run evidence, not independent verification. The reviewer must rerun the included script against a scoped disposable section using separately supplied credentials.
 
 ## Still required
 
-- Independent third/fourth review of this commit.
+- Independent re-review of the current branch.
+- Reviewer-run disposable database replay with credentials.
 - Dry-run, then explicit approval, for the legacy verdict quarantine.
-- Explicit product decision: is the removed challenge filing-time +2 intentional?
-- No browser/real-person pass for the teacher claims page or pupil claim flow yet.
-
-Do not treat the builder's live run as the independent verdict.
+- Explicit product decision on removing the challenge filing-time +2.
+- Browser/real-person pass for the teacher claims page and pupil claim flow.
