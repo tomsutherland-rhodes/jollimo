@@ -60,7 +60,7 @@
 
   /* ---------- display and focus controls ---------- */
   const settingsKey = "jollimo.reader.settings.v1";
-  const defaults = { font: "serif", size: "19", line: "1.7", width: "720", focus: false, rate: "1" };
+  const defaults = { font: "serif", size: "19", line: "1.8", width: "720", focus: false, rate: "1" };
   const stored = { ...defaults, ...storage.get(settingsKey, {}) };
   let settings = stored;
 
