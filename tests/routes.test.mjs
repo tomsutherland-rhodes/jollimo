@@ -27,3 +27,9 @@ test("no route is rewritten twice", () => {
     seen.set(rewrite.source, rewrite.destination);
   }
 });
+
+test("the ordinary note route reserves claim tags", () => {
+  const source = readFileSync(join(root, "lib", "gateway.mjs"), "utf8");
+  assert.match(source, /isReservedClaimTag\(tag\)/);
+  assert.match(source, /isReservedClaimTag\(String\(existing\[0\]\.tag/);
+});

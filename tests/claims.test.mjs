@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PLOT_ELEMENTS, CRAFT_ELEMENTS, claimTag, isClaimTag, boostActive, createClaim } from "../lib/claims.mjs";
+import { PLOT_ELEMENTS, CRAFT_ELEMENTS, claimTag, isClaimTag, boostActive, createClaim, isReservedClaimTag, claimInSection, canChallengeStatus, samePassage } from "../lib/claims.mjs";
 
 test("claim elements cover plot and craft", () => {
   assert.equal(PLOT_ELEMENTS.length, 6);
@@ -39,4 +39,31 @@ test("claims reject a loose anchor before touching the class roster", async () =
   );
   assert.equal(result.ok, false);
   assert.match(result.error, /anchored|Choose a word/i);
+});
+
+test("reserved claim tags cannot be mistaken for ordinary notes", () => {
+  assert.equal(isReservedClaimTag("claim:section:climax"), true);
+  assert.equal(isReservedClaimTag("challenge:section:climax"), true);
+  assert.equal(isReservedClaimTag("claim-verdict:section:claim"), true);
+  assert.equal(isReservedClaimTag("observation"), false);
+  assert.equal(isReservedClaimTag("claim"), false);
+});
+
+test("votes and challenges require the target claim's section and unit", () => {
+  const claim = { tag: "claim:section-a:climax", unit: "araby::1::Araby" };
+  assert.equal(claimInSection(claim, "section-a", "araby::1::Araby"), true);
+  assert.equal(claimInSection(claim, "section-b", "araby::1::Araby"), false);
+  assert.equal(claimInSection(claim, "section-a", "frankenstein::1::Chapter I"), false);
+});
+
+test("closed claims cannot be challenged", () => {
+  assert.equal(canChallengeStatus("provisional"), true);
+  assert.equal(canChallengeStatus("super"), true);
+  assert.equal(canChallengeStatus("challenged"), true);
+  assert.equal(canChallengeStatus("overturned"), false);
+});
+
+test("identical anchors are not a different passage", () => {
+  assert.equal(samePassage({ from_word: 4, to_word: 8 }, { from_word: 4, to_word: 8 }), true);
+  assert.equal(samePassage({ from_word: 4, to_word: 8 }, { from_word: 5, to_word: 8 }), false);
 });
