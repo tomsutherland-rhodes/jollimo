@@ -130,6 +130,30 @@ try {
   });
   record("closed claim challenge refused (forged row present)", closedChallenge.ok === false, JSON.stringify(closedChallenge));
 
+  // Direct database idempotency: same deterministic id inserted twice must leave one row.
+  try {
+    const directId = claims.awardIdFor({ accountId: pB.id, unit: U, claimId: madeC.id, role: "verifier-direct" });
+    const directBody = {
+      id: directId,
+      kind: "claim-award",
+      account_id: pB.id,
+      unit: U,
+      meta: { claim: madeC.id, role: "verifier-direct", points: 1, boost: false },
+    };
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      await restCall("/events", {
+        method: "POST",
+        body: directBody,
+        prefer: "resolution=ignore-duplicates,return=minimal",
+      });
+    }
+    const directRows = await restCall(`/events?id=eq.${directId}&select=id,meta`);
+    record("deterministic id accepted and duplicate insert ignored", directRows.length === 1 && String(directRows[0].id) === String(directId),
+      `rows=${directRows.length} storedId=${directRows[0]?.id} expectedId=${directId}`);
+  } catch (error) {
+    record("deterministic id accepted and duplicate insert ignored", false, String(error?.stack || error));
+  }
+
   // Open claim in section A for anchor and award tests.
   const madeA = await claims.createClaim(pA, {
     sectionId: secA.id, book: "araby", chapter: "1", unit: U,
@@ -187,6 +211,7 @@ try {
     await cleanup("votes", () => restCall(`/votes?voter_id=in.(${inList(accounts)})`, { method: "DELETE", prefer: "return=minimal" }));
     await cleanup("notifications", () => restCall(`/notifications?account_id=in.(${inList(accounts)})`, { method: "DELETE", prefer: "return=minimal" }));
     await cleanup("events", () => restCall(`/events?account_id=in.(${inList(accounts)})`, { method: "DELETE", prefer: "return=minimal" }));
+    await cleanup("notes by account", () => restCall(`/notes?account_id=in.(${inList(accounts)})`, { method: "DELETE", prefer: "return=minimal" }));
   }
   if (noteIds.length) {
     await cleanup("notes", () => restCall(`/notes?id=in.(${inList(noteIds)})`, { method: "DELETE", prefer: "return=minimal" }));
@@ -195,6 +220,7 @@ try {
     await cleanup("memberships", () => restCall(`/section_memberships?account_id=in.(${inList(accounts)})`, { method: "DELETE", prefer: "return=minimal" }));
   }
   if (sections.length) {
+    await cleanup("memberships by section", () => restCall(`/section_memberships?section_id=in.(${inList(sections)})`, { method: "DELETE", prefer: "return=minimal" }));
     await cleanup("sections", () => restCall(`/sections?id=in.(${inList(sections)})`, { method: "DELETE", prefer: "return=minimal" }));
   }
   if (accounts.length) {
@@ -203,10 +229,14 @@ try {
 
   const leftoverAccounts = accounts.length ? await restCall(`/accounts?id=in.(${inList(accounts)})&select=id`).catch(() => []) : [];
   const leftoverSections = sections.length ? await restCall(`/sections?id=in.(${inList(sections)})&select=id`).catch(() => []) : [];
-  const leftoverNotes = noteIds.length ? await restCall(`/notes?id=in.(${inList(noteIds)})&select=id`).catch(() => []) : [];
-  console.log(`CLEANUP_VERIFY accounts=${leftoverAccounts.length} sections=${leftoverSections.length} notes=${leftoverNotes.length} errors=${failures.length}`);
+  const leftoverNotes = accounts.length ? await restCall(`/notes?account_id=in.(${inList(accounts)})&select=id`).catch(() => []) : [];
+  const leftoverEvents = accounts.length ? await restCall(`/events?account_id=in.(${inList(accounts)})&select=id`).catch(() => []) : [];
+  const leftoverVotes = accounts.length ? await restCall(`/votes?voter_id=in.(${inList(accounts)})&select=id`).catch(() => []) : [];
+  const leftoverNotifications = accounts.length ? await restCall(`/notifications?account_id=in.(${inList(accounts)})&select=id`).catch(() => []) : [];
+  const leftoverMemberships = accounts.length ? await restCall(`/section_memberships?account_id=in.(${inList(accounts)})&select=id`).catch(() => []) : [];
+  console.log(`CLEANUP_VERIFY accounts=${leftoverAccounts.length} sections=${leftoverSections.length} notes=${leftoverNotes.length} events=${leftoverEvents.length} votes=${leftoverVotes.length} notifications=${leftoverNotifications.length} memberships=${leftoverMemberships.length} errors=${failures.length}`);
   console.log(`PREFIX ${prefix}`);
   const failed = results.filter((r) => !r.pass);
   console.log(`SUMMARY total=${results.length} passed=${results.length - failed.length} failed=${failed.length}`);
-  if (failed.length || failures.length || leftoverAccounts.length || leftoverSections.length || leftoverNotes.length) process.exitCode = 1;
+  if (failed.length || failures.length || leftoverAccounts.length || leftoverSections.length || leftoverNotes.length || leftoverEvents.length || leftoverVotes.length || leftoverNotifications.length || leftoverMemberships.length) process.exitCode = 1;
 }
