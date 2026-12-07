@@ -1324,6 +1324,8 @@ html[data-theme="dark"] .checkpoint-final-judgment { background: rgba(138,98,38,
 .console-primary-actions { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 16px; }
 .console-primary-actions .console-action { text-decoration: none; }
 .console-grid-cockpit { grid-template-columns: minmax(0, 1fr); }
+.console-grid-split { grid-template-columns: minmax(0, 1fr) 304px; }
+@media (max-width: 900px) { .console-grid-split { grid-template-columns: minmax(0, 1fr); } }
 .console-review { margin: 0 0 18px; padding: 17px 19px; border: 1px solid rgba(20,18,14,.14); border-radius: 6px; background: color-mix(in srgb, var(--paper-2, #faf5ea) 88%, white); }
 .console-review-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 12px; }
 .console-review-head .k { margin-bottom: 4px; }
