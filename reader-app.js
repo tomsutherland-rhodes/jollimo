@@ -245,6 +245,8 @@
           to: selectionAnchor.to,
           quote: selectionAnchor.text,
         });
+        const challengeId = new URLSearchParams(location.search).get("challenge");
+        if (challengeId) params.set("challenge", challengeId);
         selectionClaim.href = "/claims?" + params.toString();
       }
       selectionTool.hidden = false;
