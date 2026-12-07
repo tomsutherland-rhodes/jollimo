@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { PLOT_ELEMENTS, CRAFT_ELEMENTS, claimTag, isClaimTag, boostActive, createClaim, isReservedClaimTag, claimInSection, canChallengeStatus, samePassage, awardIdFor } from "../lib/claims.mjs";
+import { isCheckpointTag, saveCheckpoint } from "../lib/checkpoints.mjs";
 
 test("claim elements cover plot and craft", () => {
   assert.equal(PLOT_ELEMENTS.length, 6);
@@ -73,4 +74,12 @@ test("award identity is deterministic and role-specific", () => {
   assert.equal(awardIdFor({ ...base, role: "claim" }), awardIdFor({ ...base, role: "claim" }));
   assert.notEqual(awardIdFor({ ...base, role: "claim" }), awardIdFor({ ...base, role: "upheld" }));
   assert.notEqual(awardIdFor({ ...base, role: "claim" }), awardIdFor({ ...base, accountId: "b", role: "claim" }));
+});
+
+test("checkpoint tags are reserved and checkpoint save rejects empty input", async () => {
+  assert.equal(isCheckpointTag("checkpoint:jollimo.checkpoint.araby.1.4"), true);
+  assert.equal(isCheckpointTag("checkpoint-judgment:abc"), true);
+  assert.equal(isCheckpointTag("observation"), false);
+  const result = await saveCheckpoint({ id: "reader", role: "pupil" }, { book: "araby", chapter: "1", unit: "araby::1::Araby", key: "", prompt: "", body: "" });
+  assert.equal(result.ok, false);
 });

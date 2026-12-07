@@ -329,6 +329,18 @@
       "destination": "/api/gloss-debate"
     },
     {
+      "source": "/checkpoint-save",
+      "destination": "/api/checkpoint-save"
+    },
+    {
+      "source": "/checkpoint-judgment",
+      "destination": "/api/checkpoint-judgment"
+    },
+    {
+      "source": "/console/checkpoints",
+      "destination": "/api/console-checkpoints"
+    },
+    {
       "source": "/telemetry",
       "destination": "/api/telemetry"
     },

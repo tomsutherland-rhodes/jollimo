@@ -280,14 +280,42 @@
       section.className = "reading-checkpoint";
       section.dataset.checkpoint = key;
       const prompt = prompts[index % prompts.length];
-      section.innerHTML = `<p class="eyebrow">checkpoint</p><p class="reader-checkpoint-prompt">${prompt}</p><textarea rows="2" maxlength="400" placeholder="A few words are enough." aria-label="${prompt}"></textarea><div><button type="button" data-checkpoint-save>Save on this device</button><span data-checkpoint-status></span></div>`;
+      section.innerHTML = `<p class="eyebrow">checkpoint</p><p class="reader-checkpoint-prompt">${prompt}</p><textarea rows="2" maxlength="400" placeholder="A few words are enough." aria-label="${prompt}"></textarea><div><button type="button" data-checkpoint-save>Save checkpoint</button><span data-checkpoint-status></span></div>`;
       const textarea = section.querySelector("textarea");
       textarea.value = storage.get(key, "");
       const status = section.querySelector("[data-checkpoint-status]");
-      section.querySelector("[data-checkpoint-save]").addEventListener("click", () => {
+      const saveButton = section.querySelector("[data-checkpoint-save]");
+      saveButton.addEventListener("click", async () => {
+        const body = textarea.value.trim();
         storage.set(key, textarea.value);
-        status.textContent = "Saved on this device.";
-        setTimeout(() => { status.textContent = ""; }, 2200);
+        if (!body) { status.textContent = "Write a few words first."; return; }
+        saveButton.disabled = true;
+        status.textContent = "Saving…";
+        try {
+          const response = await fetch("/checkpoint-save", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({
+              book: data.book,
+              chapter: data.chapter,
+              unit: [data.book, data.chapter, data.unit].join("::"),
+              key,
+              prompt,
+              body,
+            }),
+          });
+          const result = await response.json().catch(() => ({}));
+          if (response.ok && result.ok) {
+            status.textContent = "Saved for teacher review.";
+          } else {
+            status.textContent = response.status === 401 ? "Saved on this device. Sign in to share." : (result.error || "Saved on this device.");
+          }
+        } catch {
+          status.textContent = "Saved on this device. Connection unavailable.";
+        } finally {
+          saveButton.disabled = false;
+        }
       });
       blocks[i].after(section);
       index += 1;

@@ -1264,3 +1264,38 @@ html[data-theme="dark"] .attention-band.under-read { border-color: #a78bfa; box-
 html[data-theme="dark"] .attention-band.under-read b, html[data-theme="dark"] .attention-band.under-read i { color: #c4b5fd; }
 @media (max-width: 680px) { .attention-bands { gap: 2px; } .attention-band { min-height: 36px; } .attention-band i { font-size: 12px; } }
 
+/* CHECKPOINT REVIEW — AI drafts, teacher decides. */
+.checkpoint-review-page { max-width: 940px; margin: 0 auto; padding: 48px 28px 110px; }
+.checkpoint-review-head { max-width: 760px; margin-bottom: 30px; }
+.checkpoint-review-head h1 { margin: 4px 0 9px; font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: clamp(36px, 5vw, 58px); font-weight: 400; letter-spacing: -.035em; line-height: 1; }
+.checkpoint-review-head .lede { max-width: 660px; }
+.checkpoint-review-card { margin: 0 0 22px; padding: 20px 22px; border: 1px solid rgba(20,18,14,.15); border-left: 3px solid var(--brass); border-radius: 5px; background: color-mix(in srgb, var(--paper-2, #faf5ea) 94%, white); }
+.checkpoint-review-meta { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 11px; color: var(--muted); font: 9px/1.3 ui-sans-serif, system-ui, sans-serif; letter-spacing: .07em; text-transform: uppercase; }
+.checkpoint-review-question { margin: 0 0 7px; color: var(--muted); font: 15px/1.4 "Iowan Old Style", Georgia, serif; }
+.checkpoint-review-answer { margin: 0 0 14px; padding: 11px 13px; border-left: 2px solid rgba(20,18,14,.2); color: var(--ink); font: 18px/1.55 "Iowan Old Style", Palatino, Georgia, serif; }
+.checkpoint-ai-draft { margin: 12px 0; padding: 12px 14px; border: 1px dashed rgba(109,40,168,.42); border-radius: 4px; background: rgba(109,40,168,.045); }
+.checkpoint-ai-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; margin-bottom: 7px; }
+.checkpoint-ai-head .k { margin: 0; color: #6d28a8; }
+.checkpoint-ai-head span { color: var(--muted); font: 8px/1.3 ui-sans-serif, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.checkpoint-ai-draft blockquote { margin: 7px 0; padding: 4px 0 4px 10px; border-left: 2px solid rgba(109,40,168,.35); color: var(--muted); font: 14px/1.45 "Iowan Old Style", Georgia, serif; }
+.checkpoint-ai-draft p { margin: 6px 0; }
+.checkpoint-no-draft { color: var(--muted); font: 13px/1.45 "Iowan Old Style", Georgia, serif; font-style: italic; }
+.checkpoint-final-judgment { margin: 12px 0; padding: 10px 12px; border-left: 2px solid var(--brass); background: rgba(138,98,38,.06); }
+.checkpoint-final-judgment p:last-child { margin: 3px 0 0; font: 15px/1.5 "Iowan Old Style", Georgia, serif; }
+.checkpoint-judgment-form { margin-top: 15px; padding-top: 13px; border-top: 1px solid rgba(20,18,14,.12); }
+.checkpoint-judgment-form label { display: block; margin-bottom: 8px; color: var(--muted); font: 9px/1.3 ui-sans-serif, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.checkpoint-judgment-form textarea { display: block; width: 100%; min-height: 78px; margin-top: 5px; padding: 9px 10px; border: 1px solid rgba(20,18,14,.18); border-radius: 3px; background: var(--paper); color: var(--ink); font: 15px/1.5 "Iowan Old Style", Georgia, serif; resize: vertical; text-transform: none; letter-spacing: 0; }
+.checkpoint-judgment-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+.checkpoint-judgment-actions .act, .checkpoint-judgment-actions .ghost { padding: 7px 10px; font-size: 8px; }
+.checkpoint-empty { padding: 32px 24px; border: 1px dashed var(--rule); border-radius: 5px; }
+.checkpoint-empty h2 { margin: 0 0 5px; font-family: "Iowan Old Style", Georgia, serif; font-size: 28px; font-weight: 400; }
+@media (max-width: 700px) {
+  .checkpoint-review-page { padding: 32px 18px 90px; }
+  .checkpoint-review-card { padding: 16px 15px; }
+  .checkpoint-ai-head { flex-direction: column; gap: 3px; }
+  .checkpoint-review-answer { font-size: 17px; }
+}
+html[data-theme="dark"] .checkpoint-review-card { background: rgba(33,28,22,.75); border-color: #4d4230; border-left-color: #a78bfa; }
+html[data-theme="dark"] .checkpoint-ai-draft { background: rgba(167,139,250,.08); border-color: rgba(167,139,250,.35); }
+html[data-theme="dark"] .checkpoint-ai-head .k { color: #c4b5fd; }
+html[data-theme="dark"] .checkpoint-final-judgment { background: rgba(138,98,38,.12); }
