@@ -8,7 +8,7 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const rewrites = JSON.parse(readFileSync(join(root, "vercel.json"), "utf8")).rewrites || [];
 
 test("every claim route has an explicit API entrypoint", () => {
-  const required = ["/claims", "/claim-element", "/claim-vote", "/claim-challenge", "/claim-settle", "/checkpoint-save", "/checkpoint-judgment", "/console/checkpoints"];
+  const required = ["/claims", "/claim-element", "/claim-vote", "/claim-challenge", "/claim-settle", "/checkpoint-save", "/checkpoint-judgment", "/console/checkpoints", "/console/reports"];
   for (const source of required) {
     const rewrite = rewrites.find((row) => row.source === source);
     assert.ok(rewrite, `missing rewrite for ${source}`);

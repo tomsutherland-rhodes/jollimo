@@ -341,6 +341,10 @@
       "destination": "/api/console-checkpoints"
     },
     {
+      "source": "/console/reports",
+      "destination": "/api/console-reports"
+    },
+    {
       "source": "/telemetry",
       "destination": "/api/telemetry"
     },

@@ -1299,3 +1299,63 @@ html[data-theme="dark"] .checkpoint-review-card { background: rgba(33,28,22,.75)
 html[data-theme="dark"] .checkpoint-ai-draft { background: rgba(167,139,250,.08); border-color: rgba(167,139,250,.35); }
 html[data-theme="dark"] .checkpoint-ai-head .k { color: #c4b5fd; }
 html[data-theme="dark"] .checkpoint-final-judgment { background: rgba(138,98,38,.12); }
+
+/* THE COCKPIT — five doors, one queue, three actions. */
+.console-cockpit {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 22px 0 10px;
+  padding: 5px 5px 5px 12px;
+  border: 1px solid rgba(20,18,14,.14);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--paper-2, #faf5ea) 90%, white);
+}
+.console-cockpit-class { margin-right: auto; color: var(--muted); font: 650 9px/1.3 ui-sans-serif, system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.console-cockpit > a, .console-manage > summary { padding: 7px 10px; border-radius: 3px; color: var(--ink-soft); font: 650 9px/1.2 ui-sans-serif, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
+.console-cockpit > a:hover, .console-manage > summary:hover { background: rgba(138,98,38,.08); color: var(--ink); }
+.console-cockpit > a.on { background: var(--ink); color: var(--paper); }
+.console-manage { position: relative; }
+.console-manage > summary { list-style: none; color: var(--muted); }
+.console-manage > summary::-webkit-details-marker { display: none; }
+.console-manage-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; width: 266px; padding: 12px; border: 1px solid var(--rule-strong); border-radius: 4px; background: var(--paper-card); box-shadow: 0 14px 30px rgba(20,18,14,.16); }
+.console-manage-menu .console-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.console-primary-actions { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 16px; }
+.console-primary-actions .console-action { text-decoration: none; }
+.console-review { margin: 0 0 18px; padding: 17px 19px; border: 1px solid rgba(20,18,14,.14); border-radius: 6px; background: color-mix(in srgb, var(--paper-2, #faf5ea) 88%, white); }
+.console-review-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 12px; }
+.console-review-head .k { margin-bottom: 4px; }
+.console-review-head h2 { margin: 0; font-family: "Iowan Old Style", Georgia, serif; font-size: 27px; font-weight: 400; letter-spacing: -.02em; }
+.console-review-total { color: var(--brass); font: 400 30px/1 "Iowan Old Style", Georgia, serif; }
+.console-review-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.console-review-card { display: grid; gap: 3px; padding: 11px 12px; border: 1px solid rgba(20,18,14,.12); border-radius: 4px; background: rgba(255,253,248,.45); color: var(--ink); text-decoration: none; }
+.console-review-card:hover { border-color: var(--brass); background: rgba(138,98,38,.06); }
+.console-review-card strong { color: #4c1d95; font: 400 28px/1 "Iowan Old Style", Georgia, serif; }
+.console-review-card span { color: var(--ink); font: 650 9px/1.3 ui-sans-serif, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.console-review-card small { color: var(--muted); font: 11px/1.35 "Iowan Old Style", Georgia, serif; }
+.console-report-page { max-width: 1040px; margin: 0 auto; padding: 52px 28px 110px; }
+.console-report-head { max-width: 720px; margin-bottom: 28px; }
+.console-report-head h1 { margin: 4px 0 9px; font-family: "Iowan Old Style", Georgia, serif; font-size: clamp(38px, 5vw, 58px); font-weight: 400; line-height: 1; letter-spacing: -.035em; }
+.console-report-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
+.console-report-card { padding: 19px 18px; border: 1px solid rgba(20,18,14,.15); border-radius: 5px; background: rgba(255,253,248,.5); color: var(--ink); text-decoration: none; }
+.console-report-card:hover { border-color: var(--brass); }
+.console-report-card h2 { margin: 3px 0 7px; font-family: "Iowan Old Style", Georgia, serif; font-size: 25px; font-weight: 400; }
+.console-report-card p { color: var(--muted); font-size: 13px; line-height: 1.45; }
+.console-report-card span { color: var(--brass); font: 650 9px/1.2 ui-sans-serif, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+@media (max-width: 760px) {
+  .console-cockpit { gap: 1px; padding-left: 8px; }
+  .console-cockpit-class { width: 100%; padding: 4px 4px 7px; }
+  .console-cockpit > a, .console-manage > summary { padding: 7px 8px; font-size: 8px; }
+  .console-review-grid, .console-report-grid { grid-template-columns: 1fr; }
+  .console-review { padding: 14px; }
+  .console-report-page { padding: 32px 18px 90px; }
+}
+html[data-theme="dark"] .console-cockpit,
+html[data-theme="dark"] .console-review,
+html[data-theme="dark"] .console-report-card { background: rgba(33,28,22,.75); border-color: #4d4230; }
+html[data-theme="dark"] .console-cockpit > a { color: #d8cbb8; }
+html[data-theme="dark"] .console-cockpit > a.on { background: #e8dccb; color: #1b1916; }
+html[data-theme="dark"] .console-manage-menu { background: #211c16; border-color: #4d4230; }
+html[data-theme="dark"] .console-review-card { background: rgba(255,255,255,.025); border-color: #4d4230; }
+html[data-theme="dark"] .console-review-card strong { color: #c4b5fd; }
