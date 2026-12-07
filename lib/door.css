@@ -866,3 +866,39 @@ nav.filter .pill.on { background: #14120e; border-color: #14120e; color: #fdfaf2
 @media (max-width: 680px) {
   .profile-side { grid-template-columns: 1fr; }
 }
+
+/* searchable set-reading picker */
+.homework-picker { position: relative; margin: 0 0 16px; }
+.homework-picker .door-field { margin-bottom: 0; }
+.homework-picker input[type="search"] { width: 100%; }
+.homework-results {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 280px;
+  overflow: auto;
+  padding: 5px;
+  border: 1px solid rgba(20,18,14,.2);
+  border-radius: 5px;
+  background: #fffdf8;
+  box-shadow: 0 14px 30px rgba(20,18,14,.16);
+}
+.homework-result {
+  display: block;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #211b16;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+.homework-result:hover,
+.homework-result[aria-selected="true"] { background: rgba(76,29,149,.08); }
+.homework-result strong { display: block; font-size: 14px; font-weight: 600; line-height: 1.3; }
+.homework-result span { display: block; margin-top: 2px; color: #736a5e; font-size: 11px; line-height: 1.35; }
+.homework-pick-status { min-height: 16px; margin: 5px 0 0; color: #736a5e; font-size: 11px; line-height: 1.35; }

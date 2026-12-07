@@ -1215,3 +1215,10 @@ html[data-theme="dark"] .reader-mention {
   color: #d9b8eb;
   background: color-mix(in srgb, #c9a7e4 14%, transparent);
 }
+
+html[data-theme="dark"] .homework-results { background: #211c16; border-color: #4d4230; box-shadow: 0 14px 30px rgba(0,0,0,.4); }
+html[data-theme="dark"] .homework-result { color: #f2e9d8; }
+html[data-theme="dark"] .homework-result span { color: #b8aa92; }
+html[data-theme="dark"] .homework-result:hover,
+html[data-theme="dark"] .homework-result[aria-selected="true"] { background: rgba(201,167,228,.12); }
+html[data-theme="dark"] .homework-pick-status { color: #b8aa92; }
