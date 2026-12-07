@@ -1,0 +1,32 @@
+{
+  "_about": "The branding block. Internal alignment only: this file is the single place the prohibited strings are written down, so that no shipped artefact has to spell them. The canon build reads this file and refuses to publish any artefact that matches it.",
+  "prohibited_in_shipped_artefacts": [
+    "AP Lit",
+    "AP Literature",
+    "Advanced Placement",
+    "AP English",
+    "AP(R)",
+    "AP"
+  ],
+  "scope": [
+    "every published page",
+    "every shelf label and poet page title",
+    "every handout",
+    "every PDF",
+    "every public document",
+    "every container, metadata field, filename and alt text a reader can see"
+  ],
+  "allowed": [
+    "internal alignment in the register (skill codes, provenance, this block)",
+    "internal build filenames such as ap-lit-register.json",
+    "the room's own board",
+    "this file"
+  ],
+  "reader_facing_rule": "The reader sees poetry, poets, periods and a reading shelf. Alignment is invisible.",
+  "gate": {
+    "when": "before any publish",
+    "how": "scan the artefact's rendered text and metadata for every string above, case-insensitive, word-boundary aware",
+    "on_hit": "refuse the publish and name the file and the matched string",
+    "evidence": "report the count of matches for the whole published set, expecting zero"
+  }
+}
