@@ -105,6 +105,8 @@ const words = (line) => line.split(/\s+/).filter(Boolean).map((word) => {
               type="button"
               class="teacher-prompt-open"
               data-thread={teacherPrompt.id}
+              data-from={teacherPrompt.from_word}
+              data-to={teacherPrompt.to_word}
               data-quote={teacherPrompt.quote}
               data-body={teacherPrompt.body}
               data-author="teacher"
@@ -121,6 +123,8 @@ const words = (line) => line.split(/\s+/).filter(Boolean).map((word) => {
             role="button"
             tabindex="0"
             data-thread={note.id}
+            data-from={note.from_word}
+            data-to={note.to_word}
             data-quote={note.quote}
             data-body={note.body}
             data-author={role(note) === "teacher" ? "teacher" : author(note)}
@@ -143,6 +147,8 @@ const words = (line) => line.split(/\s+/).filter(Boolean).map((word) => {
                 role="button"
                 tabindex="0"
                 data-thread={note.id}
+                data-from={note.from_word}
+                data-to={note.to_word}
                 data-quote={note.quote}
                 data-body={note.body}
                 data-author={role(note) === "teacher" ? "teacher" : author(note)}
@@ -315,6 +321,6 @@ const words = (line) => line.split(/\s+/).filter(Boolean).map((word) => {
     </form>
   </dialog>
 
-  <script src="/reader-app.js?v=debate1" defer></script>
-  <script src="/reader-live.js?v=debate1" defer></script>
+  <script src="/reader-app.js?v=anchor2" defer></script>
+  <script src="/reader-live.js?v=anchor2" defer></script>
 </Base>

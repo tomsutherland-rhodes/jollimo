@@ -275,6 +275,84 @@
       window.addEventListener("resize", hideSelectionTool);
     }
 
+    // A single red thread from the clicked margin note back to its word range.
+    {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "anchor-line");
+      svg.setAttribute("aria-hidden", "true");
+      document.body.appendChild(svg);
+      let active = null;
+
+      const clear = () => {
+        svg.replaceChildren();
+        if (active) active.classList.remove("anchor-active");
+        active = null;
+      };
+
+      const anchorWords = (card) => {
+        const words = [...document.querySelectorAll(".reading-body .word")];
+        if (!words.length) return [];
+        const hasFrom = card.dataset.from !== undefined;
+        let from = hasFrom ? Number(card.dataset.from) : -1;
+        let to = Number(card.dataset.to || from);
+        if (!Number.isFinite(from) || from < 0 || !words[from]) {
+          const quote = String(card.dataset.quote || "").trim().toLowerCase();
+          if (!quote) return [];
+          const index = words.findIndex((word) => quote.includes(String(word.textContent || "").trim().toLowerCase()) && String(word.textContent || "").trim());
+          if (index < 0) return [];
+          from = index;
+          to = index;
+          const quoteWords = quote.split(/\s+/).filter(Boolean);
+          let cursor = index;
+          for (const token of quoteWords.slice(1)) {
+            const next = words[cursor + 1];
+            if (!next || !String(next.textContent || "").toLowerCase().includes(token.replace(/[^a-z0-9'-]/g, ""))) break;
+            cursor += 1;
+          }
+          to = cursor;
+        }
+        return [words[from], words[Math.max(from, Math.min(to, words.length - 1))]];
+      };
+
+      const draw = (card) => {
+        const range = anchorWords(card);
+        if (!range.length) return;
+        const cardRect = card.getBoundingClientRect();
+        const start = range[0].getBoundingClientRect();
+        const end = range[range.length - 1].getBoundingClientRect();
+        if (cardRect.bottom < 0 || cardRect.top > innerHeight || start.bottom < 0 || start.top > innerHeight || end.bottom < 0 || end.top > innerHeight) return;
+        svg.setAttribute("viewBox", `0 0 ${innerWidth} ${innerHeight}`);
+        svg.setAttribute("width", String(innerWidth));
+        svg.setAttribute("height", String(innerHeight));
+        const sx = cardRect.left - 3;
+        const sy = cardRect.top + Math.min(30, cardRect.height / 2);
+        const ex = Math.min(innerWidth - 8, end.right + 5);
+        const ey = end.top + end.height / 2;
+        const bend = Math.max(34, Math.abs(sx - ex) * 0.42);
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", `M ${sx} ${sy} C ${sx - bend} ${sy}, ${ex + bend} ${ey}, ${ex} ${ey}`);
+        const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        dot.setAttribute("cx", String(ex));
+        dot.setAttribute("cy", String(ey));
+        dot.setAttribute("r", "3.2");
+        svg.replaceChildren(path, dot);
+        if (active) active.classList.remove("anchor-active");
+        active = card;
+        active.classList.add("anchor-active");
+      };
+
+      document.addEventListener("click", (event) => {
+        const card = event.target.closest?.(".margin-notes [data-thread]");
+        if (!card) { clear(); return; }
+        if (event.target.closest("button, a, input, textarea, select, summary")) return;
+        if (card === active) { clear(); return; }
+        draw(card);
+      }, true);
+      window.addEventListener("scroll", clear, true);
+      window.addEventListener("resize", clear);
+      document.addEventListener("keydown", (event) => { if (event.key === "Escape") clear(); });
+    }
+
     if (form) {
       if ((document.body.classList.contains("preview") || document.body.classList.contains("app-live"))) {
         for (const word of document.querySelectorAll(".reading-body .word")) {
@@ -371,6 +449,8 @@
           card.className = "note-card local note-open";
           if (data.note?.id) {
             card.dataset.thread = data.note.id;
+            card.dataset.from = String(data.note.from_word ?? 0);
+            card.dataset.to = String(data.note.to_word ?? data.note.from_word ?? 0);
             card.dataset.body = body;
             card.dataset.quote = data.note.quote || "";
             card.dataset.author = "local tester";
