@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
 const CONTENT = resolve(ROOT, "content", "araby");
-const OUT = process.env.ARABY_OUT || resolve(ROOT, "..", "araby");
+const OUT = process.env.ARABY_OUT || null;
 const EXPECTED = "1dc1dc81c97cfeadf215537f7a51f8002bb985824007c9424ae3b09075e42327";
 const EXPECTED_UNITS = 37;
 const EXPECTED_WORDS = 2329;
@@ -224,6 +224,12 @@ for (const { string, regex } of patterns) {
 }
 if (brandingHits > 0) throw new Error(`branding gate failed with ${brandingHits} hit(s)`);
 if (/<script\b|<form\b/i.test(page)) throw new Error("Araby surface must remain script-free and form-free");
+
+if (!OUT) {
+  console.log("Araby verified. Standalone output is retired; the reader is /book/araby/1/.");
+  console.log("Set ARABY_OUT only when an explicit optional print/mirror copy is wanted.");
+  process.exit(0);
+}
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });

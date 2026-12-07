@@ -1,6 +1,16 @@
 {
   "redirects": [
     {
+      "source": "/araby",
+      "destination": "/book/araby/1/",
+      "permanent": true
+    },
+    {
+      "source": "/araby/:path*",
+      "destination": "/book/araby/1/",
+      "permanent": true
+    },
+    {
       "source": "/book/poem-andrew-marvell-to-his-coy-mistress/",
       "destination": "/book/to-his-coy-mistress/",
       "permanent": true
