@@ -5,9 +5,12 @@ import { bookHref, booksBySection, coverTheme, groupsBySection, shelfGroups } fr
 
 const poetryGroups = groupsBySection("Poetry");
 const nonPoetryBooks = books.filter((book) => book.section !== "Poetry");
-const shelfCardCount = poetryGroups.length + nonPoetryBooks.length;
-const totalUnits = books.reduce((sum, book) => sum + book.units.length, 0);
-const totalAuthors = shelfGroups.length;
+const specialWorks = 1;
+const specialUnits = 37;
+const shelfCardCount = poetryGroups.length + nonPoetryBooks.length + specialWorks;
+const totalUnits = books.reduce((sum, book) => sum + book.units.length, 0) + specialUnits;
+const totalAuthors = shelfGroups.length + 1;
+const arabyCover = palette("araby");
 const appRoot = import.meta.env.PUBLIC_APP_ROOT === "true";
 ---
 <Base title={appRoot ? "Jollimo — free public-domain reading" : "Jollimo — local rebuild"}>
@@ -22,7 +25,7 @@ const appRoot = import.meta.env.PUBLIC_APP_ROOT === "true";
 
     <div class="shelf-stats" aria-label="Shelf totals">
       <span class="shelf-stat"><strong>{totalAuthors}</strong> authors</span>
-      <span class="shelf-stat"><strong>{books.length}</strong> works</span>
+      <span class="shelf-stat"><strong>{books.length + specialWorks}</strong> works</span>
       <span class="shelf-stat"><strong>{totalUnits}</strong> reading units</span>
       <span class="shelf-stat"><strong>{sections.length}</strong> rooms</span>
     </div>
@@ -34,7 +37,7 @@ const appRoot = import.meta.env.PUBLIC_APP_ROOT === "true";
 
     {sections.map((section) => (
       <section class="shelf-section" data-section={section}>
-        <div class="section-head"><h2>{section} · {section === "Poetry" ? `${poetryGroups.length} poets` : `${booksBySection(section).length} books`}</h2></div>
+        <div class="section-head"><h2>{section} · {section === "Poetry" ? `${poetryGroups.length} poets` : `${booksBySection(section).length + (section === "Prose" ? specialWorks : 0)} books`}</h2></div>
         <div class="shelf-grid">
           {section === "Poetry" ? poetryGroups.map((group) => {
             const cover = palette(group.slug);
@@ -73,6 +76,19 @@ const appRoot = import.meta.env.PUBLIC_APP_ROOT === "true";
               </a>
             );
           })}
+          {section === "Prose" ? (
+            <a class="book-card" href="/araby/" aria-label="Araby — James Joyce" data-search="araby james joyce 1914 short story dubliners">
+              <span class="cover genre-prose motif-2" style={`--cover-a:${arabyCover.a};--cover-b:${arabyCover.b};--cover-ink:${arabyCover.ink}`}>
+                <span class="cover-plate" aria-hidden="true"></span>
+                <span class="cover-kicker">Prose · 1914</span>
+                <span class="cover-title">Araby</span>
+                <span class="cover-rule"></span>
+                <span class="cover-author">James Joyce</span>
+                <span class="cover-mark">J</span>
+                <span class="cover-foot">short story</span>
+              </span>
+            </a>
+          ) : null}
         </div>
       </section>
     ))} </main>
