@@ -11,6 +11,11 @@
       "permanent": true
     },
     {
+      "source": "/araby/p:path*",
+      "destination": "/book/araby/1/",
+      "permanent": true
+    },
+    {
       "source": "/araby/:path*",
       "destination": "/book/araby/1/",
       "permanent": true
