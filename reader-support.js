@@ -295,15 +295,15 @@
           const response = await fetch("/checkpoint-save", {
             method: "POST",
             credentials: "same-origin",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({
+            headers: { "content-type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams({
               book: data.book,
               chapter: data.chapter,
               unit: [data.book, data.chapter, data.unit].join("::"),
               key,
               prompt,
               body,
-            }),
+            }).toString(),
           });
           const result = await response.json().catch(() => ({}));
           if (response.ok && result.ok) {
