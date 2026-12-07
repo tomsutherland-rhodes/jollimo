@@ -1,11 +1,11 @@
 // Build the standalone "Araby" reading surface.
 //
-// The certified JSON is the authority. The build normalises each of the 37
-// units with the room's canonical hash recipe, refuses to write anything if the
-// aggregate hash, unit count or word count is wrong, then runs the branding gate
-// over every generated page and the stylesheet.
+// One continuous page. The certified JSON is the authority. The build normalises
+// all 37 units with the room's canonical hash recipe, refuses to write anything
+// if the aggregate hash, unit count or word count is wrong, then runs the
+// branding gate over the page and stylesheet.
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -81,80 +81,63 @@ const layerTwo = {
   ],
 };
 
-const pageShell = ({ title, body }) => `<!doctype html>
+const promptBlock = (name, number) => {
+  const prompts = layerTwo[name] || [];
+  if (!prompts.length) return "";
+  return `<section class="prompts" aria-label="Questions after paragraph ${number}">
+<p class="eyebrow">After paragraph ${number}</p>
+<h2>Close reading</h2>
+<ol>${prompts.map((prompt) => `<li>${escapeHtml(prompt)}</li>`).join("")}</ol>
+</section>`;
+};
+
+const story = units.map((unit, index) => {
+  const number = String(index + 1).padStart(2, "0");
+  const firstRead = nameIsLast(unit.name);
+  return `<div class="reading-block" id="${unit.name}">
+<p class="story-paragraph"><span class="para-number" aria-hidden="true">${number}</span>${emphasis(unit.text)}</p>
+${promptBlock(unit.name, index + 1)}
+${firstRead ? `<section class="prompts after-story" aria-label="Questions after the story">
+<p class="eyebrow">After the last paragraph</p>
+<h2>First read</h2>
+<ol>${layerOne.map((prompt) => `<li>${escapeHtml(prompt)}</li>`).join("")}</ol>
+</section>` : ""}
+</div>`;
+}).join("\n");
+
+function nameIsLast(name) {
+  return name === units[units.length - 1].name;
+}
+
+const page = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(title)}</title>
+<title>Araby — James Joyce</title>
+<meta name="description" content="James Joyce, Araby. Dubliners, 1914. Public domain.">
 <link rel="stylesheet" href="/araby/araby.css">
 </head>
 <body>
-<a class="skip" href="#main">Skip to the text</a>
-<main id="main" class="surface">
-${body}
+<a class="skip" href="#story">Skip to the story</a>
+<main class="surface">
+<header class="surface-head">
+<p class="eyebrow">James Joyce</p>
+<h1>Araby</h1>
+<p class="byline"><em>Dubliners</em> · 1914</p>
+</header>
+<article class="story" id="story">
+${story}
+</article>
 <footer class="edition"><p>${edition}</p></footer>
 </main>
 </body>
 </html>
 `;
 
-const unitPage = (index) => {
-  const unit = units[index];
-  const previous = index > 0 ? `/araby/p${String(index).padStart(2, "0")}/` : null;
-  const next = index < units.length - 1 ? `/araby/p${String(index + 2).padStart(2, "0")}/` : null;
-  const prompts = layerTwo[unit.name] || [];
-  const promptBlock = prompts.length
-    ? `<section class="prompts" aria-label="Questions after this paragraph">
-<p class="eyebrow">After paragraph ${index + 1}</p>
-<h2>Close reading</h2>
-<ol>${prompts.map((prompt) => `<li>${escapeHtml(prompt)}</li>`).join("")}</ol>
-</section>`
-    : "";
-  const firstRead = unit.name === "p37"
-    ? `<section class="prompts after-story" aria-label="Questions after the story">
-<p class="eyebrow">After the last paragraph</p>
-<h2>First read</h2>
-<ol>${layerOne.map((prompt) => `<li>${escapeHtml(prompt)}</li>`).join("")}</ol>
-</section>`
-    : "";
-  return pageShell({
-    title: `Paragraph ${String(index + 1).padStart(2, "0")} — Araby — James Joyce`,
-    body: `<header class="surface-head">
-<a class="wordmark" href="/araby/">Araby</a>
-<p class="byline">James Joyce · 1914</p>
-</header>
-<article class="story">
-<p class="para-label">Paragraph ${String(index + 1).padStart(2, "0")} of ${units.length}</p>
-<p>${emphasis(unit.text)}</p>
-</article>
-${promptBlock}
-${firstRead}
-<nav class="page-nav" aria-label="Reading navigation">
-${previous ? `<a href="${previous}" rel="prev">Previous</a>` : `<span></span>`}
-<a href="/araby/">Contents</a>
-${next ? `<a href="${next}" rel="next">Next</a>` : `<span></span>`}
-</nav>`,
-  });
-};
-
-const contents = () => pageShell({
-  title: "Araby — James Joyce",
-  body: `<header class="surface-head">
-<p class="eyebrow">James Joyce</p>
-<h1>Araby</h1>
-<p class="byline"><em>Dubliners</em> · 1914</p>
-</header>
-<p class="intro">A story in thirty-seven paragraphs.</p>
-<ol class="toc">
-${units.map((unit, index) => `<li><a href="/araby/p${String(index + 1).padStart(2, "0")}/"><span>${String(index + 1).padStart(2, "0")}</span> Paragraph ${String(index + 1).padStart(2, "0")}</a></li>`).join("\n")}
-</ol>`,
-});
-
 const css = `:root {
   color-scheme: light;
   --paper: #f4efe4;
-  --sheet: #fffdf8;
   --ink: #211b16;
   --muted: #6b6257;
   --rule: #cfc4b2;
@@ -173,42 +156,50 @@ body {
 .skip { position: absolute; left: 12px; top: -60px; padding: 10px 12px; background: var(--ink); color: var(--paper); z-index: 2; }
 .skip:focus { top: 12px; }
 .surface { width: min(100% - 36px, 720px); margin: 0 auto; padding: 56px 0 44px; }
-.surface-head { border-bottom: 1px solid var(--rule); padding-bottom: 18px; margin-bottom: 30px; }
-.wordmark { display: inline-block; color: var(--ink); text-decoration: none; font-size: 1.15rem; letter-spacing: .04em; }
-.wordmark:hover { color: var(--accent); }
-.byline { margin: 6px 0 0; color: var(--muted); font: 600 .7rem/1.4 ui-sans-serif, system-ui, sans-serif; letter-spacing: .13em; text-transform: uppercase; }
-.eyebrow { margin: 0 0 6px; color: var(--accent); font: 700 .67rem/1.4 ui-sans-serif, system-ui, sans-serif; letter-spacing: .15em; text-transform: uppercase; }
+.surface-head { border-bottom: 1px solid var(--rule); padding-bottom: 18px; margin-bottom: 34px; }
 h1 { margin: 0; font-size: clamp(2.8rem, 10vw, 4.6rem); font-weight: 400; letter-spacing: -.045em; line-height: .95; }
-.intro { max-width: 30rem; margin: 0 0 26px; color: var(--muted); font-style: italic; }
-.para-label { margin: 0 0 16px; color: var(--accent); font: 700 .66rem/1.4 ui-sans-serif, system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; }
-.story p:last-child { margin: 0; }
-.story { margin: 0 0 34px; }
-.story p { margin: 0; font-size: clamp(1.16rem, 2.8vw, 1.32rem); line-height: 1.78; }
-.story em { font-style: italic; }
-.prompts { margin: 38px 0 0; padding: 22px 0 0; border-top: 1px solid var(--rule); }
-.prompts h2 { margin: 0 0 12px; font-size: 1.25rem; font-weight: 400; letter-spacing: -.01em; }
-.prompts ol { margin: 0; padding-left: 1.3rem; }
-.prompts li { margin: 0 0 14px; padding-left: .25rem; }
+.eyebrow { margin: 0 0 6px; color: var(--accent); font: 700 .67rem/1.4 ui-sans-serif, system-ui, sans-serif; letter-spacing: .15em; text-transform: uppercase; }
+.byline { margin: 6px 0 0; color: var(--muted); font: 600 .7rem/1.4 ui-sans-serif, system-ui, sans-serif; letter-spacing: .13em; text-transform: uppercase; }
+.story-paragraph {
+  position: relative;
+  margin: 0 0 1.35em;
+  padding-left: 2.25rem;
+  font-size: clamp(1.16rem, 2.8vw, 1.3rem);
+  line-height: 1.78;
+}
+.story-paragraph em { font-style: italic; }
+.para-number {
+  position: absolute;
+  left: 0;
+  top: .38em;
+  color: var(--accent);
+  font: 700 .62rem/1 ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: .06em;
+  opacity: .72;
+}
+.prompts {
+  margin: 2.1rem 0 2.5rem 2.25rem;
+  padding: 1.1rem 1.25rem 1.2rem;
+  border-left: 2px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+.prompts h2 { margin: 0 0 9px; font-size: 1.18rem; font-weight: 400; letter-spacing: -.01em; }
+.prompts ol { margin: 0; padding-left: 1.25rem; }
+.prompts li { margin: 0 0 10px; }
 .prompts li:last-child { margin-bottom: 0; }
-.after-story { margin-top: 46px; padding-top: 24px; border-top: 3px double var(--rule); }
-.toc { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
-.toc li { border-bottom: 1px solid var(--rule); }
-.toc a { display: flex; align-items: baseline; gap: 18px; padding: 12px 2px; color: var(--ink); text-decoration: none; }
-.toc a:hover { color: var(--accent); }
-.toc span { color: var(--accent); font: 700 .72rem/1 ui-sans-serif, system-ui, sans-serif; letter-spacing: .08em; }
-.page-nav { display: flex; justify-content: space-between; gap: 16px; margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--rule); font: 650 .72rem/1.4 ui-sans-serif, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
-.page-nav a { color: var(--accent); text-decoration: none; }
-.page-nav a:hover { text-decoration: underline; }
-.edition { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--rule); color: var(--muted); font: 400 .69rem/1.55 ui-sans-serif, system-ui, sans-serif; }
+.after-story { margin-top: 3rem; border-left-color: var(--ink); background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.edition { margin-top: 3.2rem; padding-top: 16px; border-top: 1px solid var(--rule); color: var(--muted); font: 400 .69rem/1.55 ui-sans-serif, system-ui, sans-serif; }
 .edition p { margin: 0; }
 @media (max-width: 620px) {
   body { font-size: 17px; }
   .surface { width: min(100% - 28px, 720px); padding-top: 34px; }
-  .page-nav { flex-wrap: wrap; }
+  .story-paragraph { padding-left: 1.7rem; }
+  .para-number { font-size: .56rem; }
+  .prompts { margin-left: 1.7rem; padding: .95rem 1rem; }
 }
 @media print {
   body { background: #fff; color: #000; font-size: 11pt; }
-  .skip, .page-nav { display: none; }
+  .skip { display: none; }
   .surface { width: 100%; padding: 0; }
   .edition { border-top: 0; margin-top: 24px; }
   .prompts { break-inside: avoid; }
@@ -220,33 +211,23 @@ const prohibited = [...(branding.prohibited_in_shipped_artefacts || []), "Jollim
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const patterns = prohibited.map((string) => ({ string, regex: new RegExp(`\\b${escapeRegExp(string)}\\b`, "i") }));
 
-const pages = [{ file: "index.html", html: contents() }];
-for (let index = 0; index < units.length; index += 1) {
-  pages.push({ file: `p${String(index + 1).padStart(2, "0")}/index.html`, html: unitPage(index) });
-}
-
 let brandingHits = 0;
-for (const { file, html } of pages) {
-  for (const { string, regex } of patterns) {
-    if (regex.test(html)) {
-      brandingHits += 1;
-      console.error(`BRANDING GATE: ${file} contains prohibited string "${string}"`);
-    }
-  }
-}
 for (const { string, regex } of patterns) {
+  if (regex.test(page)) {
+    brandingHits += 1;
+    console.error(`BRANDING GATE: araby/index.html contains prohibited string "${string}"`);
+  }
   if (regex.test(css)) {
     brandingHits += 1;
     console.error(`BRANDING GATE: araby.css contains prohibited string "${string}"`);
   }
 }
 if (brandingHits > 0) throw new Error(`branding gate failed with ${brandingHits} hit(s)`);
+if (/<script\b|<form\b/i.test(page)) throw new Error("Araby surface must remain script-free and form-free");
 
-for (const page of pages) {
-  const target = resolve(OUT, page.file);
-  mkdirSync(dirname(target), { recursive: true });
-  writeFileSync(target, page.html, "utf8");
-}
+rmSync(OUT, { recursive: true, force: true });
+mkdirSync(OUT, { recursive: true });
+writeFileSync(resolve(OUT, "index.html"), page, "utf8");
 writeFileSync(resolve(OUT, "araby.css"), css, "utf8");
-console.log(`Araby written: ${pages.length} pages + araby.css -> ${OUT}`);
-console.log(`Branding gate: 0 hits across ${pages.length} pages and the stylesheet.`);
+console.log(`Araby written: one continuous page + araby.css -> ${OUT}`);
+console.log("Branding gate: 0 hits; scripts: 0; forms: 0.");
