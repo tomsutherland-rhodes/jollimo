@@ -617,6 +617,18 @@
       "destination": "/api/discourse-save"
     },
     {
+      "source": "/board-answer",
+      "destination": "/api/board-answer"
+    },
+    {
+      "source": "/board-comment",
+      "destination": "/api/board-comment"
+    },
+    {
+      "source": "/board-vote",
+      "destination": "/api/board-vote"
+    },
+    {
       "source": "/banner",
       "destination": "/api/banner"
     },
