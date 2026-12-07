@@ -1,4 +1,4 @@
-/* Jollimo rebuild — an editorial reading shelf.
+/* Jollimo rebuild 鈥?an editorial reading shelf.
    Local only. No production assets or API calls. */
 
 :root {
@@ -113,7 +113,7 @@ button, input, textarea { font: inherit; }
 .skip-link:focus { transform: translateY(0); opacity: 1; pointer-events: auto; }
 .skip-link-notes { top: 48px; }
 
-/* — masthead — */
+/* 鈥?masthead 鈥?*/
 
 .masthead {
   position: sticky;
@@ -196,7 +196,7 @@ button, input, textarea { font: inherit; }
   letter-spacing: .13em;
 }
 
-/* — shared page shell — */
+/* 鈥?shared page shell 鈥?*/
 
 .shelf-page, .contents-page, .reader-page {
   width: 100%;
@@ -244,7 +244,7 @@ button, input, textarea { font: inherit; }
   text-transform: uppercase;
 }
 
-/* — shelf hero — */
+/* 鈥?shelf hero 鈥?*/
 
 .shelf-page { padding-top: 0; }
 
@@ -316,7 +316,7 @@ button, input, textarea { font: inherit; }
   letter-spacing: -.03em;
 }
 
-/* — filter — */
+/* 鈥?filter 鈥?*/
 
 .shelf-controls {
   display: flex;
@@ -349,7 +349,7 @@ button, input, textarea { font: inherit; }
   text-transform: uppercase;
 }
 
-/* — sections and covers — */
+/* 鈥?sections and covers 鈥?*/
 
 .shelf-section { padding-top: 38px; }
 
@@ -487,7 +487,7 @@ button, input, textarea { font: inherit; }
 }
 .book-card:focus-visible .cover { outline: 2px solid var(--brass); outline-offset: 4px; }
 
-/* — contents — */
+/* 鈥?contents 鈥?*/
 
 .contents-page { padding-top: 30px; }
 
@@ -685,7 +685,7 @@ button, input, textarea { font: inherit; }
 .alphabet[hidden],
 .collection-empty[hidden] { display: none !important; }
 
-/* — search — */
+/* 鈥?search 鈥?*/
 
 .search-page {
   width: 100%;
@@ -777,7 +777,7 @@ button, input, textarea { font: inherit; }
 .search-empty { margin: 28px 0; color: var(--muted); font-size: 18px; font-style: italic; }
 .search-empty[hidden] { display: none !important; }
 
-/* — local session — */
+/* 鈥?local session 鈥?*/
 
 .login-page { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 28px; }
 .login-head { padding: 64px 0 28px; border-bottom: 1px solid var(--rule-strong); }
@@ -843,7 +843,7 @@ button, input, textarea { font: inherit; }
 .collection-nav a:hover { color: var(--brass); }
 .collection-nav > span { flex: 1; }
 
-/* — reader — */
+/* 鈥?reader 鈥?*/
 
 .reader-page { padding-top: 0; }
 .reader-layout {
@@ -913,7 +913,7 @@ button, input, textarea { font: inherit; }
   background: linear-gradient(to top, color-mix(in srgb, var(--brass-light) 13%, transparent) 18%, transparent 18%);
 }
 
-/* — margin — */
+/* 鈥?margin 鈥?*/
 
 .margin-notes {
   position: sticky;
@@ -1099,7 +1099,7 @@ button, input, textarea { font: inherit; }
 }
 .note-card:hover { border-color: var(--rule-strong); transform: translateY(-1px); }
 .note-card::before {
-  content: "“";
+  content: "鈥?;
   position: absolute;
   top: 2px;
   right: 10px;
@@ -1145,7 +1145,7 @@ button, input, textarea { font: inherit; }
 .note-open:hover .note-thread-hint,
 .note-open:focus-visible .note-thread-hint { color: var(--ink); }
 
-/* — breakaway thread — */
+/* 鈥?breakaway thread 鈥?*/
 
 body.thread-open { overflow: hidden; }
 
@@ -1185,7 +1185,7 @@ body.thread-open { overflow: hidden; }
 }
 .thread-drawer.open { visibility: visible; transform: translateX(0); transition: transform .28s cubic-bezier(.2,.75,.25,1), visibility 0s; }
 .thread-drawer::after {
-  content: "“";
+  content: "鈥?;
   position: absolute;
   right: 20px;
   bottom: 4px;
@@ -1244,7 +1244,7 @@ body.thread-open { overflow: hidden; }
 .thread-lift:disabled { opacity: .45; cursor: wait; }
 .thread-lift:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
 .note-card.lifted, .teacher-prompt.lifted { border-color: color-mix(in srgb, var(--plum) 55%, var(--rule)); }
-.note-card.lifted .note-meta::after { content: " · lifted"; color: var(--plum); }
+.note-card.lifted .note-meta::after { content: " 路 lifted"; color: var(--plum); }
 
 .thread-quote {
   position: relative;
@@ -1363,7 +1363,7 @@ body.thread-open { overflow: hidden; }
 }
 .more-notes .note-card { margin-top: 11px; }
 
-/* — local composer — */
+/* 鈥?local composer 鈥?*/
 
 .local-compose {
   margin-top: 22px;
@@ -1430,7 +1430,7 @@ body.thread-open { overflow: hidden; }
   text-transform: uppercase;
 }
 
-/* — responsive — */
+/* 鈥?responsive 鈥?*/
 
 @media (max-width: 1050px) {
   .shelf-hero { grid-template-columns: 1fr; gap: 30px; padding-top: 62px; }
@@ -1679,7 +1679,7 @@ body.thread-open { overflow: hidden; }
   .selection-tool button { font-size: 11px; padding: 10px 13px; }
 }
 
-/* — book-level covers — */
+/* 鈥?book-level covers 鈥?*/
 .cover {
   height: auto;
   min-height: 158px;
@@ -2288,3 +2288,66 @@ html[data-theme="dark"] .gloss-capture-head strong { color: #d9b8eb; }
 }
 html[data-theme="dark"] .anchor-line path { stroke: #ef8b80; }
 html[data-theme="dark"] .anchor-line circle { fill: #ef8b80; }
+
+/* ---------- reader support: settings, field sheet, pre-read, listen, checkpoints ---------- */
+.reader-support-toggle { padding: 4px 7px; border: 1px solid var(--rule); border-radius: 3px; background: transparent; color: var(--ink-soft); font: 650 8px/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.reader-support-toggle:hover { border-color: var(--brass); color: var(--ink); }
+.reader-listen-toggle { margin-left: 2px; }
+.reader-settings { position: fixed; top: 82px; right: 18px; z-index: 160; width: 306px; max-height: calc(100vh - 100px); overflow: auto; padding: 14px 15px; border: 1px solid var(--rule-strong); border-radius: 5px; background: var(--paper-card); color: var(--ink); box-shadow: 0 10px 32px rgba(20,18,14,.14); }
+.reader-settings[hidden] { display: none; }
+.reader-settings-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+.reader-settings-head .eyebrow { margin: 0; }
+.reader-settings-close { border: 0; background: transparent; color: var(--muted); font: 18px/1 var(--serif); cursor: pointer; }
+.reader-settings label { display: grid; gap: 4px; margin: 0 0 10px; color: var(--muted); font: 650 8px/1.3 var(--sans); letter-spacing: .08em; text-transform: uppercase; }
+.reader-settings select, .reader-settings input[type="range"] { width: 100%; }
+.reader-settings select { padding: 6px 7px; border: 1px solid var(--rule); border-radius: 3px; background: var(--paper); color: var(--ink); font: 12px/1.3 var(--serif); text-transform: none; letter-spacing: 0; }
+.reader-settings-check { grid-template-columns: 16px 1fr !important; align-items: start; text-transform: none !important; letter-spacing: 0 !important; font: 12px/1.4 var(--serif) !important; color: var(--ink-soft) !important; }
+.reader-access-note { margin: 7px 0 10px; padding-top: 8px; border-top: 1px solid var(--rule); color: var(--faint); font: 10px/1.45 var(--serif); font-style: italic; }
+.reader-settings-reset { padding: 5px 7px; border: 1px solid var(--rule); border-radius: 2px; background: transparent; color: var(--muted); font: 650 8px/1.2 var(--sans); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+.reader-main { max-width: var(--reader-column, 720px); }
+.reading-body { font-size: var(--reader-font-size, 19px); line-height: var(--reader-line-height, 1.8); }
+.reading-body[data-reader-font="sans"] { font-family: var(--sans); }
+.reading-body[data-reader-font="dyslexic"] { font-family: Verdana, "Trebuchet MS", sans-serif; letter-spacing: .035em; word-spacing: .08em; }
+.reader-focus-on .reading-body > p.paragraph, .reader-focus-on .reading-body > p.stanza { opacity: .22; transition: opacity .18s ease; }
+.reader-focus-on .reading-body > p.paragraph.reader-focus-active, .reader-focus-on .reading-body > p.stanza.reader-focus-active { opacity: 1; }
+.reader-focus-on .reading-body > section.reading-checkpoint { opacity: .55; }
+
+.pre-read-vocab { margin: 24px 0 2px; padding: 14px 15px; border: 1px solid var(--rule); border-left: 2px solid var(--brass); background: color-mix(in srgb, var(--paper-card) 68%, transparent); }
+.pre-read-vocab[hidden] { display: none; }
+.pre-read-head h2 { margin: 0 0 3px; font-size: 23px; }
+.pre-read-head .small { margin: 0 0 9px; }
+.pre-read-vocab ul { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin: 0; padding: 0; list-style: none; }
+.pre-read-vocab li { display: grid; grid-template-columns: 1fr 22px; align-items: center; gap: 2px 5px; padding: 5px 0; border-top: 1px solid var(--rule); }
+.pre-read-vocab li strong { font-size: 15px; }
+.pre-read-vocab li span { grid-column: 1; color: var(--muted); font-size: 12px; line-height: 1.35; }
+.word-pronounce { grid-column: 2; grid-row: 1 / span 2; border: 0; background: transparent; color: var(--brass); font-size: 14px; cursor: pointer; padding: 2px; }
+.word-pronounce:hover { color: var(--ink); }
+.reader-listen-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 10px; margin: 0 0 16px; padding: 7px 10px; border: 1px solid color-mix(in srgb, var(--brass) 34%, var(--rule)); background: color-mix(in srgb, var(--brass-light) 10%, transparent); font: 10px/1.3 var(--sans); }
+.reader-listen-bar[hidden] { display: none; }
+.reader-listen-state { color: var(--ink); font-weight: 650; letter-spacing: .04em; }
+.reader-listen-note { color: var(--muted); font-family: var(--serif); font-style: italic; }
+.reader-listen-bar button { margin-left: auto; padding: 4px 7px; border: 1px solid var(--rule); background: transparent; color: var(--ink-soft); font: 650 8px/1.2 var(--sans); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+.reading-body p.reader-listening { background: color-mix(in srgb, var(--brass-light) 28%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brass-light) 28%, transparent); }
+.reading-checkpoint { margin: 26px 0; padding: 11px 13px; border: 1px dashed color-mix(in srgb, var(--brass) 42%, var(--rule)); background: color-mix(in srgb, var(--paper-card) 55%, transparent); }
+.reading-checkpoint .eyebrow { margin: 0 0 4px; }
+.reader-checkpoint-prompt { margin: 0 0 7px; color: var(--ink-soft); font: 15px/1.45 var(--serif); }
+.reading-checkpoint textarea { display: block; width: 100%; min-height: 46px; padding: 6px 8px; border: 1px solid var(--rule); background: var(--paper-card); color: var(--ink); font: 13px/1.45 var(--serif); resize: vertical; }
+.reading-checkpoint > div { display: flex; align-items: center; gap: 9px; margin-top: 5px; }
+.reading-checkpoint button { padding: 4px 6px; border: 1px solid var(--rule); background: transparent; color: var(--ink-soft); font: 650 8px/1.2 var(--sans); letter-spacing: .05em; text-transform: uppercase; cursor: pointer; }
+.reading-checkpoint [data-checkpoint-status] { color: var(--brass); font: 8px/1.3 var(--sans); letter-spacing: .05em; text-transform: uppercase; }
+.field-fab, .field-sheet-scrim, .field-sheet-close { display: none; }
+@media (max-width: 860px) {
+  .reader-main { padding-bottom: 92px; }
+  .margin-notes { display: none; }
+  .margin-notes.field-open { display: block; position: fixed; left: 10px; right: 10px; bottom: 68px; top: auto; z-index: 160; max-height: calc(100vh - 90px); overflow: auto; padding: 15px 16px 20px; border: 1px solid var(--rule-strong); border-radius: 7px; background: var(--paper); box-shadow: 0 18px 55px rgba(20,18,14,.35); }
+  .margin-notes.field-open > h2 { position: static; background: transparent; }
+  .field-fab { display: inline-flex; position: fixed; left: 50%; bottom: 58px; transform: translateX(-50%); z-index: 170; align-items: center; gap: 8px; padding: 10px 16px; border: 1px solid var(--rule-strong); border-radius: 999px; background: var(--ink); color: var(--paper); box-shadow: 0 5px 18px rgba(20,18,14,.24); font: 650 12px/1.2 var(--sans); letter-spacing: .04em; cursor: pointer; }
+  .field-fab-count { min-width: 19px; padding: 2px 5px; border-radius: 999px; background: color-mix(in srgb, var(--paper) 22%, transparent); color: var(--paper); font: 650 10px/1.2 var(--sans); }
+  .field-sheet-scrim:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 150; background: rgba(20,18,14,.42); }
+  .field-sheet-close { display: block; float: right; border: 0; background: transparent; color: var(--muted); font: 20px/1 var(--serif); cursor: pointer; padding: 0 2px; }
+  .field-sheet-open { overflow: hidden; }
+  .reader-settings { top: auto; left: 12px; right: 12px; bottom: 82px; width: auto; max-height: 68vh; }
+  .reader-listen-toggle { margin-left: 0; }
+  .pre-read-vocab ul { grid-template-columns: 1fr; }
+}
+
