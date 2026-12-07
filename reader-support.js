@@ -199,12 +199,13 @@
     refreshPreRead();
   }
 
-  /* ---------- browser read-aloud ---------- */
+  /* ---------- bm_lewis read-aloud, with browser fallback ---------- */
   const synth = window.speechSynthesis;
+  const audioSupported = typeof window.Audio === "function";
   const listenButton = document.createElement("button");
   listenButton.type = "button";
   listenButton.className = "reader-support-toggle reader-listen-toggle";
-  listenButton.hidden = !synth;
+  listenButton.hidden = !synth && !audioSupported;
   listenButton.textContent = "Listen";
   listenButton.setAttribute("aria-pressed", "false");
   if (topNav) topNav.append(listenButton);
@@ -215,23 +216,39 @@
   listenBar.innerHTML = `<span class="reader-listen-state">Read-aloud</span><span class="reader-listen-note">Access tool, not a comprehension intervention.</span><button type="button" data-listen-stop>Stop</button>`;
   readerMain?.prepend(listenBar);
 
-  let listen = { state: "idle", segments: [], index: 0, current: null };
+  let listen = { state: "idle", segments: [], index: 0, current: null, mode: "none", audio: null, retry: null };
+  const listenState = listenBar.querySelector(".reader-listen-state");
+  const clearRetry = () => { if (listen.retry) clearTimeout(listen.retry); listen.retry = null; };
+
+  const browserSegments = () => [...reading.querySelectorAll("p.paragraph, p.stanza")].map((element) => {
+    const clone = element.cloneNode(true);
+    clone.querySelectorAll(".interlinear-gloss, .glossed, .reader-checkpoint").forEach((node) => node.remove());
+    return { element, text: clone.textContent.replace(/\s+/g, " ").trim() };
+  }).filter((segment) => segment.text.length > 1);
+
   const stopListen = (message = "Read-aloud stopped.") => {
+    clearRetry();
     if (synth) synth.cancel();
+    if (listen.audio) { listen.audio.pause(); listen.audio.src = ""; }
     listen.current?.classList.remove("reader-listening");
-    listen = { state: "idle", segments: [], index: 0, current: null };
+    listen = { state: "idle", segments: [], index: 0, current: null, mode: "none", audio: null, retry: null };
     listenButton.textContent = "Listen";
     listenButton.setAttribute("aria-pressed", "false");
     listenBar.hidden = true;
-    if (message) listenBar.querySelector(".reader-listen-state").textContent = message;
+    if (message) listenState.textContent = message;
   };
-  const speakNext = () => {
-    if (listen.state !== "playing") return;
-    if (listen.index >= listen.segments.length) { stopListen("Finished."); return; }
-    const segment = listen.segments[listen.index];
+
+  const markCurrent = (segment) => {
     listen.current?.classList.remove("reader-listening");
     listen.current = segment.element;
     listen.current?.classList.add("reader-listening");
+  };
+
+  const speakNext = () => {
+    if (listen.state !== "playing" || listen.mode !== "speech") return;
+    if (listen.index >= listen.segments.length) { stopListen("Finished."); return; }
+    const segment = listen.segments[listen.index];
+    markCurrent(segment);
     const utterance = new SpeechSynthesisUtterance(segment.text);
     utterance.rate = Number(settings.rate) || 1;
     utterance.lang = "en";
@@ -239,29 +256,96 @@
     utterance.onerror = () => stopListen("Read-aloud stopped.");
     synth.speak(utterance);
   };
-  const startListen = () => {
-    if (!synth) return;
-    const segments = [...reading.querySelectorAll("p.paragraph, p.stanza")].map((element) => {
-      const clone = element.cloneNode(true);
-      clone.querySelectorAll(".interlinear-gloss, .glossed, .reader-checkpoint").forEach((node) => node.remove());
-      return { element, text: clone.textContent.replace(/\s+/g, " ").trim() };
-    }).filter((segment) => segment.text.length > 1);
-    if (!segments.length) return;
+
+  const startSpeech = (message = "Using the browser voice.") => {
+    if (listen.state === "idle") return;
+    if (!synth) { stopListen("No voice is available on this device."); return; }
+    const segments = browserSegments();
+    if (!segments.length) { stopListen("Nothing to read here."); return; }
     synth.cancel();
-    listen = { state: "playing", segments, index: 0, current: null };
+    listen = { state: "playing", segments, index: 0, current: null, mode: "speech", audio: null, retry: null };
+    listenState.textContent = message;
     listenButton.textContent = "Pause";
     listenButton.setAttribute("aria-pressed", "true");
     listenBar.hidden = false;
-    listenBar.querySelector(".reader-listen-state").textContent = "Reading aloud";
     speakNext();
   };
+
+  const playNextAudio = () => {
+    if (listen.state !== "playing" || listen.mode !== "audio") return;
+    if (listen.index >= listen.segments.length) { stopListen("Finished."); return; }
+    const segment = listen.segments[listen.index];
+    markCurrent(segment);
+    const audio = new Audio(segment.audio);
+    listen.audio = audio;
+    audio.playbackRate = Math.max(0.6, Math.min(1.6, Number(settings.rate) || 1));
+    audio.onended = () => { listen.index += 1; playNextAudio(); };
+    audio.onerror = () => startSpeech("Audio unavailable. Using the browser voice.");
+    audio.play().catch(() => startSpeech("Audio unavailable. Using the browser voice."));
+  };
+
+  const startAudio = async () => {
+    if (listen.state !== "preparing") return;
+    try {
+      const response = await fetch(`/listen?book=${encodeURIComponent(data.book)}&chapter=${encodeURIComponent(data.chapter)}`, {
+        credentials: "same-origin", cache: "no-store", headers: { accept: "application/json" },
+      });
+      if (!response.ok && response.status !== 202) throw new Error("listen unavailable");
+      const payload = await response.json();
+      if (response.status === 202 || payload.state === "preparing") {
+        listenState.textContent = `Preparing bm_lewis for this chapter…`;
+        listenButton.textContent = "Cancel";
+        listen.retry = setTimeout(startAudio, 6000);
+        return;
+      }
+      if (!Array.isArray(payload.paragraphs) || !payload.paragraphs.length) throw new Error("empty audio");
+      const elements = [...reading.querySelectorAll("p.paragraph, p.stanza")];
+      const segments = payload.paragraphs.map((paragraph, index) => ({
+        element: elements[index] || elements[elements.length - 1],
+        audio: paragraph.url,
+        text: paragraph.text || "",
+      })).filter((segment) => segment.element && segment.audio);
+      if (!segments.length) throw new Error("no audio segments");
+      listen = { state: "playing", segments, index: 0, current: null, mode: "audio", audio: null, retry: null };
+      listenState.textContent = "Reading aloud · bm_lewis";
+      listenButton.textContent = "Pause";
+      listenButton.setAttribute("aria-pressed", "true");
+      listenBar.hidden = false;
+      playNextAudio();
+    } catch {
+      startSpeech("bm_lewis is unavailable. Using the browser voice.");
+    }
+  };
+
+  const startListen = () => {
+    const segments = browserSegments();
+    if (!segments.length) return;
+    clearRetry();
+    listen = { state: "preparing", segments, index: 0, current: null, mode: "none", audio: null, retry: null };
+    listenBar.hidden = false;
+    listenState.textContent = "Preparing bm_lewis for this chapter…";
+    listenButton.textContent = "Cancel";
+    listenButton.setAttribute("aria-pressed", "true");
+    startAudio();
+  };
+
   listenButton.addEventListener("click", () => {
-    if (!synth) return;
     if (listen.state === "idle") startListen();
-    else if (listen.state === "playing") { synth.pause(); listen.state = "paused"; listenButton.textContent = "Resume"; }
-    else if (listen.state === "paused") { synth.resume(); listen.state = "playing"; listenButton.textContent = "Pause"; }
+    else if (listen.state === "preparing") stopListen();
+    else if (listen.state === "playing") {
+      listen.audio?.pause();
+      synth?.pause();
+      listen.state = "paused";
+      listenButton.textContent = "Resume";
+    } else if (listen.state === "paused") {
+      listen.state = "playing";
+      listenButton.textContent = "Pause";
+      if (listen.mode === "audio") listen.audio?.play().catch(() => startSpeech());
+      else synth?.resume();
+    }
   });
   listenBar.querySelector("[data-listen-stop]")?.addEventListener("click", () => stopListen());
+
 
   /* ---------- local comprehension checkpoints ---------- */
   const prompts = [

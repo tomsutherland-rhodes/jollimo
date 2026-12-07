@@ -601,6 +601,10 @@
       "destination": "/api/thread"
     },
     {
+      "source": "/listen",
+      "destination": "/api/listen"
+    },
+    {
       "source": "/discourse",
       "destination": "/api/discourse"
     },
