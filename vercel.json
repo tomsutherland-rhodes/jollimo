@@ -309,6 +309,10 @@
       "destination": "/api/claim"
     },
     {
+      "source": "/claim-element",
+      "destination": "/api/claim-element"
+    },
+    {
       "source": "/claim-vote",
       "destination": "/api/claim-vote"
     },
