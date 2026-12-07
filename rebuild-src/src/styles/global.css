@@ -2231,3 +2231,21 @@ html[data-theme="dark"] .gloss-capture-head strong { color: #d9b8eb; }
 .definition-fallback summary { cursor: pointer; padding: 8px 0; color: var(--muted, #736b60); font: 650 9px/1.4 var(--sans, sans-serif); letter-spacing: .08em; text-transform: uppercase; }
 .definition-fallback summary:hover { color: var(--plum, #5b2a86); }
 .definition-fallback .definition-form { padding: 4px 0 10px; }
+.shelf-search-all {
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 8px;
+  font-weight: 650;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--brass) 55%, transparent);
+  padding-bottom: 2px;
+  white-space: nowrap;
+}
+.shelf-search-all:hover { color: var(--plum); border-color: var(--plum); }
+@media (max-width: 640px) {
+  .shelf-controls { flex-wrap: wrap; }
+  .shelf-controls input { width: 100%; }
+  .shelf-controls span { margin-left: 0; }
+}

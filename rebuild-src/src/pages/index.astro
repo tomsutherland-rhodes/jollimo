@@ -31,7 +31,8 @@ const appRoot = import.meta.env.PUBLIC_APP_ROOT === "true";
     </div>
 
     <div class="shelf-controls">
-      <input id="shelf-filter" type="search" placeholder="find a poet, book or writer…" aria-label="Filter by poet, title or author" autocomplete="off" />
+      <input id="shelf-filter" type="search" placeholder="filter by poet, book or writer…" aria-label="Filter by poet, title or author" autocomplete="off" />
+      <a class="shelf-search-all" href="/search/">Search inside books →</a>
       <span id="shelf-count" aria-live="polite">{shelfCardCount} entries</span>
     </div>
 

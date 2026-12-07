@@ -26,6 +26,7 @@ import Breadcrumbs from "../components/Breadcrumbs.astro";
     const results = document.getElementById("search-results");
     const empty = document.getElementById("search-empty");
     let index = null;
+    let loading = null;
 
     const extraEntries = [{
       title: "Araby",
@@ -38,11 +39,19 @@ import Breadcrumbs from "../components/Breadcrumbs.astro";
 
     const loadIndex = async () => {
       if (index) return index;
-      const response = await fetch("/search-index.json", { credentials: "same-origin" });
-      if (!response.ok) throw new Error("The search index could not be loaded.");
-      const data = await response.json();
-      index = extraEntries.concat(Array.isArray(data) ? data : []);
-      return index;
+      if (loading) return loading;
+      loading = (async () => {
+        try {
+          const response = await fetch("/search-index.json", { credentials: "same-origin" });
+          if (!response.ok) throw new Error("The search index could not be loaded.");
+          const data = await response.json();
+          index = extraEntries.concat(Array.isArray(data) ? data : []);
+          return index;
+        } finally {
+          loading = null;
+        }
+      })();
+      return loading;
     };
 
     const makeSnippet = (text, terms) => {
