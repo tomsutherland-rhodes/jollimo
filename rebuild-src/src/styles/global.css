@@ -2071,17 +2071,17 @@ html[data-theme="dark"] .reader-mention {
 }
 
 /* Shelf catalogue cards: typography, not imitation book covers. */
-.shelf-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 18px; }
+.shelf-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
 .cover {
   position: relative;
   display: flex;
   flex-direction: column;
   height: auto;
-  min-height: 168px;
+  min-height: 148px;
   aspect-ratio: auto;
-  padding: 15px 15px 13px 19px;
+  padding: 11px 12px 9px 15px;
   border: 1px solid var(--rule);
-  border-left: 4px solid var(--catalogue-accent, var(--brass));
+  border-left: 3px solid var(--catalogue-accent, var(--brass));
   border-radius: 4px;
   background: var(--paper-card);
   color: var(--ink);
@@ -2095,9 +2095,9 @@ html[data-theme="dark"] .reader-mention {
   position: static;
   color: var(--catalogue-accent, var(--brass));
   font-family: var(--sans);
-  font-size: 7px;
+  font-size: 6.2px;
   font-weight: 650;
-  letter-spacing: .14em;
+  letter-spacing: .13em;
   text-transform: uppercase;
 }
 .cover-title {
@@ -2105,31 +2105,31 @@ html[data-theme="dark"] .reader-mention {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 4;
   overflow: hidden;
-  margin-top: 14px;
+  margin-top: 10px;
   color: var(--ink);
   font-family: var(--serif);
-  font-size: 21px;
+  font-size: 18.5px;
   font-weight: 400;
   line-height: 1.04;
   letter-spacing: -.025em;
 }
-.cover-rule { width: 28px; height: 2px; margin-top: 12px; background: var(--catalogue-accent, var(--brass)); }
+.cover-rule { width: 23px; height: 2px; margin-top: 8px; background: var(--catalogue-accent, var(--brass)); }
 .cover-author {
   position: static;
-  margin-top: 10px;
+  margin-top: 6px;
   color: var(--muted);
   font-family: var(--sans);
-  font-size: 8px;
+  font-size: 7.2px;
   letter-spacing: .1em;
   text-transform: uppercase;
 }
 .cover-foot {
   position: static;
   margin-top: auto;
-  padding-top: 15px;
+  padding-top: 9px;
   color: var(--catalogue-accent, var(--brass));
   font-family: var(--sans);
-  font-size: 7.5px;
+  font-size: 7px;
   letter-spacing: .1em;
   text-transform: uppercase;
 }
@@ -2139,12 +2139,12 @@ html[data-theme="dark"] .reader-mention {
   box-shadow: 0 16px 28px -24px color-mix(in srgb, var(--ink) 55%, transparent);
 }
 @media (max-width: 760px) {
-  .shelf-grid { grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 12px; }
-  .cover { min-height: 148px; padding: 13px 12px 11px 16px; }
-  .cover-title { margin-top: 10px; font-size: 16px; }
-  .cover-rule { margin-top: 9px; }
-  .cover-author { margin-top: 8px; }
-  .cover-foot { padding-top: 10px; }
+  .shelf-grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
+  .cover { min-height: 132px; padding: 9px 9px 7px 12px; }
+  .cover-title { margin-top: 7px; font-size: 14.5px; }
+  .cover-rule { margin-top: 7px; }
+  .cover-author { margin-top: 6px; }
+  .cover-foot { padding-top: 7px; }
 }
 
 .contents-head { grid-template-columns: 1fr; }
