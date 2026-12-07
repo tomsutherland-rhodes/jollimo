@@ -240,7 +240,7 @@
         const params = new URLSearchParams({
           book: reading?.dataset.book || "",
           chapter: reading?.dataset.chapter || "",
-          unit: reading?.dataset.unit || "",
+          unit: [reading?.dataset.book || "", reading?.dataset.chapter || "", reading?.dataset.unit || ""].join("::"),
           from: selectionAnchor.from,
           to: selectionAnchor.to,
           quote: selectionAnchor.text,
