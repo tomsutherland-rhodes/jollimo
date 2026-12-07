@@ -1,8 +1,8 @@
 # Independent review status
 
-**Review 1 on `cbfed12572`: BLOCK.**  
-**Review 2 on `f8e4404bf5`: BLOCK.**  
-**Review 3 on `e60d8ad03a`: BLOCK.**  
+**Review 1 on `cbfed12572`: BLOCK.**
+**Review 2 on `f8e4404bf5`: BLOCK.**
+**Review 3 on `e60d8ad03a`: BLOCK.**
 Current branch `shelf` contains the code fixes plus the reproducible DB verification script. Independent re-review is still required.
 
 ## Fixes
