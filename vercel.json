@@ -301,6 +301,22 @@
       "destination": "/api/console"
     },
     {
+      "source": "/claims",
+      "destination": "/api/claims"
+    },
+    {
+      "source": "/claim",
+      "destination": "/api/claim"
+    },
+    {
+      "source": "/claim-vote",
+      "destination": "/api/claim-vote"
+    },
+    {
+      "source": "/claim-challenge",
+      "destination": "/api/claim-challenge"
+    },
+    {
       "source": "/telemetry",
       "destination": "/api/telemetry"
     },

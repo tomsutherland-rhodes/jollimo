@@ -54,6 +54,7 @@ const words = (line) => line.split(/\s+/).filter(Boolean).map((word) => {
       <span><a href={standalone && group ? group.href : `/book/${book.slug}/`}>{standalone ? "← author" : "← contents"}</a></span>
       <span>{book.title === unit.title ? book.title : `${book.title} · ${unit.title}`}</span>
       <span class="reader-top-nav">
+        <a class="reader-claim-link" href={`/claims?book=${book.slug}&chapter=${unit.index}&unit=${encodeURIComponent(unit.title)}`}>Claims</a>
         <button type="button" class="esl-toggle" data-esl-toggle aria-pressed="true" aria-label="Hide ESL support">ESL on</button>
         {prev ? <a href={`/book/${book.slug}/${prev.index}`}>← {prev.title}</a> : ""}
         {prev && next ? " · " : ""}
@@ -276,6 +277,7 @@ const words = (line) => line.split(/\s+/).filter(Boolean).map((word) => {
       <span class="selection-swatch" aria-hidden="true"></span>
       Highlight &amp; annotate
     </button>
+    <a data-selection-claim href={`/claims?book=${book.slug}&chapter=${unit.index}&unit=${encodeURIComponent(unit.title)}`}>Claim an element</a>
   </div>
 
   <div class="gloss-pop" id="gloss-pop" hidden>

@@ -212,6 +212,7 @@
 
     const selectionTool = document.getElementById("selection-tool");
     const selectionButton = selectionTool?.querySelector("[data-selection-highlight]");
+    const selectionClaim = selectionTool?.querySelector("[data-selection-claim]");
     let selectionAnchor = null;
 
     const hideSelectionTool = () => {
@@ -234,6 +235,18 @@
         to: words[words.length - 1].dataset.i || "0",
         text: text.slice(0, 300),
       };
+      if (selectionClaim) {
+        const reading = document.querySelector(".reading-body");
+        const params = new URLSearchParams({
+          book: reading?.dataset.book || "",
+          chapter: reading?.dataset.chapter || "",
+          unit: reading?.dataset.unit || "",
+          from: selectionAnchor.from,
+          to: selectionAnchor.to,
+          quote: selectionAnchor.text,
+        });
+        selectionClaim.href = "/claims?" + params.toString();
+      }
       selectionTool.hidden = false;
       const width = 210;
       const left = Math.min(Math.max(rect.left + rect.width / 2, width / 2 + 8), window.innerWidth - width / 2 - 8);
