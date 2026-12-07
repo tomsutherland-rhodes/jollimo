@@ -7,16 +7,13 @@ import { fileURLToPath } from "node:url";
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const rewrites = JSON.parse(readFileSync(join(root, "vercel.json"), "utf8")).rewrites || [];
 
-test("every claim route has an explicit API entrypoint", () => {
+test("every claim route has a route door", () => {
   const required = ["/claims", "/claim-element", "/claim-vote", "/claim-challenge", "/claim-settle", "/checkpoint-save", "/checkpoint-judgment", "/console/checkpoints", "/console/reports", "/board-answer", "/board-comment", "/board-vote"];
+  assert.ok(existsSync(join(root, "api", "[...path].js")), "missing the single catch-all function");
   for (const source of required) {
     const rewrite = rewrites.find((row) => row.source === source);
     assert.ok(rewrite, `missing rewrite for ${source}`);
-    const destination = rewrite.destination.replace(/^\/api\//, "");
-    assert.ok(
-      existsSync(join(root, "api", `${destination}.js`)),
-      `missing api/${destination}.js for ${source}`,
-    );
+    assert.match(rewrite.destination, /^\/api\//, `bad destination for ${source}`);
   }
 });
 
