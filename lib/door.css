@@ -1205,3 +1205,34 @@ html[data-theme="dark"] .claim-anchor-quote { background: rgba(138,98,38,.12); c
   .discourse-create-foot .act { width: 100%; }
   .discourse-reply-card { grid-template-columns: 26px minmax(0, 1fr); gap: 9px; }
 }
+
+/* Console — the teacher's view of the claim economy. */
+.console-claims {
+  margin: 18px 0;
+  padding: 18px 20px;
+  border: 1px solid rgba(20,18,14,.14);
+  border-left: 3px solid #4c1d95;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--paper-2, #faf5ea) 92%, white);
+}
+.console-claims-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+.console-claims-head .k { margin-bottom: 5px; }
+.console-claims-head h2 { margin: 0; font-family: "Iowan Old Style", Georgia, serif; font-size: 27px; font-weight: 400; letter-spacing: -.02em; }
+.console-claims-head .pill { flex: 0 0 auto; text-transform: uppercase; letter-spacing: .08em; font-size: 9px; text-decoration: none; }
+.console-claims-stats { display: flex; align-items: baseline; flex-wrap: wrap; gap: 9px 18px; margin: 13px 0 10px; padding-top: 10px; border-top: 1px solid rgba(20,18,14,.1); color: var(--muted); font: 10px/1.3 ui-sans-serif, system-ui, sans-serif; letter-spacing: .04em; }
+.console-claims-stats strong { color: #4c1d95; font-size: 16px; font-weight: 500; }
+.console-claims-list { margin: 0; padding: 0; list-style: none; }
+.console-claims-list li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; padding: 6px 0; border-top: 1px solid rgba(20,18,14,.07); align-items: baseline; }
+.console-claim-element { color: #6d28a8; font: 650 8px/1.3 ui-sans-serif, system-ui, sans-serif; letter-spacing: .07em; text-transform: uppercase; }
+.console-claims-list a { color: var(--ink); font: 14px/1.4 "Iowan Old Style", Georgia, serif; text-decoration: none; }
+.console-claims-list a:hover { color: #4c1d95; text-decoration: underline; }
+html[data-theme="dark"] .console-claims { background: rgba(33,28,22,.75); border-color: #4d4230; border-left-color: #a78bfa; }
+html[data-theme="dark"] .console-claim-element { color: #c4b5fd; }
+html[data-theme="dark"] .console-claims-stats strong { color: #c4b5fd; }
+html[data-theme="dark"] .console-claims-list a { color: #f2e9d8; }
+@media (max-width: 760px) {
+  .console-claims { padding: 15px 14px; }
+  .console-claims-head { flex-direction: column; gap: 8px; }
+  .console-claims-head h2 { font-size: 23px; }
+  .console-claims-list li { grid-template-columns: 1fr; gap: 2px; }
+}
