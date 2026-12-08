@@ -5,7 +5,14 @@ import * as store from "../lib/store.mjs";
 
 const enc = encodeURIComponent;
 const apply = process.argv.includes("--apply");
-const rows = await store.restCall(`/notes?tag=like.claim-verdict%3A%25&deleted_at=is.null&select=id,account_id,tag,unit,created_at&limit=5000`).catch(() => []);
+const rows = [];
+for (let offset = 0; ; offset += 1000) {
+  const page = await store.restCall(
+    `/notes?tag=like.claim-verdict%3A%25&deleted_at=is.null&select=id,account_id,tag,unit,created_at&order=created_at.asc&limit=1000&offset=${offset}`,
+  ).catch(() => []);
+  rows.push(...page);
+  if (page.length < 1000) break;
+}
 const sections = new Map();
 let foreign = 0;
 

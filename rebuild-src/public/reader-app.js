@@ -1001,6 +1001,7 @@
       const captureWord = capture.querySelector("[data-gloss-capture-word]");
       const captureStatus = capture.querySelector("[data-gloss-status]");
       let captureWordText = "";
+      let captureQuoteText = "";
 
       const closeMenu = () => { menu.hidden = true; menuWord = null; };
       const closeCapture = () => { capture.hidden = true; captureStatus.textContent = ""; };
@@ -1008,7 +1009,8 @@
         if (!word) return;
         const clone = word.cloneNode(true);
         clone.querySelectorAll(".interlinear-gloss, .glossed").forEach((node) => node.remove());
-        captureWordText = cleanWord(clone.textContent);
+        captureQuoteText = (clone.textContent || "").replace(/\s+/g, " ").trim().slice(0, 240);
+        captureWordText = cleanWord(captureQuoteText);
         if (!captureWordText || /\s/.test(captureWordText)) {
           captureStatus.textContent = "Choose one word without punctuation.";
           return;
@@ -1069,7 +1071,7 @@
             cefr: "C1",
             body,
             example: "",
-            quote: captureWordText,
+            quote: captureQuoteText || captureWordText,
           });
           const response = await fetch(previewOnly ? "/definitions" : `${API}/api/definitions`, {
             method: "POST",
