@@ -928,10 +928,11 @@
 
     definitionForm?.addEventListener("submit", async (event) => {
       event.preventDefault();
-      const word = definitionForm.querySelector('[name="word"]').value.trim();
+      const word = cleanWord(definitionForm.querySelector('[name="word"]').value);
       const body = definitionForm.querySelector('[name="body"]').value.trim();
       const language = definitionForm.querySelector('[name="language"]')?.value || "en";
       if (!word || !body) return;
+      if (/\s/.test(word)) { definitionStatus.textContent = "Choose one word, not a phrase."; return; }
       const button = definitionForm.querySelector("button");
       button.disabled = true;
       definitionStatus.textContent = "saving…";
@@ -1005,8 +1006,13 @@
       const closeCapture = () => { capture.hidden = true; captureStatus.textContent = ""; };
       const openCapture = (word) => {
         if (!word) return;
-        captureWordText = (word.textContent || "").trim().replace(/\s+/g, " ");
-        if (!captureWordText) return;
+        const clone = word.cloneNode(true);
+        clone.querySelectorAll(".interlinear-gloss, .glossed").forEach((node) => node.remove());
+        captureWordText = cleanWord(clone.textContent);
+        if (!captureWordText || /\s/.test(captureWordText)) {
+          captureStatus.textContent = "Choose one word without punctuation.";
+          return;
+        }
         eslLayer = true;
         paintEslToggle();
         captureWord.textContent = "“" + captureWordText + "”";
