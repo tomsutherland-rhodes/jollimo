@@ -216,6 +216,12 @@
   listenBar.innerHTML = `<span class="reader-listen-state">Read-aloud</span><span class="reader-listen-note">Access tool, not a comprehension intervention.</span><button type="button" data-listen-stop>Stop</button>`;
   readerMain?.prepend(listenBar);
 
+  const audioPlayer = new Audio();
+  audioPlayer.preload = "auto";
+  audioPlayer.hidden = true;
+  audioPlayer.className = "reader-audio-engine";
+  listenBar.append(audioPlayer);
+
   let listen = { state: "idle", segments: [], index: 0, current: null, mode: "none", audio: null, retry: null };
   const listenState = listenBar.querySelector(".reader-listen-state");
   const clearRetry = () => { if (listen.retry) clearTimeout(listen.retry); listen.retry = null; };
@@ -229,7 +235,7 @@
   const stopListen = (message = "Read-aloud stopped.") => {
     clearRetry();
     if (synth) synth.cancel();
-    if (listen.audio) { listen.audio.pause(); listen.audio.src = ""; }
+    if (listen.audio) { listen.audio.pause(); listen.audio.removeAttribute("src"); listen.audio.load(); }
     listen.current?.classList.remove("reader-listening");
     listen = { state: "idle", segments: [], index: 0, current: null, mode: "none", audio: null, retry: null };
     listenButton.textContent = "Listen";
@@ -276,12 +282,13 @@
     if (listen.index >= listen.segments.length) { stopListen("Finished."); return; }
     const segment = listen.segments[listen.index];
     markCurrent(segment);
-    const audio = new Audio(segment.audio);
+    const audio = audioPlayer;
     listen.audio = audio;
+    audio.src = segment.audio;
     audio.playbackRate = Math.max(0.6, Math.min(1.6, Number(settings.rate) || 1));
     audio.onended = () => { listen.index += 1; playNextAudio(); };
-    audio.onerror = () => startSpeech("Audio unavailable. Using the browser voice.");
-    audio.play().catch(() => startSpeech("Audio unavailable. Using the browser voice."));
+    audio.onerror = () => { if (listen.state === "playing") startSpeech("Audio unavailable. Using the browser voice."); };
+    audio.play().catch(() => { if (listen.state === "playing") startSpeech("Audio unavailable. Using the browser voice."); });
   };
 
   const startAudio = async () => {
