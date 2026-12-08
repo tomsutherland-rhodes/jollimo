@@ -649,6 +649,10 @@
       "destination": "/api/board-remove"
     },
     {
+      "source": "/board-lock",
+      "destination": "/api/board-lock"
+    },
+    {
       "source": "/banner",
       "destination": "/api/banner"
     },

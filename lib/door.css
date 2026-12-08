@@ -1403,6 +1403,7 @@ html[data-theme="dark"] .console-review-card strong { color: #c4b5fd; }
 .board-post-foot a { color: var(--brass); text-decoration: none; }
 .board-actions { display: inline-flex; gap: 8px; margin-left: 8px; vertical-align: baseline; }
 .board-actions form { display: inline; margin: 0; }
+.board-lock-form { display: inline; margin: 0 0 0 8px; }
 .board-link { background: none; border: 0; padding: 0; color: var(--muted); font: inherit; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
 .board-link:hover { color: var(--brass); text-decoration: underline; }
 .board-comment > .board-actions { grid-column: 2; margin: 2px 0 0; }
