@@ -8,7 +8,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = process.env.JOLLIMO_DIST || resolve(here, "..", "dist");
-const site = process.env.JOLLIMO_SITE || resolve(here, "..", "..", "coming-soon");
+const site = process.env.JOLLIMO_SITE || resolve(here, "..", "..");
 if (!existsSync(join(dist, "index.html"))) throw new Error("no root build in rebuild/dist");
 
 const classic = join(site, "classic");
