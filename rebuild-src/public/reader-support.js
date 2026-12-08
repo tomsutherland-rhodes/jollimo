@@ -300,6 +300,11 @@
       if (!response.ok && response.status !== 202) throw new Error("listen unavailable");
       const payload = await response.json();
       if (response.status === 202 || payload.state === "preparing") {
+        listen.retries = (listen.retries || 0) + 1;
+        if (listen.retries >= 12) {
+          startSpeech("bm_lewis is still preparing. Using the browser voice.");
+          return;
+        }
         listenState.textContent = `Preparing bm_lewis for this chapter…`;
         listenButton.textContent = "Cancel";
         listen.retry = setTimeout(startAudio, 6000);
