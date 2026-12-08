@@ -54,6 +54,65 @@
     link.insertBefore(small, link.firstChild);
   });
 
+  // Reading progress + a local resume point. This is device-local, not a
+  // reading score and not visible to the teacher.
+  var progress = document.createElement("div");
+  progress.className = "reading-progress";
+  progress.setAttribute("aria-hidden", "true");
+  progress.innerHTML = "<span></span>";
+  document.body.appendChild(progress);
+  var fill = progress.firstChild;
+  var storageKey = "jollimo:last-read";
+  var book = document.querySelector(".unit h1")?.textContent || document.title;
+  var bookLink = document.querySelector("header.top a");
+  var bookTitle = bookLink ? bookLink.textContent.trim() : "";
+  var saveTimer = 0;
+
+  function scrollable() {
+    return Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  }
+  function position() {
+    return Math.min(1, Math.max(0, window.scrollY / scrollable()));
+  }
+  function update() {
+    fill.style.width = (position() * 100).toFixed(2) + "%";
+  }
+  function save() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({
+        href: window.location.pathname,
+        title: book,
+        book: bookTitle,
+        percent: Math.round(position() * 100),
+        at: Date.now()
+      }));
+    } catch (error) {}
+  }
+  function remember() {
+    update();
+    if (saveTimer) return;
+    saveTimer = window.setTimeout(function () { saveTimer = 0; save(); }, 900);
+  }
+  window.addEventListener("scroll", remember, { passive: true });
+  window.addEventListener("pagehide", save);
+  window.addEventListener("beforeunload", save);
+  update();
+
+  try {
+    var last = JSON.parse(localStorage.getItem(storageKey) || "null");
+    if (last && last.href === window.location.pathname && last.percent >= 8) {
+      var resume = document.createElement("button");
+      resume.type = "button";
+      resume.className = "reading-resume";
+      resume.textContent = "Resume at " + last.percent + "%";
+      resume.addEventListener("click", function () {
+        window.scrollTo({ top: scrollable() * (last.percent / 100), behavior: "smooth" });
+        resume.remove();
+      });
+      document.body.appendChild(resume);
+    }
+  } catch (error) {}
+
   document.addEventListener("keydown", function (event) {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) || document.activeElement.isContentEditable) return;
