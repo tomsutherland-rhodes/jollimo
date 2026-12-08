@@ -1222,3 +1222,14 @@ html[data-theme="dark"] .homework-result span { color: #b8aa92; }
 html[data-theme="dark"] .homework-result:hover,
 html[data-theme="dark"] .homework-result[aria-selected="true"] { background: rgba(201,167,228,.12); }
 html[data-theme="dark"] .homework-pick-status { color: #b8aa92; }
+
+/* strict print preflight (server-rendered pages) */
+.print-check{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(20,18,14,.55)}
+.print-check-box{width:min(100%,460px);padding:24px;border:1px solid rgba(20,18,14,.18);border-radius:5px;background:#f4ecdc;color:#1b1712;box-shadow:0 24px 70px rgba(20,18,14,.3)}
+.print-check-box h2{margin:4px 0 8px;font:400 30px/1.05 "Iowan Old Style",Georgia,serif}
+.print-check-box p{color:#5b5245;font-size:14px;line-height:1.5}
+.print-check-box ul{margin:12px 0 18px;padding-left:18px;color:#8d2f2a;font:13px/1.5 ui-sans-serif,system-ui,sans-serif}
+.print-check-actions{display:flex;gap:10px;align-items:center}
+.print-check-actions .act{background:#4b3a86;color:#f4ecdc;border:0;padding:.6em .9em;font:600 10px/1.2 ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;border-radius:2px}
+.print-check-actions .ghost{background:none;border:0;color:#5b5245;font:11px/1.2 ui-sans-serif,system-ui,sans-serif;text-decoration:underline;cursor:pointer}
+@media print{.print-check{display:none!important}}
