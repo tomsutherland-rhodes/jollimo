@@ -601,6 +601,10 @@
       "destination": "/api/thread"
     },
     {
+      "source": "/wrapped",
+      "destination": "/api/wrapped"
+    },
+    {
       "source": "/listen-word",
       "destination": "/api/listen-word"
     },
