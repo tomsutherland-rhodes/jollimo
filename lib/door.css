@@ -1433,3 +1433,76 @@ html[data-theme="dark"] .board-post, html[data-theme="dark"] .board-answer { bor
 html[data-theme="dark"] .board-post h2 a { color: #f2e9d8; }
 html[data-theme="dark"] .board-answer-body, html[data-theme="dark"] .board-comment p { color: #e8dccb; }
 html[data-theme="dark"] .board-sort a.on { color: #f2e9d8; }
+
+/* READING WRAPPED — one reader, one year, no leaderboard. */
+.wrapped-page { max-width: 1080px; margin: 0 auto; padding: 50px 28px 120px; }
+.wrapped-head { max-width: 780px; margin-bottom: 32px; }
+.wrapped-head h1 { margin: 4px 0 13px; font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: clamp(52px, 9vw, 104px); font-weight: 400; line-height: .9; letter-spacing: -.055em; }
+.wrapped-head h1 em { color: var(--brass); font-style: italic; }
+.wrapped-lede { max-width: 620px; color: var(--muted); font: 18px/1.55 "Iowan Old Style", Georgia, serif; }
+.wrapped-hero { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(240px, .7fr); gap: 12px; margin: 0 0 12px; }
+.wrapped-persona, .wrapped-big-number { padding: 24px 26px; border: 1px solid rgba(20,18,14,.16); border-radius: 7px; background: linear-gradient(135deg, rgba(61,23,79,.96), rgba(24,18,28,.98)); color: #f7efdf; }
+.wrapped-persona .k, .wrapped-big-number .k { color: #d7b978; }
+.wrapped-persona h2 { margin: 8px 0 8px; color: #fff7e9; font: 400 clamp(34px, 5vw, 58px)/1 "Iowan Old Style", Palatino, Georgia, serif; letter-spacing: -.035em; }
+.wrapped-persona p:last-child { margin: 0; color: #d8cbb8; font: 15px/1.5 "Iowan Old Style", Georgia, serif; }
+.wrapped-persona strong { color: #f2d59b; }
+.wrapped-big-number { display: flex; flex-direction: column; justify-content: flex-end; }
+.wrapped-big-number strong { color: #fff7e9; font: 400 clamp(54px, 7vw, 86px)/.9 "Iowan Old Style", Palatino, Georgia, serif; letter-spacing: -.06em; }
+.wrapped-big-number span { margin-top: 7px; color: #d8cbb8; font: 650 9px/1.2 ui-sans-serif, system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.wrapped-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 0 22px; }
+.wrapped-metric { min-height: 128px; padding: 15px 16px; border: 1px solid rgba(20,18,14,.13); border-radius: 5px; background: color-mix(in srgb, var(--paper-2, #faf5ea) 92%, white); }
+.wrapped-metric .k { margin-bottom: 9px; }
+.wrapped-metric strong { display: block; color: var(--ink); font: 400 43px/1 "Iowan Old Style", Palatino, Georgia, serif; letter-spacing: -.04em; }
+.wrapped-metric span { display: block; margin-top: 4px; color: var(--ink-soft); font: 650 9px/1.3 ui-sans-serif, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.wrapped-metric small { display: block; margin-top: 11px; color: var(--muted); font: 11px/1.35 "Iowan Old Style", Georgia, serif; }
+.wrapped-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 11px; margin-bottom: 11px; }
+.wrapped-story { min-height: 180px; padding: 22px 23px; border: 1px solid rgba(20,18,14,.14); border-radius: 5px; background: color-mix(in srgb, var(--paper-2, #faf5ea) 92%, white); }
+.wrapped-story h2 { margin: 9px 0 5px; font: 400 clamp(28px, 4vw, 42px)/1.03 "Iowan Old Style", Palatino, Georgia, serif; letter-spacing: -.035em; }
+.wrapped-author { margin: 0 0 12px; color: var(--muted); font: 11px/1.3 ui-sans-serif, system-ui, sans-serif; letter-spacing: .07em; text-transform: uppercase; }
+.wrapped-story p:last-child { color: var(--ink-soft); font: 14px/1.5 "Iowan Old Style", Georgia, serif; }
+.wrapped-rhythm { margin: 0 0 11px; padding: 22px 23px 16px; border: 1px solid rgba(20,18,14,.14); border-radius: 5px; background: color-mix(in srgb, var(--paper-2, #faf5ea) 92%, white); }
+.wrapped-rhythm-head { display: flex; justify-content: space-between; gap: 14px; align-items: flex-end; margin-bottom: 17px; }
+.wrapped-rhythm-head h2 { margin: 4px 0 0; font: 400 34px/1 "Iowan Old Style", Palatino, Georgia, serif; }
+.wrapped-rhythm-head > span { color: var(--muted); font: 10px/1.3 ui-sans-serif, system-ui, sans-serif; letter-spacing: .05em; text-align: right; }
+.wrapped-months { display: flex; align-items: flex-end; gap: 5px; height: 178px; padding-top: 10px; border-bottom: 1px solid rgba(20,18,14,.18); }
+.wrapped-month { display: flex; flex: 1; height: 100%; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; }
+.wrapped-bar { display: block; width: 100%; max-width: 44px; min-height: 3px; border-radius: 2px 2px 0 0; background: linear-gradient(180deg, #b08a4a, #6d28a8); }
+.wrapped-month small { color: var(--muted); font: 8px/1.2 ui-sans-serif, system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; }
+.wrapped-month b { min-height: 12px; color: var(--muted); font: 8px/1.1 ui-sans-serif, system-ui, sans-serif; }
+.wrapped-best { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 11px; padding: 20px 23px; border: 1px solid rgba(20,18,14,.14); border-radius: 5px; background: color-mix(in srgb, var(--paper-2, #faf5ea) 92%, white); }
+.wrapped-best h2 { margin: 4px 0 0; font: 400 33px/1.05 "Iowan Old Style", Palatino, Georgia, serif; }
+.wrapped-best > strong { color: var(--brass); font: 400 48px/1 "Iowan Old Style", Palatino, Georgia, serif; white-space: nowrap; }
+.wrapped-quote { margin: 0 0 18px; padding: 24px 27px; border-left: 3px solid var(--brass); background: rgba(138,98,38,.06); }
+.wrapped-quote blockquote { margin: 10px 0 0; color: var(--ink); font: italic 26px/1.35 "Iowan Old Style", Palatino, Georgia, serif; }
+.wrapped-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 23px 0; }
+.wrapped-actions .small { margin: 0; color: var(--muted); }
+.wrapped-share { width: min(100%, 390px); margin: 45px auto 0; padding: 27px 25px; border: 1px solid rgba(20,18,14,.18); border-radius: 9px; background: linear-gradient(145deg, #f5ead4, #e9dcc4); color: #1b1712; box-shadow: 0 18px 45px rgba(20,18,14,.16); }
+.wrapped-share .k { color: #765425; }
+.wrapped-share h2 { margin: 18px 0 0; font: 400 42px/1 "Iowan Old Style", Palatino, Georgia, serif; letter-spacing: -.045em; }
+.wrapped-share-persona { margin: 4px 0 30px; color: #5f4628; font: italic 22px/1.2 "Iowan Old Style", Georgia, serif; }
+.wrapped-share-stats { display: flex; gap: 14px; padding-top: 13px; border-top: 1px solid rgba(20,18,14,.18); }
+.wrapped-share-stats span { color: #5f5140; font: 9px/1.3 ui-sans-serif, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.wrapped-share-stats strong { display: block; color: #1b1712; font: 400 25px/1 "Iowan Old Style", Georgia, serif; letter-spacing: -.02em; }
+.wrapped-share-foot { margin: 32px 0 0; color: #765425; font: 650 8px/1.3 ui-sans-serif, system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+.wrapped-empty { padding: 34px 28px; border: 1px dashed var(--rule); border-radius: 6px; }
+.wrapped-empty h2 { margin: 0 0 6px; font: 400 36px/1 "Iowan Old Style", Georgia, serif; }
+.wrapped-empty p { color: var(--muted); }
+@media (max-width: 820px) {
+  .wrapped-page { padding: 32px 17px 90px; }
+  .wrapped-hero, .wrapped-grid { grid-template-columns: 1fr; }
+  .wrapped-metrics { grid-template-columns: 1fr 1fr; }
+  .wrapped-rhythm-head { align-items: flex-start; flex-direction: column; }
+  .wrapped-rhythm-head > span { text-align: left; }
+  .wrapped-story { min-height: 0; }
+  .wrapped-quote blockquote { font-size: 22px; }
+}
+@media print {
+  body * { visibility: hidden; }
+  #wrapped-share, #wrapped-share * { visibility: visible; }
+  #wrapped-share { position: absolute; left: 0; top: 0; width: 90mm; margin: 0; box-shadow: none; }
+}
+html[data-theme="dark"] .wrapped-metric,
+html[data-theme="dark"] .wrapped-story,
+html[data-theme="dark"] .wrapped-rhythm,
+html[data-theme="dark"] .wrapped-best { background: rgba(33,28,22,.75); border-color: #4d4230; }
+html[data-theme="dark"] .wrapped-quote { background: rgba(138,98,38,.1); }
