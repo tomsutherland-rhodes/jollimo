@@ -138,13 +138,30 @@
   });
 
   /* ---------- pre-read vocabulary + pronunciation ---------- */
-  const speakWord = (word) => {
-    if (!window.speechSynthesis || !word) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(word);
-    utterance.rate = Number(settings.rate) || 1;
-    utterance.lang = "en";
-    window.speechSynthesis.speak(utterance);
+  const cleanWord = (value) => String(value || "").normalize("NFKC").replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}']+$/gu, "").replace(/\s+/g, " ").trim();
+  let wordPlayer = null;
+  const speakWord = (value) => {
+    const word = cleanWord(value);
+    if (!word) return;
+    window.speechSynthesis?.cancel();
+    if (wordPlayer) { wordPlayer.pause(); wordPlayer.currentTime = 0; }
+    const fallback = () => {
+      if (!window.speechSynthesis) return;
+      const utterance = new SpeechSynthesisUtterance(word);
+      utterance.rate = Number(settings.rate) || 1;
+      utterance.lang = "en";
+      window.speechSynthesis.speak(utterance);
+    };
+    if (typeof window.Audio !== "function") { fallback(); return; }
+    fetch(`/listen-word?word=${encodeURIComponent(word)}`, { credentials: "same-origin", cache: "no-store" })
+      .then((response) => response.ok ? response.json() : null)
+      .then((payload) => {
+        if (payload?.state !== "ready" || !payload.url) { fallback(); return; }
+        wordPlayer ||= new Audio();
+        wordPlayer.src = payload.url;
+        wordPlayer.play().catch(fallback);
+      })
+      .catch(fallback);
   };
 
   const preRead = document.createElement("section");
@@ -159,9 +176,10 @@
     const seen = new Set();
     const words = [];
     for (const card of cards) {
-      const word = card.querySelector(".definition-word")?.textContent?.trim();
+      if (card.dataset.language && card.dataset.language !== "en") continue;
+      const word = cleanWord(card.querySelector(".definition-word")?.textContent?.trim());
       const body = card.querySelector(".definition-body")?.textContent?.trim();
-      if (!word || !body || seen.has(word.toLowerCase())) continue;
+      if (!word || !body || /\s/.test(word) || seen.has(word.toLowerCase())) continue;
       seen.add(word.toLowerCase());
       words.push({ word, body });
       if (words.length >= 4) break;

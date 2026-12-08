@@ -15,7 +15,7 @@ import time
 import urllib.parse
 import urllib.request
 
-from generate import env, generate
+from generate import env, generate, generate_word
 
 BASE = env("SUPABASE_URL").rstrip("/")
 KEY = env("SUPABASE_SERVICE_ROLE_KEY")
@@ -60,6 +60,24 @@ def once() -> int:
             mark(row["id"], "processing")
             result = generate(book, chapter)
             mark(row["id"], "done", paragraphs=result.get("paragraphs"), cached=result.get("cached", False))
+            print(json.dumps({"event": row["id"], "unit": row.get("unit"), **result}), flush=True)
+            processed += 1
+        except Exception as error:
+            mark(row["id"], "error", error=str(error)[:300])
+            print(json.dumps({"event": row["id"], "error": str(error)[:300]}), flush=True)
+    word_rows = call("/events?kind=eq.tts-word&select=id,unit,meta&order=at.asc&limit=40") or []
+    for row in word_rows:
+        meta = row.get("meta") or {}
+        if meta.get("status") not in (None, "queued"):
+            continue
+        try:
+            word = str(meta.get("word") or "").strip()
+            if not word:
+                mark(row["id"], "error", error="bad word")
+                continue
+            mark(row["id"], "processing")
+            result = generate_word(word)
+            mark(row["id"], "done", **result)
             print(json.dumps({"event": row["id"], "unit": row.get("unit"), **result}), flush=True)
             processed += 1
         except Exception as error:

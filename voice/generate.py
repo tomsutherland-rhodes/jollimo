@@ -13,6 +13,7 @@ Each paragraph is one MP3 so the reader can highlight the paragraph it is playin
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import os
@@ -148,6 +149,39 @@ def upload(path: str, data: bytes, content_type: str) -> str:
         if response.status not in (200, 201):
             raise RuntimeError(f"upload failed {response.status}")
     return f"{base}/storage/v1/object/public/audio/{urllib.parse.quote(path, safe='/')}"
+
+
+def clean_word(value: str) -> str:
+    import re
+    return re.sub(r"^[^\w]+|[^\w']+$", "", " ".join(str(value or "").split()), flags=re.UNICODE).lower()
+
+
+def word_url(word: str) -> tuple[str, str]:
+    cleaned = clean_word(word)
+    digest = hashlib.sha256(cleaned.encode("utf-8")).hexdigest()
+    path = f"words/{digest}/bm_lewis.mp3"
+    base = env("SUPABASE_URL").rstrip("/")
+    return cleaned, f"{base}/storage/v1/object/public/audio/{path}"
+
+
+def generate_word(word: str) -> dict:
+    cleaned, url = word_url(word)
+    if not cleaned:
+        raise SystemExit("empty word")
+    try:
+        with urllib.request.urlopen(url, timeout=15) as response:
+            if response.status == 200:
+                return {"state": "ready", "cached": True, "word": cleaned, "url": url}
+    except Exception:
+        pass
+    engine = Kokoro(str(MODEL), str(VOICES))
+    engine._create_audio = patched_create_audio.__get__(engine, Kokoro)
+    samples, _ = engine.create(cleaned, voice=VOICE, speed=0.9, lang="en-us")
+    with tempfile.TemporaryDirectory() as tmp:
+        mp3 = Path(tmp) / "word.mp3"
+        wav_to_mp3(np.asarray(samples, dtype=np.float32), mp3)
+        url = upload(f"words/{hashlib.sha256(cleaned.encode('utf-8')).hexdigest()}/bm_lewis.mp3", mp3.read_bytes(), "audio/mpeg")
+    return {"state": "ready", "cached": False, "word": cleaned, "url": url}
 
 
 def manifest_is_ready(book: str, chapter: int) -> bool:

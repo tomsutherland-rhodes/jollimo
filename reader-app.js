@@ -584,21 +584,24 @@
       if (glowWindow === "week") loadGlow();
       if (glowNote && before < 3 && Number(definition.score) >= 3) {
         glowNote.hidden = false;
-        glowNote.textContent = `“${definition.word}” is glowing.`;
+        glowNote.textContent = `“${cleanWord(definition.word)}” is glowing.`;
         glowNote.classList.add("just-glowed");
         setTimeout(() => glowNote.classList.remove("just-glowed"), 2400);
       }
       if (activeGloss?.id === definition.id) showGloss(definition);
     };
 
+    const cleanWord = (value) => String(value || "").normalize("NFKC").replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}']+$/gu, "").replace(/\s+/g, " ").trim();
+
     const definitionCard = (definition) => {
       const card = document.createElement("article");
       card.className = "definition-card";
+      card.dataset.language = definition.language || "en";
       const head = document.createElement("div");
       head.className = "definition-head";
       const word = document.createElement("strong");
       word.className = "definition-word";
-      word.textContent = definition.word;
+      word.textContent = cleanWord(definition.word);
       const language = document.createElement("span");
       language.className = "definition-level";
       language.textContent = languageName(definition.language);
@@ -666,7 +669,7 @@
         top.append(rank, language);
         const word = document.createElement("p");
         word.className = "glow-word";
-        word.textContent = definition.word;
+        word.textContent = cleanWord(definition.word);
         const body = document.createElement("p");
         body.className = "glow-body";
         body.textContent = definition.body;
@@ -690,7 +693,7 @@
       const best = new Map();
       for (const definition of [...allDefinitions].sort((a, b) => (b.score || 0) - (a.score || 0))) {
         if (definition.language !== glossLanguage) continue;
-        const key = String(definition.word || "").toLowerCase();
+        const key = cleanWord(definition.word).toLowerCase();
         if (key && !best.has(key)) best.set(key, definition);
       }
       let placed = 0;
@@ -711,7 +714,7 @@
     const showGloss = (definition, anchor) => {
       if (!glossPop) return;
       activeGloss = definition;
-      glossPopWord.textContent = definition.word;
+      glossPopWord.textContent = cleanWord(definition.word);
       glossPopBody.textContent = definition.body;
       glossPopScore.textContent = String(definition.score || 0) + " points";
       glossPopAuthor.textContent = definition.penName || "a reader";
