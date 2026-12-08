@@ -32,6 +32,7 @@ test("monthly wrapped totals, top book and day shape", () => {
   assert.equal(stats.challenges, 1);
   assert.equal(stats.topLens, "Setting");
   assert.equal(stats.topBook.slug, "araby");
+  assert.equal(stats.topBook.lens, "Setting");
   assert.equal(stats.topWord, "blind");
   assert.equal(stats.days.length, 31);
   assert.equal(stats.days[1].minutes, 10);

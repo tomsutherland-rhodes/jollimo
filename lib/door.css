@@ -1434,7 +1434,9 @@ html[data-theme="dark"] .board-post h2 a { color: #f2e9d8; }
 html[data-theme="dark"] .board-answer-body, html[data-theme="dark"] .board-comment p { color: #e8dccb; }
 html[data-theme="dark"] .board-sort a.on { color: #f2e9d8; }
 
-/* READING WRAPPED — one reader, one year, no leaderboard. */
+/* READING WRAPPED — one reader, one month, no leaderboard. */
+@view-transition { navigation: auto; }
+.wrapped-head { view-transition-name: wrapped-head; }
 .wrapped-page { max-width: 1080px; margin: 0 auto; padding: 50px 28px 120px; }
 .wrapped-head { max-width: 780px; margin-bottom: 32px; }
 .wrapped-head h1 { margin: 4px 0 13px; font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: clamp(52px, 9vw, 104px); font-weight: 400; line-height: .9; letter-spacing: -.055em; }
@@ -1458,6 +1460,14 @@ html[data-theme="dark"] .board-sort a.on { color: #f2e9d8; }
 .wrapped-constellation-core { fill: #f2d59b; filter: drop-shadow(0 0 8px rgba(242,213,155,.8)); }
 .wrapped-constellation-star { opacity: .9; animation: wrapped-star 1.4s ease-out both; }
 .wrapped-constellation-label { fill: #d8cbb8; font: 10px/1 ui-sans-serif, system-ui, sans-serif; letter-spacing: .04em; }
+.wrapped-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 14px 0 0; }
+.wrapped-legend span { display: inline-flex; align-items: center; gap: 5px; color: #d8cbb8; font: 8px/1.2 ui-sans-serif, system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; }
+.wrapped-legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.wrapped-constellation-detail { min-height: 18px; margin: 14px 0 0 !important; color: #f2d59b !important; font: italic 13px/1.4 "Iowan Old Style", Georgia, serif !important; }
+.wrapped-constellation-node { cursor: pointer; outline: none; }
+.wrapped-constellation-node:hover .wrapped-constellation-star,
+.wrapped-constellation-node:focus .wrapped-constellation-star { stroke: #fff7e9; stroke-width: 2; filter: drop-shadow(0 0 9px rgba(255,247,233,.45)); }
+.wrapped-orbit { fill: none; stroke: rgba(224,203,171,.12); stroke-width: 1; stroke-dasharray: 2 7; }
 .wrapped-ready .wrapped-reveal { opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
 .wrapped-ready .wrapped-reveal.is-visible { opacity: 1; transform: none; }
 @keyframes wrapped-star { from { opacity: 0; transform: scale(.7); transform-origin: center; } to { opacity: .9; transform: scale(1); } }
