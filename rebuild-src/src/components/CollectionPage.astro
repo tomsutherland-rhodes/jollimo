@@ -1,23 +1,26 @@
 ---
 import Breadcrumbs from "./Breadcrumbs.astro";
-import { bookHref, unitHref, neighboursFor, type ShelfGroup } from "../lib/shelf";
+import { bookHref, neighboursFor, type Book, type ShelfGroup } from "../lib/shelf";
 
 interface Props { group: ShelfGroup; kind: "poet" | "writer"; }
 const { group, kind } = Astro.props;
 const { prev, next } = neighboursFor(group);
 const isPoet = kind === "poet";
+const collectionBooks = group.books.filter((book) => book.units.length > 1);
+const poemBooks = group.books.filter((book) => book.units.length === 1);
 const collectionCount = group.books.length;
-const unitCount = group.books.reduce((sum, book) => sum + book.units.length, 0);
-const total = isPoet ? unitCount : collectionCount;
-const plural = isPoet ? "poems" : "works";
-const singular = isPoet ? "poem" : "work";
+const workCount = group.books.length;
 const countLabel = isPoet
-  ? `${unitCount} poem${unitCount === 1 ? "" : "s"} · ${collectionCount} collection${collectionCount === 1 ? "" : "s"}`
+  ? [
+      collectionBooks.length ? `${collectionBooks.length} collection${collectionBooks.length === 1 ? "" : "s"}` : "",
+      poemBooks.length ? `${poemBooks.length} poem${poemBooks.length === 1 ? "" : "s"}` : "",
+    ].filter(Boolean).join(" · ")
   : `${collectionCount} work${collectionCount === 1 ? "" : "s"}`;
-const totalLabel = `${total} ${total === 1 ? singular : plural}`;
-const poems = isPoet
-  ? group.books.flatMap((book) => book.units.map((unit) => ({ book, unit })))
-  : [];
+const total = workCount;
+const totalLabel = `${total} work${total === 1 ? "" : "s"}`;
+const works = isPoet
+  ? [...group.books].sort((a, b) => (b.units.length > 1 ? 1 : 0) - (a.units.length > 1 ? 1 : 0) || a.title.localeCompare(b.title))
+  : group.books;
 const pageSize = 50;
 const showPager = total > pageSize;
 const crumbs = [{ label: "Shelf", href: "/" }, { label: group.section }, { label: group.author, current: true }];
@@ -25,24 +28,24 @@ const letterOf = (title: string) => {
   const first = title.trim().charAt(0).toUpperCase();
   return /[A-Z]/.test(first) ? first : "#";
 };
-const letters = [...new Set((isPoet ? poems.map(({ unit }) => unit.title) : group.books.map((book) => book.title)).map(letterOf))].sort((a, b) => a.localeCompare(b));
+const letters = [...new Set(works.map((book) => book.title).map(letterOf))].sort((a, b) => a.localeCompare(b));
 const showAlphabet = letters.length > 1;
 const noun = group.section === "Plays" ? "scene" : "chapter";
+const wordsOfBook = (book: Book) => book.units.reduce((sum, unit) => sum + (unit.words || 0), 0);
 const appRoot = import.meta.env.PUBLIC_APP_ROOT === "true";
-const sameTitle = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
 ---
 <main class="contents-page" id="main" tabindex="-1">
   <Breadcrumbs items={crumbs} />
   <header class="contents-head author-head" style="margin-top:32px">
     <p class="eyebrow">{isPoet ? "poet" : "writer"} · {countLabel}</p>
     <h1>{group.author}</h1>
-    <p>{appRoot ? (isPoet ? "Poems on the shelf." : "Works on the shelf.") : (isPoet ? "Poems on the local shelf. Read-only content snapshot." : "Works on the local shelf. Read-only content snapshot.")}</p>
+    <p>{appRoot ? (isPoet ? "Collections and poems on the shelf." : "Works on the shelf.") : (isPoet ? "Collections and poems on the local shelf. Read-only content snapshot." : "Works on the local shelf. Read-only content snapshot.")}</p>
   </header>
 
   <div class="collection-tools">
     <label class="sr-only" for="collection-search">Search this collection</label>
     <input id="collection-search" type="search" placeholder={`Search ${totalLabel}…`} autocomplete="off" />
-    <span id="collection-count" data-noun={plural} data-singular={singular} aria-live="polite">{totalLabel}</span>
+    <span id="collection-count" data-noun="works" data-singular="work" aria-live="polite">{totalLabel}</span>
   </div>
 
   {showAlphabet ? (
@@ -53,35 +56,30 @@ const sameTitle = (a, b) => String(a).trim().toLowerCase() === String(b).trim().
   ) : ""}
 
   <ol class="toc collection-list" id="collection-list">
-    {isPoet ? poems.map(({ book, unit }) => (
-      <li
-        data-title={`${unit.title} ${book.title}`.toLowerCase()}
-        data-letter={letterOf(unit.title)}
-      >
-        <a href={unitHref(book, unit)}>
-          <span>{unit.title}</span>
-          <small>{[
-            sameTitle(book.title, unit.title) ? "" : book.title,
-            unit.words ? `${unit.words} words` : "",
-          ].filter(Boolean).join(" · ")}</small>
-        </a>
-      </li>
-    )) : group.books.map((book) => (
-      <li
-        data-title={book.title.toLowerCase()}
-        data-letter={letterOf(book.title)}
-      >
-        <a href={bookHref(book)}>
-          <span>{book.title}</span>
-          <small>{`${book.units.length} ${noun}${book.units.length === 1 ? "" : "s"}`}</small>
-        </a>
-      </li>
-    ))}
+    {works.map((book) => {
+      const isCollection = book.units.length > 1;
+      const words = wordsOfBook(book);
+      return (
+        <li
+          data-title={book.title.toLowerCase()}
+          data-letter={letterOf(book.title)}
+          data-kind={isCollection ? "collection" : isPoet ? "poem" : "work"}
+        >
+          <a href={bookHref(book)}>
+            <span>{book.title}</span>
+            <small>{[
+              isCollection ? `collection · ${book.units.length} ${noun}${book.units.length === 1 ? "" : "s"}` : isPoet ? "poem" : "",
+              words ? `${words.toLocaleString("en-GB")} words` : "",
+            ].filter(Boolean).join(" · ")}</small>
+          </a>
+        </li>
+      );
+    })}
   </ol>
 
-  <p class="collection-empty" id="collection-empty" hidden>{isPoet ? "No poems match that search." : "No works match that search."}</p>
+  <p class="collection-empty" id="collection-empty" hidden>{isPoet ? "No collections or poems match that search." : "No works match that search."}</p>
 
-  <nav class="collection-pager" aria-label={isPoet ? "Poem pages" : "Collection pages"} hidden={!showPager}>
+  <nav class="collection-pager" aria-label={isPoet ? "Work pages" : "Collection pages"} hidden={!showPager}>
     <button type="button" data-page="prev" disabled>← previous</button>
     <span id="collection-range"></span>
     <button type="button" data-page="next">next →</button>
