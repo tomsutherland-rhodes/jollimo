@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import CoverArt from "../components/CoverArt.astro";
 import { books, palette, sections } from "../lib/content";
 import { bookHref, booksBySection, coverTheme, groupsBySection, shelfGroups } from "../lib/shelf";
 
@@ -45,6 +46,7 @@ const appRoot = import.meta.env.PUBLIC_APP_ROOT === "true";
             return (
               <a class="book-card" href={group.href} aria-label={`${group.author} — ${label}`} data-search={`${group.author} ${titles}`.toLowerCase()}>
                 <span class="cover genre-poetry" style={`--cover-a:${cover.a};--cover-b:${cover.b};--cover-ink:${cover.ink}`}>
+                  <CoverArt seed={group.slug} section="Poetry" a={cover.a} b={cover.b} ink={cover.ink} />
                   <span class="cover-plate" aria-hidden="true"></span>
                   <span class="cover-kicker">Poetry</span>
                   <span class="cover-title">{group.author}</span>
@@ -63,6 +65,7 @@ const appRoot = import.meta.env.PUBLIC_APP_ROOT === "true";
             return (
               <a class="book-card" href={bookHref(book)} aria-label={`${book.title} — ${book.author}`} data-search={`${book.title} ${book.author} ${year}${book.slug === "araby" ? " short story dubliners" : ""}`.toLowerCase()}>
                 <span class={`cover genre-${book.section.toLowerCase()} motif-${cover.motif}`} style={`--cover-a:${cover.a};--cover-b:${cover.b};--cover-ink:${cover.ink}`}>
+                  <CoverArt seed={book.slug} section={book.section} a={cover.a} b={cover.b} ink={cover.ink} />
                   <span class="cover-plate" aria-hidden="true"></span>
                   <span class="cover-kicker">{book.section}{year ? ` · ${year}` : ""}</span>
                   <span class="cover-title">{book.title}</span>
