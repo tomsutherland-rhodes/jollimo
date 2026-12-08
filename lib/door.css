@@ -1289,6 +1289,16 @@ html[data-theme="dark"] .attention-band.under-read b, html[data-theme="dark"] .a
 .checkpoint-judgment-actions .act, .checkpoint-judgment-actions .ghost { padding: 7px 10px; font-size: 8px; }
 .checkpoint-empty { padding: 32px 24px; border: 1px dashed var(--rule); border-radius: 5px; }
 .checkpoint-empty h2 { margin: 0 0 5px; font-family: "Iowan Old Style", Georgia, serif; font-size: 28px; font-weight: 400; }
+.checkpoint-review-card.is-done { margin-bottom: 12px; padding: 15px 18px; border-left-color: #2f6d4f; background: color-mix(in srgb, var(--paper-2, #faf5ea) 82%, #e9f1e8); opacity: .82; }
+.checkpoint-review-card.is-done .checkpoint-review-question,
+.checkpoint-review-card.is-done .checkpoint-review-answer { text-decoration: line-through; text-decoration-thickness: 1px; text-decoration-color: rgba(47,109,79,.6); }
+.checkpoint-review-card.is-done .checkpoint-review-answer { padding: 2px 0; border-left: 0; }
+.checkpoint-review-card.just-done { border-left-color: #2f6d4f; animation: checkpoint-strike .5s ease-out; }
+.checkpoint-done-stamp { color: #2f6d4f; font-weight: 700; }
+.checkpoint-done { margin-top: 30px; border-top: 1px solid rgba(20,18,14,.14); padding-top: 14px; }
+.checkpoint-done summary { color: var(--muted); font: 650 9px/1.4 ui-sans-serif, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.checkpoint-done[open] summary { margin-bottom: 13px; }
+@keyframes checkpoint-strike { from { opacity: 1; transform: translateY(-3px); } to { opacity: .82; transform: translateY(0); } }
 @media (max-width: 700px) {
   .checkpoint-review-page { padding: 32px 18px 90px; }
   .checkpoint-review-card { padding: 16px 15px; }
