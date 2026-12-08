@@ -378,62 +378,65 @@
 
 
   /* ---------- local comprehension checkpoints ---------- */
-  const prompts = [
-    "Summarise this section in one sentence.",
-    "What question do you have so far?",
-    "Predict what happens next.",
-    "Which word or line needs clarifying?",
+  const prompts = data.genre === "poetry" ? [
+    "Summarise this poem in one sentence.",
+    "What question do you want to carry into the next poem?",
+    "Which image or line is still with you?",
+    "What do you think the poem is holding together?",
+  ] : [
+    "Summarise this chapter in one sentence.",
+    "What question do you want to carry into the next chapter?",
+    "What do you think happens next?",
+    "Which line from this chapter is still with you?",
   ];
   const blocks = [...reading.querySelectorAll(":scope > p.paragraph, :scope > p.stanza")];
-  const chunkSize = data.genre === "prose" ? 4 : 3;
-  if (blocks.length > chunkSize) {
-    let index = 0;
-    for (let i = chunkSize - 1; i < blocks.length - 1; i += chunkSize) {
-      const key = `jollimo.checkpoint.${data.book}.${data.chapter}.${i}`;
-      const section = document.createElement("section");
-      section.className = "reading-checkpoint";
-      section.dataset.checkpoint = key;
-      const prompt = prompts[index % prompts.length];
-      section.innerHTML = `<p class="eyebrow">checkpoint</p><p class="reader-checkpoint-prompt">${prompt}</p><textarea rows="2" maxlength="400" placeholder="A few words are enough." aria-label="${prompt}"></textarea><div><button type="button" data-checkpoint-save>Save checkpoint</button><span data-checkpoint-status></span></div>`;
-      const textarea = section.querySelector("textarea");
-      textarea.value = storage.get(key, "");
-      const status = section.querySelector("[data-checkpoint-status]");
-      const saveButton = section.querySelector("[data-checkpoint-save]");
-      saveButton.addEventListener("click", async () => {
-        const body = textarea.value.trim();
-        storage.set(key, textarea.value);
-        if (!body) { status.textContent = "Write a few words first."; return; }
-        saveButton.disabled = true;
-        status.textContent = "Saving…";
-        try {
-          const response = await fetch("/checkpoint-save", {
-            method: "POST",
-            credentials: "same-origin",
-            headers: { "content-type": "application/x-www-form-urlencoded" },
-            body: new URLSearchParams({
-              book: data.book,
-              chapter: data.chapter,
-              unit: [data.book, data.chapter, data.unit].join("::"),
-              key,
-              prompt,
-              body,
-            }).toString(),
-          });
-          const result = await response.json().catch(() => ({}));
-          if (response.ok && result.ok) {
-            status.textContent = "Saved for teacher review.";
-          } else {
-            status.textContent = response.status === 401 ? "Saved on this device. Sign in to share." : (result.error || "Saved on this device.");
-          }
-        } catch {
-          status.textContent = "Saved on this device. Connection unavailable.";
-        } finally {
-          saveButton.disabled = false;
+  // One checkpoint at the end of the unit. It is collapsed, so it never
+  // interrupts the reading flow; the reader chooses when to open it.
+  if (blocks.length) {
+    const last = blocks[blocks.length - 1];
+    const key = `jollimo.checkpoint.${data.book}.${data.chapter}.${blocks.length - 1}`;
+    const prompt = prompts[Number(data.chapter) % prompts.length] || prompts[0];
+    const section = document.createElement("section");
+    section.className = "reading-checkpoint";
+    section.dataset.checkpoint = key;
+    section.innerHTML = `<details><summary><span class="eyebrow">checkpoint</span><span>Pause at the end</span></summary><p class="reader-checkpoint-prompt">${prompt}</p><textarea rows="2" maxlength="400" placeholder="A few words are enough." aria-label="${prompt}"></textarea><div><button type="button" data-checkpoint-save>Save checkpoint</button><span data-checkpoint-status></span></div></details>`;
+    const textarea = section.querySelector("textarea");
+    textarea.value = storage.get(key, "");
+    const status = section.querySelector("[data-checkpoint-status]");
+    const saveButton = section.querySelector("[data-checkpoint-save]");
+    saveButton.addEventListener("click", async () => {
+      const body = textarea.value.trim();
+      storage.set(key, textarea.value);
+      if (!body) { status.textContent = "Write a few words first."; return; }
+      saveButton.disabled = true;
+      status.textContent = "Saving…";
+      try {
+        const response = await fetch("/checkpoint-save", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "content-type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            book: data.book,
+            chapter: data.chapter,
+            unit: [data.book, data.chapter, data.unit].join("::"),
+            key,
+            prompt,
+            body,
+          }).toString(),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (response.ok && result.ok) {
+          status.textContent = "Saved for teacher review.";
+        } else {
+          status.textContent = response.status === 401 ? "Saved on this device. Sign in to share." : (result.error || "Saved on this device.");
         }
-      });
-      blocks[i].after(section);
-      index += 1;
-    }
+      } catch {
+        status.textContent = "Saved on this device. Connection unavailable.";
+      } finally {
+        saveButton.disabled = false;
+      }
+    });
+    last.after(section);
   }
 
   paint();
