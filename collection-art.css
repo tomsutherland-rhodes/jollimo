@@ -1,0 +1,8 @@
+.collection-list a{display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:14px;align-items:center;justify-content:initial}
+.collection-list a > span:not(.mini-cover){grid-column:2;grid-row:1;justify-self:start}
+.collection-list a > small{grid-column:2;grid-row:2;justify-self:start;margin-top:3px}
+.collection-list .mini-cover{grid-column:1;grid-row:1/3;display:block;width:38px;height:50px;border-radius:1px 3px 3px 1px;overflow:hidden;box-shadow:0 4px 10px rgba(20,17,13,.18);flex:none}
+.collection-list .mini-cover svg{display:block;width:100%;height:100%}
+.collection-list li:hover .mini-cover{transform:translateY(-2px)}
+.collection-list .mini-cover{transition:transform .2s ease}
+@media(max-width:640px){.collection-list a{grid-template-columns:34px minmax(0,1fr);column-gap:11px}.collection-list .mini-cover{width:30px;height:40px}}
