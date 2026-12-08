@@ -1401,6 +1401,17 @@ html[data-theme="dark"] .console-review-card strong { color: #c4b5fd; }
 .board-post h2 a:hover { color: var(--brass); }
 .board-post-foot { margin: 7px 0 0; color: var(--muted); font: 10px/1.4 ui-sans-serif, system-ui, sans-serif; }
 .board-post-foot a { color: var(--brass); text-decoration: none; }
+.board-actions { display: inline-flex; gap: 8px; margin-left: 8px; vertical-align: baseline; }
+.board-actions form { display: inline; margin: 0; }
+.board-link { background: none; border: 0; padding: 0; color: var(--muted); font: inherit; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.board-link:hover { color: var(--brass); text-decoration: underline; }
+.board-comment > .board-actions { grid-column: 2; margin: 2px 0 0; }
+.board-reports { margin: 0 0 14px; padding: 14px 16px; border: 1px solid rgba(141,47,42,.3); background: rgba(141,47,42,.06); }
+.board-reports .k { color: #8d2f2a; }
+.board-reports ul { list-style: none; margin: 0; padding: 0; }
+.board-reports li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-top: 1px solid rgba(141,47,42,.14); font-size: 12px; }
+.board-reports li:first-child { border-top: 0; }
+.board-reports small { color: var(--muted); font-size: 10px; white-space: nowrap; }
 .board-empty { padding: 38px 22px; border: 1px dashed var(--rule); border-radius: 5px; text-align: center; }
 .board-empty h2 { margin: 0 0 5px; font-family: "Iowan Old Style", Georgia, serif; font-size: 29px; font-weight: 400; }
 .board-empty p { color: var(--muted); margin: 0; }

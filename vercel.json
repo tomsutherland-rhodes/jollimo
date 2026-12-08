@@ -641,6 +641,14 @@
       "destination": "/api/board-vote"
     },
     {
+      "source": "/board-report",
+      "destination": "/api/board-report"
+    },
+    {
+      "source": "/board-remove",
+      "destination": "/api/board-remove"
+    },
+    {
       "source": "/banner",
       "destination": "/api/banner"
     },
