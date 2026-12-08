@@ -67,7 +67,15 @@ nav.pager { grid-column:1; display:flex; justify-content:space-between; gap:1em;
 .reading-progress span { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--candle),#b4803a); transition:width .15s linear; }
 .reading-resume { position:fixed; right:18px; bottom:18px; z-index:70; border:1px solid rgba(75,58,134,.42); background:var(--paper); color:var(--bone); font-family:ui-sans-serif,system-ui,sans-serif; font-size:10px; letter-spacing:.1em; text-transform:uppercase; padding:.65em .8em; border-radius:3px; cursor:pointer; box-shadow:0 8px 24px rgba(23,25,27,.14); }
 .reading-resume:hover { background:rgba(75,58,134,.08); }
-@media print { .reading-progress, .reading-resume { display:none; } }
+.print-check { position:fixed; inset:0; z-index:100; display:grid; place-items:center; padding:20px; background:rgba(20,18,14,.55); }
+.print-check-box { width:min(100%,460px); padding:24px; border:1px solid rgba(20,18,14,.18); border-radius:5px; background:var(--paper); color:var(--ink); box-shadow:0 24px 70px rgba(20,18,14,.3); }
+.print-check-box h2 { margin:4px 0 8px; font:400 30px/1.05 "Iowan Old Style",Georgia,serif; }
+.print-check-box p { color:var(--ash); font-size:.86em; line-height:1.5; }
+.print-check-box ul { margin:12px 0 18px; padding-left:18px; color:var(--oxblood); font:13px/1.5 ui-sans-serif,system-ui,sans-serif; }
+.print-check-actions { display:flex; gap:10px; align-items:center; }
+.print-check-actions .act { background:var(--candle); color:var(--paper); border:0; padding:.6em .9em; font:600 10px/1.2 ui-sans-serif,system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; border-radius:2px; }
+.print-check-actions .ghost { background:none; border:0; color:var(--ash); font:11px/1.2 ui-sans-serif,system-ui,sans-serif; text-decoration:underline; cursor:pointer; }
+@media print { .reading-progress, .reading-resume, .print-check { display:none; } }
 ol.toc { list-style:none; margin:0; padding:0; }
 ol.toc li { border-bottom:1px solid rgba(23,25,27,.1); }
 ol.toc a { display:flex; justify-content:space-between; gap:1em; align-items:baseline; padding:.75em .1em; color:var(--bone); }

@@ -120,3 +120,62 @@
     if (event.key === "ArrowRight" && next) { window.location.href = next.getAttribute("href"); }
   });
 })();
+
+/* Strict print preflight: never print a quietly incomplete reading sheet. */
+(function () {
+  "use strict";
+  if (typeof window.print !== "function") return;
+  var originalPrint = window.print.bind(window);
+  var bypass = false;
+  var panel = null;
+
+  function closePanel() {
+    if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
+    panel = null;
+  }
+
+  function showIssues(issues) {
+    closePanel();
+    panel = document.createElement("div");
+    panel.className = "print-check";
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-modal", "true");
+    panel.setAttribute("aria-labelledby", "print-check-title");
+    var list = issues.map(function (issue) { return "<li>" + issue.replace(/[<>&]/g, function (c) { return { "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c]; }) + "</li>"; }).join("");
+    panel.innerHTML = '<div class="print-check-box"><p class="k">pdf preflight</p><h2 id="print-check-title">This sheet is not complete.</h2><p>The print was stopped so nothing is silently missing.</p><ul>' + list + '</ul><div class="print-check-actions"><button type="button" class="act" data-print-anyway>Print anyway</button><button type="button" class="ghost" data-print-cancel>Cancel</button></div></div>';
+    document.body.appendChild(panel);
+    panel.querySelector("[data-print-cancel]").addEventListener("click", closePanel);
+    panel.querySelector("[data-print-anyway]").addEventListener("click", function () {
+      bypass = true;
+      closePanel();
+      originalPrint();
+    });
+    panel.querySelector("[data-print-anyway]").focus();
+  }
+
+  async function preflight() {
+    var issues = [];
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready;
+      if (document.fonts.status && document.fonts.status !== "loaded") issues.push("Some fonts did not finish loading.");
+    }
+    var images = Array.prototype.slice.call(document.images || []);
+    var broken = images.filter(function (img) { return !img.complete || !img.naturalWidth; });
+    if (broken.length) issues.push(broken.length + " image" + (broken.length === 1 ? " is" : "s are") + " missing or still loading.");
+    var bodyText = (document.querySelector(".text") || document.body).innerText || "";
+    if (!bodyText.trim()) issues.push("No reading text is present.");
+    if (bodyText.indexOf("\uFFFD") !== -1) issues.push("Some characters could not be rendered by the available fonts.");
+    if (document.querySelectorAll(".text p").length === 0) issues.push("The reading text has no paragraphs.");
+    return issues;
+  }
+
+  window.print = function () {
+    if (bypass) { bypass = false; return originalPrint(); }
+    preflight().then(function (issues) {
+      if (issues.length) showIssues(issues);
+      else { bypass = true; originalPrint(); }
+    }).catch(function () {
+      showIssues(["The print check could not complete."]);
+    });
+  };
+})();
