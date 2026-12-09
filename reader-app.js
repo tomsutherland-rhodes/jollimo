@@ -219,9 +219,23 @@
     selectionAssign.hidden = true;
     selectionTool?.append(selectionAssign);
     let isSteward = false;
+    const updateSelectionAssign = () => {
+      if (!selectionAssign || !isSteward || !selectionAnchor) return;
+      const reading = document.querySelector(".reading-body");
+      const params = new URLSearchParams({
+        view: "reading",
+        set: [reading?.dataset.book || "", reading?.dataset.unit || ""].join("::"),
+        passage: selectionAnchor.text.slice(0, 500),
+      });
+      selectionAssign.href = "/console?" + params.toString() + "#set-reading";
+      selectionAssign.hidden = false;
+    };
     fetch("/me", { credentials: "same-origin" })
       .then((response) => response.ok ? response.json() : null)
-      .then((data) => { isSteward = data?.role === "teacher"; })
+      .then((data) => {
+        isSteward = data?.role === "teacher";
+        if (isSteward) updateSelectionAssign();
+      })
       .catch(() => {});
     let selectionAnchor = null;
 
@@ -260,14 +274,7 @@
         selectionClaim.href = "/claims?" + params.toString();
       }
       if (selectionAssign && isSteward) {
-        const reading = document.querySelector(".reading-body");
-        const params = new URLSearchParams({
-          view: "reading",
-          set: [reading?.dataset.book || "", reading?.dataset.unit || ""].join("::"),
-          passage: selectionAnchor.text.slice(0, 500),
-        });
-        selectionAssign.href = "/console?" + params.toString() + "#set-reading";
-        selectionAssign.hidden = false;
+        updateSelectionAssign();
       }
       selectionTool.hidden = false;
       const width = 210;
@@ -293,6 +300,11 @@
       });
       document.addEventListener("mouseup", () => window.setTimeout(captureSelection, 20));
       document.addEventListener("touchend", () => window.setTimeout(captureSelection, 260));
+      let selectionTimer = 0;
+      document.addEventListener("selectionchange", () => {
+        window.clearTimeout(selectionTimer);
+        selectionTimer = window.setTimeout(captureSelection, 180);
+      });
       document.addEventListener("scroll", hideSelectionTool, true);
       window.addEventListener("resize", hideSelectionTool);
     }
