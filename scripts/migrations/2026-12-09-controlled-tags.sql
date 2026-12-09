@@ -34,7 +34,8 @@ alter table door.notes
       'subtext',
       'sound',
       'diction',
-      'Dialogue'
+      'Dialogue',
+      'action'
     )
     or tag like 'claim:%'
     or tag like 'challenge:%'
