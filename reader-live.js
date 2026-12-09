@@ -54,12 +54,12 @@
         const more = document.createElement("button");
         more.type = "button";
         more.className = "more-notes";
-        more.textContent = `Show ${hidden.length} more annotation${hidden.length === 1 ? "" : "s"}`;
+        more.textContent = `Show ${hidden.length} more shared annotation${hidden.length === 1 ? "" : "s"}`;
         more.addEventListener("click", () => {
           for (const card of list.querySelectorAll("[data-more-hidden]")) card.hidden = false;
           more.hidden = true;
         });
-        panel.append(more);
+        panel.insertBefore(more, list);
       }
       for (const note of notes) {
         const from = Number(note.from) || 0;
