@@ -35,7 +35,8 @@ alter table door.notes
       'sound',
       'diction',
       'Dialogue',
-      'action'
+      'action',
+      'banner_choice'
     )
     or tag like 'claim:%'
     or tag like 'challenge:%'
