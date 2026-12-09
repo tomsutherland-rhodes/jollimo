@@ -9,5 +9,16 @@
 .book-card:hover .cover-art.cover-painting{opacity:1}
 .cover-painting-credit{max-width:1100px;margin:18px auto 0;padding:0 22px;color:var(--muted);font:10px/1.5 ui-sans-serif,system-ui,sans-serif;letter-spacing:.03em}
 .cover-painting-credit a{color:var(--brass)}
+/* Light mode: paintings are printed on warm paper, not dark plates. */
+html[data-theme="light"] .cover{background:#fbf4e7}
+html[data-theme="light"] .cover-title,
+html[data-theme="light"] .cover-kicker,
+html[data-theme="light"] .cover-author,
+html[data-theme="light"] .cover-foot,
+html[data-theme="light"] .cover-mark{color:#211b13;text-shadow:0 1px 0 rgba(255,255,255,.45)}
+html[data-theme="light"] .cover-kicker{color:#806b4f}
+html[data-theme="light"] .cover-rule{background:rgba(33,27,19,.3)}
+html[data-theme="light"] .cover-art.cover-painting img{filter:saturate(.72) contrast(.92) brightness(1.13)}
+html[data-theme="light"] .cover-art.cover-painting::after{background:linear-gradient(90deg,rgba(251,244,231,.98) 0%,rgba(251,244,231,.92) 40%,rgba(251,244,231,.62) 70%,rgba(251,244,231,.08) 100%),linear-gradient(0deg,rgba(251,244,231,.65) 0%,rgba(251,244,231,0) 55%)}
 @media (prefers-reduced-motion:reduce){.cover-art{transition:none}.book-card:hover .cover-art{transform:none}}
 @media print{.cover-art{opacity:.35}.cover-art.cover-painting{opacity:.55}.cover-painting-credit{display:none}}
