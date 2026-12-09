@@ -22,7 +22,7 @@
   color-scheme: light;
 }
 
-:root[data-theme="dark"] {
+:root {
   --paper: #14110d;
   --paper-deep: #1b1711;
   --paper-card: #211b14;
@@ -1772,9 +1772,9 @@ body.thread-open { overflow: hidden; }
 }
 .theme-toggle:hover { border-color: var(--brass); color: var(--ink); }
 .theme-icon { font-size: 11px; line-height: 1; }
-:root[data-theme="dark"] .find-bar { background: rgba(255,255,255,.035); }
-:root[data-theme="dark"] body::before { opacity: .16; }
-:root[data-theme="dark"] ::selection { color: var(--ink); }
+:root .find-bar { background: rgba(255,255,255,.035); }
+:root body::before { opacity: .16; }
+:root ::selection { color: var(--ink); }
 
 .gloss-langs {
   display: inline-flex;
