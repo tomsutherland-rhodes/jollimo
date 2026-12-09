@@ -213,6 +213,16 @@
     const selectionTool = document.getElementById("selection-tool");
     const selectionButton = selectionTool?.querySelector("[data-selection-highlight]");
     const selectionClaim = selectionTool?.querySelector("[data-selection-claim]");
+    const selectionAssign = document.createElement("a");
+    selectionAssign.className = "selection-assign";
+    selectionAssign.textContent = "Set as class reading";
+    selectionAssign.hidden = true;
+    selectionTool?.append(selectionAssign);
+    let isSteward = false;
+    fetch("/me", { credentials: "same-origin" })
+      .then((response) => response.ok ? response.json() : null)
+      .then((data) => { isSteward = data?.role === "teacher"; })
+      .catch(() => {});
     let selectionAnchor = null;
 
     const hideSelectionTool = () => {
@@ -248,6 +258,16 @@
         const challengeId = new URLSearchParams(location.search).get("challenge");
         if (challengeId) params.set("challenge", challengeId);
         selectionClaim.href = "/claims?" + params.toString();
+      }
+      if (selectionAssign && isSteward) {
+        const reading = document.querySelector(".reading-body");
+        const params = new URLSearchParams({
+          view: "reading",
+          set: [reading?.dataset.book || "", reading?.dataset.unit || ""].join("::"),
+          passage: selectionAnchor.text.slice(0, 500),
+        });
+        selectionAssign.href = "/console?" + params.toString() + "#set-reading";
+        selectionAssign.hidden = false;
       }
       selectionTool.hidden = false;
       const width = 210;
