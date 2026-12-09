@@ -2,9 +2,9 @@
    Local only. No production assets or API calls. */
 
 :root {
-  --paper: #f3ecdd;
-  --paper-deep: #ebe1ce;
-  --paper-card: #fffaf0;
+  --paper: #f4e5cf;
+  --paper-deep: #ead7be;
+  --paper-card: #fff7e8;
   --ink: #1b1710;
   --ink-soft: #4d4437;
   --muted: #81745e;
