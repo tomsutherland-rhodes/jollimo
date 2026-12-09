@@ -25,6 +25,7 @@ jobs:
         run: |
           find lib api -type f \( -name '*.mjs' -o -name '*.js' \) -print0 | xargs -0 -n1 node --check
           find . -maxdepth 1 -type f \( -name '*.mjs' -o -name '*.js' \) -print0 | xargs -0 -n1 node --check
+          find reader -type f -name '*.js' -print0 | xargs -0 -n1 node --check
       - name: Install rebuild source
         run: pnpm --dir rebuild-src install --frozen-lockfile
       - name: Approve native build scripts

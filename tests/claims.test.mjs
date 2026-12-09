@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PLOT_ELEMENTS, CRAFT_ELEMENTS, claimTag, isClaimTag, boostActive, createClaim, isReservedClaimTag, claimInSection, canChallengeStatus, samePassage, awardIdFor } from "../lib/claims.mjs";
+import { PLOT_ELEMENTS, CRAFT_ELEMENTS, claimTag, isClaimTag, boostActive, createClaim, isReservedClaimTag, claimInSection, canChallengeStatus, samePassage, awardIdFor, claimSettlementScope } from "../lib/claims.mjs";
 import { isCheckpointTag, saveCheckpoint } from "../lib/checkpoints.mjs";
 
 test("claim elements cover plot and craft", () => {
@@ -55,6 +55,14 @@ test("votes and challenges require the target claim's section and unit", () => {
   assert.equal(claimInSection(claim, "section-a", "araby::1::Araby"), true);
   assert.equal(claimInSection(claim, "section-b", "araby::1::Araby"), false);
   assert.equal(claimInSection(claim, "section-a", "frankenstein::1::Chapter I"), false);
+});
+
+test("settlement requires exact section and unit", () => {
+  const claim = { tag: "claim:section-a:climax", unit: "araby::1::Araby" };
+  assert.equal(claimSettlementScope(claim, { sectionId: "section-a", unit: "araby::1::Araby" }), true);
+  assert.equal(claimSettlementScope(claim, { sectionId: "section-b", unit: "araby::1::Araby" }), false);
+  assert.equal(claimSettlementScope(claim, { sectionId: "section-a", unit: "frankenstein::1::Chapter I" }), false);
+  assert.equal(claimSettlementScope({ tag: "observation", unit: "araby::1::Araby" }, { sectionId: "section-a", unit: "araby::1::Araby" }), false);
 });
 
 test("closed claims cannot be challenged", () => {
