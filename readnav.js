@@ -10,6 +10,10 @@
   var header = document.querySelector("header.top");
   var contents = header ? header.querySelector('span a[href$="index.html"]') : null;
   var banner = document.querySelector(".chapter-banner");
+  var readingBody = document.querySelector(".reading-body");
+  var setReadingHref = readingBody && readingBody.dataset.book && readingBody.dataset.unit
+    ? "/console?view=reading&set=" + encodeURIComponent(readingBody.dataset.book + "::" + readingBody.dataset.unit) + "#set-reading"
+    : "";
   var host = unit.parentNode;
   if (!host) return;
   if (contents) {
@@ -31,6 +35,7 @@
     (prev ? '<a class="rb-btn rb-prev" href="' + prev.getAttribute("href") + '" rel="prev" aria-label="Previous chapter: ' + label(prev).replace(/"/g, "&quot;") + '"><span aria-hidden="true">←</span> ' + label(prev) + "</a>" : "") +
     '<span class="rb-current">' + (document.querySelector(".unit h1")?.textContent || "Chapter") + "</span>" +
     (next ? '<a class="rb-btn rb-next" href="' + next.getAttribute("href") + '" rel="next" aria-label="Next chapter: ' + label(next).replace(/"/g, "&quot;") + '">' + label(next) + ' <span aria-hidden="true">→</span></a>' : "") +
+    (setReadingHref ? '<a class="rb-btn rb-set-reading" href="' + setReadingHref + '" title="Steward: set this text as class reading">Set as reading</a>' : "") +
     (document.querySelector("#class-room") ? '<a class="rb-btn rb-notes" href="#class-room">Notes</a>' : "");
 
   host.insertBefore(nav, banner ? banner.nextSibling : unit);
