@@ -207,4 +207,10 @@
       asyncFrame();
     }
   });
+
+  if (books.length) {
+    window.setTimeout(() => {
+      if (!running && stage.hidden) button.click();
+    }, 140);
+  }
 })();
