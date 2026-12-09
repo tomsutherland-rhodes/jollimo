@@ -1480,6 +1480,26 @@ html[data-theme="dark"] .board-sort a.on { color: #f2e9d8; }
 .wrapped-big-number strong { color: #fff7e9; font: 400 clamp(54px, 7vw, 86px)/.9 "Iowan Old Style", Palatino, Georgia, serif; letter-spacing: -.06em; }
 .wrapped-big-number span { margin-top: 7px; color: #d8cbb8; font: 650 9px/1.2 ui-sans-serif, system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
 .wrapped-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 0 22px; }
+.wrapped-3d-entry { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 0 0 12px; padding: 20px 23px; border: 1px solid rgba(214,179,120,.24); border-radius: 6px; background: rgba(20,17,13,.48); }
+.wrapped-3d-entry h2 { margin: 4px 0 5px; color: var(--ink); font: 400 clamp(24px,3vw,34px)/1.02 "Iowan Old Style", Georgia, serif; letter-spacing: -.03em; }
+.wrapped-3d-entry p:not(.k) { max-width: 560px; margin: 0; color: var(--muted); font: 13px/1.5 "Iowan Old Style", Georgia, serif; }
+.wrapped-3d-entry .act { flex: none; }
+.wrapped-3d-stage { position: relative; height: 540px; margin: 0 0 12px; overflow: hidden; border: 1px solid rgba(214,179,120,.22); border-radius: 7px; background: radial-gradient(circle at 50% 45%, #241936, #0d0a12 70%); }
+.wrapped-3d-stage[hidden] { display: none; }
+.wrapped-3d-stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.wrapped-3d-stage canvas:active { cursor: grabbing; }
+.wrapped-3d-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.wrapped-3d-label { position: absolute; left: 0; top: 0; max-width: 150px; padding: 3px 6px; border-radius: 2px; background: rgba(16,12,20,.72); color: #f3e7d4; font: 10px/1.3 ui-sans-serif, system-ui, sans-serif; letter-spacing: .04em; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: auto; }
+.wrapped-3d-label:hover { color: #f2d59b; background: rgba(16,12,20,.9); }
+.wrapped-3d-status { position: absolute; left: 16px; bottom: 13px; margin: 0; color: #bfae93; font: 9px/1.3 ui-sans-serif, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; pointer-events: none; }
+.wrapped-3d-close { position: absolute; right: 12px; top: 12px; border: 1px solid rgba(242,213,155,.35); background: rgba(16,12,20,.65); color: #f2d59b; padding: 6px 9px; font: 600 9px/1.2 ui-sans-serif, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.wrapped-3d-stage.is-unavailable canvas { display: none; }
+@media (max-width: 760px) {
+  .wrapped-3d-entry { align-items: flex-start; flex-direction: column; padding: 17px 18px; }
+  .wrapped-3d-stage { height: 390px; }
+  .wrapped-3d-label { display: none !important; }
+}
+@media print { .wrapped-3d-entry, .wrapped-3d-stage { display: none !important; } }
 .wrapped-constellation { display: grid; grid-template-columns: minmax(230px, .7fr) minmax(0, 1.3fr); align-items: center; gap: 20px; margin: 0 0 12px; padding: 24px 25px; border: 1px solid rgba(20,18,14,.18); border-radius: 7px; background: radial-gradient(circle at 70% 45%, rgba(109,40,168,.35), transparent 45%), linear-gradient(145deg, #1d1728, #0f0c13); overflow: hidden; }
 .wrapped-constellation-copy h2 { margin: 6px 0 7px; color: #fff7e9; font: 400 38px/1.02 "Iowan Old Style", Palatino, Georgia, serif; letter-spacing: -.035em; }
 .wrapped-constellation-copy p:last-child { margin: 0; color: #cbbdab; font: 14px/1.45 "Iowan Old Style", Georgia, serif; }

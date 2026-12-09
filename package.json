@@ -6,7 +6,8 @@
     "node": ">=22.23.4"
   },
   "dependencies": {
-    "@node-rs/argon2": "^2.0.2"
+    "@node-rs/argon2": "^2.0.2",
+    "three": "0.180.0"
   },
   "scripts": {
     "test": "node --test tests/auth.test.mjs tests/moderation.test.mjs tests/claims.test.mjs tests/routes.test.mjs tests/vocabulary.test.mjs tests/wrapped.test.mjs tests/board-view.test.mjs tests/catalogue.test.mjs tests/syntax.test.mjs tests/tag-allowlist.test.mjs",
