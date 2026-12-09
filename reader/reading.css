@@ -89,6 +89,8 @@ nav.pager { grid-column:1; display:flex; justify-content:space-between; gap:1em;
 .print-check-actions { display:flex; gap:10px; align-items:center; }
 .print-check-actions .act { background:var(--candle); color:var(--paper); border:0; padding:.6em .9em; font:600 10px/1.2 ui-sans-serif,system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; border-radius:2px; }
 .print-check-actions .ghost { background:none; border:0; color:var(--ash); font:11px/1.2 ui-sans-serif,system-ui,sans-serif; text-decoration:underline; cursor:pointer; }
+.selection-assign { display: block; margin-top: .35em; color: var(--candle); font: 600 .64em/1.3 ui-sans-serif,system-ui,sans-serif; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; }
+.selection-assign:hover { text-decoration: underline; }
 @media print { .reading-progress, .reading-resume, .print-check { display:none; } }
 ol.toc { list-style:none; margin:0; padding:0; }
 ol.toc li { border-bottom:1px solid rgba(23,25,27,.1); }
