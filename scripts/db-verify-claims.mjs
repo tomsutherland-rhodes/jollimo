@@ -98,7 +98,7 @@ try {
     `verdict=${forgedClaim?.verdict} status=${forgedClaim?.status}`);
 
   // settleClaim must produce a teacher-authored verdict even when a forged row exists.
-  const settled = await claims.settleClaim(teacher, { claimId: claimB.id, sectionId: secB.id, outcome: "confirmed" });
+  const settled = await claims.settleClaim(teacher, { claimId: claimB.id, sectionId: secB.id, unit: U, outcome: "confirmed" });
   const afterSettle = (await claims.claimsFor({ viewer: pC, sectionId: secB.id, book: "araby", chapter: "1", unit: U })).find((c) => c.id === claimB.id);
   record("genuine verdict effective with forged row present", settled.ok && afterSettle?.verdict === "confirmed",
     `settled=${JSON.stringify(settled)} verdict=${afterSettle?.verdict} forgedRow=${forgedId.slice(0, 8)}`);
@@ -113,7 +113,7 @@ try {
     element: "theme", from: 60, to: 62, quote: `${prefix} anchor c`, body: bodyText,
   });
   const claimC = madeC.ok ? (await claims.claimsFor({ viewer: pC, sectionId: secB.id, book: "araby", chapter: "1", unit: U })).find((c) => c.id === madeC.id) : null;
-  const settledC = await claims.settleClaim(teacher, { claimId: madeC.id, sectionId: secB.id, outcome: "confirmed" });
+  const settledC = await claims.settleClaim(teacher, { claimId: madeC.id, sectionId: secB.id, unit: U, outcome: "confirmed" });
   const afterC = (await claims.claimsFor({ viewer: pC, sectionId: secB.id, book: "araby", chapter: "1", unit: U })).find((c) => c.id === madeC.id);
   record("control verdict effective without forged row", settledC.ok && afterC?.verdict === "confirmed", `verdict=${afterC?.verdict}`);
 
@@ -233,7 +233,7 @@ try {
   const leftoverEvents = accounts.length ? await restCall(`/events?account_id=in.(${inList(accounts)})&select=id`).catch(() => []) : [];
   const leftoverVotes = accounts.length ? await restCall(`/votes?voter_id=in.(${inList(accounts)})&select=id`).catch(() => []) : [];
   const leftoverNotifications = accounts.length ? await restCall(`/notifications?account_id=in.(${inList(accounts)})&select=id`).catch(() => []) : [];
-  const leftoverMemberships = accounts.length ? await restCall(`/section_memberships?account_id=in.(${inList(accounts)})&select=id`).catch(() => []) : [];
+  const leftoverMemberships = accounts.length ? await restCall(`/section_memberships?account_id=in.(${inList(accounts)})&select=account_id,section_id`).catch(() => []) : [];
   console.log(`CLEANUP_VERIFY accounts=${leftoverAccounts.length} sections=${leftoverSections.length} notes=${leftoverNotes.length} events=${leftoverEvents.length} votes=${leftoverVotes.length} notifications=${leftoverNotifications.length} memberships=${leftoverMemberships.length} errors=${failures.length}`);
   console.log(`PREFIX ${prefix}`);
   const failed = results.filter((r) => !r.pass);

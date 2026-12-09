@@ -15,6 +15,8 @@ alter table door.notes
       'observation',
       'reply',
       'discourse_prompt',
+      'discourse_working',
+      'discourse_done',
       'board_answer',
       'board_comment',
       'banner_choice',
