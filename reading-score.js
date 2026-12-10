@@ -10,11 +10,11 @@
     var link = document.createElement("a");
     link.className = "reading-score trend-" + (data.trend || "flat") + (data.readToday ? " read-today" : " no-read-today");
     link.href = "/leaderboard#weekly-evidence";
-    link.title = "Weekly reading score " + value + " out of 10 · " + (data.activeDays7 || 0) + " of the last 7 days · " + (data.todayMinutes || 0) + " minutes today";
+    link.title = "Weekly GPA " + value + " out of 10 · " + (data.activeDays7 || 0) + " of the last 7 days · " + (data.todayMinutes || 0) + " minutes today";
     if (data.breakdown) {
-      link.title += " · reading " + Number(data.breakdown.reading || 0).toFixed(1) + " + notes " + Number(data.breakdown.notes || 0).toFixed(1) + " + peer " + Number(data.breakdown.peer || 0).toFixed(1) + " + claims " + Number(data.breakdown.claims || 0).toFixed(1);
+      link.title += " · reading " + Number(data.breakdown.reading || 0).toFixed(1) + " + annotation " + Number(data.breakdown.annotation || 0).toFixed(1) + " + connection " + Number(data.breakdown.connection || 0).toFixed(1);
     }
-    link.setAttribute("aria-label", "Weekly reading score " + value + " out of 10. " + (data.readToday ? "Read today." : "No reading yet today.") + " Engagement trending " + (data.trend || "flat") + ".");
+    link.setAttribute("aria-label", "Weekly GPA " + value + " out of 10. " + (data.readToday ? "Read today." : "No reading yet today.") + " Engagement trending " + (data.trend || "flat") + ".");
 
     var ring = document.createElement("span");
     ring.className = "score-ring";

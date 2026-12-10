@@ -21,7 +21,7 @@ the person who matters. The teacher is the second reader, not the audience.
 - **Paper, not screen.** Warm paper, ink, hairlines. No gradients, no dark mode, no colour scheme switching.
 - **The text is not edited.** Poems and novels are certified by a text hash. Typography never changes a word, a capital or
   an em-dash.
-- **A pupil's page carries no score and no rank.** The profile is a bookmark. The class wall shows pen names.
+- **Weekly GPA is public; the Atlas is not scored.** A pupil's public page shows the weekly GPA under a pen name. The Atlas carries no score, rank or percentage.
 - **No school data.** No student numbers, no school papers, no marks, no school branding. Codes are minted by the site.
 - **Nothing is public before the URL, the manifest and the hash are on the board.**
 
@@ -40,7 +40,6 @@ the person who matters. The teacher is the second reader, not the audience.
 
 A pupil reads a page without noticing the interface, marks one line because it did something to them, and can say what
 that thing was. A teacher opens the console and sees, in ten seconds, who is reading and what they are noticing.
-
 ## Catalogue-first rule
 
 **Every new text goes into the reader catalogue by default.** The reader is the product. A standalone/static

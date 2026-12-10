@@ -304,6 +304,32 @@ Desktop gets the 3D renderer. Phones get a static list of systems, authors and w
 
 ---
 
+## 9a. Weekly GPA
+
+The Atlas has no score. The week does.
+
+```text
+Reading       6.0
+Annotation    2.5
+Connection    1.5
+```
+
+| Component | Full value | Target |
+|---|---:|---|
+| Reading | 6.0 | 120 minutes + 5 completed works |
+| Annotation | 2.5 | 10 first notes, further notes at a quarter weight |
+| Connection | 1.5 | 3 intertext links |
+
+```text
+weeklyGPA = reading + annotation + connection
+```
+
+The GPA is public under a pen name. It resets Monday 00:00 Asia/Shanghai. The Atlas brightness is cumulative and never shows the GPA.
+
+Peer votes and claim awards are recognition, not GPA.
+
+---
+
 ## 10. The first slice
 
 Built and live:
