@@ -49,7 +49,7 @@
     return texture;
   }
 
-  function addLabel(text, sub, mesh, onClick, cls = "") {
+  function addLabel(text, sub, mesh, onClick, cls = "", offsetY = 0) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = `atlas-label ${cls}`;
@@ -59,7 +59,7 @@
       onClick();
     });
     labelLayer.appendChild(button);
-    labels.push({ el: button, mesh, priority: cls.includes("is-author") ? 2 : 3 });
+    labels.push({ el: button, mesh, offsetY, priority: cls.includes("is-author") ? 2 : 3 });
     return button;
   }
 
@@ -117,11 +117,11 @@
 
   function planetColor(author) {
     const year = Number(author.earliest || 1600);
-    const epoch = year < 1700 ? "#d8c6a4" : year < 1800 ? "#c79b63" : year < 1900 ? "#b97c61" : "#90a8b9";
-    const form = author.form === "play" ? "#c99090" : author.form === "novel" ? "#9cafc3" : "#ddc59a";
-    const color = new THREE.Color(epoch).lerp(new THREE.Color(form), 0.32);
+    const epoch = year < 1700 ? "#e8d7b1" : year < 1800 ? "#d49a52" : year < 1900 ? "#c46c4f" : "#8eafc9";
+    const form = author.form === "play" ? "#d49a9a" : author.form === "novel" ? "#9eb8d2" : "#e2c89a";
+    const color = new THREE.Color(epoch).lerp(new THREE.Color(form), 0.22);
     const seed = Number(author.seed || 0);
-    color.offsetHSL(((seed % 9) - 4) * 0.006, ((seed % 7) - 3) * 0.025, ((seed % 11) - 5) * 0.012);
+    color.offsetHSL(((seed % 17) - 8) * 0.008, ((seed % 11) - 5) * 0.045, ((seed % 13) - 6) * 0.022);
     return color;
   }
 
@@ -133,18 +133,18 @@
     x.fillStyle = "#" + color.getHexString();
     x.fillRect(0, 0, 128, 64);
     const seed = Number(author.seed || 1);
-    const bands = author.form === "play" ? 4 : author.form === "novel" ? 6 : 8;
+    const bands = author.form === "play" ? 4 : author.form === "novel" ? 6 : 9;
     for (let i = 1; i < bands; i += 1) {
       const y = (i / bands) * 64;
-      x.fillStyle = i % 2 ? "rgba(255,240,210,.16)" : "rgba(30,18,12,.12)";
-      x.fillRect(0, y, 128, 1 + (seed % 3));
+      x.fillStyle = i % 2 ? "rgba(255,242,214,.24)" : "rgba(25,14,9,.20)";
+      x.fillRect(0, y, 128, 1 + (seed % 4));
     }
-    for (let i = 0; i < 16; i += 1) {
+    for (let i = 0; i < 22; i += 1) {
       const px = (seed * (i + 11) * 37) % 128;
       const py = (seed * (i + 7) * 19) % 64;
-      x.fillStyle = i % 3 ? "rgba(255,245,220,.14)" : "rgba(20,12,9,.14)";
+      x.fillStyle = i % 3 ? "rgba(255,245,220,.20)" : "rgba(20,12,9,.20)";
       x.beginPath();
-      x.arc(px, py, 1 + (i % 3), 0, Math.PI * 2);
+      x.arc(px, py, 1 + (i % 4), 0, Math.PI * 2);
       x.fill();
     }
     const texture = new THREE.CanvasTexture(c);
@@ -196,7 +196,7 @@
         ? 78 + ((author.earliest - yearStart) / (yearEnd - yearStart)) * 225
         : 330 + (index % 3) * 14;
       const color = planetColor(author);
-      const planetSize = 4 + Math.min(8, Math.sqrt(Number(author.workCount || 1)) * 1.1);
+      const planetSize = 3.5 + Math.min(13, Math.sqrt(Number(author.workCount || 1)) * 1.5);
       const planet = new THREE.Mesh(
         new THREE.SphereGeometry(planetSize, 28, 18),
         new THREE.MeshStandardMaterial({
@@ -208,13 +208,13 @@
           metalness: 0.04,
         }),
       );
-      planet.scale.y = 0.84 + ((Number(author.seed || 0) % 13) / 13) * 0.16;
+      planet.scale.y = 0.70 + ((Number(author.seed || 0) % 17) / 17) * 0.32;
       planet.position.set(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
       planet.add(glowSprite(color, planetSize * 7, Number(author.light || 0.16)));
       group.add(planet);
       pickables.push(planet);
       planet.userData.author = author;
-      addLabel(author.name, author.earliest ? String(author.earliest) : "undated", planet, () => openAuthor(author), "is-author");
+      addLabel(author.name, author.earliest ? String(author.earliest) : "undated", planet, () => openAuthor(author), "is-author", 28 + planetSize);
 
       if (author.works.length > 12) {
         const moonRing = new THREE.Mesh(
@@ -274,7 +274,7 @@
     labels
       .slice()
       .sort((a, b) => b.priority - a.priority)
-      .forEach(({ el, mesh }) => {
+      .forEach(({ el, mesh, offsetY }) => {
         v.copy(mesh.getWorldPosition(new THREE.Vector3())).project(camera);
         if (v.z < -1 || v.z > 1) {
           el.style.display = "none";
@@ -289,6 +289,7 @@
         }
         el.style.left = `${leftPct}%`;
         el.style.top = `${topPct}%`;
+        el.style.transform = `translate(-50%, calc(-50% - ${Number(offsetY || 0)}px))`;
         const rect = el.getBoundingClientRect();
         const hit = { left: rect.left - 4, top: rect.top - 4, right: rect.right + 4, bottom: rect.bottom + 4 };
         if (placed.some((other) => !(hit.right < other.left || hit.left > other.right || hit.bottom < other.top || hit.top > other.bottom))) {
