@@ -158,6 +158,25 @@
     });
   }
 
+  function addSky() {
+    const geometry = new THREE.SphereGeometry(1350, 64, 40);
+    const material = new THREE.ShaderMaterial({
+      uniforms: {
+        top: { value: new THREE.Color(0x1b0d33) },
+        bottom: { value: new THREE.Color(0x07040e) },
+      },
+      vertexShader: "varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: "uniform vec3 top; uniform vec3 bottom; varying vec3 vPos; void main(){ float h = clamp(vPos.y / 1350.0 * 0.5 + 0.5, 0.0, 1.0); vec3 col = mix(bottom, top, h); float glow = pow(max(0.0, 1.0 - length(vPos.xz) / 1500.0), 2.0); col += vec3(0.035, 0.015, 0.075) * glow; gl_FragColor = vec4(col, 1.0); }",
+      side: THREE.BackSide,
+      depthWrite: false,
+      depthTest: false,
+      fog: false,
+    });
+    const sky = new THREE.Mesh(geometry, material);
+    sky.renderOrder = -10;
+    scene.add(sky);
+  }
+
   function build(THREE, addons) {
     scene = new THREE.Scene();
     scene.background = new THREE.Color(0x07040e);
@@ -172,6 +191,7 @@
     renderer.toneMappingExposure = 0.94;
     renderer.setClearColor(0x05040a, 1);
 
+    addSky();
     addStarfield();
     addNebula();
     scene.add(new THREE.AmbientLight(0x8e7ab5, 0.55));

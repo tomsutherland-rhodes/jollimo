@@ -1646,4 +1646,5 @@ html[data-theme="dark"] .wrapped-quote { background: rgba(138,98,38,.1); }
 @media(max-width:760px){.home-month>summary{padding:15px 17px}.home-month-body{padding:0 17px 18px}}
 .home-3d{margin:0 0 14px}
 .home-3d .wrapped-3d-entry{margin-bottom:12px}
-.home-3d .wrapped-3d-stage{margin:0}.wrapped-3d-label.is-hover{color:#ffe0a5;border:1px solid rgba(242,213,155,.55);background:rgba(12,9,16,.94)}
+.home-3d .wrapped-3d-stage{margin:0}.wrapped-3d-label.is-hover{color:#ffe0a5;border:1px solid rgba(242,213,155,.55);background:rgba(12,9,16,.94)}.wrapped-3d-stage::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;box-shadow:inset 0 0 120px 12px rgba(3,1,8,.55)}
+.wrapped-3d-labels,.wrapped-3d-close,.wrapped-3d-status{z-index:2}
