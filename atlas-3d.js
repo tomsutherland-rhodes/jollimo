@@ -119,7 +119,7 @@
     group = new THREE.Group();
     scene.add(group);
     const allWorks = data.authors.flatMap((author) => author.works);
-    const systemLight = allWorks.length ? allWorks.reduce((sum, work) => sum + Number(work.light || 0.16), 0) / allWorks.length : 0.16;
+    const systemLight = Number(data.box.light ?? (allWorks.length ? allWorks.reduce((sum, work) => sum + Number(work.light || 0.16), 0) / allWorks.length : 0.16));
     const star = new THREE.Mesh(
       new THREE.SphereGeometry(18 + systemLight * 8, 32, 24),
       new THREE.MeshStandardMaterial({ color: 0xd8b46c, emissive: 0xd8b46c, emissiveIntensity: 0.3 + systemLight * 2.2, roughness: 0.45 }),
