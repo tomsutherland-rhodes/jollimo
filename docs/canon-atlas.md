@@ -9,6 +9,8 @@ Revision, 10 December: the model changed from one planet per work to **authors a
 
 Revision 2, 10 December: the structural decisions are now fixed. There are **six stars** — the five canons plus **World** — and the reading gates, moon model, discovery rules, thread hierarchy and interface rules are settled. Where older text in this draft disagrees with sections 4a–4d, 5–12 and the decision log at the end, the newer sections win.
 
+Revision 3, 10 December: the England slice is built. “Ozymandias” is the first gateway, the attention counter is live, and `/atlas`, `/atlas-gateway` and `/atlas-england` are deployed.
+
 ---
 
 ## 1. The idea in one sentence
@@ -852,6 +854,10 @@ in view
 
 The threshold is not a grade. It is passage.
 
+### Attention is kept separately
+
+`reading.seconds` is capped at each leaf’s required time, so it cannot prove a 45-second or five-minute floor. The heartbeat also writes **uncapped visible seconds** to `atlas_attention`, keyed by reader, book and unit. The Atlas uses that counter for its floors. The reader’s progress model is unchanged.
+
 ---
 
 ## 7. The starting position
@@ -1084,6 +1090,9 @@ The Atlas must not copy author names, titles, boxes or dates into its own tables
 ### Proposed reader tables
 
 ```text
+atlas_attention
+  account_id, book, unit, seconds, last_beat
+
 atlas_clearances
   account_id, box, gateway_book, cleared_at
   verified_seconds, threshold_version
@@ -1132,12 +1141,12 @@ The reading thresholds are settled in section 6.
 
 ```text
 /atlas                          galaxy view
-/atlas/[box]                    one solar system
-/atlas/gateway?box=...          gateway reading / clearance
-/atlas/author?author=...        one author’s planet
-/atlas/work?book=...            a work in the system
-/atlas/weave?from=...&to=...    individual threads between two boxes
+/atlas-gateway?box=england      gateway reading / clearance
+/atlas-england                  the England system
+/atlas-clear                    POST: claim the gateway
 ```
+
+The deployed routes are single-segment aliases. This Vercel deployment does not route nested serverless paths (`/api/clubs/board` is broken too), so `/atlas/gateway` became `/atlas-gateway` and `/atlas/england` became `/atlas-england`.
 
 `/atlas/[box]` takes a box slug, not a national adjective. `world` is a valid box.
 
@@ -1256,6 +1265,41 @@ The build fails if a new author has no box, a work has no form, a unit has no ki
 
 ---
 
+## 14b. First slice, built
+
+The England slice is live.
+
+```text
+/atlas                  six stars; England has a signal
+/atlas-gateway          “Ozymandias” and the five-minute gate
+/atlas-england          England’s age rings, authors and discovered moons
+/atlas-clear            checks attention + completion, then clears
+```
+
+What is working:
+
+- six stars in the galaxy; five dormant;
+- England’s gateway, refusal, and clearance;
+- the uncapped attention counter behind the floors;
+- twelve dated English poems ready in the fixture;
+- author planets on the earliest-work ring;
+- discovered moons only; no empty slots;
+- fullscreen;
+- static phone fallback;
+- “The Canon Atlas” link on `/home`.
+
+What is not there yet:
+
+- the other five gateways;
+- the full catalogue’s boxes, dates, forms and unit kinds;
+- the ship;
+- the braid and Weave views in the renderer;
+- the class thread layer.
+
+The first verification used a temporary reader session: five minutes of attention cleared England, the system rendered, and the test state was removed afterwards.
+
+---
+
 ## 15. Risks
 
 1. **The six canons are not balanced in the current public-domain catalogue.** Africa, Australia and India have no authors today. Their stars are dormant, not failed.
@@ -1324,6 +1368,8 @@ These are editorial and visual, not structural:
 8. Final copy and route names.
 9. The moon-phase shader treatment.
 10. The date confidence workflow.
+11. The braid and Weave renderer.
+12. The class thread layer.
 
 ---
 
@@ -1336,6 +1382,7 @@ These are editorial and visual, not structural:
 - Give every author one national box; carry secondary traditions as visiting lights.
 - Put the metadata in the catalogue itself, not in an Atlas-only sidecar.
 - Start with England and “Ozymandias”, not the whole galaxy.
+- Keep the first slice small; add the other systems only after their gateways and boxes exist.
 - Use one curated gateway per system, chosen after the metadata audit.
 - Use 80% of the gateway work + 5 minutes for clearance.
 - Use 60% of the first unit + 45 seconds to reveal a moon.
