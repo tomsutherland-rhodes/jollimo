@@ -1644,3 +1644,6 @@ html[data-theme="dark"] .wrapped-quote { background: rgba(138,98,38,.1); }
 .wrapped-embedded .wrapped-hero{margin-top:0}
 .wrapped-embedded .wrapped-share{margin-top:18px}
 @media(max-width:760px){.home-month>summary{padding:15px 17px}.home-month-body{padding:0 17px 18px}}
+.home-3d{margin:0 0 14px}
+.home-3d .wrapped-3d-entry{margin-bottom:12px}
+.home-3d .wrapped-3d-stage{margin:0}
