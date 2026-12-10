@@ -113,9 +113,9 @@
       group.add(star);
       star.add(glowSprite(color, box.status === "active" ? 76 : 40));
       pickables.push(star);
-      const label = addLabel(box.short, box.status === "active" ? (box.cleared ? "in view" : "signal") : "no signal yet", star, () => {
+      const label = addLabel(box.short, box.status === "active" ? (box.cleared ? "open" : "gateway") : "not yet open", star, () => {
         if (star.userData.url) location.assign(star.userData.url);
-        else if (status) status.textContent = `${box.name}: no signal yet. The star is visible; the system is not.`;
+        else if (status) status.textContent = `${box.name}: not yet open.`;
       }, box.status === "active" ? "is-active" : "is-dormant");
       if (box.status !== "active") label.classList.add("is-dormant");
     });
@@ -131,7 +131,7 @@
     );
     star.add(glowSprite(0xffd9a0, 150));
     group.add(star);
-    addLabel(data.box.short, "the signal", star, null, "is-active");
+    addLabel(data.box.short, "gateway", star, null, "is-active");
 
     const yearStart = 1600;
     const yearEnd = 1900;

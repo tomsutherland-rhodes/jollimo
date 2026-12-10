@@ -722,16 +722,15 @@ No planet list. No author list. No orbital detail.
 
 ```text
 THE ENGLISH SOL
-A signal, not a system.
-One text is audible: “Ozymandias.”
-Read it to bring England into view.
+Ozymandias is the gateway.
+Read it, then return here.
 ```
 
 A dormant system has no gateway at all:
 
 ```text
 THE AFRICAN SOL
-No signal yet.
+Not yet open.
 The star is visible. The system is not.
 ```
 
@@ -888,7 +887,7 @@ six signals, some dormant
 ```
 
 - Cleared systems carry a route line.
-- Uncleared systems show only a star and a signal.
+- Uncleared systems show only a star and a gateway.
 - Dormant systems show a star and no signal.
 - System-to-system intertext braids are visible.
 - The ship is docked at the current system, or at the departure station.
@@ -978,7 +977,7 @@ At rest      no current book
 
 - A course can only be plotted to a cleared system.
 - Clicking an uncleared star opens the gateway signal, not a travel animation.
-- Clicking a dormant star says there is no signal yet.
+- Clicking a dormant star says it is not yet open.
 - Travel is navigation, not a time gate.
 - Reduced-motion readers jump instantly.
 - The ship’s trail is the reader’s actual reading history.
@@ -1035,15 +1034,14 @@ My canon is the map. Our threads are a layer on top of it.
 ### Copy suggestions
 
 ```text
-A signal, not a system.
-One text is audible.
-Read it to bring England into view.
-England is in view.
-The orbits resolve.
-First light.
-No course plotted.
-The signal is faint, but readable.
-No signal yet.
+The Canon Atlas.
+Six literatures. Six gateways.
+England has a gateway. The other systems are not yet open.
+Ozymandias is the gateway.
+Read Ozymandias.
+England opens after the whole poem and five minutes of reading.
+Not yet open.
+England is open.
 ```
 
 Avoid:
@@ -1270,7 +1268,7 @@ The build fails if a new author has no box, a work has no form, a unit has no ki
 The England slice is live.
 
 ```text
-/atlas                  six stars; England has a signal
+/atlas                  six stars; England has a gateway
 /atlas-gateway          “Ozymandias” and the five-minute gate
 /atlas-england          England’s age rings, authors and discovered moons
 /atlas-clear            checks attention + completion, then clears
