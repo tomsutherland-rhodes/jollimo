@@ -42,6 +42,7 @@
   let hovered = null;
   let raycaster;
   let cameraTargetZ = 650;
+  let cameraTargetY = 168;
 
   function makeGlowTexture() {
     const c = document.createElement("canvas");
@@ -183,7 +184,7 @@
     scene.background = new THREE.Color(0x07040e);
     scene.fog = new THREE.FogExp2(0x07040e, 0.0009);
     camera = new THREE.PerspectiveCamera(32, 1, 1, 2200);
-    camera.position.set(0, 220, 840);
+    camera.position.set(0, cameraTargetY, 840);
     camera.lookAt(0, 0, 0);
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(1.8, window.devicePixelRatio || 1));
@@ -291,10 +292,15 @@
       if (camera.aspect < 1.15) cameraTargetZ = 840 / Math.max(0.58, camera.aspect) * 1.25;
       else cameraTargetZ = 840;
       camera.position.z = cameraTargetZ;
+      cameraTargetY = document.fullscreenElement === stage ? 300 : 168;
     };
     resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(stage);
     resize();
+    document.addEventListener("fullscreenchange", () => {
+      cameraTargetY = document.fullscreenElement === stage ? 300 : 168;
+      resize();
+    });
 
     canvas.addEventListener("pointerdown", (event) => {
       dragging = true;
@@ -372,7 +378,7 @@
       central.scale.setScalar(1 + Math.sin(time * 1.4) * 0.035);
     }
     camera.position.x += (pointer.x * 20 - camera.position.x) * 0.02;
-    camera.position.y += (168 + pointer.y * 10 - camera.position.y) * 0.02;
+    camera.position.y += (cameraTargetY + pointer.y * 10 - camera.position.y) * 0.02;
     camera.position.z += (cameraTargetZ - camera.position.z) * 0.07;
     camera.lookAt(0, 0, 0);
     composer.render();
