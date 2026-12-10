@@ -294,3 +294,8 @@ body.atlas-page.atlas-mode-gateway .atlas-main { height: auto; min-height: calc(
   .atlas-gateway { padding: 48px 22px 70px; }
   .atlas-gateway h1 { font-size: 44px; }
 }
+.atlas-bar .map-switch{gap:0;border-color:rgba(242,230,210,.22);background:rgba(10,7,15,.35)}
+.atlas-bar .map-switch a{padding:8px 10px;color:var(--atlas-muted);font:600 9px/1 var(--atlas-sans);letter-spacing:.1em;text-transform:uppercase}
+.atlas-bar .map-switch a + a{border-left:1px solid rgba(242,230,210,.16)}
+.atlas-bar .map-switch a:hover{color:var(--atlas-paper)}
+.atlas-bar .map-switch a.is-on{background:var(--atlas-gold);color:#1a1109}
