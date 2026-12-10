@@ -115,6 +115,45 @@
     camera.position.set(0, 230, 640);
   }
 
+  function planetColor(author) {
+    const year = Number(author.earliest || 1600);
+    const epoch = year < 1700 ? "#d8c6a4" : year < 1800 ? "#c79b63" : year < 1900 ? "#b97c61" : "#90a8b9";
+    const form = author.form === "play" ? "#c99090" : author.form === "novel" ? "#9cafc3" : "#ddc59a";
+    const color = new THREE.Color(epoch).lerp(new THREE.Color(form), 0.32);
+    const seed = Number(author.seed || 0);
+    color.offsetHSL(((seed % 9) - 4) * 0.006, ((seed % 7) - 3) * 0.025, ((seed % 11) - 5) * 0.012);
+    return color;
+  }
+
+  function planetTexture(color, author) {
+    const c = document.createElement("canvas");
+    c.width = 128;
+    c.height = 64;
+    const x = c.getContext("2d");
+    x.fillStyle = "#" + color.getHexString();
+    x.fillRect(0, 0, 128, 64);
+    const seed = Number(author.seed || 1);
+    const bands = author.form === "play" ? 4 : author.form === "novel" ? 6 : 8;
+    for (let i = 1; i < bands; i += 1) {
+      const y = (i / bands) * 64;
+      x.fillStyle = i % 2 ? "rgba(255,240,210,.16)" : "rgba(30,18,12,.12)";
+      x.fillRect(0, y, 128, 1 + (seed % 3));
+    }
+    for (let i = 0; i < 16; i += 1) {
+      const px = (seed * (i + 11) * 37) % 128;
+      const py = (seed * (i + 7) * 19) % 64;
+      x.fillStyle = i % 3 ? "rgba(255,245,220,.14)" : "rgba(20,12,9,.14)";
+      x.beginPath();
+      x.arc(px, py, 1 + (i % 3), 0, Math.PI * 2);
+      x.fill();
+    }
+    const texture = new THREE.CanvasTexture(c);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.anisotropy = 4;
+    return texture;
+  }
+
   function buildSystem() {
     group = new THREE.Group();
     scene.add(group);
@@ -156,16 +195,22 @@
       const radius = isDated
         ? 78 + ((author.earliest - yearStart) / (yearEnd - yearStart)) * 225
         : 330 + (index % 3) * 14;
+      const color = planetColor(author);
+      const planetSize = 4 + Math.min(8, Math.sqrt(Number(author.workCount || 1)) * 1.1);
       const planet = new THREE.Mesh(
-        new THREE.SphereGeometry(8, 24, 16),
+        new THREE.SphereGeometry(planetSize, 28, 18),
         new THREE.MeshStandardMaterial({
-          color: 0xc9a56b,
-          emissive: 0xc9a56b,
-          emissiveIntensity: 0.08 + Number(author.light || 0.16) * 0.85,
-          roughness: 0.7,
+          map: planetTexture(color, author),
+          color: 0xffffff,
+          emissive: color,
+          emissiveIntensity: 0.06 + Number(author.light || 0.16) * 0.65,
+          roughness: 0.78,
+          metalness: 0.04,
         }),
       );
+      planet.scale.y = 0.84 + ((Number(author.seed || 0) % 13) / 13) * 0.16;
       planet.position.set(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
+      planet.add(glowSprite(color, planetSize * 7, Number(author.light || 0.16)));
       group.add(planet);
       pickables.push(planet);
       planet.userData.author = author;
@@ -173,8 +218,8 @@
 
       if (author.works.length > 12) {
         const moonRing = new THREE.Mesh(
-          new THREE.TorusGeometry(27, 0.22, 4, 96),
-          new THREE.MeshBasicMaterial({ color: 0xe3d6bd, transparent: true, opacity: 0.12, depthWrite: false }),
+          new THREE.TorusGeometry(planetSize + 16, 0.3, 4, 96),
+          new THREE.MeshBasicMaterial({ color: 0xe3d6bd, transparent: true, opacity: 0.22, depthWrite: false }),
         );
         moonRing.rotation.x = Math.PI / 2;
         planet.add(moonRing);
@@ -184,7 +229,7 @@
         const moonAngle = author.works.length > 12
           ? (moonIndex / author.works.length) * Math.PI * 2
           : angle + (moonIndex - (author.works.length - 1) / 2) * 0.42;
-        const moonRadius = author.works.length > 12 ? 27 : 19 + (moonIndex % 3) * 8;
+        const moonRadius = author.works.length > 12 ? planetSize + 16 : planetSize + 12 + (moonIndex % 3) * 8;
         const size = Math.max(1.7, Number(work.radius || 5) * 0.45);
         const light = Number(work.light || 0.16);
         const moon = new THREE.Mesh(
