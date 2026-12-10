@@ -231,7 +231,7 @@
     const max = Math.max(1, ...books.map((book) => (Number(book.minutes) || 0) + (Number(book.notes) || 0) * 3));
     books.forEach((book, index) => {
       const color = lensColors[book.lens] ?? fallbackColors[index % fallbackColors.length];
-      const baseAngle = -Math.PI / 2 + 0.42 + (index / Math.max(1, books.length)) * Math.PI * 2;
+      const baseAngle = -Math.PI / 2 + 1.35 + (index / Math.max(1, books.length)) * Math.PI * 2;
       const ring = 200 + (index % 3) * 80;
       const size = 11 + Math.log1p((Number(book.minutes) || 0) + (Number(book.notes) || 0) * 3) / Math.log1p(max) * 20;
       const y = (index % 3 - 1) * 34;
