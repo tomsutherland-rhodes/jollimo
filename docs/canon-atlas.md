@@ -43,7 +43,7 @@ The reader explores freely. Their reading is light.
 | Box | Working name | Authors | Works | State |
 |---|---|---:|---:|---|
 | England | The English Sol | 35 | 75 | visible |
-| USA | The American Sol | 19 | 484 | visible |
+| North America | The North American Sol | 20 | 485 | visible |
 | Africa | The African Sol | 0 | 0 | visible, empty |
 | Australia | The Australian Sol | 0 | 0 | visible, empty |
 | India | The Indian Sol | 0 | 0 | visible, empty |
@@ -136,7 +136,7 @@ System:
 light = 0.16 + 0.84 × (1 − e^(−worksRead / 10))
 ```
 
-The point is that **one reading visibly raises the place**. A catalogue of 484 works does not dilute one reader’s first book into nothing.
+The point is that **one reading visibly raises the place**. A catalogue of 485 works does not dilute one reader’s first book into nothing.
 
 No number is printed. The light is the record.
 
@@ -160,7 +160,7 @@ Secondary traditions appear as a visiting light or comet, never a second planet.
 | Kipling | England | India |
 | Schreiner | Africa | England |
 | Tagore | India | England |
-| Eliot | USA | England |
+| Eliot | North America | England |
 
 The box is a reading lens, not a passport. Every author has one. There is no unboxed state.
 
@@ -362,7 +362,7 @@ Not yet:
 
 1. **Visible means spoiled.** All titles are present. That is the chosen model: exploration over surprise.
 2. **Brightness can become a score.** No numbers, no bars, no ranking.
-3. **The USA system is Dickinson.** 449 of 484 American works are hers. The ring is honest but dominant.
+3. **The North America system is Dickinson.** 449 of 485 works are hers. The ring is honest but dominant.
 4. **Undated is the majority.** 562 works on one ring is a data problem, not a design solution.
 5. **An empty system is still a system.** Africa, Australia and India are visible and open with no works.
 6. **The Atlas can distract from reading.** It remains a view of reading, not a substitute.

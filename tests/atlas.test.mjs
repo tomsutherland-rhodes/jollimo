@@ -4,6 +4,7 @@ import {
   ATLAS_AUTHORS,
   ATLAS_WORKS,
   BOXES,
+  boxBySlug,
   completionFor,
   galaxyFor,
   lightFor,
@@ -41,6 +42,11 @@ test("every author and work is present in the system data", () => {
   assert.ok(england.authors.every((author) => author.works.length > 0));
 });
 
+test("the old USA route still resolves to North America", () => {
+  assert.equal(boxBySlug("usa")?.slug, "north-america");
+  assert.equal(boxBySlug("north-america")?.short, "North America");
+});
+
 test("author planets are ordered by different first-public years", () => {
   const usa = systemFor(BOXES[1], [], []);
   const years = usa.authors.map((author) => author.earliest).filter(Boolean);
@@ -70,7 +76,7 @@ test("moon size remains length, not importance", () => {
 test("the galaxy view shows six open systems and no gate", () => {
   const html = atlasGalaxyView({ boxes: galaxyFor([], []) });
   assert.match(html, /England/);
-  assert.match(html, /USA/);
+  assert.match(html, /North America/);
   assert.match(html, /Africa/);
   assert.match(html, /Australia/);
   assert.match(html, /India/);
