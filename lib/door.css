@@ -1654,7 +1654,7 @@ html[data-theme="dark"] .wrapped-quote { background: rgba(138,98,38,.1); }
 .wrapped-3d-open-inline{position:absolute;right:106px;top:12px;z-index:3;border:1px solid rgba(242,213,155,.4);border-radius:2px;background:rgba(16,12,20,.7);color:#f2d59b;padding:6px 10px;font:600 9px/1.2 ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
 @media(max-width:760px){.home-3d .wrapped-3d-stage,.wrapped-3d-stage.wrapped-3d-compact{height:430px}.wrapped-3d-caption{left:14px;top:14px;font-size:9px}.wrapped-3d-open-inline{right:94px;top:10px;font-size:8px;padding:5px 7px}}
 /* Reader-authored intertextual links. */
-.intertext-picker,.intertext-detail{max-width:1080px;margin:0 auto;padding:0 22px 60px}
+.intertext-picker,.intertext-detail{--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--sans:"Avenir Next",Avenir,"Helvetica Neue",ui-sans-serif,system-ui,sans-serif;max-width:1080px;margin:0 auto;padding:0 22px 60px}
 .intertext-head{max-width:720px;margin:20px 0 24px}
 .intertext-head h1{margin:6px 0 9px;color:var(--ink);font:400 clamp(42px,7vw,72px)/.94 var(--serif);letter-spacing:-.045em}
 .intertext-head .lede{color:var(--muted);font:17px/1.55 var(--serif)}

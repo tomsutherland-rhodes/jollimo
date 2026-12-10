@@ -326,7 +326,7 @@
       const data = await response.json().catch(() => ({}));
       if (!response.ok) { status.textContent = data.error || "Could not publish that link."; return; }
       try { sessionStorage.removeItem("jollimo-intertext-draft"); } catch (error) {}
-      location.href = "/intertext?id=" + encodeURIComponent(data.id);
+      window.location.assign("/intertext?id=" + encodeURIComponent(data.id));
     });
     updateIntertextBanner();
 

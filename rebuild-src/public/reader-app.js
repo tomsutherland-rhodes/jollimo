@@ -288,7 +288,8 @@
     const updateIntertextBanner = () => {
       if (!linkingMode || !linkDraft) return;
       intertextBanner.hidden = false;
-      intertextBanner.innerHTML = `<strong>Linking from:</strong> “${String(linkDraft.quote || "").slice(0, 120)}${String(linkDraft.quote || "").length > 120 ? "…" : ""}”<br><span>Now select the passage it connects to.</span>`;
+      const safe = (value) => String(value || "").replace(/[<>&"]/g, (char) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[char]));
+      intertextBanner.innerHTML = `<strong>Linking from:</strong> “${safe(String(linkDraft.quote || "").slice(0, 120))}${String(linkDraft.quote || "").length > 120 ? "…" : ""}”<br><span>Now select the passage it connects to.</span>`;
     };
     const openIntertextComposer = () => {
       if (!linkingMode || !linkDraft || !selectionAnchor) return;
@@ -325,7 +326,7 @@
       const data = await response.json().catch(() => ({}));
       if (!response.ok) { status.textContent = data.error || "Could not publish that link."; return; }
       try { sessionStorage.removeItem("jollimo-intertext-draft"); } catch (error) {}
-      location.href = "/intertext?id=" + encodeURIComponent(data.id);
+      window.location.assign("/intertext?id=" + encodeURIComponent(data.id));
     });
     updateIntertextBanner();
 
