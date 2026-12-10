@@ -91,6 +91,18 @@ test("the gateway view refuses entry until the reading is complete", () => {
     clearance: null,
   });
   assert.match(html, /Ozymandias/);
-  assert.match(html, /Keep reading/);
-  assert.match(html, /disabled/);
+  assert.match(html, /Read Ozymandias/);
+  assert.match(html, /Reading in progress/);
+});
+
+test("a finished poem shows the remaining reading time, not a dead button", () => {
+  const html = atlasGatewayView({
+    box: BOXES[0],
+    work: GATEWAY_WORK,
+    author: { name: "Percy Bysshe Shelley" },
+    progress: { attention: 50, completion: 1, discovered: false },
+    clearance: null,
+  });
+  assert.match(html, /Text read\. 4 minutes of reading remaining\./);
+  assert.match(html, /Return to Ozymandias/);
 });
