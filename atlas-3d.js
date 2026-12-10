@@ -236,8 +236,14 @@
           return;
         }
         el.style.display = "";
-        el.style.left = `${((v.x + 1) / 2) * 100}%`;
-        el.style.top = `${((-v.y + 1) / 2) * 100}%`;
+        const leftPct = ((v.x + 1) / 2) * 100;
+        const topPct = ((-v.y + 1) / 2) * 100;
+        if (leftPct < 5 || leftPct > 95 || topPct < 7 || topPct > 93) {
+          el.style.display = "none";
+          return;
+        }
+        el.style.left = `${leftPct}%`;
+        el.style.top = `${topPct}%`;
         const rect = el.getBoundingClientRect();
         const hit = { left: rect.left - 4, top: rect.top - 4, right: rect.right + 4, bottom: rect.bottom + 4 };
         if (placed.some((other) => !(hit.right < other.left || hit.left > other.right || hit.bottom < other.top || hit.top > other.bottom))) {
