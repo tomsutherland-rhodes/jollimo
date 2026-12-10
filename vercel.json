@@ -233,6 +233,14 @@
   ],
   "rewrites": [
     {
+      "source": "/",
+      "destination": "/api/root"
+    },
+    {
+      "source": "/shelf",
+      "destination": "/index.html"
+    },
+    {
       "source": "/assignments",
       "destination": "/api/assignments"
     },
