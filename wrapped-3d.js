@@ -392,7 +392,7 @@
     frame = 0;
     stage.hidden = true;
     button.setAttribute("aria-expanded", "false");
-    button.textContent = "Explore in 3D";
+    button.textContent = stage.classList.contains("wrapped-3d-compact") ? "3D view" : "Explore in 3D";
     button.focus();
   }
 
@@ -427,7 +427,7 @@
 
   closeButton?.addEventListener("click", stop);
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && running) stop();
+    if (event.key === "Escape" && running && !stage.classList.contains("wrapped-3d-compact")) stop();
   });
   document.addEventListener("visibilitychange", () => {
     if (!running) return;
