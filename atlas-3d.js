@@ -60,7 +60,7 @@
       onClick();
     });
     labelLayer.appendChild(button);
-    labels.push({ el: button, mesh });
+    labels.push({ el: button, mesh, priority: cls.includes("is-moon") ? 1 : cls.includes("is-author") ? 2 : 3 });
     return button;
   }
 
@@ -189,13 +189,27 @@
 
   function projectLabels() {
     const v = new THREE.Vector3();
-    labels.forEach(({ el, mesh }) => {
-      v.copy(mesh.getWorldPosition(new THREE.Vector3())).project(camera);
-      if (v.z < -1 || v.z > 1) { el.style.display = "none"; return; }
-      el.style.display = "";
-      el.style.left = `${((v.x + 1) / 2) * 100}%`;
-      el.style.top = `${((-v.y + 1) / 2) * 100}%`;
-    });
+    const placed = [];
+    labels
+      .slice()
+      .sort((a, b) => b.priority - a.priority)
+      .forEach(({ el, mesh }) => {
+        v.copy(mesh.getWorldPosition(new THREE.Vector3())).project(camera);
+        if (v.z < -1 || v.z > 1) {
+          el.style.display = "none";
+          return;
+        }
+        el.style.display = "";
+        el.style.left = `${((v.x + 1) / 2) * 100}%`;
+        el.style.top = `${((-v.y + 1) / 2) * 100}%`;
+        const rect = el.getBoundingClientRect();
+        const hit = { left: rect.left - 4, top: rect.top - 4, right: rect.right + 4, bottom: rect.bottom + 4 };
+        if (placed.some((other) => !(hit.right < other.left || hit.left > other.right || hit.bottom < other.top || hit.top > other.bottom))) {
+          el.style.display = "none";
+          return;
+        }
+        placed.push(hit);
+      });
   }
 
   function animate() {

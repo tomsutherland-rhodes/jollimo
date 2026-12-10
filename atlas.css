@@ -242,11 +242,11 @@ body.atlas-page.atlas-mode-gateway .atlas-main { height: auto; min-height: calc(
   align-items: center;
   margin-top: 26px;
 }
+.atlas-page .atlas-act { color: #1a1109; }
 .atlas-act {
   display: inline-block;
   border: 1px solid var(--atlas-gold);
   background: var(--atlas-gold);
-  color: #1a1109;
   padding: 11px 16px;
   font: 700 10px/1 var(--atlas-sans);
   letter-spacing: 0.12em;
@@ -255,7 +255,8 @@ body.atlas-page.atlas-mode-gateway .atlas-main { height: auto; min-height: calc(
   cursor: pointer;
 }
 .atlas-act:disabled { opacity: 0.42; cursor: not-allowed; }
-.atlas-act-quiet { background: transparent; color: var(--atlas-gold); }
+.atlas-act-quiet { background: transparent; }
+.atlas-page .atlas-act-quiet { color: var(--atlas-gold); }
 .atlas-gateway-note, .atlas-gateway-check, .atlas-gateway-back {
   margin-top: 28px;
   color: var(--atlas-muted);
