@@ -214,7 +214,7 @@
     );
     group.add(core);
     const coreGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: 0xffc276, transparent: true, opacity: 0.48, blending: THREE.AdditiveBlending, depthWrite: false }));
-    coreGlow.scale.set(220, 220, 1);
+    coreGlow.scale.set(160, 160, 1);
     group.add(coreGlow);
     const coreLight = new THREE.PointLight(0xffc47b, 4.8, 1000);
     group.add(coreLight);
@@ -289,7 +289,8 @@
       bloom.resolution.set(width, height);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
-      if (camera.aspect < 1.15) cameraTargetZ = 840 / Math.max(0.58, camera.aspect) * 1.25;
+      if (document.fullscreenElement === stage) cameraTargetZ = Math.max(900, 900 / Math.max(0.58, camera.aspect));
+      else if (camera.aspect < 1.15) cameraTargetZ = 840 / Math.max(0.58, camera.aspect) * 1.25;
       else cameraTargetZ = 840;
       camera.position.z = cameraTargetZ;
       cameraTargetY = document.fullscreenElement === stage ? 300 : 168;
