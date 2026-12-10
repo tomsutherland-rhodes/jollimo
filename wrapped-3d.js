@@ -115,7 +115,7 @@
     const material = new THREE.ShaderMaterial({
       uniforms: { glowColor: { value: new THREE.Color(color) } },
       vertexShader: "varying vec3 vNormal; varying vec3 vView; void main(){ vNormal = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.0); vView = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }",
-      fragmentShader: "uniform vec3 glowColor; varying vec3 vNormal; varying vec3 vView; void main(){ float rim = pow(1.0 - abs(dot(vNormal, vView)), 2.4); gl_FragColor = vec4(glowColor, rim * 0.62); }",
+      fragmentShader: "uniform vec3 glowColor; varying vec3 vNormal; varying vec3 vView; void main(){ float rim = pow(1.0 - abs(dot(vNormal, vView)), 2.4); gl_FragColor = vec4(glowColor, rim * 0.42); }",
       transparent: true,
       blending: THREE.AdditiveBlending,
       side: THREE.FrontSide,
@@ -139,7 +139,7 @@
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
     geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-    const material = new THREE.PointsMaterial({ size: 1.4, vertexColors: true, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true });
+    const material = new THREE.PointsMaterial({ size: 1.25, vertexColors: true, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true, fog: false });
     scene.add(new THREE.Points(geometry, material));
   }
 
@@ -151,7 +151,7 @@
       { x: 40, y: 240, z: -620, s: 1100, color: 0x4d5db0, opacity: 0.13 },
     ];
     layers.forEach((layer) => {
-      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, color: layer.color, transparent: true, opacity: layer.opacity, blending: THREE.AdditiveBlending, depthWrite: false }));
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, color: layer.color, transparent: true, opacity: layer.opacity, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
       sprite.position.set(layer.x, layer.y, layer.z);
       sprite.scale.set(layer.s, layer.s, 1);
       scene.add(sprite);
@@ -169,16 +169,16 @@
     renderer.setPixelRatio(Math.min(1.8, window.devicePixelRatio || 1));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
+    renderer.toneMappingExposure = 0.94;
     renderer.setClearColor(0x05040a, 1);
 
     addStarfield();
     addNebula();
-    scene.add(new THREE.AmbientLight(0x8e7ab5, 0.9));
-    const key = new THREE.DirectionalLight(0xffdfb0, 3.6);
+    scene.add(new THREE.AmbientLight(0x8e7ab5, 0.55));
+    const key = new THREE.DirectionalLight(0xffdfb0, 2.35);
     key.position.set(140, 240, 200);
     scene.add(key);
-    const rim = new THREE.PointLight(0x7657d6, 4.2, 1300);
+    const rim = new THREE.PointLight(0x7657d6, 2.5, 1300);
     rim.position.set(-240, -90, -260);
     scene.add(rim);
 
@@ -188,13 +188,13 @@
     const glow = makeGlowTexture();
     const core = new THREE.Mesh(
       new THREE.SphereGeometry(10.5, 64, 48),
-      new THREE.MeshStandardMaterial({ color: 0xffe3aa, emissive: 0xffb95f, emissiveIntensity: 2.4, roughness: 0.22, metalness: 0.1 }),
+      new THREE.MeshStandardMaterial({ color: 0xffdaa0, emissive: 0xffb45f, emissiveIntensity: 1.25, roughness: 0.28, metalness: 0.1 }),
     );
     group.add(core);
-    const coreGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: 0xffcf88, transparent: true, opacity: 0.58, blending: THREE.AdditiveBlending, depthWrite: false }));
-    coreGlow.scale.set(86, 86, 1);
+    const coreGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: 0xffc276, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, depthWrite: false }));
+    coreGlow.scale.set(62, 62, 1);
     group.add(coreGlow);
-    const coreLight = new THREE.PointLight(0xffc47b, 5.2, 900);
+    const coreLight = new THREE.PointLight(0xffc47b, 2.2, 700);
     group.add(coreLight);
     central = core;
 
@@ -224,7 +224,7 @@
         clearcoat: 0.55,
         clearcoatRoughness: 0.32,
         emissive: new THREE.Color(color),
-        emissiveIntensity: 0.16,
+        emissiveIntensity: 0.09,
       });
       const mesh = new THREE.Mesh(new THREE.SphereGeometry(size, 64, 48), material);
       mesh.position.set(Math.cos(baseAngle) * ring, y, Math.sin(baseAngle) * ring);
@@ -235,8 +235,8 @@
       group.add(mesh);
       mesh.add(buildAtmosphere(THREE, size, color));
 
-      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }));
-      halo.scale.set(size * 5.8, size * 5.8, 1);
+      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color, transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending, depthWrite: false }));
+      halo.scale.set(size * 4.8, size * 4.8, 1);
       mesh.add(halo);
 
       if (index % 3 === 0) {
@@ -261,7 +261,7 @@
     composer = new addons.EffectComposer(renderer);
     composer.setPixelRatio(renderer.getPixelRatio());
     composer.addPass(new addons.RenderPass(scene, camera));
-    bloom = new addons.UnrealBloomPass(new THREE.Vector2(1, 1), 1.05, 0.62, 0.76);
+    bloom = new addons.UnrealBloomPass(new THREE.Vector2(1, 1), 0.72, 0.55, 0.82);
     composer.addPass(bloom);
     composer.addPass(new addons.OutputPass());
     clock = new THREE.Clock();
