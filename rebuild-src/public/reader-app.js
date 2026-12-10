@@ -304,7 +304,7 @@
     };
     intertextBanner.addEventListener("click", () => { intertextBanner.hidden = true; });
     intertextComposer.querySelector("[data-link-cancel]").addEventListener("click", () => { intertextComposer.hidden = true; });
-    intertextComposer.querySelector("[data-link-publish]").addEventListener("click", async () => {
+    const publishIntertext = async () => {
       if (!linkDraft || !selectionAnchor) return;
       const status = intertextComposer.querySelector("[data-link-status]");
       const evidence = intertextComposer.querySelector("[data-link-evidence]").value.trim();
@@ -327,6 +327,9 @@
       if (!response.ok) { status.textContent = data.error || "Could not publish that link."; return; }
       try { sessionStorage.removeItem("jollimo-intertext-draft"); } catch (error) {}
       window.location.assign("/intertext?id=" + encodeURIComponent(data.id));
+    };
+    document.addEventListener("click", (event) => {
+      if (event.target.closest && event.target.closest("[data-link-publish]")) publishIntertext();
     });
     updateIntertextBanner();
 
