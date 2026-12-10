@@ -64,8 +64,8 @@ body.atlas-page {
 }
 .atlas-bar nav a:hover { color: var(--atlas-paper); }
 
-body.atlas-page.atlas-gateway { overflow: auto; }
-body.atlas-page.atlas-gateway .atlas-main { height: auto; min-height: calc(100vh - 58px); }
+body.atlas-page.atlas-mode-gateway { overflow: auto; }
+body.atlas-page.atlas-mode-gateway .atlas-main { height: auto; min-height: calc(100vh - 58px); }
 
 .atlas-main { height: calc(100vh - 58px); position: relative; }
 
