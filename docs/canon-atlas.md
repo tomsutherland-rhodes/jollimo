@@ -108,6 +108,8 @@ Form is shape. Size is length. Surface is genre or lens.
 
 An author with more than 12 works gets a ring; each work is a point on it. Twelve or fewer orbit as individual moons.
 
+Author planets are not identical: size follows catalogue presence with a cap; era supplies the tone; form supplies the surface bands; a seeded oblateness and spot pattern make each planet distinct. A ring appears only for a large body of work. None of this is a rank.
+
 The ring threshold is based on the total catalogue works, so it never changes as the reader reads.
 
 ### Undated works
