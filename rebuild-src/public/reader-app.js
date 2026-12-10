@@ -219,6 +219,15 @@
     selectionAssign.hidden = true;
     selectionTool?.append(selectionAssign);
     let isSteward = false;
+    let linkDraft = null;
+    try { linkDraft = JSON.parse(sessionStorage.getItem("jollimo-intertext-draft") || "null"); } catch (error) {}
+    const linkingMode = new URLSearchParams(location.search).get("link") === "1" && Boolean(linkDraft?.quote);
+    const linkAction = document.createElement("a");
+    linkAction.className = "selection-link";
+    linkAction.textContent = linkingMode ? "Link these passages" : "Link to another text";
+    linkAction.hidden = true;
+    linkAction.href = "#";
+    selectionTool?.append(linkAction);
     const updateSelectionAssign = () => {
       if (!selectionAssign || !isSteward || !selectionAnchor) return;
       const reading = document.querySelector(".reading-body");
@@ -239,6 +248,87 @@
       .catch(() => {});
     let selectionAnchor = null;
 
+    const intertextBanner = document.createElement("div");
+    intertextBanner.className = "intertext-link-banner";
+    intertextBanner.hidden = true;
+    document.body.appendChild(intertextBanner);
+
+    const intertextComposer = document.createElement("section");
+    intertextComposer.className = "intertext-composer";
+    intertextComposer.hidden = true;
+    intertextComposer.innerHTML = `
+      <h2>Link these passages.</h2>
+      <p>Source: <strong data-source-title></strong></p>
+      <blockquote data-source-quote></blockquote>
+      <p>Target: <strong data-target-title></strong></p>
+      <blockquote data-target-quote></blockquote>
+      <label>Relation
+        <select data-link-relation>
+          <option value="echo">echo</option>
+          <option value="source">source</option>
+          <option value="answer">answer</option>
+          <option value="translation">translation</option>
+          <option value="adaptation">adaptation</option>
+        </select>
+      </label>
+      <label>Evidence
+        <textarea data-link-evidence maxlength="1000" placeholder="What connects them? Name the phrase, image, argument or form." required></textarea>
+      </label>
+      <div class="row"><button class="act" type="button" data-link-publish>Publish link</button><button class="pill" type="button" data-link-cancel>Cancel</button><span class="status" data-link-status></span></div>`;
+    document.body.appendChild(intertextComposer);
+
+    const sourceTitle = () => {
+      if (!linkDraft) return "";
+      const book = linkDraft.book || "";
+      const unit = String(linkDraft.unit || "").split("::");
+      return `${book}${unit[2] ? ` · ${unit[2]}` : ""}`;
+    };
+    const sourceBook = () => String(linkDraft?.unit || "").split("::")[0] || linkDraft?.book || "";
+    const sourceUnit = () => String(linkDraft?.unit || "");
+    const updateIntertextBanner = () => {
+      if (!linkingMode || !linkDraft) return;
+      intertextBanner.hidden = false;
+      intertextBanner.innerHTML = `<strong>Linking from:</strong> “${String(linkDraft.quote || "").slice(0, 120)}${String(linkDraft.quote || "").length > 120 ? "…" : ""}”<br><span>Now select the passage it connects to.</span>`;
+    };
+    const openIntertextComposer = () => {
+      if (!linkingMode || !linkDraft || !selectionAnchor) return;
+      intertextComposer.querySelector("[data-source-title]").textContent = sourceTitle();
+      intertextComposer.querySelector("[data-source-quote]").textContent = `“${linkDraft.quote}”`;
+      intertextComposer.querySelector("[data-target-title]").textContent = `${selectionAnchor.book} · ${selectionAnchor.chapter || ""}`;
+      intertextComposer.querySelector("[data-target-quote]").textContent = `“${selectionAnchor.text}”`;
+      intertextComposer.querySelector("[data-link-status]").textContent = "";
+      intertextComposer.hidden = false;
+      selectionTool.hidden = true;
+      intertextComposer.querySelector("[data-link-evidence]").focus();
+    };
+    intertextBanner.addEventListener("click", () => { intertextBanner.hidden = true; });
+    intertextComposer.querySelector("[data-link-cancel]").addEventListener("click", () => { intertextComposer.hidden = true; });
+    intertextComposer.querySelector("[data-link-publish]").addEventListener("click", async () => {
+      if (!linkDraft || !selectionAnchor) return;
+      const status = intertextComposer.querySelector("[data-link-status]");
+      const evidence = intertextComposer.querySelector("[data-link-evidence]").value.trim();
+      if (evidence.length < 20) { status.textContent = "Name the evidence in at least one sentence."; return; }
+      status.textContent = "Publishing…";
+      const payload = new URLSearchParams({
+        source: JSON.stringify(linkDraft),
+        target: JSON.stringify({
+          book: selectionAnchor.book,
+          unit: `${selectionAnchor.book}::${selectionAnchor.chapter || ""}::${selectionAnchor.unit || ""}`,
+          from: Number(selectionAnchor.from),
+          to: Number(selectionAnchor.to),
+          quote: selectionAnchor.text,
+        }),
+        relation: intertextComposer.querySelector("[data-link-relation]").value,
+        evidence,
+      });
+      const response = await fetch("/intertext-create", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/x-www-form-urlencoded" }, body: payload });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) { status.textContent = data.error || "Could not publish that link."; return; }
+      try { sessionStorage.removeItem("jollimo-intertext-draft"); } catch (error) {}
+      location.href = "/intertext?id=" + encodeURIComponent(data.id);
+    });
+    updateIntertextBanner();
+
     const hideSelectionTool = () => {
       if (selectionTool) selectionTool.hidden = true;
     };
@@ -258,6 +348,9 @@
         from: words[0].dataset.i || "0",
         to: words[words.length - 1].dataset.i || "0",
         text: text.slice(0, 300),
+        book: reading.dataset.book || "",
+        chapter: reading.dataset.chapter || "",
+        unit: reading.dataset.unit || "",
       };
       if (selectionClaim) {
         const reading = document.querySelector(".reading-body");
@@ -276,6 +369,7 @@
       if (selectionAssign && isSteward) {
         updateSelectionAssign();
       }
+      if (linkAction) linkAction.hidden = false;
       selectionTool.hidden = false;
       const width = 210;
       const left = Math.min(Math.max(rect.left + rect.width / 2, width / 2 + 8), window.innerWidth - width / 2 - 8);
@@ -284,6 +378,20 @@
     };
 
     if (selectionTool && selectionButton) {
+      linkAction.addEventListener("click", (event) => {
+        event.preventDefault();
+        if (!selectionAnchor) return;
+        if (linkingMode) { openIntertextComposer(); return; }
+        const draft = {
+          book: selectionAnchor.book,
+          unit: `${selectionAnchor.book}::${selectionAnchor.chapter || ""}::${selectionAnchor.unit || ""}`,
+          from: Number(selectionAnchor.from),
+          to: Number(selectionAnchor.to),
+          quote: selectionAnchor.text,
+        };
+        try { sessionStorage.setItem("jollimo-intertext-draft", JSON.stringify(draft)); } catch (error) {}
+        location.href = "/intertext";
+      });
       selectionButton.addEventListener("mousedown", (event) => event.preventDefault());
       selectionButton.addEventListener("click", () => {
         if (!selectionAnchor) return;
@@ -307,6 +415,49 @@
       });
       document.addEventListener("scroll", hideSelectionTool, true);
       window.addEventListener("resize", hideSelectionTool);
+    }
+
+    // Links made by readers, shown beside the passage that carries them.
+    {
+      const reading = document.querySelector(".reading-body");
+      if (reading) {
+        const book = reading.dataset.book || "";
+        const chapter = reading.dataset.chapter || "";
+        const unitTitle = reading.dataset.unit || "";
+        const unit = `${book}::${chapter}::${unitTitle}`;
+        fetch("/intertext-links?book=" + encodeURIComponent(book) + "&unit=" + encodeURIComponent(unit), { credentials: "same-origin" })
+          .then((response) => response.ok ? response.json() : null)
+          .then((data) => {
+            if (!data || !Array.isArray(data.links) || !data.links.length) return;
+            const section = document.createElement("section");
+            section.className = "intertext-links-panel";
+            const head = document.createElement("p");
+            head.className = "k";
+            head.textContent = "linked passages · " + data.links.length;
+            section.appendChild(head);
+            const list = document.createElement("ul");
+            data.links.forEach((link) => {
+              const item = document.createElement("li");
+              const quote = document.createElement("blockquote");
+              quote.textContent = `“${link.quote}”`;
+              const meta = document.createElement("p");
+              meta.className = "small";
+              meta.textContent = `${link.relation} → ${link.otherTitle}${link.penName ? ` · ${link.penName}` : ""}`;
+              const other = document.createElement("p");
+              other.className = "small";
+              other.textContent = `“${String(link.otherQuote || "").slice(0, 150)}${String(link.otherQuote || "").length > 150 ? "…" : ""}”`;
+              const open = document.createElement("a");
+              open.href = link.href;
+              open.className = "pill";
+              open.textContent = "See the link →";
+              item.append(quote, meta, other, open);
+              list.appendChild(item);
+            });
+            section.appendChild(list);
+            reading.after(section);
+          })
+          .catch(() => {});
+      }
     }
 
     // A single red thread from the clicked margin note back to its word range.

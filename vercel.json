@@ -242,6 +242,18 @@
       "destination": "/shelf/index.html"
     },
     {
+      "source": "/intertext",
+      "destination": "/api/intertext"
+    },
+    {
+      "source": "/intertext-links",
+      "destination": "/api/intertext-links"
+    },
+    {
+      "source": "/intertext-create",
+      "destination": "/api/intertext-create"
+    },
+    {
       "source": "/assignments",
       "destination": "/api/assignments"
     },
