@@ -41,6 +41,14 @@ test("every author and work is present in the system data", () => {
   assert.ok(england.authors.every((author) => author.works.length > 0));
 });
 
+test("author planets are ordered by different first-public years", () => {
+  const usa = systemFor(BOXES[1], [], []);
+  const years = usa.authors.map((author) => author.earliest).filter(Boolean);
+  assert.ok(years.length >= 10);
+  assert.ok(new Set(years).size >= 8);
+  assert.ok(Math.min(...years) < Math.max(...years));
+});
+
 test("reading raises the light of the work and its author", () => {
   const before = systemFor(BOXES[0], [], []);
   const after = systemFor(
