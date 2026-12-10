@@ -212,9 +212,7 @@
       new THREE.MeshStandardMaterial({ color: 0xffdaa0, emissive: 0xffb45f, emissiveIntensity: 1.65, roughness: 0.28, metalness: 0.1 }),
     );
     group.add(core);
-    const coreGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: 0xffc276, transparent: true, opacity: 0.48, blending: THREE.AdditiveBlending, depthWrite: false }));
-    coreGlow.scale.set(160, 160, 1);
-    group.add(coreGlow);
+    // The corona comes from the emissive core and bloom; a large sprite left an opaque disc on some GPUs.
     const coreLight = new THREE.PointLight(0xffc47b, 4.8, 1000);
     group.add(coreLight);
     central = core;
