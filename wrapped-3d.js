@@ -44,6 +44,7 @@
     frame = 0;
     stage.hidden = true;
     button.setAttribute("aria-expanded", "false");
+    button.textContent = "Explore in 3D";
     button.focus();
   }
 
@@ -179,6 +180,7 @@
     if (running) return;
     stage.hidden = false;
     button.setAttribute("aria-expanded", "true");
+    button.textContent = "3D view";
     status.textContent = "Loading the reading system…";
     try {
       const THREE = await import("/vendor/three/three.module.min.js");
