@@ -370,6 +370,18 @@
       "destination": "/api/telemetry"
     },
     {
+      "source": "/atlas",
+      "destination": "/api/atlas"
+    },
+    {
+      "source": "/atlas/:path*",
+      "destination": "/api/atlas/:path*"
+    },
+    {
+      "source": "/atlas-clear",
+      "destination": "/api/atlas-clear"
+    },
+    {
       "source": "/home",
       "destination": "/api/home"
     },
