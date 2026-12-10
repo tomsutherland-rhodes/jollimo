@@ -195,7 +195,6 @@
 
     addSky();
     addStarfield();
-    addNebula();
     scene.add(new THREE.AmbientLight(0x8e7ab5, 0.55));
     const key = new THREE.DirectionalLight(0xffdfb0, 2.35);
     key.position.set(140, 240, 200);
@@ -289,7 +288,7 @@
       bloom.resolution.set(width, height);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
-      if (document.fullscreenElement === stage) cameraTargetZ = Math.max(900, 900 / Math.max(0.58, camera.aspect));
+      if (document.fullscreenElement === stage) cameraTargetZ = Math.max(1000, 1000 / Math.max(0.58, camera.aspect));
       else if (camera.aspect < 1.15) cameraTargetZ = 840 / Math.max(0.58, camera.aspect) * 1.25;
       else cameraTargetZ = 840;
       camera.position.z = cameraTargetZ;
