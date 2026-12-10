@@ -8,6 +8,7 @@
   if (!button || !stage || !dataNode) return;
 
   const closeButton = stage.querySelector("[data-wrapped-3d-close]");
+  const fullscreenButton = stage.querySelector("[data-wrapped-3d-fullscreen]");
   const canvas = stage.querySelector("canvas");
   const labelLayer = stage.querySelector(".wrapped-3d-labels");
   const status = stage.querySelector("[data-wrapped-3d-status]");
@@ -418,6 +419,20 @@
   });
 
   closeButton?.addEventListener("click", stop);
+  const fullscreenLabel = () => {
+    if (!fullscreenButton) return;
+    fullscreenButton.textContent = document.fullscreenElement === stage ? "Exit full screen" : "Full screen";
+  };
+  fullscreenButton?.addEventListener("click", async () => {
+    try {
+      if (document.fullscreenElement === stage) await document.exitFullscreen();
+      else await stage.requestFullscreen();
+    } catch (error) {
+      status.textContent = "Full screen is unavailable on this browser.";
+    }
+    fullscreenLabel();
+  });
+  document.addEventListener("fullscreenchange", fullscreenLabel);
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && running && !stage.classList.contains("wrapped-3d-compact")) stop();
   });
