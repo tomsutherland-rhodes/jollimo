@@ -1,4 +1,4 @@
-﻿{
+{
   "redirects": [
     {
       "source": "/araby/",
@@ -347,6 +347,10 @@
     {
       "source": "/telemetry",
       "destination": "/api/telemetry"
+    },
+    {
+      "source": "/home",
+      "destination": "/api/home"
     },
     {
       "source": "/profile",
