@@ -70,6 +70,8 @@ thread     a reader-made link between two works
 
 - Every author is a planet.
 - Every work is a moon.
+- An author planet sits on the age ring of its curator first-public year.
+- Where a work has a verified date, that date takes precedence.
 - Every work is visible.
 - Reading raises the moon’s light.
 - Reading raises the author’s light.
