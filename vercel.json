@@ -1,4 +1,4 @@
-{
+﻿{
   "redirects": [
     {
       "source": "/araby/",
@@ -238,7 +238,7 @@
     },
     {
       "source": "/shelf",
-      "destination": "/index.html"
+      "destination": "/shelf/index.html"
     },
     {
       "source": "/assignments",
@@ -713,4 +713,5 @@
     }
   ]
 }
+
 
