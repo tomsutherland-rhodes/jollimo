@@ -1,5 +1,10 @@
-﻿{
+{
   "redirects": [
+    {
+      "source": "/",
+      "destination": "/api/root",
+      "permanent": false
+    },
     {
       "source": "/araby/",
       "destination": "/book/araby/1/",
@@ -232,10 +237,6 @@
     }
   ],
   "rewrites": [
-    {
-      "source": "/",
-      "destination": "/api/root"
-    },
     {
       "source": "/shelf",
       "destination": "/shelf/index.html"
@@ -713,5 +714,3 @@
     }
   ]
 }
-
-
