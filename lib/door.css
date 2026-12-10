@@ -1629,3 +1629,18 @@ html[data-theme="dark"] .wrapped-quote { background: rgba(138,98,38,.1); }
 .home-foot{display:flex;gap:18px;flex-wrap:wrap;margin:22px 0 0;padding:0 2px;color:var(--faint);font:11px/1.4 ui-sans-serif,system-ui,sans-serif}
 .home-foot a{color:var(--muted)}
 @media(max-width:760px){.home-page{padding:0 16px 44px}.home-hero{align-items:flex-start;flex-direction:column;gap:12px}.home-top,.home-main{grid-template-columns:1fr}.home-card{padding:17px 18px}.home-score strong{font-size:60px}.home-card h2{font-size:26px}}
+/* Folded monthly wrapped section inside the reader home. */
+.home-month{margin:14px 0 0;border:1px solid var(--rule);border-radius:7px;background:var(--paper-2);overflow:hidden}
+.home-month>summary{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:17px 22px;cursor:pointer;list-style:none}
+.home-month>summary::-webkit-details-marker{display:none}
+.home-month>summary .k{margin:0 0 4px}
+.home-month>summary strong{display:block;color:var(--ink);font:400 23px/1 var(--serif);letter-spacing:-.02em}
+.home-month-hint{color:var(--brass);font:10px/1.2 var(--sans);letter-spacing:.09em;text-transform:uppercase}
+.home-month-hint:after{content:" +";color:var(--muted)}
+.home-month[open] .home-month-hint:after{content:" −"}
+.home-month-body{padding:0 22px 24px;border-top:1px solid var(--rule)}
+.wrapped-embedded{max-width:none;margin:0;padding:16px 0 0}
+.wrapped-embedded .wrapped-head{display:none}
+.wrapped-embedded .wrapped-hero{margin-top:0}
+.wrapped-embedded .wrapped-share{margin-top:18px}
+@media(max-width:760px){.home-month>summary{padding:15px 17px}.home-month-body{padding:0 17px 18px}}

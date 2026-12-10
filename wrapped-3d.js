@@ -208,9 +208,15 @@
     }
   });
 
-  if (books.length) {
-    window.setTimeout(() => {
-      if (!running && stage.hidden) button.click();
-    }, 140);
+  const disclosure = stage.closest("details");
+  const openScene = () => {
+    if (!running && stage.hidden) button.click();
+  };
+  if (disclosure && !disclosure.open) {
+    disclosure.addEventListener("toggle", () => {
+      if (disclosure.open) openScene();
+    });
+  } else if (books.length) {
+    window.setTimeout(openScene, 140);
   }
 })();
