@@ -705,6 +705,77 @@ A reader who never opens the Atlas loses no links.
 
 ---
 
+## 4e. Issued readings
+
+A steward can open one text without opening its system.
+
+```text
+ISSUED READING
+Ozymandias
+Percy Bysshe Shelley · 1818
+Issued by your steward.
+```
+
+### What it opens
+
+- the text itself;
+- one lantern beside the closed star;
+- a card on `/home`;
+- nothing else.
+
+The system gate, age rings, author planets and every other work remain closed. The ship cannot enter.
+
+The lantern sits at the edge of the dormant system, not inside its orbit. It carries the title, author and the steward’s note. Clicking it opens the reader.
+
+### After reading
+
+Reading the issued text to the work threshold lights its moon, even though the system is still closed.
+
+If the system is cleared later, that moon takes its proper place on the author’s orbit. The reading is not duplicated.
+
+### Who issues
+
+- A steward issues to one reader or a whole section.
+- A reader can request a text; the steward approves or declines.
+- A reader cannot self-issue a locked text.
+- Issuance does not expire. The steward can revoke it.
+- Revocation removes the lantern and the home card. It does not remove reading history.
+
+### What it does not do
+
+- It does not clear the system.
+- It does not reveal the system’s other authors or works.
+- It does not count as a gateway.
+- It does not create a second discovery.
+
+### Data
+
+```text
+atlas_issued
+  id, account_id, book, issued_by, note
+  issued_at, revoked_at, source
+
+atlas_issue_requests
+  id, account_id, book, note, status
+  created_at, decided_by, decided_at
+```
+
+An issued text needs the same box, date and form as any other Atlas work. Without those, it can appear as a home card and a reader link, but not as a lantern in space.
+
+Existing assignments can mint issued rows; this is the natural integration point, not a second teacher workflow.
+
+### Copy
+
+```text
+Issued by your steward.
+This text is open. The system is not.
+Return to the issued reading.
+```
+
+No “unlocked”, no signal language, no reward copy.
+
+---
+
 ## 5. The two gates
 
 ### Gate 1: the system gate
@@ -1292,7 +1363,8 @@ What is not there yet:
 - the full catalogue’s boxes, dates, forms and unit kinds;
 - the ship;
 - the braid and Weave views in the renderer;
-- the class thread layer.
+- the class thread layer;
+- issued readings and reader requests.
 
 The first verification used a temporary reader session: five minutes of attention cleared England, the system rendered, and the test state was removed afterwards.
 
@@ -1349,6 +1421,9 @@ half-thread: creator only, fades before target star, hover reveals target/relati
 Atlas is separate from /home
 dark space; desktop renderer; phone static fallback
 ship exists only in the Atlas
+issued reading = one lantern, never a system key
+stewards issue; readers request; no self-issued bypass
+issued readings do not expire; stewards revoke
 new stars only by explicit curation
 ```
 
@@ -1368,6 +1443,7 @@ These are editorial and visual, not structural:
 10. The date confidence workflow.
 11. The braid and Weave renderer.
 12. The class thread layer.
+13. The issued-reading and request UI, and its assignment integration.
 
 ---
 
