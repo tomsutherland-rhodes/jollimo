@@ -14,11 +14,11 @@ test("reader home leads with achievement, then current, then next", () => {
     week: { rating: 6.2, readingMinutes: 44, notes: 1, replies: 0, lifetime: { rating: 6.9 } },
     penName: "Reader One",
   });
-  assert.match(html, /What you've built/);
+  assert.match(html, /Your reading, this week/);
   assert.match(html, /this week/);
   assert.match(html, /currently reading/i);
   assert.match(html, /The Prelude/);
-  assert.ok(html.indexOf("What you've built") < html.indexOf("currently reading"));
+  assert.ok(html.indexOf("Your reading, this week") < html.indexOf("currently reading"));
 });
 
 test("reader home gives a calm start when there is nothing yet", () => {
