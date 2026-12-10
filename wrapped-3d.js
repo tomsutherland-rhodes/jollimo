@@ -193,7 +193,7 @@
     renderer.toneMappingExposure = 0.94;
     renderer.setClearColor(0x05040a, 1);
 
-    addSky();
+    // The sky is carried by the starfield and the stage gradient; a back-side dome left a hard silhouette.
     addStarfield();
     scene.add(new THREE.AmbientLight(0x8e7ab5, 0.55));
     const key = new THREE.DirectionalLight(0xffdfb0, 2.35);
