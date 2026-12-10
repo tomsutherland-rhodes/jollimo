@@ -1,4 +1,4 @@
-/* The first Canon Atlas slice: six stars, England, and the moons that have entered view. */
+/* The Canon Atlas: every system and work is visible. Reading changes light. */
 (() => {
   "use strict";
 
@@ -31,7 +31,6 @@
   let targetRotX = 0;
   let targetZoom = 1;
   let zoom = 1;
-  let active = null;
   let running = false;
 
   function glowTexture() {
@@ -60,13 +59,13 @@
       onClick();
     });
     labelLayer.appendChild(button);
-    labels.push({ el: button, mesh, priority: cls.includes("is-moon") ? 1 : cls.includes("is-author") ? 2 : 3 });
+    labels.push({ el: button, mesh, priority: cls.includes("is-author") ? 2 : 3 });
     return button;
   }
 
-  function glowSprite(color, scale) {
+  function glowSprite(color, scale, light) {
     const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: glowTexture(), color, transparent: true, opacity: 0.8,
+      map: glowTexture(), color, transparent: true, opacity: 0.18 + light * 0.72,
       blending: THREE.AdditiveBlending, depthWrite: false,
     }));
     sprite.scale.setScalar(scale);
@@ -89,7 +88,7 @@
     geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
     geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
     scene.add(new THREE.Points(geometry, new THREE.PointsMaterial({
-      size: 1.1, vertexColors: true, transparent: true, opacity: 0.65,
+      size: 1.1, vertexColors: true, transparent: true, opacity: 0.6,
       blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true, fog: false,
     })));
   }
@@ -99,25 +98,19 @@
     scene.add(group);
     const positions = [[-210, 24, -60], [190, -18, -120], [-90, 38, 150], [130, 28, 170], [-230, -24, 130], [40, 52, -210]];
     data.boxes.forEach((box, index) => {
+      const light = Number(box.light || 0.16);
       const color = new THREE.Color(box.color);
       const star = new THREE.Mesh(
-        new THREE.SphereGeometry(box.slug === "england" ? 13 : 10, 28, 20),
-        new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: box.status === "active" ? 1.8 : 0.5, roughness: 0.55 }),
+        new THREE.SphereGeometry(10 + light * 5, 28, 20),
+        new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.3 + light * 2.2, roughness: 0.55 }),
       );
       const [x, y, z] = positions[index % positions.length];
       star.position.set(x, y, z);
-      star.userData.url = box.status === "active"
-        ? (box.cleared ? "/atlas-england" : "/atlas-gateway?box=england")
-        : null;
-      star.userData.name = box.name;
+      star.userData.url = `/atlas-system?box=${encodeURIComponent(box.slug)}`;
       group.add(star);
-      star.add(glowSprite(color, box.status === "active" ? 76 : 40));
+      star.add(glowSprite(color, 44 + light * 40, light));
       pickables.push(star);
-      const label = addLabel(box.short, box.status === "active" ? (box.cleared ? "open" : "gateway") : "not yet open", star, () => {
-        if (star.userData.url) location.assign(star.userData.url);
-        else if (status) status.textContent = `${box.name}: not yet open.`;
-      }, box.status === "active" ? "is-active" : "is-dormant");
-      if (box.status !== "active") label.classList.add("is-dormant");
+      addLabel(box.short, "", star, () => location.assign(star.userData.url), "is-active");
     });
     camera.position.set(0, 230, 640);
   }
@@ -125,13 +118,15 @@
   function buildSystem() {
     group = new THREE.Group();
     scene.add(group);
+    const allWorks = data.authors.flatMap((author) => author.works);
+    const systemLight = allWorks.length ? allWorks.reduce((sum, work) => sum + Number(work.light || 0.16), 0) / allWorks.length : 0.16;
     const star = new THREE.Mesh(
-      new THREE.SphereGeometry(21, 32, 24),
-      new THREE.MeshStandardMaterial({ color: 0xd8b46c, emissive: 0xd8b46c, emissiveIntensity: 1.7, roughness: 0.45 }),
+      new THREE.SphereGeometry(18 + systemLight * 8, 32, 24),
+      new THREE.MeshStandardMaterial({ color: 0xd8b46c, emissive: 0xd8b46c, emissiveIntensity: 0.3 + systemLight * 2.2, roughness: 0.45 }),
     );
-    star.add(glowSprite(0xffd9a0, 150));
+    star.add(glowSprite(0xffd9a0, 110 + systemLight * 70, systemLight));
     group.add(star);
-    addLabel(data.box.short, "gateway", star, null, "is-active");
+    addLabel(data.box.short, "", star, null, "is-active");
 
     const yearStart = 1600;
     const yearEnd = 1900;
@@ -139,51 +134,92 @@
       const radius = 78 + ((year - yearStart) / (yearEnd - yearStart)) * 225;
       const ring = new THREE.Mesh(
         new THREE.TorusGeometry(radius, year % 100 === 0 ? 0.55 : 0.3, 5, 180),
-        new THREE.MeshBasicMaterial({ color: 0xd8b46c, transparent: true, opacity: year % 100 === 0 ? 0.2 : 0.1, depthWrite: false }),
+        new THREE.MeshBasicMaterial({ color: 0xd8b46c, transparent: true, opacity: year % 100 === 0 ? 0.18 : 0.09, depthWrite: false }),
       );
       ring.rotation.x = Math.PI / 2;
       group.add(ring);
     });
+    const undatedRing = new THREE.Mesh(
+      new THREE.TorusGeometry(330, 0.4, 5, 180),
+      new THREE.MeshBasicMaterial({ color: 0x9c8aa8, transparent: true, opacity: 0.14, depthWrite: false }),
+    );
+    undatedRing.rotation.x = Math.PI / 2;
+    group.add(undatedRing);
 
+    const dated = data.authors.filter((author) => author.earliest);
+    const undated = data.authors.filter((author) => !author.earliest);
     data.authors.forEach((author, index) => {
-      const angle = (index / Math.max(1, data.authors.length)) * Math.PI * 2 + 0.35;
-      const radius = 78 + ((author.earliest - yearStart) / (yearEnd - yearStart)) * 225;
+      const isDated = Boolean(author.earliest);
+      const angle = isDated
+        ? (dated.indexOf(author) / Math.max(1, dated.length)) * Math.PI * 2 + 0.35
+        : (undated.indexOf(author) / Math.max(1, undated.length)) * Math.PI * 2 + 0.15;
+      const radius = isDated
+        ? 78 + ((author.earliest - yearStart) / (yearEnd - yearStart)) * 225
+        : 330 + (index % 3) * 14;
       const planet = new THREE.Mesh(
-        new THREE.SphereGeometry(9, 24, 16),
-        new THREE.MeshStandardMaterial({ color: 0xc9a56b, emissive: 0x765c38, emissiveIntensity: 0.4, roughness: 0.7 }),
+        new THREE.SphereGeometry(8, 24, 16),
+        new THREE.MeshStandardMaterial({
+          color: 0xc9a56b,
+          emissive: 0xc9a56b,
+          emissiveIntensity: 0.08 + Number(author.light || 0.16) * 0.85,
+          roughness: 0.7,
+        }),
       );
       planet.position.set(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
       group.add(planet);
       pickables.push(planet);
       planet.userData.author = author;
-      const label = addLabel(author.name, `${author.born}–${author.died}`, planet, () => openAuthor(author), "is-planet");
-      label.classList.add("is-author");
-      author.works.forEach((work, moonIndex) => {
-        const moonAngle = angle + (moonIndex - (author.works.length - 1) / 2) * 0.38;
-        const moonRadius = 19 + (moonIndex % 3) * 8;
-        const moon = new THREE.Mesh(
-          new THREE.SphereGeometry(Math.max(2.4, Number(work.radius) * 0.55), 18, 12),
-          new THREE.MeshStandardMaterial({ color: 0xe3d6bd, emissive: 0x8a7652, emissiveIntensity: 0.25, roughness: 0.8 }),
+      addLabel(author.name, author.earliest ? String(author.earliest) : "undated", planet, () => openAuthor(author), "is-author");
+
+      if (author.works.length > 12) {
+        const moonRing = new THREE.Mesh(
+          new THREE.TorusGeometry(27, 0.22, 4, 96),
+          new THREE.MeshBasicMaterial({ color: 0xe3d6bd, transparent: true, opacity: 0.12, depthWrite: false }),
         );
-        moon.position.set(planet.position.x + Math.cos(moonAngle) * moonRadius, 0, planet.position.z + Math.sin(moonAngle) * moonRadius);
+        moonRing.rotation.x = Math.PI / 2;
+        planet.add(moonRing);
+      }
+
+      author.works.forEach((work, moonIndex) => {
+        const moonAngle = author.works.length > 12
+          ? (moonIndex / author.works.length) * Math.PI * 2
+          : angle + (moonIndex - (author.works.length - 1) / 2) * 0.42;
+        const moonRadius = author.works.length > 12 ? 27 : 19 + (moonIndex % 3) * 8;
+        const size = Math.max(1.7, Number(work.radius || 5) * 0.45);
+        const light = Number(work.light || 0.16);
+        const moon = new THREE.Mesh(
+          new THREE.SphereGeometry(size, 14, 10),
+          new THREE.MeshStandardMaterial({
+            color: 0xe3d6bd,
+            emissive: 0xe3d6bd,
+            emissiveIntensity: 0.03 + light * 0.95,
+            roughness: 0.8,
+          }),
+        );
+        moon.position.set(
+          planet.position.x + Math.cos(moonAngle) * moonRadius,
+          0,
+          planet.position.z + Math.sin(moonAngle) * moonRadius,
+        );
         moon.userData.url = `/book/${encodeURIComponent(work.book)}/1/`;
         moon.userData.work = work;
         group.add(moon);
         pickables.push(moon);
-        orbiters.push({ mesh: moon, center: planet.position.clone(), radius: moonRadius, angle: moonAngle, speed: 0.025 + moonIndex * 0.004 });
-        addLabel(work.title, String(work.year), moon, () => location.assign(moon.userData.url), "is-moon");
+        if (author.works.length <= 12) {
+          orbiters.push({ mesh: moon, center: planet.position.clone(), radius: moonRadius, angle: moonAngle });
+        }
       });
     });
-    camera.position.set(0, 300, 650);
+    camera.position.set(0, 330, 700);
   }
 
   function openAuthor(author) {
     if (!panel) return;
     panel.hidden = false;
     panel.innerHTML = `<button class="atlas-panel-close" type="button" aria-label="Close">×</button>
-      <p class="atlas-kicker">Author planet</p><h2>${esc(author.name)}</h2>
-      <p>${esc(author.born)}–${esc(author.died)} · earliest in this canon ${esc(author.earliest)}</p>
-      <ul>${author.works.map((work) => `<li><a href="/book/${encodeURIComponent(work.book)}/1/">${esc(work.title)}</a><span>${esc(work.year)}</span></li>`).join("")}</ul>`;
+      <p class="atlas-kicker">Author</p><h2>${esc(author.name)}</h2>
+      <p>${author.earliest ? `earliest dated work ${esc(author.earliest)}` : "undated works"} · ${author.works.length} work${author.works.length === 1 ? "" : "s"}</p>
+      <ul>${author.works.map((work) => `<li><a href="/book/${encodeURIComponent(work.book)}/1/">${esc(work.title)}</a><span>${work.year ? esc(work.year) : "undated"}</span></li>`).join("")}</ul>`;
     panel.querySelector(".atlas-panel-close")?.addEventListener("click", () => { panel.hidden = true; });
   }
 
@@ -215,19 +251,15 @@
   function animate() {
     if (!running) return;
     requestAnimationFrame(animate);
-    if (!dragging && !reduced) {
-      targetRotY += 0.0007;
-      group.rotation.y += (targetRotY - group.rotation.y) * 0.025;
-    } else {
-      group.rotation.y += (targetRotY - group.rotation.y) * 0.12;
-    }
+    if (!dragging && !reduced) targetRotY += 0.0006;
+    group.rotation.y += (targetRotY - group.rotation.y) * (dragging ? 0.12 : 0.025);
     group.rotation.x += (targetRotX - group.rotation.x) * 0.12;
     zoom += (targetZoom - zoom) * 0.1;
-    camera.position.z = (data.mode === "system" ? 650 : 640) * zoom;
+    camera.position.z = (data.mode === "system" ? 700 : 640) * zoom;
     camera.lookAt(0, 0, 0);
     if (data.mode === "system" && !reduced) {
       orbiters.forEach((orbiter) => {
-        orbiter.angle += 0.00035;
+        orbiter.angle += 0.0003;
         orbiter.mesh.position.x = orbiter.center.x + Math.cos(orbiter.angle) * orbiter.radius;
         orbiter.mesh.position.z = orbiter.center.z + Math.sin(orbiter.angle) * orbiter.radius;
       });
@@ -241,8 +273,7 @@
     pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
     pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(pointer, camera);
-    const hits = raycaster.intersectObjects(pickables, false);
-    return hits[0]?.object || null;
+    return raycaster.intersectObjects(pickables, false)[0]?.object || null;
   }
 
   function bindInput() {
@@ -263,13 +294,10 @@
         return;
       }
       const hit = pick(event);
-      if (hit) {
-        canvas.style.cursor = "pointer";
-        if (hit.userData.name && status) status.textContent = hit.userData.name;
-        if (hit.userData.work && status) status.textContent = `${hit.userData.work.title} · ${hit.userData.work.year}`;
-      } else {
-        canvas.style.cursor = "grab";
-      }
+      canvas.style.cursor = hit ? "pointer" : "grab";
+      if (!hit || !status) return;
+      if (hit.userData.work) status.textContent = `${hit.userData.work.title}${hit.userData.work.year ? ` · ${hit.userData.work.year}` : ""}`;
+      else if (hit.userData.author) status.textContent = hit.userData.author.name;
     });
     canvas.addEventListener("pointerup", (event) => {
       const wasDrag = dragStart && dragStart.moved > 8;
@@ -283,7 +311,7 @@
     });
     canvas.addEventListener("wheel", (event) => {
       event.preventDefault();
-      targetZoom = Math.max(0.62, Math.min(1.5, targetZoom + event.deltaY * 0.0008));
+      targetZoom = Math.max(0.62, Math.min(1.6, targetZoom + event.deltaY * 0.0008));
     }, { passive: false });
   }
 
@@ -299,20 +327,20 @@
     scene = new THREE.Scene();
     scene.background = new THREE.Color(0x05040a);
     scene.fog = new THREE.FogExp2(0x05040a, 0.0008);
-    camera = new THREE.PerspectiveCamera(38, 1, 1, 2400);
+    camera = new THREE.PerspectiveCamera(38, 1, 1, 2600);
     camera.position.set(0, 230, 640);
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(1.75, window.devicePixelRatio || 1));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.0;
     renderer.setClearColor(0x05040a, 1);
     addStars();
     scene.add(new THREE.AmbientLight(0x8e7ab5, 0.7));
     const key = new THREE.DirectionalLight(0xffdfb0, 2.1);
     key.position.set(160, 220, 180);
     scene.add(key);
-    const rim = new THREE.PointLight(0x7657d6, 2.4, 1000);
+    const rim = new THREE.PointLight(0x7657d6, 2.4, 1200);
     rim.position.set(-220, -80, -180);
     scene.add(rim);
     if (data.mode === "system") buildSystem(); else buildGalaxy();
@@ -339,7 +367,7 @@
     THREE = module;
     start();
   }).catch(() => {
-    if (status) status.textContent = "3D is unavailable on this device. The system list below still works.";
+    if (status) status.textContent = "3D is unavailable on this device. The list below still works.";
     stage.classList.add("is-unavailable");
   });
 })();

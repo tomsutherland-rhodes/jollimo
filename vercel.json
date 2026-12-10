@@ -374,6 +374,10 @@
       "destination": "/api/atlas"
     },
     {
+      "source": "/atlas-system",
+      "destination": "/api/atlas-system"
+    },
+    {
       "source": "/atlas-gateway",
       "destination": "/api/atlas-gateway"
     },
