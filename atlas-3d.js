@@ -107,7 +107,7 @@
       const [x, y, z] = positions[index % positions.length];
       star.position.set(x, y, z);
       star.userData.url = box.status === "active"
-        ? (box.cleared ? "/atlas/england" : "/atlas/gateway?box=england")
+        ? (box.cleared ? "/atlas-england" : "/atlas-gateway?box=england")
         : null;
       star.userData.name = box.name;
       group.add(star);

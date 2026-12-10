@@ -374,8 +374,12 @@
       "destination": "/api/atlas"
     },
     {
-      "source": "/atlas/:path*",
-      "destination": "/api/atlas/:path*"
+      "source": "/atlas-gateway",
+      "destination": "/api/atlas-gateway"
+    },
+    {
+      "source": "/atlas-england",
+      "destination": "/api/atlas-england"
     },
     {
       "source": "/atlas-clear",
