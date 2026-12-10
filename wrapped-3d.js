@@ -163,7 +163,7 @@
     scene.background = new THREE.Color(0x07040e);
     scene.fog = new THREE.FogExp2(0x07040e, 0.0009);
     camera = new THREE.PerspectiveCamera(32, 1, 1, 2200);
-    camera.position.set(0, 168, 680);
+    camera.position.set(0, 168, 740);
     camera.lookAt(0, 0, 0);
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(1.8, window.devicePixelRatio || 1));
@@ -187,19 +187,19 @@
 
     const glow = makeGlowTexture();
     const core = new THREE.Mesh(
-      new THREE.SphereGeometry(17, 64, 48),
+      new THREE.SphereGeometry(22, 64, 48),
       new THREE.MeshStandardMaterial({ color: 0xffdaa0, emissive: 0xffb45f, emissiveIntensity: 1.65, roughness: 0.28, metalness: 0.1 }),
     );
     group.add(core);
     const coreGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: 0xffc276, transparent: true, opacity: 0.48, blending: THREE.AdditiveBlending, depthWrite: false }));
-    coreGlow.scale.set(132, 132, 1);
+    coreGlow.scale.set(170, 170, 1);
     group.add(coreGlow);
-    const coreLight = new THREE.PointLight(0xffc47b, 3.4, 800);
+    const coreLight = new THREE.PointLight(0xffc47b, 4.2, 900);
     group.add(coreLight);
     central = core;
 
     const ringMaterial = new THREE.LineBasicMaterial({ color: 0xd8bf94, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending });
-    [180, 255, 330].forEach((radius) => {
+    [200, 280, 360].forEach((radius) => {
       const points = [];
       for (let i = 0; i <= 220; i += 1) {
         const a = (i / 220) * Math.PI * 2;
@@ -212,7 +212,7 @@
     books.forEach((book, index) => {
       const color = lensColors[book.lens] ?? fallbackColors[index % fallbackColors.length];
       const baseAngle = -Math.PI / 2 + 0.42 + (index / Math.max(1, books.length)) * Math.PI * 2;
-      const ring = 180 + (index % 3) * 75;
+      const ring = 200 + (index % 3) * 80;
       const size = 11 + Math.log1p((Number(book.minutes) || 0) + (Number(book.notes) || 0) * 3) / Math.log1p(max) * 20;
       const y = (index % 3 - 1) * 34;
 
@@ -239,7 +239,7 @@
       halo.scale.set(size * 4.8, size * 4.8, 1);
       mesh.add(halo);
 
-      if (index % 3 === 0) {
+      if (index > 0 && index % 3 === 0) {
         const ringGeo = new THREE.RingGeometry(size * 1.38, size * 1.78, 72);
         const ringMat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.36, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
         const moonRing = new THREE.Mesh(ringGeo, ringMat);
@@ -275,8 +275,8 @@
       bloom.resolution.set(width, height);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
-      if (camera.aspect < 1.15) cameraTargetZ = 680 / Math.max(0.58, camera.aspect) * 1.25;
-      else cameraTargetZ = 680;
+      if (camera.aspect < 1.15) cameraTargetZ = 740 / Math.max(0.58, camera.aspect) * 1.25;
+      else cameraTargetZ = 740;
       camera.position.z = cameraTargetZ;
     };
     resizeObserver = new ResizeObserver(resize);
