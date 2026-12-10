@@ -65,8 +65,8 @@ test("the gateway needs 80% and five minutes", () => {
 
 test("the galaxy view contains six systems and no works", () => {
   const html = atlasGalaxyView({ boxes: BOXES, clearance: null });
-  assert.match(html, /The English Sol/);
-  assert.match(html, /The World Sol/);
+  assert.match(html, /England/);
+  assert.match(html, /World/);
   assert.doesNotMatch(html, /Ozymandias/);
 });
 
@@ -77,7 +77,7 @@ test("an empty system view sends no undiscovered titles to the client", () => {
     gateway: GATEWAY_WORK,
     clearance: { box: "england" },
   });
-  assert.match(html, /The English Sol/);
+  assert.match(html, /England/);
   assert.doesNotMatch(html, /Ode to a Nightingale/);
   assert.doesNotMatch(html, /The Tyger/);
 });
