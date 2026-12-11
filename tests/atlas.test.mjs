@@ -21,7 +21,7 @@ test("the Atlas has six open systems and every catalogue work", () => {
   assert.equal(ATLAS_WORKS.length, 574);
 });
 
-test("Australasia, Africa and India are no longer dormant", () => {
+test("Australasia, Africana and India are no longer dormant", () => {
   const systems = galaxyFor([], []);
   assert.equal(systems.length, 6);
   assert.ok(systems.every((box) => box.light >= 0.15));
@@ -50,6 +50,11 @@ test("the old USA route still resolves to North America", () => {
 test("the old England route resolves to Great Britain", () => {
   assert.equal(boxBySlug("england")?.slug, "great-britain");
   assert.equal(boxBySlug("great-britain")?.short, "Great Britain");
+});
+
+test("the old Africa route resolves to Africana", () => {
+  assert.equal(boxBySlug("africa")?.slug, "africana");
+  assert.equal(boxBySlug("africana")?.short, "Africana");
 });
 
 test("the old Australia route resolves to Australasia", () => {
@@ -87,7 +92,7 @@ test("the galaxy view shows six open systems and no gate", () => {
   const html = atlasGalaxyView({ boxes: galaxyFor([], []) });
   assert.match(html, /Great Britain/);
   assert.match(html, /North America/);
-  assert.match(html, /Africa/);
+  assert.match(html, /Africana/);
   assert.match(html, /Australasia/);
   assert.match(html, /India/);
   assert.match(html, /World/);
