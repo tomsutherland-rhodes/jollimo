@@ -380,7 +380,7 @@
         ? 78 + ((author.earliest - yearStart) / (yearEnd - yearStart)) * 225
         : 330 + (index % 3) * 14;
       const color = planetColor(author);
-      const planetSize = 7 + Math.min(15, Math.sqrt(Number(author.workCount || 1)) * 1.7);
+      const planetSize = 6.5 + Math.min(14, Math.sqrt(Number(author.workCount || 1)) * 1.6);
       const surface = planetSurface(author, color);
       const planet = new THREE.Mesh(
         new THREE.SphereGeometry(planetSize, 40, 28),
@@ -521,7 +521,7 @@
     group.rotation.y += (targetRotY - group.rotation.y) * (dragging ? 0.12 : 0.025);
     group.rotation.x += (targetRotX - group.rotation.x) * 0.12;
     zoom += (targetZoom - zoom) * 0.1;
-    camera.position.z = (data.mode === "system" ? 600 : 640) * zoom;
+    camera.position.z = (data.mode === "system" ? 680 : 640) * zoom;
     camera.lookAt(0, 0, 0);
     if (data.mode === "system" && !reduced) {
       orbiters.forEach((orbiter) => {
