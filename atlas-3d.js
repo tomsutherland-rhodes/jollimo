@@ -579,7 +579,7 @@
           0,
           planet.position.z + Math.sin(moonAngle) * moonRadius,
         );
-        moon.userData.url = `/book/${encodeURIComponent(work.book)}/1/`;
+        moon.userData.url = `/book/${encodeURIComponent(work.book)}/`;
         moon.userData.work = work;
         orbitPlane.add(moon);
         pickables.push(moon);
@@ -597,7 +597,7 @@
     panel.innerHTML = `<button class="atlas-panel-close" type="button" aria-label="Close">×</button>
       <p class="atlas-kicker">Author</p><h2>${esc(author.name)}</h2>
       <p>${author.earliest ? `earliest dated work ${esc(author.earliest)}` : "undated works"} · ${author.works.length} work${author.works.length === 1 ? "" : "s"}</p>
-      <ul>${author.works.map((work) => `<li><a href="/book/${encodeURIComponent(work.book)}/1/">${esc(work.title)}</a><span>${work.year ? esc(work.year) : "undated"}</span></li>`).join("")}</ul>`;
+      <ul>${author.works.map((work) => `<li><a href="/book/${encodeURIComponent(work.book)}/">${esc(work.title)}</a><span>${work.year ? esc(work.year) : "undated"}</span></li>`).join("")}</ul>`;
     panel.querySelector(".atlas-panel-close")?.addEventListener("click", () => { panel.hidden = true; });
   }
 
