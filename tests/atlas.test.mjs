@@ -21,7 +21,7 @@ test("the Atlas has six open systems and every catalogue work", () => {
   assert.equal(ATLAS_WORKS.length, 574);
 });
 
-test("Australasia, Africana and India are no longer dormant", () => {
+test("Oceana, Africana and India are no longer dormant", () => {
   const systems = galaxyFor([], []);
   assert.equal(systems.length, 6);
   assert.ok(systems.every((box) => box.light >= 0.15));
@@ -57,9 +57,10 @@ test("the old Africa route resolves to Africana", () => {
   assert.equal(boxBySlug("africana")?.short, "Africana");
 });
 
-test("the old Australia route resolves to Australasia", () => {
-  assert.equal(boxBySlug("australia")?.slug, "australasia");
-  assert.equal(boxBySlug("australasia")?.short, "Australasia");
+test("the old Australia and Australasia routes resolve to Oceana", () => {
+  assert.equal(boxBySlug("australia")?.slug, "oceana");
+  assert.equal(boxBySlug("australasia")?.slug, "oceana");
+  assert.equal(boxBySlug("oceana")?.short, "Oceana");
 });
 
 test("author planets are ordered by different first-public years", () => {
@@ -93,7 +94,7 @@ test("the galaxy view shows six open systems and no gate", () => {
   assert.match(html, /Great Britain/);
   assert.match(html, /North America/);
   assert.match(html, /Africana/);
-  assert.match(html, /Australasia/);
+  assert.match(html, /Oceana/);
   assert.match(html, /India/);
   assert.match(html, /World/);
   assert.doesNotMatch(html, /gateway/i);
