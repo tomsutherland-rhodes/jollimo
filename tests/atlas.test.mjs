@@ -18,19 +18,16 @@ const requirement = { unit: work.unitKeys[0], leaf: 0, need: 100 };
 
 test("the Atlas has six open systems and every catalogue work", () => {
   assert.equal(BOXES.length, 6);
-  assert.equal(ATLAS_WORKS.length, 579);
+  assert.equal(ATLAS_WORKS.length, 592);
 });
 
-test("Africana now carries Plaatje, Schreiner, Bosman and FitzPatrick", () => {
-  const africana = systemFor(boxBySlug("africana"), [], []);
-  assert.equal(africana.authors.length, 4);
-  assert.equal(africana.works.length, 5);
-  assert.deepEqual(africana.authors.map((author) => author.name).sort(), [
-    "Herman Charles Bosman", "J. Percy FitzPatrick", "Olive Schreiner", "Solomon T. Plaatje",
-  ]);
+test("Oceana carries the certified ANZ pack", () => {
+  const oceana = systemFor(boxBySlug("oceana"), [], []);
+  assert.equal(oceana.authors.length, 12);
+  assert.equal(oceana.works.length, 13);
 });
 
-test("Oceana and Near East remain open and empty", () => {
+test("Near East remains open and empty", () => {
   const systems = galaxyFor([], []);
   assert.equal(systems.length, 6);
   assert.ok(systems.every((box) => box.light >= 0.15));
