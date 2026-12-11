@@ -18,15 +18,15 @@ const requirement = { unit: work.unitKeys[0], leaf: 0, need: 100 };
 
 test("the Atlas has six open systems and every catalogue work", () => {
   assert.equal(BOXES.length, 6);
-  assert.equal(ATLAS_WORKS.length, 578);
+  assert.equal(ATLAS_WORKS.length, 579);
 });
 
-test("Africana now carries Plaatje, Schreiner and Bosman", () => {
+test("Africana now carries Plaatje, Schreiner, Bosman and FitzPatrick", () => {
   const africana = systemFor(boxBySlug("africana"), [], []);
-  assert.equal(africana.authors.length, 3);
-  assert.equal(africana.works.length, 4);
+  assert.equal(africana.authors.length, 4);
+  assert.equal(africana.works.length, 5);
   assert.deepEqual(africana.authors.map((author) => author.name).sort(), [
-    "Herman Charles Bosman", "Olive Schreiner", "Solomon T. Plaatje",
+    "Herman Charles Bosman", "J. Percy FitzPatrick", "Olive Schreiner", "Solomon T. Plaatje",
   ]);
 });
 
