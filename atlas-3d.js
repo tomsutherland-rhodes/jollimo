@@ -53,7 +53,7 @@
     const button = document.createElement("button");
     button.type = "button";
     button.className = `atlas-label ${cls}`;
-    button.innerHTML = `<strong>${esc(text)}</strong>${sub ? `<small>${esc(sub)}</small>` : ""}`;
+    button.innerHTML = `<strong>${esc(text)}</strong>${sub ? `<small>${esc(sub)}</small>` : ""}<span class="atlas-leader" aria-hidden="true"></span>`;
     if (onClick) button.addEventListener("click", (event) => {
       event.stopPropagation();
       onClick();
@@ -291,6 +291,11 @@
         el.style.top = `${topPct}%`;
         el.style.transform = `translate(-50%, calc(-50% - ${Number(offsetY || 0)}px))`;
         const rect = el.getBoundingClientRect();
+        const leader = el.querySelector(".atlas-leader");
+        if (leader) {
+          const bodyY = ((-v.y + 1) / 2) * stage.clientHeight;
+          leader.style.height = `${Math.max(0, Math.min(180, bodyY - rect.bottom))}px`;
+        }
         const hit = { left: rect.left - 4, top: rect.top - 4, right: rect.right + 4, bottom: rect.bottom + 4 };
         if (placed.some((other) => !(hit.right < other.left || hit.left > other.right || hit.bottom < other.top || hit.top > other.bottom))) {
           el.style.display = "none";
