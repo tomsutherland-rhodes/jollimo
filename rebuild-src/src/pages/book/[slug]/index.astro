@@ -15,14 +15,14 @@ const crumbs = [
   { label: book.title, current: true },
 ];
 ---
-<Base title={`${book.title} — Jollimo local rebuild`}>
+<Base title={`${book.title} — Jollimo`}>
   <main class="contents-page" id="main" tabindex="-1">
     <Breadcrumbs items={crumbs} />
     <header class="contents-head">
       <div>
         <p class="eyebrow">{book.author}{book.year ? ` · ${book.year}` : ""}</p>
         <h1>{book.title}</h1>
-        <p>{book.units.length} {kind}{book.units.length === 1 ? "" : "s"} · local read-only text</p>
+        <p>{book.units.length} {kind}{book.units.length === 1 ? "" : "s"} · reading text</p>
       </div>
     </header>
     <ol class="toc">
