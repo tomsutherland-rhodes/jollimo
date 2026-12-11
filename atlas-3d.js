@@ -237,9 +237,9 @@
       for (let x = 0; x < width; x += 1) {
         const u = (x + 0.5) / width;
         const lon = u * Math.PI * 2;
-        const nx = Math.cos(lon) * cosLat * 2.5;
-        const nz = Math.sin(lon) * cosLat * 2.5;
-        const ny = Math.sin(lat) * 2.5;
+        const nx = Math.cos(lon) * cosLat * 1.9;
+        const nz = Math.sin(lon) * cosLat * 1.9;
+        const ny = Math.sin(lat) * 1.9;
         const index = (y * width + x) * 4;
         let r;
         let g;
@@ -271,18 +271,18 @@
           const land = elevation > 0.53;
           if (land) {
             const high = smoothstep(0.53, 0.74, elevation);
-            r = 72 + high * 76;
-            g = 83 + high * 54;
-            b = 51 + high * 34;
+            r = 85 + high * 75;
+            g = 95 + high * 55;
+            b = 65 + high * 35;
             const dryness = smoothstep(0.38, 0.68, fbm(nx + 2, nz + 7, seed + 9, 3));
             r += dryness * 36;
             g -= dryness * 8;
             b -= dryness * 18;
           } else {
             const depth = smoothstep(0.18, 0.53, elevation);
-            r = 11 + depth * 22;
-            g = 30 + depth * 42;
-            b = 45 + depth * 50;
+            r = 18 + depth * 30;
+            g = 45 + depth * 55;
+            b = 65 + depth * 65;
           }
           r = r * 0.76 + base[0] * 0.24;
           g = g * 0.76 + base[1] * 0.24;
@@ -380,19 +380,20 @@
         ? 78 + ((author.earliest - yearStart) / (yearEnd - yearStart)) * 225
         : 330 + (index % 3) * 14;
       const color = planetColor(author);
-      const planetSize = 3.5 + Math.min(13, Math.sqrt(Number(author.workCount || 1)) * 1.5);
+      const planetSize = 7 + Math.min(15, Math.sqrt(Number(author.workCount || 1)) * 1.7);
       const surface = planetSurface(author, color);
       const planet = new THREE.Mesh(
         new THREE.SphereGeometry(planetSize, 40, 28),
         new THREE.MeshStandardMaterial({
           map: surface.map,
+          emissiveMap: surface.map,
+          emissive: 0xffffff,
+          emissiveIntensity: 0.14,
           bumpMap: surface.bumpMap,
           bumpScale: planetSize * 0.025,
           roughnessMap: surface.roughnessMap,
           roughness: 1,
           metalness: 0.02,
-          emissive: color,
-          emissiveIntensity: 0.015 + Number(author.light || 0.16) * 0.08,
         }),
       );
       planet.rotation.y = ((Number(author.seed || 0) % 31) / 31) * Math.PI * 2;
@@ -402,7 +403,7 @@
       if (surface.cloudMap) {
         const clouds = new THREE.Mesh(
           new THREE.SphereGeometry(planetSize * 1.018, 40, 28),
-          new THREE.MeshStandardMaterial({ map: surface.cloudMap, transparent: true, opacity: 0.78, depthWrite: false, roughness: 1 }),
+          new THREE.MeshStandardMaterial({ map: surface.cloudMap, emissive: 0xffffff, emissiveMap: surface.cloudMap, emissiveIntensity: 0.18, transparent: true, opacity: 0.68, depthWrite: false, roughness: 1 }),
         );
         planet.add(clouds);
         spinners.push({ mesh: clouds, speed: 0.00008 + ((Number(author.seed || 0) % 7) / 7) * 0.0001 });
@@ -520,7 +521,7 @@
     group.rotation.y += (targetRotY - group.rotation.y) * (dragging ? 0.12 : 0.025);
     group.rotation.x += (targetRotX - group.rotation.x) * 0.12;
     zoom += (targetZoom - zoom) * 0.1;
-    camera.position.z = (data.mode === "system" ? 700 : 640) * zoom;
+    camera.position.z = (data.mode === "system" ? 600 : 640) * zoom;
     camera.lookAt(0, 0, 0);
     if (data.mode === "system" && !reduced) {
       orbiters.forEach((orbiter) => {
