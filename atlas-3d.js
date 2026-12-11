@@ -98,7 +98,7 @@
     scene.add(group);
     const positions = [[-210, 24, -60], [190, -18, -120], [-90, 38, 150], [130, 28, 170], [-230, -24, 130], [40, 52, -210]];
     const signatures = {
-      england: { rings: 2, companion: false, corona: 1.25, tilt: 0.18 },
+      "great-britain": { rings: 2, companion: false, corona: 1.25, tilt: 0.18 },
       "north-america": { rings: 1, companion: true, corona: 1.45, tilt: 1.15 },
       africa: { rings: 1, companion: false, corona: 1.15, tilt: 0.55, broad: true },
       australasia: { rings: 1, companion: false, corona: 1.05, tilt: 1.35 },

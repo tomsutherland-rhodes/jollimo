@@ -37,7 +37,7 @@ test("completion and light are separate", () => {
 
 test("every author and work is present in the system data", () => {
   const england = systemFor(BOXES[0], [], []);
-  assert.equal(england.works.length, ATLAS_AUTHORS.filter((author) => author.box === "england").reduce((sum, author) => sum + author.works.length, 0));
+  assert.equal(england.works.length, ATLAS_AUTHORS.filter((author) => author.box === "great-britain").reduce((sum, author) => sum + author.works.length, 0));
   assert.ok(england.works.every((entry) => entry.light === 0.16));
   assert.ok(england.authors.every((author) => author.works.length > 0));
 });
@@ -45,6 +45,11 @@ test("every author and work is present in the system data", () => {
 test("the old USA route still resolves to North America", () => {
   assert.equal(boxBySlug("usa")?.slug, "north-america");
   assert.equal(boxBySlug("north-america")?.short, "North America");
+});
+
+test("the old England route resolves to Great Britain", () => {
+  assert.equal(boxBySlug("england")?.slug, "great-britain");
+  assert.equal(boxBySlug("great-britain")?.short, "Great Britain");
 });
 
 test("the old Australia route resolves to Australasia", () => {
@@ -80,7 +85,7 @@ test("moon size remains length, not importance", () => {
 
 test("the galaxy view shows six open systems and no gate", () => {
   const html = atlasGalaxyView({ boxes: galaxyFor([], []) });
-  assert.match(html, /England/);
+  assert.match(html, /Great Britain/);
   assert.match(html, /North America/);
   assert.match(html, /Africa/);
   assert.match(html, /Australasia/);

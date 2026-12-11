@@ -42,12 +42,12 @@ The reader explores freely. Their reading is light.
 
 | Box | Working name | Authors | Works | State |
 |---|---|---:|---:|---|
-| England | The English Sol | 35 | 75 | visible |
+| Great Britain | The Great British Sol | 38 | 81 | visible |
 | North America | The North American Sol | 20 | 485 | visible |
 | Africa | The African Sol | 0 | 0 | visible, empty |
 | Australasia | The Australasian Sol | 0 | 0 | visible, empty |
 | India | The Indian Sol | 0 | 0 | visible, empty |
-| World | The World Sol | 10 | 15 | visible |
+| World | The World Sol | 6 | 8 | visible |
 
 The empty systems are real systems with no works in the catalogue yet. They are open, not dormant.
 
@@ -159,10 +159,10 @@ Secondary traditions appear as a visiting light or comet, never a second planet.
 
 | Author | Primary | Also read in |
 |---|---|---|
-| Kipling | England | India |
-| Schreiner | Africa | England |
-| Tagore | India | England |
-| Eliot | North America | England |
+| Kipling | Great Britain | India |
+| Schreiner | Africa | Great Britain |
+| Tagore | India | Great Britain |
+| Eliot | North America | Great Britain |
 
 The box is a reading lens, not a passport. Every author has one. There is no unboxed state.
 
@@ -284,10 +284,10 @@ No ship model in the first slice.
 
 ```text
 /atlas                          galaxy
-/atlas-system?box=england       one system
-/atlas-gateway                  redirects to England
-/atlas-england                  redirects to England
-/atlas-clear                    redirects to England
+/atlas-system?box=great-britain  one system
+/atlas-gateway                  redirects to Great Britain
+/atlas-england                  redirects to Great Britain
+/atlas-clear                    redirects to Great Britain
 ```
 
 The old gate URLs remain as redirects. They do not gate anything.
