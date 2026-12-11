@@ -23,6 +23,8 @@
   let camera;
   let renderer;
   let group;
+  let blackHole;
+  let blackHoleDisk;
   let raycaster;
   let pointer;
   let dragging = false;
@@ -96,6 +98,32 @@
   function buildGalaxy() {
     group = new THREE.Group();
     scene.add(group);
+    const hole = new THREE.Group();
+    const core = new THREE.Mesh(new THREE.SphereGeometry(13, 32, 24), new THREE.MeshBasicMaterial({ color: 0x000000 }));
+    hole.add(core);
+    const photonRing = new THREE.Mesh(
+      new THREE.TorusGeometry(15.5, 0.55, 6, 140),
+      new THREE.MeshBasicMaterial({ color: 0xffd39a, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }),
+    );
+    photonRing.rotation.x = Math.PI / 2;
+    hole.add(photonRing);
+    blackHoleDisk = new THREE.Mesh(
+      new THREE.RingGeometry(19, 46, 120, 1),
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        uniforms: { uTime: { value: 0 } },
+        vertexShader: `varying vec3 vPos; void main() { vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `uniform float uTime; varying vec3 vPos; void main() { float r = length(vPos.xy); float angle = atan(vPos.y, vPos.x); float band = smoothstep(19.0, 21.0, r) * (1.0 - smoothstep(42.0, 46.0, r)); float swirl = 0.55 + 0.45 * sin(angle * 7.0 + r * 0.4 - uTime * 1.7); vec3 hot = vec3(1.0, 0.38, 0.10); vec3 cool = vec3(1.0, 0.86, 0.56); gl_FragColor = vec4(mix(hot, cool, swirl), band * (0.18 + 0.55 * swirl)); }`,
+      }),
+    );
+    blackHoleDisk.rotation.x = Math.PI / 2;
+    hole.add(blackHoleDisk);
+    hole.add(glowSprite(new THREE.Color(0xffb066), 90, 0.55));
+    group.add(hole);
+    blackHole = hole;
     const positions = [[-210, 24, -60], [190, -18, -120], [-90, 38, 150], [130, 28, 170], [-230, -24, 130], [40, 52, -210]];
     const signatures = {
       "great-britain": { rings: 2, companion: false, corona: 1.25, tilt: 0.18 },
@@ -523,6 +551,10 @@
     zoom += (targetZoom - zoom) * 0.1;
     camera.position.z = (data.mode === "system" ? 680 : 640) * zoom;
     camera.lookAt(0, 0, 0);
+    if (blackHoleDisk) {
+      blackHoleDisk.material.uniforms.uTime.value += 0.012;
+      blackHole.rotation.y += 0.0004;
+    }
     if (data.mode === "system" && !reduced) {
       orbiters.forEach((orbiter) => {
         orbiter.angle += 0.0003;
