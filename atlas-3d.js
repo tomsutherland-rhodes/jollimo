@@ -388,9 +388,12 @@
     const systemLight = Number(data.box.light ?? (allWorks.length ? allWorks.reduce((sum, work) => sum + Number(work.light || 0.16), 0) / allWorks.length : 0.16));
     const star = new THREE.Mesh(
       new THREE.SphereGeometry(18 + systemLight * 8, 32, 24),
-      new THREE.MeshStandardMaterial({ color: 0xd8b46c, emissive: 0xd8b46c, emissiveIntensity: 0.3 + systemLight * 2.2, roughness: 0.45 }),
+      new THREE.MeshStandardMaterial({ color: 0xffd9a0, emissive: 0xffb347, emissiveIntensity: 0.9 + systemLight * 2.8, roughness: 0.35 }),
     );
-    star.add(glowSprite(0xffd9a0, 110 + systemLight * 70, systemLight));
+    star.add(glowSprite(0xffb347, 175 + systemLight * 90, 0.9));
+    star.add(glowSprite(0xfff2d0, 95 + systemLight * 45, 1));
+    const sunLight = new THREE.PointLight(0xffd9a0, 1.6, 700, 1.7);
+    star.add(sunLight);
     group.add(star);
     addLabel(data.box.short, "", star, null, "is-active is-star", 42 + systemLight * 8);
 
@@ -422,6 +425,14 @@
       const radius = isDated
         ? 78 + ((author.earliest - yearStart) / (yearEnd - yearStart)) * 225
         : 330 + (index % 3) * 14;
+      const seed = Number(author.seed || 0);
+      const inclination = (((seed % 61) / 60) * 2 - 1) * (Math.PI / 6);
+      const node = ((seed % 360) / 360) * Math.PI * 2;
+      const orbitPlane = new THREE.Group();
+      orbitPlane.rotation.order = "YXZ";
+      orbitPlane.rotation.y = node;
+      orbitPlane.rotation.x = inclination;
+      group.add(orbitPlane);
       const color = planetColor(author);
       const planetSize = 6.5 + Math.min(14, Math.sqrt(Number(author.workCount || 1)) * 1.6);
       const surface = planetSurface(author, color);
@@ -454,7 +465,7 @@
       }
       planet.add(atmosphereShell(planetSize * 1.018, atmosphereColor, 0.58, THREE.FrontSide));
       planet.add(atmosphereShell(planetSize * 1.065, atmosphereColor, 0.2, THREE.BackSide));
-      group.add(planet);
+      orbitPlane.add(planet);
       pickables.push(planet);
       planet.userData.author = author;
       addLabel(author.name, author.earliest ? String(author.earliest) : "undated", planet, () => openAuthor(author), "is-author", 28 + planetSize);
@@ -491,7 +502,7 @@
         );
         moon.userData.url = `/book/${encodeURIComponent(work.book)}/1/`;
         moon.userData.work = work;
-        group.add(moon);
+        orbitPlane.add(moon);
         pickables.push(moon);
         if (author.works.length <= 12) {
           orbiters.push({ mesh: moon, center: planet.position.clone(), radius: moonRadius, angle: moonAngle });
