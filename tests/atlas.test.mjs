@@ -18,10 +18,19 @@ const requirement = { unit: work.unitKeys[0], leaf: 0, need: 100 };
 
 test("the Atlas has six open systems and every catalogue work", () => {
   assert.equal(BOXES.length, 6);
-  assert.equal(ATLAS_WORKS.length, 574);
+  assert.equal(ATLAS_WORKS.length, 577);
 });
 
-test("Oceana, Africana and Near East are no longer dormant", () => {
+test("Africana now carries Plaatje, Schreiner and Bosman", () => {
+  const africana = systemFor(boxBySlug("africana"), [], []);
+  assert.equal(africana.authors.length, 3);
+  assert.equal(africana.works.length, 3);
+  assert.deepEqual(africana.authors.map((author) => author.name).sort(), [
+    "Herman Charles Bosman", "Olive Schreiner", "Solomon T. Plaatje",
+  ]);
+});
+
+test("Oceana and Near East remain open and empty", () => {
   const systems = galaxyFor([], []);
   assert.equal(systems.length, 6);
   assert.ok(systems.every((box) => box.light >= 0.15));
