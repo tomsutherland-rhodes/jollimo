@@ -97,20 +97,57 @@
     group = new THREE.Group();
     scene.add(group);
     const positions = [[-210, 24, -60], [190, -18, -120], [-90, 38, 150], [130, 28, 170], [-230, -24, 130], [40, 52, -210]];
+    const signatures = {
+      england: { rings: 2, companion: false, corona: 1.25, tilt: 0.18 },
+      "north-america": { rings: 1, companion: true, corona: 1.45, tilt: 1.15 },
+      africa: { rings: 1, companion: false, corona: 1.15, tilt: 0.55, broad: true },
+      australia: { rings: 1, companion: false, corona: 1.05, tilt: 1.35 },
+      india: { rings: 0, companion: true, corona: 1.3, tilt: 0 },
+      world: { rings: 0, companion: false, corona: 0.85, tilt: 0 },
+    };
     data.boxes.forEach((box, index) => {
       const light = Number(box.light || 0.16);
       const color = new THREE.Color(box.color);
+      const signature = signatures[box.slug] || signatures.world;
+      const starSize = 7 + Math.min(8, Math.sqrt(Number(box.works || 1)) * 0.75);
       const star = new THREE.Mesh(
-        new THREE.SphereGeometry(10 + light * 5, 28, 20),
+        new THREE.SphereGeometry(starSize, 32, 22),
         new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.3 + light * 2.2, roughness: 0.55 }),
       );
       const [x, y, z] = positions[index % positions.length];
       star.position.set(x, y, z);
       star.userData.url = `/atlas-system?box=${encodeURIComponent(box.slug)}`;
       group.add(star);
-      star.add(glowSprite(color, 44 + light * 40, light));
+      star.add(glowSprite(color, starSize * 6 * signature.corona, light));
+
+      if (signature.broad) {
+        const dust = new THREE.Mesh(
+          new THREE.TorusGeometry(starSize * 1.85, starSize * 0.28, 6, 96),
+          new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.2, depthWrite: false }),
+        );
+        dust.rotation.x = Math.PI / 2 + signature.tilt;
+        star.add(dust);
+      } else {
+        for (let ringIndex = 0; ringIndex < signature.rings; ringIndex += 1) {
+          const ring = new THREE.Mesh(
+            new THREE.TorusGeometry(starSize * (1.7 + ringIndex * 0.38), 0.32, 5, 120),
+            new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.35 - ringIndex * 0.1, depthWrite: false }),
+          );
+          ring.rotation.x = Math.PI / 2 + signature.tilt + ringIndex * 0.16;
+          star.add(ring);
+        }
+      }
+      if (signature.companion) {
+        const companion = new THREE.Mesh(
+          new THREE.SphereGeometry(starSize * 0.32, 16, 12),
+          new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.4, roughness: 0.7 }),
+        );
+        companion.position.set(starSize * 2.25, starSize * 0.25, 0);
+        companion.add(glowSprite(color, starSize * 1.3, 0.5));
+        star.add(companion);
+      }
       pickables.push(star);
-      addLabel(box.short, "", star, () => location.assign(star.userData.url), "is-active");
+      addLabel(box.short, "", star, () => location.assign(star.userData.url), "is-active is-star", 24 + starSize);
     });
     camera.position.set(0, 230, 640);
   }
