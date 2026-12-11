@@ -162,33 +162,180 @@
     return color;
   }
 
-  function planetTexture(color, author) {
-    const c = document.createElement("canvas");
-    c.width = 128;
-    c.height = 64;
-    const x = c.getContext("2d");
-    x.fillStyle = "#" + color.getHexString();
-    x.fillRect(0, 0, 128, 64);
+  const surfaceCache = new Map();
+  const spinners = [];
+
+  function hash2(x, y, seed) {
+    const n = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453123;
+    return n - Math.floor(n);
+  }
+
+  function smooth(t) {
+    return t * t * (3 - 2 * t);
+  }
+
+  function noise2(x, y, seed) {
+    const xi = Math.floor(x);
+    const yi = Math.floor(y);
+    const xf = x - xi;
+    const yf = y - yi;
+    const u = smooth(xf);
+    const v = smooth(yf);
+    const a = hash2(xi, yi, seed);
+    const b = hash2(xi + 1, yi, seed);
+    const c = hash2(xi, yi + 1, seed);
+    const d = hash2(xi + 1, yi + 1, seed);
+    return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
+  }
+
+  function fbm(x, y, seed, octaves = 4) {
+    let value = 0;
+    let amplitude = 0.5;
+    let frequency = 1;
+    for (let i = 0; i < octaves; i += 1) {
+      value += noise2(x * frequency, y * frequency, seed + i * 19) * amplitude;
+      frequency *= 2.03;
+      amplitude *= 0.5;
+    }
+    return value;
+  }
+
+  const smoothstep = (edge0, edge1, x) => {
+    const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+    return t * t * (3 - 2 * t);
+  };
+
+  function planetSurface(author, color) {
+    const cacheKey = `${author.key || author.name}:${author.seed || 1}`;
+    if (surfaceCache.has(cacheKey)) return surfaceCache.get(cacheKey);
+    const width = 256;
+    const height = 128;
+    const mapCanvas = document.createElement("canvas");
+    const bumpCanvas = document.createElement("canvas");
+    const roughCanvas = document.createElement("canvas");
+    const cloudCanvas = document.createElement("canvas");
+    for (const target of [mapCanvas, bumpCanvas, roughCanvas, cloudCanvas]) {
+      target.width = width;
+      target.height = height;
+    }
+    const mapCtx = mapCanvas.getContext("2d");
+    const bumpCtx = bumpCanvas.getContext("2d");
+    const roughCtx = roughCanvas.getContext("2d");
+    const cloudCtx = cloudCanvas.getContext("2d");
+    const mapData = mapCtx.createImageData(width, height);
+    const bumpData = bumpCtx.createImageData(width, height);
+    const roughData = roughCtx.createImageData(width, height);
+    const cloudData = cloudCtx.createImageData(width, height);
     const seed = Number(author.seed || 1);
-    const bands = author.form === "play" ? 4 : author.form === "novel" ? 6 : 9;
-    for (let i = 1; i < bands; i += 1) {
-      const y = (i / bands) * 64;
-      x.fillStyle = i % 2 ? "rgba(255,242,214,.24)" : "rgba(25,14,9,.20)";
-      x.fillRect(0, y, 128, 1 + (seed % 4));
+    const gas = seed % 6 === 0;
+    const base = [color.r * 255, color.g * 255, color.b * 255];
+
+    for (let y = 0; y < height; y += 1) {
+      const v = (y + 0.5) / height;
+      const lat = (v - 0.5) * Math.PI;
+      const cosLat = Math.cos(lat);
+      for (let x = 0; x < width; x += 1) {
+        const u = (x + 0.5) / width;
+        const lon = u * Math.PI * 2;
+        const nx = Math.cos(lon) * cosLat * 2.5;
+        const nz = Math.sin(lon) * cosLat * 2.5;
+        const ny = Math.sin(lat) * 2.5;
+        const index = (y * width + x) * 4;
+        let r;
+        let g;
+        let b;
+        let elevation;
+        let ice = 0;
+        let cloud = 0;
+
+        if (gas) {
+          const turbulence = fbm(nx + 7, nz + 3, seed, 3);
+          const band = Math.sin((v * 15 + turbulence * 1.8) * Math.PI);
+          const storm = smoothstep(0.62, 0.82, fbm(nx * 1.7 + 4, nz * 1.7 + 9, seed + 4, 3));
+          const lightBand = Math.max(0, band);
+          const darkBand = Math.max(0, -band);
+          r = 55 + lightBand * 145 + storm * 45;
+          g = 48 + lightBand * 120 + storm * 28;
+          b = 38 + lightBand * 95 + storm * 15;
+          r = r * 0.42 + base[0] * 0.58;
+          g = g * 0.42 + base[1] * 0.58;
+          b = b * 0.42 + base[2] * 0.58;
+          r -= darkBand * 22;
+          g -= darkBand * 20;
+          b -= darkBand * 18;
+          elevation = 0.5 + band * 0.16 + turbulence * 0.05;
+        } else {
+          const warp = fbm(nx + 9, nz + 4, seed, 3);
+          elevation = fbm(nx * 1.35 + warp * 0.85, nz * 1.35 + warp * 0.85, seed + 3, 5);
+          ice = smoothstep(0.40, 0.48, Math.abs(v - 0.5));
+          const land = elevation > 0.53;
+          if (land) {
+            const high = smoothstep(0.53, 0.74, elevation);
+            r = 72 + high * 76;
+            g = 83 + high * 54;
+            b = 51 + high * 34;
+            const dryness = smoothstep(0.38, 0.68, fbm(nx + 2, nz + 7, seed + 9, 3));
+            r += dryness * 36;
+            g -= dryness * 8;
+            b -= dryness * 18;
+          } else {
+            const depth = smoothstep(0.18, 0.53, elevation);
+            r = 11 + depth * 22;
+            g = 30 + depth * 42;
+            b = 45 + depth * 50;
+          }
+          r = r * 0.76 + base[0] * 0.24;
+          g = g * 0.76 + base[1] * 0.24;
+          b = b * 0.76 + base[2] * 0.24;
+          if (ice > 0) {
+            r = r * (1 - ice) + 226 * ice;
+            g = g * (1 - ice) + 235 * ice;
+            b = b * (1 - ice) + 238 * ice;
+          }
+          cloud = smoothstep(0.53, 0.73, fbm(nx * 2.1 + 18, nz * 2.1 + 5, seed + 12, 4)) * (1 - ice * 0.55);
+        }
+
+        mapData.data[index] = Math.max(0, Math.min(255, r));
+        mapData.data[index + 1] = Math.max(0, Math.min(255, g));
+        mapData.data[index + 2] = Math.max(0, Math.min(255, b));
+        mapData.data[index + 3] = 255;
+        const heightValue = Math.max(0, Math.min(255, (gas ? 130 + elevation * 70 : elevation * 255)));
+        bumpData.data[index] = heightValue;
+        bumpData.data[index + 1] = heightValue;
+        bumpData.data[index + 2] = heightValue;
+        bumpData.data[index + 3] = 255;
+        const roughness = gas ? 95 : ice > 0.4 ? 125 : elevation > 0.53 ? 178 : 48;
+        roughData.data[index] = roughness;
+        roughData.data[index + 1] = roughness;
+        roughData.data[index + 2] = roughness;
+        roughData.data[index + 3] = 255;
+        cloudData.data[index] = 248;
+        cloudData.data[index + 1] = 246;
+        cloudData.data[index + 2] = 241;
+        cloudData.data[index + 3] = cloud * 215;
+      }
     }
-    for (let i = 0; i < 22; i += 1) {
-      const px = (seed * (i + 11) * 37) % 128;
-      const py = (seed * (i + 7) * 19) % 64;
-      x.fillStyle = i % 3 ? "rgba(255,245,220,.20)" : "rgba(20,12,9,.20)";
-      x.beginPath();
-      x.arc(px, py, 1 + (i % 4), 0, Math.PI * 2);
-      x.fill();
-    }
-    const texture = new THREE.CanvasTexture(c);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.wrapS = THREE.RepeatWrapping;
-    texture.anisotropy = 4;
-    return texture;
+
+    mapCtx.putImageData(mapData, 0, 0);
+    bumpCtx.putImageData(bumpData, 0, 0);
+    roughCtx.putImageData(roughData, 0, 0);
+    cloudCtx.putImageData(cloudData, 0, 0);
+    const texture = (source, srgb = false) => {
+      const map = new THREE.CanvasTexture(source);
+      if (srgb) map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = THREE.RepeatWrapping;
+      map.anisotropy = 4;
+      return map;
+    };
+    const assets = {
+      map: texture(mapCanvas, true),
+      bumpMap: texture(bumpCanvas),
+      roughnessMap: texture(roughCanvas),
+      cloudMap: gas ? null : texture(cloudCanvas, true),
+      gas,
+    };
+    surfaceCache.set(cacheKey, assets);
+    return assets;
   }
 
   function buildSystem() {
@@ -234,20 +381,44 @@
         : 330 + (index % 3) * 14;
       const color = planetColor(author);
       const planetSize = 3.5 + Math.min(13, Math.sqrt(Number(author.workCount || 1)) * 1.5);
+      const surface = planetSurface(author, color);
       const planet = new THREE.Mesh(
-        new THREE.SphereGeometry(planetSize, 28, 18),
+        new THREE.SphereGeometry(planetSize, 40, 28),
         new THREE.MeshStandardMaterial({
-          map: planetTexture(color, author),
-          color: 0xffffff,
+          map: surface.map,
+          bumpMap: surface.bumpMap,
+          bumpScale: planetSize * 0.025,
+          roughnessMap: surface.roughnessMap,
+          roughness: 1,
+          metalness: 0.02,
           emissive: color,
-          emissiveIntensity: 0.06 + Number(author.light || 0.16) * 0.65,
-          roughness: 0.78,
-          metalness: 0.04,
+          emissiveIntensity: 0.015 + Number(author.light || 0.16) * 0.08,
         }),
       );
-      planet.scale.y = 0.70 + ((Number(author.seed || 0) % 17) / 17) * 0.32;
+      planet.rotation.y = ((Number(author.seed || 0) % 31) / 31) * Math.PI * 2;
+      planet.scale.y = 0.86 + ((Number(author.seed || 0) % 17) / 17) * 0.12;
       planet.position.set(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
       planet.add(glowSprite(color, planetSize * 7, Number(author.light || 0.16)));
+      if (surface.cloudMap) {
+        const clouds = new THREE.Mesh(
+          new THREE.SphereGeometry(planetSize * 1.018, 40, 28),
+          new THREE.MeshStandardMaterial({ map: surface.cloudMap, transparent: true, opacity: 0.78, depthWrite: false, roughness: 1 }),
+        );
+        planet.add(clouds);
+        spinners.push({ mesh: clouds, speed: 0.00008 + ((Number(author.seed || 0) % 7) / 7) * 0.0001 });
+      }
+      const atmosphere = new THREE.Mesh(
+        new THREE.SphereGeometry(planetSize * 1.035, 40, 28),
+        new THREE.ShaderMaterial({
+          uniforms: { glowColor: { value: color } },
+          vertexShader: `varying vec3 vNormal; varying vec3 vPosition; void main() { vNormal = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.0); vPosition = mv.xyz; gl_Position = projectionMatrix * mv; }`,
+          fragmentShader: `uniform vec3 glowColor; varying vec3 vNormal; varying vec3 vPosition; void main() { float rim = pow(1.0 - abs(dot(normalize(vNormal), normalize(-vPosition))), 2.2); gl_FragColor = vec4(glowColor, rim * 0.42); }`,
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        }),
+      );
+      planet.add(atmosphere);
       group.add(planet);
       pickables.push(planet);
       planet.userData.author = author;
@@ -356,6 +527,9 @@
         orbiter.angle += 0.0003;
         orbiter.mesh.position.x = orbiter.center.x + Math.cos(orbiter.angle) * orbiter.radius;
         orbiter.mesh.position.z = orbiter.center.z + Math.sin(orbiter.angle) * orbiter.radius;
+      });
+      spinners.forEach((spinner) => {
+        spinner.mesh.rotation.y += spinner.speed;
       });
     }
     projectLabels();
