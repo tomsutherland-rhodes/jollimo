@@ -95,34 +95,80 @@
     })));
   }
 
+  function addSpiralArms(parent) {
+    let state = 0x51f15e;
+    const rand = () => {
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+      return state / 4294967296;
+    };
+    const positions = [];
+    const colors = [];
+    const inner = new THREE.Color(0xffd39a);
+    const outer = new THREE.Color(0x9bc6ff);
+    const arms = 3;
+    for (let i = 0; i < 5200; i += 1) {
+      const arm = i % arms;
+      const t = Math.pow(rand(), 0.72);
+      const radius = 170 + t * 760;
+      const angle = arm * ((Math.PI * 2) / arms) + t * 3.4 + (rand() - 0.5) * 0.24;
+      const thickness = 8 + t * 72;
+      positions.push(
+        Math.cos(angle) * radius,
+        (rand() - 0.5) * thickness + Math.sin(angle * 2.0) * t * 14,
+        Math.sin(angle) * radius,
+      );
+      const color = inner.clone().lerp(outer, Math.min(1, t * 1.35));
+      color.multiplyScalar(0.55 + rand() * 0.75);
+      colors.push(color.r, color.g, color.b);
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+    parent.add(new THREE.Points(geometry, new THREE.PointsMaterial({
+      size: 1.7,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.82,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      sizeAttenuation: true,
+      fog: false,
+    })));
+  }
+
   function buildGalaxy() {
     group = new THREE.Group();
     scene.add(group);
     const hole = new THREE.Group();
-    const core = new THREE.Mesh(new THREE.SphereGeometry(22, 40, 30), new THREE.MeshBasicMaterial({ color: 0x000000 }));
+    const core = new THREE.Mesh(new THREE.SphereGeometry(44, 48, 32), new THREE.MeshBasicMaterial({ color: 0x000000 }));
     hole.add(core);
     const photonRing = new THREE.Mesh(
-      new THREE.TorusGeometry(25, 0.75, 6, 160),
-      new THREE.MeshBasicMaterial({ color: 0xffe0a8, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }),
+      new THREE.TorusGeometry(50, 1.2, 8, 200),
+      new THREE.MeshBasicMaterial({ color: 0xffe6bf, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }),
     );
-    photonRing.rotation.x = Math.PI / 2;
     hole.add(photonRing);
     blackHoleDisk = new THREE.Mesh(
-      new THREE.RingGeometry(30, 78, 160, 1),
+      new THREE.RingGeometry(60, 156, 200, 1),
       new THREE.ShaderMaterial({
         transparent: true,
         depthWrite: false,
         side: THREE.DoubleSide,
         blending: THREE.AdditiveBlending,
-        uniforms: { uTime: { value: 0 } },
+        uniforms: { uTime: { value: 0 }, uInner: { value: 60 }, uOuter: { value: 156 } },
         vertexShader: `varying vec3 vPos; void main() { vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-        fragmentShader: `uniform float uTime; varying vec3 vPos; void main() { float r = length(vPos.xy); float angle = atan(vPos.y, vPos.x); float band = smoothstep(30.0, 33.0, r) * (1.0 - smoothstep(72.0, 78.0, r)); float swirl = 0.55 + 0.45 * sin(angle * 7.0 + r * 0.35 - uTime * 1.7); vec3 hot = vec3(1.0, 0.34, 0.08); vec3 cool = vec3(1.0, 0.88, 0.58); gl_FragColor = vec4(mix(hot, cool, swirl), band * (0.24 + 0.58 * swirl)); }`,
+        fragmentShader: `uniform float uTime; uniform float uInner; uniform float uOuter; varying vec3 vPos; void main() { float r = length(vPos.xy); float angle = atan(vPos.y, vPos.x); float band = smoothstep(uInner, uInner + 4.0, r) * (1.0 - smoothstep(uOuter - 7.0, uOuter, r)); float t = clamp((r - uInner) / (uOuter - uInner), 0.0, 1.0); float lanes = 0.55 + 0.45 * sin(angle * 9.0 - log(max(r, 1.0)) * 7.0 - uTime * 1.4); float fine = 0.72 + 0.28 * sin(angle * 27.0 + r * 0.55 + uTime * 2.2); float doppler = 0.58 + 0.42 * smoothstep(-0.9, 0.9, cos(angle - 0.35)); vec3 hot = vec3(1.0, 0.94, 0.82); vec3 warm = vec3(1.0, 0.62, 0.22); vec3 cool = vec3(0.92, 0.2, 0.03); vec3 col = mix(hot, warm, smoothstep(0.0, 0.55, t)); col = mix(col, cool, smoothstep(0.55, 1.0, t)); gl_FragColor = vec4(col, band * lanes * fine * doppler * 0.82); }`,
       }),
     );
     blackHoleDisk.rotation.x = Math.PI / 2;
     hole.add(blackHoleDisk);
-    hole.add(glowSprite(new THREE.Color(0xff9a4a), 190, 0.85));
-    hole.add(glowSprite(new THREE.Color(0xffd9a0), 90, 0.9));
+    const lensedRing = new THREE.Mesh(
+      new THREE.TorusGeometry(61, 1.6, 8, 200),
+      new THREE.MeshBasicMaterial({ color: 0xffd8a0, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false }),
+    );
+    lensedRing.rotation.x = 0.12;
+    hole.add(lensedRing);
+    hole.add(glowSprite(new THREE.Color(0xff8a3d), 340, 0.9));
+    hole.add(glowSprite(new THREE.Color(0xffd9a0), 170, 0.75));
     group.add(hole);
     blackHole = hole;
 
@@ -138,13 +184,14 @@
     nebula(0x4b3b86, 1000, -180, 30, -360, 0.16);
     nebula(0x2f5b78, 760, 240, -40, -240, 0.12);
     nebula(0x8a4d32, 620, 80, 60, -420, 0.08);
+    addSpiralArms(group);
     const orbits = [
-      { radius: 150, angle: -2.25, tilt: 0.16, node: 0.15 },
-      { radius: 250, angle: 0.15, tilt: -0.2, node: 0.9 },
-      { radius: 125, angle: 2.65, tilt: 0.24, node: 2.4 },
-      { radius: 205, angle: 1.45, tilt: -0.26, node: 1.65 },
-      { radius: 285, angle: 3.15, tilt: 0.12, node: 2.95 },
-      { radius: 175, angle: -0.85, tilt: -0.3, node: 1.15 },
+      { radius: 230, angle: -2.25, tilt: 0.16, node: 0.15 },
+      { radius: 340, angle: 0.15, tilt: -0.2, node: 0.9 },
+      { radius: 195, angle: 2.65, tilt: 0.24, node: 2.4 },
+      { radius: 285, angle: 1.45, tilt: -0.26, node: 1.65 },
+      { radius: 370, angle: 3.15, tilt: 0.12, node: 2.95 },
+      { radius: 255, angle: -0.85, tilt: -0.3, node: 1.15 },
     ];
     const signatures = {
       "great-britain": { rings: 2, companion: false, corona: 1.25, tilt: 0.18 },
@@ -209,7 +256,7 @@
       pickables.push(star);
       addLabel(box.short, "", star, () => location.assign(star.userData.url), "is-active is-star", 24 + starSize);
     });
-    camera.position.set(0, 230, 640);
+    camera.position.set(0, 230, 760);
   }
 
   function planetColor(author) {
@@ -598,7 +645,7 @@
     group.rotation.y += (targetRotY - group.rotation.y) * (dragging ? 0.12 : 0.025);
     group.rotation.x += (targetRotX - group.rotation.x) * 0.12;
     zoom += (targetZoom - zoom) * 0.1;
-    camera.position.z = (data.mode === "system" ? 680 : 640) * zoom;
+    camera.position.z = (data.mode === "system" ? 680 : 760) * zoom;
     camera.lookAt(0, 0, 0);
     if (blackHoleDisk) {
       blackHoleDisk.material.uniforms.uTime.value += 0.012;
@@ -678,7 +725,7 @@
     scene.background = new THREE.Color(0x05040a);
     scene.fog = new THREE.FogExp2(0x05040a, 0.0008);
     camera = new THREE.PerspectiveCamera(38, 1, 1, 2600);
-    camera.position.set(0, 230, 640);
+    camera.position.set(0, 230, 760);
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(1.75, window.devicePixelRatio || 1));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
