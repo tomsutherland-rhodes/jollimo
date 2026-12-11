@@ -443,7 +443,7 @@
       planet.scale.y = 0.86 + ((Number(author.seed || 0) % 17) / 17) * 0.12;
       planet.position.set(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
       const atmosphereColor = color.clone().lerp(new THREE.Color(0xa9d4ff), 0.58);
-      planet.add(glowSprite(atmosphereColor, planetSize * 8, 0.5));
+      planet.add(glowSprite(atmosphereColor, planetSize * 4.2, 0.32));
       if (surface.cloudMap) {
         const clouds = new THREE.Mesh(
           new THREE.SphereGeometry(planetSize * 1.018, 40, 28),
@@ -452,8 +452,8 @@
         planet.add(clouds);
         spinners.push({ mesh: clouds, speed: 0.00008 + ((Number(author.seed || 0) % 7) / 7) * 0.0001 });
       }
-      planet.add(atmosphereShell(planetSize * 1.045, atmosphereColor, 0.7, THREE.FrontSide));
-      planet.add(atmosphereShell(planetSize * 1.16, atmosphereColor, 0.5, THREE.BackSide));
+      planet.add(atmosphereShell(planetSize * 1.018, atmosphereColor, 0.58, THREE.FrontSide));
+      planet.add(atmosphereShell(planetSize * 1.065, atmosphereColor, 0.2, THREE.BackSide));
       group.add(planet);
       pickables.push(planet);
       planet.userData.author = author;
