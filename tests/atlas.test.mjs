@@ -18,7 +18,7 @@ const requirement = { unit: work.unitKeys[0], leaf: 0, need: 100 };
 
 test("the Atlas has six open systems and every catalogue work", () => {
   assert.equal(BOXES.length, 6);
-  assert.equal(ATLAS_WORKS.length, 592);
+  assert.equal(ATLAS_WORKS.length, 593);
 });
 
 test("Oceana carries the certified ANZ pack", () => {
