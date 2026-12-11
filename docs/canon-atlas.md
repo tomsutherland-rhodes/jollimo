@@ -45,7 +45,7 @@ The reader explores freely. Their reading is light.
 | England | The English Sol | 35 | 75 | visible |
 | North America | The North American Sol | 20 | 485 | visible |
 | Africa | The African Sol | 0 | 0 | visible, empty |
-| Australia | The Australian Sol | 0 | 0 | visible, empty |
+| Australasia | The Australasian Sol | 0 | 0 | visible, empty |
 | India | The Indian Sol | 0 | 0 | visible, empty |
 | World | The World Sol | 10 | 15 | visible |
 
@@ -366,7 +366,7 @@ Not yet:
 2. **Brightness can become a score.** No numbers, no bars, no ranking.
 3. **The North America system is Dickinson.** 449 of 485 works are hers. The ring is honest but dominant.
 4. **Undated is the majority.** 562 works on one ring is a data problem, not a design solution.
-5. **An empty system is still a system.** Africa, Australia and India are visible and open with no works.
+5. **An empty system is still a system.** Africa, Australasia and India are visible and open with no works.
 6. **The Atlas can distract from reading.** It remains a view of reading, not a substitute.
 
 ---

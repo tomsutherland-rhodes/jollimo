@@ -101,7 +101,7 @@
       england: { rings: 2, companion: false, corona: 1.25, tilt: 0.18 },
       "north-america": { rings: 1, companion: true, corona: 1.45, tilt: 1.15 },
       africa: { rings: 1, companion: false, corona: 1.15, tilt: 0.55, broad: true },
-      australia: { rings: 1, companion: false, corona: 1.05, tilt: 1.35 },
+      australasia: { rings: 1, companion: false, corona: 1.05, tilt: 1.35 },
       india: { rings: 0, companion: true, corona: 1.3, tilt: 0 },
       world: { rings: 0, companion: false, corona: 0.85, tilt: 0 },
     };
