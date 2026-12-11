@@ -202,7 +202,7 @@
     );
     star.add(glowSprite(0xffd9a0, 110 + systemLight * 70, systemLight));
     group.add(star);
-    addLabel(data.box.short, "", star, null, "is-active");
+    addLabel(data.box.short, "", star, null, "is-active is-star", 42 + systemLight * 8);
 
     const yearStart = 1600;
     const yearEnd = 1900;
