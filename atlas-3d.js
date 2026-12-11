@@ -366,6 +366,21 @@
     return assets;
   }
 
+  function atmosphereShell(radius, color, opacity, side) {
+    return new THREE.Mesh(
+      new THREE.SphereGeometry(radius, 40, 28),
+      new THREE.ShaderMaterial({
+        uniforms: { glowColor: { value: color }, uOpacity: { value: opacity } },
+        vertexShader: `varying vec3 vNormal; varying vec3 vPosition; void main() { vNormal = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.0); vPosition = mv.xyz; gl_Position = projectionMatrix * mv; }`,
+        fragmentShader: `uniform vec3 glowColor; uniform float uOpacity; varying vec3 vNormal; varying vec3 vPosition; void main() { float rim = pow(1.0 - abs(dot(normalize(vNormal), normalize(-vPosition))), 1.7); gl_FragColor = vec4(glowColor, rim * uOpacity); }`,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side,
+      }),
+    );
+  }
+
   function buildSystem() {
     group = new THREE.Group();
     scene.add(group);
@@ -427,27 +442,18 @@
       planet.rotation.y = ((Number(author.seed || 0) % 31) / 31) * Math.PI * 2;
       planet.scale.y = 0.86 + ((Number(author.seed || 0) % 17) / 17) * 0.12;
       planet.position.set(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
-      planet.add(glowSprite(color, planetSize * 7, Number(author.light || 0.16)));
+      const atmosphereColor = color.clone().lerp(new THREE.Color(0xa9d4ff), 0.58);
+      planet.add(glowSprite(atmosphereColor, planetSize * 8, 0.5));
       if (surface.cloudMap) {
         const clouds = new THREE.Mesh(
           new THREE.SphereGeometry(planetSize * 1.018, 40, 28),
-          new THREE.MeshStandardMaterial({ map: surface.cloudMap, emissive: 0xffffff, emissiveMap: surface.cloudMap, emissiveIntensity: 0.18, transparent: true, opacity: 0.68, depthWrite: false, roughness: 1 }),
+          new THREE.MeshStandardMaterial({ map: surface.cloudMap, emissive: 0xffffff, emissiveMap: surface.cloudMap, emissiveIntensity: 0.22, transparent: true, opacity: 0.76, depthWrite: false, roughness: 1 }),
         );
         planet.add(clouds);
         spinners.push({ mesh: clouds, speed: 0.00008 + ((Number(author.seed || 0) % 7) / 7) * 0.0001 });
       }
-      const atmosphere = new THREE.Mesh(
-        new THREE.SphereGeometry(planetSize * 1.035, 40, 28),
-        new THREE.ShaderMaterial({
-          uniforms: { glowColor: { value: color } },
-          vertexShader: `varying vec3 vNormal; varying vec3 vPosition; void main() { vNormal = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.0); vPosition = mv.xyz; gl_Position = projectionMatrix * mv; }`,
-          fragmentShader: `uniform vec3 glowColor; varying vec3 vNormal; varying vec3 vPosition; void main() { float rim = pow(1.0 - abs(dot(normalize(vNormal), normalize(-vPosition))), 2.2); gl_FragColor = vec4(glowColor, rim * 0.42); }`,
-          transparent: true,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false,
-        }),
-      );
-      planet.add(atmosphere);
+      planet.add(atmosphereShell(planetSize * 1.045, atmosphereColor, 0.7, THREE.FrontSide));
+      planet.add(atmosphereShell(planetSize * 1.16, atmosphereColor, 0.5, THREE.BackSide));
       group.add(planet);
       pickables.push(planet);
       planet.userData.author = author;
