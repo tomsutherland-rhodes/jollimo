@@ -44,7 +44,7 @@ The reader explores freely. Their reading is light.
 |---|---|---:|---:|---|
 | Great Britain | The Great British Sol | 38 | 81 | visible |
 | North America | The North American Sol | 20 | 485 | visible |
-| Africana | The Africana Sol | 3 | 3 | visible |
+| Africana | The Africana Sol | 3 | 4 | visible |
 | Oceana | The Oceana Sol | 0 | 0 | visible, empty |
 | Near East | The Near Eastern Sol | 0 | 0 | visible, empty |
 | World | The World Sol | 6 | 8 | visible |
@@ -212,7 +212,7 @@ The reader never sees “unit”.
 ### The current gap
 
 ```text
-577 works
+578 works
 67 authors
 12 verified dates
 562 undated
@@ -339,7 +339,7 @@ Peer votes and claim awards are recognition, not GPA.
 Built and live:
 
 - six open systems;
-- all 577 works present;
+- all 578 works present;
 - author planets and work moons;
 - moon size from word count;
 - author rings for prolific authors;
