@@ -105,16 +105,16 @@
     const colors = [];
     const inner = new THREE.Color(0xffd39a);
     const outer = new THREE.Color(0x9bc6ff);
-    const arms = 3;
-    for (let i = 0; i < 5200; i += 1) {
+    const arms = 4;
+    for (let i = 0; i < 9200; i += 1) {
       const arm = i % arms;
-      const t = Math.pow(rand(), 0.72);
-      const radius = 170 + t * 760;
-      const angle = arm * ((Math.PI * 2) / arms) + t * 3.4 + (rand() - 0.5) * 0.24;
-      const thickness = 8 + t * 72;
+      const t = Math.pow(rand(), 0.62);
+      const radius = 100 + t * 880;
+      const angle = arm * ((Math.PI * 2) / arms) + Math.log(radius / 90) * 2.65 + (rand() - 0.5) * 0.14;
+      const thickness = 4 + t * 28;
       positions.push(
         Math.cos(angle) * radius,
-        (rand() - 0.5) * thickness + Math.sin(angle * 2.0) * t * 14,
+        (rand() - 0.5) * thickness + Math.sin(angle * 3.0) * t * 7,
         Math.sin(angle) * radius,
       );
       const color = inner.clone().lerp(outer, Math.min(1, t * 1.35));
@@ -256,7 +256,7 @@
       pickables.push(star);
       addLabel(box.short, "", star, () => location.assign(star.userData.url), "is-active is-star", 24 + starSize);
     });
-    camera.position.set(0, 230, 760);
+    camera.position.set(0, 360, 760);
   }
 
   function planetColor(author) {
@@ -725,7 +725,7 @@
     scene.background = new THREE.Color(0x05040a);
     scene.fog = new THREE.FogExp2(0x05040a, 0.0008);
     camera = new THREE.PerspectiveCamera(38, 1, 1, 2600);
-    camera.position.set(0, 230, 760);
+    camera.position.set(0, 360, 760);
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(1.75, window.devicePixelRatio || 1));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
