@@ -99,16 +99,16 @@
     group = new THREE.Group();
     scene.add(group);
     const hole = new THREE.Group();
-    const core = new THREE.Mesh(new THREE.SphereGeometry(13, 32, 24), new THREE.MeshBasicMaterial({ color: 0x000000 }));
+    const core = new THREE.Mesh(new THREE.SphereGeometry(22, 40, 30), new THREE.MeshBasicMaterial({ color: 0x000000 }));
     hole.add(core);
     const photonRing = new THREE.Mesh(
-      new THREE.TorusGeometry(15.5, 0.55, 6, 140),
-      new THREE.MeshBasicMaterial({ color: 0xffd39a, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }),
+      new THREE.TorusGeometry(25, 0.75, 6, 160),
+      new THREE.MeshBasicMaterial({ color: 0xffe0a8, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }),
     );
     photonRing.rotation.x = Math.PI / 2;
     hole.add(photonRing);
     blackHoleDisk = new THREE.Mesh(
-      new THREE.RingGeometry(19, 46, 120, 1),
+      new THREE.RingGeometry(30, 78, 160, 1),
       new THREE.ShaderMaterial({
         transparent: true,
         depthWrite: false,
@@ -116,15 +116,36 @@
         blending: THREE.AdditiveBlending,
         uniforms: { uTime: { value: 0 } },
         vertexShader: `varying vec3 vPos; void main() { vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-        fragmentShader: `uniform float uTime; varying vec3 vPos; void main() { float r = length(vPos.xy); float angle = atan(vPos.y, vPos.x); float band = smoothstep(19.0, 21.0, r) * (1.0 - smoothstep(42.0, 46.0, r)); float swirl = 0.55 + 0.45 * sin(angle * 7.0 + r * 0.4 - uTime * 1.7); vec3 hot = vec3(1.0, 0.38, 0.10); vec3 cool = vec3(1.0, 0.86, 0.56); gl_FragColor = vec4(mix(hot, cool, swirl), band * (0.18 + 0.55 * swirl)); }`,
+        fragmentShader: `uniform float uTime; varying vec3 vPos; void main() { float r = length(vPos.xy); float angle = atan(vPos.y, vPos.x); float band = smoothstep(30.0, 33.0, r) * (1.0 - smoothstep(72.0, 78.0, r)); float swirl = 0.55 + 0.45 * sin(angle * 7.0 + r * 0.35 - uTime * 1.7); vec3 hot = vec3(1.0, 0.34, 0.08); vec3 cool = vec3(1.0, 0.88, 0.58); gl_FragColor = vec4(mix(hot, cool, swirl), band * (0.24 + 0.58 * swirl)); }`,
       }),
     );
     blackHoleDisk.rotation.x = Math.PI / 2;
     hole.add(blackHoleDisk);
-    hole.add(glowSprite(new THREE.Color(0xffb066), 90, 0.55));
+    hole.add(glowSprite(new THREE.Color(0xff9a4a), 190, 0.85));
+    hole.add(glowSprite(new THREE.Color(0xffd9a0), 90, 0.9));
     group.add(hole);
     blackHole = hole;
-    const positions = [[-210, 24, -60], [190, -18, -120], [-90, 38, 150], [130, 28, 170], [-230, -24, 130], [40, 52, -210]];
+
+    const nebula = (color, scale, x, y, z, opacity) => {
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: glowTexture(), color, transparent: true, opacity,
+        blending: THREE.AdditiveBlending, depthWrite: false,
+      }));
+      sprite.scale.set(scale, scale * 0.62, 1);
+      sprite.position.set(x, y, z);
+      group.add(sprite);
+    };
+    nebula(0x4b3b86, 1000, -180, 30, -360, 0.16);
+    nebula(0x2f5b78, 760, 240, -40, -240, 0.12);
+    nebula(0x8a4d32, 620, 80, 60, -420, 0.08);
+    const orbits = [
+      { radius: 150, angle: -2.25, tilt: 0.16, node: 0.15 },
+      { radius: 250, angle: 0.15, tilt: -0.2, node: 0.9 },
+      { radius: 125, angle: 2.65, tilt: 0.24, node: 2.4 },
+      { radius: 205, angle: 1.45, tilt: -0.26, node: 1.65 },
+      { radius: 285, angle: 3.15, tilt: 0.12, node: 2.95 },
+      { radius: 175, angle: -0.85, tilt: -0.3, node: 1.15 },
+    ];
     const signatures = {
       "great-britain": { rings: 2, companion: false, corona: 1.25, tilt: 0.18 },
       "north-america": { rings: 1, companion: true, corona: 1.45, tilt: 1.15 },
@@ -138,14 +159,25 @@
       const color = new THREE.Color(box.color);
       const signature = signatures[box.slug] || signatures.world;
       const starSize = 7 + Math.min(8, Math.sqrt(Number(box.works || 1)) * 0.75);
+      const orbit = orbits[index % orbits.length];
+      const orbitPlane = new THREE.Group();
+      orbitPlane.rotation.order = "YXZ";
+      orbitPlane.rotation.y = orbit.node;
+      orbitPlane.rotation.x = orbit.tilt;
+      group.add(orbitPlane);
+      const orbitLine = new THREE.Mesh(
+        new THREE.TorusGeometry(orbit.radius, 0.26, 4, 220),
+        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.14, depthWrite: false }),
+      );
+      orbitLine.rotation.x = Math.PI / 2;
+      orbitPlane.add(orbitLine);
       const star = new THREE.Mesh(
         new THREE.SphereGeometry(starSize, 32, 22),
         new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.3 + light * 2.2, roughness: 0.55 }),
       );
-      const [x, y, z] = positions[index % positions.length];
-      star.position.set(x, y, z);
+      star.position.set(Math.cos(orbit.angle) * orbit.radius, 0, Math.sin(orbit.angle) * orbit.radius);
       star.userData.url = `/atlas-system?box=${encodeURIComponent(box.slug)}`;
-      group.add(star);
+      orbitPlane.add(star);
       star.add(glowSprite(color, starSize * 6 * signature.corona, light));
 
       if (signature.broad) {
