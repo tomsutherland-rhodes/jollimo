@@ -12,7 +12,7 @@ import {
   moonRadius,
   systemFor,
 } from "../lib/atlas-data.mjs";
-import { AUTHOR_META } from "../lib/catalogue-meta.mjs";
+import { AUTHOR_META, WORK_DATES } from "../lib/catalogue-meta.mjs";
 import { readFor } from "../lib/reading-state.mjs";
 import { atlasGalaxyView, atlasSystemView } from "../lib/atlas-view.mjs";
 
@@ -60,9 +60,14 @@ test("every author has one metadata record and no unlisted author falls into Wor
   assert.throws(() => authorBoxFor("An Author Who Is Not In The Manifest"), /metadata missing/i);
 });
 
-test("only the 12 verified work dates are dated", () => {
-  assert.equal(ATLAS_WORKS.filter((entry) => entry.year !== null).length, 12);
+test("dated works carry a source and confidence", () => {
+  const dated = ATLAS_WORKS.filter((entry) => entry.year !== null);
+  assert.equal(dated.length, 33);
+  assert.ok(dated.every((entry) => WORK_DATES[entry.book]?.year === entry.year));
+  assert.ok(dated.every((entry) => ["verified", "probable"].includes(WORK_DATES[entry.book]?.confidence)));
+  assert.ok(dated.every((entry) => Array.isArray(WORK_DATES[entry.book]?.sources)));
   assert.ok(ATLAS_WORKS.filter((entry) => entry.year === null).every((entry) => entry.undated));
+  assert.equal(ATLAS_WORKS.filter((entry) => entry.dateConfidence === "verified").length, 33);
 });
 
 test("every author and work is present in the system data", () => {
