@@ -727,6 +727,8 @@
     camera = new THREE.PerspectiveCamera(38, 1, 1, 2600);
     camera.position.set(0, 360, 760);
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
+    document.body.classList.add("atlas-ready");
+    document.body.classList.remove("atlas-fallback-mode");
     renderer.setPixelRatio(Math.min(1.75, window.devicePixelRatio || 1));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -766,5 +768,6 @@
   }).catch(() => {
     if (status) status.textContent = "3D is unavailable on this device. The list below still works.";
     stage.classList.add("is-unavailable");
+    document.body.classList.add("atlas-fallback-mode");
   });
 })();
