@@ -308,3 +308,4 @@ html[data-theme="paper"] .reader-week {
 /* No floating score on the public catalogue. */
 body:has(.shelf-page) .reading-score { display: none !important; }
 
+.home-current-author { margin: -7px 0 12px; color: var(--muted); font-family: var(--serif); font-size: 16px; line-height: 1.35; }
