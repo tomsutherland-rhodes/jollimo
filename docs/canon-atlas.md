@@ -114,7 +114,7 @@ The ring threshold is based on the total catalogue works, so it never changes as
 
 ### Undated works
 
-Only twelve works currently have a verified first-public date. The other 562 sit on an **undated ring** around their author.
+Thirty-three works currently have a sourced first-public date: twelve from the canon bibliography and twenty-one corroborated by Open Library. The other 560 sit on an **undated ring** around their author.
 
 They are visible. They are not assigned a false century.
 
@@ -214,8 +214,8 @@ The reader never sees “unit”.
 ```text
 593 works
 81 authors
-12 verified dates
-562 undated
+33 verified dates
+560 undated
 ```
 
 The undated ring is the honest interim.
@@ -344,7 +344,7 @@ Built and live:
 - moon size from word count;
 - author rings for prolific authors;
 - reading raises moon, author and system light;
-- undated ring for 562 works;
+- undated ring for 560 works;
 - fullscreen;
 - phone fallback;
 - `/home` link.
@@ -365,7 +365,7 @@ Not yet:
 1. **Visible means spoiled.** All titles are present. That is the chosen model: exploration over surprise.
 2. **Brightness can become a score.** No numbers, no bars, no ranking.
 3. **The North America system is Dickinson.** 449 of 485 works are hers. The ring is honest but dominant.
-4. **Undated is the majority.** 562 works on one ring is a data problem, not a design solution.
+4. **Undated is the majority.** 560 works on one ring is a data problem, not a design solution.
 5. **An empty system is still a system.** Near East is visible and open with no works.
 6. **The Atlas can distract from reading.** It remains a view of reading, not a substitute.
 
