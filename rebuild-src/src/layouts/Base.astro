@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import "../styles/paper.css";
 interface Props { title: string; description?: string; }
 const { title, description = "A reading shelf for public-domain books." } = Astro.props;
 const pathname = Astro.url.pathname;
@@ -13,8 +14,8 @@ const appMode = preview || appRoot;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#14110d" />
-    <script is:inline>document.documentElement.setAttribute("data-theme", "dark");try{localStorage.removeItem("jollimo-theme")}catch(error){}</script>
+    <meta name="theme-color" content="#f3ede1" />
+    <script is:inline>const savedTheme=localStorage.getItem("jollimo-theme");document.documentElement.setAttribute("data-theme",savedTheme==="dark"?"dark":"paper");</script>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%233d174f'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-size='20' fill='%23f7efdf'%3EJ%3C/text%3E%3C/svg%3E" />
     <title>{title}</title>
   </head>
@@ -37,7 +38,7 @@ const appMode = preview || appRoot;
                 <a href="/login/" class="session-link" aria-current={pathname === "/login/" ? "page" : undefined}>Sign in</a>
               </>}
         {preview ? <span class="preview-label">local rebuild</span> : ""}
-        <button class="theme-toggle" type="button" data-theme-toggle><span class="theme-icon" aria-hidden="true">☾</span><span data-theme-label>Dark</span></button>
+        <button class="theme-toggle" type="button" data-theme-toggle><span class="theme-icon" aria-hidden="true">☾</span><span data-theme-label>Lamp</span></button>
       </nav>
     </header>
     <slot />
@@ -76,17 +77,17 @@ const appMode = preview || appRoot;
       const themeLabel = document.querySelector("[data-theme-label]");
       const themeIcon = themeToggle?.querySelector(".theme-icon");
       const paintTheme = () => {
-        const dark = document.documentElement.getAttribute("data-theme") !== "light";
-        if (themeLabel) themeLabel.textContent = dark ? "Light" : "Dark";
-        if (themeIcon) themeIcon.textContent = dark ? "☀" : "☾";
+        const lamp = document.documentElement.getAttribute("data-theme") === "dark";
+        if (themeLabel) themeLabel.textContent = lamp ? "Paper" : "Lamp";
+        if (themeIcon) themeIcon.textContent = lamp ? "☀" : "☾";
         if (themeToggle) {
-          themeToggle.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
-          themeToggle.setAttribute("aria-pressed", dark ? "true" : "false");
+          themeToggle.setAttribute("aria-label", lamp ? "Switch to Paper" : "Switch to Lamp");
+          themeToggle.setAttribute("aria-pressed", lamp ? "true" : "false");
         }
       };
       if (themeToggle) {
         themeToggle.addEventListener("click", () => {
-          const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+          const next = document.documentElement.getAttribute("data-theme") === "dark" ? "paper" : "dark";
           document.documentElement.setAttribute("data-theme", next);
           try { localStorage.setItem("jollimo-theme", next); } catch (error) {}
           paintTheme();
