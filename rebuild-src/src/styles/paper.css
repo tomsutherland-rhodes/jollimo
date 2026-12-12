@@ -205,7 +205,6 @@ html[data-theme="paper"] .reader-week {
     font-size: clamp(44px, 13vw, 60px);
   }
 }
-'
 
 /* The shelf catalogue is made of paper cards, not dark miniature paintings. */
 .shelf-page .cover {

@@ -41,7 +41,7 @@
   fetch("/reading-score?offset=" + new Date().getTimezoneOffset(), { credentials: "same-origin" })
     .then(function (response) { return response.ok ? response.json() : null; })
     .then(function (data) {
-      if (!data || data.rating === null || data.rating === undefined) return;
+      if (!data || data.guest || data.rating === null || data.rating === undefined) return;
       if (!Number.isFinite(Number(data.rating))) return;
       mount(data);
     })
