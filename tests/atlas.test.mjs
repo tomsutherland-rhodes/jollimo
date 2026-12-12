@@ -141,6 +141,13 @@ test("the galaxy view shows six open systems and no gate", () => {
   assert.doesNotMatch(html, /clearance/i);
 });
 
+test("the Atlas opens to guests with a pen-name invitation", () => {
+  const html = atlasGalaxyView({ boxes: galaxyFor([], []), guest: true });
+  assert.match(html, /The map is open/);
+  assert.match(html, /Make a pen name/);
+  assert.doesNotMatch(html, /href="\/login\?next=\/atlas"/);
+});
+
 test("the system view includes unread works and never locks them", () => {
   const england = systemFor(BOXES[0], [], []);
   const html = atlasSystemView({ box: BOXES[0], authors: england.authors });
