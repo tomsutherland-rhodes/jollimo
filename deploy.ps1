@@ -14,12 +14,25 @@
 #>
 param(
   [switch]$Direct,
+  [switch]$SkipBuild,
   [int]$Attempts = 4,
   [string]$Proxy = "http://127.0.0.1:3213"
 )
 
 $ErrorActionPreference = "Continue"
 Set-Location -LiteralPath $PSScriptRoot
+
+if (-not $SkipBuild) {
+  Write-Host "building reader ..." -NoNewline
+  $build = corepack pnpm build:reader --stage 2>&1 | Out-String
+  if ($LASTEXITCODE -ne 0) {
+    Write-Host " failed" -ForegroundColor Red
+    Write-Host $build
+    exit 1
+  }
+  $staged = ($build -split "`n" | Where-Object { $_ -match "staged \d+ windowed" } | Select-Object -Last 1).Trim()
+  Write-Host " $staged" -ForegroundColor Green
+}
 
 if ($Direct) {
   Remove-Item Env:NODE_USE_ENV_PROXY -ErrorAction SilentlyContinue
@@ -45,7 +58,7 @@ if ($Direct) {
 for ($attempt = 1; $attempt -le $Attempts; $attempt++) {
   $started = Get-Date
   Write-Host "attempt $attempt ..." -NoNewline
-  $output = npx --yes vercel deploy --prod --yes 2>&1 | Out-String
+  $output = npx --offline --yes vercel deploy --prod --yes 2>&1 | Out-String
   $seconds = [math]::Round(((Get-Date) - $started).TotalSeconds, 1)
 
   if ($output -match "https://" -and $output -notmatch "fetch failed") {
