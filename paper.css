@@ -237,7 +237,14 @@ html[data-theme="paper"] .reader-week {
   text-transform: uppercase;
 }
 
-.shelf-page .cover-title,\n.shelf-page .cover-kicker,\n.shelf-page .cover-author,\n.shelf-page .cover-foot {\n  text-shadow: none !important;\n}\n\n.shelf-page .cover-title {
+.shelf-page .cover-title,
+.shelf-page .cover-kicker,
+.shelf-page .cover-author,
+.shelf-page .cover-foot {
+  text-shadow: none !important;
+}
+
+.shelf-page .cover-title {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 4;
@@ -289,6 +296,16 @@ html[data-theme="paper"] .reader-week {
 
 @media (max-width: 680px) {
   .shelf-page .cover { min-height: 164px; padding: 12px 10px 11px 14px; }
-  .shelf-page .cover-title,\n.shelf-page .cover-kicker,\n.shelf-page .cover-author,\n.shelf-page .cover-foot {\n  text-shadow: none !important;\n}\n\n.shelf-page .cover-title { margin-top: 18px; font-size: 16px; }
+  .shelf-page .cover-title,
+.shelf-page .cover-kicker,
+.shelf-page .cover-author,
+.shelf-page .cover-foot {
+  text-shadow: none !important;
 }
-'
+
+.shelf-page .cover-title { margin-top: 18px; font-size: 16px; }
+}
+
+/* No floating score on the public catalogue. */
+body:has(.shelf-page) .reading-score { display: none !important; }
+
