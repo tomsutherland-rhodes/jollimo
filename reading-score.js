@@ -57,3 +57,24 @@
   script.setAttribute("data-jollimo-mentions", "");
   document.head.appendChild(script);
 })();
+/* Signed-in readers get a print edition of any unit. The server route is the gate. */
+(function () {
+  if (!/^\/book\/[a-z0-9-]+\/\d+\/?$/.test(location.pathname)) return;
+  if (document.querySelector(".reader-print")) return;
+  fetch("/me", { credentials: "same-origin" })
+    .then(function (response) { return response.ok ? response.json() : null; })
+    .then(function (data) {
+      if (!data || !data.account) return;
+      var match = location.pathname.match(/^\/book\/([a-z0-9-]+)\/(\d+)\/?$/);
+      var nav = document.querySelector(".masthead nav");
+      if (!match || !nav || document.querySelector(".reader-print")) return;
+      var link = document.createElement("a");
+      link.className = "reader-print";
+      link.href = "/print/" + match[1] + "/" + match[2] + "/";
+      link.textContent = "Print / PDF";
+      link.title = "Print this text as a formatted PDF";
+      link.style.cssText = "color:var(--muted);font-size:10px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;white-space:nowrap";
+      nav.insertBefore(link, nav.querySelector("[data-theme-toggle]"));
+    })
+    .catch(function () {});
+})();
