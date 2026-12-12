@@ -9,6 +9,17 @@
       "permanent": false
     },
     {
+      "source": "/welcome",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "door_session"
+        }
+      ],
+      "destination": "/shelf",
+      "permanent": false
+    },
+    {
       "source": "/araby/",
       "destination": "/book/araby/1/",
       "permanent": true
