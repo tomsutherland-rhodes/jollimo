@@ -64,7 +64,7 @@
   fetch("/me", { credentials: "same-origin" })
     .then(function (response) { return response.ok ? response.json() : null; })
     .then(function (data) {
-      if (!data || !data.account) return;
+      if (!data || data.ok !== true) return;
       var match = location.pathname.match(/^\/book\/([a-z0-9-]+)\/(\d+)\/?$/);
       var nav = document.querySelector(".masthead nav");
       if (!match || !nav || document.querySelector(".reader-print")) return;
