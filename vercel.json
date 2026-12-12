@@ -5,7 +5,7 @@
   "redirects": [
     {
       "source": "/",
-      "destination": "/welcome",
+      "destination": "/api/start",
       "permanent": false
     },
     {

@@ -9,7 +9,7 @@
 <style>
   :root{
     --paper:#f3ede1;--paper-2:#fbf7ee;--ink:#232019;--muted:#6b6256;--faint:#8f8373;
-    --rule:#d8cdbd;--accent:#5b3a6e;--brass:#9a6a2f;--cover:#2b2130;--cover-2:#3a2941;
+    --rule:#d8cdbd;--accent:#5b3a6e;--brass:#7a4f22;--cover:#2b2130;--cover-2:#3a2941;
     --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
     --display:"Bodoni MT","Didot","Baskerville",Georgia,serif;
     --sans:"Segoe UI",Inter,system-ui,-apple-system,sans-serif;
@@ -45,7 +45,7 @@
   .primary .arrow{font-size:18px;line-height:1}
   .textlink{border-bottom:1px solid var(--rule);padding:4px 0;font-size:13px;color:var(--muted)}
   .textlink:hover{color:var(--ink);border-color:var(--ink)}
-  .small{font-size:12px;line-height:1.6;color:var(--faint)}
+  .small{font-size:12px;line-height:1.6;color:var(--muted)}
   .hero .small{margin:20px 0 0}
   .hero-art{min-height:520px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
   .book{position:relative;width:min(290px,72%);aspect-ratio:.66;transform:rotate(-2.5deg);transition:transform .4s ease}
@@ -92,7 +92,7 @@
   .minimap .core{position:absolute;left:50%;top:50%;width:54px;height:54px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 50% 50%,#010204 0 27%,#08060b 34%,#b86c3e 42%,#d6a05e 47%,#5b2523 54%,#07070d 63%);box-shadow:0 0 54px rgba(216,164,91,.28)}
   .minimap i{position:absolute;width:7px;height:7px;border-radius:50%;background:#e6cfa9;box-shadow:0 0 12px rgba(216,164,91,.6)}
   .minimap i:nth-child(2){left:20%;top:30%}.minimap i:nth-child(3){left:76%;top:26%}.minimap i:nth-child(4){left:82%;top:63%}.minimap i:nth-child(5){left:32%;top:74%}.minimap i:nth-child(6){left:12%;top:58%}.minimap i:nth-child(7){left:50%;top:12%}
-  .foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:28px 0 0;font-size:11px;color:var(--faint);letter-spacing:.04em}
+  .foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:28px 0 0;font-size:11px;color:var(--muted);letter-spacing:.04em}
   @media(max-width:920px){.hero{grid-template-columns:1fr;padding-top:118px}.hero-art{min-height:470px;margin-top:10px}.hero-note{margin-left:60px}.door-grid{grid-template-columns:repeat(2,1fr)}.atlas-peek{grid-template-columns:1fr}.minimap{max-width:360px;width:100%;justify-self:end}}
   @media(max-width:560px){.topnav{gap:12px;font-size:10px}.topnav .search{display:none}.hero h1{font-size:42px}.hero-art{min-height:400px}.book{width:230px}.hero-note{width:190px;margin-left:40px}.club-strip{padding:18px 0}.club-strip p{font-size:15px}.doors{padding:38px 0}.atlas-peek{margin-top:38px}}
   @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
@@ -131,7 +131,7 @@
     </div>
 
     <div class="hero-art">
-      <div class="book" aria-label="Mhudi, a Jollimo edition">
+      <div class="book" role="img" aria-label="Mhudi by Solomon T. Plaatje, a Jollimo edition">
         <div class="cover">
           <span class="cover-series">Africana · 01</span>
           <div class="sun" aria-hidden="true"></div>
