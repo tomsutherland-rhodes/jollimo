@@ -42,10 +42,32 @@ const noted = new Set();
 for (const note of unitNotes) for (let i = Number(note.from_word) || 0; i <= (Number(note.to_word) || 0); i += 1) noted.add(i);
 let cursor = 0;
 const esc = (value) => String(value).replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
-const words = (line) => line.split(/\s+/).filter(Boolean).map((word) => {
-  const i = cursor++;
+// Every word in a unit has one index, fixed here in reading order: split on whitespace, count upwards.
+// That index is the anchor contract (unit + word index + quote). It must never move.
+const tokensOf = (text) => text.split(/\s+/).filter(Boolean);
+
+// A long unit ships as plain text and the browser spans its words only near the viewport (reader-app.js,
+// "WordRegistry"). A short unit ships fully spanned, as it always has. Both carry each line or paragraph's
+// first word index and word count, so the two are addressed identically and no word is ever renumbered.
+const WINDOW_WORDS = 3000;
+const unitWordCount = unit.blocks.reduce((sum, block) => sum + (block.kind === "stanza"
+  ? block.lines.reduce((n, line) => n + tokensOf(line).length, 0)
+  : tokensOf(block.lines.join(" ")).length), 0);
+const windowed = unitWordCount > WINDOW_WORDS;
+
+const numbered = (text) => {
+  const start = cursor;
+  const tokens = tokensOf(text);
+  cursor += tokens.length;
+  return { start, count: tokens.length, tokens };
+};
+// Kept as a span even in a windowed unit, so a noted word is marked before any script runs.
+const notedSpan = (i, word) => `<span class="word noted" data-i="${i}">${esc(word)}</span>`;
+const spannedHtml = ({ start, tokens }) => tokens.map((word, k) => {
+  const i = start + k;
   return `<span class="word${noted.has(i) ? " noted" : ""}" data-i="${i}">${esc(word)}</span>`;
-});
+}).join(" ");
+const plainHtml = ({ start, tokens }) => tokens.map((word, k) => noted.has(start + k) ? notedSpan(start + k, word) : esc(word)).join(" ");
 ---
 <Base title={unit.title === book.title ? `${book.title} — Jollimo` : `${unit.title} — ${book.title} — Jollimo`}>
   <main class="reader-page" id="main" tabindex="-1">
@@ -75,14 +97,16 @@ const words = (line) => line.split(/\s+/).filter(Boolean).map((word) => {
           <button type="button" data-find-next aria-label="Next match">↓</button>
           <button type="button" class="find-clear" data-find-clear aria-label="Clear search">×</button>
         </div>
-        <div class="reading-body" data-unit={unit.title} data-book={book.slug} data-chapter={unit.index} data-genre={book.genre}>
+        <div class="reading-body" data-unit={unit.title} data-book={book.slug} data-chapter={unit.index} data-genre={book.genre} data-word-mode={windowed ? "window" : "static"}>
           {unit.blocks.map((block) => block.kind === "stanza" ? (
             <p class="stanza">{block.lines.map((line) => {
               const furniture = /^(Shakespeare homepage|Next scene|Previous scene|\|)/i.test(line.trim());
-              return <span class={`line${furniture ? " play-furniture" : ""}`} set:html={words(line).join(" ")} />;
+              const run = numbered(line);
+              const html = windowed ? plainHtml(run) : spannedHtml(run);
+              return <span class={`line${furniture ? " play-furniture" : ""}`} data-w-start={run.start} data-w-count={run.count} set:html={html} />;
             })}</p>
           ) : (
-            <p class="paragraph" set:html={words(block.lines.join(" ")).join(" ")} />
+            (() => { const run = numbered(block.lines.join(" ")); return <p class="paragraph" data-w-start={run.start} data-w-count={run.count} set:html={windowed ? plainHtml(run) : spannedHtml(run)} />; })()
           ))}
         </div>
       </article>
@@ -321,7 +345,7 @@ const words = (line) => line.split(/\s+/).filter(Boolean).map((word) => {
     </form>
   </dialog>
 
-  <script src="/reader-app.js?v=support10" defer></script>
-  <script src="/reader-support.js?v=support10" defer></script>
-  <script src="/reader-live.js?v=support10" defer></script>
+  <script src="/reader-app.js?v=window1" defer></script>
+  <script src="/reader-support.js?v=window1" defer></script>
+  <script src="/reader-live.js?v=window1" defer></script>
 </Base>

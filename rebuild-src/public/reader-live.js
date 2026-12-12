@@ -64,7 +64,12 @@
       for (const note of notes) {
         const from = Number(note.from) || 0;
         const to = Number(note.to) || from;
-        for (let i = from; i <= to; i += 1) document.querySelector(`.reading-body .word[data-i="${i}"]`)?.classList.add("noted");
+        for (let i = from; i <= to; i += 1) {
+          // By index, so the word is marked whether or not its paragraph is spanned, and stays marked.
+          const words = window.__jollimoWords;
+          if (words) words.decorate(i, ["noted"]);
+          else document.querySelector(`.reading-body .word[data-i="${i}"]`)?.classList.add("noted");
+        }
       }
       const heading = document.querySelector("#margin-notes > h2");
       if (heading) heading.textContent = "Class field · " + notes.length + " notes";
