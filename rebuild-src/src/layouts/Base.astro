@@ -67,7 +67,7 @@ const appMode = preview || appRoot;
             if (!data) return;
             consoleLink.hidden = false;
             consoleLink.textContent = data.role === "teacher" ? "Console" : "My reading";
-            consoleLink.href = data.role === "teacher" ? "/console" : "/profile";
+            consoleLink.href = data.role === "teacher" ? "/console" : "/home";
             sessionLink.textContent = "Sign out";
             sessionLink.href = "/logout";
           })

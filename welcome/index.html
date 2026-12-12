@@ -194,7 +194,7 @@
   });
   // A signed-in reader who lands on the front door belongs at the shelf.
   fetch("/me", { credentials: "same-origin" })
-    .then((response) => { if (response.ok) location.replace("/shelf"); })
+    .then((response) => { if (response.ok) location.replace("/home"); })
     .catch(() => {});
 </script>
 </body>

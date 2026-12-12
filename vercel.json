@@ -16,7 +16,7 @@
           "key": "door_session"
         }
       ],
-      "destination": "/shelf",
+      "destination": "/api/start",
       "permanent": false
     },
     {
