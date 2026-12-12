@@ -4,7 +4,7 @@ import { homeView } from "../lib/home-view.mjs";
 
 const now = new Date().toISOString();
 
-test("reader home leads with achievement, then current, then next", () => {
+test("reader home leads with the current book, then the week, then next", () => {
   const html = homeView({
     profile: {
       books: [{ title: "Frankenstein", progress: 0.42, chaptersStarted: 2, minutes: 44, notes: 9, last: now, continueAt: "/frankenstein/" }],
@@ -14,11 +14,12 @@ test("reader home leads with achievement, then current, then next", () => {
     week: { rating: 6.2, readingMinutes: 44, notes: 1, replies: 0, lifetime: { rating: 6.9 } },
     penName: "Reader One",
   });
-  assert.match(html, /Your reading, this week/);
+  assert.match(html, /Your reading\./);
   assert.match(html, /this week/);
   assert.match(html, /currently reading/i);
   assert.match(html, /The Prelude/);
-  assert.ok(html.indexOf("Your reading, this week") < html.indexOf("currently reading"));
+  assert.ok(html.indexOf("currently reading") < html.indexOf("this week"));
+  assert.ok(html.indexOf("home-main") < html.indexOf("home-top"));
 });
 
 test("reader home gives a calm start when there is nothing yet", () => {
