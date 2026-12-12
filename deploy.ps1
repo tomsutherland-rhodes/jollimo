@@ -22,6 +22,14 @@ param(
 $ErrorActionPreference = "Continue"
 Set-Location -LiteralPath $PSScriptRoot
 
+# npx can stall on registry resolution even with --offline. The native binary
+# bundled in the npm cache launches immediately and is what the successful
+# deploys use.
+$vercelExe = Get-ChildItem -LiteralPath "$env:LOCALAPPDATA\npm-cache\_npx" -Recurse -Filter "vercel.exe" -File -ErrorAction SilentlyContinue |
+  Where-Object { $_.FullName -match "vc-native-win32-x64" } |
+  Sort-Object LastWriteTime -Descending |
+  Select-Object -First 1 -ExpandProperty FullName
+
 if (-not $SkipBuild) {
   Write-Host "building reader ..." -NoNewline
   $build = corepack pnpm build:reader --stage 2>&1 | Out-String
@@ -58,7 +66,11 @@ if ($Direct) {
 for ($attempt = 1; $attempt -le $Attempts; $attempt++) {
   $started = Get-Date
   Write-Host "attempt $attempt ..." -NoNewline
-  $output = npx --offline --yes vercel deploy --prod --yes 2>&1 | Out-String
+  $output = if ($vercelExe) {
+    & $vercelExe deploy --prod --yes --archive=tgz 2>&1 | Out-String
+  } else {
+    npx --offline --yes vercel deploy --prod --yes --archive=tgz 2>&1 | Out-String
+  }
   $seconds = [math]::Round(((Get-Date) - $started).TotalSeconds, 1)
 
   if ($output -match "https://" -and $output -notmatch "fetch failed") {
