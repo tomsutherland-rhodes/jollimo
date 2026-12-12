@@ -113,6 +113,25 @@ test("the GPA is bounded at 0–10", () => {
   assert.equal(rating(-2), 0);
 });
 
+test("the GPA counts a work at 80% completion, not at first contact", () => {
+  const target = CATALOGUE.find((entry) => entry.slug === "dolls-house");
+  assert.ok(target);
+  const unitAt = (index) => {
+    const unit = target.units[index];
+    return `${target.slug}::${unit.index || index + 1}::${unit.title}`;
+  };
+  const requirements = target.units.map((_, index) => ({ unit: unitAt(index), leaf: 0, need: 100 }));
+  const rowsAt = (lastSeconds) => target.units.map((_, index) => ({
+    account_id: account,
+    unit: unitAt(index),
+    leaf: 0,
+    seconds: index < target.units.length - 1 ? 100 : lastSeconds,
+    last_beat: now,
+  }));
+  assert.equal(rows(data({ reading: rowsAt(20), requirements })).completedWorks, 1);
+  assert.equal(rows(data({ reading: rowsAt(19), requirements })).completedWorks, 0);
+});
+
 test("the week starts on Monday in Shanghai", () => {
   const start = new Date(startOfWeek());
   assert.equal(start.getUTCDay(), 0); // Sunday 16:00 UTC = Monday 00:00 Shanghai

@@ -4,6 +4,7 @@ import {
   ATLAS_AUTHORS,
   ATLAS_WORKS,
   BOXES,
+  authorBoxFor,
   boxBySlug,
   completionFor,
   galaxyFor,
@@ -11,6 +12,8 @@ import {
   moonRadius,
   systemFor,
 } from "../lib/atlas-data.mjs";
+import { AUTHOR_META } from "../lib/catalogue-meta.mjs";
+import { readFor } from "../lib/reading-state.mjs";
 import { atlasGalaxyView, atlasSystemView } from "../lib/atlas-view.mjs";
 
 const work = ATLAS_WORKS.find((entry) => entry.book === "ozymandias");
@@ -39,6 +42,27 @@ test("completion and light are separate", () => {
   assert.equal(completionFor(work, [{ unit: work.unitKeys[0], leaf: 0, seconds: 50 }], [requirement]), 0.5);
   assert.equal(lightFor(0), 0.16);
   assert.ok(lightFor(1) > lightFor(0.5));
+});
+
+test("read is a threshold, while brightness stays continuous", () => {
+  const at79 = readFor(work, [{ unit: work.unitKeys[0], leaf: 0, seconds: 79 }], [requirement]);
+  const at80 = readFor(work, [{ unit: work.unitKeys[0], leaf: 0, seconds: 80 }], [requirement]);
+  assert.equal(at79.completion, 0.79);
+  assert.equal(at79.read, false);
+  assert.equal(at80.completion, 0.8);
+  assert.equal(at80.read, true);
+});
+
+test("every author has one metadata record and no unlisted author falls into World", () => {
+  assert.equal(Object.keys(AUTHOR_META).length, ATLAS_AUTHORS.length);
+  assert.ok(ATLAS_AUTHORS.every((author) => AUTHOR_META[author.name]?.box === author.box));
+  assert.equal(authorBoxFor("Anonymous"), "great-britain");
+  assert.throws(() => authorBoxFor("An Author Who Is Not In The Manifest"), /metadata missing/i);
+});
+
+test("only the 12 verified work dates are dated", () => {
+  assert.equal(ATLAS_WORKS.filter((entry) => entry.year !== null).length, 12);
+  assert.ok(ATLAS_WORKS.filter((entry) => entry.year === null).every((entry) => entry.undated));
 });
 
 test("every author and work is present in the system data", () => {
