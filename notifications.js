@@ -8,6 +8,7 @@
 
   function host() {
     return document.querySelector(".profile-tools")
+      || document.querySelector(".home-account")
       || document.querySelector(".console-hero .console-nav")
       || document.querySelector(".console-hero-side")
       || document.querySelector(".op-hero-side")
