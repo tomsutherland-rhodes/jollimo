@@ -27,22 +27,22 @@
       style.id = "homework-broadcast-style";
       style.textContent = [
         "body.homework-broadcast-open{overflow:hidden}",
-        ".homework-broadcast{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:20px;background:rgba(10,8,5,.72);backdrop-filter:blur(5px)}",
-        ".homework-broadcast-card{width:min(560px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:26px;border:1px solid rgba(228,193,124,.5);border-radius:12px;background:#1c1711;color:#f1e7d5;box-shadow:0 30px 90px -30px rgba(0,0,0,.9);font-family:Georgia,'Times New Roman',serif}",
-        ".homework-broadcast-kicker{margin:0 0 8px;color:#e4c17c;font-family:Arial,sans-serif;font-size:8px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}",
-        ".homework-broadcast-card h2{margin:0 0 8px;font-size:34px;font-weight:400;line-height:1;letter-spacing:-.03em}",
-        ".homework-broadcast-lede{margin:0 0 18px;color:#c9bba5;font-size:14px;line-height:1.45}",
-        ".homework-broadcast-list{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:8px}",
-        ".homework-broadcast-list li{padding:13px 14px;border:1px solid rgba(241,231,213,.16);border-radius:8px;background:#241e16}",
-        ".homework-broadcast-section{margin:0 0 6px;color:#a8977d;font-family:Arial,sans-serif;font-size:8px;letter-spacing:.05em;text-transform:uppercase}",
-        ".homework-broadcast-link{display:block;color:#f1e7d5;text-decoration:none}",
-        ".homework-broadcast-link strong{display:block;font-size:19px;font-weight:400;line-height:1.15}",
-        ".homework-broadcast-link span{display:block;margin-top:2px;color:#c9bba5;font-family:Arial,sans-serif;font-size:9px}",
-        ".homework-broadcast-link em{display:inline-block;margin-top:8px;color:#e4c17c;font-family:Arial,sans-serif;font-size:8px;font-style:normal;letter-spacing:.06em;text-transform:uppercase}",
-        ".homework-broadcast-note{margin:8px 0 0;color:#c9bba5;font-size:12px;font-style:italic;line-height:1.4}",
-        ".homework-broadcast-close{width:100%;padding:11px 14px;border:1px solid #e4c17c;border-radius:6px;background:#e4c17c;color:#1c1711;font-family:Arial,sans-serif;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}",
-        ".homework-broadcast-close:hover{background:#f0d49a}",
-        "@media(max-width:520px){.homework-broadcast{padding:12px}.homework-broadcast-card{padding:20px}.homework-broadcast-card h2{font-size:28px}}"
+        ".homework-broadcast{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:20px;background:rgba(35,30,22,.42);backdrop-filter:blur(4px)}",
+        ".homework-broadcast-card{width:min(540px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:26px;border:1px solid rgba(35,32,25,.24);border-radius:2px;background:#fffdf8;color:#232019;box-shadow:0 30px 80px -34px rgba(35,26,18,.65);font-family:Georgia,'Times New Roman',serif}",
+        ".homework-broadcast-kicker{margin:0 0 9px;color:#82541f;font-family:'Segoe UI',Arial,sans-serif;font-size:8px;font-weight:650;letter-spacing:.16em;text-transform:uppercase}",
+        ".homework-broadcast-card h2{margin:0 0 9px;color:#232019;font-size:34px;font-weight:400;line-height:1;letter-spacing:-.035em}",
+        ".homework-broadcast-lede{margin:0 0 18px;color:#6b6256;font-size:14px;line-height:1.5}",
+        ".homework-broadcast-list{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:0}",
+        ".homework-broadcast-list li{padding:14px 0;border-top:1px solid rgba(35,32,25,.14)}",
+        ".homework-broadcast-section{margin:0 0 5px;color:#82541f;font-family:'Segoe UI',Arial,sans-serif;font-size:8px;letter-spacing:.1em;text-transform:uppercase}",
+        ".homework-broadcast-link{display:block;color:#232019;text-decoration:none}",
+        ".homework-broadcast-link strong{display:block;font-size:20px;font-weight:400;line-height:1.15}",
+        ".homework-broadcast-link span{display:block;margin-top:3px;color:#6b6256;font-family:'Segoe UI',Arial,sans-serif;font-size:9px}",
+        ".homework-broadcast-link em{display:inline-block;margin-top:8px;color:#82541f;font-family:'Segoe UI',Arial,sans-serif;font-size:8px;font-style:normal;letter-spacing:.08em;text-transform:uppercase}",
+        ".homework-broadcast-note{margin:8px 0 0;color:#6b6256;font-size:12px;font-style:italic;line-height:1.4}",
+        ".homework-broadcast-close{width:100%;padding:12px 14px;border:0;border-radius:0;background:#232019;color:#f3ede1;font-family:'Segoe UI',Arial,sans-serif;font-size:9px;font-weight:650;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}",
+        ".homework-broadcast-close:hover{background:#5b3a6e}",
+        "@media(max-width:520px){.homework-broadcast{padding:12px}.homework-broadcast-card{padding:21px 18px}.homework-broadcast-card h2{font-size:29px}}"
       ].join("");
       document.head.appendChild(style);
     }
@@ -52,9 +52,9 @@
     overlay.setAttribute("aria-modal", "true");
     overlay.setAttribute("aria-labelledby", "homework-broadcast-title");
     overlay.innerHTML = '<div class="homework-broadcast-card">' +
-      '<p class="homework-broadcast-kicker">Homework reading</p>' +
+      '<p class="homework-broadcast-kicker">Reading set for you</p>' +
       '<h2 id="homework-broadcast-title">Set for you.</h2>' +
-      '<p class="homework-broadcast-lede">This is the reading your steward has asked for. Open it here; your place and notes are waiting.</p>' +
+      '<p class="homework-broadcast-lede">This is the reading your club lead has asked for. Open it here; your place and notes are waiting.</p>' +
       '<ul class="homework-broadcast-list">' +
       items.map(function (item) {
         var due = dateLabel(item.due);
