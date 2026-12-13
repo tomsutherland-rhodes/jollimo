@@ -1,5 +1,7 @@
 # Jollimo data ontology
 
+> **Superseded as target:** see [`ONTOLOGY-V2.md`](ONTOLOGY-V2.md) for the proposed three-context model and migration. This document remains the **as-is** description.
+
 **Status:** as-is model · 2026-12-13  
 **Scope:** the public catalogue, book content, Atlas, reader state and classroom layer.  
 **Not:** a database DDL. The `door` schema lives in Supabase; this document describes the classes the code actually uses and the constraints it assumes.
