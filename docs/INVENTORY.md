@@ -124,6 +124,8 @@ largest unit record  robbery-under-arms / unit 1 / Complete text
 
 `robbery-under-arms` is one 210,779-word unit. That is far outside the reader's intended window and should be split.
 
+Phase 0 also froze the current identities. It found *The Great Gatsby* split 1 unit in the catalogue vs 9 chapters in the reader, 39 catalogue/book word-count deltas, and 10 historical runtime unit references with no current record. See [`PHASE0.md`](PHASE0.md).
+
 ## 8. What is missing
 
 - No single Work registry joining catalogue, content store, Atlas and pages.
