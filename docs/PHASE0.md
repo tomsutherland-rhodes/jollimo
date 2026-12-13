@@ -81,8 +81,8 @@ These are **pre-existing** mismatches discovered by the freeze. They were not fi
 
 | Exception | Detail | Phase 1 action |
 |---|---|---|
-| `gatsby` unit structure | catalogue has 1 unit “Complete text”; book has 9 chapters | Choose the canonical publication structure |
-| `gatsby` unit title | catalogue “Complete text” vs book “Chapter I” | Resolve with the structure |
+| `gatsby` unit structure | catalogue has 1 unit “Complete text”; book/search/pages already have 9 chapters | Promote the existing 9-chapter structure into the catalogue |
+| `gatsby` unit title | catalogue “Complete text” vs book “Chapter I” | Resolve with the same catalogue update |
 | Word-count deltas | 39 catalogue/book units differ slightly | Recompute from the publication text |
 | Runtime `campbell` | reading row refers to `collected-poems-roy-campbell::1::Collected Poems`; current unit 1 is “Dedication to Mary Campbell” | Tombstone/remap in Phase 3; do not silently map |
 | Runtime `discourse` | 9 note refs use `discourse::<uuid>::<uuid>`; no current book/catalogue record | Resolve retired-book identity in Phase 3 |
@@ -142,7 +142,7 @@ Phase 0 is reversible by deleting `migrations/phase0/` and the three scripts. No
 
 Before Phase 1:
 
-1. Decide the canonical `gatsby` publication structure.
+1. Update the `gatsby` catalogue record to the existing nine-chapter book/search/pages structure.
 2. Create a Publication for the 7 catalogue-only works that have no page; `araby` has a page but no book record.
 3. Give every `ap-*` Work `status=archive` and exclude it from public search/Atlas.
 4. Carry the 10 runtime exceptions into a tombstone/alias table.
