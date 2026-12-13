@@ -323,7 +323,15 @@
       // "preparing" loop: browser speech works now; cached audio can be used
       // on the next Listen press.
       if (response.status === 202 || payload.state === "preparing") {
-        startSpeech("bm_lewis is preparing. Using the browser voice.");
+        listen.retries = (listen.retries || 0) + 1;
+        if (listen.retries >= 8) {
+          startSpeech("bm_lewis is taking too long. Using the browser voice.");
+          return;
+        }
+        listenState.textContent = "Preparing bm_lewis for this chapter…";
+        listenButton.textContent = "Cancel";
+        clearRetry();
+        listen.retry = setTimeout(startAudio, 3000);
         return;
       }
       if (!Array.isArray(payload.paragraphs) || !payload.paragraphs.length) throw new Error("empty audio");
@@ -351,7 +359,7 @@
     const segments = browserSegments();
     if (!segments.length) return;
     clearRetry();
-    listen = { state: "preparing", segments, index: 0, current: null, mode: "none", audio: null, retry: null };
+    listen = { state: "preparing", segments, index: 0, current: null, mode: "none", audio: null, retry: null, retries: 0 };
     listenBar.hidden = false;
     listenState.textContent = "Preparing bm_lewis for this chapter…";
     listenButton.textContent = "Cancel";
