@@ -1,10 +1,11 @@
-/* Jollimo is dark-only. This keeps the document root dark and removes the old switch. */
+/* Paper is the default for the whole site. Lamp is the saved dark option; Atlas stays dark. */
 (function () {
   "use strict";
   var root = document.documentElement;
-  root.setAttribute("data-theme", "dark");
-  try { localStorage.removeItem("jollimo-theme"); } catch (error) { /* private mode */ }
-  document.querySelectorAll(".theme-toggle").forEach(function (button) { button.remove(); });
+  var saved = null;
+  try { saved = localStorage.getItem("jollimo-theme"); } catch (error) { /* private mode */ }
+  var theme = saved === "dark" || saved === "lamp" ? "dark" : "paper";
+  root.setAttribute("data-theme", theme);
 
   if (!document.querySelector("script[data-jollimo-homework]")) {
     var homework = document.createElement("script");
