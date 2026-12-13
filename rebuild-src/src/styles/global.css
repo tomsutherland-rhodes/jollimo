@@ -908,15 +908,7 @@ button, input, textarea { font: inherit; }
 }
 .reading-body.with-glosses { line-height: 2.02; }
 .reading-body .paragraph { margin: 0 0 1.15em; }
-.reading-body .paragraph:first-child::first-letter {
-  float: left;
-  margin: .08em .1em 0 0;
-  color: var(--brass);
-  font-family: var(--serif);
-  font-size: 4.05em;
-  font-weight: 400;
-  line-height: .72;
-}
+
 .reading-body .stanza { margin: 0 0 1.55em; }
 .reading-body .line { display: block; min-height: 1.25em; }
 .word { border-radius: 2px; }
