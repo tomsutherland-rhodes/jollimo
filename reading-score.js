@@ -70,7 +70,7 @@
       if (!match || !nav || document.querySelector(".reader-print")) return;
       var link = document.createElement("a");
       link.className = "reader-print";
-      link.href = "/print/" + match[1] + "/" + match[2] + "/";
+      link.href = "/print-edition?book=" + encodeURIComponent(match[1]) + "&unit=" + encodeURIComponent(match[2]);
       link.textContent = "Print / PDF";
       link.title = "Print this text as a formatted PDF";
       link.style.cssText = "color:var(--muted);font-size:10px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;white-space:nowrap";
