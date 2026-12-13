@@ -40,11 +40,11 @@
       .notif-list { list-style:none; margin:0; padding:0; }
       .notif-item { display:grid; grid-template-columns:6px minmax(0,1fr); gap:9px; padding:9px 14px 10px; border-top:1px solid rgba(35,32,25,.09) !important; color:#232019 !important; text-decoration:none; }
       .notif-item:hover { background:#f6f0e5; }
-      .notif-item.read { opacity:.58; }
+      .notif-item.read { opacity:1; }
       .notif-dot { width:5px; height:5px; margin-top:7px; border-radius:50%; background:#82541f; }
       .notif-item.read .notif-dot { background:transparent; }
       .notif-text { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; color:#232019 !important; font:13px/1.42 "Segoe UI",system-ui,sans-serif; }
-      .notif-item.read .notif-text { color:#6b6256; }
+      .notif-item.read .notif-text { color:#6b6256 !important; }
       .notif-meta { display:flex; gap:5px; margin:3px 0 0; color:#8f8373; font:9.5px/1.4 "Segoe UI",system-ui,sans-serif; }
       .notif-meta .notif-count-pill { color:#82541f; }
       .notif-empty { margin:0; padding:18px 14px 22px; color:#6b6256; font:14px/1.5 Georgia,serif; }
