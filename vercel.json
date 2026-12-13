@@ -252,6 +252,10 @@
   ],
   "rewrites": [
     {
+      "source": "/print/:path*",
+      "destination": "/api/print/:path*"
+    },
+    {
       "source": "/welcome",
       "destination": "/welcome/index.html"
     },
