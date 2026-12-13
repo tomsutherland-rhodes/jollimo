@@ -311,21 +311,19 @@
 
   const startAudio = async () => {
     if (listen.state !== "preparing") return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
     try {
       const response = await fetch(`/listen?book=${encodeURIComponent(data.book)}&chapter=${encodeURIComponent(data.chapter)}`, {
-        credentials: "same-origin", cache: "no-store", headers: { accept: "application/json" },
+        credentials: "same-origin", cache: "no-store", headers: { accept: "application/json" }, signal: controller.signal,
       });
       if (!response.ok && response.status !== 202) throw new Error("listen unavailable");
       const payload = await response.json();
+      // The worker queues on first request. Do not hold the reader in a
+      // "preparing" loop: browser speech works now; cached audio can be used
+      // on the next Listen press.
       if (response.status === 202 || payload.state === "preparing") {
-        listen.retries = (listen.retries || 0) + 1;
-        if (listen.retries >= 12) {
-          startSpeech("bm_lewis is still preparing. Using the browser voice.");
-          return;
-        }
-        listenState.textContent = `Preparing bm_lewis for this chapter…`;
-        listenButton.textContent = "Cancel";
-        listen.retry = setTimeout(startAudio, 6000);
+        startSpeech("bm_lewis is preparing. Using the browser voice.");
         return;
       }
       if (!Array.isArray(payload.paragraphs) || !payload.paragraphs.length) throw new Error("empty audio");
@@ -344,6 +342,8 @@
       playNextAudio();
     } catch {
       startSpeech("bm_lewis is unavailable. Using the browser voice.");
+    } finally {
+      clearTimeout(timer);
     }
   };
 
