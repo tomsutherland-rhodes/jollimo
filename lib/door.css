@@ -1713,3 +1713,11 @@ html[data-theme="dark"] .wrapped-quote { background: rgba(138,98,38,.1); }
 .map-switch a.is-on{background:#d8b46c;color:#1a1109}
 
 .home-current-author { margin: -6px 0 12px; color: var(--muted); font-family: var(--serif); font-size: 16px; line-height: 1.35; }
+
+/* Home sky: readable paper labels and an in-scene month stamp. */
+.wrapped-3d-label{max-width:220px;padding:4px 9px;background:rgba(247,238,223,.94);border:1px solid rgba(255,255,255,.18);color:#2a2118;font:12px/1.35 "Segoe UI",system-ui,sans-serif;letter-spacing:.01em;box-shadow:0 5px 18px rgba(0,0,0,.28)}
+.wrapped-3d-label:hover,.wrapped-3d-label.is-hover{background:#f3e3c8;color:#1f1710;border-color:rgba(242,213,155,.75)}
+.wrapped-3d-stage.wrapped-3d-compact .wrapped-3d-hud{display:block;position:absolute;left:20px;bottom:18px;z-index:3;padding:12px 14px;border-left:1px solid rgba(242,213,155,.42);background:linear-gradient(90deg,rgba(8,6,12,.72),transparent);pointer-events:none}
+.wrapped-3d-stage.wrapped-3d-compact .wrapped-3d-hud p{margin:0 0 5px;color:#bfae93;font:9px/1.2 "Segoe UI",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.wrapped-3d-stage.wrapped-3d-compact .wrapped-3d-hud strong{display:block;color:#f2e5d1;font:400 24px/1 Georgia,serif}
+.wrapped-3d-stage.wrapped-3d-compact .wrapped-3d-hud span{display:block;margin-top:6px;color:#bfae93;font:10px/1.3 "Segoe UI",system-ui,sans-serif}
