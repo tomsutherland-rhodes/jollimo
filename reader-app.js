@@ -525,6 +525,18 @@
         dot.setAttribute("cy", String(ey));
         dot.setAttribute("r", "3.2");
         svg.replaceChildren(path, dot);
+        const length = path.getTotalLength();
+        if (length) {
+          path.style.strokeDasharray = String(length);
+          path.style.strokeDashoffset = String(length);
+          path.style.animation = "none";
+          void path.getBoundingClientRect();
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            path.style.strokeDashoffset = "0";
+          } else {
+            path.style.animation = "anchor-draw .34s ease forwards";
+          }
+        }
         if (active) active.classList.remove("anchor-active");
         active = card;
         active.classList.add("anchor-active");
@@ -535,7 +547,8 @@
         if (!card) { clear(); return; }
         if (event.target.closest("button, a, input, textarea, select, summary")) return;
         if (card === active) { clear(); return; }
-        draw(card);
+        const target = card;
+        requestAnimationFrame(() => { if (target.isConnected) draw(target); });
       }, true);
       window.addEventListener("scroll", clear, true);
       window.addEventListener("resize", clear);
