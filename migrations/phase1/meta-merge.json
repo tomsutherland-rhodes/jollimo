@@ -1,0 +1,155 @@
+{
+  "authors": 152,
+  "author_meta": 152,
+  "added_authors": [
+    {
+      "author": "Aeschylus",
+      "box": "world",
+      "firstPublic": null
+    },
+    {
+      "author": "George Bernard Shaw",
+      "box": "great-britain",
+      "firstPublic": 1894
+    },
+    {
+      "author": "Countee Cullen",
+      "box": "north-america",
+      "firstPublic": 1925
+    },
+    {
+      "author": "Edmond Rostand",
+      "box": "world",
+      "firstPublic": 1897
+    },
+    {
+      "author": "Johann Wolfgang von Goethe",
+      "box": "world",
+      "firstPublic": 1808
+    },
+    {
+      "author": "Christina Rossetti",
+      "box": "great-britain",
+      "firstPublic": 1862
+    },
+    {
+      "author": "Euripides",
+      "box": "world",
+      "firstPublic": null
+    },
+    {
+      "author": "Thomas Malory",
+      "box": "great-britain",
+      "firstPublic": 1485
+    },
+    {
+      "author": "Aristophanes",
+      "box": "world",
+      "firstPublic": null
+    },
+    {
+      "author": "Jean Racine",
+      "box": "world",
+      "firstPublic": 1677
+    },
+    {
+      "author": "T. S. Eliot",
+      "box": "great-britain",
+      "firstPublic": 1917
+    },
+    {
+      "author": "H. D.",
+      "box": "north-america",
+      "firstPublic": 1916
+    },
+    {
+      "author": "Oliver Goldsmith",
+      "box": "great-britain",
+      "firstPublic": 1773
+    },
+    {
+      "author": "Edgar Lee Masters",
+      "box": "north-america",
+      "firstPublic": 1915
+    },
+    {
+      "author": "Moliere",
+      "box": "world",
+      "firstPublic": 1664
+    },
+    {
+      "author": "Virgil",
+      "box": "world",
+      "firstPublic": null
+    },
+    {
+      "author": "Stephen Crane",
+      "box": "north-america",
+      "firstPublic": 1895
+    },
+    {
+      "author": "Geoffrey Chaucer",
+      "box": "great-britain",
+      "firstPublic": 1400
+    },
+    {
+      "author": "Anton Chekhov",
+      "box": "world",
+      "firstPublic": 1904
+    },
+    {
+      "author": "Dante Alighieri",
+      "box": "world",
+      "firstPublic": 1320
+    },
+    {
+      "author": "John Webster",
+      "box": "great-britain",
+      "firstPublic": 1613
+    },
+    {
+      "author": "Alfred Lord Tennyson",
+      "box": "great-britain",
+      "firstPublic": 1842
+    },
+    {
+      "author": "Charles Baudelaire",
+      "box": "world",
+      "firstPublic": 1857
+    },
+    {
+      "author": "Homer",
+      "box": "world",
+      "firstPublic": null
+    },
+    {
+      "author": "Sophocles",
+      "box": "world",
+      "firstPublic": null
+    },
+    {
+      "author": "Richard Brinsley Sheridan",
+      "box": "great-britain",
+      "firstPublic": 1777
+    },
+    {
+      "author": "Thomas Kyd",
+      "box": "great-britain",
+      "firstPublic": 1587
+    },
+    {
+      "author": "William Congreve",
+      "box": "great-britain",
+      "firstPublic": 1700
+    },
+    {
+      "author": "Langston Hughes",
+      "box": "north-america",
+      "firstPublic": 1926
+    }
+  ],
+  "removed_authors": [],
+  "dates": 621,
+  "added_dates": 528,
+  "removed_dates": []
+}

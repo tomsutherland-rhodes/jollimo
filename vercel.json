@@ -20,23 +20,233 @@
       "permanent": false
     },
     {
+      "source": "/book/araby",
+      "destination": "/book/dubliners",
+      "permanent": true
+    },
+    {
+      "source": "/book/araby/",
+      "destination": "/book/dubliners/",
+      "permanent": true
+    },
+    {
+      "source": "/book/araby/:path*",
+      "destination": "/book/dubliners/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/book/prayer",
+      "destination": "/book/a-prayer",
+      "permanent": true
+    },
+    {
+      "source": "/book/prayer/",
+      "destination": "/book/a-prayer/",
+      "permanent": true
+    },
+    {
+      "source": "/book/prayer/:path*",
+      "destination": "/book/a-prayer/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/book/the-storm",
+      "destination": "/book/storm",
+      "permanent": true
+    },
+    {
+      "source": "/book/the-storm/",
+      "destination": "/book/storm/",
+      "permanent": true
+    },
+    {
+      "source": "/book/the-storm/:path*",
+      "destination": "/book/storm/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/book/a-book-2",
+      "destination": "/book/a-book",
+      "permanent": true
+    },
+    {
+      "source": "/book/a-book-2/",
+      "destination": "/book/a-book/",
+      "permanent": true
+    },
+    {
+      "source": "/book/a-book-2/:path*",
+      "destination": "/book/a-book/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/book/dawn-2",
+      "destination": "/book/dawn",
+      "permanent": true
+    },
+    {
+      "source": "/book/dawn-2/",
+      "destination": "/book/dawn/",
+      "permanent": true
+    },
+    {
+      "source": "/book/dawn-2/:path*",
+      "destination": "/book/dawn/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/book/dying-2",
+      "destination": "/book/dying",
+      "permanent": true
+    },
+    {
+      "source": "/book/dying-2/",
+      "destination": "/book/dying/",
+      "permanent": true
+    },
+    {
+      "source": "/book/dying-2/:path*",
+      "destination": "/book/dying/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/book/sunset-2",
+      "destination": "/book/sunset",
+      "permanent": true
+    },
+    {
+      "source": "/book/sunset-2/",
+      "destination": "/book/sunset/",
+      "permanent": true
+    },
+    {
+      "source": "/book/sunset-2/:path*",
+      "destination": "/book/sunset/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/book/the-wind-2",
+      "destination": "/book/the-wind",
+      "permanent": true
+    },
+    {
+      "source": "/book/the-wind-2/",
+      "destination": "/book/the-wind/",
+      "permanent": true
+    },
+    {
+      "source": "/book/the-wind-2/:path*",
+      "destination": "/book/the-wind/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/book/with-a-flower-2",
+      "destination": "/book/with-a-flower",
+      "permanent": true
+    },
+    {
+      "source": "/book/with-a-flower-2/",
+      "destination": "/book/with-a-flower/",
+      "permanent": true
+    },
+    {
+      "source": "/book/with-a-flower-2/:path*",
+      "destination": "/book/with-a-flower/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/book/with-flowers-2",
+      "destination": "/book/with-flowers",
+      "permanent": true
+    },
+    {
+      "source": "/book/with-flowers-2/",
+      "destination": "/book/with-flowers/",
+      "permanent": true
+    },
+    {
+      "source": "/book/with-flowers-2/:path*",
+      "destination": "/book/with-flowers/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/book/ap-the-importance-of-being-earnest",
+      "destination": "/book/importance-of-being-earnest",
+      "permanent": true
+    },
+    {
+      "source": "/book/ap-the-importance-of-being-earnest/",
+      "destination": "/book/importance-of-being-earnest/",
+      "permanent": true
+    },
+    {
+      "source": "/book/ap-the-importance-of-being-earnest/:path*",
+      "destination": "/book/importance-of-being-earnest/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/book/ap-the-playboy-of-the-western-world",
+      "destination": "/book/playboy-of-the-western-world",
+      "permanent": true
+    },
+    {
+      "source": "/book/ap-the-playboy-of-the-western-world/",
+      "destination": "/book/playboy-of-the-western-world/",
+      "permanent": true
+    },
+    {
+      "source": "/book/ap-the-playboy-of-the-western-world/:path*",
+      "destination": "/book/playboy-of-the-western-world/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/book/ap-gitanjali",
+      "destination": "/book/gitanjali",
+      "permanent": true
+    },
+    {
+      "source": "/book/ap-gitanjali/",
+      "destination": "/book/gitanjali/",
+      "permanent": true
+    },
+    {
+      "source": "/book/ap-gitanjali/:path*",
+      "destination": "/book/gitanjali/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/book/ap-harlem-shadows",
+      "destination": "/book/harlem-shadows",
+      "permanent": true
+    },
+    {
+      "source": "/book/ap-harlem-shadows/",
+      "destination": "/book/harlem-shadows/",
+      "permanent": true
+    },
+    {
+      "source": "/book/ap-harlem-shadows/:path*",
+      "destination": "/book/harlem-shadows/:path*",
+      "permanent": true
+    },
+    {
       "source": "/araby/",
-      "destination": "/book/araby/1/",
+      "destination": "/book/dubliners/1/",
       "permanent": true
     },
     {
       "source": "/araby",
-      "destination": "/book/araby/1/",
+      "destination": "/book/dubliners/1/",
       "permanent": true
     },
     {
       "source": "/araby/p:path*",
-      "destination": "/book/araby/1/",
+      "destination": "/book/dubliners/1/",
       "permanent": true
     },
     {
       "source": "/araby/:path*",
-      "destination": "/book/araby/1/",
+      "destination": "/book/dubliners/1/",
       "permanent": true
     },
     {

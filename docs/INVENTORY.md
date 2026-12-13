@@ -1,30 +1,33 @@
 # Jollimo inventory
 
-**Snapshot:** 2026-12-13 · source: `lib/catalogue.mjs`, `rebuild-src/src/data/books.json`, `search-index.json`, Atlas metadata, generated pages.
-
-This is an **as-is** inventory. Jollimo has one public catalogue, one larger content store, and several derived layers. They are not the same set.
+**Snapshot:** 2026-12-13, after Phase 1 consolidation.  
+**Rule:** one public catalogue. No duplicate title/author pairs.
 
 ## 1. Surface counts
 
 | Layer | Unit | Count |
 |---|---:|---:|
-| Public catalogue | works | **653** |
-| Public catalogue | authors | **123** |
-| Public catalogue | reading units | **1,771** |
-| Public catalogue | words | **5,694,474** |
-| Book content store | books | **726** |
-| Book content store | reading units | **5,178** |
-| Book content store | words | **9,438,356** |
-| Search index | indexed units | **1,771** |
-| Atlas | works | **653** |
-| Atlas | dated works | **93** |
-| Atlas | undated works | **560** |
-| Atlas | authors / systems | **123 / 6** |
-| Built pages | reader unit pages | **5,178** |
-| Built pages | book index directories | **727** |
-| Build report | total pages | **6,067** |
+| Public catalogue | works | **713** |
+| Public catalogue | authors | **151** |
+| Public catalogue | reading units | **5,048** |
+| Public catalogue | words | **9,362,985** |
+| Book store | books | **726** |
+| Book store | reading units | **5,178** |
+| Book store | words | **9,438,356** |
+| Search index | units | **5,048** |
+| Atlas | works | **713** |
+| Atlas | authors / systems | **151 / 6** |
+| Atlas | dated / undated | **621 / 92** |
+| Public page directories | books | **713** |
+| Archived duplicate books | not public | **13** |
 
-**Search is catalogue-complete:** 1,771 index rows = 1,771 catalogue units. The extra content in the book store is not in search.
+The book store has 13 more books than the catalogue because duplicate book records are explicitly archived:
+
+```text
+public books       713
+archive duplicates  13
+total books        726
+```
 
 ## 2. Collections
 
@@ -32,107 +35,82 @@ This is an **as-is** inventory. Jollimo has one public catalogue, one larger con
 |---|---:|---:|---:|
 | African public domain | 18 | 208 | 900,006 |
 | World Anglophone Open Texts | 42 | 381 | 2,140,465 |
-| Uncategorised legacy catalogue | 593 | 1,182 | 2,654,003 |
+| AP English Literature | 77 | 3,286 | 3,672,457 |
+| Uncategorised legacy catalogue | 576 | 1,173 | 2,650,057 |
 
-Only **60 of 653** catalogue works carry a `collection` field. Legacy works have no collection, no region and no rights label.
+The AP book store contains 81 records, but four are archived duplicates; the public AP collection is 77.
 
-## 3. Genres and regions
-
-Catalogue `genre` values:
+## 3. Integrity
 
 ```text
-poetry      568
-prose        76
-play          6
+duplicate public (title, author) pairs    0
+duplicate public slugs                    0
+catalogue works with no book              0
+book-store public works with no catalogue 0
+catalogue works with no page              0
+page directories with no catalogue work   0
+dead search links                         0
+archived duplicate book records          13
+retired URLs redirected                  21
+```
+
+The retired fragments and duplicates are mapped to canonical works. There is no second AP catalogue.
+
+## 4. Genres
+
+```text
+poetry      588
+prose        75
+play         47
 drama         3
 ```
 
-`poetry` is the catalogue default in several legacy paths; **568 poetry records is a schema artefact, not a reliable genre count**.
-
-World corpus region labels (42 books):
-
-```text
-India                8
-Caribbean            5
-Ireland              4
-Canada               4
-Mid-century          4
-Japan                3
-Scotland             2
-Wales                2
-Transnational        2
-China                2
-Arab world           2
-Australia            1
-New Zealand          1
-Philippines          1
-Korea                1
-```
-
-African corpus books have no `region`.
-
-## 4. Rights
-
-| State | Books |
-|---|---:|
-| Labelled | **60** |
-| Unlabelled | **666** |
-
-All 60 labelled books are the two new corpora. Rights are free text, not an enum. Three World Anglophone exceptions are labelled:
-
-- *A Child of Sorrow* — US PD, life+50 only.
-- *Animal Farm* — life+70, US copyright to 2041.
-- *Under Milk Wood* — life+70, US copyright to 2050.
+`poetry` is still the catalogue default in some legacy paths; treat it as a schema artefact, not an exact literary classification.
 
 ## 5. Dates
 
-The book store has years for 632 of 726 books (range **-750–1954**). The catalogue has **no year field at all**. The Atlas has sourced dates for only **93 of 653** works; the other **560** sit on the undated ring. A book year and a sourced Atlas date are not interchangeable.
-
-## 6. Integrity findings
-
 ```text
-catalogue works with no book record      8
-book-store books with no catalogue entry 81  (all ap-*)
-catalogue works with no page directory   7
-page directories with no book record     1  (araby)
-book records with no page directory      0
-dead search links                        7
+Atlas dated works     621
+Atlas undated works    92
+verified dates          93
+probable dates         528
 ```
 
-Catalogue-only slugs:
+Book years exist for most works, but catalogue Works still do not carry a year field. Atlas dates are the authority.
+
+## 6. Rights
 
 ```text
-araby
-hope
-poem-andrew-marvell-to-his-coy-mistress
-poem-emily-dickinson-because-i-could-not-stop-for-death
-poem-emily-dickinson-i-m-nobody-who-are-you
-poem-gerard-manley-hopkins-god-s-grandeur
-poem-percy-bysshe-shelley-ozymandias
-poem-thomas-hardy-the-darkling-thrush
+Book-store labels      141
+Book-store unlabelled  585
+Public catalogue labels 137
 ```
 
-The 81 store-only books are all `ap-*` records. They are reachable as pages but are not in the catalogue, search or Atlas. That may be deliberate archive material; it is not labelled as such.
+The 77 public AP works carry `Public domain in the US (AP corpus)`. Jurisdiction-specific terms have not been independently reviewed. The four archived AP duplicates also carry labels but are not public.
 
 ## 7. Unit shape
 
 ```text
 median unit          438 words
 largest unit         210,779 words
-largest unit record  robbery-under-arms / unit 1 / Complete text
+largest record       robbery-under-arms / unit 1 / Complete text
 ```
 
-`robbery-under-arms` is one 210,779-word unit. That is far outside the reader's intended window and should be split.
+`robbery-under-arms` is still one huge unit and needs splitting.
 
-Phase 0 also froze the current identities. It found *The Great Gatsby* split 1 unit in the catalogue vs 9 chapters in the reader, 39 catalogue/book word-count deltas, and 10 historical runtime unit references with no current record. See [`PHASE0.md`](PHASE0.md).
+## 8. What is still missing
 
-## 8. What is missing
+- No stable publication/unit IDs wired into the reader or notes; the Phase 0 sidecar is historical.
+- No normalized rights enum; rights remain free text.
+- No publication-level date/provenance entity.
+- No `collection`, `region`, `section`, `year` or `text_hash` on catalogue Works.
+- Ten historical runtime unit references with no current target.
+- AP page quality varies; some AP texts include source front matter.
+- No assignment or claim entity yet.
 
-- No single Work registry joining catalogue, content store, Atlas and pages.
-- No explicit `catalogue_status` for the 81 `ap-*` books.
-- No `collection`, `region`, `rights`, `section` or `text_hash` on legacy catalogue works.
-- No year on catalogue works; no shared date source with Atlas.
-- No formal rights enum or source/licence record.
-- No JSON Schema or database DDL for the reader-side tables; the account/reading/note model lives in code.
-- Seven catalogue works have no page even though search can return them.
-- One orphan page (`araby`) has no book record.
+## 9. Phase links
+
+- [Phase 1 record](PHASE1.md)
+- [Phase 0 freeze](PHASE0.md) — historical snapshot; its validator fails by design after Phase 1.
+- [Ontology v2 target](ONTOLOGY-V2.md)
+- [As-is ontology](ONTOLOGY.md)

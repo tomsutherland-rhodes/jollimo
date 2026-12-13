@@ -1,0 +1,112 @@
+{
+  "phase": 1,
+  "generated_at": "2026-12-13T10:38:07.243Z",
+  "before": {
+    "catalogue_works": 653,
+    "books": 726,
+    "ap_books": 81
+  },
+  "removed_catalogue_fragments": [
+    "araby",
+    "hope",
+    "poem-andrew-marvell-to-his-coy-mistress",
+    "poem-emily-dickinson-because-i-could-not-stop-for-death",
+    "poem-emily-dickinson-i-m-nobody-who-are-you",
+    "poem-gerard-manley-hopkins-god-s-grandeur",
+    "poem-percy-bysshe-shelley-ozymandias",
+    "poem-thomas-hardy-the-darkling-thrush"
+  ],
+  "removed_catalogue_duplicates": [
+    {
+      "removed": "prayer",
+      "canonical": "a-prayer",
+      "title": "Prayer",
+      "author": "Emily Dickinson"
+    },
+    {
+      "removed": "the-storm",
+      "canonical": "storm",
+      "title": "The Storm",
+      "author": "Emily Dickinson"
+    },
+    {
+      "removed": "a-book-2",
+      "canonical": "a-book",
+      "title": "A Book",
+      "author": "Emily Dickinson"
+    },
+    {
+      "removed": "dawn-2",
+      "canonical": "dawn",
+      "title": "Dawn",
+      "author": "Emily Dickinson"
+    },
+    {
+      "removed": "dying-2",
+      "canonical": "dying",
+      "title": "Dying",
+      "author": "Emily Dickinson"
+    },
+    {
+      "removed": "sunset-2",
+      "canonical": "sunset",
+      "title": "Sunset",
+      "author": "Emily Dickinson"
+    },
+    {
+      "removed": "the-wind-2",
+      "canonical": "the-wind",
+      "title": "The Wind",
+      "author": "Emily Dickinson"
+    },
+    {
+      "removed": "with-a-flower-2",
+      "canonical": "with-a-flower",
+      "title": "With a Flower",
+      "author": "Emily Dickinson"
+    },
+    {
+      "removed": "with-flowers-2",
+      "canonical": "with-flowers",
+      "title": "With Flowers",
+      "author": "Emily Dickinson"
+    }
+  ],
+  "ap_unique": 77,
+  "ap_duplicates": [
+    {
+      "ap": "ap-the-importance-of-being-earnest",
+      "canonical": "importance-of-being-earnest",
+      "title": "The Importance of Being Earnest",
+      "author": "Oscar Wilde"
+    },
+    {
+      "ap": "ap-the-playboy-of-the-western-world",
+      "canonical": "playboy-of-the-western-world",
+      "title": "The Playboy of the Western World",
+      "author": "J. M. Synge"
+    },
+    {
+      "ap": "ap-gitanjali",
+      "canonical": "gitanjali",
+      "title": "Gitanjali",
+      "author": "Rabindranath Tagore"
+    },
+    {
+      "ap": "ap-harlem-shadows",
+      "canonical": "harlem-shadows",
+      "title": "Harlem Shadows",
+      "author": "Claude McKay"
+    }
+  ],
+  "after": {
+    "catalogue_works": 713,
+    "catalogue_units": 5040,
+    "books": 726,
+    "public_books": 713,
+    "archived_duplicate_books": 13,
+    "redirects_needed": 21
+  },
+  "catalogue_hash": "5dcbbc8833dabbb6dceb154397a7f05d880213010c953d124c1f78123125e207",
+  "books_hash": "b1578cd20005438b27c4fc87da79d61bea717661e48882c5019e06b6c20d3f52"
+}

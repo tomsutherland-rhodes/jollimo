@@ -3,14 +3,14 @@ import assert from "node:assert/strict";
 import { summarizeWrapped, monthParts, shiftMonth } from "../lib/wrapped.mjs";
 
 const events = [
-  { at: "2026-01-02T02:00:00Z", unit: "araby::1::Araby", seconds: 600 },
-  { at: "2026-01-03T02:00:00Z", unit: "araby::1::Araby", seconds: 300 },
+  { at: "2026-01-02T02:00:00Z", unit: "hills-like-white-elephants::1::Hills Like White Elephants", seconds: 600 },
+  { at: "2026-01-03T02:00:00Z", unit: "hills-like-white-elephants::1::Hills Like White Elephants", seconds: 300 },
 ];
 const notes = [
-  { unit: "araby::1::Araby", tag: "Setting", quote: "North Richmond Street, being blind", body: "The street is a character in its own right." },
-  { unit: "araby::1::Araby", tag: "checkpoint:jollimo.checkpoint.araby.1.3", quote: "Summarise", body: "A boy waits." },
-  { unit: "araby::1::Araby", tag: "claim:s:setting", quote: "blind", body: "The street is blind." },
-  { unit: "araby::1::Araby", tag: "challenge:s:setting", quote: "blind", body: "Challenge." },
+  { unit: "hills-like-white-elephants::1::Hills Like White Elephants", tag: "Setting", quote: "North Richmond Street, being blind", body: "The street is a character in its own right." },
+  { unit: "hills-like-white-elephants::1::Hills Like White Elephants", tag: "checkpoint:jollimo.checkpoint.araby.1.3", quote: "Summarise", body: "A boy waits." },
+  { unit: "hills-like-white-elephants::1::Hills Like White Elephants", tag: "claim:s:setting", quote: "blind", body: "The street is blind." },
+  { unit: "hills-like-white-elephants::1::Hills Like White Elephants", tag: "challenge:s:setting", quote: "blind", body: "Challenge." },
 ];
 const definitions = [
   { word: "blind,", body: "without sight", language: "en" },
@@ -31,7 +31,7 @@ test("monthly wrapped totals, top book and day shape", () => {
   assert.equal(stats.claims, 1);
   assert.equal(stats.challenges, 1);
   assert.equal(stats.topLens, "Setting");
-  assert.equal(stats.topBook.slug, "araby");
+  assert.equal(stats.topBook.slug, "hills-like-white-elephants");
   assert.equal(stats.topBook.lens, "Setting");
   assert.equal(stats.topWord, "blind");
   assert.equal(stats.days.length, 31);
