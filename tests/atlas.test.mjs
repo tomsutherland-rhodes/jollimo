@@ -21,7 +21,7 @@ const requirement = { unit: work.unitKeys[0], leaf: 0, need: 100 };
 
 test("the Atlas has six open systems and every catalogue work", () => {
   assert.equal(BOXES.length, 6);
-  assert.equal(ATLAS_WORKS.length, 593);
+  assert.equal(ATLAS_WORKS.length, 611);
 });
 
 test("Oceana carries the certified ANZ pack", () => {
@@ -62,12 +62,12 @@ test("every author has one metadata record and no unlisted author falls into Wor
 
 test("dated works carry a source and confidence", () => {
   const dated = ATLAS_WORKS.filter((entry) => entry.year !== null);
-  assert.equal(dated.length, 33);
+  assert.equal(dated.length, 51);
   assert.ok(dated.every((entry) => WORK_DATES[entry.book]?.year === entry.year));
   assert.ok(dated.every((entry) => ["verified", "probable"].includes(WORK_DATES[entry.book]?.confidence)));
   assert.ok(dated.every((entry) => Array.isArray(WORK_DATES[entry.book]?.sources)));
   assert.ok(ATLAS_WORKS.filter((entry) => entry.year === null).every((entry) => entry.undated));
-  assert.equal(ATLAS_WORKS.filter((entry) => entry.dateConfidence === "verified").length, 33);
+  assert.equal(ATLAS_WORKS.filter((entry) => entry.dateConfidence === "verified").length, 51);
 });
 
 test("every author and work is present in the system data", () => {
