@@ -19,7 +19,7 @@ test("reader home leads with the current book, then the week, then next", () => 
   assert.match(html, /currently reading/i);
   assert.match(html, /The Prelude/);
   assert.ok(html.indexOf("currently reading") < html.indexOf("this week"));
-  assert.ok(html.indexOf("home-main") < html.indexOf("home-top"));
+  assert.ok(html.indexOf("home-main") < html.indexOf("home-notes"));
 });
 
 test("reader home gives a calm start when there is nothing yet", () => {
