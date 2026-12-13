@@ -2,33 +2,33 @@
   "snapshot": "2026-12-13",
   "phase": 1,
   "catalogue": {
-    "works": 713,
+    "works": 712,
     "authors": 151,
-    "units": 5048,
-    "words": 9362985
+    "units": 5030,
+    "words": 9328098
   },
   "book_store": {
-    "books": 726,
-    "units": 5178,
-    "words": 9438356,
-    "public_books": 713,
-    "archived_duplicate_books": 13
+    "books": 721,
+    "units": 5039,
+    "words": 9328524,
+    "public_books": 712,
+    "archived_duplicate_books": 9
   },
   "search": {
-    "units": 5048
+    "units": 5030
   },
   "atlas": {
-    "works": 713,
+    "works": 712,
     "authors": 151,
     "boxes": 6,
-    "dated": 621,
+    "dated": 620,
     "undated": 92,
     "verified_dates": 93,
-    "probable_dates": 528
+    "probable_dates": 527
   },
   "pages": {
-    "book_directories": 713,
-    "reader_units": 5048
+    "book_directories": 712,
+    "reader_units": 5030
   },
   "collections": {
     "African public domain": {
@@ -41,27 +41,22 @@
       "units": 381,
       "words": 2140465
     },
-    "Uncategorised legacy catalogue": {
-      "works": 576,
-      "units": 1173,
-      "words": 2650057
-    },
     "Uncategorised catalogue": {
-      "works": 653,
-      "units": 4459,
-      "words": 6322514
+      "works": 652,
+      "units": 4441,
+      "words": 6287627
     }
   },
   "genres": {
     "poetry": 588,
     "prose": 75,
-    "play": 47,
+    "play": 46,
     "drama": 3
   },
   "rights": {
-    "book_store_labelled": 141,
+    "book_store_labelled": 136,
     "book_store_unlabelled": 585,
-    "public_catalogue_labelled": 137
+    "public_catalogue_labelled": 136
   },
   "integrity": {
     "duplicate_title_author_pairs": 0,
@@ -70,8 +65,7 @@
     "catalogue_works_without_page": 0,
     "page_directories_without_work": 0,
     "dead_search_links": 0,
-    "archived_duplicate_books": 13,
-    "retired_urls_redirected": 21
+    "archived_duplicate_books": 9
   },
   "quality": {
     "largest_unit_words": 210779,

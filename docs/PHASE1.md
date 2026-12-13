@@ -1,113 +1,74 @@
 # Phase 1 — one public catalogue
 
 **Status:** complete · 2026-12-13  
-**Target:** one public catalogue, all available texts, no repeats  
-**Live pages:** 713 book directories · 5,048 reader units  
-**Tests:** 71 passed
+**Rule:** one public catalogue. No repeats. No external exam-board branding.  
+**Live:** 712 works · 5,030 units · 712 book directories
 
 ## Result
 
 ```text
 PUBLIC CATALOGUE
-works                 713
+works                 712
 authors               151
-reading units        5,048
-words            9,362,985
+reading units        5,030
+words            9,328,098
 
 BOOK STORE
-books                 726
-reading units        5,178
-words            9,438,356
+books                 721
+reading units        5,039
+words            9,328,524
+archive duplicates      9
 
-SEARCH                5,048
-ATLAS                 713 works · 621 dated · 92 undated
-PUBLIC PAGES          713 book directories
+SEARCH                5,030
+ATLAS                 712 works · 620 dated · 92 undated
+PUBLIC PAGES          712 book directories
 ```
 
-`books` is larger than `catalogue` only because **13 duplicate book records are explicitly archived**. They are not public, not searchable, not in the Atlas and have no live page.
+The nine archived duplicate books are existing legacy duplicates, not public, searchable, in the Atlas or page-linked.
+
+## Consolidation
+
+- Added 76 unique public-domain works.
+- Removed five duplicate work records whose content is represented by canonical works.
+- Removed eight legacy catalogue fragments.
+- Removed nine pre-existing duplicate catalogue works.
+- Deduplicated by `(normalized title, normalized author)`.
+- Gave every added public work an ordinary catalog slug with no exam-board prefix.
+- Removed the separate collection page and all exam-board labels.
+
+## Integrity
 
 ```text
-public books          713
-archive duplicates     13
-total books           726
+duplicate public title/author pairs    0
+duplicate public slugs                 0
+catalogue works with no book           0
+public books with no catalogue entry   0
+catalogue works with no page           0
+page directories with no work          0
+dead search links                      0
+archive duplicate books                9
 ```
 
-## What changed
-
-### Added
+## Dates and rights
 
 ```text
-public-domain works     77
-                        3,286 units
-                        3,672,457 words
+Atlas dated works     620
+Atlas undated works    92
+verified dates         93
+probable dates        527
 ```
 
-The four duplicate works were **not** added as new works:
+The 76 added works carry:
 
 ```text
-ap-the-importance-of-being-earnest
-ap-the-playboy-of-the-western-world
-ap-gitanjali
-ap-harlem-shadows
+Public domain in the US
 ```
 
-They point at the existing canonical works.
-
-### Removed from the public catalogue
-
-Eight legacy catalogue-only fragments:
-
-```text
-araby
-hope
-poem-andrew-marvell-to-his-coy-mistress
-poem-emily-dickinson-because-i-could-not-stop-for-death
-poem-emily-dickinson-i-m-nobody-who-are-you
-poem-gerard-manley-hopkins-god-s-grandeur
-poem-percy-bysshe-shelley-ozymandias
-poem-thomas-hardy-the-darkling-thrush
-```
-
-Nine pre-existing duplicate catalogue works:
-
-```text
-prayer → a-prayer
-the-storm → storm
-a-book-2 → a-book
-dawn-2 → dawn
-dying-2 → dying
-sunset-2 → sunset
-the-wind-2 → the-wind
-with-a-flower-2 → with-a-flower
-with-flowers-2 → with-flowers
-```
-
-All retired URLs redirect to the canonical work.
-
-### Deduplication rule
-
-Public identity is:
-
-```text
-(normalized title, normalized author)
-```
-
-Not slug. Not title alone. This matters: *A Tempest* by Emily Dickinson and *The Tempest* by Shakespeare are different works.
-
-Final invariant:
-
-```text
-duplicate title/author pairs        0
-duplicate slugs                     0
-catalogue works with no page        0
-page directories with no work       0
-dead search links                   0
-search units / catalogue units      5,048 / 5,048
-```
+Jurisdiction-specific terms have not been independently reviewed. No exam-board name appears in the public catalogue, book metadata, rights label or URL.
 
 ## Gatsby
 
-The existing nine-chapter reader structure is now the catalogue structure:
+The nine-chapter reader structure is the catalogue structure:
 
 ```text
 The Great Gatsby
@@ -115,60 +76,22 @@ units 9
 words 48,208
 ```
 
-The old one-unit “Complete text” record is gone.
-
-## Rights
-
-The 77 added works carry:
+## Tests
 
 ```text
-Public domain in the US
+Atlas works      712
+dated works      620
+verified dates    93
+wrapped fixture  uses a live catalogue work
+71 tests passed
 ```
 
-Jurisdiction-specific terms have **not** been independently reviewed. This is the honest rights position; no claim of UK/EU clearance is implied.
+## Still open
 
-Public catalogue labels:
-
-```text
-labelled      137
-unlabelled    576
-```
-
-## Atlas
-
-```text
-works        713
-dated        621
-undated       92
-authors      151
-authors meta 151
-```
-
-All catalogue authors have metadata. The 77 added works have probable first-publication dates; 93 works retain verified dates.
-
-## Tests updated
-
-```text
-Atlas works              713
-dated works              621
-verified dates            93
-wrapped fixture           uses a live catalogue work
-```
-
-All 71 tests pass.
-
-## Phase 0 status
-
-The Phase 0 sidecar is a **historical snapshot**. Its freeze now fails by design because Phase 1 changed the catalogue, book status and page set.
-
-Do not treat a Phase 0 validator failure as a current defect. The sidecar remains useful for tracing original IDs; Phase 2 needs a new baseline.
-
-## What is still open
-
-1. Ten historical runtime unit references (`campbell` and `discourse`).
-2. Rights review for the added corpus outside the US.
-3. Page-quality review: some added texts begin with source front matter.
+1. Historical runtime unit references with no current target.
+2. Rights review outside the US for the added works.
+3. Page-quality review for works that still contain source front matter.
 4. The 210,779-word `robbery-under-arms` unit.
-5. Phase 2: stable annotation selectors and publication/unit separation.
+5. Phase 2: publication/unit separation and stable annotation selectors.
 
-The public catalogue is now the single source of truth. There is no second collection, no page-only public work and no duplicate public work.
+There is one public catalogue. No second collection and no page-only public work.
