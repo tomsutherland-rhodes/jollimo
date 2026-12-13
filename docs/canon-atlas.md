@@ -1,6 +1,6 @@
 # The Canon Atlas
 
-**An exploratory model of six literary systems.**
+**An exploratory model of seven literary systems.**
 
 Status: live first slice · 10–11 December 2026  
 Superseded draft: [`canon-atlas-superseded.md`](./canon-atlas-superseded.md)
@@ -38,20 +38,21 @@ The reader explores freely. Their reading is light.
 
 ---
 
-## 3. The six systems
+## 3. The seven systems
 
 | Box | Working name | Authors | Works | State |
 |---|---|---:|---:|---|
-| Great Britain | The Great British Sol | 38 | 81 | visible |
-| North America | The North American Sol | 20 | 485 | visible |
-| Africana | The Africana Sol | 5 | 6 | visible |
-| Oceana | The Oceana Sol | 12 | 13 | visible |
-| Near East | The Near Eastern Sol | 0 | 0 | visible, empty |
-| World | The World Sol | 6 | 8 | visible |
+| Great Britain | The Great British Sol | 53 | 126 | visible |
+| North America | The North American Sol | 29 | 488 | visible |
+| Africana | The Africana Sol | 18 | 29 | visible |
+| Oceana | The Oceana Sol | 12 | 15 | visible |
+| Near East | The Near Eastern Sol | 10 | 10 | visible |
+| Far East | The Far Eastern Sol | 7 | 7 | visible |
+| World | The World Sol | 22 | 37 | visible |
 
-The empty systems are real systems with no works in the catalogue yet. They are open, not dormant.
+Near East covers the Levant, South Asia and the Indian Ocean. Far East covers China, Japan, Korea and the Philippines.
 
-Six stars. No locks.
+Seven stars. No locks.
 
 ---
 

@@ -192,13 +192,19 @@
       { radius: 285, angle: 1.45, tilt: -0.26, node: 1.65 },
       { radius: 370, angle: 3.15, tilt: 0.12, node: 2.95 },
       { radius: 255, angle: -0.85, tilt: -0.3, node: 1.15 },
+      { radius: 315, angle: -1.7, tilt: 0.22, node: 1.9 },
     ];
+    const easternOrbits = {
+      "near-east": { radius: 218, angle: 2.95, tilt: 0.18, node: 2.8 },
+      "far-east": { radius: 330, angle: -1.95, tilt: 0.2, node: 1.9 },
+    };
     const signatures = {
       "great-britain": { rings: 2, companion: false, corona: 1.25, tilt: 0.18 },
       "north-america": { rings: 1, companion: true, corona: 1.45, tilt: 1.15 },
       africana: { rings: 1, companion: false, corona: 1.15, tilt: 0.55, broad: true },
       oceana: { rings: 1, companion: false, corona: 1.05, tilt: 1.35 },
       "near-east": { rings: 0, companion: true, corona: 1.3, tilt: 0 },
+      "far-east": { rings: 1, companion: false, corona: 1.15, tilt: 0.85 },
       world: { rings: 0, companion: false, corona: 0.85, tilt: 0 },
     };
     data.boxes.forEach((box, index) => {
@@ -206,7 +212,7 @@
       const color = new THREE.Color(box.color);
       const signature = signatures[box.slug] || signatures.world;
       const starSize = 7 + Math.min(8, Math.sqrt(Number(box.works || 1)) * 0.75);
-      const orbit = orbits[index % orbits.length];
+      const orbit = easternOrbits[box.slug] || orbits[index % orbits.length];
       const orbitPlane = new THREE.Group();
       orbitPlane.rotation.order = "YXZ";
       orbitPlane.rotation.y = orbit.node;
