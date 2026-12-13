@@ -37,12 +37,12 @@ total books           726
 ### Added
 
 ```text
-AP English Literature   77 works
+public-domain works     77
                         3,286 units
                         3,672,457 words
 ```
 
-The four AP duplicates were **not** added as new works:
+The four duplicate works were **not** added as new works:
 
 ```text
 ap-the-importance-of-being-earnest
@@ -119,13 +119,13 @@ The old one-unit “Complete text” record is gone.
 
 ## Rights
 
-The 77 AP works carry:
+The 77 added works carry:
 
 ```text
-Public domain in the US (AP corpus)
+Public domain in the US
 ```
 
-The AP collection page states that jurisdiction-specific terms have **not been independently reviewed**. This is the honest rights position; no claim of UK/EU clearance is implied.
+Jurisdiction-specific terms have **not** been independently reviewed. This is the honest rights position; no claim of UK/EU clearance is implied.
 
 Public catalogue labels:
 
@@ -144,7 +144,7 @@ authors      151
 authors meta 151
 ```
 
-All catalogue authors have metadata. The 77 AP works have probable first-publication dates; 93 works retain verified dates.
+All catalogue authors have metadata. The 77 added works have probable first-publication dates; 93 works retain verified dates.
 
 ## Tests updated
 
@@ -166,9 +166,9 @@ Do not treat a Phase 0 validator failure as a current defect. The sidecar remain
 ## What is still open
 
 1. Ten historical runtime unit references (`campbell` and `discourse`).
-2. Rights review for the AP corpus outside the US.
-3. AP page-quality review: some AP texts begin with source front matter.
+2. Rights review for the added corpus outside the US.
+3. Page-quality review: some added texts begin with source front matter.
 4. The 210,779-word `robbery-under-arms` unit.
 5. Phase 2: stable annotation selectors and publication/unit separation.
 
-The public catalogue is now the single source of truth. There is no second AP catalogue, no page-only public work and no duplicate public work.
+The public catalogue is now the single source of truth. There is no second collection, no page-only public work and no duplicate public work.

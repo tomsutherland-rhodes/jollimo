@@ -35,10 +35,7 @@ total books        726
 |---|---:|---:|---:|
 | African public domain | 18 | 208 | 900,006 |
 | World Anglophone Open Texts | 42 | 381 | 2,140,465 |
-| AP English Literature | 77 | 3,286 | 3,672,457 |
-| Uncategorised legacy catalogue | 576 | 1,173 | 2,650,057 |
-
-The AP book store contains 81 records, but four are archived duplicates; the public AP collection is 77.
+| Uncategorised catalogue | 653 | 4,459 | 6,322,514 |
 
 ## 3. Integrity
 
@@ -54,7 +51,7 @@ archived duplicate book records          13
 retired URLs redirected                  21
 ```
 
-The retired fragments and duplicates are mapped to canonical works. There is no second AP catalogue.
+The retired fragments and duplicates are mapped to canonical works. There is no second collection.
 
 ## 4. Genres
 
@@ -86,7 +83,7 @@ Book-store unlabelled  585
 Public catalogue labels 137
 ```
 
-The 77 public AP works carry `Public domain in the US (AP corpus)`. Jurisdiction-specific terms have not been independently reviewed. The four archived AP duplicates also carry labels but are not public.
+The 77 added works carry `Public domain in the US`. Jurisdiction-specific terms have not been independently reviewed. The four archived duplicates also carry labels but are not public.
 
 ## 7. Unit shape
 
@@ -105,7 +102,7 @@ largest record       robbery-under-arms / unit 1 / Complete text
 - No publication-level date/provenance entity.
 - No `collection`, `region`, `section`, `year` or `text_hash` on catalogue Works.
 - Ten historical runtime unit references with no current target.
-- AP page quality varies; some AP texts include source front matter.
+- Page quality varies; some added texts include source front matter.
 - No assignment or claim entity yet.
 
 ## 9. Phase links

@@ -41,15 +41,15 @@
       "units": 381,
       "words": 2140465
     },
-    "AP English Literature": {
-      "works": 77,
-      "units": 3286,
-      "words": 3672457
-    },
     "Uncategorised legacy catalogue": {
       "works": 576,
       "units": 1173,
       "words": 2650057
+    },
+    "Uncategorised catalogue": {
+      "works": 653,
+      "units": 4459,
+      "words": 6322514
     }
   },
   "genres": {
@@ -80,6 +80,7 @@
     "catalogue_year_field": "absent",
     "catalogue_section_field": "absent",
     "rights_normalisation": "free text",
-    "historical_runtime_refs_unmapped": 10
+    "historical_runtime_refs_unmapped": 10,
+    "added_page_quality": "some source front matter"
   }
 }

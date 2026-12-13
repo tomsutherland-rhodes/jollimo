@@ -20,6 +20,21 @@
       "permanent": false
     },
     {
+      "source": "/ap-english/:path*",
+      "destination": "/shelf",
+      "permanent": true
+    },
+    {
+      "source": "/ap-english/",
+      "destination": "/shelf",
+      "permanent": true
+    },
+    {
+      "source": "/ap-english",
+      "destination": "/shelf",
+      "permanent": true
+    },
+    {
       "source": "/book/araby/:path*/",
       "destination": "/book/dubliners/:path*/",
       "permanent": true
