@@ -1,0 +1,135 @@
+{
+  "snapshot": "2026-12-13",
+  "surfaces": {
+    "public_catalogue": {
+      "works": 653,
+      "authors": 123,
+      "units": 1771,
+      "words": 5694474
+    },
+    "book_store": {
+      "books": 726,
+      "units": 5178,
+      "words": 9438356
+    },
+    "search_index": {
+      "units": 1771
+    },
+    "atlas": {
+      "works": 653,
+      "authors": 123,
+      "boxes": 6,
+      "dated_works": 93,
+      "undated_works": 560
+    },
+    "built_pages": {
+      "book_index_dirs": 727,
+      "reader_pages": 5178,
+      "total_pages_reported": 6067
+    }
+  },
+  "collections": {
+    "African public domain": {
+      "works": 18,
+      "units": 208,
+      "words": 900006
+    },
+    "World Anglophone Open Texts": {
+      "works": 42,
+      "units": 381,
+      "words": 2140465
+    },
+    "uncategorised catalogue (legacy)": {
+      "works": 593,
+      "units": 1182,
+      "words": 2654003
+    }
+  },
+  "genres": {
+    "prose": 76,
+    "poetry": 568,
+    "play": 6,
+    "drama": 3
+  },
+  "rights": {
+    "labelled_books": 60,
+    "unlabelled_books": 666,
+    "values": {
+      "null": 666,
+      "PD worldwide": 12,
+      "US PD (1919); SA PD (d. 1968); UK/EU PD from 2039": 1,
+      "US PD (1924); SA PD (d. 1968); UK/EU PD from 2039": 1,
+      "US PD (1925); SA PD (d. 1959); UK/EU PD from 2030": 1,
+      "US PD (1926); SA PD (d. 1920); UK/EU PD": 1,
+      "US PD (1926); SA PD (d. 1959); UK/EU PD from 2030": 1,
+      "US PD (1928); SA PD (d. 1956); UK/EU PD from 2027": 1,
+      "Public domain in the US and life+70": 39,
+      "Public domain in life+50 jurisdictions; US public domain": 1,
+      "Public domain life+70; US copyright retained": 2
+    }
+  },
+  "regions": {
+    "null": 684,
+    "Ireland": 4,
+    "Scotland": 2,
+    "Wales": 2,
+    "Transnational": 2,
+    "Canada": 4,
+    "Australia": 1,
+    "New Zealand": 1,
+    "Caribbean": 5,
+    "India": 8,
+    "Japan": 3,
+    "China": 2,
+    "Arab world": 2,
+    "Philippines": 1,
+    "Korea": 1,
+    "Mid-century": 4
+  },
+  "years": {
+    "min": -750,
+    "max": 1954,
+    "books_with_year": 632,
+    "catalogue_works_with_year_field": 0,
+    "atlas_dated_works": 93
+  },
+  "integrity": {
+    "catalogue_works_without_book": 8,
+    "book_store_books_without_catalogue": 81,
+    "catalogue_works_without_page_dir": 7,
+    "page_dirs_without_book_record": [
+      "araby"
+    ],
+    "book_records_without_page_dir": [],
+    "catalogue_only_slugs": [
+      "araby",
+      "hope",
+      "poem-andrew-marvell-to-his-coy-mistress",
+      "poem-emily-dickinson-because-i-could-not-stop-for-death",
+      "poem-emily-dickinson-i-m-nobody-who-are-you",
+      "poem-gerard-manley-hopkins-god-s-grandeur",
+      "poem-percy-bysshe-shelley-ozymandias",
+      "poem-thomas-hardy-the-darkling-thrush"
+    ],
+    "book_only_prefix": "ap-*",
+    "dead_search_links": 7,
+    "largest_unit_words": 210779,
+    "largest_unit": [
+      "robbery-under-arms",
+      1,
+      "Complete text"
+    ],
+    "median_unit_words": 438
+  },
+  "quality": {
+    "catalogue_section_field": "absent",
+    "catalogue_year_field": "absent",
+    "text_hash_field": "absent from books.json",
+    "rights_normalisation": "free-text; only the 60 corpus books labelled",
+    "collection_field": "book store only; absent from catalogue",
+    "atlas_dates": "93 of 653 works have WORK_DATES",
+    "orphan_page": [
+      "araby"
+    ]
+  }
+}
