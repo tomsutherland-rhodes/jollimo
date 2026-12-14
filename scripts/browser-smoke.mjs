@@ -64,6 +64,10 @@ try {
     check(await page.locator("#note-share-with-club").isChecked(), "share-with-club should default to checked");
     await page.locator("button[data-note-source=mine]").dispatchEvent("click");
     check((await page.locator(".note-source-switch [aria-selected=true]").innerText()).includes("MINE"), "Mine toggle did not activate");
+    check(await page.locator(".note-filter-bar [data-note-filter]").count() >= 2, "annotation filters missing");
+    await page.locator(".note-filter-bar [data-note-filter=unread]").dispatchEvent("click");
+    check((await page.locator(".note-filter-bar [data-note-filter=unread]").getAttribute("aria-pressed")) === "true", "unread filter did not activate");
+    await page.locator(".note-filter-bar .note-mark-read").dispatchEvent("click");
     await page.goto(`${base}/print-edition?book=indian-home-rule&unit=all`, { waitUntil: "domcontentloaded", timeout: 60000 });
     check(await page.locator(".print-button").count() === 1, "whole-book print button missing");
     check((await page.locator(".print-sheet .print-book").count()) > 0, "whole-book cover missing");
