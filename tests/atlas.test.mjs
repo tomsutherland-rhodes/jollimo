@@ -90,14 +90,19 @@ test("Caribbean writers sit in North America", () => {
   assert.ok(ATLAS_AUTHORS.filter((author) => author.box === "africana").every((author) => !names.includes(author.name)));
 });
 
+test("Irish writers sit in the United Kingdom", () => {
+  const names = ["James Joyce", "Oscar Wilde", "W. B. Yeats", "Jonathan Swift", "Bram Stoker"];
+  assert.ok(names.every((name) => authorBoxFor(name) === "great-britain"));
+});
+
 test("the old USA route still resolves to North America", () => {
   assert.equal(boxBySlug("usa")?.slug, "north-america");
   assert.equal(boxBySlug("north-america")?.short, "North America");
 });
 
-test("the old England route resolves to Great Britain", () => {
+test("the old England route resolves to the United Kingdom", () => {
   assert.equal(boxBySlug("england")?.slug, "great-britain");
-  assert.equal(boxBySlug("great-britain")?.short, "Great Britain");
+  assert.equal(boxBySlug("great-britain")?.short, "United Kingdom");
 });
 
 test("the old Africa route resolves to Africana", () => {
@@ -142,13 +147,14 @@ test("moon size remains length, not importance", () => {
   assert.equal(moonRadius(100000), 18);
 });
 
-test("the galaxy view shows six open systems and no gate", () => {
+test("the galaxy view shows seven open systems and no gate", () => {
   const html = atlasGalaxyView({ boxes: galaxyFor([], []) });
-  assert.match(html, /Great Britain/);
+  assert.match(html, /United Kingdom/);
   assert.match(html, /North America/);
   assert.match(html, /Africana/);
   assert.match(html, /Oceana/);
   assert.match(html, /Near East/);
+  assert.match(html, /Far East/);
   assert.match(html, /World/);
   assert.doesNotMatch(html, /gateway/i);
   assert.doesNotMatch(html, /clearance/i);
