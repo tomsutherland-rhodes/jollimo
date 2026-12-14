@@ -19,8 +19,8 @@ import { atlasGalaxyView, atlasSystemView } from "../lib/atlas-view.mjs";
 const work = ATLAS_WORKS.find((entry) => entry.book === "ozymandias");
 const requirement = { unit: work.unitKeys[0], leaf: 0, need: 100 };
 
-test("the Atlas has seven open systems and every catalogue work", () => {
-  assert.equal(BOXES.length, 7);
+test("the Atlas has ten open systems and every catalogue work", () => {
+  assert.equal(BOXES.length, 10);
   assert.equal(ATLAS_WORKS.length, 712);
 });
 
@@ -33,7 +33,7 @@ test("Oceana is Australia and New Zealand", () => {
 
 test("Near East and Far East are distinct open systems", () => {
   const systems = galaxyFor([], []);
-  assert.equal(systems.length, 7);
+  assert.equal(systems.length, 10);
   const near = systems.find((box) => box.slug === "near-east");
   const far = systems.find((box) => box.slug === "far-east");
   assert.equal(near.authors, 10);
@@ -63,7 +63,7 @@ test("read is a threshold, while brightness stays continuous", () => {
 test("every author has one metadata record and no unlisted author falls into World", () => {
   assert.equal(Object.keys(AUTHOR_META).length, ATLAS_AUTHORS.length);
   assert.ok(ATLAS_AUTHORS.every((author) => AUTHOR_META[author.name]?.box === author.box));
-  assert.equal(authorBoxFor("Anonymous"), "great-britain");
+  assert.equal(authorBoxFor("Anonymous"), "england");
   assert.throws(() => authorBoxFor("An Author Who Is Not In The Manifest"), /metadata missing/i);
 });
 
@@ -79,7 +79,7 @@ test("dated works carry a source and confidence", () => {
 
 test("every author and work is present in the system data", () => {
   const england = systemFor(BOXES[0], [], []);
-  assert.equal(england.works.length, ATLAS_AUTHORS.filter((author) => author.box === "great-britain").reduce((sum, author) => sum + author.works.length, 0));
+  assert.equal(england.works.length, ATLAS_AUTHORS.filter((author) => author.box === "england").reduce((sum, author) => sum + author.works.length, 0));
   assert.ok(england.works.every((entry) => entry.light === 0.16));
   assert.ok(england.authors.every((author) => author.works.length > 0));
 });
@@ -90,9 +90,9 @@ test("Caribbean writers sit in North America", () => {
   assert.ok(ATLAS_AUTHORS.filter((author) => author.box === "africana").every((author) => !names.includes(author.name)));
 });
 
-test("Irish writers sit in the United Kingdom", () => {
-  const names = ["James Joyce", "Oscar Wilde", "W. B. Yeats", "Jonathan Swift", "Bram Stoker"];
-  assert.ok(names.every((name) => authorBoxFor(name) === "great-britain"));
+test("Irish writers sit in Ireland", () => {
+  const names = ["James Joyce", "Oscar Wilde", "W. B. Yeats", "Jonathan Swift", "Bram Stoker", "George Bernard Shaw", "J. M. Synge"];
+  assert.ok(names.every((name) => authorBoxFor(name) === "ireland"));
 });
 
 test("the old USA route still resolves to North America", () => {
@@ -100,9 +100,10 @@ test("the old USA route still resolves to North America", () => {
   assert.equal(boxBySlug("north-america")?.short, "North America");
 });
 
-test("the old England route resolves to the United Kingdom", () => {
-  assert.equal(boxBySlug("england")?.slug, "great-britain");
-  assert.equal(boxBySlug("great-britain")?.short, "United Kingdom");
+test("the old England route resolves to England", () => {
+  assert.equal(boxBySlug("great-britain")?.slug, "england");
+  assert.equal(boxBySlug("uk")?.slug, "england");
+  assert.equal(boxBySlug("england")?.short, "England");
 });
 
 test("the old Africa route resolves to Africana", () => {
@@ -122,7 +123,7 @@ test("the old Australia and Australasia routes resolve to Oceana", () => {
 });
 
 test("author planets are ordered by different first-public years", () => {
-  const usa = systemFor(BOXES[1], [], []);
+  const usa = systemFor(boxBySlug("north-america"), [], []);
   const years = usa.authors.map((author) => author.earliest).filter(Boolean);
   assert.ok(years.length >= 10);
   assert.ok(new Set(years).size >= 8);
@@ -147,9 +148,12 @@ test("moon size remains length, not importance", () => {
   assert.equal(moonRadius(100000), 18);
 });
 
-test("the galaxy view shows seven open systems and no gate", () => {
+test("the galaxy view shows ten open systems and no gate", () => {
   const html = atlasGalaxyView({ boxes: galaxyFor([], []) });
-  assert.match(html, /United Kingdom/);
+  assert.match(html, /England/);
+  assert.match(html, /Ireland/);
+  assert.match(html, /Scotland/);
+  assert.match(html, /Wales/);
   assert.match(html, /North America/);
   assert.match(html, /Africana/);
   assert.match(html, /Oceana/);

@@ -1,6 +1,6 @@
 # The Canon Atlas
 
-**An exploratory model of seven literary systems.**
+**An exploratory model of ten literary systems.**
 
 Status: live first slice · 10–11 December 2026  
 Superseded draft: [`canon-atlas-superseded.md`](./canon-atlas-superseded.md)
@@ -38,21 +38,24 @@ The reader explores freely. Their reading is light.
 
 ---
 
-## 3. The seven systems
+## 3. The ten systems
 
 | Box | Working name | Authors | Works | State |
 |---|---|---:|---:|---|
-| United Kingdom | The United Kingdom Sol | 58 | 137 | visible |
+| England | The English Sol | 42 | 106 | visible |
+| Ireland | The Irish Sol | 9 | 20 | visible |
+| Scotland | The Scottish Sol | 4 | 8 | visible |
+| Wales | The Welsh Sol | 4 | 4 | visible |
 | North America | The North American Sol | 32 | 493 | visible |
 | Africana | The Africana Sol | 15 | 24 | visible |
 | Oceana | The Oceana Sol | 12 | 15 | visible |
 | Near East | The Near Eastern Sol | 10 | 10 | visible |
 | Far East | The Far Eastern Sol | 7 | 7 | visible |
-| World | The World Sol | 17 | 26 | visible |
+| World | The World Sol | 16 | 25 | visible |
 
-Near East covers the Arab world and India. Far East covers China, Japan, Korea and the Philippines. North America covers the United States, Canada and the Caribbean. Oceana covers Australia and New Zealand.
+Near East covers the Arab world and India. Far East covers China, Japan, Korea and the Philippines. North America covers the United States, Canada and the Caribbean. Oceana covers Australia and New Zealand. England, Ireland, Scotland and Wales are independent systems.
 
-Seven stars. No locks.
+Ten stars. No locks.
 
 ---
 
