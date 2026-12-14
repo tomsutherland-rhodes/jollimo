@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { readerContent, printView } from "../lib/print-view.mjs";
+import { readerContent, printView, printBookView } from "../lib/print-view.mjs";
 
 const page = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
@@ -30,4 +30,21 @@ test("print edition preserves poetry as stanzas and lines", () => {
   assert.match(html, /class="print-line"/);
   assert.match(html, /Roy Campbell/);
   assert.match(html, /Please keep this notice/);
+});
+
+test("whole-book print edition uses the book cover and page-breaks every part", () => {
+  const first = readerContent(page("book/mhudi/1/index.html"));
+  const second = readerContent(page("book/mhudi/2/index.html"));
+  const html = printBookView({
+    book: { title: "Mhudi", author: "Solomon T. Plaatje", slug: "mhudi" },
+    entries: [
+      { unit: { index: 1, title: first.title }, content: first, href: "/book/mhudi/1/" },
+      { unit: { index: 2, title: second.title }, content: second, href: "/book/mhudi/2/" },
+    ],
+    href: "/book/mhudi/",
+  });
+  assert.match(html, /<h1>Mhudi<\/h1>/);
+  assert.match(html, /print-book-unit/);
+  assert.match(html, /Print \/ Save as PDF/);
+  assert.equal((html.match(/<section class="print-body/g) || []).length, 2);
 });

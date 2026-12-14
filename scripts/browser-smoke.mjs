@@ -1,0 +1,76 @@
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const base = process.env.JOLLIMO_BASE || "https://jollimo.com";
+const code = process.env.JOLLIMO_SMOKE_CODE || "";
+const password = process.env.JOLLIMO_SMOKE_PASSWORD || "";
+const candidates = [
+  process.env.PLAYWRIGHT_PATH,
+  "playwright",
+  "C:/Users/south/Documents/40 Tooling/4 Websites/Jollimo/jollimo/node_modules/.pnpm/playwright@1.64.1/node_modules/playwright",
+].filter(Boolean);
+
+let playwright = null;
+for (const candidate of candidates) {
+  try {
+    playwright = require(candidate);
+    break;
+  } catch {}
+}
+if (!playwright) {
+  console.log("browser smoke skipped: Playwright is not available");
+  process.exit(0);
+}
+
+const browser = await playwright.chromium.launch({
+  executablePath: process.env.CHROME_PATH || "C:/Users/south/AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe",
+});
+const context = await browser.newContext();
+const page = await context.newPage();
+const failures = [];
+const check = (condition, message) => {
+  if (!condition) failures.push(message);
+};
+
+try {
+  await page.goto(`${base}/book/indian-home-rule/1/`, { waitUntil: "domcontentloaded", timeout: 60000 });
+  await page.waitForSelector(".reading-body .word", { timeout: 20000 });
+  check((await page.locator(".reading-body .word").count()) > 100, "windowed reader did not hydrate words");
+  await page.waitForSelector(".note-source-switch", { timeout: 20000 });
+  check(await page.locator(".note-source-switch button").count() === 2, "Mine/Club switch missing");
+  const printLink = page.locator(".reader-top-nav .reader-print-link");
+  check(await printLink.count() === 1, "reader print link missing");
+  check((await printLink.getAttribute("href"))?.startsWith("/print-edition?book="), "reader print link has the wrong target");
+
+  const printResponse = await page.goto(`${base}/print-edition?book=indian-home-rule&unit=1`, { waitUntil: "domcontentloaded", timeout: 60000 });
+  check([200, 303].includes(printResponse?.status()), "print edition route failed");
+
+  if (code && password) {
+    await page.goto(`${base}/login`, { waitUntil: "domcontentloaded", timeout: 60000 });
+    const cells = page.locator(".login-code-row input");
+    for (let i = 0; i < 6; i += 1) await cells.nth(i).fill(code[i]);
+    await page.locator('input[name="password"]').fill(password);
+    await page.evaluate(() => document.querySelector('form[action="/login"]').requestSubmit());
+    await page.waitForTimeout(1500);
+    await page.goto(`${base}/book/indian-home-rule/1/`, { waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.waitForSelector("#note-share-with-club", { timeout: 20000 });
+    check(await page.locator("#note-share-with-club").isChecked(), "share-with-club should default to checked");
+    await page.locator("button[data-note-source=mine]").dispatchEvent("click");
+    check((await page.locator(".note-source-switch [aria-selected=true]").innerText()).includes("MINE"), "Mine toggle did not activate");
+    await page.goto(`${base}/print-edition?book=indian-home-rule&unit=all`, { waitUntil: "domcontentloaded", timeout: 60000 });
+    check(await page.locator(".print-button").count() === 1, "whole-book print button missing");
+    check((await page.locator(".print-sheet .print-book").count()) > 0, "whole-book cover missing");
+  } else {
+    console.log("signed-in smoke checks skipped: set JOLLIMO_SMOKE_CODE and JOLLIMO_SMOKE_PASSWORD");
+  }
+} catch (error) {
+  failures.push(error.message);
+} finally {
+  await browser.close();
+}
+
+if (failures.length) {
+  for (const failure of failures) console.error("FAIL " + failure);
+  process.exit(1);
+}
+console.log("browser smoke passed");

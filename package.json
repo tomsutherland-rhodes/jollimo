@@ -17,7 +17,8 @@
     "test:a11y": "node --test tests/accessibility.test.mjs",
     "audit:release": "node scripts/audit-release.mjs",
     "check:live": "node scripts/check-live.mjs",
-    "deploy": "node scripts/deploy.mjs"
+    "deploy": "node scripts/deploy.mjs",
+    "smoke:ui": "node scripts/browser-smoke.mjs"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",
