@@ -456,14 +456,6 @@
       "destination": "/api/health"
     },
     {
-      "source": "/print/:book/:unit",
-      "destination": "/api/print/:book/:unit"
-    },
-    {
-      "source": "/print/:book/:unit/",
-      "destination": "/api/print/:book/:unit/"
-    },
-    {
       "source": "/print-edition",
       "destination": "/api/print-edition"
     },

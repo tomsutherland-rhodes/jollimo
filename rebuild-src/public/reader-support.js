@@ -14,7 +14,7 @@
      Print / Save as PDF button; this is the reader's entry point. */
   if (topNav && data.book && data.chapter) {
     const printLink = document.createElement("a");
-    printLink.href = `/print/${encodeURIComponent(data.book)}/${encodeURIComponent(data.chapter)}/`;
+    printLink.href = `/print-edition?book=${encodeURIComponent(data.book)}&unit=${encodeURIComponent(data.chapter)}`;
     printLink.textContent = "Print";
     printLink.className = "reader-print-link";
     printLink.setAttribute("aria-label", "Print or save this chapter as a PDF");
