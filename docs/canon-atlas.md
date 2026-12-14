@@ -45,10 +45,10 @@ The reader explores freely. Their reading is light.
 | Great Britain | The Great British Sol | 53 | 126 | visible |
 | North America | The North American Sol | 29 | 488 | visible |
 | Africana | The Africana Sol | 18 | 29 | visible |
-| Oceana | The Oceana Sol | 12 | 15 | visible |
+| Oceana | The Oceana Sol | 9 | 10 | visible |
 | Near East | The Near Eastern Sol | 2 | 2 | visible |
 | Far East | The Far Eastern Sol | 15 | 15 | visible |
-| World | The World Sol | 22 | 37 | visible |
+| World | The World Sol | 25 | 42 | visible |
 
 Near East covers the Arab world. Far East covers South and East Asia, and the Philippines.
 

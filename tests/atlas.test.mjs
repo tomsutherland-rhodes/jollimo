@@ -24,10 +24,11 @@ test("the Atlas has seven open systems and every catalogue work", () => {
   assert.equal(ATLAS_WORKS.length, 712);
 });
 
-test("Oceana carries the certified ANZ pack", () => {
+test("Oceana is Australia", () => {
   const oceana = systemFor(boxBySlug("oceana"), [], []);
-  assert.equal(oceana.authors.length, 12);
-  assert.equal(oceana.works.length, 15);
+  assert.equal(oceana.scope, "Australia");
+  assert.equal(oceana.authors.length, 9);
+  assert.equal(oceana.works.length, 10);
 });
 
 test("Near East and Far East are distinct open systems", () => {
