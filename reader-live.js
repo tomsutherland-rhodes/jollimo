@@ -24,7 +24,10 @@
     .note-source-empty{margin:10px 0 18px;color:var(--muted);font:15px/1.5 var(--serif,Georgia,serif)}
     .note-source-list[hidden]{display:none}
     .note-card[data-source="mine"]{border-left-color:var(--plum)}
-    .note-card .note-comment-count{margin:5px 0 0;color:var(--muted);font:11px/1.4 var(--sans,ui-sans-serif)}
+    .note-card .note-comments{margin:8px 0 0;padding:7px 0 0;border-top:1px solid var(--rule)}
+    .note-card .note-comment{margin:0 0 5px;color:var(--muted);font:12px/1.45 var(--serif,Georgia,serif)}
+    .note-card .note-comment:last-child{margin-bottom:0}
+    .note-card .note-comment strong{color:var(--ink);font-family:var(--sans,ui-sans-serif);font-size:10px;font-weight:650}
   `;
   panel.prepend(style);
 
@@ -58,10 +61,17 @@
     if (note.quote) card.append(quote);
     card.append(body, meta);
     if (mine && note.comments?.length) {
-      const commentCount = document.createElement("p");
-      commentCount.className = "note-comment-count";
-      commentCount.textContent = note.comments.length + " teacher " + (note.comments.length === 1 ? "comment" : "comments");
-      card.append(commentCount);
+      const comments = document.createElement("div");
+      comments.className = "note-comments";
+      for (const comment of note.comments) {
+        const line = document.createElement("p");
+        line.className = "note-comment";
+        const who = document.createElement("strong");
+        who.textContent = comment.by || "your steward";
+        line.append(who, document.createTextNode(" · " + (comment.body || "")));
+        comments.append(line);
+      }
+      card.append(comments);
     }
     return card;
   };

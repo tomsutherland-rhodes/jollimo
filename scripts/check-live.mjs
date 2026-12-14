@@ -1,7 +1,7 @@
 const base = process.env.JOLLIMO_BASE || "https://jollimo.com";
 
 const checks = [
-  ["/health", "/health"],
+  ["/health?deep=1", "/health deep"],
   ["/atlas", "/atlas"],
   ["/login", "/login"],
   ["/shelf", "/shelf"],
@@ -18,7 +18,7 @@ for (const [path, label] of checks) {
   try {
     const response = await fetch(base + path, { redirect: "follow", signal: AbortSignal.timeout(25000) });
     const body = await response.text();
-    results.push({ label, path, status: response.status, ms: Date.now() - started, health: path === "/health" ? body.slice(0, 160) : undefined });
+    results.push({ label, path, status: response.status, ms: Date.now() - started, health: path.startsWith("/health") ? body.slice(0, 160) : undefined });
   } catch (error) {
     results.push({ label, path, status: 0, ms: Date.now() - started, error: error.name });
   }

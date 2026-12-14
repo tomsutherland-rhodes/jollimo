@@ -666,6 +666,19 @@
     const popForm = document.getElementById("composer-pop-form");
     const popAnchor = pop?.querySelector("[data-pop-anchor]");
     const popStatus = pop?.querySelector("[data-pop-status]");
+    const shareStyle = document.createElement("style");
+    shareStyle.textContent = `.share-with-club{display:flex;align-items:center;gap:7px;margin:9px 0 0;color:var(--muted);font:11px/1.4 ui-sans-serif;cursor:pointer}.share-with-club input{accent-color:var(--plum);margin:0}.share-with-club strong{font-weight:600;color:var(--ink)}`;
+    document.head.append(shareStyle);
+    const addShareChoice = (targetForm, id) => {
+      if (!targetForm || targetForm.querySelector("#" + id)) return targetForm?.querySelector("#" + id) || null;
+      const label = document.createElement("label");
+      label.className = "share-with-club";
+      label.htmlFor = id;
+      label.innerHTML = `<input type="checkbox" id="${id}" checked> <span><strong>Share with club</strong> · uncheck to keep this annotation private</span>`;
+      targetForm.append(label);
+      return label.querySelector("input");
+    };
+    const popShare = popForm ? addShareChoice(popForm, "pop-share-with-club") : null;
     if (pop) {
       pop.addEventListener("click", (event) => { if (event.target === pop) pop.close(); });
       pop.querySelectorAll("[data-pop-close]").forEach((button) => button.addEventListener("click", () => pop.close()));
@@ -690,7 +703,7 @@
             quote: pop.dataset.quote || "",
             body,
             tag: lens || "observation",
-            shared: "yes",
+            shared: popShare?.checked ? "yes" : "no",
             pasted: "0",
           });
           const response = await fetch("/note", { method: "POST", body: payload, credentials: "same-origin" });
@@ -1064,6 +1077,7 @@
     }
 
     if (form) {
+      const noteShare = addShareChoice(form, "note-share-with-club");
       if ((document.body.classList.contains("preview") || document.body.classList.contains("app-live"))) {
         // One handler for the whole text. It finds the word that was clicked, even where the text is still plain.
         const onWordClick = async (word) => {
@@ -1153,7 +1167,7 @@
               quote: form.dataset.quote || "",
               body,
               tag: lens || "observation",
-              shared: "yes",
+              shared: noteShare?.checked ? "yes" : "no",
               pasted: "0",
             });
             const response = await fetch("/note", { method: "POST", body: payload, credentials: "same-origin" });
