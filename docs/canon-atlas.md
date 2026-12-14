@@ -46,11 +46,11 @@ The reader explores freely. Their reading is light.
 | North America | The North American Sol | 32 | 493 | visible |
 | Africana | The Africana Sol | 15 | 24 | visible |
 | Oceana | The Oceana Sol | 9 | 10 | visible |
-| Near East | The Near Eastern Sol | 2 | 2 | visible |
-| Far East | The Far Eastern Sol | 15 | 15 | visible |
+| Near East | The Near Eastern Sol | 10 | 10 | visible |
+| Far East | The Far Eastern Sol | 7 | 7 | visible |
 | World | The World Sol | 25 | 42 | visible |
 
-Near East covers the Arab world. Far East covers South and East Asia, and the Philippines. North America covers the United States, Canada and the Caribbean.
+Near East covers the Arab world and India. Far East covers China, Japan, Korea and the Philippines. North America covers the United States, Canada and the Caribbean.
 
 Seven stars. No locks.
 
