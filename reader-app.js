@@ -31,6 +31,472 @@
         }
       }
     }
+
+    // ---------------------------------------------------------------------------------------------
+    // WORD REGISTRY
+    // Every word in a unit carries one index (data-i), fixed when the page is built. A short unit ships with all
+    // its words spanned. A long unit ships as plain text, and the browser spans its words only where the reader is
+    // looking: lines and paragraphs near the viewport are spanned, and those far away go back to plain text.
+    // Notes, glosses, marks and selections address a word by index, so none of them depends on which spans exist.
+    const WordRegistry = (() => {
+      const body = document.querySelector(".reading-body[data-word-mode]");
+      if (!body) return null;
+      const windowed = body.dataset.wordMode === "window";
+      const byElement = new Map();
+      const units = [];
+      const lookup = [];
+      let total = 0;
+      for (const element of body.querySelectorAll("[data-w-start]")) {
+        const unit = { el: element, start: Number(element.dataset.wStart) || 0, count: Number(element.dataset.wCount) || 0, text: element.textContent, spans: null, hydrated: !windowed, bounds: null };
+        units.push(unit);
+        byElement.set(element, unit);
+        total = Math.max(total, unit.start + unit.count);
+        if (!unit.count) continue;
+        lookup.push(unit);
+        if (!windowed) {
+          unit.spans = new Array(unit.count);
+          for (const span of element.querySelectorAll(".word")) unit.spans[Number(span.dataset.i) - unit.start] = span;
+        }
+      }
+
+      // What has been said about a word: classes, a title, and a child element (a gloss). It is kept by word index,
+      // so it is put back on the word whenever its line or paragraph is spanned again.
+      const decorated = new Map();
+      const listeners = [];
+      const live = new Set();
+      let baseClass = "";
+      let notice = 0;
+      const state = (index) => {
+        let record = decorated.get(index);
+        if (!record) decorated.set(index, (record = { classes: new Set(), title: "", attach: null }));
+        return record;
+      };
+      if (windowed) {
+        // A word the page itself marked is part of the page's state, and survives being spanned again.
+        for (const unit of lookup) {
+          for (const span of unit.el.querySelectorAll(".word")) {
+            const record = state(Number(span.dataset.i));
+            for (const name of span.classList) if (name !== "word") record.classes.add(name);
+          }
+        }
+      }
+      const changed = () => {
+        if (notice) return;
+        notice = window.setTimeout(() => { notice = 0; for (const listener of listeners) listener(); }, 0);
+      };
+      const paint = (unit) => {
+        const last = unit.start + unit.count;
+        for (const [index, record] of decorated) {
+          if (index < unit.start || index >= last) continue;
+          const span = unit.spans[index - unit.start];
+          if (!span) continue;
+          for (const name of record.classes) span.classList.add(name);
+          if (record.title) span.title = record.title;
+          if (record.attach) record.attach(span);
+        }
+      };
+      // Text wraps a hair differently when every word is its own span than when it is one run of text, and in a few
+      // paragraphs that is one line. When that happens above the viewport, everything the reader is looking at would
+      // jump by a line. So after a batch of changes the scroll is moved by exactly what the paragraphs above the
+      // viewport grew or shrank, measured from each one's own height before and after.
+      let above = [];
+      let holdPending = false;
+      const holdView = () => {
+        holdPending = false;
+        const changed = above;
+        above = [];
+        let moved = 0;
+        for (const item of changed) moved += item.el.getBoundingClientRect().height - item.height;
+        if (moved) window.scrollBy({ top: moved, left: 0, behavior: "instant" });
+      };
+      const noteChange = (unit, rect) => {
+        if (rect.bottom <= 0 && !above.some((item) => item.el === unit.el)) above.push({ el: unit.el, height: rect.height });
+        if (!holdPending) { holdPending = true; Promise.resolve().then(holdView); }
+      };
+      // `rect` is the paragraph's position just before it is changed, when the caller has it already (the observer
+      // does); otherwise it is read here.
+      const hydrate = (unit, rect) => {
+        if (unit.hydrated) return;
+        const fragment = document.createDocumentFragment();
+        const spans = new Array(unit.count);
+        let index = unit.start;
+        for (const part of unit.text.split(/(\s+)/)) {
+          if (!part) continue;
+          if (/^\s+$/.test(part)) { fragment.append(document.createTextNode(part)); continue; }
+          const span = document.createElement("span");
+          span.className = baseClass ? "word " + baseClass : "word";
+          span.dataset.i = String(index);
+          span.textContent = part;
+          spans[index - unit.start] = span;
+          index += 1;
+          fragment.append(span);
+        }
+        noteChange(unit, rect || unit.el.getBoundingClientRect());
+        unit.el.replaceChildren(fragment);
+        unit.spans = spans;
+        unit.hydrated = true;
+        live.add(unit);
+        paint(unit);
+        changed();
+      };
+      const dehydrate = (unit, rect) => {
+        if (!unit.hydrated || !windowed) return;
+        noteChange(unit, rect || unit.el.getBoundingClientRect());
+        unit.el.replaceChildren(document.createTextNode(unit.text));
+        unit.spans = null;
+        unit.hydrated = false;
+        live.delete(unit);
+        changed();
+      };
+
+      // Where each word starts and ends inside its unit's text. Words are the runs between whitespace, exactly as
+      // the page was numbered.
+      const bounds = (unit) => {
+        if (unit.bounds) return unit.bounds;
+        const starts = [];
+        const ends = [];
+        let inside = false;
+        for (let at = 0; at < unit.text.length; at += 1) {
+          const space = /\s/.test(unit.text.charAt(at));
+          if (!space && !inside) { starts.push(at); inside = true; }
+          else if (space && inside) { ends.push(at); inside = false; }
+        }
+        if (inside) ends.push(unit.text.length);
+        unit.bounds = { starts, ends };
+        return unit.bounds;
+      };
+      const firstEndingAfter = (unit, at) => {
+        const { ends } = bounds(unit);
+        let low = 0; let high = ends.length - 1; let found = -1;
+        while (low <= high) {
+          const middle = (low + high) >> 1;
+          if (ends[middle] > at) { found = middle; high = middle - 1; } else low = middle + 1;
+        }
+        return found;
+      };
+      const lastStartingBefore = (unit, at, atItsStart = false) => {
+        const { starts } = bounds(unit);
+        let low = 0; let high = starts.length - 1; let found = -1;
+        while (low <= high) {
+          const middle = (low + high) >> 1;
+          if (starts[middle] < at || (atItsStart && starts[middle] === at)) { found = middle; low = middle + 1; } else high = middle - 1;
+        }
+        return found;
+      };
+      const unitAt = (index) => {
+        let low = 0; let high = lookup.length - 1;
+        while (low <= high) {
+          const middle = (low + high) >> 1;
+          const unit = lookup[middle];
+          if (index < unit.start) high = middle - 1;
+          else if (index >= unit.start + unit.count) low = middle + 1;
+          else return unit;
+        }
+        return null;
+      };
+      const neighbour = (unit, step) => lookup[lookup.indexOf(unit) + step] || null;
+
+      // A word's text, taken from the unit's own text, so it reads the same whether or not it is spanned.
+      const tokenText = (index) => {
+        const unit = unitAt(index);
+        if (!unit) return "";
+        const { starts, ends } = bounds(unit);
+        return unit.text.slice(starts[index - unit.start], ends[index - unit.start]);
+      };
+      // The first word in the unit at which `test` holds, or -1.
+      const firstIndexWhere = (test) => {
+        for (const unit of lookup) {
+          const tokens = unit.text.split(/\s+/).filter(Boolean);
+          for (let k = 0; k < tokens.length; k += 1) if (test(tokens[k])) return unit.start + k;
+        }
+        return -1;
+      };
+      // For each key, the first word whose key matches. One pass over the text.
+      const firstIndexByKeys = (keys, keyOf) => {
+        const wanted = new Set(keys);
+        const found = new Map();
+        for (const unit of lookup) {
+          const tokens = unit.text.split(/\s+/).filter(Boolean);
+          for (let k = 0; k < tokens.length; k += 1) {
+            const key = keyOf(tokens[k]);
+            if (!wanted.has(key) || found.has(key)) continue;
+            found.set(key, unit.start + k);
+            if (found.size === wanted.size) return found;
+          }
+        }
+        return found;
+      };
+
+      // The character position of a range boundary inside a unit's text. Text that decoration added (a gloss set
+      // under a word) is not part of the unit's text and is skipped, so positions hold when a gloss appears.
+      const isOwnText = (node, unit) => {
+        const parent = node.parentElement;
+        return parent === unit.el || (Boolean(parent) && parent.classList.contains("word") && parent.firstChild === node);
+      };
+      // A boundary can be given on the paragraph itself rather than in its text (a whole paragraph selected, a
+      // selection that runs on into what follows it): before the paragraph is position 0, at or past its end the
+      // whole text.
+      const charInUnit = (unit, node, offset) => {
+        const point = document.createRange();
+        try { point.setStart(node, offset); } catch { return unit.text.length; }
+        point.collapse(true);
+        if (point.comparePoint(unit.el, 0) > 0) return 0;
+        if (point.comparePoint(unit.el, unit.el.childNodes.length) < 0) return unit.text.length;
+        const walker = document.createTreeWalker(unit.el, NodeFilter.SHOW_TEXT);
+        let length = 0;
+        let current;
+        while ((current = walker.nextNode())) {
+          if (!isOwnText(current, unit)) continue;
+          if (point.startContainer === current) return length + Math.min(point.startOffset, current.nodeValue.length);
+          if (point.comparePoint(current, 0) > 0) return length;
+          length += current.nodeValue.length;
+        }
+        return length;
+      };
+      const unitNear = (node, offset, forward) => {
+        const element = node.nodeType === 1 ? node : node.parentElement;
+        const found = element ? element.closest("[data-w-start]") : null;
+        const unit = found ? byElement.get(found) : null;
+        if (unit && unit.count) return unit;
+        // A boundary outside every unit (select-all, a point on the reading body itself, a selection that runs on
+        // past the last paragraph): by position, the last unit that begins at or before it; for a selection's start,
+        // the unit after that when the boundary lies past the first one's end.
+        if (!lookup.length) return null;
+        const probe = document.createRange();
+        try { probe.setStart(node, offset); } catch { return forward ? lookup[0] : lookup[lookup.length - 1]; }
+        probe.collapse(true);
+        let low = 0;
+        let high = lookup.length - 1;
+        let at = -1;
+        while (low <= high) {
+          const middle = (low + high) >> 1;
+          if (probe.comparePoint(lookup[middle].el, 0) <= 0) { at = middle; low = middle + 1; } else high = middle - 1;
+        }
+        if (at < 0) return lookup[0];
+        if (forward && probe.comparePoint(lookup[at].el, 0) < 0 && at + 1 < lookup.length) return lookup[at + 1];
+        return lookup[at];
+      };
+
+      // The words a range touches inside one spanned unit: the test the reader has always used.
+      const touchedIn = (unit, range) => {
+        if (!unit.hydrated) return null;
+        const hits = [];
+        for (const span of unit.spans) if (span && range.intersectsNode(span)) hits.push(span);
+        return hits;
+      };
+      // The words a selection touches, as anchor indices. A paragraph that is spanned answers exactly as it always
+      // has. One that is still plain text is read by position: the first word that ends after the selection starts,
+      // and the last word that begins before it ends. That is what the reader has always answered for a selection made
+      // with a pointer, which never counts a word when the selection only starts or ends in the space beside it. (The
+      // engine's own test depends on which text node a boundary was filed under, which plain text cannot know.)
+      // At the two ends of a paragraph there is no space to file the boundary under, and the reader has always
+      // counted the paragraph's last word when a selection begins right after it, and its first word when a selection
+      // ends right before it (the first measured with real pointer presses). Plain text answers the same there, and
+      // the same for a selection that runs on past the last paragraph.
+      const rangeFor = (range) => {
+        if (!range.intersectsNode(body)) return null;
+        const first = unitNear(range.startContainer, range.startOffset, true);
+        const last = unitNear(range.endContainer, range.endOffset, false);
+        if (!first || !last) return null;
+        const head = touchedIn(first, range);
+        const tail = first === last ? head : touchedIn(last, range);
+        let from = -1;
+        let to = -1;
+        if (head) { if (head.length) from = Number(head[0].dataset.i); }
+        else {
+          let opened = firstEndingAfter(first, charInUnit(first, range.startContainer, range.startOffset));
+          // A selection that begins at or past the end of the paragraph counts its last word.
+          if (opened < 0 && first !== last) opened = first.count - 1;
+          if (opened >= 0) from = first.start + Math.min(opened, first.count - 1);
+        }
+        if (tail) { if (tail.length) to = Number(tail[tail.length - 1].dataset.i); }
+        else {
+          const at = charInUnit(last, range.endContainer, range.endOffset);
+          let closed = lastStartingBefore(last, at);
+          // One that ends at the paragraph's first word, or past its last, counts that word.
+          if (closed < 0 && first !== last) closed = at >= last.text.length ? last.count - 1 : 0;
+          if (closed >= 0 && closed < last.count) to = last.start + closed;
+        }
+        const after = neighbour(first, 1);
+        const before = neighbour(last, -1);
+        if (from < 0 && first !== last) from = after ? after.start : (tail && tail.length ? Number(tail[0].dataset.i) : -1);
+        if (to < 0 && first !== last) to = before ? before.start + before.count - 1 : (head && head.length ? Number(head[head.length - 1].dataset.i) : -1);
+        if (from < 0 || to < 0 || from > to) return null;
+        return { from: String(from), to: String(to) };
+      };
+      // The point inside a unit's own text at character position `at`, as the engine's caret would give it.
+      const ownPoint = (unit, at) => {
+        const walker = document.createTreeWalker(unit.el, NodeFilter.SHOW_TEXT);
+        let length = 0;
+        let current;
+        while ((current = walker.nextNode())) {
+          if (!isOwnText(current, unit)) continue;
+          if (length + current.nodeValue.length >= at) return [current, Math.min(at - length, current.nodeValue.length)];
+          length += current.nodeValue.length;
+        }
+        return null;
+      };
+      // The word under a point, spanning its unit first if the text is still plain.
+      const pointToIndex = (x, y) => {
+        let node = null;
+        let offset = 0;
+        const position = document.caretPositionFromPoint ? document.caretPositionFromPoint(x, y) : null;
+        if (position) { node = position.offsetNode; offset = position.offset; }
+        else {
+          const range = document.caretRangeFromPoint ? document.caretRangeFromPoint(x, y) : null;
+          if (range) { node = range.startContainer; offset = range.startOffset; }
+        }
+        if (!node || !body.contains(node)) return null;
+        const unit = unitNear(node, offset, true);
+        if (!unit) return null;
+        const at = charInUnit(unit, node, offset);
+        const { starts, ends } = bounds(unit);
+        // The reader has always taken the word under the pointer, and nothing at all when the pointer is in the space
+        // between words. A character position alone cannot tell a click at the end of a word from a click in the
+        // space after it, so the box of each word nearby is measured and the point must be inside one.
+        let k = lastStartingBefore(unit, at, true);
+        if (k < 0) k = 0;
+        for (const candidate of [k, k + 1]) {
+          if (candidate < 0 || candidate >= starts.length) continue;
+          const from = ownPoint(unit, starts[candidate]);
+          const to = ownPoint(unit, ends[candidate]);
+          if (!from || !to) continue;
+          const range = document.createRange();
+          range.setStart(from[0], from[1]);
+          range.setEnd(to[0], to[1]);
+          const box = range.getBoundingClientRect();
+          if (x >= box.left && x <= box.right && y >= box.top - 1 && y <= box.bottom + 1) return unit.start + candidate;
+        }
+        return null;
+      };
+      const wordFromEvent = (event) => {
+        const hit = event.target && event.target.closest ? event.target.closest(".word") : null;
+        if (hit) return hit;
+        if (!windowed || (!event.clientX && !event.clientY)) return null;
+        const index = pointToIndex(event.clientX, event.clientY);
+        return index === null ? null : ensure(index);
+      };
+
+      const decorate = (index, classes = [], { title = "", attach = null } = {}) => {
+        const unit = unitAt(index);
+        if (!unit) return false;
+        const record = state(index);
+        for (const name of classes) record.classes.add(name);
+        if (title) record.title = title;
+        if (attach) record.attach = attach;
+        if (unit.hydrated) paint(unit);
+        return true;
+      };
+      // Takes one class off every word that carries it, and what came with it (its title, its child element).
+      const undecorate = (className) => {
+        for (const [index, record] of decorated) {
+          if (!record.classes.has(className)) continue;
+          const unit = unitAt(index);
+          const span = unit && unit.hydrated ? unit.spans[index - unit.start] : null;
+          if (span) {
+            span.classList.remove(className);
+            if (record.title) span.removeAttribute("title");
+            for (const child of span.querySelectorAll(":scope > .interlinear-gloss")) child.remove();
+          }
+          record.classes.delete(className);
+          record.title = "";
+          record.attach = null;
+          if (!record.classes.size) decorated.delete(index);
+        }
+      };
+      const spanAt = (index) => {
+        const unit = unitAt(Number(index));
+        return unit && unit.hydrated ? unit.spans[Number(index) - unit.start] || null : null;
+      };
+      const ensure = (index) => {
+        const unit = unitAt(Number(index));
+        if (!unit) return null;
+        if (!unit.hydrated) hydrate(unit);
+        return unit.spans[Number(index) - unit.start] || null;
+      };
+      const hydrateElement = (element) => {
+        const owner = element && element.closest ? element.closest("[data-w-start]") : null;
+        const unit = owner ? byElement.get(owner) : null;
+        if (unit) hydrate(unit);
+        return unit || null;
+      };
+      // Puts a paragraph back to plain text, when nothing live refers to it.
+      const dehydrateElement = (element) => {
+        const owner = element && element.closest ? element.closest("[data-w-start]") : null;
+        const unit = owner ? byElement.get(owner) : null;
+        if (unit && unit.hydrated && canRelease(unit)) dehydrate(unit);
+        return unit ? { released: !unit.hydrated } : null;
+      };
+      const unitOfElement = (element) => {
+        const owner = element && element.closest ? element.closest("[data-w-start]") : null;
+        return owner ? byElement.get(owner) || null : null;
+      };
+      // A unit goes back to plain text only when something live refers to it: a selection running through it. What has
+      // been said about its words (a note, a gloss, a mark, the composer's chosen word) is kept by index and put back on
+      // the words whenever the unit is spanned again, so an annotated paragraph is released like any other. A class's
+      // notes on a hundred paragraphs would otherwise leave about a hundred paragraphs' worth of spans in the page for
+      // as long as it stayed open.
+      const canRelease = (unit) => {
+        const selection = window.getSelection();
+        if (selection && !selection.isCollapsed && selection.containsNode(unit.el, true)) return false;
+        return true;
+      };
+      const onChange = (listener) => listeners.push(listener);
+
+      if (windowed) {
+        // The page corrects the scroll itself when a paragraph above the view changes height (see holdView), and it is
+        // the only one to do so. Two corrections, the browser's and the page's, would add up to a jump the other way,
+        // so the browser's own is switched off for this page. Nothing else on these pages changes the layout above the
+        // reader: no web fonts arrive and no images load.
+        document.documentElement.style.overflowAnchor = "none";
+        // Positions are read in one pass and the changes made in another. Reading a position between one change and
+        // the next would make the browser work the whole layout out again for every paragraph changed.
+        const release = () => {
+          const margin = window.innerHeight * 2.5;
+          const letting = [...live].map((unit) => ({ unit, rect: unit.el.getBoundingClientRect() }))
+            .filter(({ unit, rect }) => (rect.bottom < -margin || rect.top > window.innerHeight + margin) && canRelease(unit));
+          for (const { unit, rect } of letting) dehydrate(unit, rect);
+        };
+        const spanNear = () => {
+          const margin = window.innerHeight;
+          const near = lookup.map((unit) => ({ unit, rect: unit.el.getBoundingClientRect() }))
+            .filter(({ rect }) => rect.bottom > -margin && rect.top < window.innerHeight + margin);
+          for (const { unit, rect } of near) hydrate(unit, rect);
+        };
+        let frame = 0;
+        const schedule = () => {
+          if (frame) return;
+          frame = window.requestAnimationFrame(() => { frame = 0; release(); });
+        };
+        if ("IntersectionObserver" in window) {
+          const near = new IntersectionObserver((entries) => {
+            for (const entry of entries) if (entry.isIntersecting) hydrate(byElement.get(entry.target), entry.boundingClientRect);
+          }, { rootMargin: "100% 0px" });
+          const far = new IntersectionObserver(schedule, { rootMargin: "250% 0px" });
+          for (const unit of lookup) { near.observe(unit.el); far.observe(unit.el); }
+        } else {
+          let pending = 0;
+          window.addEventListener("scroll", () => {
+            if (pending) return;
+            pending = window.setTimeout(() => { pending = 0; spanNear(); release(); }, 120);
+          }, { passive: true });
+        }
+        // The words already on screen are spanned before the first paint, so they answer a click at once.
+        spanNear();
+      }
+
+      return {
+        body, windowed, total, units, unitAt, spanAt, ensure, hydrateElement, dehydrateElement, unitOfElement, rangeFor, pointToIndex, wordFromEvent,
+        tokenText, firstIndexWhere, firstIndexByKeys, decorate, undecorate,
+        setBaseClass: (name) => {
+          if (baseClass === name) return;
+          baseClass = name;
+          for (const unit of lookup) if (unit.hydrated) for (const span of unit.spans) if (span) span.classList.toggle(name, Boolean(name));
+        },
+        onChange,
+      };
+    })();
+    window.__jollimoWords = WordRegistry;
     const findInput = document.querySelector("[data-find-input]");
     const findCount = document.querySelector("[data-find-count]");
     const findPrev = document.querySelector("[data-find-prev]");
@@ -162,6 +628,22 @@
         findInput.value = "";
         clearFind();
         findInput.focus();
+      });
+    }
+
+    if (findInput && WordRegistry) {
+      // Spanning or unspanning a paragraph replaces its text nodes, so painted matches are found again where the
+      // reader already is. The page does not move.
+      let refreshTimer = 0;
+      WordRegistry.onChange(() => {
+        if (!findInput.value.trim()) return;
+        clearTimeout(refreshTimer);
+        refreshTimer = setTimeout(() => {
+          findRanges = findMatches(findInput.value.trim());
+          if (!findRanges.length) findIndex = 0;
+          else if (findIndex >= findRanges.length) findIndex = findRanges.length - 1;
+          paintFind();
+        }, 150);
       });
     }
 
@@ -344,13 +826,17 @@
       if (!selection || selection.isCollapsed || !selection.rangeCount || !reading) { hideSelectionTool(); return; }
       const range = selection.getRangeAt(0);
       if (!reading.contains(range.commonAncestorContainer)) { hideSelectionTool(); return; }
-      const words = [...reading.querySelectorAll(".word")].filter((word) => range.intersectsNode(word));
+      // The words a selection touches, by index. In a long unit the paragraphs it runs through may be plain text.
+      const anchor = WordRegistry ? WordRegistry.rangeFor(range) : (() => {
+        const touched = [...reading.querySelectorAll(".word")].filter((word) => range.intersectsNode(word));
+        return touched.length ? { from: touched[0].dataset.i || "0", to: touched[touched.length - 1].dataset.i || "0" } : null;
+      })();
       const text = selection.toString().replace(/\s+/g, " ").trim();
-      if (!words.length || !text) { hideSelectionTool(); return; }
+      if (!anchor || !text) { hideSelectionTool(); return; }
       const rect = range.getBoundingClientRect();
       selectionAnchor = {
-        from: words[0].dataset.i || "0",
-        to: words[words.length - 1].dataset.i || "0",
+        from: anchor.from,
+        to: anchor.to,
         text: text.slice(0, 300),
         book: reading.dataset.book || "",
         chapter: reading.dataset.chapter || "",
@@ -479,28 +965,36 @@
       };
 
       const anchorWords = (card) => {
-        const words = [...document.querySelectorAll(".reading-body .word")];
-        if (!words.length) return [];
+        // Words by index, whether or not their paragraph is spanned at the moment.
+        const registry = WordRegistry;
+        const spanned = registry ? null : [...document.querySelectorAll(".reading-body .word")];
+        if (registry ? !registry.total : !spanned.length) return [];
+        const valid = (index) => (registry ? Boolean(registry.unitAt(index)) : Boolean(spanned[index]));
+        const textOf = (index) => (registry ? registry.tokenText(index) : String(spanned[index]?.textContent || ""));
+        const spanOf = (index) => (registry ? registry.ensure(index) : spanned[index]);
         const hasFrom = card.dataset.from !== undefined;
         let from = hasFrom ? Number(card.dataset.from) : -1;
         let to = Number(card.dataset.to || from);
-        if (!Number.isFinite(from) || from < 0 || !words[from]) {
+        if (!Number.isFinite(from) || from < 0 || !valid(from)) {
           const quote = String(card.dataset.quote || "").trim().toLowerCase();
           if (!quote) return [];
-          const index = words.findIndex((word) => quote.includes(String(word.textContent || "").trim().toLowerCase()) && String(word.textContent || "").trim());
+          const index = registry
+            ? registry.firstIndexWhere((token) => quote.includes(token.trim().toLowerCase()) && token.trim())
+            : spanned.findIndex((word) => quote.includes(String(word.textContent || "").trim().toLowerCase()) && String(word.textContent || "").trim());
           if (index < 0) return [];
           from = index;
           to = index;
           const quoteWords = quote.split(/\s+/).filter(Boolean);
           let cursor = index;
           for (const token of quoteWords.slice(1)) {
-            const next = words[cursor + 1];
-            if (!next || !String(next.textContent || "").toLowerCase().includes(token.replace(/[^a-z0-9'-]/g, ""))) break;
+            if (!valid(cursor + 1) || !textOf(cursor + 1).toLowerCase().includes(token.replace(/[^a-z0-9'-]/g, ""))) break;
             cursor += 1;
           }
           to = cursor;
         }
-        return [words[from], words[Math.max(from, Math.min(to, words.length - 1))]];
+        const first = spanOf(from);
+        const last = spanOf(Math.max(from, Math.min(to, (registry ? registry.total : spanned.length) - 1)));
+        return first && last ? [first, last] : [];
       };
 
       const draw = (card) => {
@@ -557,9 +1051,8 @@
 
     if (form) {
       if ((document.body.classList.contains("preview") || document.body.classList.contains("app-live"))) {
-        for (const word of document.querySelectorAll(".reading-body .word")) {
-          word.classList.add("anchorable");
-          word.addEventListener("click", async () => {
+        // One handler for the whole text. It finds the word that was clicked, even where the text is still plain.
+        const onWordClick = async (word) => {
             const activeSelection = window.getSelection();
             if (activeSelection && !activeSelection.isCollapsed && activeSelection.toString().trim()) return;
             if (structureKind && structurePanel) {
@@ -587,8 +1080,14 @@
               await loadStructure();
               return;
             }
-            document.querySelectorAll(".reading-body .word.selected").forEach((node) => node.classList.remove("selected"));
-            word.classList.add("selected");
+            // The chosen word is remembered by index, so it is still chosen after its paragraph is spanned again.
+            if (WordRegistry) {
+              WordRegistry.undecorate("selected");
+              WordRegistry.decorate(Number(word.dataset.i), ["selected"]);
+            } else {
+              document.querySelectorAll(".reading-body .word.selected").forEach((node) => node.classList.remove("selected"));
+              word.classList.add("selected");
+            }
             form.dataset.from = word.dataset.i || "0";
             form.dataset.to = word.dataset.i || "0";
             form.dataset.quote = word.textContent.trim();
@@ -607,7 +1106,18 @@
             }
             form.querySelector("textarea").focus();
             form.scrollIntoView({ behavior: "smooth", block: "center" });
+        };
+        if (WordRegistry) {
+          WordRegistry.setBaseClass("anchorable");
+          WordRegistry.body.addEventListener("click", (event) => {
+            const word = WordRegistry.wordFromEvent(event);
+            if (word) onWordClick(word);
           });
+        } else {
+          for (const word of document.querySelectorAll(".reading-body .word")) {
+            word.classList.add("anchorable");
+            word.addEventListener("click", onWordClick);
+          }
         }
       }
       form.addEventListener("submit", async (event) => {
@@ -697,7 +1207,8 @@
               chapter: reading.dataset.chapter || "",
               unit: reading.dataset.unit || "",
               leaf: "0",
-              words: String(document.querySelectorAll(".reading-body .word").length),
+              // How many words the unit holds, counted from the page's own numbering, not from the spans on screen.
+              words: String(WordRegistry ? WordRegistry.total : document.querySelectorAll(".reading-body .word").length),
               elapsed: String(elapsed),
             });
             await fetch(previewOnly ? "/beat" : `${API}/api/beat`, {
@@ -886,9 +1397,13 @@
     };
 
     const renderGlosses = () => {
+      const reading = document.querySelector(".reading-body");
+      // A gloss lives on one word, the first time it appears in the text, and is remembered by word index. It is
+      // put back whenever that word's paragraph is spanned again.
+      if (WordRegistry) WordRegistry.undecorate("has-gloss");
       for (const node of document.querySelectorAll(".interlinear-gloss")) node.remove();
       for (const node of document.querySelectorAll(".reading-body .word.has-gloss")) node.classList.remove("has-gloss");
-      document.querySelector(".reading-body")?.classList.remove("with-glosses");
+      reading?.classList.remove("with-glosses");
       if (!eslLayer) return;
       const best = new Map();
       for (const definition of [...allDefinitions].sort((a, b) => (b.score || 0) - (a.score || 0))) {
@@ -896,19 +1411,30 @@
         const key = cleanWord(definition.word).toLowerCase();
         if (key && !best.has(key)) best.set(key, definition);
       }
+      const keyOf = (candidate) => candidate.trim().toLowerCase().replace(/[^a-z'-]/g, "");
+      const targets = WordRegistry && best.size ? WordRegistry.firstIndexByKeys([...best.keys()], keyOf) : null;
       let placed = 0;
       for (const [word, definition] of best) {
-        const node = [...document.querySelectorAll(".reading-body .word")].find((candidate) => candidate.textContent.trim().toLowerCase().replace(/[^a-z'-]/g, "") === word.replace(/[^a-z'-]/g, ""));
+        const attachGloss = (node) => {
+          const gloss = document.createElement("span");
+          gloss.className = "interlinear-gloss";
+          gloss.textContent = definition.body;
+          gloss.addEventListener("click", (event) => { event.stopPropagation(); showGloss(definition, node); });
+          node.append(gloss);
+        };
+        if (targets) {
+          if (!targets.has(word)) continue;
+          WordRegistry.decorate(targets.get(word), ["has-gloss"], { attach: attachGloss });
+          placed += 1;
+          continue;
+        }
+        const node = [...document.querySelectorAll(".reading-body .word")].find((candidate) => keyOf(candidate.textContent) === word);
         if (!node) continue;
         node.classList.add("has-gloss");
-        const gloss = document.createElement("span");
-        gloss.className = "interlinear-gloss";
-        gloss.textContent = definition.body;
-        gloss.addEventListener("click", (event) => { event.stopPropagation(); showGloss(definition, node); });
-        node.append(gloss);
+        attachGloss(node);
         placed += 1;
       }
-      document.querySelector(".reading-body")?.classList.toggle("with-glosses", placed > 0);
+      reading?.classList.toggle("with-glosses", placed > 0);
     };
 
     const showGloss = (definition, anchor) => {
@@ -1058,14 +1584,24 @@
         structureList.append(empty);
       }
       if (structureCount) structureCount.textContent = String(marks.length);
-      for (const word of document.querySelectorAll(".reading-body .word.structure-mark")) {
-        word.classList.remove("structure-mark", "structure-climax", "structure-rising", "structure-falling", "structure-resolution");
+      if (WordRegistry) {
+        for (const name of ["structure-mark", "structure-climax", "structure-rising", "structure-falling", "structure-resolution"]) WordRegistry.undecorate(name);
+      } else {
+        for (const word of document.querySelectorAll(".reading-body .word.structure-mark")) {
+          word.classList.remove("structure-mark", "structure-climax", "structure-rising", "structure-falling", "structure-resolution");
+        }
       }
       for (const mark of marks) {
+        const label = structureLabels[mark.kind] || mark.kind;
+        if (WordRegistry) {
+          // By index: the mark is kept for its word whether or not the paragraph is spanned.
+          WordRegistry.decorate(Number(mark.from_word), ["structure-mark", "structure-" + mark.kind], { title: label });
+          continue;
+        }
         const word = document.querySelector(`.reading-body .word[data-i="${Number(mark.from_word)}"]`);
         if (!word) continue;
         word.classList.add("structure-mark", "structure-" + mark.kind);
-        word.title = structureLabels[mark.kind] || mark.kind;
+        word.title = label;
       }
     };
 
@@ -1235,7 +1771,7 @@
       };
 
       readingBody?.addEventListener("contextmenu", (event) => {
-        const word = event.target.closest(".word");
+        const word = WordRegistry ? WordRegistry.wordFromEvent(event) : event.target.closest(".word");
         if (!word || event.target.closest(".interlinear-gloss")) return;
         event.preventDefault();
         openMenu(word, event.clientX, event.clientY);
