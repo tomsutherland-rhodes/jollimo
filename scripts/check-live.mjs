@@ -49,7 +49,7 @@ for (const row of results) {
   if (row.health) {
     try {
       const health = JSON.parse(row.health);
-      if (!health.ok || health.database !== "up") {
+      if (!health.ok || health.database !== "up" || (row.path.startsWith("/health?deep") && health.write !== "up")) {
         failed = true;
         console.error(`FAIL database health: ${row.health}`);
       }
