@@ -5,6 +5,20 @@
       (whole, before, name) => before + '<span class="reader-mention">@' + name + "</span>",
     );
     window.__jollimoMentionHtml = mentionHtml;
+
+    // Source texts use Markdown underscores for emphasis. The reader renders plain
+    // text, so strip those markers without changing token order or word indices.
+    const stripEmphasisMarks = (value) => String(value ?? "").replace(/_/g, "");
+    {
+      const body = document.querySelector(".reading-body");
+      if (body) {
+        const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          const node = walker.currentNode;
+          if (node.nodeValue && node.nodeValue.includes("_")) node.nodeValue = stripEmphasisMarks(node.nodeValue);
+        }
+      }
+    }
     {
       const lazyBody = document.querySelector("[data-lazy-words]");
       if (lazyBody) {
@@ -23,7 +37,7 @@
               const span = document.createElement("span");
               span.className = "word";
               span.dataset.i = String(index++);
-              span.textContent = token;
+              span.textContent = stripEmphasisMarks(token);
               fragment.append(span);
             }
           }
@@ -47,7 +61,7 @@
       const lookup = [];
       let total = 0;
       for (const element of body.querySelectorAll("[data-w-start]")) {
-        const unit = { el: element, start: Number(element.dataset.wStart) || 0, count: Number(element.dataset.wCount) || 0, text: element.textContent, spans: null, hydrated: !windowed, bounds: null };
+        const unit = { el: element, start: Number(element.dataset.wStart) || 0, count: Number(element.dataset.wCount) || 0, text: stripEmphasisMarks(element.textContent), spans: null, hydrated: !windowed, bounds: null };
         units.push(unit);
         byElement.set(element, unit);
         total = Math.max(total, unit.start + unit.count);
@@ -126,7 +140,7 @@
           const span = document.createElement("span");
           span.className = baseClass ? "word " + baseClass : "word";
           span.dataset.i = String(index);
-          span.textContent = part;
+          span.textContent = stripEmphasisMarks(part);
           spans[index - unit.start] = span;
           index += 1;
           fragment.append(span);
