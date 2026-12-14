@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="A reading shelf for public-domain books."><meta name="theme-color" content="#f3ede1"><script>const savedTheme=localStorage.getItem("jollimo-theme");document.documentElement.setAttribute("data-theme",savedTheme==="dark"?"dark":"paper");</script><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%233d174f'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-size='20' fill='%23f7efdf'%3EJ%3C/text%3E%3C/svg%3E"><title>From Man to Man; or, Perhaps Only — Jollimo</title><link rel="stylesheet" href="/_astro/Base.CY6rK6WP.css"></head><body class="app-live"><a class="skip-link" href="#main">Skip to content</a><header class="masthead"><a class="wordmark" href="/"><span class="mark">J</span><span>jollimo<span class="dot">.</span></span></a><nav><a href="/">Shelf</a><a href="/console" class="session-console" hidden>Console</a><a href="/login" class="session-link">Sign in</a><button class="theme-toggle" type="button" data-theme-toggle><span class="theme-icon" aria-hidden="true">☾</span><span data-theme-label>Lamp</span></button></nav></header><main class="contents-page" id="main" tabindex="-1"><nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Shelf</a></li><li><a href="/writers/olive-schreiner/">Olive Schreiner</a></li><li><span aria-current="page">From Man to Man; or, Perhaps Only</span></li></ol></nav><header class="contents-head"><div><p class="eyebrow">Olive Schreiner · 1926</p><h1>From Man to Man; or, Perhaps Only</h1><p>26 chapters · reading text</p></div></header><ol class="toc"><li><a href="/book/schreiner-from-man-to-man/1"><span>Part 1</span><small>6161 words</small></a></li><li><a href="/book/schreiner-from-man-to-man/2"><span>Part 2</span><small>6198 words</small></a></li><li><a href="/book/schreiner-from-man-to-man/3"><span>Part 3</span><small>6139 words</small></a></li><li><a href="/book/schreiner-from-man-to-man/4"><span>Part 4</span><small>6158 words</small></a></li><li><a href="/book/schreiner-from-man-to-man/5"><span>Part 5</span><small>6197 words</small></a></li><li><a href="/book/schreiner-from-man-to-man/6"><span>Part 6</span><small>6078 words</small></a></li><li><a href="/book/schreiner-from-man-to-man/7"><span>Part 7</span><small>6180 words</small></a></li><li><a href="/book/schreiner-from-man-to-man/8"><span>Part 8</span><small>6062 words</small></a></li><li><a href="/book/schreiner-from-man-to-man/9"><span>Part 9</span><small>6188 words</small></a></li><li><a href="/book/schreiner-from-man-to-man/10"><span>Part 10</span><small>6122 words</small></a></li><li><a href="/book/schreiner-from-man-to-man/11"><span>Part 11</span><small>6137 words</small></a></li><li><a href="/book/schreiner-from-man-to-man/12"><span>Part 12</span><small>6132 words</small></a></li><li><a href="/book/schreiner-from-man-to-man/13"><span>Part 13</span><small>6167 words</small></a></li><li><a href="/book/schreiner-from-man-to-man/14"><span>Part 14</span><small>6199 words</small></a></li><li><a href="/book/schreiner-from-man-to-man/15"><span>Part 15</span><small>6090 words</small></a></li><li><a href="/book/schreiner-from-man-to-man/16"><span>Part 16</span><small>6199 words</small></a></li><li><a href="/book/schreiner-from-man-to-man/17"><span>Part 17</span><small>6157 words</small></a></li><li><a href="/book/schreiner-from-man-to-man/18"><span>Part 18</span><small>6103 words</small></a></li><li><a href="/book/schreiner-from-man-to-man/19"><span>Part 19</span><small>6139 words</small></a></li><li><a href="/book/schreiner-from-man-to-man/20"><span>Part 20</span><small>6196 words</small></a></li><li><a href="/book/schreiner-from-man-to-man/21"><span>Part 21</span><small>6181 words</small></a></li><li><a href="/book/schreiner-from-man-to-man/22"><span>Part 22</span><small>6026 words</small></a></li><li><a href="/book/schreiner-from-man-to-man/23"><span>Part 23</span><small>6167 words</small></a></li><li><a href="/book/schreiner-from-man-to-man/24"><span>Part 24</span><small>6186 words</small></a></li><li><a href="/book/schreiner-from-man-to-man/25"><span>Part 25</span><small>6166 words</small></a></li><li><a href="/book/schreiner-from-man-to-man/26"><span>Part 26</span><small>1212 words</small></a></li></ol></main><footer class="footer"><span>jollimo · the reading shelf</span><span>reading · margins · questions</span><p class="footer-legal">Jollimo is a not-for-profit personal project that aims to improve the quality of my personal book club. Jollimo does not, in any way, profit from its activities.</p></footer><script>
+      const sessionLink = document.querySelector(".session-link");
+      if (sessionLink && !document.body.classList.contains("app-live")) {
+        fetch("http://127.0.0.1:4322/api/session", { credentials: "include" })
+          .then((response) => response.json())
+          .then((data) => {
+            if (!data.account || !sessionLink) return;
+            sessionLink.textContent = data.account.penName;
+            sessionLink.setAttribute("title", `Signed in as local ${data.account.role}`);
+          })
+          .catch(() => {});
+      }
+      const consoleLink = document.querySelector(".session-console");
+      if (consoleLink && sessionLink && document.body.classList.contains("app-live")) {
+        fetch("/me", { credentials: "same-origin" })
+          .then((response) => response.ok ? response.json() : null)
+          .then((data) => {
+            if (!data) return;
+            consoleLink.hidden = false;
+            consoleLink.textContent = data.role === "teacher" ? "Console" : "My reading";
+            consoleLink.href = data.role === "teacher" ? "/console" : "/home";
+            sessionLink.textContent = "Sign out";
+            sessionLink.href = "/logout";
+          })
+          .catch(() => {});
+      }
+      const themeToggle = document.querySelector("[data-theme-toggle]");
+      const themeLabel = document.querySelector("[data-theme-label]");
+      const themeIcon = themeToggle?.querySelector(".theme-icon");
+      const paintTheme = () => {
+        const lamp = document.documentElement.getAttribute("data-theme") === "dark";
+        if (themeLabel) themeLabel.textContent = lamp ? "Paper" : "Lamp";
+        if (themeIcon) themeIcon.textContent = lamp ? "☀" : "☾";
+        if (themeToggle) {
+          themeToggle.setAttribute("aria-label", lamp ? "Switch to Paper" : "Switch to Lamp");
+          themeToggle.setAttribute("aria-pressed", lamp ? "true" : "false");
+        }
+      };
+      if (themeToggle) {
+        themeToggle.addEventListener("click", () => {
+          const next = document.documentElement.getAttribute("data-theme") === "dark" ? "paper" : "dark";
+          document.documentElement.setAttribute("data-theme", next);
+          try { localStorage.setItem("jollimo-theme", next); } catch (error) {}
+          paintTheme();
+        });
+        paintTheme();
+      }
+    </script><script src="/homework-broadcast.js" defer></script><script src="/reading-score.js" defer></script></body></html>
