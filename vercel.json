@@ -456,6 +456,10 @@
       "destination": "/api/health"
     },
     {
+      "source": "/print/:path*",
+      "destination": "/api/print/:path*"
+    },
+    {
       "source": "/print-edition",
       "destination": "/api/print-edition"
     },

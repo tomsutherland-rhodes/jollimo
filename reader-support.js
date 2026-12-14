@@ -9,6 +9,18 @@
   const commentary = document.getElementById("commentary-panel");
   const compose = document.getElementById("local-note-form");
   const data = reading.dataset;
+
+  /* A visible way into the print edition. The edition itself has the
+     Print / Save as PDF button; this is the reader's entry point. */
+  if (topNav && data.book && data.chapter) {
+    const printLink = document.createElement("a");
+    printLink.href = `/print/${encodeURIComponent(data.book)}/${encodeURIComponent(data.chapter)}/`;
+    printLink.textContent = "Print";
+    printLink.className = "reader-print-link";
+    printLink.setAttribute("aria-label", "Print or save this chapter as a PDF");
+    topNav.insertBefore(printLink, topNav.lastElementChild);
+  }
+
   const storage = {
     get(key, fallback) { try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; } },
     set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} },
