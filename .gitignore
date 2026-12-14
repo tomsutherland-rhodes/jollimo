@@ -4,3 +4,6 @@ node_modules/
 .env
 .env.*
 .data/
+logs/
+voice/tmp*/
+voice/__pycache__/
