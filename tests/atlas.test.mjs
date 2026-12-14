@@ -84,6 +84,12 @@ test("every author and work is present in the system data", () => {
   assert.ok(england.authors.every((author) => author.works.length > 0));
 });
 
+test("Caribbean writers sit in North America", () => {
+  const names = ["Claude McKay", "Michel Maxwell Philip", "Mary Prince"];
+  assert.ok(names.every((name) => authorBoxFor(name) === "north-america"));
+  assert.ok(ATLAS_AUTHORS.filter((author) => author.box === "africana").every((author) => !names.includes(author.name)));
+});
+
 test("the old USA route still resolves to North America", () => {
   assert.equal(boxBySlug("usa")?.slug, "north-america");
   assert.equal(boxBySlug("north-america")?.short, "North America");

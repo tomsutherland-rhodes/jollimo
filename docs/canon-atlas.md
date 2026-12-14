@@ -43,14 +43,14 @@ The reader explores freely. Their reading is light.
 | Box | Working name | Authors | Works | State |
 |---|---|---:|---:|---|
 | Great Britain | The Great British Sol | 53 | 126 | visible |
-| North America | The North American Sol | 29 | 488 | visible |
-| Africana | The Africana Sol | 18 | 29 | visible |
+| North America | The North American Sol | 32 | 493 | visible |
+| Africana | The Africana Sol | 15 | 24 | visible |
 | Oceana | The Oceana Sol | 9 | 10 | visible |
 | Near East | The Near Eastern Sol | 2 | 2 | visible |
 | Far East | The Far Eastern Sol | 15 | 15 | visible |
 | World | The World Sol | 25 | 42 | visible |
 
-Near East covers the Arab world. Far East covers South and East Asia, and the Philippines.
+Near East covers the Arab world. Far East covers South and East Asia, and the Philippines. North America covers the United States, Canada and the Caribbean.
 
 Seven stars. No locks.
 
