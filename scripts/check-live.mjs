@@ -24,11 +24,25 @@ for (const [path, label] of checks) {
   }
 }
 
+const loginStarted = Date.now();
+try {
+  const loginResponse = await fetch(base + "/login", {
+    method: "POST",
+    redirect: "manual",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: "code=000000&password=not-a-real-password",
+    signal: AbortSignal.timeout(25000),
+  });
+  results.push({ label: "login database probe", path: "/login POST", status: loginResponse.status, ms: Date.now() - loginStarted });
+} catch (error) {
+  results.push({ label: "login database probe", path: "/login POST", status: 0, ms: Date.now() - loginStarted, error: error.name });
+}
+
 console.table(results.map((row) => ({ check: row.label, status: row.status, ms: row.ms })));
 
 let failed = false;
 for (const row of results) {
-  if (row.status !== 200) {
+  if (row.path === "/login POST" ? row.status !== 401 : row.status !== 200) {
     failed = true;
     console.error(`FAIL ${row.label} ${row.path} → ${row.status || row.error}`);
   }
