@@ -46,12 +46,19 @@ try {
   check([200, 303].includes(printResponse?.status()), "print edition route failed");
 
   if (code && password) {
-    await page.goto(`${base}/login`, { waitUntil: "domcontentloaded", timeout: 60000 });
-    const cells = page.locator(".login-code-row input");
-    for (let i = 0; i < 6; i += 1) await cells.nth(i).fill(code[i]);
-    await page.locator('input[name="password"]').fill(password);
-    await page.evaluate(() => document.querySelector('form[action="/login"]').requestSubmit());
-    await page.waitForTimeout(1500);
+    const login = await context.request.post(`${base}/login`, {
+      form: { code, password },
+      maxRedirects: 0,
+      timeout: 60000,
+    });
+    check(login.status() === 303, `smoke login returned ${login.status()}`);
+    const cookies = [];
+    for (const part of (login.headers()["set-cookie"] || "").split(/,(?=[^;]+=)/)) {
+      const pair = part.split(";")[0];
+      const index = pair.indexOf("=");
+      if (index > 0) cookies.push({ name: pair.slice(0, index), value: pair.slice(index + 1), domain: "jollimo.com", path: "/" });
+    }
+    await context.addCookies(cookies);
     await page.goto(`${base}/book/indian-home-rule/1/`, { waitUntil: "domcontentloaded", timeout: 60000 });
     await page.waitForSelector("#note-share-with-club", { timeout: 20000 });
     check(await page.locator("#note-share-with-club").isChecked(), "share-with-club should default to checked");
