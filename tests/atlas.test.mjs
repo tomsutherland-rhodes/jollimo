@@ -35,10 +35,10 @@ test("Near East and Far East are distinct open systems", () => {
   assert.equal(systems.length, 7);
   const near = systems.find((box) => box.slug === "near-east");
   const far = systems.find((box) => box.slug === "far-east");
-  assert.equal(near.authors, 10);
-  assert.equal(near.works, 10);
-  assert.equal(far.authors, 7);
-  assert.equal(far.works, 7);
+  assert.equal(near.authors, 2);
+  assert.equal(near.works, 2);
+  assert.equal(far.authors, 15);
+  assert.equal(far.works, 15);
   assert.ok(systems.every((box) => box.light >= 0.15));
   assert.ok(systems.every((box) => !Object.hasOwn(box, "status")));
 });
