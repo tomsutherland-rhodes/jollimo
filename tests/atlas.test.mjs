@@ -19,8 +19,8 @@ import { atlasGalaxyView, atlasSystemView } from "../lib/atlas-view.mjs";
 const work = ATLAS_WORKS.find((entry) => entry.book === "ozymandias");
 const requirement = { unit: work.unitKeys[0], leaf: 0, need: 100 };
 
-test("the Atlas has six open systems and every catalogue work", () => {
-  assert.equal(BOXES.length, 6);
+test("the Atlas has seven open systems and every catalogue work", () => {
+  assert.equal(BOXES.length, 7);
   assert.equal(ATLAS_WORKS.length, 712);
 });
 
@@ -30,9 +30,15 @@ test("Oceana carries the certified ANZ pack", () => {
   assert.equal(oceana.works.length, 15);
 });
 
-test("Near East remains open and empty", () => {
+test("Near East and Far East are distinct open systems", () => {
   const systems = galaxyFor([], []);
-  assert.equal(systems.length, 6);
+  assert.equal(systems.length, 7);
+  const near = systems.find((box) => box.slug === "near-east");
+  const far = systems.find((box) => box.slug === "far-east");
+  assert.equal(near.authors, 10);
+  assert.equal(near.works, 10);
+  assert.equal(far.authors, 7);
+  assert.equal(far.works, 7);
   assert.ok(systems.every((box) => box.light >= 0.15));
   assert.ok(systems.every((box) => !Object.hasOwn(box, "status")));
 });
