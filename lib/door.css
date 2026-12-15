@@ -1732,3 +1732,24 @@ html[data-theme="dark"] .wrapped-quote { background: rgba(138,98,38,.1); }
 .op-overview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
 .op-col{display:flex;flex-direction:column;gap:16px;min-width:0}
 @media (max-width:900px){.op-overview{grid-template-columns:1fr}}
+
+/* Operator desk v2 — visual lift (paper, ink, plum, brass, green, rust). */
+.op-shell{background:radial-gradient(900px 520px at 100% -6%,rgba(75,58,134,.09),transparent 62%),radial-gradient(720px 430px at -8% 0%,rgba(138,98,38,.10),transparent 55%)}
+.op-hero h1{letter-spacing:-.03em}
+.op-hero .k{color:#4b3a86}
+.op-hero h1::after{content:"";display:block;width:76px;height:5px;margin-top:20px;border-radius:999px;background:linear-gradient(90deg,#4b3a86,#8a6226)}
+.op-nav a.on,.op-desk-nav a.on{background:#4b3a86;border-color:#4b3a86;color:#fdfaf2;box-shadow:0 8px 18px -12px rgba(75,58,134,.8)}
+.op-nav a:hover{background:rgba(75,58,134,.08);color:var(--ink)}
+.op-nav a.on:hover,.op-desk-nav a.on:hover{background:#4b3a86;color:#fdfaf2}
+.op-card{border-radius:15px;box-shadow:0 1px 0 rgba(20,18,14,.03),0 14px 30px -26px rgba(20,18,14,.5)}
+.op-card-head{background:linear-gradient(180deg,rgba(138,98,38,.05),transparent)}
+.op-card.accent-bad{border-left:3px solid #8d2f2a}
+.op-stat{box-shadow:0 10px 22px -22px rgba(20,18,14,.6)}
+.op-stat .k{color:var(--muted)}
+.op-number{color:var(--ink)}
+.op-stat .op-hint{color:#4b3a86}
+.op-table th{color:#4b3a86}
+.op-btn{transition:transform .12s ease,box-shadow .12s ease,background .12s ease,color .12s ease,border-color .12s ease}
+.op-btn:hover{transform:translateY(-1px);background:#4b3a86;color:#fdfaf2;border-color:#4b3a86}
+.op-btn.danger:hover{background:#8d2f2a;color:#fff;border-color:#8d2f2a}
+.op-alert.ok{border-left-color:#2f6b4a;background:#eef4ec}
