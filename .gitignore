@@ -8,3 +8,4 @@ logs/
 voice/tmp*/
 voice/__pycache__/
 reports/
+migrations/phase3/
