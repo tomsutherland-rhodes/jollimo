@@ -112,7 +112,7 @@
     switchBar.setAttribute("role", "tablist");
     switchBar.setAttribute("aria-label", "Annotation source");
     switchBar.innerHTML = `
-      <button type="button" role="tab" data-note-source="club" aria-selected="true">Club <span>${clubNotes.length}</span></button>
+      <button type="button" role="tab" data-note-source="club" aria-selected="true">Shared <span>${clubNotes.length}</span></button>
       <button type="button" role="tab" data-note-source="mine" aria-selected="false">Mine <span>${myNotes.length}</span></button>
     `;
 
@@ -130,7 +130,7 @@
     const clubEmpty = document.createElement("p");
     clubEmpty.className = "note-source-empty";
     clubEmpty.dataset.noteSource = "club";
-    clubEmpty.textContent = signedIn ? "No club annotations on this unit yet." : "Sign in to see the club field.";
+    clubEmpty.textContent = signedIn ? "No shared annotations on this unit yet." : "Sign in to see the shared field.";
 
     const mineEmpty = document.createElement("p");
     mineEmpty.className = "note-source-empty";
@@ -202,18 +202,18 @@
       }
       empty.hidden = filtered.length > 0;
       if (!signedIn) {
-        empty.textContent = active === "mine" ? "Sign in to see your annotations." : "Sign in to see the club field.";
+        empty.textContent = active === "mine" ? "Sign in to see your annotations." : "Sign in to see the shared field.";
       } else if (activeFilter === "unread") {
         empty.textContent = "No unread annotations in this view.";
       } else if (activeFilter === "teacher") {
-        empty.textContent = active === "mine" ? "No teacher comments on your annotations yet." : "No teacher annotations on this unit yet.";
+        empty.textContent = active === "mine" ? "No teacher replies on your annotations yet." : "No teacher annotations on this unit yet.";
       } else {
-        empty.textContent = active === "mine" ? "You have not annotated this unit yet." : "No club annotations on this unit yet.";
+        empty.textContent = active === "mine" ? "You have not annotated this unit yet." : "No shared annotations on this unit yet.";
       }
       try { localStorage.setItem("jollimo.noteSource", active); } catch {}
       const count = filtered.length;
       const heading = document.querySelector("#margin-notes > h2");
-      if (heading) heading.textContent = (active === "mine" ? "My annotations" : "Class field") + " · " + count + " " + (count === 1 ? "note" : "notes");
+      if (heading) heading.textContent = (active === "mine" ? "My annotations" : "Shared") + " · " + count + " " + (count === 1 ? "annotation" : "annotations");
       const tabCount = document.querySelector('[data-mode="commentary"] span');
       if (tabCount) tabCount.textContent = String(count);
     };

@@ -5,7 +5,7 @@
 **Scope:** catalogue, reading and classroom data.  
 **Non-goal:** full FRBR/RDA, OWL reasoning, or a general-purpose library system.
 
-> **Language layer:** [docs/VOCABULARY.md](VOCABULARY.md) maps these data entities to the words we use with readers, Club Leads and the Operator. In particular, it records the unresolved collision between V2's **Club** (the owned container) and the current reader **clubs** (proposed **Circles**).
+> **Language layer:** [docs/VOCABULARY.md](VOCABULARY.md) maps these data entities to the words we use with readers, Club Leads and the Operator. **Club** is the owned container; the reader-led **Circle** is a separate concept added below (approved 15 December 2026).
 
 ## 0. Decision
 
@@ -446,6 +446,29 @@ Membership
   left_at            timestamptz?
 ```
 
+### 6.1.1 Circle and CircleMembership
+
+Approved 15 December 2026. A Circle is a self-selected group of readers inside
+one Club. It is what the current `door.clubs` table becomes; it is not the
+owned Club container.
+
+```text
+Circle                              -- current table: clubs
+  id                 uuid PK
+  club_id            uuid FK Club
+  name               text
+  charter            text?
+  status             active | archived
+  created_at         timestamptz
+
+CircleMembership                    -- current table: club_members
+  circle_id          uuid FK Circle
+  account_id         uuid FK Account
+  role               host | member
+  joined_at          timestamptz
+  left_at            timestamptz?
+```
+
 ### 6.2 Assignment
 
 This is the missing core class.
@@ -598,6 +621,8 @@ I20  The 81 `ap-*` books have explicit `status=archive`; they are not silently p
 | `notes.tag = claim:*` | `Claim` | migrate tags |
 | `notes.tag = challenge:*` | `Challenge` | migrate thread IDs |
 | `sections.teacher_id` | `Club.owner_account_id` | rename in public language only |
+| `clubs` | `Circle` | reader subgroup inside a Club |
+| `club_members` | `CircleMembership` | host/member, joined_at |
 | `reading` rows | `ReadingEvent` + `ReadingState` | dual-write |
 | `ap-*` books | `Work(status=archive)` | unlisted |
 | `araby` orphan page | map to `Work(araby)` or remove | no orphan |

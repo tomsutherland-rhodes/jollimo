@@ -674,7 +674,7 @@
       const label = document.createElement("label");
       label.className = "share-with-club";
       label.htmlFor = id;
-      label.innerHTML = `<input type="checkbox" id="${id}" checked> <span><strong>Share with club</strong> · uncheck to keep this annotation private</span>`;
+      label.innerHTML = `<input type="checkbox" id="${id}" checked> <span><strong>Share with Club</strong> · uncheck to keep this annotation private</span>`;
       targetForm.append(label);
       return label.querySelector("input");
     };

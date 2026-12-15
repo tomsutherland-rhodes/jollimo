@@ -7,7 +7,7 @@
 # THIS FILE:
 #   canonical words, UI labels, legacy aliases and data mappings.
 version: 0.2
-status: proposed
+status: approved
 updated: 2026-12-15
 
 principles:
@@ -17,22 +17,27 @@ principles:
   - A new feature begins with a vocabulary change, not a synonym.
   - Existing consumers may keep old words only as listed legacy aliases.
 
-decisions_required:
+decisions:
   D0:
     question: What does "Club" mean?
     option_a: Club = the owned classroom container (matches ONTOLOGY-V2); Circle = reader-led subgroup inside it; Room is retired.
     option_b: Club = reader-led subgroup; Room = owned container; ONTOLOGY-V2 must rename its Club to Room.
     recommendation: option_a
+    status: approved
+    chosen: option_a
     consequence: Option A keeps ONTOLOGY-V2 intact, makes "Club Lead" mean the lead of a Club, and requires current UI/data named clubs to become Circles.
   D1:
     question: Do we retire "comment" in favour of Annotation and Reply?
     recommendation: yes. Top comments becomes Top annotations.
+    status: approved
   D2:
     question: Do we call a Work a Text and a Unit a Part in the UI?
     recommendation: yes; data model keeps Work/Unit.
+    status: approved
   D3:
     question: Do we split Public profile and Reader record by URL as well as by label?
     recommendation: yes eventually; today both use /reader?id and differ by viewer role.
+    status: approved; implementation staged after Club/Circle language rename
 
 terms:
   ROLE_READER:

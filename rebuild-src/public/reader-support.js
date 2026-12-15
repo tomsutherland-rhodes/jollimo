@@ -26,7 +26,7 @@
     set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} },
   };
 
-  /* Keep the composer at the top of the class field. */
+  /* Keep the composer at the top of the shared field. */
   if (commentary && compose) {
     const rule = commentary.querySelector(".commentary-rule");
     commentary.insertBefore(compose, rule ? rule.nextSibling : commentary.firstChild);
@@ -39,7 +39,7 @@
     close.type = "button";
     close.className = "field-sheet-close";
     close.dataset.fieldClose = "";
-    close.setAttribute("aria-label", "Close class field");
+    close.setAttribute("aria-label", "Close shared field");
     close.textContent = "×";
     h2?.append(close);
 
@@ -51,7 +51,7 @@
     fab.className = "field-fab";
     fab.dataset.fieldFab = "";
     fab.setAttribute("aria-expanded", "false");
-    fab.append(document.createTextNode("Class field"), count);
+    fab.append(document.createTextNode("Shared"), count);
     const scrim = document.createElement("div");
     scrim.className = "field-sheet-scrim";
     scrim.dataset.fieldClose = "";

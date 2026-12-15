@@ -1,6 +1,6 @@
 # Jollimo vocabulary map
 
-**Status:** proposed for Tom + lead to ratify.  
+**Status:** approved by Tom, 15 December 2026. Implementation staged.  
 **Machine-readable source:** [docs/vocabulary.yaml](vocabulary.yaml).
 
 This is the **language layer**, not the data model. The data model already has two documents:
@@ -23,7 +23,7 @@ The vocabulary map answers a different question: **what do we call each thing wh
 
 That is the ontology problem. One word names three concepts, and the adult role is not what the reader Clubs are.
 
-### Recommended resolution — Option A
+### Adopted resolution — Option A
 
 ```text
 Club       = the owned classroom container (aligns with ONTOLOGY-V2)
@@ -37,7 +37,7 @@ This is coherent: a **Club Lead** leads a **Club**; Readers form **Circles** ins
 
 The alternative is Option B: keep reader **Clubs**, rename the owned container **Room**, and change `ONTOLOGY-V2.md` from Club to Room. That keeps today's reader-Club feature and changes the target data model instead.
 
-**Decision required before any UI rename.** Until Tom chooses, docs can say “container” and “subgroup”, but the interface must not be mass-renamed.
+**Approved:** Option A. The interface rename is staged: Shared/Annotation language first, then Club/Circle container language, then Text/Part and the profile-URL split.
 
 ## Canonical map
 
@@ -112,11 +112,11 @@ flowchart TD
 - Each vocabulary change has an ID and a decision record; no UI string changes until the decision is accepted.
 - Later we can add a small `tests/vocabulary.test.mjs` that fails if forbidden UI labels appear, and a generated glossary page for the Operator desk.
 
-## What needs Tom’s decision
+## Decisions — approved 15 December 2026
 
-- **D0:** Option A (Club = container, Circle = subgroup) or Option B (Room = container, Club = subgroup)?
-- **D1:** Retire `comment`; use Annotation / Reply?
-- **D2:** Use `Text` for Work and `Part` for Unit in the UI?
-- **D3:** Split Public profile and Reader record into separate routes, not just separate labels?
+- **D0:** Option A — Club = container, Circle = subgroup. `Room` is retired.
+- **D1:** Retire `comment`; use **Annotation** and **Reply**. Public “Top comments” becomes **Top annotations**.
+- **D2:** Use **Text** for Work and **Part** for Unit in the UI.
+- **D3:** Split **Public profile** and **Reader record** into separate URLs.
 
-Once D0 is decided, the next concrete change is mechanical: rename the reader-panel tab to **Shared / Mine**, and either rename the subgroup feature to **Circles** or rename the container to **Rooms** everywhere it appears.
+Implementation is staged: Shared/Annotation labels first; then Club/Circle language; then Text/Part; then the profile split.

@@ -27,7 +27,7 @@ test("operator club-lead view shows activity counts without message bodies", () 
   assert.match(html, /Alder/);
   assert.match(html, /Room One/);
   assert.match(html, /messages sent/);
-  assert.match(html, /created a room/);
+  assert.match(html, /created a Club/);
   assert.match(html, /Inspect messages/);
   assert.doesNotMatch(html, /private message body/i);
 });
