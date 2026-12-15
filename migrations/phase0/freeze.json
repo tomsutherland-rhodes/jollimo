@@ -1,307 +1,59 @@
 {
   "version": 1,
   "phase": 0,
-  "generated_at": "2026-12-13T10:31:17.813Z",
-  "source_snapshot": "D:\\_scratch\\lead\\jollimo-phase0-20261213-182943",
+  "generated_at": "2026-12-15T11:55:00.145Z",
+  "source_snapshot": null,
   "files": {
     "lib/catalogue.mjs": {
-      "sha256": "75ca17929095d4ab9839f7b1d33ab183e2dbd6cb69adfba7b8d8904228d8c3bd",
-      "bytes": 278006
+      "sha256": "1b170ce70488a0e0fa8ec1c2de03d7468ff3e54cddb14333d4879122292a4e67",
+      "bytes": 625152
     },
     "lib/catalogue-meta.mjs": {
-      "sha256": "675367f9d90a8bb50caddfe0769abce4298b3c09fa899d94fe51962a8c090ec6",
-      "bytes": 39991
+      "sha256": "a5730a6b74126669ea941b1c880fe84c0429bb814922401371225aff1f505b22",
+      "bytes": 249834
     },
     "lib/atlas-data.mjs": {
-      "sha256": "e7e2188adfc30ab3be5ce714299917cd55aa94f2f03dc2a9e2290d83bccc96a9",
-      "bytes": 6181
+      "sha256": "48013517b55e46a9a3e403996a594041724fbe01355401d7ff00c2c2c250c155",
+      "bytes": 6852
     },
     "rebuild-src/src/data/books.json": {
-      "sha256": "1a837f23d42c5857f0b19fb0fd35f234cea42c6c5227ae47e3be4772134b1430",
-      "bytes": 138921514
+      "sha256": "9f9ff9e81808becf9d3acd2fe9da96e5e4a09866d55aa887466e0db25b4c8f8e",
+      "bytes": 136851883
     },
     "search-index.json": {
-      "sha256": "4163ebb12d68963030587003971daec24559058ea3c5c18d03db846386e0aa4a",
-      "bytes": 5019264
+      "sha256": "d1502cc5e3772e51dedc5d6cb0942d5a2176d84d9b9f0cb1e9a8d3cdf407df79",
+      "bytes": 12570962
     }
   },
   "counts": {
-    "works": 734,
-    "public_works": 645,
-    "catalogue_only_works": 8,
-    "archive_works": 81,
-    "agents": 152,
-    "expressions": 734,
-    "publications": 726,
-    "units": 5186,
-    "book_units": 5178,
-    "pending_units": 8,
-    "catalogue_units": 1771,
-    "book_store_units": 5178
+    "works": 721,
+    "public_works": 712,
+    "catalogue_only_works": 0,
+    "archive_works": 9,
+    "agents": 151,
+    "expressions": 721,
+    "publications": 721,
+    "units": 5039,
+    "book_units": 5039,
+    "pending_units": 0,
+    "catalogue_units": 5030,
+    "book_store_units": 5039
   },
   "hashes": {
-    "work_slugs": "b7c81451df07a651a370041ba0d8eb1b0092e2a67dcab80d82b7732359982485",
-    "work_titles": "a4c6356878ee40c984a8a2134599a1526bd1ce897b0538eca7920025750072dc",
-    "unit_titles": "5f69f88e82a79d397ea731b31f87609c073c2cdeed4fd87f6b965df3880047ed",
-    "unit_runtime_keys": "e982ce4ba9cbff7aa4e8d0008404b822800fb5fc04623ecc52b8fece56b5e3d0",
-    "runtime_aliases": "b39d687b62ad94787fab359f71694b1450d5476b0125aa924c7e4b34a7c2b174",
-    "catalogue_units": "c32d6fc4e55e379dbcb63ffe400a53eb2bd0cf96c1740b1e8546e5d779b8a991",
-    "book_units": "214f5752c616955cac95582713bed4d9fd24021b00a61a6f38e1fd39a897bd50"
+    "work_slugs": "71d5df866c575554405090427fa92e22bae68c0aa12568d7fbbf56e49164ee13",
+    "work_titles": "03363ca3512e31ba797ef6978f0d627574804b51a5108f2faa15585c61482c45",
+    "unit_titles": "2084095e6c602a74126503d7c7bb0a44790d71e6960ff42b1e8d2b556ff2221f",
+    "unit_runtime_keys": "098aaaeb5d572b6f673b1035ccf560cfd2b2bccd14cfde4dac19106384fc97b6",
+    "runtime_aliases": "bbfdf76d8e36d9000b2cd2285c5f45aa1c87995b2ab15a5c829ff08a71814978",
+    "catalogue_units": "4b78c4e46c22490c0cb8aab5db93a76a9d5e700e4c32236602dd827b65da7cf1",
+    "book_units": "b06c325bdf1a1cdbe2213db1b755a9d7c4bc645f910aecee4a991a24b880b992"
   },
   "mismatches": {
     "title_mismatches": [],
     "author_mismatches": [],
-    "unit_count_mismatches": [
-      {
-        "slug": "gatsby",
-        "catalogue": 1,
-        "book": 9
-      }
-    ],
-    "unit_title_mismatches": [
-      {
-        "slug": "gatsby",
-        "ordinal": 1,
-        "catalogue": "Complete text",
-        "book": "Chapter I"
-      }
-    ],
-    "unit_word_mismatches": [
-      {
-        "slug": "animal-farm",
-        "ordinal": 1,
-        "catalogue": 5849,
-        "book": 5962
-      },
-      {
-        "slug": "animal-farm",
-        "ordinal": 2,
-        "catalogue": 5996,
-        "book": 5968
-      },
-      {
-        "slug": "animal-farm",
-        "ordinal": 3,
-        "catalogue": 5991,
-        "book": 5844
-      },
-      {
-        "slug": "frankenstein",
-        "ordinal": 2,
-        "catalogue": 1310,
-        "book": 1312
-      },
-      {
-        "slug": "frankenstein",
-        "ordinal": 3,
-        "catalogue": 302,
-        "book": 300
-      },
-      {
-        "slug": "frankenstein",
-        "ordinal": 4,
-        "catalogue": 2732,
-        "book": 2734
-      },
-      {
-        "slug": "frankenstein",
-        "ordinal": 5,
-        "catalogue": 1763,
-        "book": 1764
-      },
-      {
-        "slug": "frankenstein",
-        "ordinal": 6,
-        "catalogue": 2203,
-        "book": 2204
-      },
-      {
-        "slug": "frankenstein",
-        "ordinal": 7,
-        "catalogue": 2673,
-        "book": 2675
-      },
-      {
-        "slug": "frankenstein",
-        "ordinal": 9,
-        "catalogue": 2349,
-        "book": 2356
-      },
-      {
-        "slug": "frankenstein",
-        "ordinal": 10,
-        "catalogue": 2713,
-        "book": 2718
-      },
-      {
-        "slug": "frankenstein",
-        "ordinal": 11,
-        "catalogue": 3565,
-        "book": 3575
-      },
-      {
-        "slug": "frankenstein",
-        "ordinal": 12,
-        "catalogue": 3082,
-        "book": 3086
-      },
-      {
-        "slug": "frankenstein",
-        "ordinal": 13,
-        "catalogue": 2207,
-        "book": 2208
-      },
-      {
-        "slug": "frankenstein",
-        "ordinal": 14,
-        "catalogue": 2354,
-        "book": 2355
-      },
-      {
-        "slug": "frankenstein",
-        "ordinal": 15,
-        "catalogue": 2901,
-        "book": 2902
-      },
-      {
-        "slug": "frankenstein",
-        "ordinal": 16,
-        "catalogue": 2069,
-        "book": 2068
-      },
-      {
-        "slug": "frankenstein",
-        "ordinal": 17,
-        "catalogue": 2031,
-        "book": 2032
-      },
-      {
-        "slug": "frankenstein",
-        "ordinal": 19,
-        "catalogue": 3021,
-        "book": 3034
-      },
-      {
-        "slug": "frankenstein",
-        "ordinal": 20,
-        "catalogue": 3201,
-        "book": 3208
-      },
-      {
-        "slug": "frankenstein",
-        "ordinal": 21,
-        "catalogue": 1918,
-        "book": 1916
-      },
-      {
-        "slug": "frankenstein",
-        "ordinal": 22,
-        "catalogue": 2838,
-        "book": 2843
-      },
-      {
-        "slug": "frankenstein",
-        "ordinal": 24,
-        "catalogue": 3518,
-        "book": 3522
-      },
-      {
-        "slug": "frankenstein",
-        "ordinal": 25,
-        "catalogue": 3733,
-        "book": 3735
-      },
-      {
-        "slug": "frankenstein",
-        "ordinal": 26,
-        "catalogue": 3411,
-        "book": 3416
-      },
-      {
-        "slug": "frankenstein",
-        "ordinal": 27,
-        "catalogue": 2591,
-        "book": 2593
-      },
-      {
-        "slug": "frankenstein",
-        "ordinal": 28,
-        "catalogue": 8228,
-        "book": 8234
-      },
-      {
-        "slug": "gatsby",
-        "ordinal": 1,
-        "catalogue": 48208,
-        "book": 5891
-      },
-      {
-        "slug": "mrs-dalloway",
-        "ordinal": 1,
-        "catalogue": 5937,
-        "book": 5983
-      },
-      {
-        "slug": "mrs-dalloway",
-        "ordinal": 2,
-        "catalogue": 5997,
-        "book": 6000
-      },
-      {
-        "slug": "mrs-dalloway",
-        "ordinal": 3,
-        "catalogue": 5942,
-        "book": 5952
-      },
-      {
-        "slug": "mrs-dalloway",
-        "ordinal": 4,
-        "catalogue": 5952,
-        "book": 5980
-      },
-      {
-        "slug": "mrs-dalloway",
-        "ordinal": 5,
-        "catalogue": 5967,
-        "book": 5976
-      },
-      {
-        "slug": "mrs-dalloway",
-        "ordinal": 6,
-        "catalogue": 5997,
-        "book": 5983
-      },
-      {
-        "slug": "mrs-dalloway",
-        "ordinal": 7,
-        "catalogue": 5997,
-        "book": 5896
-      },
-      {
-        "slug": "mrs-dalloway",
-        "ordinal": 8,
-        "catalogue": 5979,
-        "book": 5936
-      },
-      {
-        "slug": "room-of-one-s-own",
-        "ordinal": 1,
-        "catalogue": 5864,
-        "book": 5931
-      },
-      {
-        "slug": "room-of-one-s-own",
-        "ordinal": 2,
-        "catalogue": 5981,
-        "book": 5843
-      },
-      {
-        "slug": "under-milk-wood",
-        "ordinal": 1,
-        "catalogue": 5994,
-        "book": 5918
-      }
-    ]
+    "unit_count_mismatches": [],
+    "unit_title_mismatches": [],
+    "unit_word_mismatches": []
   },
   "rules": {
     "slugs_frozen": true,
