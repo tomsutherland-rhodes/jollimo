@@ -45,6 +45,15 @@ test("resolveUnit returns null for unknown references", () => {
   assert.equal(resolveUnit("no-such-work::999::Nope"), null);
 });
 
+test("orphan aliases resolve drifted live references", () => {
+  assert.ok(resolveUnit("Hills Like White Elephants"));
+  assert.ok(resolveUnit("Sonnet 130: My Mistress' Eyes Are Nothing Like the Sun"));
+  assert.ok(resolveUnit("ap-prufrock-and-other-observations::4::Rhapsody on a Windy Night"));
+  assert.ok(resolveUnit("collected-poems-roy-campbell::1::Collected Poems"));
+  // removed work stays unresolvable on purpose
+  assert.equal(resolveUnit("araby::1::Araby"), null);
+});
+
 test("workFor resolves a work to its publication and units", () => {
   const work = works.find((w) => w.status === "public");
   const resolved = workFor(work.id);
