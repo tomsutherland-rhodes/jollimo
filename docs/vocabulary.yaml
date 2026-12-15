@@ -1,0 +1,165 @@
+# Jollimo vocabulary map — draft for Tom + lead to ratify.
+#
+# DATA MODEL:
+#   docs/ONTOLOGY.md      current (as-is) data model
+#   docs/ONTOLOGY-V2.md   proposed target data model
+#
+# THIS FILE:
+#   canonical words, UI labels, legacy aliases and data mappings.
+version: 0.2
+status: proposed
+updated: 2026-12-15
+
+principles:
+  - One canonical word per concept for each audience.
+  - Data model names may stay different; every mapping is explicit here.
+  - The same word must not name two concepts in the same audience.
+  - A new feature begins with a vocabulary change, not a synonym.
+  - Existing consumers may keep old words only as listed legacy aliases.
+
+decisions_required:
+  D0:
+    question: What does "Club" mean?
+    option_a: Club = the owned classroom container (matches ONTOLOGY-V2); Circle = reader-led subgroup inside it; Room is retired.
+    option_b: Club = reader-led subgroup; Room = owned container; ONTOLOGY-V2 must rename its Club to Room.
+    recommendation: option_a
+    consequence: Option A keeps ONTOLOGY-V2 intact, makes "Club Lead" mean the lead of a Club, and requires current UI/data named clubs to become Circles.
+  D1:
+    question: Do we retire "comment" in favour of Annotation and Reply?
+    recommendation: yes. Top comments becomes Top annotations.
+  D2:
+    question: Do we call a Work a Text and a Unit a Part in the UI?
+    recommendation: yes; data model keeps Work/Unit.
+  D3:
+    question: Do we split Public profile and Reader record by URL as well as by label?
+    recommendation: yes eventually; today both use /reader?id and differ by viewer role.
+
+terms:
+  ROLE_READER:
+    ui: Reader
+    internal: accounts.role = pupil
+    legacy: pupil, student
+    definition: A person who reads, annotates and joins a Club with a six-digit code.
+  ROLE_CLUB_LEAD:
+    ui: Club Lead
+    internal: accounts.role = teacher, provenance = steward
+    legacy: teacher, steward
+    definition: The adult who owns a Club, sets Assignments and invites Readers.
+  ROLE_OPERATOR:
+    ui: Operator
+    internal: accounts.is_operator = true
+    legacy: super admin, master, admin
+    definition: The shelf owner who runs the service.
+  CLUB:
+    ui: Club
+    data_target: ONTOLOGY-V2 Club (currently door.sections)
+    data_current: sections
+    legacy: Room, class, group, section
+    definition: The owned reading container; one Club Lead, many Readers and Circles.
+    lifecycle: create, rename, delete
+    note: This is the recommended Option A meaning.
+  CIRCLE:
+    ui: Circle
+    data_target: proposed Circle in ONTOLOGY-V2 (missing today)
+    data_current: clubs
+    legacy: Club (current code and console)
+    definition: A self-selected group of Readers inside one Club, with its own shelf and league.
+    status: proposed
+  CLUB_MEMBERSHIP:
+    ui: Membership
+    internal: section_memberships
+    definition: A Reader belonging to a Club.
+  CIRCLE_MEMBERSHIP:
+    ui: Circle membership
+    internal: club_members
+    definition: A Reader belonging to a Circle.
+  SHARED_FIELD:
+    ui: Shared
+    internal: /field, notes.shared = true
+    legacy: class field, club field, commentary feed, Club tab
+    definition: The shared Annotation/Reply stream for one Unit in a Club.
+    forbidden: Club
+  ASSIGNMENT:
+    ui: Reading assignment
+    internal: assignments; ONTOLOGY-V2 Assignment
+    legacy: set reading, homework, text
+    definition: A Unit a Club Lead has set for a Club.
+  READING_PLAN:
+    ui: Reading plan
+    internal: the list of active Assignments
+    definition: The ordered set of current Assignments in one Club.
+  READING_PROGRESS:
+    ui: Reading progress
+    internal: reading rows; ONTOLOGY-V2 ReadingEvent/ReadingState
+    legacy: reading, minutes, activity
+    definition: Recorded time and position in a Unit. Never an Assignment.
+  WORK:
+    ui: Text
+    internal: books.json / CATALOGUE / ONTOLOGY-V2 Work
+    legacy: book, text, title
+    definition: A catalogue entry (novel, play, poem, essay).
+  UNIT:
+    ui: Part
+    internal: Unit under Publication in ONTOLOGY-V2, current book/<slug>/<n>
+    legacy: chapter, poem, section
+    definition: A reading unit of a Work/Publication.
+  AUTHOR:
+    ui: Author
+    internal: writer/poet page
+    definition: Named creator of a Work.
+  ANNOTATION:
+    ui: Annotation
+    internal: notes with no parent/thread
+    legacy: note, comment
+    definition: A Reader's anchored response to a Unit; private or shared.
+    forbidden: Comment
+  REPLY:
+    ui: Reply
+    internal: notes with parent_id/thread_id; ONTOLOGY-V2 Annotation with thread_id
+    legacy: comment, thread reply
+    definition: A response to an Annotation or Reply.
+  HELPFUL_VOTE:
+    ui: Helpful vote
+    internal: votes.value = 1
+    legacy: upvote, helpful, score
+    definition: A Reader's endorsement of a shared Annotation.
+  MODERATION_FLAG:
+    ui: Flag
+    internal: flags
+    definition: A safety or quality marker on an Annotation, Reply or Message.
+  PRIVATE_READING_PAGE:
+    ui: My reading
+    internal: /profile
+    definition: The signed-in Reader's own private page.
+  PUBLIC_PROFILE:
+    ui: Public profile
+    internal: /reader?id for classmates
+    legacy: reader profile, public reader view
+    definition: The class-safe view of a Reader.
+  READER_RECORD:
+    ui: Reader record
+    internal: /reader?id for staff, /console/<id>
+    legacy: reader detail, reader admin
+    definition: The staff/operator view of a Reader.
+  CONSOLE:
+    ui: Console
+    internal: /console
+    legacy: cockpit, club lead desk
+    definition: The Club Lead's desk for their Clubs and Assignments.
+  OPERATOR_DESK:
+    ui: Operator desk
+    internal: /operator
+    legacy: super admin studio, admin
+    definition: The Operator's shelf-wide desk.
+
+relations:
+  - Club 1--* ClubMembership *--1 Reader
+  - Club 1--* Circle
+  - Circle 1--* CircleMembership *--1 Reader
+  - Club 1--* Assignment *--1 Unit
+  - Club 1--* SharedField *--* Annotation
+  - Reader 1--* Annotation *--1 Unit
+  - Annotation 1--* Reply
+  - Annotation 1--* HelpfulVote
+  - Annotation 0..*--1 ModerationFlag
+  - Reader 1--1 PublicProfile

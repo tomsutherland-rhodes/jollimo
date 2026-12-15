@@ -5,6 +5,8 @@
 **Scope:** catalogue, reading and classroom data.  
 **Non-goal:** full FRBR/RDA, OWL reasoning, or a general-purpose library system.
 
+> **Language layer:** [docs/VOCABULARY.md](VOCABULARY.md) maps these data entities to the words we use with readers, Club Leads and the Operator. In particular, it records the unresolved collision between V2's **Club** (the owned container) and the current reader **clubs** (proposed **Circles**).
+
 ## 0. Decision
 
 Adopt **FRBR-lite** with three bounded contexts:
