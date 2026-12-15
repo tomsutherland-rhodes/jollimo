@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="jollimo-build" content="open-page-2026-12-13">
-<title>Mhudi — Jollimo</title>
-<meta name="description" content="Read the first page of Mhudi by Solomon T. Plaatje, the book the club is reading this week.">
+<meta name="jollimo-build" content="americana-landing">
+<title>Jollimo — the American shelf</title>
+<meta name="description" content="Three centuries of American writing — from Anne Bradstreet to the Harlem Renaissance. 493 public-domain works to read for free.">
 <link rel="icon" href="/icon.svg">
 <style>
   :root{
@@ -18,151 +18,197 @@
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
-  body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(1100px 600px at 10% -10%,rgba(154,106,47,.10),transparent 60%),radial-gradient(900px 500px at 100% 10%,rgba(91,58,110,.06),transparent 55%)}
+  body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(1100px 600px at 8% -8%,rgba(154,106,47,.12),transparent 60%),radial-gradient(900px 520px at 100% 8%,rgba(91,58,110,.08),transparent 55%)}
   a{color:inherit;text-decoration:none}
   button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   a:focus-visible,button:focus-visible{outline:2px solid var(--plum);outline-offset:4px}
-  .eyebrow{margin:0;font-size:10px;font-weight:650;letter-spacing:.19em;line-height:1.4;text-transform:uppercase;color:var(--muted)}
   .bar{max-width:1240px;margin:0 auto;padding:22px clamp(18px,4vw,52px);display:flex;align-items:center;justify-content:space-between;gap:24px}
   .brand{display:inline-flex;align-items:center;gap:10px;font:600 18px/1 var(--sans);letter-spacing:-.02em}
+  .brand .dot{color:var(--brass)}
   .mark{width:25px;height:25px;border-radius:7px;display:grid;place-items:center;background:linear-gradient(145deg,#7b5591,#4d2d61);color:#f8f1e6;font:italic 15px/1 var(--serif);box-shadow:inset 0 1px 0 rgba(255,255,255,.24)}
   .nav{display:flex;align-items:center;gap:clamp(14px,2.4vw,30px);font-size:11px;font-weight:650;letter-spacing:.1em;text-transform:uppercase}
   .nav a{color:var(--muted)}
   .nav a:hover{color:var(--ink)}
   .nav .signin{color:var(--ink);border-bottom:1px solid var(--rule-strong);padding-bottom:3px}
-  .page{max-width:1240px;margin:0 auto;padding:clamp(16px,3vh,34px) clamp(18px,4vw,52px) 50px}
-  .open{display:grid;grid-template-columns:minmax(230px,.36fr) minmax(0,1fr);gap:clamp(40px,8vw,110px);align-items:start;border-top:1px solid var(--rule);padding-top:clamp(30px,5vh,52px)}
-  .edition{padding-top:6px}
-  .cover-wrap{position:relative;width:min(290px,100%);margin:0 auto}
-  .cover-wrap::after{content:"";position:absolute;inset:8px -12px 3px 12px;background:repeating-linear-gradient(to right,#d8cbb8 0 1px,#fbf7ee 1px 3px);box-shadow:8px 9px 0 rgba(45,32,24,.10);border-radius:2px 5px 5px 2px;z-index:-1}
-  .cover{position:relative;aspect-ratio:.66;padding:24px 22px 20px;display:flex;flex-direction:column;background:radial-gradient(120% 90% at 88% 10%,rgba(199,166,230,.18),transparent 48%),linear-gradient(150deg,#3a2941,#2b2130 70%);color:#f3e9db;border-radius:2px 5px 5px 2px;box-shadow:0 24px 54px rgba(48,35,23,.16),inset -1px 0 0 rgba(255,255,255,.13);overflow:hidden}
-  .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.32),transparent 12%,transparent 88%,rgba(0,0,0,.2));pointer-events:none}
-  .cover-series{font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:#cbb8d3}
-  .sun{width:56%;aspect-ratio:1;margin:34px auto 20px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#f5d6a3,#cf8e4e 56%,#7d3e2c);box-shadow:0 0 0 1px rgba(255,220,170,.24),0 0 46px rgba(207,142,78,.22)}
-  .cover h2{margin:auto 0 4px;font:400 clamp(30px,3.2vw,44px)/.9 var(--display);letter-spacing:.01em;text-transform:uppercase}
-  .cover .author{margin:0 0 18px;font:12px/1.3 var(--serif);letter-spacing:.08em;color:#d9cabd}
-  .cover .year{margin-top:auto;font-size:8px;letter-spacing:.18em;color:#ae9cab}
-  .club{padding:22px 0 0;border-top:1px solid var(--rule);margin-top:20px}
-  .club p{margin:8px 0 0;font:15px/1.45 var(--serif);color:var(--muted);max-width:24ch}
-  .club a{display:inline-block;margin-top:12px;font-size:11px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--rule-strong);padding-bottom:2px}
-  .firstpage{max-width:720px}
-  .firstpage .eyebrow{color:var(--brass)}
-  .firstpage h1{margin:18px 0 7px;font:400 clamp(58px,7vw,98px)/.84 var(--display);letter-spacing:-.055em}
-  .byline{margin:0 0 24px;padding-bottom:17px;border-bottom:1px solid var(--rule);font:13px/1.4 var(--sans);letter-spacing:.06em;color:var(--muted)}
-  .prose{font:clamp(19px,1.55vw,22px)/1.72 var(--serif);color:var(--ink);max-width:64ch}
-  .prose p{margin:0 0 1.22em}
-  .prose p:first-child::first-letter{float:left;margin:.06em .09em 0 0;color:var(--plum);font:4.1em/.72 var(--display)}
-  .prose q{quotes:"“" "”";font-style:italic}
-  .margin{display:grid;grid-template-columns:34px 1fr;gap:3px 14px;margin:25px 0 0;padding:15px 0 0;border-top:1px solid var(--rule);max-width:58ch}
-  .margin .bar-mark{width:1px;height:100%;min-height:58px;background:var(--brass);justify-self:center}
-  .margin .eyebrow{font-size:8px;color:var(--brass)}
-  .margin p{margin:7px 0 0;font:16px/1.45 var(--serif);color:var(--ink-soft)}
-  .margin small{display:block;margin-top:7px;font:9px/1.4 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
-  .pagefoot{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:28px;padding-top:16px;border-top:1px solid var(--rule)}
-  .pagefoot span{font:11px/1.4 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
-  .keep{display:inline-flex;align-items:center;gap:24px;background:var(--ink);color:var(--paper);padding:14px 18px 14px 21px;font-size:12px;letter-spacing:.03em}
-  .keep:hover{background:var(--plum)}
-  .keep i{font-style:normal;font-size:17px;line-height:1}
-  .edge{display:flex;align-items:flex-end;gap:10px;margin-top:clamp(40px,7vh,70px);padding-top:18px;border-top:1px solid var(--rule);overflow:hidden}
-  .edge-label{flex:0 0 auto;margin-right:10px;font:8px/1.4 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
-  .spine{display:flex;align-items:center;justify-content:center;width:clamp(88px,10vw,150px);height:clamp(74px,10vh,112px);padding:9px;border-radius:2px 4px 4px 2px;background:var(--b);color:var(--on);font:11px/1.2 var(--serif);text-align:center;box-shadow:0 8px 18px rgba(45,32,24,.12);transition:transform .2s ease}
-  .spine:hover{transform:translateY(-4px)}
-  .spine.all{background:transparent;color:var(--ink);border:1px solid var(--rule-strong);font:650 9px/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase}
-  .glance{display:grid;grid-template-columns:1fr auto;align-items:center;gap:20px;margin-top:26px;padding:18px 20px;background:#0b0d14;color:#eee4d3;max-width:640px;margin-left:auto}
-  .glance .eyebrow{color:#c9b7a3;font-size:8px}
-  .glance p{margin:5px 0 0;font:15px/1.45 var(--serif);color:#bdb1a0}
-  .glance a{font:650 10px/1.3 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:#f1e8da;border-bottom:1px solid rgba(241,232,218,.45);padding-bottom:3px;white-space:nowrap}
-  .foot{max-width:1240px;margin:0 auto;padding:20px clamp(18px,4vw,52px) 30px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;color:var(--faint);font:10px/1.4 var(--sans);letter-spacing:.05em}
-  @media(max-width:900px){.open{grid-template-columns:1fr;gap:36px}.edition{display:grid;grid-template-columns:220px 1fr;gap:22px;align-items:start}.cover-wrap{margin:0}.club{margin:0;padding:0;border-top:0}.firstpage{max-width:none}.edge{flex-wrap:wrap}.edge-label{flex:1 0 100%;margin-bottom:4px}.glance{max-width:none}}
-  @media(max-width:560px){.bar{padding-top:16px;padding-bottom:16px}.nav{gap:12px;font-size:9px}.nav .hide{display:none}.page{padding-top:8px}.open{padding-top:24px}.edition{grid-template-columns:1fr;gap:18px}.cover-wrap{width:190px}.firstpage h1{font-size:58px}.prose{font-size:19px;line-height:1.68}.pagefoot{align-items:flex-start;flex-direction:column}.keep{width:100%;justify-content:space-between}.spine{width:88px;height:78px;font-size:10px}.glance{grid-template-columns:1fr;gap:14px}}
-  @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+  main{max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,52px) 60px}
+  .intro{padding:clamp(26px,5vh,56px) 0 clamp(24px,4vh,44px);border-top:1px solid var(--rule);max-width:880px}
+  .kicker{margin:0 0 12px;font-size:11px;font-weight:650;letter-spacing:.18em;text-transform:uppercase;color:var(--brass)}
+  .intro h1{margin:0;font:400 clamp(44px,6.4vw,84px)/.92 var(--display);letter-spacing:-.045em;max-width:15ch}
+  .intro .lede{margin:18px 0 0;max-width:600px;color:var(--muted);font:17px/1.6 var(--serif)}
+  .intro .lede b{color:var(--ink-soft)}
+  .carousel{position:relative;margin-top:6px}
+  .viewport{position:relative;overflow:hidden;border:1px solid var(--rule);border-radius:16px;background:var(--paper-2);box-shadow:0 3px 22px rgba(48,35,23,.08)}
+  .track{display:flex;transition:transform .55s cubic-bezier(.22,.61,.36,1)}
+  .slide{flex:0 0 100%;min-width:100%;display:grid;grid-template-columns:minmax(220px,.34fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center;padding:clamp(26px,4vw,46px)}
+  .cover-wrap{position:relative;width:min(240px,76%);margin:0 auto}
+  .cover-wrap::after{content:"";position:absolute;inset:8px -10px 3px 10px;background:repeating-linear-gradient(to right,#d8cbb8 0 1px,#fbf7ee 1px 3px);box-shadow:7px 8px 0 rgba(45,32,24,.10);border-radius:2px 5px 5px 2px;z-index:-1}
+  .cover{position:relative;aspect-ratio:.66;padding:22px 20px 18px;display:flex;flex-direction:column;justify-content:flex-end;border-radius:2px 5px 5px 2px;box-shadow:0 22px 48px rgba(48,35,23,.18),inset -1px 0 0 rgba(255,255,255,.13);overflow:hidden}
+  .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.34),transparent 14%,transparent 86%,rgba(0,0,0,.22));pointer-events:none}
+  .cover-tag{position:absolute;top:16px;left:18px;font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+  .cover-title{position:relative;z-index:1;font:italic 600 clamp(17px,2vw,22px)/1.12 var(--serif);color:#f4ebdc;text-wrap:balance}
+  .cover-author{position:relative;z-index:1;margin-top:7px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.68)}
+  .copy .era{margin:0;font-size:10px;font-weight:650;letter-spacing:.18em;text-transform:uppercase;color:var(--brass)}
+  .copy h2{margin:10px 0 6px;font:400 clamp(30px,3.6vw,52px)/1 var(--display);letter-spacing:-.035em}
+  .copy .byline{margin:0 0 14px;color:var(--muted);font:15px/1.4 var(--serif)}
+  .copy .hook{margin:0 0 22px;max-width:46ch;color:var(--ink-soft);font:19px/1.55 var(--serif)}
+  .read{display:inline-flex;align-items:center;gap:9px;padding:11px 20px;border-radius:99px;background:var(--ink);color:#f8f1e6;font-size:13px;font-weight:650;letter-spacing:.04em}
+  .read:hover{background:#3a3327}
+  .read .arr{font:500 15px/1 var(--serif);transition:transform .2s}
+  .read:hover .arr{transform:translateX(3px)}
+  .controls{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:16px}
+  .arrow{width:42px;height:42px;border:1px solid var(--rule-strong);border-radius:50%;display:grid;place-items:center;color:var(--ink);font-size:18px;transition:background .15s,border-color .15s}
+  .arrow:hover{background:#fff;border-color:var(--brass)}
+  .dots{display:flex;gap:9px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--faint);transition:background .2s,transform .2s}
+  .dot.on{background:var(--plum);transform:scale(1.35)}
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;margin-top:26px;border:1px solid var(--rule);border-radius:14px;overflow:hidden;background:var(--rule)}
+  .stat{background:var(--paper-2);padding:20px 18px}
+  .stat b{display:block;font:400 clamp(26px,3vw,40px)/1 var(--display);letter-spacing:-.03em;color:var(--ink)}
+  .stat span{display:block;margin-top:6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .foot{margin-top:34px;padding-top:22px;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;color:var(--muted);font-size:13px}
+  .foot a{color:var(--ink);border-bottom:1px solid var(--rule-strong)}
+  noscript .viewport{overflow:visible;border:0;box-shadow:none}
+  noscript .track{display:grid;grid-template-columns:1fr;gap:16px}
+  @media (max-width:760px){
+    .slide{grid-template-columns:1fr;gap:22px}
+    .cover-wrap{width:min(180px,60%)}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .stat:last-child{grid-column:1/-1}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .track{transition:none}
+  }
 </style>
 </head>
 <body>
-<header class="bar">
-  <a class="brand" href="/welcome"><span class="mark">J</span><span>jollimo.</span></a>
-  <nav class="nav" aria-label="Main">
+<div class="bar">
+  <a class="brand" href="/welcome"><span class="mark">J</span><span>jollimo<span class="dot">.</span></span></a>
+  <nav class="nav">
     <a href="/shelf">Library</a>
     <a href="/atlas">Atlas</a>
-    <a class="hide" href="/search/">Search</a>
     <a class="signin" href="/login">Sign in</a>
   </nav>
-</header>
+</div>
 
-<main class="page">
-  <section class="open" aria-labelledby="page-title">
-    <aside class="edition">
-      <div class="cover-wrap">
-        <div class="cover" role="img" aria-label="Mhudi by Solomon T. Plaatje, a Jollimo edition">
-          <span class="cover-series">Africana · 01</span>
-          <div class="sun" aria-hidden="true"></div>
-          <h2>Mhudi</h2>
-          <p class="author">Solomon T. Plaatje</p>
-          <span class="year">Jollimo editions · 1930</span>
-        </div>
-      </div>
-      <div class="club">
-        <p class="eyebrow">The club is reading</p>
-        <p>Africana is in Mhudi this week. Fourteen notes in the margin, three threads, one argument about the ending.</p>
-        <a href="/book/mhudi/1/">Read with them →</a>
-      </div>
-    </aside>
+<main>
+  <header class="intro">
+    <p class="kicker">Jollimo · the American shelf</p>
+    <h1>Three centuries of American writing.</h1>
+    <p class="lede">From a Puritan love poem to the jazz age — <b>493 public-domain works</b>, free to read, one line at a time.</p>
+  </header>
 
-    <article class="firstpage">
-      <p class="eyebrow">The first page · chapter I</p>
-      <h1 id="page-title">A Tragedy and its Vendetta</h1>
-      <p class="byline">Solomon T. Plaatje · 1930 · 2,899 words</p>
-
-      <div class="prose">
-        <p>Two centuries ago the Bechuana tribes inhabited the extensive areas between Central Transvaal and the Kalahari Desert. Their entire world lay in the geography covered by the story in these pages.</p>
-        <p>In this domain they led their patriarchal life under their several Chiefs who owed no allegiance to any king or emperor. They raised their native corn which satisfied their simple wants, and, when not engaged in hunting or in pastoral duties, the peasants whiled away their days in tanning skins or sewing magnificent fur rugs. They also smelted iron and manufactured useful implements which today would be pronounced very crude by their semi-westernised descendants.</p>
-        <p>Cattle breeding was the rich man's calling, and hunting a national enterprise. Their cattle, which carried enormous horns, ran almost wild and multiplied as prolifically as the wild animals of the day.</p>
-      </div>
-
-      <aside class="margin" aria-label="Margin note">
-        <span class="bar-mark" aria-hidden="true"></span>
-        <div>
-          <p class="eyebrow">From the margin</p>
-          <p>“The land enters before any character does.”</p>
-          <small>Class field · 14 notes</small>
-        </div>
-      </aside>
-
-      <div class="pagefoot">
-        <span>Page 1 of 24 · free to read</span>
-        <a class="keep" href="/book/mhudi/1/">Keep reading <i>→</i></a>
-      </div>
-    </article>
+  <section class="carousel" aria-roledescription="carousel" aria-label="Featured American texts">
+    <div class="viewport">
+      <div class="track" id="track"></div>
+    </div>
+    <div class="controls">
+      <button class="arrow" id="prev" aria-label="Previous text">←</button>
+      <div class="dots" id="dots" role="tablist" aria-label="Choose text"></div>
+      <button class="arrow" id="next" aria-label="Next text">→</button>
+    </div>
   </section>
 
-  <nav class="edge" aria-label="Book spines">
-    <span class="edge-label">On the desk</span>
-    <a class="spine" style="--b:#2b2130;--on:#f3e9db" href="/book/mhudi/1/">Mhudi</a>
-    <a class="spine" style="--b:#33452c;--on:#eef0dd" href="/book/jock-of-the-bushveld/1/">Jock of the Bushveld</a>
-    <a class="spine" style="--b:#51332e;--on:#f3e4dc" href="/book/story-of-an-african-farm/1/">The Story of an African Farm</a>
-    <a class="spine" style="--b:#3d2b48;--on:#efe4f3" href="/book/collected-poems-roy-campbell/1/">Collected Poems</a>
-    <a class="spine all" href="/shelf">All books →</a>
-  </nav>
+  <section class="stats" aria-label="The collection by the numbers">
+    <div class="stat"><b>493</b><span>North American works</span></div>
+    <div class="stat"><b>485</b><span>poems</span></div>
+    <div class="stat"><b>17th–20th</b><span>century</span></div>
+    <div class="stat"><b>438</b><span>Dickinson poems</span></div>
+    <div class="stat"><b>247</b><span>Spoon River epitaphs</span></div>
+  </section>
 
-  <aside class="glance">
-    <div>
-      <p class="eyebrow">Look up from the page</p>
-      <p>Finish a book. Light a planet.</p>
-    </div>
-    <a href="/atlas">Open the Atlas →</a>
-  </aside>
+  <footer class="foot">
+    <span>Free and public domain. No account needed to read.</span>
+    <span><a href="/shelf">The whole shelf</a> · <a href="/atlas">Open the Atlas</a></span>
+  </footer>
 </main>
 
-<footer class="foot">
-  <span>jollimo · a reading shelf</span>
-  <span>public domain · no account required</span>
-</footer>
+<noscript>
+  <main>
+    <h2>Featured American texts</h2>
+    <ul>
+      <li><a href="/book/poem-anne-bradstreet-to-my-dear-and-loving-husband/1/">Anne Bradstreet — To My Dear and Loving Husband</a></li>
+      <li><a href="/book/poem-edgar-allan-poe-the-raven/1/">Edgar Allan Poe — The Raven</a></li>
+      <li><a href="/book/leaves-of-grass/1/">Walt Whitman — Leaves of Grass</a></li>
+      <li><a href="/book/poem-emily-dickinson-hope-is-the-thing-with-feathers/1/">Emily Dickinson — "Hope" Is the Thing with Feathers</a></li>
+      <li><a href="/book/spoon-river-anthology/1/">Edgar Lee Masters — Spoon River Anthology</a></li>
+      <li><a href="/book/poem-robert-frost-the-road-not-taken/1/">Robert Frost — The Road Not Taken</a></li>
+      <li><a href="/book/the-weary-blues/1/">Langston Hughes — The Weary Blues</a></li>
+      <li><a href="/book/gatsby/1/">F. Scott Fitzgerald — The Great Gatsby</a></li>
+    </ul>
+  </main>
+</noscript>
 
 <script>
-  // A signed-in visitor should land on My reading, not the welcome page.
-  fetch("/me", { credentials: "same-origin" })
-    .then((response) => { if (response.ok) location.replace("/home"); })
-    .catch(() => {});
+(() => {
+  const FEATURED = [
+    { slug: "poem-anne-bradstreet-to-my-dear-and-loving-husband", title: "To My Dear and Loving Husband", author: "Anne Bradstreet", era: "c. 1650 · colonial", hook: "The first poet published in British North America — a Puritan love poem that still lands.", tag: "Poetry", a: "#3a2b1c", b: "#1e150d" },
+    { slug: "poem-edgar-allan-poe-the-raven", title: "The Raven", author: "Edgar Allan Poe", era: "1845 · American Gothic", hook: "\u201cOnce upon a midnight dreary, while I pondered, weak and weary…\u201d", tag: "Poetry", a: "#1b1620", b: "#0b0810" },
+    { slug: "leaves-of-grass", title: "Leaves of Grass", author: "Walt Whitman", era: "1892 · free verse", hook: "\u201cI celebrate myself, and sing myself.\u201d Thirty-four sections of the American epic.", tag: "Poetry · 34 sections", a: "#20301c", b: "#0c1509" },
+    { slug: "poem-emily-dickinson-hope-is-the-thing-with-feathers", title: "\u201cHope\u201d Is the Thing with Feathers", author: "Emily Dickinson", era: "c. 1861 · lyric", hook: "One of 438 Dickinson poems in the library — the deepest single voice on the shelf.", tag: "Poetry · 438 poems", a: "#3a2a3e", b: "#18101b" },
+    { slug: "spoon-river-anthology", title: "Spoon River Anthology", author: "Edgar Lee Masters", era: "1915 · modernist", hook: "247 epitaphs, one small town — each dead citizen speaks a poem.", tag: "Poetry · 247 epitaphs", a: "#3c2b1e", b: "#1a1109" },
+    { slug: "poem-robert-frost-the-road-not-taken", title: "The Road Not Taken", author: "Robert Frost", era: "1916 · New England", hook: "\u201cTwo roads diverged in a yellow wood.\u201d", tag: "Poetry", a: "#2c3a22", b: "#111a0b" },
+    { slug: "the-weary-blues", title: "The Weary Blues", author: "Langston Hughes", era: "1926 · Harlem Renaissance", hook: "\u201cDroning a drowsy syncopated tune.\u201d The jazz age, in verse.", tag: "Poetry", a: "#2c2036", b: "#120b18" },
+    { slug: "gatsby", title: "The Great Gatsby", author: "F. Scott Fitzgerald", era: "1925 · the American novel", hook: "Gatsby believed in the green light — the orgastic future that year by year recedes.", tag: "Novel", a: "#25302e", b: "#0b100f" },
+  ];
+
+  const track = document.getElementById("track");
+  const dots = document.getElementById("dots");
+  const prev = document.getElementById("prev");
+  const next = document.getElementById("next");
+
+  FEATURED.forEach((book, i) => {
+    const slide = document.createElement("article");
+    slide.className = "slide";
+    slide.setAttribute("role", "tabpanel");
+    slide.setAttribute("aria-label", `${book.title} — ${book.author}`);
+    slide.innerHTML = `
+      <div class="cover-wrap"><div class="cover" style="background:radial-gradient(120% 90% at 88% 10%,rgba(199,166,230,.16),transparent 48%),linear-gradient(150deg,${book.a},${book.b} 70%);color:#f3e9db">
+        <span class="cover-tag">${book.tag}</span>
+        <span class="cover-title">${book.title}</span>
+        <span class="cover-author">${book.author}</span>
+      </div></div>
+      <div class="copy">
+        <p class="era">${book.era}</p>
+        <h2>${book.title}</h2>
+        <p class="byline">by ${book.author}</p>
+        <p class="hook">${book.hook}</p>
+        <a class="read" href="/book/${book.slug}/1/">Read <span class="arr">→</span></a>
+      </div>`;
+    track.appendChild(slide);
+
+    const dot = document.createElement("button");
+    dot.className = "dot" + (i === 0 ? " on" : "");
+    dot.setAttribute("role", "tab");
+    dot.setAttribute("aria-label", `Show ${book.title}`);
+    dot.addEventListener("click", () => go(i));
+    dots.appendChild(dot);
+  });
+
+  let current = 0;
+  let timer = null;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function go(i) {
+    current = (i + FEATURED.length) % FEATURED.length;
+    track.style.transform = `translateX(-${current * 100}%)`;
+    [...dots.children].forEach((d, j) => d.classList.toggle("on", j === current));
+  }
+  function nextSlide() { go(current + 1); }
+  function prevSlide() { go(current - 1); }
+  function play() { if (!reduced) timer = setInterval(nextSlide, 6000); }
+  function stop() { clearInterval(timer); timer = null; }
+
+  next.addEventListener("click", () => { stop(); nextSlide(); play(); });
+  prev.addEventListener("click", () => { stop(); prevSlide(); play(); });
+  document.querySelector(".viewport").addEventListener("pointerenter", stop);
+  document.querySelector(".viewport").addEventListener("pointerleave", play);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") { stop(); nextSlide(); play(); }
+    if (e.key === "ArrowLeft") { stop(); prevSlide(); play(); }
+  });
+
+  play();
+})();
 </script>
 </body>
 </html>
