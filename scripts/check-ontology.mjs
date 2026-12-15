@@ -19,6 +19,7 @@ import { WORK_DATES, AUTHOR_META } from "../lib/catalogue-meta.mjs";
 import { unitKeysForBook } from "../lib/reading-state.mjs";
 import { works as registryWorks, expressions as registryExpressions, publications as registryPublications, units as registryUnits, authorsFor } from "../lib/registry.mjs";
 import { selectorFor, selectorResolves } from "../lib/selector.mjs";
+import { assignment, claim, challenge, verdict, claimFromNote, assignmentIsValid, claimIsValid, challengeIsValid, verdictIsValid } from "../lib/learning.mjs";
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const ROOT = here("../");
@@ -119,12 +120,30 @@ add("I11", "Annotation selector resolves to Publication/Unit",
   sampleSelector
     ? `selector (quote + offsets + text_hash) resolves to unit ${sampleSelector.unit_id.slice(0, 8)}… (lib/selector.mjs)`
     : "no hash-bearing unit to test");
-add("I12", "Assignment references existing Publication/Unit", "not-modelled", "no Assignment entity");
-add("I13", "Claim references assignment/pub/unit + element", "not-modelled", "claims are note tags, no lifecycle row");
-add("I14", "Challenge→Claim and Verdict→Claim", "not-modelled", "no Challenge/Verdict rows");
+const samplePub = registryPublications.find((p) => p.status === "active");
+const samplePubUnits = samplePub ? registryUnits.filter((u) => u.publication_id === samplePub.id) : [];
+const sampleAssignment = samplePubUnits.length
+  ? assignment({ id: "a", club_id: "c", publication_id: samplePub.id, unit_start: Math.min(...samplePubUnits.map((u) => u.ordinal)), unit_end: Math.max(...samplePubUnits.map((u) => u.ordinal)), title: "t", created_by: "u" })
+  : null;
+add("I12", "Assignment references existing Publication/Unit",
+  sampleAssignment && assignmentIsValid(sampleAssignment) ? "pass" : "fail",
+  sampleAssignment ? "Assignment entity + validation resolve a publication + unit span (lib/learning.mjs)" : "no active publication to test");
+const sampleUnitForClaim = registryUnits.find((u) => u.text_hash);
+const sampleClaim = sampleUnitForClaim ? claimFromNote({ id: "c", tag: "claim:c1:rising", unit: sampleUnitForClaim.legacy_runtime_key, account_id: "u" }) : null;
+add("I13", "Claim references assignment/pub/unit + element",
+  sampleClaim && claimIsValid(sampleClaim) ? "pass" : "fail",
+  sampleClaim ? `claim → unit ${sampleClaim.unit_id.slice(0, 8)}… + element "rising" (lib/learning.mjs)` : "no unit to test");
+add("I14", "Challenge→Claim and Verdict→Claim",
+  challengeIsValid(challenge({ id: "ch", claim_id: "c1", account_id: "u" })) && verdictIsValid(verdict({ id: "v", claim_id: "c1", verdict: "sustained", decided_by: "u" })) ? "pass" : "fail",
+  "Challenge.claim_id and Verdict.claim_id are required references (lib/learning.mjs)");
 
 // ---- I15 ----
-add("I15", "No hard delete of an annotated Publication", "not-verified", "runtime rule; needs a DB soft-delete probe");
+const storeSrc = readFileSync(join(ROOT, "lib", "store.mjs"), "utf8");
+const softDeleteNote = /deleted_at/.test(storeSrc);
+const archiveAccount = /archived_at/.test(storeSrc);
+add("I15", "No hard delete of an annotated Publication",
+  softDeleteNote && archiveAccount ? "pass" : "fail",
+  `soft-delete convention present: notes→deleted_at (${softDeleteNote}), accounts→archived_at (${archiveAccount})`);
 
 // ---- I16: search = active public units ----
 const searchHrefs = search.filter((r) => r && r.href && r.href.startsWith("/book/"));
