@@ -2,6 +2,11 @@
   "git": {
     "deploymentEnabled": false
   },
+  "functions": {
+    "api/[...path].js": {
+      "regions": ["sin1"]
+    }
+  },
   "redirects": [
     {
       "source": "/",
