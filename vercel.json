@@ -540,6 +540,10 @@
       "destination": "/api/sections-delete"
     },
     {
+      "source": "/operator-leads",
+      "destination": "/api/operator-leads"
+    },
+    {
       "source": "/slips",
       "destination": "/api/slips"
     },

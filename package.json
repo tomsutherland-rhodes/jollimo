@@ -12,7 +12,7 @@
   "scripts": {
     "build:reader": "node scripts/build-reader.mjs",
     "build:search": "node scripts/build-search-index.mjs",
-    "test": "node --test tests/auth.test.mjs tests/moderation.test.mjs tests/claims.test.mjs tests/routes.test.mjs tests/vocabulary.test.mjs tests/wrapped.test.mjs tests/board-view.test.mjs tests/catalogue.test.mjs tests/syntax.test.mjs tests/tag-allowlist.test.mjs tests/home-view.test.mjs tests/print-view.test.mjs tests/atlas.test.mjs tests/reputation.test.mjs tests/page-weight.test.mjs tests/release.test.mjs tests/reader-public-view.test.mjs",
+    "test": "node --test tests/auth.test.mjs tests/moderation.test.mjs tests/claims.test.mjs tests/routes.test.mjs tests/vocabulary.test.mjs tests/wrapped.test.mjs tests/board-view.test.mjs tests/catalogue.test.mjs tests/syntax.test.mjs tests/tag-allowlist.test.mjs tests/home-view.test.mjs tests/print-view.test.mjs tests/atlas.test.mjs tests/reputation.test.mjs tests/page-weight.test.mjs tests/release.test.mjs tests/reader-public-view.test.mjs tests/operator-leads-view.test.mjs",
     "verify:claims-live": "node scripts/db-verify-claims.mjs",
     "test:a11y": "node --test tests/accessibility.test.mjs",
     "audit:release": "node scripts/audit-release.mjs",
