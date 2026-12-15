@@ -47,11 +47,11 @@ const AD_SIGNALS = [
   /author\s+of\b/i,
   /booksellers?/i,
   /printed\s+(?:by|for)\b/i,
-  /(?:bristol|london|new\s+york|edinburgh)[^\n]{0,90}(?:limited|company|publishers?|street)/i,
+  /(?:bristol|london|new\s+york|edinburgh)[^\n]{0,80}(?:limited|company|publishers?)/i,
   /(?:other|new)\s+books\s+by\b/i,
 ];
 const TOC_SIGNAL = /(?:\.\s*){2,}\d+/g;
-const OCR_SUSPICIOUS = /[\uFFFD\uFFFC]|[\^\\]|\b[A-Za-z]{1,3}[A-Z][a-z]+\b|\b(?:Httle|JNooH|Bi\^isToL|ino)\b/;
+const OCR_SUSPICIOUS = /[\uFFFD\uFFFC]|[\^\\]|\b(?:Httle|JNooH|Bi\^isToL|ino)\b/;
 const wordCountDrift = (declared, actual) => Math.abs(Number(declared) - actual) > Math.max(5, Math.ceil(Math.max(Number(declared) || 0, actual) * 0.01));
 
 function frontMatterSignals(text) {
