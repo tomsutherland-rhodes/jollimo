@@ -567,6 +567,15 @@ html[data-theme="dark"] .banner-caption input { background: #211c15; border-colo
 .reader-public-note .q { margin: 0 0 6px; font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 15px; font-style: italic; color: var(--muted, #5f574b); }
 .reader-public-note > p:not(.q):not(.small) { margin: 0 0 6px; font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 17px; line-height: 1.55; }
 .reader-public-note .small { margin: 0; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 8px; letter-spacing: .1em; text-transform: uppercase; color: var(--brass, #8a6226); }
+.reader-public-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--rule, rgba(20,18,14,.12)); }
+.reader-public-stat { display: flex; flex-direction: column; gap: 2px; }
+.reader-public-stat strong { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 24px; font-weight: 400; line-height: 1; }
+.reader-public-stat span { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 8px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.reader-public-books { list-style: none; margin: 0 0 24px; padding: 0; border-top: 1px solid var(--rule, rgba(20,18,14,.12)); }
+.reader-public-books li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--rule, rgba(20,18,14,.12)); }
+.reader-public-books a { color: var(--ink); font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 16px; text-decoration: none; }
+.reader-public-books a:hover { text-decoration: underline; }
+.reader-public-books span { flex: 0 0 auto; color: var(--muted); font-family: ui-sans-serif, system-ui, sans-serif; font-size: 9px; }
 html[data-theme="dark"] .reader-public-score { background: #211c15; border-color: #3a3327; }
 html[data-theme="dark"] .reader-public-score .rep-ring::before { background: #211c15; }
 @media (max-width: 720px) {

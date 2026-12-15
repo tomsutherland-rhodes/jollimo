@@ -35,6 +35,8 @@
     .note-card .note-comment{margin:0 0 5px;color:var(--muted);font:12px/1.45 var(--serif,Georgia,serif)}
     .note-card .note-comment:last-child{margin-bottom:0}
     .note-card .note-comment strong{color:var(--ink);font-family:var(--sans,ui-sans-serif);font-size:10px;font-weight:650}
+    .note-card .note-author-link{color:inherit;text-decoration:none;border-bottom:1px solid var(--rule)}
+    .note-card .note-author-link:hover{color:var(--plum);border-color:var(--plum)}
   `;
   panel.prepend(style);
 
@@ -62,9 +64,18 @@
     body.innerHTML = (window.__jollimoMentionHtml || ((value) => value))(note.body || "");
     const meta = document.createElement("p");
     meta.className = "note-meta";
-    meta.textContent = mine
-      ? "you · " + (note.tag || "annotation") + (note.shared ? " · shared" : " · private")
-      : (note.penName || "a reader") + " · " + (note.tag || "note") + (note.pin ? " · teacher prompt" : "");
+    if (mine) {
+      meta.textContent = "you · " + (note.tag || "annotation") + (note.shared ? " · shared" : " · private");
+    } else if (note.accountId && note.role !== "teacher") {
+      const author = document.createElement("a");
+      author.className = "note-author-link";
+      author.href = `/reader?id=${encodeURIComponent(note.accountId)}`;
+      author.textContent = note.penName || "a reader";
+      author.addEventListener("click", (event) => event.stopPropagation());
+      meta.append(author, document.createTextNode(" · " + (note.tag || "note") + (note.pin ? " · teacher prompt" : "")));
+    } else {
+      meta.textContent = (note.penName || "a reader") + " · " + (note.tag || "note") + (note.pin ? " · teacher prompt" : "");
+    }
     attachWeekBadge(meta, note);
     if (note.quote) card.append(quote);
     card.append(body, meta);
