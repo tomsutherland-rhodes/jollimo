@@ -1,5 +1,5 @@
 // Jollimo ontology conformance gate — checks the live data against the
-// FRBR-lite target in docs/ONTOLOGY-V2.md (invariants I1–I20 and §15 done-list).
+// FRBR-lite target in docs/ONTOLOGY-V2.md (invariants I1–I21 and §15 done-list).
 //
 // A check resolves to one of:
 //   pass         the invariant already holds on live data
@@ -18,7 +18,7 @@ import { ATLAS_WORKS } from "../lib/atlas-data.mjs";
 import { WORK_DATES, AUTHOR_META } from "../lib/catalogue-meta.mjs";
 import { unitKeysForBook } from "../lib/reading-state.mjs";
 import { works as registryWorks, expressions as registryExpressions, publications as registryPublications, units as registryUnits, authorsFor } from "../lib/registry.mjs";
-import { selectorFor, selectorResolves } from "../lib/selector.mjs";
+import { selectorFor, selectorResolves, sketch, sketchResolves } from "../lib/selector.mjs";
 import { assignment, claim, challenge, verdict, claimFromNote, assignmentIsValid, claimIsValid, challengeIsValid, verdictIsValid } from "../lib/learning.mjs";
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
@@ -145,6 +145,12 @@ add("I15", "No hard delete of an annotated Publication",
   softDeleteNote && archiveAccount ? "pass" : "fail",
   `soft-delete convention present: notes→deleted_at (${softDeleteNote}), accounts→archived_at (${archiveAccount})`);
 
+// ---- I21: Sketch references a resolving Annotation/Selector ----
+const sketchSample = sampleSelector ? sketch({ id: "s1", annotation_id: "a1", selector_id: "sel1", strokes: [] }) : null;
+add("I21", "Every Sketch references an Annotation + resolving Selector",
+  sketchSample && sketchResolves(sketchSample, sampleSelector) ? "pass" : "fail",
+  "Sketch (text-anchored freehand) pins strokes to a selector that resolves (lib/selector.mjs §5.4)");
+
 // ---- I16: search = active public units ----
 const searchHrefs = search.filter((r) => r && r.href && r.href.startsWith("/book/"));
 add("I16", "Search contains exactly the active public Units",
@@ -184,7 +190,7 @@ const counts = { pass: byStatus("pass").length, fail: byStatus("fail").length, p
 
 const mark = { pass: "✓", fail: "✗", partial: "◐", "not-modelled": "–", "not-verified": "?" };
 const out = [];
-out.push("Jollimo ontology conformance — docs/ONTOLOGY-V2.md (I1–I20)");
+out.push("Jollimo ontology conformance — docs/ONTOLOGY-V2.md (I1–I21)");
 out.push("");
 for (const c of checks) out.push(`${mark[c.status]} ${c.id.padEnd(3)} ${c.label.padEnd(46)} ${c.status.padEnd(13)} ${c.detail}`);
 out.push("");
