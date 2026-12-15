@@ -1726,3 +1726,9 @@ html[data-theme="dark"] .wrapped-quote { background: rgba(138,98,38,.1); }
 .wrapped-3d-label{opacity:0;pointer-events:none;transform-origin:center;transition:opacity .16s ease}
 .wrapped-3d-label.is-hover{opacity:1}
 .wrapped-3d-stage.wrapped-3d-compact .wrapped-3d-status{opacity:.45}
+
+/* Operator desk v2 — tabbed screens. */
+.op-desk-nav{margin:0 0 20px}
+.op-overview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.op-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+@media (max-width:900px){.op-overview{grid-template-columns:1fr}}
