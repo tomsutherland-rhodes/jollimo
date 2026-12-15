@@ -12,7 +12,7 @@ test("public reader profile shows safe stats and helpful-ranked comments", () =>
     stats: { booksOpened: 2, chaptersStarted: 5, sharedNotes: 7, helpful: 9 },
   });
   assert.match(html, /Test Reader/);
-  assert.match(html, /books opened/);
+  assert.match(html, /texts opened/);
   assert.match(html, /top annotations/);
   assert.match(html, /A shared comment/);
   assert.match(html, /4 helpful/);

@@ -72,7 +72,7 @@ const plainHtml = ({ start, tokens }) => tokens.map((word, k) => noted.has(start
 <Base title={unit.title === book.title ? `${book.title} — Jollimo` : `${unit.title} — ${book.title} — Jollimo`}>
   <main class="reader-page" id="main" tabindex="-1">
     <Breadcrumbs items={crumbs} />
-    <a class="skip-link skip-link-notes" href="#margin-notes">Skip to notes</a>
+    <a class="skip-link skip-link-notes" href="#margin-notes">Skip to annotations</a>
     <nav class="reader-top">
       <span><a href={standalone && group ? group.href : `/book/${book.slug}/`}>{standalone ? "← author" : "← contents"}</a></span>
       <span>{book.title === unit.title ? book.title : `${book.title} · ${unit.title}`}</span>
@@ -110,8 +110,8 @@ const plainHtml = ({ start, tokens }) => tokens.map((word, k) => noted.has(start
           ))}
         </div>
       </article>
-      <aside class="margin-notes" id="margin-notes" aria-label="Class field">
-        <h2>Class field · {roots.length} note{roots.length === 1 ? "" : "s"}</h2>
+      <aside class="margin-notes" id="margin-notes" aria-label="Shared field">
+        <h2>Shared field · {roots.length} annotation{roots.length === 1 ? "" : "s"}</h2>
         <div class="margin-modes" role="tablist" aria-label="Margin function">
           <button type="button" class="margin-mode on" data-mode="commentary" role="tab" id="commentary-tab" aria-controls="commentary-panel" aria-selected="true">Literary commentary <span>{roots.length}</span></button>
           <button type="button" class="margin-mode" data-mode="esl" role="tab" id="esl-tab" aria-controls="esl-panel" aria-selected="false">ESL support <span id="definition-count" aria-live="polite">{unitDefinitions.length}</span></button>
@@ -119,7 +119,7 @@ const plainHtml = ({ start, tokens }) => tokens.map((word, k) => noted.has(start
         </div>
         <p class="sr-only" id="margin-status" aria-live="polite"></p>
         <div class="margin-panel" data-panel="commentary" id="commentary-panel" role="tabpanel" aria-labelledby="commentary-tab">
-        <p class="commentary-rule">Literary commentary only. Keep definitions, translations and glossary-style notes in ESL support.</p>
+        <p class="commentary-rule">Literary commentary only. Keep definitions, translations and glossary-style annotations in ESL support.</p>
         {teacherPrompt ? (
           <section class="teacher-prompt" aria-label="Teacher prompt">
             <p class="eyebrow">teacher prompt</p>
@@ -160,10 +160,10 @@ const plainHtml = ({ start, tokens }) => tokens.map((word, k) => noted.has(start
             <p class="note-body">{note.body}</p>
             <p class="note-meta">{role(note) === "teacher" ? "teacher" : author(note)} · {note.tag}{countReplies(note.id) ? ` · ${countReplies(note.id)} ${countReplies(note.id) === 1 ? "reply" : "replies"}` : ""}<span class="note-thread-hint">Open thread ↗</span></p>
           </article>
-        )) : <p class="empty">No shared notes on this unit in the snapshot.</p>}
+        )) : <p class="empty">No shared annotations on this unit in the snapshot.</p>}
         {moreNotes.length ? (
           <details class="more-notes">
-            <summary>Show all {roots.length} notes</summary>
+            <summary>Show all {roots.length} annotations</summary>
             {moreNotes.map((note) => (
               <article
                 class={`note-card note-open${role(note) === "teacher" ? " teacher" : ""}`}
@@ -189,14 +189,14 @@ const plainHtml = ({ start, tokens }) => tokens.map((word, k) => noted.has(start
         ) : ""}
         <form class="local-compose" id="local-note-form" data-book={book.slug} data-chapter={unit.index}>
           <p class="eyebrow">literary commentary</p>
-          <p class="composer-anchor" data-anchor>Click a word to anchor the note.</p>
+          <p class="composer-anchor" data-anchor>Click a word to anchor the annotation.</p>
           <label class="sr-only" for="local-lens">Lens for this commentary</label>
           <select id="local-lens" name="lens">
             <option value="">Lens — optional</option>
             {commentaryLenses.map((lens) => <option value={lens}>{lens}</option>)}
           </select>
           <textarea name="body" rows="3" maxlength="240" placeholder="Write what you notice…" required></textarea>
-          <div><button type="submit">Save note</button><span data-status></span></div>
+          <div><button type="submit">Save annotation</button><span data-status></span></div>
         </form>
         </div>
 
