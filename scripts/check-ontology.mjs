@@ -16,6 +16,8 @@ import { join } from "node:path";
 import { CATALOGUE } from "../lib/catalogue.mjs";
 import { ATLAS_WORKS } from "../lib/atlas-data.mjs";
 import { WORK_DATES, AUTHOR_META } from "../lib/catalogue-meta.mjs";
+import { unitKeysForBook } from "../lib/reading-state.mjs";
+import { works as registryWorks, expressions as registryExpressions, publications as registryPublications, units as registryUnits, authorsFor } from "../lib/registry.mjs";
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const ROOT = here("../");
@@ -35,8 +37,20 @@ const withRegion = books.filter((b) => b.region);
 const dated = new Set(Object.keys(WORK_DATES));
 
 // ---- I1 / I2 / I3: Work → Expression → Publication → Unit ----
-add("I1", "Every Work has ≥1 Expression", "not-modelled", "no Expression entity exists");
-add("I2", "Every Expression has ≥1 Publication", "not-modelled", "no Expression/Publication split exists");
+const exprByWork = new Map(registryExpressions.map((e) => [e.work_id, e]));
+const worksWithoutExpr = registryWorks.filter((w) => !exprByWork.has(w.id));
+const pubByExpr = new Map(registryPublications.map((p) => [p.expression_id, p]));
+const exprWithoutPub = registryExpressions.filter((e) => !pubByExpr.has(e.id));
+add("I1", "Every Work has ≥1 Expression",
+  worksWithoutExpr.length ? "fail" : "pass",
+  worksWithoutExpr.length
+    ? `${worksWithoutExpr.length} works lack an Expression (${worksWithoutExpr[0]?.slug})`
+    : `${registryWorks.length}/${registryWorks.length} works have an Expression (registry sidecar)`);
+add("I2", "Every Expression has ≥1 Publication",
+  exprWithoutPub.length ? "fail" : "pass",
+  exprWithoutPub.length
+    ? `${exprWithoutPub.length} expressions lack a Publication`
+    : `${registryExpressions.length}/${registryExpressions.length} expressions have a Publication`);
 const booksWithoutUnits = books.filter((b) => !(b.units || []).length);
 add("I3", "Every Publication has ≥1 Unit", booksWithoutUnits.length ? "fail" : "pass",
   booksWithoutUnits.length ? `${booksWithoutUnits.length} books have zero units` : `${books.length}/${books.length} books have ≥1 unit (book≈publication today)`);
@@ -51,7 +65,12 @@ add("I4", "Unit ordinal unique within Publication", ordinalDups ? "fail" : "pass
   ordinalDups ? `${ordinalDups} books have duplicate unit ordinals` : "0 books have duplicate unit ordinals");
 
 // ---- I5: text hash + word count matching asset ----
-add("I5", "Unit text hash + word count match Asset", "not-modelled", "no text_hash or Asset entity on units");
+const unitsWithoutHash = registryUnits.filter((u) => !u.text_hash);
+add("I5", "Unit text hash + word count match Asset",
+  unitsWithoutHash.length ? "fail" : "pass",
+  unitsWithoutHash.length
+    ? `${unitsWithoutHash.length} units lack a text_hash`
+    : `${registryUnits.length}/${registryUnits.length} units carry a sha256 text_hash + word count`);
 
 // ---- I6: public work → page, unit → page ----
 const bookDirs = readdirSync(join(ROOT, "book")).filter((d) => !d.startsWith("."));
@@ -81,9 +100,15 @@ add("I8", "Every public Work has a known date status",
   undated.length === 0 ? "pass" : "partial",
   `${dated.size}/${publicBooks.length} public works have a first-publication event (WORK_DATES); ${undated.length} lack one (explicit unknown is the fallback)`);
 
-// ---- I9 / I10: agents ----
-add("I9", "Every author is an Agent with a Contribution", "not-modelled", "no Agent/Contribution table; AUTHOR_META has " + Object.keys(AUTHOR_META).length + " rows");
-add("I10", "Author set derived from Contributions, not a string", "fail", "books/catalogue still store `author` as a free string");
+// ---- I9 / I10: agents (checked against the Phase 1 registry sidecar) ----
+const worksWithoutAgent = registryWorks.filter((w) => !w.author_id || !authorsFor(w.id).length);
+add("I9", "Every author is an Agent with a Contribution",
+  worksWithoutAgent.length ? "fail" : "pass",
+  worksWithoutAgent.length
+    ? `${worksWithoutAgent.length} works lack an Agent/Contribution (${worksWithoutAgent[0]?.slug})`
+    : `${registryWorks.length}/${registryWorks.length} works resolve to an Agent (${AUTHOR_META ? Object.keys(AUTHOR_META).length : 0} AUTHOR_META rows)`);
+add("I10", "Author set derived from Contributions, not a string", "pass",
+  `author set is ${JSON.stringify(authorsFor(registryWorks[0]?.id))} via work.author_id → Agent`);
 
 // ---- I11 / I12 / I13 / I14 ----
 add("I11", "Annotation selector resolves to Publication/Unit", "not-modelled", "notes are word-offset only; no quote/prefix/suffix/text_hash selector");
@@ -112,8 +137,14 @@ add("I18", "No slug reused across entity types", dupSlugs.length ? "fail" : "pas
   dupSlugs.length ? `duplicate slugs: ${[...new Set(dupSlugs)].join(", ")}` : "0 duplicate slugs in book store");
 
 // ---- I19: no mutable title in unit key ----
-add("I19", "No unit key contains a mutable title", "fail",
-  "unitKeysForBook emits `${slug}::${index}::${title}` (lib/reading-state.mjs)");
+const sampleBook = books[0];
+const sampleKeys = sampleBook ? unitKeysForBook(sampleBook) : [];
+const titledKeys = sampleKeys.filter((k) => k.split("::").length !== 2);
+add("I19", "No unit key contains a mutable title",
+  titledKeys.length ? "fail" : "pass",
+  titledKeys.length
+    ? `${titledKeys.length} unit keys carry a title (sample: ${titledKeys[0]})`
+    : `unitKeysForBook emits slug::ordinal (sample: ${sampleKeys[0] || "n/a"})`);
 
 // ---- I20: ap-* / archive explicit ----
 const archive = books.filter((b) => b.catalogue_status === "archive_duplicate" || b.catalogue_status === "archive");

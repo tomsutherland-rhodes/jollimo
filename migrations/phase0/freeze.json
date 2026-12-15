@@ -1,7 +1,7 @@
 {
   "version": 1,
   "phase": 0,
-  "generated_at": "2026-12-15T11:55:00.145Z",
+  "generated_at": "2026-12-15T12:03:24.615Z",
   "source_snapshot": null,
   "files": {
     "lib/catalogue.mjs": {
@@ -9,12 +9,12 @@
       "bytes": 625152
     },
     "lib/catalogue-meta.mjs": {
-      "sha256": "a5730a6b74126669ea941b1c880fe84c0429bb814922401371225aff1f505b22",
-      "bytes": 249834
+      "sha256": "fda20aa628f061456817c5ed1f4070c7eb6833d14c2e7bc73d08a17aa8b2b8dc",
+      "bytes": 262145
     },
     "lib/atlas-data.mjs": {
-      "sha256": "48013517b55e46a9a3e403996a594041724fbe01355401d7ff00c2c2c250c155",
-      "bytes": 6852
+      "sha256": "9649aa7275b30788af9fc9959cf53ba22947ca9fabb4e87eb706d60f8ce3a6a5",
+      "bytes": 6837
     },
     "rebuild-src/src/data/books.json": {
       "sha256": "9f9ff9e81808becf9d3acd2fe9da96e5e4a09866d55aa887466e0db25b4c8f8e",

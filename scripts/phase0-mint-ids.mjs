@@ -174,6 +174,7 @@ for (const slug of workSlugs) {
         ordinal,
         title: unit.title,
         words: unit.words,
+        text_hash: createHash("sha256").update(String(unit.text || "")).digest("hex"),
         legacy_key: key,
         legacy_runtime_key: `${slug}::${ordinal}::${unit.title}`,
         runtime_aliases: [`${slug}::${unit.title}`],
