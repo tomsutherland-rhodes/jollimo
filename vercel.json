@@ -536,6 +536,10 @@
       "destination": "/api/sections"
     },
     {
+      "source": "/sections/delete",
+      "destination": "/api/sections/delete"
+    },
+    {
       "source": "/slips",
       "destination": "/api/slips"
     },
