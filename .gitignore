@@ -7,3 +7,4 @@ node_modules/
 logs/
 voice/tmp*/
 voice/__pycache__/
+reports/
