@@ -17,6 +17,7 @@
     "test:a11y": "node --test tests/accessibility.test.mjs",
     "audit:release": "node scripts/audit-release.mjs",
     "check:live": "node scripts/check-live.mjs",
+    "check:ontology": "node scripts/check-ontology.mjs",
     "deploy": "node scripts/deploy.mjs",
     "smoke:ui": "node scripts/browser-smoke.mjs"
   },
