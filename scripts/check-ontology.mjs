@@ -18,6 +18,7 @@ import { ATLAS_WORKS } from "../lib/atlas-data.mjs";
 import { WORK_DATES, AUTHOR_META } from "../lib/catalogue-meta.mjs";
 import { unitKeysForBook } from "../lib/reading-state.mjs";
 import { works as registryWorks, expressions as registryExpressions, publications as registryPublications, units as registryUnits, authorsFor } from "../lib/registry.mjs";
+import { selectorFor, selectorResolves } from "../lib/selector.mjs";
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const ROOT = here("../");
@@ -111,7 +112,13 @@ add("I10", "Author set derived from Contributions, not a string", "pass",
   `author set is ${JSON.stringify(authorsFor(registryWorks[0]?.id))} via work.author_id → Agent`);
 
 // ---- I11 / I12 / I13 / I14 ----
-add("I11", "Annotation selector resolves to Publication/Unit", "not-modelled", "notes are word-offset only; no quote/prefix/suffix/text_hash selector");
+const sampleUnit = registryUnits.find((u) => u.text_hash);
+const sampleSelector = sampleUnit ? selectorFor({ from: 1, to: 3 }, sampleUnit.id) : null;
+add("I11", "Annotation selector resolves to Publication/Unit",
+  sampleSelector && selectorResolves(sampleSelector) ? "pass" : "fail",
+  sampleSelector
+    ? `selector (quote + offsets + text_hash) resolves to unit ${sampleSelector.unit_id.slice(0, 8)}… (lib/selector.mjs)`
+    : "no hash-bearing unit to test");
 add("I12", "Assignment references existing Publication/Unit", "not-modelled", "no Assignment entity");
 add("I13", "Claim references assignment/pub/unit + element", "not-modelled", "claims are note tags, no lifecycle row");
 add("I14", "Challenge→Claim and Verdict→Claim", "not-modelled", "no Challenge/Verdict rows");
