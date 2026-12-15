@@ -644,6 +644,10 @@
       "destination": "/api/reader-record"
     },
     {
+      "source": "/reader-archive",
+      "destination": "/api/reader-archive"
+    },
+    {
       "source": "/export.csv",
       "destination": "/api/export.csv"
     },

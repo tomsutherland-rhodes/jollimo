@@ -336,6 +336,8 @@ Account
   pen_name           text?
   provenance         school | outside | ...
   active             boolean
+  archived_at        timestamptz?      -- Club Lead archive; Operator restore
+  archived_by        uuid?             -- Club Lead account
   consent_by         uuid?
   created_at         timestamptz
 ```
@@ -434,6 +436,8 @@ Club                                 -- internal table may remain sections
   name               text
   owner_account_id   uuid FK Account
   status             active | archived
+  archived_at        timestamptz?      -- Club Lead archive; Operator restore
+  archived_by        uuid?             -- Club Lead account
   created_at         timestamptz
 
 Membership
@@ -459,6 +463,8 @@ Circle                              -- current table: clubs
   name               text
   charter            text?
   status             active | archived
+  archived_at        timestamptz?      -- Club Lead archive; Operator restore
+  archived_by        uuid?             -- Club Lead account
   created_at         timestamptz
 
 CircleMembership                    -- current table: club_members

@@ -104,6 +104,18 @@ flowchart TD
 9. **A new feature starts with a vocabulary delta.** “What new concept, or what changed meaning?”
 10. **Both of us ratify a term before it changes the interface.** After that, docs, UI, code and tests move together.
 
+## Archive is the Club Lead's delete
+
+When a Club Lead deletes interface structure, the product **archives** it; it does not erase it.
+
+| Club Lead action | Effect | Operator control |
+|---|---|---|
+| Delete a Club | `archived_at` / `archived_by` set; Club leaves the active console and reader lists. Memberships, Assignments, messages and reading are kept. | Restore the Club. |
+| Delete a Circle | Circle becomes inactive and leaves the active Circles list. Members and annotations are kept. | Restore the Circle. |
+| Delete a Reader | Reader account becomes inactive and archived; memberships end and sessions are revoked. Reading, annotations, messages and history are kept. | Restore the Reader account. |
+
+Only the Operator permanently removes core records. There is no Club Lead hard-delete of people or reading data.
+
 ## How the map is maintained
 
 - `docs/vocabulary.yaml` is the source of truth for terms, IDs, mappings and decisions.
