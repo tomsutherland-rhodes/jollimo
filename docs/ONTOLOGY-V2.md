@@ -82,7 +82,6 @@ The inventory should make these states visible. The ontology should make them **
 │  Account ── ReadingEvent ── Publication / Unit          │
 │     │                                                   │
 │     ├── Annotation ── Selector                          │
-│     │        └── Sketch (text-anchored freehand)        │
 │     ├── ReadingState (projection)                       │
 │     └── IntertextLink                                   │
 └─────────────────────────────────────────────────────────┘
@@ -402,40 +401,7 @@ Use W3C Web Annotation semantics:
 
 Word offsets alone are not enough. If the publication changes, keep the annotation and show “this passage moved” rather than losing it.
 
-### 5.4 Sketch (text-anchored freehand)
-
-A freehand drawing pinned to a passage, not to pixels. The reader stays a
-reflowable DOM text; the sketch is the whiteboard ink, and the ink is stored
-relative to the passage so it follows reflow, font-size changes and edition
-swaps instead of being lost to them.
-
-```text
-Sketch
-  id                 ulid PK
-  annotation_id      ulid FK Annotation   -- visibility, thread and account live on Annotation
-  selector_id        ulid FK Selector     -- the passage anchor (quote + offsets + text_hash)
-  strokes            jsonb                -- drawing, in a local frame relative to the anchor
-  created_at         timestamptz
-  updated_at         timestamptz
-```
-
-Rule — **relative, never absolute.** A stroke is a list of points in a local
-coordinate frame whose origin is the anchored span's first-word box. The
-renderer projects those points onto the span's *current* bounding box at paint
-time. Absolute canvas coordinates are a derived render cache and are never
-persisted.
-
-The sketch reuses the same W3C selectors as §5.3 — `TextQuoteSelector`,
-`TextPositionSelector` and `TextHash`. Its `text_hash` must equal the unit's
-`text_hash`; on drift the sketch is shown as “this passage moved” next to its
-annotation, not silently re-placed on the wrong words.
-
-Rationale: a reader that is itself a fixed-layout canvas (the PDF model) would
-lose text selection, search and accessibility. Keep the text in the DOM and
-make the ink text-anchored instead — the drawing is a projection of the anchor,
-so reflow re-anchors it for free.
-
-### 5.5 IntertextLink
+### 5.4 IntertextLink
 
 ```text
 IntertextLink
@@ -443,7 +409,7 @@ IntertextLink
   created_by, note, status, created_at
 ```
 
-### 5.6 Peripheral reading objects
+### 5.5 Peripheral reading objects
 
 These support the reading context but are not part of the literary graph:
 
@@ -638,7 +604,6 @@ I17  Atlas contains exactly the public Works.
 I18  No slug is reused across entity types.
 I19  No unit key contains a mutable title.
 I20  The 81 `ap-*` books have explicit `status=archive`; they are not silently public.
-I21  Every Sketch references an Annotation and a Selector that resolves to its Publication/Unit (as I11).
 ```
 
 ## 10. Current → v2 mapping
@@ -659,7 +624,6 @@ I21  Every Sketch references an Annotation and a Selector that resolves to its P
 | `AUTHOR_META.born/died` | `Agent` | authority IDs |
 | `WORK_DATES` | `PublicationEvent(first_publication)` | 93 current |
 | `notes` word offsets | `Annotation` + `Selector` | generate quote from current text |
-| (new) freehand sketches | `Sketch` + text-anchored `Selector` | ink relative to the anchor; no legacy |
 | `notes.tag = claim:*` | `Claim` | migrate tags |
 | `notes.tag = challenge:*` | `Challenge` | migrate thread IDs |
 | `sections.teacher_id` | `Club.owner_account_id` | rename in public language only |
@@ -725,7 +689,7 @@ I21  Every Sketch references an Annotation and a Selector that resolves to its P
 - Export annotations in W3C shape.
 - Add `pnpm check:ontology` to CI.
 
-**Done when:** all invariants I1–I21 pass; search/page/Atlas counts are derived, not hand-maintained.
+**Done when:** all invariants I1–I20 pass; search/page/Atlas counts are derived, not hand-maintained.
 
 ### Rollback
 

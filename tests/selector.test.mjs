@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { units } from "../lib/registry.mjs";
-import { selectorFor, selectorResolves, selectorsForNotes, sketch, sketchResolves } from "../lib/selector.mjs";
+import { selectorFor, selectorResolves, selectorsForNotes } from "../lib/selector.mjs";
 
 const unit = units.find((u) => u.text_hash);
 
@@ -37,12 +37,4 @@ test("selectorsForNotes attaches a selector to every note", () => {
   assert.equal(out[1].selector.unit_id, null);
   assert.equal(selectorResolves(out[0].selector), true);
   assert.equal(selectorResolves(out[1].selector), false);
-});
-
-test("I21 — a sketch resolves when it has an annotation and a resolving selector", () => {
-  const sel = selectorFor({ from: 0, to: 1 }, unit.id);
-  const s = sketch({ id: "s1", annotation_id: "a1", selector_id: "sel1", strokes: [{ points: [[0, 0], [1, 1]] }] });
-  assert.ok(sketchResolves(s, sel));
-  assert.equal(sketchResolves(s, null), false);
-  assert.equal(sketchResolves(sketch({ id: "s2", annotation_id: null, selector_id: "sel1" }), sel), false);
 });
