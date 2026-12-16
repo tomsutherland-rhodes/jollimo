@@ -1,6 +1,7 @@
-﻿import test from "node:test";
+import test from "node:test";
 import assert from "node:assert/strict";
 import { screen } from "../lib/moderation.mjs";
+import { looksLikeGlossRule } from "../lib/moderation-qwen.mjs";
 
 test("classroom @mentions are not personal information", () => {
   const result = screen("@Great Beagle -> does the word burn turn the image into a metaphor");
@@ -22,4 +23,10 @@ test("phone numbers are still flagged", () => {
 test("literary death is not self-harm", () => {
   const result = screen("The character's death in chapter four is the turn of the poem.");
   assert.deepEqual(result.categories, []);
+});
+
+test("the offline gloss rule does not catch ordinary hyphenated notes", () => {
+  assert.equal(looksLikeGlossRule("The two-part image is doing the work here."), false);
+  assert.equal(looksLikeGlossRule("Two-phase UI annotation 1797400234111"), false);
+  assert.equal(looksLikeGlossRule("pittance - a very small amount of money"), true);
 });
