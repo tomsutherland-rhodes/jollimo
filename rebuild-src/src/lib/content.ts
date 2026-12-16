@@ -1,6 +1,7 @@
 import rawBooks from "../data/books.json";
 import arabyBook from "../data/araby-book.json";
 import rawNotes from "../data/notes.local.json";
+import { CATALOGUE } from "../../../lib/catalogue.mjs";
 
 export type Line = string;
 export type Block = { kind: "paragraph" | "stanza"; lines: Line[] };
@@ -15,7 +16,15 @@ export type Note = {
 };
 export type Person = { penName: string; role: string };
 
+const catalogueSlugs = new Set(CATALOGUE.map((book) => book.slug));
+const shelfSection = (book: Book) => (book.section === "Drama" ? "Plays" : book.section);
+
+// The production shelf is built from the same catalogue whose pages are staged
+// by scripts/build-reader.mjs. Archive duplicates, removed works and the
+// separate Araby redirect source must not appear as dead shelf cards.
 export const books = [...(rawBooks as Book[]), arabyBook as Book]
+  .filter((book) => catalogueSlugs.has(book.slug))
+  .map((book) => ({ ...book, section: shelfSection(book) }))
   .sort((a, b) => a.section.localeCompare(b.section) || a.title.localeCompare(b.title));
 export const sections = ["Poetry", "Plays", "Prose"].filter((section) => books.some((book) => book.section === section));
 export const people = rawNotes.people as Record<string, Person>;

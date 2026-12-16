@@ -124,6 +124,20 @@ function stageBookPages() {
   console.log(`staged ${copied} catalogue book pages and reader scripts${removed.length ? `; removed ${removed.length} out-of-catalogue page(s)` : ""}`);
 }
 
+function stageShelfPages() {
+  const shelfPage = join(dist, "index.html");
+  if (!existsSync(shelfPage)) throw new Error("no dist/index.html output");
+  mkdirSync(join(root, "shelf"), { recursive: true });
+  cpSync(shelfPage, join(root, "shelf", "index.html"), { force: true });
+  for (const name of ["poets", "writers"]) {
+    const source = join(dist, name);
+    if (!existsSync(source)) throw new Error(`no dist/${name} output`);
+    rmSync(join(root, name), { recursive: true, force: true });
+    cpSync(source, join(root, name), { recursive: true, force: true });
+  }
+  console.log("staged shelf/index.html, poets/ and writers/");
+}
+
 function checkBookPages() {
   const bookDir = join(dist, "book");
   if (!existsSync(bookDir)) throw new Error("no dist/book output");
@@ -149,8 +163,60 @@ function checkBookPages() {
   console.log(`generated page check: ${pages} catalogue pages match the fresh build`);
 }
 
+function filesUnder(directory, base = directory, out = []) {
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) filesUnder(path, base, out);
+    else out.push(relative(base, path).replaceAll("\\", "/"));
+  }
+  return out.sort();
+}
+
+function checkShelfPages() {
+  const failures = [];
+  const shelfBuild = join(dist, "index.html");
+  const shelfRoot = join(root, "shelf", "index.html");
+  if (!existsSync(shelfRoot)) failures.push("shelf/index.html is missing");
+  else if (!existsSync(shelfBuild) || readFileSync(shelfBuild, "utf8") !== readFileSync(shelfRoot, "utf8")) {
+    failures.push("shelf/index.html differs from the fresh build");
+  }
+  for (const name of ["poets", "writers"]) {
+    const built = join(dist, name);
+    const staged = join(root, name);
+    if (!existsSync(staged)) {
+      failures.push(`${name}/ is missing`);
+      continue;
+    }
+    if (!existsSync(built)) {
+      failures.push(`dist/${name}/ is missing from the fresh build`);
+      continue;
+    }
+    const builtFiles = filesUnder(built);
+    const stagedFiles = filesUnder(staged);
+    const missing = builtFiles.filter((file) => !stagedFiles.includes(file));
+    const extra = stagedFiles.filter((file) => !builtFiles.includes(file));
+    const different = builtFiles.filter((file) => stagedFiles.includes(file)
+      && readFileSync(join(built, file), "utf8") !== readFileSync(join(staged, file), "utf8"));
+    if (missing.length || extra.length || different.length) {
+      failures.push(`${name}/ differs: ${missing.length} missing, ${different.length} different, ${extra.length} extra`);
+    }
+  }
+  if (failures.length) {
+    console.error("shelf page check failed:");
+    for (const failure of failures) console.error(`  ${failure}`);
+    process.exit(1);
+  }
+  console.log("shelf page check: shelf/index.html, poets/ and writers/ match the fresh build");
+}
+
 if (!existsSync(rebuild)) throw new Error("rebuild-src is missing");
 run("corepack", ["pnpm", "build"], rebuild);
 checkAssets();
-if (stage) stageBookPages();
-if (check) checkBookPages();
+if (stage) {
+  stageBookPages();
+  stageShelfPages();
+}
+if (check) {
+  checkBookPages();
+  checkShelfPages();
+}
