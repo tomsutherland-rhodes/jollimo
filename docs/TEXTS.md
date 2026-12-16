@@ -1547,7 +1547,7 @@
 
 | Title | Genre | Units | Words |
 |---|---|---|---|
-| Al Que Quiere! | poetry | 3 | 12,385 |
+| Al Que Quiere! | poetry | 52 | 8,729 |
 | The Red Wheelbarrow | poetry | 1 | 16 |
 
 ## William Congreve
@@ -1628,4 +1628,3 @@
 | Title | Genre | Units | Words |
 |---|---|---|---|
 | A Child of Sorrow | prose | 9 | 52,270 |
-
