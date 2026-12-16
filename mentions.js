@@ -177,5 +177,4 @@
   window.addEventListener("scroll", function () { if (menu && !menu.hidden) place(); }, true);
   window.addEventListener("resize", function () { if (menu && !menu.hidden) place(); });
 
-  loadNames();
 })();

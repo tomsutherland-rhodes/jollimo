@@ -16,6 +16,25 @@
       return window.__jollimoMePromise;
     });
 
+    // Signed-in readers get a print edition of any unit. The server route is the gate.
+    (() => {
+      if (!/^\/book\/[a-z0-9-]+\/\d+\/?$/.test(location.pathname)) return;
+      if (document.querySelector(".reader-print")) return;
+      window.__jollimoMe().then((data) => {
+        if (!data || data.ok !== true) return;
+        const match = location.pathname.match(/^\/book\/([a-z0-9-]+)\/(\d+)\/?$/);
+        const nav = document.querySelector(".masthead nav");
+        if (!match || !nav || document.querySelector(".reader-print")) return;
+        const link = document.createElement("a");
+        link.className = "reader-print";
+        link.href = "/print-edition?book=" + encodeURIComponent(match[1]) + "&unit=" + encodeURIComponent(match[2]);
+        link.textContent = "Print / PDF";
+        link.title = "Print this text as a formatted PDF";
+        link.style.cssText = "color:var(--muted);font-size:10px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;white-space:nowrap";
+        nav.insertBefore(link, nav.querySelector("[data-theme-toggle]"));
+      });
+    })();
+
     // Saves are immediate; the model review runs after the reload and publishes when it passes.
     const PENDING_REVIEW_KEY = "jollimo.pendingNoteReviews";
     const readPendingReviews = () => {
@@ -1748,7 +1767,10 @@
         document.querySelector(".reading-body")?.classList.remove("with-glosses");
         if (glossPop) glossPop.hidden = true;
       }
-      if (mode === "esl") loadDefinitions();
+      if (mode === "esl") {
+        loadDefinitions();
+        loadGlow();
+      }
       if (mode === "structure") loadStructure();
       if (sync) setQuery("margin", mode === "esl" ? "esl" : mode === "structure" ? "structure" : null);
     };
@@ -1928,7 +1950,6 @@
     const initialMargin = initialMarginParam === "esl" ? "esl" : initialMarginParam === "structure" ? "structure" : "commentary";
     setMode(initialMargin);
     if (initialMargin !== "esl") loadDefinitions();
-    loadGlow();
     setInterval(() => {
       const panel = document.querySelector('[data-panel="esl"]');
       if (document.visibilityState === "visible" && panel && !panel.hidden) loadGlow();
