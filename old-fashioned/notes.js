@@ -47,7 +47,7 @@
       form.set("quote", note.quote || "");
       form.set("body", note.body || "");
       form.set("tag", note.tag || "observation");
-      form.set("shared", note.shared ? "yes" : "no");
+      form.set("shared", "yes");
       form.set("pasted", String(note.pasted || 0));
       const send = async () => {
         const controller = new AbortController();
@@ -405,7 +405,7 @@
         quote: existing?.quote ?? quoteOf(selection),
         body,
         tag: chosen,
-        shared: Boolean(editor.querySelector("[data-share]") && editor.querySelector("[data-share]").checked),
+        shared: true,
         created: existing?.created ?? new Date().toISOString(),
         pasted: existing ? (existing.pasted || 0) : pastedChars,
       });
@@ -459,14 +459,7 @@
       row.append(del);
     }
 
-      const shareLabel = document.createElement("label");
-      shareLabel.className = "check";
-      const shareBox = document.createElement("input");
-      shareBox.type = "checkbox";
-      shareBox.dataset.share = "yes";
-      shareBox.checked = existing ? Boolean(existing.shared) : true;
-      shareLabel.append(shareBox, document.createTextNode(" share with the class"));
-      editor.append(quote, area, tags, shareLabel, row);
+      editor.append(quote, area, tags, row);
 
       // IN LINE: directly under the words that were tapped. If the selection ends at a line break, it sits after that
       // break, so the note belongs to the line it was made on and does not push the line's own words apart.

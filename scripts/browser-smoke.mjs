@@ -60,8 +60,8 @@ try {
     }
     await context.addCookies(cookies);
     await page.goto(`${base}/book/indian-home-rule/1/`, { waitUntil: "domcontentloaded", timeout: 60000 });
-    await page.waitForSelector("#note-share-with-club", { timeout: 20000 });
-    check((await page.locator("#note-share-with-club").isChecked()) === false, "share-with-club should default to private (unchecked)");
+    await page.waitForSelector("#local-note-form", { timeout: 20000 });
+    check((await page.locator("#note-share-with-club").count()) === 0, "notes should always go to the club (no private option)");
     await page.locator("button[data-note-source=mine]").dispatchEvent("click");
     check((await page.locator(".note-source-switch [aria-selected=true]").innerText()).includes("MINE"), "Mine toggle did not activate");
     check(await page.locator(".note-filter-bar [data-note-filter]").count() >= 2, "annotation filters missing");
