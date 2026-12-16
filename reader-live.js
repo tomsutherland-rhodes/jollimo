@@ -65,7 +65,10 @@
     const meta = document.createElement("p");
     meta.className = "note-meta";
     if (mine) {
-      meta.textContent = "you · " + (note.tag || "annotation") + (note.shared ? " · shared" : " · private");
+      const state = note.held
+        ? (note.heldReason === "gloss" ? " · glossary (use ESL support)" : " · held for review")
+        : note.shared ? " · shared" : " · review pending";
+      meta.textContent = "you · " + (note.tag || "annotation") + state;
     } else if (note.accountId && note.role !== "teacher") {
       const author = document.createElement("a");
       author.className = "note-author-link";

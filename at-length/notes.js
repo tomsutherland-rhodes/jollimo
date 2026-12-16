@@ -15,6 +15,61 @@
   const slug = text.dataset.book || text.dataset.slug; // data-slug is the page file, data-book is the book
   const chapter = text.dataset.chapter || "1";
 
+  // Notes save immediately; the model review publishes them to the club when it passes.
+  const PENDING_REVIEW_KEY = "jollimo.pendingNoteReviews";
+  const readPendingReviews = () => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(PENDING_REVIEW_KEY) || "[]");
+      return Array.isArray(parsed) ? parsed.filter((item) => item && typeof item.id === "string" && item.id) : [];
+    } catch {
+      return [];
+    }
+  };
+  const writePendingReviews = (items) => {
+    try {
+      localStorage.setItem(PENDING_REVIEW_KEY, JSON.stringify(items));
+    } catch {}
+  };
+  const queuePendingReview = (id) => {
+    if (!id) return;
+    const items = readPendingReviews();
+    if (!items.some((item) => item.id === id)) {
+      items.push({ id, path: location.pathname });
+      writePendingReviews(items);
+    }
+  };
+  let reviewProcessing = false;
+  const flushPendingReviews = async () => {
+    if (reviewProcessing) return;
+    const items = readPendingReviews();
+    if (!items.length) return;
+    reviewProcessing = true;
+    try {
+      for (const item of [...items]) {
+        let response;
+        try {
+          response = await fetch("/note-review", {
+            method: "POST",
+            body: new URLSearchParams({ note: item.id }),
+            credentials: "same-origin",
+            keepalive: true,
+          });
+        } catch {
+          continue;
+        }
+        if (response.status === 401) continue;
+        if (!response.ok) {
+          if (response.status < 500) writePendingReviews(readPendingReviews().filter((entry) => entry.id !== item.id));
+          continue;
+        }
+        writePendingReviews(readPendingReviews().filter((entry) => entry.id !== item.id));
+      }
+    } finally {
+      reviewProcessing = false;
+    }
+  };
+  window.setTimeout(flushPendingReviews, 0);
+
   // SIGNED IN? Then notes live on the door and follow the reader to any device. Signed out, they stay in this browser.
   const API = {
     server: false,
@@ -66,7 +121,15 @@
         await new Promise((resolve) => setTimeout(resolve, 700));
         try { response = await send(); } catch {}
       }
-      return { ok: Boolean(response && response.ok), status: response ? response.status : 0, timedOut: !response };
+      let id = "";
+      if (response && response.ok) {
+        try { id = String((await response.json()).id || ""); } catch {}
+        if (id) {
+          queuePendingReview(id);
+          window.setTimeout(flushPendingReviews, 0);
+        }
+      }
+      return { ok: Boolean(response && response.ok), status: response ? response.status : 0, timedOut: !response, id };
     },
     async drop(id) {
       if (!this.server) return { ok: true, offline: true };

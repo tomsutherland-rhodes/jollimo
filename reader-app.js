@@ -6,6 +6,77 @@
     );
     window.__jollimoMentionHtml = mentionHtml;
 
+    // Saves are immediate; the model review runs after the reload and publishes when it passes.
+    const PENDING_REVIEW_KEY = "jollimo.pendingNoteReviews";
+    const readPendingReviews = () => {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(PENDING_REVIEW_KEY) || "[]");
+        return Array.isArray(parsed) ? parsed.filter((item) => item && typeof item.id === "string" && item.id) : [];
+      } catch {
+        return [];
+      }
+    };
+    const writePendingReviews = (items) => {
+      try {
+        localStorage.setItem(PENDING_REVIEW_KEY, JSON.stringify(items));
+      } catch {}
+    };
+    const queuePendingReview = (id) => {
+      if (!id) return;
+      const items = readPendingReviews();
+      if (!items.some((item) => item.id === id)) {
+        items.push({ id, path: location.pathname });
+        writePendingReviews(items);
+      }
+      try {
+        localStorage.setItem("jollimo.noteSource", "mine");
+      } catch {}
+    };
+    const dropPendingReview = (id) => writePendingReviews(readPendingReviews().filter((item) => item.id !== id));
+    let reviewProcessing = false;
+    async function processPendingReviews() {
+      if (reviewProcessing) return;
+      const items = readPendingReviews();
+      if (!items.length) return;
+      reviewProcessing = true;
+      let reload = false;
+      let source = "";
+      try {
+        for (const item of [...items]) {
+          let response;
+          try {
+            response = await fetch("/note-review", {
+              method: "POST",
+              body: new URLSearchParams({ note: item.id }),
+              credentials: "same-origin",
+              keepalive: true,
+            });
+          } catch {
+            continue;
+          }
+          if (response.status === 401) continue;
+          if (!response.ok) {
+            if (response.status < 500) dropPendingReview(item.id);
+            continue;
+          }
+          let data = {};
+          try { data = await response.json(); } catch {}
+          dropPendingReview(item.id);
+          if (item.path === location.pathname) {
+            reload = true;
+            source = data.published ? "club" : "mine";
+          }
+        }
+      } finally {
+        reviewProcessing = false;
+      }
+      if (source) {
+        try { localStorage.setItem("jollimo.noteSource", source); } catch {}
+      }
+      if (reload) window.setTimeout(() => location.reload(), 120);
+    }
+    window.setTimeout(processPendingReviews, 0);
+
     // Source texts use Markdown underscores for emphasis. The reader renders plain
     // text, so strip those markers without changing token order or word indices.
     const stripEmphasisMarks = (value) => String(value ?? "").replace(/_/g, "");
@@ -697,9 +768,10 @@
           const response = await fetch("/note", { method: "POST", body: payload, credentials: "same-origin" });
           const data = await response.json().catch(() => ({}));
           if (!response.ok) throw new Error(data.error || "save failed");
-          popStatus.textContent = "saved to staging";
+          queuePendingReview(data.id);
+          popStatus.textContent = "saved — checking before it goes to the club…";
           pop.close();
-          setTimeout(() => location.reload(), 350);
+          setTimeout(() => location.reload(), 150);
         } catch (error) {
           popStatus.textContent = error.message;
           button.disabled = false;
@@ -1160,8 +1232,9 @@
             const response = await fetch("/note", { method: "POST", body: payload, credentials: "same-origin" });
             const data = await response.json().catch(() => ({}));
             if (!response.ok) throw new Error(data.error || "staging save failed");
-            status.textContent = "saved to staging · reloading…";
-            setTimeout(() => location.reload(), 450);
+            queuePendingReview(data.id);
+            status.textContent = "saved — checking before it goes to the club…";
+            setTimeout(() => location.reload(), 150);
             return;
           }
           const response = await fetch("http://127.0.0.1:4322/api/notes", {

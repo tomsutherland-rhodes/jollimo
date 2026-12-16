@@ -689,6 +689,10 @@
       "destination": "/api/note"
     },
     {
+      "source": "/note-review",
+      "destination": "/api/note-review"
+    },
+    {
       "source": "/pseudonym",
       "destination": "/api/pseudonym"
     },
