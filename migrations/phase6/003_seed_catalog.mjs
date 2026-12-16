@@ -14,28 +14,14 @@
 // The target database must already have 001_target_schema.sql and
 // 002_support_schema.sql applied. Do not point this at production.
 
-import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { WORK_DATES, AUTHOR_META } from "../../lib/catalogue-meta.mjs";
+import { deterministicUlid, insertRows, sha256 } from "./_util.mjs";
 
 const FILE = fileURLToPath(import.meta.url);
 const ROOT = resolve(dirname(FILE), "../..");
-const ULID_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
-
-export function deterministicUlid(key) {
-  const bytes = createHash("sha256").update(String(key)).digest();
-  let value = BigInt("0x" + bytes.subarray(0, 16).toString("hex"));
-  let out = "";
-  for (let index = 0; index < 26; index += 1) {
-    out = ULID_ALPHABET[Number(value & 31n)] + out;
-    value >>= 5n;
-  }
-  return out;
-}
-
-const sha256 = (value) => createHash("sha256").update(String(value)).digest("hex");
 const readJson = (path) => JSON.parse(readFileSync(join(ROOT, path), "utf8"));
 
 function dateFromYear(year) {
@@ -260,23 +246,6 @@ export function buildCatalogSeed() {
       slugAliases: slugAliases.length,
     },
   };
-}
-
-async function insertRows(client, table, rows, batchSize = 200) {
-  if (!rows.length) return;
-  const columns = Object.keys(rows[0]);
-  for (let start = 0; start < rows.length; start += batchSize) {
-    const batch = rows.slice(start, start + batchSize);
-    const params = [];
-    const tuples = batch.map((row) => "(" + columns.map((column) => {
-      params.push(row[column] ?? null);
-      return `$${params.length}`;
-    }).join(", ") + ")");
-    await client.query(
-      `INSERT INTO ${table} (${columns.join(", ")}) VALUES ${tuples.join(", ")}`,
-      params,
-    );
-  }
 }
 
 export async function seedCatalog(client) {

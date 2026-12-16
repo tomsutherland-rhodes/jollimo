@@ -21,23 +21,24 @@
     "001_target_schema.sql implements the core ontology documented in docs/ONTOLOGY-V2.md; 002_support_schema.sql adds the current glossary, reaction, reading support and classroom support entities.",
     "Authentication, sessions, devices, enrolment/seat tokens, push transport, settings and operator workflows remain infrastructure and are not part of the ontology migration.",
     "No production schema or data has been changed by this migration file.",
-    "Every current table now has a target, projection, infrastructure disposition or open migration-program decision; see open_decisions."
+    "Every current table has a target, projection, infrastructure disposition or documented migration quarantine; see open_decisions.",
+    "The first domain rehearsal mapped the resolvable rows and reported the rest; it is not a production or final cutover."
   ],
   "current_tables": {
     "accounts": {
       "target": "reading.account",
-      "status": "mapped",
-      "notes": "Core fields map; is_operator, banned_at, ban_reason and banned_by are kept on the account via 002_support_schema.sql. outside_consent_by maps to consent_by."
+      "status": "partial",
+      "notes": "153 accounts migrate. outside_consent_by is the literal self for current accounts; target consent_by only stores Account UUIDs, so self cannot be represented yet."
     },
     "assignments": {
       "target": "learning.assignment",
-      "status": "mapped",
-      "notes": "section_id to club_id; book+unit to publication/unit via sidecar; due_on to due_at; note to instructions; archived to status. New ULID."
+      "status": "partial",
+      "notes": "14 of 17 migrate. The three unresolved rows use unit names that do not resolve in their publication (midsummer Act I and removed Araby)."
     },
     "atlas_attention": {
       "target": "reading.attention_event",
-      "status": "partial",
-      "notes": "Current rows aggregate by account/publication/unit with last_beat. Target AttentionEvent is an event stream; derive from heartbeat events or keep an aggregate projection."
+      "status": "mapped",
+      "notes": "158 of 158 rows map to reading.attention_event; the current aggregate shape becomes one event row per source row."
     },
     "atlas_clearances": {
       "target": "reading.atlas_clearance",
@@ -56,8 +57,8 @@
     },
     "claims": {
       "target": "learning.claim",
-      "status": "mapped",
-      "notes": "Map section_id to club_id; use the mapped annotation/publication/unit IDs."
+      "status": "partial",
+      "notes": "Both current claims reference removed-Araby annotations; zero claims migrate. Need an orphan policy (quarantine or withdrawn catalogue work) before cutover."
     },
     "club_members": {
       "target": "learning.circle_membership",
@@ -86,13 +87,13 @@
     },
     "definition_votes": {
       "target": "reading.definition_vote",
-      "status": "mapped",
-      "notes": "Preserve UUID; definition_id and account_id map to target IDs; one vote per account/definition."
+      "status": "partial",
+      "notes": "12 of 72 votes migrate; the rest reference definitions without a target publication or account."
     },
     "definitions": {
       "target": "reading.definition",
-      "status": "mapped",
-      "notes": "book/chapter/unit resolve to publication_id/unit_id; section_id to club_id; preserve UUID."
+      "status": "partial",
+      "notes": "69 of 154 definitions migrate; 85 point at the removed-Araby publication. DefinitionVote migration is 12 of 72."
     },
     "devices": {
       "target": null,
@@ -136,8 +137,8 @@
     },
     "leaf_requirements": {
       "target": "reading.leaf_requirement",
-      "status": "mapped",
-      "notes": "unit legacy key resolves to unit_id; leaf/words/need map directly."
+      "status": "partial",
+      "notes": "89 of 192 requirements migrate. 84 use ambiguous or stale title-only unit references; 19 duplicate target (unit, leaf) keys collapse."
     },
     "lifts": {
       "target": "reading.annotation_lift",
@@ -152,7 +153,7 @@
     "notes": {
       "target": "reading.annotation + reading.selector",
       "status": "partial",
-      "notes": "Tag, parent and moderation fields are added by 002; selector stores word offsets in current data while the target Selector is position/hash based. Conversion and character-offset verification must be written and tested."
+      "notes": "Current notes split: 630 become Annotation + Selector, 32 checkpoint notes become CheckpointResponse, 104 references do not resolve (mostly removed-Araby work), 9 discourse notes are not yet modelled by the target. One checkpoint note is unresolved."
     },
     "notifications": {
       "target": "reading.notification",
@@ -167,12 +168,12 @@
     "reading": {
       "target": "reading.reading_event + reading.reading_state + reading.leaf_state",
       "status": "partial",
-      "notes": "Current per-account/unit/leaf aggregates map to leaf_state. ReadingEvents and publication-level ReadingState must be derived from historical events; current history is not reconstructable from the aggregate alone."
+      "notes": "311 of 338 leaf_state rows migrate. 15 references do not resolve and 12 duplicate (account, unit, leaf) rows collapse."
     },
     "reviews": {
       "target": "assessment.judgment + reading.annotation_vote_review",
       "status": "partial",
-      "notes": "Human outcome maps to annotation_vote_review; Qwen proposals with reviewed_by null were overwritten by the current PATCH flow, so legacy proposals may not be recoverable. Future proposals must write a Judgment before review."
+      "notes": "4 of 4 current human review outcomes migrate to annotation_vote_review. No Qwen proposal rows are present in the current snapshot; legacy overwritten proposals remain an open question."
     },
     "seat_tokens": {
       "target": null,
@@ -181,8 +182,8 @@
     },
     "section_memberships": {
       "target": "learning.membership",
-      "status": "mapped",
-      "notes": "section_id to club_id; synthesize membership id, role and status; started_at to joined_at; ended_at to left_at."
+      "status": "partial",
+      "notes": "218 source rows collapse to 125 target Membership rows because the target has UNIQUE(club_id, account_id); 93 history rows are not represented."
     },
     "sections": {
       "target": "learning.club",
@@ -221,24 +222,21 @@
     },
     "verdicts": {
       "target": "learning.verdict",
-      "status": "mapped",
-      "notes": "Map claim IDs; keep Verdict as a human decision and separate from assessment.judgment."
+      "status": "partial",
+      "notes": "Both current verdicts depend on claims that reference removed Araby; zero verdicts migrate."
     },
     "votes": {
       "target": "reading.annotation_vote",
-      "status": "mapped",
-      "notes": "note_id resolves to annotation_id; voter_id to account_id; value/reason/restatement/q/timestamps map."
+      "status": "partial",
+      "notes": "12 of 14 annotation votes migrate; two reference annotations that were not migrated."
     }
   },
   "blocked_features": [],
   "migration_order": [
-    "Review and sign off on the 001+002 target shape and its support entities.",
-    "Add a migration program that maps old UUIDs and legacy unit keys to the new target IDs and records split source rows.",
-    "Create the four target schemas in a shadow database and run 001_target_schema.sql then 002_support_schema.sql.",
-    "Seed catalog from migrations/phase0/ids.json and the catalogue/books sources; register RightsStatements and Assets for every unit.",
-    "Migrate reading: accounts, annotations/selectors, reading events/state/leaf_state, checkpoints, definitions, votes, lifts, traces, structure marks and game content.",
-    "Migrate learning: clubs, memberships, circles, assignments, claims, challenges, verdicts, conversations/messages, circle texts and handouts.",
-    "Backfill assessment judgments and judgment reviews; mark legacy missing provenance as unknown.",
+    "Resolve the open data-quality decisions and sign off on the 001+002 target shape.",
+    "Export a read-only source snapshot with 004_export_snapshot.mjs (temporary, never committed).",
+    "Create the target schemas in a shadow database; run 001 + 002, seed catalog with 003, then run 005 in dry-run mode.",
+    "Resolve or quarantine the reported removed-work, discourse, unresolved-unit, duplicate and membership-history rows; rerun until the quarantine list is accepted.",
     "Dual-write and compare projections; cut reads over only after the invariant gate passes.",
     "Retire the sidecar IDs and legacy door domain tables only after a full backup and rollback test."
   ],
@@ -246,18 +244,29 @@
     "Full production database snapshot before any schema change.",
     "Explicit approval for the one-way live cutover.",
     "Sign-off on the support schema (002) and its source-to-target conversions.",
-    "A migration program for ID mapping, legacy key resolution and split-row transforms.",
-    "A decision on derived read models (club_scores, standing) and legacy reading history.",
+    "A disposition for the quarantined removed-work, discourse, unresolved-unit and duplicate-history rows.",
+    "A decision on derived read models (club_scores, standing) and legacy events history.",
     "A decision on whether auth/session/device tables stay in door or move to an infrastructure schema later.",
     "A decision on whether assessment policies live in the database or only in exported policy snapshots."
   ],
   "open_decisions": [
-    "How should the current events table be split across reading.reading_event, assessment.judgment and infrastructure audit rows by kind?",
-    "How do we re-derive reading.reading_event and reading.reading_state from the current aggregate reading rows and historical events?",
+    "Removed-Araby orphan policy: quarantine source rows, or add a withdrawn catalogue work so notes/definitions/readings/claims keep their referents.",
+    "Discourse prompts and working/done responses are currently private notes; target Conversation/Message can host them, but the migration program quarantines the 9 notes until that model is agreed.",
+    "Where should the literal outside_consent_by=self be represented (Account field vs consent record)?",
+    "Membership history: target Membership collapses rejoin history via UNIQUE(club_id, account_id); decide whether history belongs in Membership or a separate membership-event table.",
+    "How should the 84 title-only leaf requirement rows and 15 unresolved reading rows be resolved? Their source lacks a publication context.",
+    "How should unresolved assignment unit names (3 rows) be repaired or quarantined?",
+    "How should current events split across reading.reading_event, assessment.judgment and infrastructure audit by kind?",
     "Do derived club_scores and standing remain materialized read models, views, or recompute-on-read?",
-    "Should annotation Selector convert current word offsets to character offsets, or explicitly keep word offsets as a supported selector mode?",
-    "Do we preserve a null-reviewed_by legacy review proposal as an unknown-producer Judgment, or mark it unrecoverable?",
+    "Should Selector offsets be converted from word offsets to character offsets, or keep word offsets as a supported mode?",
     "Do assessment policies live only in versioned exports, or also in a database policy registry?"
   ],
-  "support_ddl": "002_support_schema.sql"
+  "support_ddl": "002_support_schema.sql",
+  "domain_migration_program": "005_migrate_domain.mjs",
+  "snapshot_exporter": "004_export_snapshot.mjs",
+  "rehearsal": {
+    "status": "catalog_and_domain_dry_run_rehearsed_in_memory",
+    "date": "2026-12-16",
+    "note": "001+002+catalog seed+domain plan ran in a fresh in-memory PostgreSQL instance with zero SQL failures. See README for counts and quarantined source rows."
+  }
 }

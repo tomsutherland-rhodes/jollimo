@@ -1114,6 +1114,10 @@ the cutover requires a snapshot and explicit approval.
 12. **Derived read models:** do `club_scores` and `standing` become materialized tables, views, or recompute-on-read projections?
 13. **Selector offsets:** convert current word offsets to character offsets, or support a word-offset selector mode?
 14. **Legacy Qwen vote-review proposals:** reviews with `reviewed_by` null were overwritten by the old update flow; mark them unknown, or recover whatever proposal text still remains?
+15. **Discourse notes:** current `discourse_prompt`, `discourse_working` and `discourse_done` notes are private long-form teaching conversations. Model them as Conversation/Message (with message state), or add a dedicated Learning entity?
+16. **Removed-work orphans:** notes, definitions, readings, claims and verdicts still reference `araby`, which was removed from the catalogue. Quarantine those rows, or represent a withdrawn Work/Publication/Unit so their referents survive?
+17. **Membership history:** the target Membership has `UNIQUE(club_id, account_id)`, but current `section_memberships` has 218 rows for 125 pairs. Does history belong in Membership or in a separate membership-event/record?
+18. **Account consent:** current accounts use `outside_consent_by = self`; target `consent_by` is an Account reference. Should consent become a typed Account field, a consent record, or self be represented explicitly?
 
 ## 15. Minimal JSON shapes
 

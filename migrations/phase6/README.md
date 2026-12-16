@@ -31,15 +31,23 @@ a sidecar specification.
   an explicit disposition (`mapped`, `partial`, `derived`, `infrastructure`).
   It also lists the remaining migration-program decisions.
 
-- `003_seed_catalog.mjs` — the first migration-program slice. It builds catalog
-  rows from the frozen `migrations/phase0/ids.json` sidecar and the local
-  catalogue/book sources. It is dry-run by default and only applies with
-  `--apply` plus `PHASE6_DATABASE_URL` pointing at a shadow database.
+- `003_seed_catalog.mjs` — catalog seed from the frozen
+  `migrations/phase0/ids.json` sidecar and the local catalogue/book sources.
+  Dry-run by default; `--apply` requires `PHASE6_DATABASE_URL` pointing at a
+  shadow database.
+
+- `004_export_snapshot.mjs` — read-only exporter for the domain source tables.
+  It omits authentication secrets and writes a private temporary snapshot; the
+  snapshot is not committed.
+
+- `005_migrate_domain.mjs` — maps a snapshot into reading, learning and
+  assessment. Dry-run reports counts and unresolved rows; `--apply` requires a
+  shadow database with 001 + 002 and the catalog already seeded.
 
 ## Current shape
 
 - 41 current `door` tables are accounted for.
-- 30 are mapped or partial; 2 are derived read models; 9 are infrastructure.
+- Current map: 17 mapped, 13 partial, 2 derived, 9 infrastructure.
 - **No current table is left without a target or disposition.**
 - 52 target tables exist across the four schemas after 001 + 002.
 
@@ -48,58 +56,77 @@ operator workflows remain infrastructure and are not redefined by this
 ontology migration. `settings` contains secrets and must not be migrated into
 semantic tables or assessment snapshots.
 
-## What still needs decisions before migration code
+## Rehearsal evidence
 
-The target now has a home for every current table, but these data-migration
-questions need an explicit decision:
+All runs used a fresh in-memory PostgreSQL instance and a temporary source
+snapshot; no production database was written.
 
-- how to split current `events` rows across `reading.reading_event`,
-  `assessment.judgment` and infrastructure audit;
-- how to re-derive reading events/state from current aggregate `reading` rows;
-- whether derived `club_scores` and `standing` stay as materialized read models
-  or become views/recomputed on read;
-- whether current word offsets become character offsets in `Selector`, or the
-  target supports a word-offset selector mode;
-- how to handle legacy Qwen vote-review proposals that were overwritten by the
-  current row-update flow;
-- whether assessment policy versions live only in exports or also in a database
-  registry.
+- `001 + 002` created 52 tables.
+- Catalog seed rehearsal: 721 works, 151 agents, 721 expressions, 721
+  publications, 721 rights statements, 5,039 assets, 5,039 units, 721
+  contributions, 619 publication events and 1,442 slug aliases.
+- Domain rehearsal migrated:
+  - 153 accounts, 43 clubs, 125 memberships
+  - 630 annotations/selectors, 32 checkpoint responses
+  - 69 definitions, 12 definition votes
+  - 12 annotation votes, 4 annotation-vote reviews
+  - 311 leaf states, 89 leaf requirements
+  - 16 game-content rows, 3 intertext links
+  - 383 notifications, 158 attention events
+  - 14 assignments
+  - 71 conversations, 164 participants, 77 messages
+  - 74 assessment judgments (message-safety audits)
 
-Auth tables remaining outside the ontology and the final cutover approval are
-also still open.
+The rehearsal caught and fixed a real ordering issue: self-referencing
+annotation thread/parent links are now inserted unlinked and attached after all
+annotations exist.
+
+## Quarantined or unresolved in the current snapshot
+
+The program reports rather than invents these rows:
+
+- **104 notes and 1 checkpoint** reference units that no longer resolve,
+  mostly the removed `araby` work.
+- **9 discourse notes** (`discourse_prompt`, `discourse_working`,
+  `discourse_done`) are not yet modelled by the target; Conversation/Message is
+  a natural home but was not changed without a decision.
+- **85 definitions, 2 votes, 3 assignments, 15 reading rows, 2 claims and 2
+  verdicts** also depend on removed or unresolved units.
+- **84 leaf requirements** use ambiguous or stale title-only unit references;
+  **19** duplicate target `(unit, leaf)` keys.
+- **93 section-membership history rows** collapse because the target
+  Membership has `UNIQUE(club_id, account_id)`.
+- **12 reading rows** duplicate the target `(account, unit, leaf)` key.
+- Current accounts use the literal `outside_consent_by = self`; target
+  `Account.consent_by` only stores Account UUIDs.
+
+## What still needs decisions before cutover
+
+- removed-work/orphan policy: quarantine or represent withdrawn catalogue works
+- how to model discourse prompts/responses
+- where `outside_consent_by = self` belongs
+- whether membership history needs its own event entity
+- how to repair title-only leaf requirements and unresolved assignment units
+- how current `events` split across ReadingEvent, Judgment and audit
+- whether derived `club_scores` / `standing` are materialized or views
+- word-offset vs character-offset selector mode
+- whether assessment policies live in exports or a database registry
+
+Catalog metadata not yet seeded: `subject`, `collection`, `lens`, `identifier`
+and their join tables.
 
 ## Validation done
 
-- `001_target_schema.sql` was loaded into a fresh in-memory PostgreSQL instance;
-  all 39 tables were created successfully.
-- `001_target_schema.sql` followed by `002_support_schema.sql` was loaded into a
-  fresh in-memory PostgreSQL instance; all 52 tables were created successfully.
-- `migration-map.json` was parsed and checked against the current 41 `door`
-  table names; all tables are listed, with no extras.
-- `003_seed_catalog.mjs` dry-run produced: 721 works, 151 agents, 721
-  expressions, 721 publications, 721 rights statements, 5,039 assets, 5,039
-  units, 721 contributions, 619 publication events and 1,442 canonical slug
-  aliases.
-- The catalog seed was then rehearsed in a fresh in-memory PostgreSQL instance
-  with 001 + 002 applied; every table count matched the dry-run.
+- `001_target_schema.sql` loaded into fresh in-memory PostgreSQL: all 39 tables.
+- `001 + 002` loaded: all 52 tables.
+- `migration-map.json` parsed and checked against the current 41 `door` table
+  names; all tables are listed, with no extras.
+- `003_seed_catalog.mjs` dry-run and in-memory rehearsal matched.
+- `004_export_snapshot.mjs` exported the current source snapshot (temporary,
+  not committed).
+- `005_migrate_domain.mjs` dry-run and in-memory rehearsal completed with zero
+  SQL failures; target row counts matched the plan.
 
-## Current coverage and limits of the first slice
-
-The catalog seed currently populates works, agents, expressions, publications,
-rights statements, assets, units, contributions, publication events and
-canonical slug aliases. It does **not** yet populate `subject`, `work_subject`,
-`collection`, `collection_item`, `lens`, `work_lens` or `identifier`; those
-still need the Phase 2 metadata mapping.
-
-Two live source quirks are normalized: 102 sidecar publication years contain
-the literal text `public domain` and become `null`; negative year integers are
-preserved on `publication.year` but no BCE date is invented for
-`first_publication` or `publication_event`.
-
-The reading, learning and assessment contexts have not yet been migrated; that
-is the next slice, along with the source-snapshot export/rehearsal harness.
-
-This is not a production apply and does not prove the row-level migration. The
-next step is to write the migration program and rehearse it in a shadow
-database from a production snapshot. Applying this to the live database is a
-one-way door and requires an explicit go-ahead.
+This is not a production apply and does not prove a final lossless cutover.
+Applying it to the live database is a one-way door and requires an explicit
+go-ahead plus decisions on the quarantined data.
