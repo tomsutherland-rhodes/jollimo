@@ -434,7 +434,25 @@ AttentionEvent
 
 AtlasClearance
   id, account_id, lens_id, gateway_work_id, attention_seconds, created_at
+
+CheckpointResponse
+  id                 ulid PK
+  account_id         uuid FK Account
+  publication_id     ulid FK Publication
+  unit_id            ulid FK Unit
+  prompt_key         text
+  prompt             text
+  response           text
+  created_at         timestamptz
+  updated_at         timestamptz
+  deleted_at         timestamptz?
+  UNIQUE(account_id, unit_id, prompt_key)
 ```
+
+CheckpointResponse is the reader's private answer to a checkpoint prompt.
+Teacher acceptance/override/rejection is an assessment decision (the
+`JudgmentReview` path), not an edit to the reader's response. The final
+teacher-facing checkpoint judgment still needs a decision — see open question 7.
 
 Authentication objects (`Device`, `Session`, `EnrolmentToken`) belong to the identity/auth context and are referenced only by `account_id`.
 
@@ -643,12 +661,11 @@ Subject types initially in scope:
 - `annotation` - Reading; a shared reader annotation.
 - `message` - Learning; a conversation or chat message.
 - `claim` - Learning; a claim under discussion.
-- `checkpoint` - a reader checkpoint response. **This is not yet a first-class
-  v2 entity.** Current checkpoints are private notes behind a `checkpoint:`
-  tag. Add a CheckpointResponse (account, publication/unit, prompt, response,
-  timestamps) before implementing the ledger; during migration use
-  `subject_type=annotation` with an explicit checkpoint marker, never a silent
-  conflation. This is open question 7.
+- `checkpoint` - a reader checkpoint response (Reading `CheckpointResponse`).
+  Phase 6 target DDL includes the table. Current checkpoints are private notes
+  behind a `checkpoint:` tag, so the migration must create CheckpointResponse
+  rows rather than silently treating them as annotations. The teacher's final
+  checkpoint judgment is still open question 7.
 
 ### 7.3 Operating rules
 
@@ -877,6 +894,19 @@ replayed from policy version and input hash; classroom Verdicts remain separate.
 
 **Done when:** all invariants I1–I24 pass; search/page/Atlas counts are derived, not hand-maintained.
 
+### Phase 6 — Single live ontology (after shadow rehearsal)
+
+- Resolve the blocked feature targets listed in `migrations/phase6/migration-map.json`.
+- Rehearse `migrations/phase6/001_target_schema.sql` in a shadow database, then
+  backfill and dual-write from `door`.
+- Cut reads over to `catalog`, `reading`, `learning` and `assessment`; retire
+  the `migrations/phase0/ids.json` runtime sidecar and the as-is `ONTOLOGY.md`.
+- Keep authentication/session/device infrastructure outside the ontology.
+
+**Done when:** the target schemas are the source of truth, the invariant gate
+runs against live target tables, and there is one ontology document. Applying
+the cutover requires a snapshot and explicit approval.
+
 ### Rollback
 
 - Keep `legacy_*` columns until Phase 5 acceptance.
@@ -909,8 +939,8 @@ replayed from policy version and input hash; classroom Verdicts remain separate.
 3. **Collections vs Lenses:** Collections are curated reading paths; Lenses are Atlas placements. Keep both.
 4. **Club vs Section:** public label `Club`; internal table may remain `sections` to avoid a migration.
 5. **Do we store full text in Postgres?** No; Unit metadata + Asset pointer. Text stays in the reader build.
-6. **One database or three schemas?** One database, three schemas (`catalog`, `reading`, `learning`) with explicit IDs is enough at this scale.
-7. **Checkpoint response and teacher checkpoint judgment:** current checkpoints are private notes and teacher responses are tagged notes. Add a first-class CheckpointResponse under Reading before implementing the ledger; where does the teacher's final checkpoint decision live?
+6. **One database or three schemas?** One database, four schemas (`catalog`, `reading`, `learning`, `assessment`) with explicit IDs is enough at this scale. The assessment schema is the cross-cutting judgment ledger.
+7. **Teacher checkpoint judgment:** CheckpointResponse is now a first-class Reading target (Phase 6 DDL). Where does the teacher's final checkpoint decision live — JudgmentReview, a separate checkpoint verdict, or another Learning entity?
 8. **Judgment payload retention:** keep structured output and bounded excerpts, or also retain raw prompts/model responses in a restricted audit store? Recommended: structured output + input hash; raw prompts only where policy requires.
 9. **Policy registry:** export immutable policy versions with the judgment snapshot (recommended), or also store policy rows in the database?
 
