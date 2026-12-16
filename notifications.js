@@ -144,7 +144,7 @@
     pushBtn.type = "button";
     pushBtn.className = "notif-markall";
     pushBtn.textContent = "Device alerts";
-    pushBtn.addEventListener("click", function () { enablePush(pushBtn); });
+    pushBtn.addEventListener("click", function () { togglePush(pushBtn); });
     actions.appendChild(pushBtn);
     refreshPushButton(pushBtn);
     var close = document.createElement("button");
@@ -243,6 +243,46 @@
     var output = new Uint8Array(raw.length);
     for (var i = 0; i < raw.length; i += 1) output[i] = raw.charCodeAt(i);
     return output;
+  }
+
+  async function disablePush(btn, sub) {
+    btn.disabled = true;
+    btn.textContent = "Turning off…";
+    try {
+      var body = new URLSearchParams();
+      body.set("endpoint", sub.endpoint);
+      await fetch("/push-unsubscribe", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: body,
+      }).catch(function () {});
+      await sub.unsubscribe();
+      btn.disabled = false;
+      btn.textContent = "Device alerts";
+    } catch (error) {
+      btn.disabled = false;
+      btn.textContent = "Could not turn off alerts";
+    }
+  }
+
+  async function togglePush(btn) {
+    if (!pushSupported()) {
+      btn.textContent = "Device alerts not supported";
+      return;
+    }
+    if (Notification.permission === "denied") {
+      btn.textContent = "Device alerts blocked";
+      return;
+    }
+    try {
+      var reg = await navigator.serviceWorker.getRegistration("/sw.js");
+      var sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
+      if (sub) return disablePush(btn, sub);
+    } catch (error) {
+      // fall through to enable
+    }
+    return enablePush(btn);
   }
 
   function refreshPushButton(btn) {

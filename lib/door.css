@@ -1470,6 +1470,18 @@ html[data-theme="dark"] .console-review-card strong { color: #c4b5fd; }
 .board-poll-bar i { display:block; height: 100%; background: rgba(138,98,38,.10); }
 .board-poll-total { margin: 3px 0 0; color: var(--muted); font: 9px/1.4 ui-sans-serif, system-ui, sans-serif; }
 .board-endorsed { display: inline-block; margin: 0 0 6px; padding: 2px 7px; border: 1px solid #2e6b4f; border-radius: 2px; color: #2e6b4f; font: 650 8px/1.3 ui-sans-serif, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.board-search { display:flex; gap:7px; align-items:center; margin: 12px 0 0; flex-wrap:wrap; }
+.board-search input[type="search"] { flex:1; min-width: 180px; padding: 8px 10px; border:1px solid rgba(20,18,14,.16); border-radius:3px; background:var(--paper); color:var(--ink); font:14px/1.4 "Iowan Old Style", Georgia, serif; }
+.board-search button { padding: 7px 11px; border:1px solid rgba(20,18,14,.18); border-radius:3px; background:transparent; color:var(--ink-soft); font:650 9px/1.2 ui-sans-serif, system-ui, sans-serif; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
+.board-search button:hover { border-color: var(--brass); color: var(--brass); }
+.board-search a { color: var(--muted); font:650 9px/1.2 ui-sans-serif, system-ui, sans-serif; letter-spacing:.08em; text-transform:uppercase; }
+.board-search-count { margin: 4px 0 10px; color: var(--muted); font: 12px/1.4 "Iowan Old Style", Georgia, serif; }
+.board-top { margin: 0 0 16px; padding: 12px 0 14px; border-top: 1px solid rgba(20,18,14,.14); border-bottom: 1px solid rgba(20,18,14,.14); }
+.board-top ol { list-style:none; margin:0; padding:0; display:grid; gap:7px; }
+.board-top li { display:flex; justify-content:space-between; gap:16px; align-items:baseline; font: 15px/1.4 "Iowan Old Style", Georgia, serif; }
+.board-top li a { color: var(--ink); text-decoration:none; }
+.board-top li a:hover { color: var(--brass); }
+.board-top li span { color: var(--muted); font:650 8px/1.3 ui-sans-serif, system-ui, sans-serif; letter-spacing:.08em; text-transform:uppercase; white-space:nowrap; }
 html[data-theme="dark"] .board-compose, html[data-theme="dark"] .board-answer-compose { background: rgba(33,28,22,.7); border-color: #4d4230; }
 html[data-theme="dark"] .board-post, html[data-theme="dark"] .board-answer { border-color: #3b3226; }
 html[data-theme="dark"] .board-post h2 a { color: #f2e9d8; }
