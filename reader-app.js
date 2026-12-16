@@ -6,6 +6,16 @@
     );
     window.__jollimoMentionHtml = mentionHtml;
 
+    // One /me request per page; the reader scripts share it.
+    window.__jollimoMe = window.__jollimoMe || (() => {
+      if (!window.__jollimoMePromise) {
+        window.__jollimoMePromise = fetch("/me", { credentials: "same-origin" })
+          .then((response) => (response.ok ? response.json() : null))
+          .catch(() => null);
+      }
+      return window.__jollimoMePromise;
+    });
+
     // Saves are immediate; the model review runs after the reload and publishes when it passes.
     const PENDING_REVIEW_KEY = "jollimo.pendingNoteReviews";
     const readPendingReviews = () => {
@@ -808,13 +818,10 @@
       selectionAssign.href = "/console?" + params.toString() + "#set-reading";
       selectionAssign.hidden = false;
     };
-    fetch("/me", { credentials: "same-origin" })
-      .then((response) => response.ok ? response.json() : null)
-      .then((data) => {
-        isSteward = data?.role === "teacher";
-        if (isSteward) updateSelectionAssign();
-      })
-      .catch(() => {});
+    window.__jollimoMe().then((data) => {
+      isSteward = data?.role === "teacher";
+      if (isSteward) updateSelectionAssign();
+    });
     let selectionAnchor = null;
 
     const intertextBanner = document.createElement("div");
@@ -1333,14 +1340,13 @@
     const definitionForm = document.getElementById("definition-form");
     const definitionStatus = definitionForm?.querySelector("[data-definition-status]");
     if (definitionForm && document.body.classList.contains("app-live")) {
-      fetch("/me", { credentials: "same-origin" })
-        .then((response) => {
-          if (response.status !== 401) return;
+      window.__jollimoMe()
+        .then((data) => {
+          if (data) return;
           const submit = definitionForm.querySelector('button[type="submit"]');
           if (submit) submit.disabled = true;
           if (definitionStatus) definitionStatus.textContent = "Sign in to add a gloss.";
-        })
-        .catch(() => {});
+        });
     }
     const structurePanel = document.getElementById("structure-panel");
     const structureList = document.getElementById("structure-list");
@@ -1713,15 +1719,13 @@
     }
 
     if (structurePanel) {
-      fetch("/me", { credentials: "same-origin" })
-        .then((response) => response.ok ? response.json() : null)
+      window.__jollimoMe()
         .then((data) => {
           if (!data || data.role !== "teacher") {
             structureTab?.remove();
             structurePanel.remove();
           }
-        })
-        .catch(() => {});
+        });
     }
 
     const setMode = (mode, { sync = false } = {}) => {

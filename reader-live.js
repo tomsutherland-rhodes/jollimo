@@ -101,7 +101,9 @@
   Promise.all([
     getJson(fieldUrl),
     getJson(notesUrl),
-    fetch("/me", { credentials: "same-origin" }).then((response) => response.ok).catch(() => false),
+    (window.__jollimoMe
+      ? window.__jollimoMe().then(Boolean)
+      : fetch("/me", { credentials: "same-origin" }).then((response) => response.ok).catch(() => false)),
   ]).then(([field, mine, signedIn]) => {
     const clubNotes = (field?.groups || [])
       .flatMap((group) => [...(group.visible || []), ...(group.hidden || [])])
