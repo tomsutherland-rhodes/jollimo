@@ -283,12 +283,6 @@
     btn.disabled = true;
     btn.textContent = "Turning on…";
     try {
-      var cfg = await fetch("/push-key", { credentials: "same-origin" }).then(function (r) { return r.json(); });
-      if (!cfg || !cfg.enabled || !cfg.publicKey) {
-        btn.disabled = false;
-        btn.textContent = "Device alerts off for now";
-        return;
-      }
       if (Notification.permission !== "granted") {
         var permission = await Notification.requestPermission();
         if (permission !== "granted") {
@@ -297,8 +291,14 @@
           return;
         }
       }
-      await navigator.serviceWorker.register("/sw.js");
-      var reg = await navigator.serviceWorker.ready;
+      var cfg = await fetch("/push-key", { credentials: "same-origin" }).then(function (r) { return r.json(); });
+      if (!cfg || !cfg.enabled || !cfg.publicKey) {
+        btn.disabled = false;
+        btn.textContent = "Device alerts off for now";
+        return;
+      }
+      var reg = (await navigator.serviceWorker.getRegistration("/sw.js")) || (await navigator.serviceWorker.register("/sw.js"));
+      await navigator.serviceWorker.ready;
       var sub = await reg.pushManager.getSubscription();
       if (!sub) {
         sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(cfg.publicKey) });
@@ -386,6 +386,7 @@
         button.focus();
       }
     });
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {});
     load();
     setInterval(function () { if (!document.hidden) load(); }, 30000);
   }
