@@ -12,10 +12,12 @@ node scripts/deploy.mjs
 
 `scripts/deploy.mjs`:
 
-1. runs `scripts/audit-release.mjs`;
-2. runs `scripts/build-reader.mjs --check` to compare a fresh build with the
+1. requires branch `shelf`, a clean tracked working tree, and HEAD pushed to
+   `origin/shelf`;
+2. runs `scripts/audit-release.mjs`;
+3. runs `scripts/build-reader.mjs --check` to compare a fresh build with the
    catalogue pages in the repository;
-3. posts to the Vercel deploy hook for the project.
+4. posts to the Vercel deploy hook for the project.
 
 `vercel.json` disables Vercel's Git auto-deploy, so a normal `git push` updates
 the source branch but does not trigger a production deployment. The project has
@@ -97,8 +99,8 @@ production.
 - **Do not hand-edit generated files.** Change the Astro/reader source and
   rebuild. Generated files currently in Git are deployment artifacts, not
   source.
-- Generated book pages and reader client copies are checked against their source
-  by the release audit; keep them in sync.
+- The release gate checks reader client parity with `audit-release.mjs` and
+  book-page freshness with `build-reader.mjs --check`; keep both in sync.
 - Vercel Hobby deployment storage is limited; batch deployments rather than
   deploying every small commit.
 - If a generated page is wrong, fix the source under `rebuild-src/`, not the page.

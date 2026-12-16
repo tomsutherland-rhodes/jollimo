@@ -23,7 +23,8 @@ the tests. Root copies remain staged outputs until Phase 4.
 page, not only the windowed pages. The stale static pages are reconciled.
 `pnpm verify:generated` (and `scripts/deploy.mjs`) now builds the reader and
 compares all 5,784 catalogue pages against the repository root before a deploy
-is allowed to trigger.
+is allowed to trigger. The deploy script also requires branch `shelf`, a clean
+tracked working tree, and HEAD already pushed to `origin/shelf`.
 
 **Phases 2–5 are not started.** The audit below records the baseline; the
 Phase 0/1 changes above close the reader-client and `notes.js` parity gaps.
@@ -106,6 +107,9 @@ asset references. Comparing the fresh `dist/book` output with the committed root
 - the other **4,792** fresh `/book` pages are `static`, so
   `stageWindowedReader` would not copy them at all;
 - the commit-to-build freshness gap is therefore real, not theoretical.
+
+The reconciliation commit `66012a5a3e` changed 5,074 catalogue pages (1,014
+windowed + 4,060 static).
 
 These numbers are the baseline before the staging fix. `build-reader --stage`
 now covers both word modes; after the fix, `verify:generated` confirmed all

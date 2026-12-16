@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CATALOGUE } from "../lib/catalogue.mjs";
 import { READER_CLIENT_ASSETS } from "../scripts/reader-client-assets.mjs";
@@ -18,6 +18,26 @@ test("every catalogue book and reading unit has a generated page", () => {
     }
   }
   assert.deepEqual(missing.slice(0, 20), []);
+});
+
+test("the committed book tree contains exactly the catalogue pages", () => {
+  const expected = new Set();
+  for (const book of CATALOGUE) {
+    expected.add(join("book", book.slug, "index.html"));
+    for (const unit of book.units || []) expected.add(join("book", book.slug, String(unit.index), "index.html"));
+  }
+  const actual = new Set();
+  const walk = (directory) => {
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      const path = join(directory, entry.name);
+      if (entry.isDirectory()) walk(path);
+      else if (entry.name === "index.html") actual.add(relative(ROOT, path));
+    }
+  };
+  walk(join(ROOT, "book"));
+  const missing = [...expected].filter((path) => !actual.has(path));
+  const extra = [...actual].filter((path) => !expected.has(path));
+  assert.deepEqual({ missing: missing.slice(0, 20), extra: extra.slice(0, 20) }, { missing: [], extra: [] });
 });
 
 test("every author has the correct writer or poet page", () => {

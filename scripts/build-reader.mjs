@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
 import { READER_CLIENT_ASSETS } from "./reader-client-assets.mjs";
 import { CATALOGUE } from "../lib/catalogue.mjs";
 
@@ -78,18 +78,39 @@ function eachCataloguePage(visit) {
   return pages;
 }
 
+function rootBookIndexes() {
+  const base = join(root, "book");
+  const out = [];
+  if (!existsSync(base)) return out;
+  const walk = (directory) => {
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      const path = join(directory, entry.name);
+      if (entry.isDirectory()) walk(path);
+      else if (entry.name === "index.html") out.push(relative(root, path));
+    }
+  };
+  walk(base);
+  return out;
+}
+
 function stageBookPages() {
   const bookDir = join(dist, "book");
   if (!existsSync(bookDir)) throw new Error("no dist/book output");
+  const relativePages = [];
+  eachCataloguePage((relativePage) => relativePages.push(relativePage));
+  const missing = relativePages.filter((relativePage) => !existsSync(join(dist, relativePage)));
+  if (missing.length) throw new Error(`missing built book page(s): ${missing.slice(0, 10).join(", ")}`);
+  const expected = new Set(relativePages);
   let copied = 0;
-  eachCataloguePage((relative) => {
-    const source = join(dist, relative);
-    if (!existsSync(source)) return;
-    const destination = join(root, relative);
+  for (const relativePage of relativePages) {
+    const source = join(dist, relativePage);
+    const destination = join(root, relativePage);
     mkdirSync(dirname(destination), { recursive: true });
     cpSync(source, destination);
     copied += 1;
-  });
+  }
+  const removed = rootBookIndexes().filter((relativePage) => !expected.has(relativePage));
+  for (const relativePage of removed) rmSync(join(root, relativePage), { force: true });
   for (const name of READER_CLIENT_ASSETS) {
     const source = join(dist, name);
     if (!existsSync(source)) throw new Error(`missing built script ${name}`);
@@ -100,7 +121,7 @@ function stageBookPages() {
     mkdirSync(join(root, "_astro"), { recursive: true });
     cpSync(astroSource, join(root, "_astro"), { recursive: true, force: true });
   }
-  console.log(`staged ${copied} catalogue book pages and reader scripts`);
+  console.log(`staged ${copied} catalogue book pages and reader scripts${removed.length ? `; removed ${removed.length} out-of-catalogue page(s)` : ""}`);
 }
 
 function checkBookPages() {
@@ -108,18 +129,21 @@ function checkBookPages() {
   if (!existsSync(bookDir)) throw new Error("no dist/book output");
   const missing = [];
   const different = [];
-  const pages = eachCataloguePage((relative) => {
-    const source = join(dist, relative);
-    const destination = join(root, relative);
+  const expected = new Set();
+  const pages = eachCataloguePage((relativePage) => {
+    expected.add(relativePage);
+    const source = join(dist, relativePage);
+    const destination = join(root, relativePage);
     if (!existsSync(source) || !existsSync(destination)) {
-      missing.push(relative);
+      missing.push(relativePage);
       return;
     }
-    if (readFileSync(source, "utf8") !== readFileSync(destination, "utf8")) different.push(relative);
+    if (readFileSync(source, "utf8") !== readFileSync(destination, "utf8")) different.push(relativePage);
   });
-  if (missing.length || different.length) {
-    console.error(`generated page check failed: ${missing.length} missing, ${different.length} different across ${pages} catalogue pages`);
-    for (const item of [...missing, ...different].slice(0, 30)) console.error(`  ${item}`);
+  const extra = rootBookIndexes().filter((relativePage) => !expected.has(relativePage));
+  if (missing.length || different.length || extra.length) {
+    console.error(`generated page check failed: ${missing.length} missing, ${different.length} different, ${extra.length} out-of-catalogue across ${pages} catalogue pages`);
+    for (const item of [...missing, ...different, ...extra].slice(0, 30)) console.error(`  ${item}`);
     process.exit(1);
   }
   console.log(`generated page check: ${pages} catalogue pages match the fresh build`);

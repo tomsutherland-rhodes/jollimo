@@ -22,9 +22,9 @@ Report the conflict instead of silently choosing the standalone surface.
 
 ## Current example
 
-*Araby* is installed at `/book/araby/1/` as one continuous unit — all 37 paragraphs on one reader page — with notes,
-annotations, ESL and the class field. The earlier standalone page was a mistake and is not the canonical reading
-surface.
+The catalogue is the authority. If a work has a `/book/<slug>/<unit>/` reader route, that is the canonical reading
+surface; a legacy root chapter page or standalone mirror is not a second source of reading. Check `lib/catalogue.mjs`
+for the current public works.
 
 ## Source ownership (current)
 

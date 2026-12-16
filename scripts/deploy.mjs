@@ -5,6 +5,24 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
+const git = (args) => execFileSync("git", args, { cwd: ROOT, encoding: "utf8" }).trim();
+
+function assertReleaseTree() {
+  const branch = git(["rev-parse", "--abbrev-ref", "HEAD"]);
+  if (branch !== "shelf") throw new Error(`Production deploys must come from shelf, not ${branch}.`);
+  const dirty = git(["status", "--porcelain", "--untracked-files=no"]);
+  if (dirty) throw new Error(`Uncommitted tracked changes must be committed before deploying:\n${dirty}`);
+  const head = git(["rev-parse", "HEAD"]);
+  let remote;
+  try {
+    remote = git(["rev-parse", "--verify", "origin/shelf"]);
+  } catch {
+    throw new Error("Remote-tracking ref origin/shelf is missing. Push the branch before deploying.");
+  }
+  if (head !== remote) throw new Error(`HEAD ${head} has not been pushed to origin/shelf (${remote}). Push before deploying.`);
+}
+
+assertReleaseTree();
 execFileSync(process.execPath, ["scripts/audit-release.mjs"], { cwd: ROOT, stdio: "inherit" });
 execFileSync(process.execPath, ["scripts/build-reader.mjs", "--check"], { cwd: ROOT, stdio: "inherit" });
 
