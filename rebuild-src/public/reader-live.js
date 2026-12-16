@@ -97,8 +97,11 @@
     return card;
   };
 
+  const fieldPromise = window.__jollimoReaderData
+    ? window.__jollimoReaderData.then((data) => data || getJson(fieldUrl))
+    : getJson(fieldUrl);
   Promise.all([
-    getJson(fieldUrl),
+    fieldPromise,
     (window.__jollimoMe
       ? window.__jollimoMe().then(Boolean)
       : fetch("/me", { credentials: "same-origin" }).then((response) => response.ok).catch(() => false)),

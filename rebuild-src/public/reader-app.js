@@ -6,12 +6,31 @@
     );
     window.__jollimoMentionHtml = mentionHtml;
 
+    // One boot request per reader page; the field, own notes, ESL data, links,
+    // assignments, score and signed-in role all travel with it.
+    const bootBody = document.querySelector(".reading-body");
+    if (bootBody && !window.__jollimoReaderData) {
+      const bootParams = new URLSearchParams({
+        book: bootBody.dataset.book || "",
+        chapter: bootBody.dataset.chapter || "",
+        unit: bootBody.dataset.unit || "",
+        extras: "1",
+        offset: String(new Date().getTimezoneOffset()),
+      });
+      window.__jollimoReaderData = fetch("/field?" + bootParams.toString(), { credentials: "same-origin" })
+        .then((response) => (response.ok ? response.json() : null))
+        .catch(() => null);
+    }
+
     // One /me request per page; the reader scripts share it.
     window.__jollimoMe = window.__jollimoMe || (() => {
       if (!window.__jollimoMePromise) {
-        window.__jollimoMePromise = fetch("/me", { credentials: "same-origin" })
+        const fromBoot = window.__jollimoReaderData
+          ? window.__jollimoReaderData.then((data) => (data && data.me) || null)
+          : Promise.resolve(null);
+        window.__jollimoMePromise = fromBoot.then((me) => me || fetch("/me", { credentials: "same-origin" })
           .then((response) => (response.ok ? response.json() : null))
-          .catch(() => null);
+          .catch(() => null));
       }
       return window.__jollimoMePromise;
     });
@@ -1028,8 +1047,14 @@
         const chapter = reading.dataset.chapter || "";
         const unitTitle = reading.dataset.unit || "";
         const unit = `${book}::${chapter}::${unitTitle}`;
-        fetch("/intertext-links?book=" + encodeURIComponent(book) + "&unit=" + encodeURIComponent(unit), { credentials: "same-origin" })
-          .then((response) => response.ok ? response.json() : null)
+        const linksUrl = "/intertext-links?book=" + encodeURIComponent(book) + "&unit=" + encodeURIComponent(unit);
+        const linksRequest = window.__jollimoReaderData
+          ? window.__jollimoReaderData.then((boot) => {
+              if (boot && Array.isArray(boot.intertextLinks)) return { links: boot.intertextLinks };
+              return fetch(linksUrl, { credentials: "same-origin" }).then((response) => response.ok ? response.json() : null);
+            })
+          : fetch(linksUrl, { credentials: "same-origin" }).then((response) => response.ok ? response.json() : null);
+        linksRequest
           .then((data) => {
             if (!data || !Array.isArray(data.links) || !data.links.length) return;
             const section = document.createElement("section");
@@ -1585,8 +1610,19 @@
       renderGlowBoard(definitions);
     };
 
+    let bootDefinitionsUsed = false;
     const loadDefinitions = async () => {
       if (!definitionForm) return;
+      if (!bootDefinitionsUsed && window.__jollimoReaderData) {
+        bootDefinitionsUsed = true;
+        try {
+          const boot = await window.__jollimoReaderData;
+          if (boot && Array.isArray(boot.definitions)) {
+            renderDefinitions(boot.definitions);
+            return;
+          }
+        } catch {}
+      }
       const query = "/definitions?book=" + encodeURIComponent(definitionForm.dataset.book) + "&chapter=" + encodeURIComponent(definitionForm.dataset.chapter);
       const endpoint = previewOnly ? query : `${API}/api/definitions?book=${encodeURIComponent(definitionForm.dataset.book)}&chapter=${encodeURIComponent(definitionForm.dataset.chapter)}`;
       try {

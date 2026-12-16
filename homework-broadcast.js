@@ -86,8 +86,13 @@
     setTimeout(function () { var button = overlay.querySelector(".homework-broadcast-close"); if (button) button.focus(); }, 20);
   };
 
-  fetch("/homework-broadcast", { credentials: "same-origin" })
-    .then(function (response) { return response.ok ? response.json() : null; })
+  var assignmentsRequest = window.__jollimoReaderData
+    ? window.__jollimoReaderData.then(function (boot) {
+        if (boot && Array.isArray(boot.homework)) return { assignments: boot.homework };
+        return fetch("/homework-broadcast", { credentials: "same-origin" }).then(function (response) { return response.ok ? response.json() : null; });
+      })
+    : fetch("/homework-broadcast", { credentials: "same-origin" }).then(function (response) { return response.ok ? response.json() : null; });
+  assignmentsRequest
     .then(function (data) {
       if (!data || !Array.isArray(data.assignments)) return;
       var pending = data.assignments.filter(function (item) { return dismissed.indexOf(keyOf(item)) === -1; });

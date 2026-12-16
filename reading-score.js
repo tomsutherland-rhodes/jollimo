@@ -38,8 +38,14 @@
     document.body.append(link);
   };
 
-  fetch("/reading-score?offset=" + new Date().getTimezoneOffset(), { credentials: "same-origin" })
-    .then(function (response) { return response.ok ? response.json() : null; })
+  var scoreUrl = "/reading-score?offset=" + new Date().getTimezoneOffset();
+  var scoreRequest = window.__jollimoReaderData
+    ? window.__jollimoReaderData.then(function (boot) {
+        if (boot && boot.readingScore) return boot.readingScore;
+        return fetch(scoreUrl, { credentials: "same-origin" }).then(function (response) { return response.ok ? response.json() : null; });
+      })
+    : fetch(scoreUrl, { credentials: "same-origin" }).then(function (response) { return response.ok ? response.json() : null; });
+  scoreRequest
     .then(function (data) {
       if (!data || data.guest || data.rating === null || data.rating === undefined) return;
       if (!Number.isFinite(Number(data.rating))) return;
