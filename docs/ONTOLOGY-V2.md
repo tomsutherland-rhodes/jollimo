@@ -456,6 +456,117 @@ teacher-facing checkpoint judgment still needs a decision — see open question 
 
 Authentication objects (`Device`, `Session`, `EnrolmentToken`) belong to the identity/auth context and are referenced only by `account_id`.
 
+### 5.6 Reading support entities
+
+These support the current reader experience and are part of the same ontology,
+not legacy exceptions. They keep UUID identity where the current row IDs are
+already UUIDs; core entities remain ULIDs.
+
+```text
+Definition
+  id                    uuid PK
+  publication_id        ulid FK Publication
+  unit_id               ulid FK Unit?
+  club_id               uuid FK Club?
+  word                  text
+  language              text
+  cefr                  text?
+  body                  text
+  example               text?
+  quote                 text?
+  contributor_account_id uuid FK Account?
+  active                boolean
+  created_at            timestamptz
+
+DefinitionVote
+  id                    uuid PK
+  definition_id         uuid FK Definition
+  account_id            uuid FK Account
+  value                 integer       -- -1 | 0 | 1
+  created_at            timestamptz
+  UNIQUE(definition_id, account_id)
+
+AnnotationVote
+  id                    uuid PK
+  annotation_id         ulid FK Annotation
+  account_id            uuid FK Account
+  value                 smallint      -- -1 | 0 | 1
+  reason                text?
+  restatement           text
+  q                     numeric?
+  created_at            timestamptz
+  updated_at            timestamptz
+
+AnnotationVoteReview                      -- human outcome; not an AI Judgment
+  id                    uuid PK
+  annotation_vote_id    uuid FK AnnotationVote
+  outcome               upheld | failed
+  note                  text?
+  reviewed_by           uuid FK Account
+  created_at            timestamptz
+
+AnnotationLift
+  id                    uuid PK
+  annotation_id         ulid FK Annotation
+  account_id            uuid FK Account
+  reason                text
+  created_at            timestamptz
+
+AnnotationTrace
+  id                    uuid PK
+  account_id            uuid FK Account
+  source_annotation_id  ulid FK Annotation
+  target_publication_id ulid FK Publication
+  target_unit_id        ulid FK Unit?
+  relation              text
+  evidence              text?
+  status                text
+  created_at            timestamptz
+
+StructureMark
+  id                    uuid PK
+  publication_id        ulid FK Publication
+  unit_id               ulid FK Unit
+  kind                  text
+  from_word, to_word    integer
+  quote                 text?
+  label                 text?
+  account_id            uuid FK Account?
+  active                boolean
+  created_at            timestamptz
+
+LeafRequirement
+  unit_id               ulid FK Unit
+  leaf                  integer
+  words                 integer
+  need                  real
+  PRIMARY KEY (unit_id, leaf)
+
+LeafState                                  -- derived projection
+  account_id            uuid FK Account
+  unit_id               ulid FK Unit
+  leaf                  integer
+  seconds               integer
+  last_beat             timestamptz?
+  PRIMARY KEY (account_id, unit_id, leaf)
+
+GameContent
+  id                    text PK
+  kind                  text
+  publication_id        ulid FK Publication
+  unit_id               ulid FK Unit?
+  slug                  text
+  body                  jsonb
+  published             boolean
+  version               integer
+  updated_at            timestamptz
+```
+
+`AnnotationVoteReview` is a human decision about a vote. A Qwen vote-review
+proposal lives in `assessment.judgment` with subject type `annotation_vote`.
+`LeafState` is a projection from `ReadingEvent` and `LeafRequirement`; it is
+not an independent source of truth.
+
 ## 6. Learning context
 
 ### 6.1 Club and Membership
@@ -573,10 +684,59 @@ Element vocabulary remains `PLOT_ELEMENTS` and `CRAFT_ELEMENTS`, but as a `Claim
 
 ```text
 Conversation
-  id, club_id, publication_id?, unit_id?, visibility, created_by, created_at
+  id                 ulid PK
+  club_id            uuid FK Club
+  kind               thread | private | class_chat | ...
+  publication_id     ulid FK Publication?
+  unit_id            ulid FK Unit?
+  context_annotation_id ulid FK Annotation?
+  context_quote      text?
+  visibility         text
+  created_by         uuid FK Account
+  created_at         timestamptz
+
+ConversationParticipant
+  conversation_id    ulid FK Conversation
+  account_id         uuid FK Account
+  role               text
+  PRIMARY KEY (conversation_id, account_id)
 
 Message
-  id, conversation_id, account_id, body, created_at, deleted_at?
+  id                 ulid PK
+  conversation_id    ulid FK Conversation
+  account_id         uuid FK Account
+  body               text
+  read_at            timestamptz?
+  held               boolean
+  created_at         timestamptz
+  deleted_at         timestamptz?
+```
+
+The Qwen audit of a message belongs in `assessment.judgment`; `held` and
+`read_at` are message state. A private reader/steward thread and a class chat
+are both Conversations with different `kind` values.
+
+### 6.5 Classroom support entities
+
+```text
+CircleText
+  circle_id          uuid FK Circle
+  publication_id     ulid FK Publication
+  added_by           uuid FK Account?
+  added_at           timestamptz
+  PRIMARY KEY (circle_id, publication_id)
+
+Handout
+  id                 uuid PK
+  club_id            uuid FK Club?      -- current section_id
+  circle_id          uuid FK Circle?    -- current club_id
+  created_by         uuid FK Account?
+  title, source, body text
+  words              integer
+  permission         boolean
+  accepted_at        timestamptz?
+  created_at         timestamptz
+  archived_at        timestamptz?
 ```
 
 ## 7. Assessment context: AI judgment ledger
@@ -661,6 +821,9 @@ Subject types initially in scope:
 - `annotation` - Reading; a shared reader annotation.
 - `message` - Learning; a conversation or chat message.
 - `claim` - Learning; a claim under discussion.
+- `annotation_vote` - Reading; a vote on an annotation, including a Qwen review
+  proposal. The human outcome is `reading.annotation_vote_review`, not a second
+  Judgment.
 - `checkpoint` - a reader checkpoint response (Reading `CheckpointResponse`).
   Phase 6 target DDL includes the table. Current checkpoints are private notes
   behind a `checkpoint:` tag, so the migration must create CheckpointResponse
@@ -723,7 +886,8 @@ replay conditions.
 | `flags` | safety Judgment for an annotation; `flags.reviewed_by` becomes a `JudgmentReview` |
 | `messages.audit` / `audit_source` | safety Judgment for a message when model or rule produced the audit; a human `steward-announcement` is not a Judgment |
 | `settings.moderation_model`, `settings.qwen_*` | policy/model configuration snapshot; not a Judgment |
-| `reviews`, `verdicts` | existing human domain decisions; not Judgments |
+| `reviews` | Qwen proposal rows (`reviewed_by` null) become an `annotation_vote` Judgment; human outcome rows become `reading.annotation_vote_review` |
+| `verdicts` | existing human classroom decisions; not Judgments |
 
 Legacy mapping must be honest: today some `note-review` events record
 `source` only when a note is published; gloss holds have no producer. Backfill
@@ -896,9 +1060,11 @@ replayed from policy version and input hash; classroom Verdicts remain separate.
 
 ### Phase 6 — Single live ontology (after shadow rehearsal)
 
-- Resolve the blocked feature targets listed in `migrations/phase6/migration-map.json`.
-- Rehearse `migrations/phase6/001_target_schema.sql` in a shadow database, then
-  backfill and dual-write from `door`.
+- Review and sign off on `migrations/phase6/001_target_schema.sql` and
+  `migrations/phase6/002_support_schema.sql`.
+- Write the ID/key migration program and its split-row transforms; rehearse
+  both migrations in a shadow database, then backfill and dual-write from
+  `door`.
 - Cut reads over to `catalog`, `reading`, `learning` and `assessment`; retire
   the `migrations/phase0/ids.json` runtime sidecar and the as-is `ONTOLOGY.md`.
 - Keep authentication/session/device infrastructure outside the ontology.
@@ -939,10 +1105,15 @@ the cutover requires a snapshot and explicit approval.
 3. **Collections vs Lenses:** Collections are curated reading paths; Lenses are Atlas placements. Keep both.
 4. **Club vs Section:** public label `Club`; internal table may remain `sections` to avoid a migration.
 5. **Do we store full text in Postgres?** No; Unit metadata + Asset pointer. Text stays in the reader build.
-6. **One database or three schemas?** One database, four schemas (`catalog`, `reading`, `learning`, `assessment`) with explicit IDs is enough at this scale. The assessment schema is the cross-cutting judgment ledger.
+6. **One database or four schemas?** One database, four schemas (`catalog`, `reading`, `learning`, `assessment`) with explicit IDs is enough at this scale. The assessment schema is the cross-cutting judgment ledger.
 7. **Teacher checkpoint judgment:** CheckpointResponse is now a first-class Reading target (Phase 6 DDL). Where does the teacher's final checkpoint decision live — JudgmentReview, a separate checkpoint verdict, or another Learning entity?
 8. **Judgment payload retention:** keep structured output and bounded excerpts, or also retain raw prompts/model responses in a restricted audit store? Recommended: structured output + input hash; raw prompts only where policy requires.
 9. **Policy registry:** export immutable policy versions with the judgment snapshot (recommended), or also store policy rows in the database?
+10. **Event migration:** how do current `events` rows split across `reading.reading_event`, `assessment.judgment` and infrastructure audit by kind?
+11. **Reading history:** current `reading` rows are per-leaf aggregates; how do we reconstruct `ReadingEvent` history and publication-level `ReadingState`?
+12. **Derived read models:** do `club_scores` and `standing` become materialized tables, views, or recompute-on-read projections?
+13. **Selector offsets:** convert current word offsets to character offsets, or support a word-offset selector mode?
+14. **Legacy Qwen vote-review proposals:** reviews with `reviewed_by` null were overwritten by the old update flow; mark them unknown, or recover whatever proposal text still remains?
 
 ## 15. Minimal JSON shapes
 

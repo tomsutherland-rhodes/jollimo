@@ -5,24 +5,29 @@
   "generated_at": "2026-12-16T21:00:00+08:00",
   "source_schema": "door",
   "target_ddl": "001_target_schema.sql",
-  "target_schemas": ["catalog", "reading", "learning", "assessment"],
+  "target_schemas": [
+    "catalog",
+    "reading",
+    "learning",
+    "assessment"
+  ],
   "target_table_counts": {
     "catalog": 17,
-    "reading": 10,
-    "learning": 10,
+    "reading": 20,
+    "learning": 13,
     "assessment": 2
   },
   "notes": [
-    "The target DDL implements the entities documented in docs/ONTOLOGY-V2.md plus the assessment ledger and CheckpointResponse.",
+    "001_target_schema.sql implements the core ontology documented in docs/ONTOLOGY-V2.md; 002_support_schema.sql adds the current glossary, reaction, reading support and classroom support entities.",
     "Authentication, sessions, devices, enrolment/seat tokens, push transport, settings and operator workflows remain infrastructure and are not part of the ontology migration.",
     "No production schema or data has been changed by this migration file.",
-    "Unresolved feature tables must be assigned a target model before the migration can be applied."
+    "Every current table now has a target, projection, infrastructure disposition or open migration-program decision; see open_decisions."
   ],
   "current_tables": {
     "accounts": {
       "target": "reading.account",
-      "status": "needs_schema_extension",
-      "notes": "Core fields map. is_operator, banned_at, ban_reason and banned_by have no target fields; decide whether they are account/moderation fields or infrastructure."
+      "status": "mapped",
+      "notes": "Core fields map; is_operator, banned_at, ban_reason and banned_by are kept on the account via 002_support_schema.sql. outside_consent_by maps to consent_by."
     },
     "assignments": {
       "target": "learning.assignment",
@@ -45,9 +50,9 @@
       "notes": "New ULID; claim_id must use the mapped claim ID."
     },
     "chat_messages": {
-      "target": "learning.conversation + learning.message",
-      "status": "blocked",
-      "notes": "Target Conversation/Message does not yet carry the club/book/chat rules of the current class chat."
+      "target": "learning.conversation + learning.message + learning.conversation_participant",
+      "status": "mapped",
+      "notes": "Class chat becomes a Conversation(kind=class_chat) with participants and Messages; book/unit resolve via sidecar IDs."
     },
     "claims": {
       "target": "learning.claim",
@@ -65,9 +70,9 @@
       "notes": "Recompute from reading and annotation activity. Do not migrate as source-of-truth data."
     },
     "club_texts": {
-      "target": null,
-      "status": "blocked",
-      "notes": "No target entity for Circle-selected texts. Recommended learning.circle_text."
+      "target": "learning.circle_text",
+      "status": "mapped",
+      "notes": "club_id to circle_id; book to publication_id; added_by/added_at map directly."
     },
     "clubs": {
       "target": "learning.circle",
@@ -80,14 +85,14 @@
       "notes": "Privacy/operator workflow; leave outside the semantic ontology."
     },
     "definition_votes": {
-      "target": null,
-      "status": "blocked",
-      "notes": "No target glossary vote entity. Recommended reading.definition_vote."
+      "target": "reading.definition_vote",
+      "status": "mapped",
+      "notes": "Preserve UUID; definition_id and account_id map to target IDs; one vote per account/definition."
     },
     "definitions": {
-      "target": null,
-      "status": "blocked",
-      "notes": "No target glossary entity. Recommended reading.definition."
+      "target": "reading.definition",
+      "status": "mapped",
+      "notes": "book/chapter/unit resolve to publication_id/unit_id; section_id to club_id; preserve UUID."
     },
     "devices": {
       "target": null,
@@ -110,14 +115,14 @@
       "notes": "flags becomes a safety Judgment; reviewed_by/reviewed_at/status become JudgmentReview. Legacy rows without policy_version need an explicit unknown policy marker."
     },
     "game_content": {
-      "target": null,
-      "status": "blocked",
-      "notes": "No target entity. Decide whether this belongs to learning, reading or catalog content."
+      "target": "reading.game_content",
+      "status": "mapped",
+      "notes": "Kind/book/unit/slug/body/published/version/updated_at map; body remains jsonb."
     },
     "handouts": {
-      "target": null,
-      "status": "blocked",
-      "notes": "No target handout entity. Recommended learning.handout."
+      "target": "learning.handout",
+      "status": "mapped",
+      "notes": "section_id to club_id; current club_id is a Circle id and maps to circle_id; created_by/body/words/permission/accepted_at/archived_at map."
     },
     "health": {
       "target": null,
@@ -126,33 +131,33 @@
     },
     "intertext_links": {
       "target": "reading.intertext_link",
-      "status": "needs_schema_extension",
-      "notes": "Current relation, evidence, quotes and side metadata are not all present in the target table; extend the target or split them into Selector/Annotation records first."
+      "status": "mapped",
+      "notes": "Target extended with relation, evidence, quotes and source/target word offsets; publication/work/unit resolve via sidecar."
     },
     "leaf_requirements": {
-      "target": null,
-      "status": "blocked",
-      "notes": "Current leaf word counts/requirements have no target entity. Recommended reading.leaf_requirement keyed to Unit and leaf."
+      "target": "reading.leaf_requirement",
+      "status": "mapped",
+      "notes": "unit legacy key resolves to unit_id; leaf/words/need map directly."
     },
     "lifts": {
-      "target": null,
-      "status": "blocked",
-      "notes": "No target annotation lift entity. Recommended reading.annotation_lift."
+      "target": "reading.annotation_lift",
+      "status": "mapped",
+      "notes": "note_id resolves to annotation_id; account_id/reason/created_at map."
     },
     "messages": {
-      "target": "learning.conversation + learning.message",
-      "status": "blocked",
-      "notes": "Current private messages carry reader/steward/note/section/audit fields not represented in the target Conversation/Message shape."
+      "target": "learning.conversation + learning.message + learning.conversation_participant + assessment.judgment",
+      "status": "mapped",
+      "notes": "Each private thread becomes a Conversation(kind=private) with reader/steward participants; Note context maps to context_annotation_id/context_quote; Qwen audit/categories/urgent map to a safety Judgment; read_at/held map to Message."
     },
     "notes": {
       "target": "reading.annotation + reading.selector",
-      "status": "needs_schema_extension",
-      "notes": "Target lacks current tag, held/moderation fields and some threading metadata; selector currently stores word offsets, while target Selector expects character offsets. Decide extension and conversion."
+      "status": "partial",
+      "notes": "Tag, parent and moderation fields are added by 002; selector stores word offsets in current data while the target Selector is position/hash based. Conversion and character-offset verification must be written and tested."
     },
     "notifications": {
       "target": "reading.notification",
-      "status": "needs_schema_extension",
-      "notes": "Current section/actor/target/dismiss fields are not all represented in the target Notification."
+      "status": "mapped",
+      "notes": "section_id to club_id; actor_id/target_url/preview/dismissed_at are added by 002."
     },
     "push_subscriptions": {
       "target": null,
@@ -160,14 +165,14 @@
       "notes": "Web Push transport infrastructure; secrets and endpoints never enter the ontology."
     },
     "reading": {
-      "target": "reading.reading_event + reading.reading_state",
+      "target": "reading.reading_event + reading.reading_state + reading.leaf_state",
       "status": "partial",
-      "notes": "Current rows are per-account/unit/leaf aggregates. Derive ReadingEvents and ReadingState; leaf-level state needs either events or an explicit projection."
+      "notes": "Current per-account/unit/leaf aggregates map to leaf_state. ReadingEvents and publication-level ReadingState must be derived from historical events; current history is not reconstructable from the aggregate alone."
     },
     "reviews": {
-      "target": null,
-      "status": "blocked",
-      "notes": "Human review of annotation votes is not modelled in v2. Recommended reading.annotation_vote_review or an assessment review variant; do not mix it with classroom Verdicts."
+      "target": "assessment.judgment + reading.annotation_vote_review",
+      "status": "partial",
+      "notes": "Human outcome maps to annotation_vote_review; Qwen proposals with reviewed_by null were overwritten by the current PATCH flow, so legacy proposals may not be recoverable. Future proposals must write a Judgment before review."
     },
     "seat_tokens": {
       "target": null,
@@ -205,14 +210,14 @@
       "notes": "Operator/steward workflow, not semantic reading data."
     },
     "structure_marks": {
-      "target": null,
-      "status": "blocked",
-      "notes": "No target structure-mark entity. Recommended reading.structure_mark or an Annotation kind."
+      "target": "reading.structure_mark",
+      "status": "mapped",
+      "notes": "book/chapter/unit resolve to publication_id/unit_id; from_word/to_word, kind, quote, label, account_id, active and created_at map."
     },
     "traces": {
-      "target": null,
-      "status": "blocked",
-      "notes": "No target trace entity. Decide whether it becomes an intertext link variant or an annotation trace."
+      "target": "reading.annotation_trace",
+      "status": "mapped",
+      "notes": "source_note_id resolves to source_annotation_id; target_book/target_unit resolve to target_publication_id/target_unit_id; relation/evidence/status map."
     },
     "verdicts": {
       "target": "learning.verdict",
@@ -220,64 +225,39 @@
       "notes": "Map claim IDs; keep Verdict as a human decision and separate from assessment.judgment."
     },
     "votes": {
-      "target": null,
-      "status": "blocked",
-      "notes": "No target annotation-vote entity. Recommended reading.annotation_vote."
+      "target": "reading.annotation_vote",
+      "status": "mapped",
+      "notes": "note_id resolves to annotation_id; voter_id to account_id; value/reason/restatement/q/timestamps map."
     }
   },
-  "blocked_features": [
-    {
-      "feature": "glossary definitions and votes",
-      "current_tables": ["definitions", "definition_votes"],
-      "recommended_target": "reading.definition + reading.definition_vote",
-      "decision_required": true
-    },
-    {
-      "feature": "annotation votes, lifts, traces and structure marks",
-      "current_tables": ["votes", "lifts", "traces", "structure_marks"],
-      "recommended_target": "reading.annotation_vote + reading.annotation_lift + reading.annotation_trace + reading.structure_mark",
-      "decision_required": true
-    },
-    {
-      "feature": "leaf requirements",
-      "current_tables": ["leaf_requirements"],
-      "recommended_target": "reading.leaf_requirement",
-      "decision_required": true
-    },
-    {
-      "feature": "circle texts and room/class chat",
-      "current_tables": ["club_texts", "chat_messages", "messages"],
-      "recommended_target": "learning.circle_text and an extended learning.message shape",
-      "decision_required": true
-    },
-    {
-      "feature": "handouts and game content",
-      "current_tables": ["handouts", "game_content"],
-      "recommended_target": "learning.handout and a chosen content home for game_content",
-      "decision_required": true
-    },
-    {
-      "feature": "target field extensions",
-      "current_tables": ["accounts", "notes", "notifications", "intertext_links"],
-      "recommended_target": "extend reading.account, reading.annotation, reading.notification and reading.intertext_link before backfill",
-      "decision_required": true
-    }
-  ],
+  "blocked_features": [],
   "migration_order": [
-    "1. Decide the blocked feature targets and add them to 002_support_schema.sql.",
-    "2. Create the four target schemas in a shadow database and run 001_target_schema.sql plus the support schema.",
-    "3. Seed catalog from migrations/phase0/ids.json and the catalogue/books sources; register RightsStatements and Assets for every unit.",
-    "4. Migrate reading: accounts, annotations/selectors, reading events/state, checkpoints, then social/glossary tables.",
-    "5. Migrate learning: clubs, memberships, circles, assignments, claims, challenges, verdicts, conversations/messages, handouts.",
-    "6. Backfill assessment judgments and reviews; mark legacy missing provenance as unknown.",
-    "7. Dual-write and compare projections; cut reads over only after the invariant gate passes.",
-    "8. Retire the sidecar IDs and legacy door domain tables only after a full backup and rollback test."
+    "Review and sign off on the 001+002 target shape and its support entities.",
+    "Add a migration program that maps old UUIDs and legacy unit keys to the new target IDs and records split source rows.",
+    "Create the four target schemas in a shadow database and run 001_target_schema.sql then 002_support_schema.sql.",
+    "Seed catalog from migrations/phase0/ids.json and the catalogue/books sources; register RightsStatements and Assets for every unit.",
+    "Migrate reading: accounts, annotations/selectors, reading events/state/leaf_state, checkpoints, definitions, votes, lifts, traces, structure marks and game content.",
+    "Migrate learning: clubs, memberships, circles, assignments, claims, challenges, verdicts, conversations/messages, circle texts and handouts.",
+    "Backfill assessment judgments and judgment reviews; mark legacy missing provenance as unknown.",
+    "Dual-write and compare projections; cut reads over only after the invariant gate passes.",
+    "Retire the sidecar IDs and legacy door domain tables only after a full backup and rollback test."
   ],
   "preconditions": [
     "Full production database snapshot before any schema change.",
     "Explicit approval for the one-way live cutover.",
-    "Decisions on every blocked feature above.",
-    "Decision on whether auth/session/device tables stay in door or move to an infrastructure schema later.",
-    "Decision on whether assessment policies live in the database or only in exported policy snapshots."
-  ]
+    "Sign-off on the support schema (002) and its source-to-target conversions.",
+    "A migration program for ID mapping, legacy key resolution and split-row transforms.",
+    "A decision on derived read models (club_scores, standing) and legacy reading history.",
+    "A decision on whether auth/session/device tables stay in door or move to an infrastructure schema later.",
+    "A decision on whether assessment policies live in the database or only in exported policy snapshots."
+  ],
+  "open_decisions": [
+    "How should the current events table be split across reading.reading_event, assessment.judgment and infrastructure audit rows by kind?",
+    "How do we re-derive reading.reading_event and reading.reading_state from the current aggregate reading rows and historical events?",
+    "Do derived club_scores and standing remain materialized read models, views, or recompute-on-read?",
+    "Should annotation Selector convert current word offsets to character offsets, or explicitly keep word offsets as a supported selector mode?",
+    "Do we preserve a null-reviewed_by legacy review proposal as an unknown-producer Judgment, or mark it unrecoverable?",
+    "Do assessment policies live only in versioned exports, or also in a database policy registry?"
+  ],
+  "support_ddl": "002_support_schema.sql"
 }
