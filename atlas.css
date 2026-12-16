@@ -63,6 +63,25 @@ body.atlas-page {
   text-transform: uppercase;
 }
 .atlas-bar nav a:hover { color: var(--atlas-paper); }
+.atlas-tools { display: flex; align-items: center; gap: 10px; }
+.atlas-page .atlas-search {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid rgba(242, 230, 210, 0.22);
+  border-radius: 999px;
+  background: rgba(10, 7, 15, 0.35);
+  color: var(--atlas-muted);
+  font: 600 9px/1 var(--atlas-sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.atlas-page .atlas-search:hover { color: var(--atlas-paper); border-color: rgba(216, 180, 108, 0.55); }
+.atlas-page .atlas-search svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 
 body.atlas-page.atlas-mode-gateway { overflow: auto; }
 body.atlas-page.atlas-mode-gateway .atlas-main { height: auto; min-height: calc(100vh - 58px); }
@@ -338,3 +357,11 @@ body.atlas-fallback-mode .atlas-fallback .atlas-star-card small { color: var(--a
 .atlas-label.is-author .atlas-leader,.atlas-label.is-star .atlas-leader{display:block}
 
 .atlas-guest-cta{position:absolute;right:clamp(18px,4vw,42px);bottom:clamp(58px,8vh,88px);z-index:5;display:inline-flex;align-items:center;gap:14px;background:#efe4d2;color:#17121a;padding:12px 15px;font-size:12px;letter-spacing:.03em;text-decoration:none}.atlas-page .atlas-guest-cta{color:#17121a}.atlas-guest-cta:hover{background:#d8c2e2}.atlas-guest-cta span{font-size:16px}.atlas-guest-cta-static{position:static;display:inline-flex;margin:18px 0 10px}.atlas-fallback-note{color:var(--atlas-muted);font:14px/1.5 var(--atlas-serif);max-width:46ch;margin:0 0 16px}
+
+@media (max-width: 620px) {
+  .atlas-bar { padding: 0 10px; gap: 8px; }
+  .atlas-tools { gap: 6px; }
+  .atlas-page .atlas-search { min-width: 32px; padding: 0 9px; }
+  .atlas-page .atlas-search span { display: none; }
+  .atlas-bar .map-switch a { padding: 8px 7px; letter-spacing: 0.06em; }
+}

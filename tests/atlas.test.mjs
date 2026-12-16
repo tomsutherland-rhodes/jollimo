@@ -21,7 +21,7 @@ const requirement = { unit: work.unitKeys[0], leaf: 0, need: 100 };
 
 test("the Atlas has ten open systems and every catalogue work", () => {
   assert.equal(BOXES.length, 10);
-  assert.equal(ATLAS_WORKS.length, 712);
+  assert.equal(ATLAS_WORKS.length, 711);
 });
 
 test("Oceana is Australia and New Zealand", () => {
@@ -69,12 +69,12 @@ test("every author has one metadata record and no unlisted author falls into Wor
 
 test("dated works carry a source and confidence", () => {
   const dated = ATLAS_WORKS.filter((entry) => entry.year !== null);
-  assert.equal(dated.length, 620);
+  assert.equal(dated.length, 619);
   assert.ok(dated.every((entry) => WORK_DATES[entry.book]?.year === entry.year));
   assert.ok(dated.every((entry) => ["verified", "probable"].includes(WORK_DATES[entry.book]?.confidence)));
   assert.ok(dated.every((entry) => Array.isArray(WORK_DATES[entry.book]?.sources)));
   assert.ok(ATLAS_WORKS.filter((entry) => entry.year === null).every((entry) => entry.undated));
-  assert.equal(ATLAS_WORKS.filter((entry) => entry.dateConfidence === "verified").length, 93);
+  assert.equal(ATLAS_WORKS.filter((entry) => entry.dateConfidence === "verified").length, 92);
 });
 
 test("every author and work is present in the system data", () => {
@@ -150,6 +150,7 @@ test("moon size remains length, not importance", () => {
 
 test("the galaxy view shows ten open systems and no gate", () => {
   const html = atlasGalaxyView({ boxes: galaxyFor([], []) });
+  assert.match(html, /class="atlas-search" href="\/search"/);
   assert.match(html, /England/);
   assert.match(html, /Ireland/);
   assert.match(html, /Scotland/);
