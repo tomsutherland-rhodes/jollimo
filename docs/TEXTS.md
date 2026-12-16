@@ -778,13 +778,6 @@
 |---|---|---|---|
 | Love (III) | poetry | 1 | 123 |
 
-## George Orwell
-*1 work · 30,061 words*
-
-| Title | Genre | Units | Words |
-|---|---|---|---|
-| Animal Farm | prose | 6 | 30,061 |
-
 ## Gerard Manley Hopkins
 *5 works · 29,370 words*
 
