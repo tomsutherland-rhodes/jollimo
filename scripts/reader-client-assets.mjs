@@ -1,0 +1,9 @@
+/** Reader client files whose source lives in rebuild-src/public and are staged to the root. */
+export const READER_CLIENT_ASSETS = [
+  "reader-app.js",
+  "reader-live.js",
+  "reader-support.js",
+  "reading-score.js",
+  "homework-broadcast.js",
+  "mentions.js",
+];

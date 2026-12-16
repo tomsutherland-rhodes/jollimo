@@ -1,59 +1,91 @@
 # Deploying this site
 
-## How it publishes
+## Current production path
 
 The live site is `jollimo.com`, served by the Vercel project **`coming-soon`**.
-
-The published static reader is built on this machine, not by Vercel. The release command is:
-
-```powershell
-.\deploy.ps1
-```
-
-That script:
-
-1. runs `pnpm build:reader --stage`;
-2. rebuilds the Astro pages with `PUBLIC_APP_ROOT=true`;
-3. checks every generated stylesheet and script reference;
-4. stages the windowed reader pages and reader scripts;
-5. uploads the working tree with the Vercel CLI.
-
-A plain `git push` updates source only. It does not regenerate the reader pages.
-
-## What is in Git
-
-Source and tests are committed. Generated reader HTML, `_astro` assets and the root
-`reader-app.js` / `reader-live.js` copies are build artifacts and are not part of the
-source commit.
-
-Do not hand-edit generated pages. Change the Astro/reader source and rebuild.
-
-## Network
-
-Node's `fetch` cannot reach `api.vercel.com` directly from this machine. The deploy
-script sets:
-
-```text
-NODE_USE_ENV_PROXY=1
-HTTPS_PROXY=http://127.0.0.1:3213
-HTTP_PROXY=http://127.0.0.1:3213
-```
-
-The Vercel CLI is invoked with `npx --offline` so it cannot stall on registry access.
-If the tunnel is down, `.\deploy.ps1 -Direct` bypasses it.
-
-## Useful switches
+Production is currently deployed from the Git branch **`shelf`** through the
+manual Vercel deploy hook:
 
 ```powershell
-.\deploy.ps1 -SkipBuild     # upload existing staged files only
-.\deploy.ps1 -Attempts 8    # more network retries
+node scripts/deploy.mjs
 ```
+
+`scripts/deploy.mjs`:
+
+1. runs `scripts/audit-release.mjs`;
+2. posts to the Vercel deploy hook for the project.
+
+`vercel.json` disables Vercel's Git auto-deploy, so a normal `git push` updates
+the source branch but does not trigger a production deployment. The project has
+no Vercel build command: the static pages and reader client files committed on
+the branch are what production serves. That is why generated output is still
+tracked in Git during the consolidation (see
+[docs/CONSOLIDATION.md](docs/CONSOLIDATION.md)).
+
+## Building the reader from source
+
+Reader page source is under `rebuild-src/src/`. Reader client source is under
+`rebuild-src/public/`:
+
+- `reader-app.js`
+- `reader-live.js`
+- `reader-support.js`
+- `reading-score.js`
+- `homework-broadcast.js`
+- `mentions.js`
+
+The list is defined once in `scripts/reader-client-assets.mjs`.
+
+From the repository root:
+
+```powershell
+pnpm build:reader --stage
+```
+
+That runs the Astro build, checks every generated stylesheet/script reference,
+and stages:
+
+- windowed `/book/...` pages into `book/`;
+- the reader client files into the repository root;
+- `_astro` assets into `_astro/`.
+
+The Astro build needs the local book corpus and the generated
+`rebuild-src/src/data/books.json`. If that file is missing, point
+`JOLLIMO_BOOKS` at the corpus and run `rebuild-src/scripts/build-content.mjs`
+first (see `rebuild-src/README.md`). The corpus is currently external to this
+repository; moving it into the repository is Phase 4 of the consolidation plan.
+
+After building, commit both the source change and the generated output. Build
+and audit before every commit that changes generated pages or client assets.
+
+## Release check
+
+```powershell
+pnpm audit:release
+```
+
+This checks that every catalogue book, reading unit and author page exists, that
+every reader client file at the root matches `rebuild-src/public/`, and that
+every legacy `notes.js` copy matches `lib/notes.js`.
+
+`node scripts/deploy.mjs` runs the same audit automatically before posting the
+deploy hook.
+
+## Legacy path
+
+`deploy.ps1` is the old local build plus Vercel CLI upload path. It is not the
+current production path and is being retired in Phase 4. Do not use it for
+production.
 
 ## Rules
 
-- **Never commit `.env.local`.** It holds the Vercel token. It is gitignored.
+- **Never commit `.env.local`.** It holds local deployment credentials.
 - **Never point production at `main`.**
-- **Never commit generated reader output.** Rebuild it.
-- The generated site is checked for missing `_astro`, stylesheet and script references
-  before upload; a missing asset fails the release.
+- **Do not hand-edit generated files.** Change the Astro/reader source and
+  rebuild. Generated files currently in Git are deployment artifacts, not
+  source.
+- Generated book pages and reader client copies are checked against their source
+  by the release audit; keep them in sync.
+- Vercel Hobby deployment storage is limited; batch deployments rather than
+  deploying every small commit.
 - If a generated page is wrong, fix the source under `rebuild-src/`, not the page.

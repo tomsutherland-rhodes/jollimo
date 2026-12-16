@@ -26,6 +26,27 @@ Report the conflict instead of silently choosing the standalone surface.
 annotations, ESL and the class field. The earlier standalone page was a mistake and is not the canonical reading
 surface.
 
+## Source ownership (current)
+
+Read [docs/CONSOLIDATION.md](docs/CONSOLIDATION.md) before changing page,
+client-asset, author-page or deployment structure.
+
+- **`/book/...` pages**: generated from `rebuild-src/src/pages/book/`. Never edit
+  `book/` by hand. Run `pnpm build:reader --stage` and commit the result.
+- **Reader client** (`reader-app.js`, `reader-live.js`, `reader-support.js`,
+  `reading-score.js`, `homework-broadcast.js`, `mentions.js`): edit only
+  `rebuild-src/public/<file>`; the root file is a staged output. The list lives
+  in `scripts/reader-client-assets.mjs`.
+- **API and server code**: `api/` and `lib/`. This is source.
+- **`/poets/`, `/writers/`, `/shelf/`, `/search/` and the root shell**: ownership
+  is still being consolidated. Do not start a new generator or hand-edit these
+  without checking `docs/CONSOLIDATION.md`; they are Phase 2.
+- **Legacy root book folders and `notes.js` copies**: Phase 3 deletion. Do not
+  edit them during normal work; the release audit currently checks their parity.
+
+Current production is deployed via the `scripts/deploy.mjs` hook from committed
+files. `deploy.ps1` is legacy; see [DEPLOY.md](DEPLOY.md).
+
 # Engineering rules
 
 These rules outrank feature speed. A change that is implemented but not proven is still open work.
@@ -158,4 +179,3 @@ Correction check:   correction → check added → proof it fails
 Independent review: reviewer, verdict, findings, unresolved risks
 Open risk:          what remains unproven
 ```
-

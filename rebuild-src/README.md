@@ -1,8 +1,11 @@
 # Jollimo rebuild source
 
 This directory is the versioned Astro source for the Jollimo reader. It is the
-source of truth for `/book/`, `/poets/`, `/writers/`, the shelf, and the shared
-reader styles.
+source of truth for `/book/` pages, the shared reader client and the shared
+reader styles. It also contains Astro routes for `/poets/`, `/writers/`,
+`/search/` and the root, but ownership of those routes is still being
+consolidated (see `../docs/CONSOLIDATION.md`); the shelf is currently a root
+static page and has no Astro route here.
 
 ## Content is not stored here
 
@@ -26,16 +29,18 @@ pnpm build
 
 `JOLLIMO_CONTENT_OUT` optionally changes the generated JSON path.
 
-## Deploying the built output into the site
+## Staging the built output into the site
+
+From the repository root:
 
 ```powershell
-$env:JOLLIMO_SITE = "..\coming-soon"
-$env:JOLLIMO_DIST = "dist"
-node scripts/package-root.mjs
+pnpm build:reader --stage
 ```
 
-The package step installs the app, poets/writers pages and `_astro` assets over
-the legacy shell. Legacy pages remain reachable.
+This builds the reader, checks asset references, and stages the windowed
+`/book/` pages, `_astro` assets and reader client files into the repository
+root. The reader client source lives in `public/`. The older
+`scripts/package-root.mjs` path is not used by the current deploy.
 
 ## CI
 

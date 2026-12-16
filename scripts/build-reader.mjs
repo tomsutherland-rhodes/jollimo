@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { READER_CLIENT_ASSETS } from "./reader-client-assets.mjs";
 
 const root = process.cwd();
 const rebuild = join(root, "rebuild-src");
@@ -78,7 +79,7 @@ function stageWindowedReader() {
       copied += 1;
     }
   }
-  for (const name of ["reader-app.js", "reader-live.js", "reader-support.js"]) {
+  for (const name of READER_CLIENT_ASSETS) {
     const source = join(dist, name);
     if (!existsSync(source)) throw new Error(`missing built script ${name}`);
     cpSync(source, join(root, name));

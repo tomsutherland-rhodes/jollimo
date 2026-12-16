@@ -1,4 +1,7 @@
 <#
+  LEGACY — local build plus Vercel CLI upload. This is not the current production
+  path; see DEPLOY.md and docs/CONSOLIDATION.md. Do not use it for production.
+
   deploy.ps1 — deploy this folder to Vercel without the retry lottery.
 
   THE PROBLEM IT SOLVES

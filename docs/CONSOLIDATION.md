@@ -6,6 +6,21 @@
 legacy root pages, build and deployment. The API and database application code
 are in scope as deployment inputs, not as a rewrite target.
 
+## Implementation status
+
+**Phase 0 — done (2026-12-16).** `DEPLOY.md` now describes the current hook
+deployment; `deploy.ps1` is marked legacy; `AGENTS.md` has a current source map;
+the release audit and tests compare every staged reader client file and every
+legacy `notes.js` copy.
+
+**Phase 1 — done (2026-12-16).** `reading-score.js`, `homework-broadcast.js` and
+`mentions.js` were moved into `rebuild-src/public/`; the shared list in
+`scripts/reader-client-assets.mjs` is used by the build, the release audit and
+the tests. Root copies remain staged outputs until Phase 4.
+
+**Phases 2–5 are not started.** The audit below records the baseline; the
+Phase 0/1 changes above close the reader-client and `notes.js` parity gaps.
+
 ## Bottom line
 
 Jollimo currently has two editable project roots and two build/deploy paths. The
@@ -30,8 +45,8 @@ a clean-checkout build and the chosen deployment path are proven.
 | Area | Current source | Current build / writer | Current deployed artifact | Issue |
 |---|---|---|---|---|
 | `/book/` pages | `rebuild-src/src/pages/book/[slug]/[chapter].astro` | `scripts/build-reader.mjs` (Astro build, asset check, `--stage` copy) | `book/` — **5,784 tracked HTML files**, 248.3 MB | Generated HTML is committed; `--stage` only copies pages containing `data-word-mode="window"` |
-| Reader client | `rebuild-src/public/reader-app.js`, `reader-live.js`, `reader-support.js` | `build-reader.mjs --stage` copies from `dist` into the repository root | `reader-app.js`, `reader-live.js`, `reader-support.js` at root | Root is generated, but is often edited directly; only `reader-app.js` parity is tested |
-| Other root client JS | Root files such as `reading-score.js`, `homework-broadcast.js`, `mentions.js` | None | Root files | These are source files living in the output root; they are not in `rebuild-src/public` |
+| Reader client | `rebuild-src/public/` — six files listed in `scripts/reader-client-assets.mjs` | `build-reader.mjs --stage` copies from `dist` into the repository root | Root copies of those six files | Root copies are staged outputs; parity was initially only checked for `reader-app.js`, now all six are checked |
+| Other root client JS | `reading-score.js`, `homework-broadcast.js`, `mentions.js` moved to `rebuild-src/public/` in Phase 1 | None; now covered by the reader client staging list | Root copies | These were source files living in the output root during the audit baseline |
 | `/poets/`, `/writers/` | Astro pages exist in `rebuild-src/src/pages/` **and** root generator scripts exist | `scripts/build-poets.mjs` / `build-writers.mjs` write root pages and skip existing pages; `package-root.mjs` copies Astro output, but is not called by the current deploy path | 77 poet and 80 writer pages tracked | Ownership is ambiguous; the active writer and the Astro source are not the same path |
 | `/shelf/` | `rebuild-src/README.md` calls the shelf part of the rebuild source, but there is no shelf route under `rebuild-src/src/pages/` | No shelf generator in `scripts/` | Root `shelf/index.html` (tracked static output) | README and tree disagree; shelf is still effectively a root-owned page |
 | `/`, `/search`, `/login` | Astro pages exist in `rebuild-src/src/pages/`; root static pages also exist | `build-reader.mjs --stage` does **not** stage these | Root files | Astro output for these routes is not part of the active staging path |
@@ -64,6 +79,25 @@ It does **not** check:
 
 `tests/release.test.mjs` repeats the existence/parity checks, so CI can pass with
 stale generated pages as long as the paths exist.
+
+Phase 0 added parity checks for all six staged reader client files and for all
+566 legacy `notes.js` copies. Still open: freshness of generated pages compared
+with a fresh Astro build, the root fallback inside `checkAssets()`, and legacy
+route/link ownership.
+
+### Fresh-build evidence (2026-12-16)
+
+A local `node scripts/build-reader.mjs` run built 5,972 pages and checked 33,183
+asset references. Comparing the fresh `dist/book` output with the committed root:
+
+- 1,019 generated `/book` pages were windowed; **1,014 differed** from the
+  committed root copies and 5 were missing from the root;
+- the other **4,792** fresh `/book` pages are `static`, so
+  `stageWindowedReader` would not copy them at all;
+- the commit-to-build freshness gap is therefore real, not theoretical.
+
+This is why Phase 4 (a clean, reproducible build and a deployment path that uses
+it) is the gate for removing committed output.
 
 ## What is actually canonical today
 

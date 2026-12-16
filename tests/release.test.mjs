@@ -1,17 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { CATALOGUE } from "../lib/catalogue.mjs";
+import { READER_CLIENT_ASSETS } from "../scripts/reader-client-assets.mjs";
 
-const ROOT = "C:/Users/south/Documents/40 Tooling/4 Websites/Jollimo/coming-soon";
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const slugify = (value) => String(value || "").normalize("NFKD").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").toLowerCase();
 
 test("every catalogue book and reading unit has a generated page", () => {
   const missing = [];
   for (const book of CATALOGUE) {
-    if (!existsSync(`${ROOT}/book/${book.slug}/index.html`)) missing.push(`/book/${book.slug}/`);
+    if (!existsSync(join(ROOT, "book", book.slug, "index.html"))) missing.push(`/book/${book.slug}/`);
     for (const unit of book.units || []) {
-      if (!existsSync(`${ROOT}/book/${book.slug}/${unit.index}/index.html`)) missing.push(`/book/${book.slug}/${unit.index}/`);
+      if (!existsSync(join(ROOT, "book", book.slug, String(unit.index), "index.html"))) missing.push(`/book/${book.slug}/${unit.index}/`);
     }
   }
   assert.deepEqual(missing.slice(0, 20), []);
@@ -23,13 +26,28 @@ test("every author has the correct writer or poet page", () => {
     const kind = String(book.genre || "").toLowerCase() === "poetry" ? "poets" : "writers";
     required.add(`${kind}/${slugify(book.author)}`);
   }
-  const missing = [...required].filter((path) => !existsSync(`${ROOT}/${path}/index.html`));
+  const missing = [...required].filter((path) => !existsSync(join(ROOT, path, "index.html")));
   assert.deepEqual(missing.slice(0, 20), []);
 });
 
-test("the served reader app is the same one the page builder uses", () => {
-  assert.equal(
-    readFileSync(`${ROOT}/reader-app.js`, "utf8"),
-    readFileSync(`${ROOT}/rebuild-src/public/reader-app.js`, "utf8"),
-  );
+test("every served reader client file matches its rebuild source", () => {
+  assert.ok(READER_CLIENT_ASSETS.length > 0, "the shared reader client asset list is empty");
+  const mismatched = READER_CLIENT_ASSETS.filter((name) => {
+    const source = join(ROOT, "rebuild-src", "public", name);
+    const served = join(ROOT, name);
+    if (!existsSync(source) || !existsSync(served)) return true;
+    return readFileSync(served, "utf8") !== readFileSync(source, "utf8");
+  });
+  assert.deepEqual(mismatched, []);
+});
+
+test("every legacy notes.js copy matches lib/notes.js", () => {
+  const expected = readFileSync(join(ROOT, "lib", "notes.js"), "utf8");
+  const copies = readdirSync(ROOT, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => ({ label: `${entry.name}/notes.js`, file: join(ROOT, entry.name, "notes.js") }))
+    .filter((entry) => existsSync(entry.file));
+  assert.ok(copies.length > 0, "no legacy notes.js copies were found");
+  const mismatched = copies.filter((entry) => readFileSync(entry.file, "utf8") !== expected).map((entry) => entry.label);
+  assert.deepEqual(mismatched.slice(0, 20), []);
 });
