@@ -31,6 +31,11 @@ a sidecar specification.
   an explicit disposition (`mapped`, `partial`, `derived`, `infrastructure`).
   It also lists the remaining migration-program decisions.
 
+- `003_seed_catalog.mjs` — the first migration-program slice. It builds catalog
+  rows from the frozen `migrations/phase0/ids.json` sidecar and the local
+  catalogue/book sources. It is dry-run by default and only applies with
+  `--apply` plus `PHASE6_DATABASE_URL` pointing at a shadow database.
+
 ## Current shape
 
 - 41 current `door` tables are accounted for.
@@ -71,6 +76,28 @@ also still open.
   fresh in-memory PostgreSQL instance; all 52 tables were created successfully.
 - `migration-map.json` was parsed and checked against the current 41 `door`
   table names; all tables are listed, with no extras.
+- `003_seed_catalog.mjs` dry-run produced: 721 works, 151 agents, 721
+  expressions, 721 publications, 721 rights statements, 5,039 assets, 5,039
+  units, 721 contributions, 619 publication events and 1,442 canonical slug
+  aliases.
+- The catalog seed was then rehearsed in a fresh in-memory PostgreSQL instance
+  with 001 + 002 applied; every table count matched the dry-run.
+
+## Current coverage and limits of the first slice
+
+The catalog seed currently populates works, agents, expressions, publications,
+rights statements, assets, units, contributions, publication events and
+canonical slug aliases. It does **not** yet populate `subject`, `work_subject`,
+`collection`, `collection_item`, `lens`, `work_lens` or `identifier`; those
+still need the Phase 2 metadata mapping.
+
+Two live source quirks are normalized: 102 sidecar publication years contain
+the literal text `public domain` and become `null`; negative year integers are
+preserved on `publication.year` but no BCE date is invented for
+`first_publication` or `publication_event`.
+
+The reading, learning and assessment contexts have not yet been migrated; that
+is the next slice, along with the source-snapshot export/rehearsal harness.
 
 This is not a production apply and does not prove the row-level migration. The
 next step is to write the migration program and rehearse it in a shadow
