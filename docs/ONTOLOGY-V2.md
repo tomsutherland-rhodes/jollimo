@@ -2,22 +2,23 @@
 
 **Status:** proposed · 2026-12-13  
 **Supersedes as target:** `docs/ONTOLOGY.md` (the as-is model)  
-**Scope:** catalogue, reading and classroom data.  
+**Scope:** catalogue, reading, classroom data and the automated assessments made about them.  
 **Non-goal:** full FRBR/RDA, OWL reasoning, or a general-purpose library system.
 
 > **Language layer:** [docs/VOCABULARY.md](VOCABULARY.md) maps these data entities to the words we use with readers, Club Leads and the Operator. **Club** is the owned container; the reader-led **Circle** is a separate concept added below (approved 15 December 2026).
 
 ## 0. Decision
 
-Adopt **FRBR-lite** with three bounded contexts:
+Adopt **FRBR-lite** with three domain contexts plus a cross-cutting assessment ledger:
 
 ```text
 CATALOG   Work → Expression → Publication → Unit → Asset
 READING   Account → ReadingEvent / Annotation → Publication / Unit
 LEARNING  Club → Membership → Assignment → Claim → Verdict
+ASSESSMENT Judgment → subject reference → producer / policy   (cross-cutting)
 ```
 
-Use immutable IDs. Use slugs only as URL aliases. Put units under **Publication**, never under Work. Keep the public catalogue, the reading experience and the classroom as separate schemas joined by explicit IDs.
+Use immutable IDs. Use slugs only as URL aliases. Put units under **Publication**, never under Work. Keep the public catalogue, the reading experience and the classroom as separate schemas joined by explicit IDs. Automated judgments never become a fourth source of truth: they are append-only evidence that references those entities.
 
 This is deliberately smaller than FRBR/LRM. It adds only the distinctions Jollimo actually needs:
 
@@ -56,6 +57,7 @@ The inventory should make these states visible. The ontology should make them **
 8. **Soft delete and withdraw.** Never delete something a reader has annotated.
 9. **No title in a key.**
 10. **One source of truth per fact.** Everything else is derived.
+11. **Judgments are evidence, not facts.** Record the producer, policy, input and output; never overwrite the subject or an earlier judgment.
 
 ## 3. Context map
 
@@ -96,11 +98,21 @@ The inventory should make these states visible. The ontology should make them **
 └─────────────────────────────────────────────────────────┘
 ```
 
+The cross-cutting **ASSESSMENT** ledger sits beside these contexts. It records
+automated judgments about their objects, but it does not own or mutate any of
+them:
+
+```text
+ASSESSMENT   Judgment -> subject reference (Catalog / Reading / Learning)
+```
+
 ### Boundary rule
 
 - **Catalog** never depends on reader state.
 - **Reading** may reference Catalog IDs, never own Catalog rows.
 - **Learning** may reference Reading annotations and Catalog IDs, never mutate them.
+- **Assessment** may reference IDs from any context, never own or mutate them.
+- Only the owning context applies a disposition; a **Verdict** remains a human classroom decision and is never synthesized from a Judgment.
 - A derived layer (search, pages, Atlas, completion) can be rebuilt from these three.
 
 ## 4. Catalog context
@@ -549,7 +561,159 @@ Message
   id, conversation_id, account_id, body, created_at, deleted_at?
 ```
 
-## 7. Identity, versioning and deletion
+## 7. Assessment context: AI judgment ledger
+
+The three domain contexts describe what exists and what readers and clubs do.
+They do not record what a model or rule concluded about those objects. Qwen
+currently classifies glosses, screens annotations and messages, drafts
+checkpoint feedback and can contribute to claim moderation. Those decisions
+are spread across `events.meta`, `flags`, `messages.audit`,
+`messages.audit_source` and `settings`; they are not one queryable,
+reproducible ledger.
+
+This is also a data-packaging requirement. A downstream consumer must be able
+to distinguish a Qwen proposal, a rule fallback and a human decision without
+reverse-engineering application-specific `meta` strings.
+
+### 7.1 Decision
+
+Add a cross-cutting **ASSESSMENT** context. It references objects owned by
+CATALOG, READING and LEARNING and never owns or mutates them.
+
+```text
+ASSESSMENT   Judgment -> subject reference -> producer / policy
+```
+
+- A **Judgment** is one immutable output from one producer invocation.
+- A producer is a model, a rule set, or a hybrid. A rule result that stands
+  after a model timeout or failure is still a Judgment; record
+  `fallback = true`.
+- The owning context applies the disposition (publish, hold, flag, propose,
+  ...). A Judgment records what was decided and what was done; it is not a
+  second source of truth for the subject.
+- A classroom **Verdict** is not a Judgment. Human review of a Judgment is a
+  separate `JudgmentReview`; no review rewrites an earlier Judgment.
+
+### 7.2 Judgment and JudgmentReview schema
+
+```text
+Judgment
+  id                     ulid PK
+  subject_type           annotation | message | claim | checkpoint | ...
+  subject_id             text (uuid/ulid; validated by the application)
+  kind                   gloss | safety | checkpoint_draft | claim_review | ...
+  producer_kind          model | rule | hybrid | unknown (legacy only)
+  provider               text?             -- e.g. qwen
+  model                  text?             -- e.g. qwen3.8-flash
+  model_version          text?
+  prompt_version         text?
+  prompt_hash            sha256?
+  rule_version           text?
+  policy_version         text              -- thresholds and decision policy
+  input_hash             sha256
+  output                 jsonb
+  output_schema_version  text
+  confidence             numeric?          -- 0..1
+  disposition            published | held | flagged | proposed | no_action | error
+  held_reason            text?             -- gloss | review | policy reason
+  fallback               boolean
+  latency_ms             integer?
+  error_code             text?
+  occurred_at            timestamptz
+  created_at             timestamptz
+  supersedes             ulid? FK Judgment
+
+JudgmentReview
+  id                     ulid PK
+  judgment_id            ulid FK Judgment
+  reviewer_id            uuid FK Account
+  decision               accept | override | reject
+  note                   text?
+  created_at             timestamptz
+```
+
+`subject_type` + `subject_id` is a polymorphic reference validated by the
+application. The subject stays in its owning context. A Judgment never copies
+the subject body; `input_hash` plus the subject reference is the replay
+handle. A short excerpt needed to explain a decision can live in `output`,
+bounded and producer-authored.
+
+Subject types initially in scope:
+
+- `annotation` - Reading; a shared reader annotation.
+- `message` - Learning; a conversation or chat message.
+- `claim` - Learning; a claim under discussion.
+- `checkpoint` - a reader checkpoint response. **This is not yet a first-class
+  v2 entity.** Current checkpoints are private notes behind a `checkpoint:`
+  tag. Add a CheckpointResponse (account, publication/unit, prompt, response,
+  timestamps) before implementing the ledger; during migration use
+  `subject_type=annotation` with an explicit checkpoint marker, never a silent
+  conflation. This is open question 7.
+
+### 7.3 Operating rules
+
+1. Every automated output that can affect reader-visible state creates a
+   Judgment before or with the state change. The two-phase note flow saves the
+   annotation first; review then writes the Judgment and changes visibility.
+2. A timed-out or unavailable model still produces a rule or hybrid Judgment
+   with `fallback = true` and an `error_code`; it never disappears from the
+   audit trail.
+3. Policy versions are immutable. Change the model, prompt, thresholds or rule
+   set and a new `policy_version` is required.
+4. Human overrides are `JudgmentReview` rows plus a new action in the owning
+   context. They never mutate the original Judgment, an annotation, or a
+   classroom Verdict.
+5. A Judgment is evidence, not a fact or a human verdict. Exports must keep
+   its producer, policy, confidence, fallback state and disposition attached.
+6. A Judgment stores no credentials or secrets and does not duplicate full
+   reader body text; use the subject reference and `input_hash`.
+
+### 7.4 Packaging and downstream dependence
+
+An assessment snapshot is a separately versioned export:
+
+```text
+manifest.json
+  contract               jollimo.judgments
+  schema_version         e.g. 1.0
+  generated_at           timestamptz
+  source_commit          git revision
+  policy_versions        { moderation, gloss, checkpoint_draft, ... }
+  counts                 { judgments, reviews, by_kind }
+  sha256                 { judgments.jsonl, judgment_reviews.jsonl }
+judgments.jsonl
+judgment_reviews.jsonl
+```
+
+Subject tables are exported separately and joined by immutable ID. Settings,
+API keys, model endpoints and access-control data are never part of the
+snapshot. A snapshot is append-only; a later snapshot may add or supersede
+Judgments but must not silently rewrite an earlier exported row.
+
+Downstream consumers may use a Judgment as evidence only when they keep its
+producer, policy, confidence, fallback flag and disposition. They must not
+turn it into a human Verdict or present it as ground truth. Replaying a
+Judgment requires the policy version, prompt/rule version and `input_hash`;
+model nondeterminism is expected, so store both the recorded output and the
+replay conditions.
+
+### 7.5 Current data mapping
+
+| Current record | Target Judgment |
+|---|---|
+| `events.kind = note-review` (`meta.note`, `meta.state`, `meta.source`) | `kind = gloss` or `safety`; subject = annotation; disposition from `state`; `source = rules` is rule, `rules+qwen` is hybrid |
+| `events.kind = checkpoint-draft` (`meta.checkpoint`, provider, output) | `kind = checkpoint_draft`; subject = checkpoint; `output` holds the bounded draft fields |
+| `flags` | safety Judgment for an annotation; `flags.reviewed_by` becomes a `JudgmentReview` |
+| `messages.audit` / `audit_source` | safety Judgment for a message when model or rule produced the audit; a human `steward-announcement` is not a Judgment |
+| `settings.moderation_model`, `settings.qwen_*` | policy/model configuration snapshot; not a Judgment |
+| `reviews`, `verdicts` | existing human domain decisions; not Judgments |
+
+Legacy mapping must be honest: today some `note-review` events record
+`source` only when a note is published; gloss holds have no producer. Backfill
+those as `producer_kind = unknown` and flag them for review. Do not infer a
+model decision that is not recorded.
+
+## 8. Identity, versioning and deletion
 
 | Concern | Rule |
 |---|---|
@@ -563,7 +727,7 @@ Message
 | Archive `ap-*` | Work `status=archive`; not search/Atlas/shelf |
 | Orphan page | must either map to a Work or be removed |
 
-## 8. Standards profile
+## 9. Standards profile
 
 | Concern | Standard | Use |
 |---|---|---|
@@ -576,10 +740,11 @@ Message
 | Learning events | [xAPI](https://xapi.com/) / Caliper | actor-verb-object reading events |
 | Class roster | LTI 1.3 / OneRoster | import only; do not store school data |
 | Authority IDs | Wikidata, VIAF, Open Library, ISBN/OCLC | `Identifier` + `sameAs` |
+| AI/provenance metadata | [W3C PROV-O](https://www.w3.org/TR/prov-o/) | export-only model, policy and input provenance |
 
 **Do not make any of these a runtime dependency.** Export them; keep the internal schema simple.
 
-## 9. Invariants
+## 10. Invariants
 
 The migration is not done until these are automated tests.
 
@@ -604,9 +769,18 @@ I17  Atlas contains exactly the public Works.
 I18  No slug is reused across entity types.
 I19  No unit key contains a mutable title.
 I20  The 81 `ap-*` books have explicit `status=archive`; they are not silently public.
+I21  Every automated disposition on an Annotation, Message, Claim or Checkpoint
+     has an append-only Judgment with subject, kind, producer and policy.
+I22  Every model-backed Judgment records provider, model, prompt/policy
+     version, input hash, structured output and confidence; fallback and
+     timeout are explicit.
+I23  Human Verdicts and JudgmentReview decisions are separate from Judgments;
+     neither mutates an earlier Judgment.
+I24  Every Judgment resolves to an existing subject and never mutates that
+     subject or its owning context.
 ```
 
-## 10. Current → v2 mapping
+## 11. Current → v2 mapping
 
 | Current | v2 target | Action |
 |---|---|---|
@@ -634,7 +808,7 @@ I20  The 81 `ap-*` books have explicit `status=archive`; they are not silently p
 | `araby` orphan page | map to `Work(araby)` or remove | no orphan |
 | 7 catalogue-only works | create Publication or withdraw | no dead search |
 
-## 11. Migration
+## 12. Migration
 
 ### Phase 0 — freeze and snapshot (0.5 day)
 
@@ -681,6 +855,18 @@ I20  The 81 `ap-*` books have explicit `status=archive`; they are not silently p
 
 **Done when:** every claim has a status; every assignment resolves to a publication/unit; a club lead can see progress without reading raw notes.
 
+### Phase 4.5 — Assessment ledger (1 day)
+
+- Create `Judgment` and `JudgmentReview`.
+- Backfill from `events` (note-review, checkpoint-draft), `flags` and
+  `messages.audit`. Where the producer is not recorded, use
+  `producer_kind = unknown`; do not infer a model decision.
+- Dual-write every new model or rule decision that affects a disposition.
+- Export `judgments.jsonl`, `judgment_reviews.jsonl` and a manifest.
+
+**Done when:** every new automated disposition has a Judgment; a sample can be
+replayed from policy version and input hash; classroom Verdicts remain separate.
+
 ### Phase 5 — Projections and standards (1 day)
 
 - Rebuild search, pages, Atlas and collection pages from the registry.
@@ -689,7 +875,7 @@ I20  The 81 `ap-*` books have explicit `status=archive`; they are not silently p
 - Export annotations in W3C shape.
 - Add `pnpm check:ontology` to CI.
 
-**Done when:** all invariants I1–I20 pass; search/page/Atlas counts are derived, not hand-maintained.
+**Done when:** all invariants I1–I24 pass; search/page/Atlas counts are derived, not hand-maintained.
 
 ### Rollback
 
@@ -699,7 +885,7 @@ I20  The 81 `ap-*` books have explicit `status=archive`; they are not silently p
 - Snapshot before each phase.
 - Rollback is “read legacy projection”; never reverse-migrate annotations.
 
-## 12. Risks and non-goals
+## 13. Risks and non-goals
 
 | Risk | Mitigation |
 |---|---|
@@ -710,10 +896,13 @@ I20  The 81 `ap-*` books have explicit `status=archive`; they are not silently p
 | 81 `ap-*` pages become public | explicit archive status and noindex |
 | Unit titles break keys | ULIDs; title is label only |
 | Too many standards | export only; internal schema remains small |
+| AI judgment mistaken for a classroom verdict | Judgment is evidence only; keep human Verdicts and JudgmentReviews separate |
+| Model drift or timeout | record provider, model, prompt/policy version and `fallback`; keep the rule path |
+| Judgment export leaks reader text or secrets | subject reference + input hash; bounded output; exclude settings and credentials |
 
 **Non-goals:** OWL reasoning, SPARQL endpoint, full RDA, multi-tenant school SIS, storing school marks, replacing Supabase, real-time streaming.
 
-## 13. Open questions
+## 14. Open questions
 
 1. **Expression now or later?** Recommended now: the corpus already contains self-translations and adaptations.
 2. **Rights per Publication or Work?** Per Publication; a print edition and a digital edition can differ.
@@ -721,8 +910,11 @@ I20  The 81 `ap-*` books have explicit `status=archive`; they are not silently p
 4. **Club vs Section:** public label `Club`; internal table may remain `sections` to avoid a migration.
 5. **Do we store full text in Postgres?** No; Unit metadata + Asset pointer. Text stays in the reader build.
 6. **One database or three schemas?** One database, three schemas (`catalog`, `reading`, `learning`) with explicit IDs is enough at this scale.
+7. **Checkpoint response and teacher checkpoint judgment:** current checkpoints are private notes and teacher responses are tagged notes. Add a first-class CheckpointResponse under Reading before implementing the ledger; where does the teacher's final checkpoint decision live?
+8. **Judgment payload retention:** keep structured output and bounded excerpts, or also retain raw prompts/model responses in a restricted audit store? Recommended: structured output + input hash; raw prompts only where policy requires.
+9. **Policy registry:** export immutable policy versions with the judgment snapshot (recommended), or also store policy rows in the database?
 
-## 14. Minimal JSON shapes
+## 15. Minimal JSON shapes
 
 ```json
 {
@@ -789,7 +981,41 @@ I20  The 81 `ap-*` books have explicit `status=archive`; they are not silently p
 }
 ```
 
-## 15. Definition of done
+```json
+{
+  "judgment": {
+    "id": "01J...",
+    "subject": { "type": "annotation", "id": "01J..." },
+    "kind": "safety",
+    "producer": {
+      "kind": "hybrid",
+      "provider": "qwen",
+      "model": "qwen3.8-flash",
+      "model_version": "2026-12-16",
+      "prompt_version": "moderation-1",
+      "prompt_hash": "sha256:...",
+      "rule_version": "rules-1"
+    },
+    "policy_version": "moderation-2026-12-16.1",
+    "input_hash": "sha256:...",
+    "output": {
+      "categories": ["threat"],
+      "rationale": "The text names a direct threat."
+    },
+    "output_schema_version": "1",
+    "confidence": 0.97,
+    "disposition": "flagged",
+    "held_reason": "review",
+    "fallback": false,
+    "latency_ms": 842,
+    "occurred_at": "2026-12-16T09:17:41.064Z",
+    "created_at": "2026-12-16T09:17:41.100Z",
+    "supersedes": null
+  }
+}
+```
+
+## 16. Definition of done
 
 ```text
 0 catalogue-only works
@@ -801,6 +1027,8 @@ I20  The 81 `ap-*` books have explicit `status=archive`; they are not silently p
 100% notes with quote + position + hash selectors
 100% claims with lifecycle
 100% assignments resolvable to publication/unit
+100% automated dispositions with an append-only Judgment (producer + policy + input hash)
+0 classroom Verdicts stored or exported as Judgments
 all routes 200 or explicit 410/withdrawn
 all invariants automated
 ```

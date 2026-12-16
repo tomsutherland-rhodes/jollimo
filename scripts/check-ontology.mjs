@@ -1,5 +1,5 @@
 // Jollimo ontology conformance gate — checks the live data against the
-// FRBR-lite target in docs/ONTOLOGY-V2.md (invariants I1–I20 and §15 done-list).
+// FRBR-lite target in docs/ONTOLOGY-V2.md (invariants I1–I24 and §16 done-list).
 //
 // A check resolves to one of:
 //   pass         the invariant already holds on live data
@@ -178,13 +178,23 @@ const unlabelled = books.filter((b) => typeof b.catalogue_status !== "string" ||
 add("I20", "Store-only/archive records have explicit status", unlabelled.length ? "fail" : "pass",
   `${withStatus.length}/${books.length} books have explicit catalogue_status; ${archive.length} archive, ${unlabelled.length} unlabelled (implicitly public)`);
 
+// ---- I21-I24: assessment ledger (target only; not implemented yet) ----
+add("I21", "Every automated disposition has an append-only Judgment", "not-modelled",
+  "Judgment ledger is defined in ONTOLOGY-V2 section 7; current Qwen decisions live in events/flags/messages");
+add("I22", "Model judgments carry producer, policy, input and confidence", "not-modelled",
+  "producer/model/prompt/policy/input-hash fields are not yet stored as a Judgment");
+add("I23", "AI Judgments are separate from human Verdicts", "not-modelled",
+  "JudgmentReview is not modelled; current flags/messages carry mixed review metadata");
+add("I24", "Every Judgment resolves to an existing subject", "not-modelled",
+  "subject validation awaits the Judgment table");
+
 // ---- summary + report ----
 const byStatus = (s) => checks.filter((c) => c.status === s);
 const counts = { pass: byStatus("pass").length, fail: byStatus("fail").length, partial: byStatus("partial").length, "not-modelled": byStatus("not-modelled").length, "not-verified": byStatus("not-verified").length };
 
 const mark = { pass: "✓", fail: "✗", partial: "◐", "not-modelled": "–", "not-verified": "?" };
 const out = [];
-out.push("Jollimo ontology conformance — docs/ONTOLOGY-V2.md (I1–I20)");
+out.push("Jollimo ontology conformance — docs/ONTOLOGY-V2.md (I1–I24)");
 out.push("");
 for (const c of checks) out.push(`${mark[c.status]} ${c.id.padEnd(3)} ${c.label.padEnd(46)} ${c.status.padEnd(13)} ${c.detail}`);
 out.push("");
