@@ -7,7 +7,6 @@
   const chapter = reading.dataset.chapter;
   const unit = reading.dataset.unit;
   const fieldUrl = "/field?book=" + encodeURIComponent(book) + "&chapter=" + encodeURIComponent(chapter) + "&unit=" + encodeURIComponent(unit);
-  const notesUrl = "/notes?book=" + encodeURIComponent(book) + "&chapter=" + encodeURIComponent(chapter) + "&unit=" + encodeURIComponent(unit);
 
   const getJson = (url) =>
     fetch(url, { credentials: "same-origin" })
@@ -100,15 +99,14 @@
 
   Promise.all([
     getJson(fieldUrl),
-    getJson(notesUrl),
     (window.__jollimoMe
       ? window.__jollimoMe().then(Boolean)
       : fetch("/me", { credentials: "same-origin" }).then((response) => response.ok).catch(() => false)),
-  ]).then(([field, mine, signedIn]) => {
+  ]).then(([field, signedIn]) => {
     const clubNotes = (field?.groups || [])
       .flatMap((group) => [...(group.visible || []), ...(group.hidden || [])])
       .filter((note) => note.tag !== "esl");
-    const myNotes = (mine?.notes || []).filter((note) => note.tag !== "esl");
+    const myNotes = (field?.mine || []).filter((note) => note.tag !== "esl");
 
     panel.querySelectorAll(".note-card, .more-notes, .live-field-list, .empty, .teacher-prompt, .live-field-status").forEach((node) => node.remove());
 
