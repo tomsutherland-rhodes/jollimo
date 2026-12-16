@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { unitMatchesAssignment } from "../lib/assignment-match.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const rewrites = JSON.parse(readFileSync(join(root, "vercel.json"), "utf8")).rewrites || [];
@@ -29,4 +30,11 @@ test("the ordinary note route reserves claim tags", () => {
   const source = readFileSync(join(root, "lib", "gateway.mjs"), "utf8");
   assert.match(source, /isReservedClaimTag\(tag\)/);
   assert.match(source, /isReservedClaimTag\(String\(existing\[0\]\.tag/);
+});
+
+test("assignment progress matches current and legacy reading unit keys", () => {
+  assert.equal(unitMatchesAssignment("poem-william-carlos-williams-the-red-wheelbarrow::1::The Red Wheelbarrow", "poem-william-carlos-williams-the-red-wheelbarrow", "The Red Wheelbarrow"), true);
+  assert.equal(unitMatchesAssignment("poem-william-carlos-williams-the-red-wheelbarrow::The Red Wheelbarrow", "poem-william-carlos-williams-the-red-wheelbarrow", "The Red Wheelbarrow"), true);
+  assert.equal(unitMatchesAssignment("poem-william-carlos-williams-the-red-wheelbarrow::1::Paterson", "poem-william-carlos-williams-the-red-wheelbarrow", "The Red Wheelbarrow"), false);
+  assert.equal(unitMatchesAssignment("another-book::1::The Red Wheelbarrow", "poem-william-carlos-williams-the-red-wheelbarrow", "The Red Wheelbarrow"), false);
 });
