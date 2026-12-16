@@ -267,6 +267,7 @@
   }
 
   async function togglePush(btn) {
+    if (btn.dataset.busy === "1") return;
     if (!pushSupported()) {
       btn.textContent = "Device alerts not supported";
       return;
@@ -275,17 +276,25 @@
       btn.textContent = "Device alerts blocked";
       return;
     }
+    btn.dataset.busy = "1";
     try {
       var reg = await navigator.serviceWorker.getRegistration("/sw.js");
       var sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
-      if (sub) return disablePush(btn, sub);
+      if (sub) {
+        await disablePush(btn, sub);
+        return;
+      }
+      await enablePush(btn);
     } catch (error) {
-      // fall through to enable
+      btn.disabled = false;
+      btn.textContent = "Could not change alerts";
+    } finally {
+      btn.dataset.busy = "0";
     }
-    return enablePush(btn);
   }
 
   function refreshPushButton(btn) {
+    if (btn.dataset.busy === "1") return;
     if (!pushSupported()) {
       btn.textContent = "Device alerts not supported";
       btn.disabled = true;
