@@ -140,6 +140,13 @@
       });
       actions.appendChild(markAll);
     }
+    var pushBtn = document.createElement("button");
+    pushBtn.type = "button";
+    pushBtn.className = "notif-markall";
+    pushBtn.textContent = "Device alerts";
+    pushBtn.addEventListener("click", function () { enablePush(pushBtn); });
+    actions.appendChild(pushBtn);
+    refreshPushButton(pushBtn);
     var close = document.createElement("button");
     close.type = "button";
     close.className = "notif-close";
@@ -223,6 +230,98 @@
     });
     badge(items.filter(function (item) { return !item.read_at; }).length);
     render();
+  }
+
+  function pushSupported() {
+    return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  }
+
+  function urlBase64ToUint8Array(base64String) {
+    var padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+    var base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+    var raw = atob(base64);
+    var output = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i += 1) output[i] = raw.charCodeAt(i);
+    return output;
+  }
+
+  function refreshPushButton(btn) {
+    if (!pushSupported()) {
+      btn.textContent = "Device alerts not supported";
+      btn.disabled = true;
+      return;
+    }
+    if (Notification.permission === "denied") {
+      btn.textContent = "Device alerts blocked";
+      return;
+    }
+    Promise.all([
+      fetch("/push-key", { credentials: "same-origin" }).then(function (r) { return r.json(); }),
+      navigator.serviceWorker.getRegistration("/sw.js").then(function (reg) {
+        return reg && reg.pushManager ? reg.pushManager.getSubscription() : null;
+      }),
+    ]).then(function (out) {
+      var cfg = out[0], sub = out[1];
+      if (!cfg || !cfg.enabled) {
+        btn.textContent = "Device alerts off for now";
+        btn.disabled = true;
+        return;
+      }
+      btn.textContent = sub && Notification.permission === "granted" ? "Device alerts on" : "Device alerts";
+    }).catch(function () {});
+  }
+
+  async function enablePush(btn) {
+    if (!pushSupported()) {
+      btn.textContent = "Device alerts not supported";
+      return;
+    }
+    if (Notification.permission === "denied") {
+      btn.textContent = "Device alerts blocked";
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = "Turning on…";
+    try {
+      var cfg = await fetch("/push-key", { credentials: "same-origin" }).then(function (r) { return r.json(); });
+      if (!cfg || !cfg.enabled || !cfg.publicKey) {
+        btn.disabled = false;
+        btn.textContent = "Device alerts off for now";
+        return;
+      }
+      if (Notification.permission !== "granted") {
+        var permission = await Notification.requestPermission();
+        if (permission !== "granted") {
+          btn.disabled = false;
+          btn.textContent = "Device alerts off";
+          return;
+        }
+      }
+      await navigator.serviceWorker.register("/sw.js");
+      var reg = await navigator.serviceWorker.ready;
+      var sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(cfg.publicKey) });
+      }
+      var json = sub.toJSON ? sub.toJSON() : { endpoint: sub.endpoint };
+      var keys = json.keys || {};
+      var body = new URLSearchParams();
+      body.set("endpoint", json.endpoint || sub.endpoint || "");
+      body.set("p256dh", keys.p256dh || "");
+      body.set("auth", keys.auth || "");
+      var saved = await fetch("/push-subscribe", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: body,
+      }).then(function (r) { return r.json(); });
+      if (!saved || !saved.ok) throw new Error("save failed");
+      btn.disabled = false;
+      btn.textContent = "Device alerts on";
+    } catch (error) {
+      btn.disabled = false;
+      btn.textContent = "Could not turn on alerts";
+    }
   }
 
   function load() {

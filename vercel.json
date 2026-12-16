@@ -977,6 +977,18 @@
       "destination": "/api/board-poll-vote"
     },
     {
+      "source": "/push-key",
+      "destination": "/api/push-key"
+    },
+    {
+      "source": "/push-subscribe",
+      "destination": "/api/push-subscribe"
+    },
+    {
+      "source": "/push-unsubscribe",
+      "destination": "/api/push-unsubscribe"
+    },
+    {
       "source": "/banner",
       "destination": "/api/banner"
     },
