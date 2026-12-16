@@ -33,7 +33,7 @@
     "assignments": {
       "target": "learning.assignment",
       "status": "partial",
-      "notes": "14 of 17 migrate. The three unresolved rows use unit names that do not resolve in their publication (midsummer Act I and removed Araby)."
+      "notes": "16 of 17 migrate. The remaining row uses midsummer Act I, which does not resolve to a unit; withdrawn Araby assignments now resolve."
     },
     "atlas_attention": {
       "target": "reading.attention_event",
@@ -53,12 +53,12 @@
     "chat_messages": {
       "target": "learning.conversation + learning.message + learning.conversation_participant",
       "status": "mapped",
-      "notes": "Class chat becomes a Conversation(kind=class_chat) with participants and Messages; book/unit resolve via sidecar IDs."
+      "notes": "All 3 class-chat messages map; the conversation and participants are generated from the source section."
     },
     "claims": {
       "target": "learning.claim",
-      "status": "partial",
-      "notes": "Both current claims reference removed-Araby annotations; zero claims migrate. Need an orphan policy (quarantine or withdrawn catalogue work) before cutover."
+      "status": "mapped",
+      "notes": "Both current claims migrate. Their removed-Araby annotations resolve through the withdrawn legacy Work/Publication/Unit."
     },
     "club_members": {
       "target": "learning.circle_membership",
@@ -87,13 +87,13 @@
     },
     "definition_votes": {
       "target": "reading.definition_vote",
-      "status": "partial",
-      "notes": "12 of 72 votes migrate; the rest reference definitions without a target publication or account."
+      "status": "mapped",
+      "notes": "72 of 72 migrate."
     },
     "definitions": {
       "target": "reading.definition",
-      "status": "partial",
-      "notes": "69 of 154 definitions migrate; 85 point at the removed-Araby publication. DefinitionVote migration is 12 of 72."
+      "status": "mapped",
+      "notes": "154 of 154 migrate. Araby definitions resolve to the withdrawn legacy publication/unit; the ap-prefixed legacy book slug resolves to the current publication."
     },
     "devices": {
       "target": null,
@@ -138,7 +138,7 @@
     "leaf_requirements": {
       "target": "reading.leaf_requirement",
       "status": "partial",
-      "notes": "89 of 192 requirements migrate. 84 use ambiguous or stale title-only unit references; 19 duplicate target (unit, leaf) keys collapse."
+      "notes": "90 of 192 requirements migrate. 83 use ambiguous or stale title-only unit references; 19 duplicate target (unit, leaf) keys collapse."
     },
     "lifts": {
       "target": "reading.annotation_lift",
@@ -148,12 +148,12 @@
     "messages": {
       "target": "learning.conversation + learning.message + learning.conversation_participant + assessment.judgment",
       "status": "mapped",
-      "notes": "Each private thread becomes a Conversation(kind=private) with reader/steward participants; Note context maps to context_annotation_id/context_quote; Qwen audit/categories/urgent map to a safety Judgment; read_at/held map to Message."
+      "notes": "74 private messages, 3 chat messages and 13 discourse/board notes map to Conversations and Messages; Qwen message audits map to assessment.judgment."
     },
     "notes": {
-      "target": "reading.annotation + reading.selector",
+      "target": "reading.annotation + reading.selector; reading.checkpoint_response; learning.conversation + learning.message",
       "status": "partial",
-      "notes": "Current notes split: 630 become Annotation + Selector, 32 checkpoint notes become CheckpointResponse, 104 references do not resolve (mostly removed-Araby work), 9 discourse notes are not yet modelled by the target. One checkpoint note is unresolved."
+      "notes": "Current notes are all accounted for: 730 become Annotation + Selector, 33 become CheckpointResponse, 13 become Learning Conversation/Message rows (discourse and board notes). Checkpoint prompt text is still a placeholder derived from the legacy tag."
     },
     "notifications": {
       "target": "reading.notification",
@@ -168,7 +168,7 @@
     "reading": {
       "target": "reading.reading_event + reading.reading_state + reading.leaf_state",
       "status": "partial",
-      "notes": "311 of 338 leaf_state rows migrate. 15 references do not resolve and 12 duplicate (account, unit, leaf) rows collapse."
+      "notes": "326 of 338 leaf_state rows migrate. 12 duplicate (account, unit, leaf) rows collapse; withdrawn Araby progress now resolves."
     },
     "reviews": {
       "target": "assessment.judgment + reading.annotation_vote_review",
@@ -222,13 +222,13 @@
     },
     "verdicts": {
       "target": "learning.verdict",
-      "status": "partial",
-      "notes": "Both current verdicts depend on claims that reference removed Araby; zero verdicts migrate."
+      "status": "mapped",
+      "notes": "Both current verdicts migrate; their Araby claims and annotations resolve through the withdrawn legacy identity."
     },
     "votes": {
       "target": "reading.annotation_vote",
       "status": "partial",
-      "notes": "12 of 14 annotation votes migrate; two reference annotations that were not migrated."
+      "notes": "12 of 14 annotation votes migrate. Two votes target board notes, which now become Learning messages rather than Annotations; no target vote-on-message entity yet."
     }
   },
   "blocked_features": [],
@@ -243,21 +243,20 @@
   "preconditions": [
     "Full production database snapshot before any schema change.",
     "Explicit approval for the one-way live cutover.",
-    "Sign-off on the support schema (002) and its source-to-target conversions.",
-    "A disposition for the quarantined removed-work, discourse, unresolved-unit and duplicate-history rows.",
+    "Sign-off on the support schema (002), legacy Araby identity and discourse message fields.",
+    "A disposition for unresolved membership history, title-only anchors, duplicate rows and board-note votes.",
     "A decision on derived read models (club_scores, standing) and legacy events history.",
     "A decision on whether auth/session/device tables stay in door or move to an infrastructure schema later.",
     "A decision on whether assessment policies live in the database or only in exported policy snapshots."
   ],
   "open_decisions": [
-    "Removed-Araby orphan policy: quarantine source rows, or add a withdrawn catalogue work so notes/definitions/readings/claims keep their referents.",
-    "Discourse prompts and working/done responses are currently private notes; target Conversation/Message can host them, but the migration program quarantines the 9 notes until that model is agreed.",
     "Where should the literal outside_consent_by=self be represented (Account field vs consent record)?",
     "Membership history: target Membership collapses rejoin history via UNIQUE(club_id, account_id); decide whether history belongs in Membership or a separate membership-event table.",
-    "How should the 84 title-only leaf requirement rows and 15 unresolved reading rows be resolved? Their source lacks a publication context.",
-    "How should unresolved assignment unit names (3 rows) be repaired or quarantined?",
+    "How should the 83 title-only leaf requirement rows and 12 duplicate reading rows be resolved? Their source lacks a publication context.",
+    "How should unresolved assignment unit names (1 row) be repaired or quarantined?",
     "How should current events split across reading.reading_event, assessment.judgment and infrastructure audit by kind?",
     "Do derived club_scores and standing remain materialized read models, views, or recompute-on-read?",
+    "Do board-note annotation votes need a target vote-on-message entity, or are they quarantined?",
     "Should Selector offsets be converted from word offsets to character offsets, or keep word offsets as a supported mode?",
     "Do assessment policies live only in versioned exports, or also in a database policy registry?"
   ],
@@ -266,7 +265,20 @@
   "snapshot_exporter": "004_export_snapshot.mjs",
   "rehearsal": {
     "status": "catalog_and_domain_dry_run_rehearsed_in_memory",
-    "date": "2026-12-16",
-    "note": "001+002+catalog seed+domain plan ran in a fresh in-memory PostgreSQL instance with zero SQL failures. See README for counts and quarantined source rows."
-  }
+    "date": "2026-12-17",
+    "note": "001+002+catalog seed (including withdrawn Araby) + domain plan (including discourse and board mapping) ran in fresh in-memory PostgreSQL with zero SQL failures."
+  },
+  "decisions_doc": "DECISIONS.md",
+  "resolved_decisions": [
+    {
+      "decision": "Removed-Araby orphans",
+      "choice": "Retain Araby as a withdrawn legacy Work/Publication/Unit; do not show it on the public shelf.",
+      "implemented": true
+    },
+    {
+      "decision": "Discourse notes",
+      "choice": "Map discourse prompts, working/done responses and board notes to Learning Conversation/Message kind/state.",
+      "implemented": true
+    }
+  ]
 }

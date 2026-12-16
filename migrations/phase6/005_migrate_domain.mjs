@@ -17,10 +17,26 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { publicationBySlug, resolveUnit, unitById, units } from "../../lib/registry.mjs";
+import {
+  publicationBySlug as registryPublicationBySlug,
+  resolveUnit,
+  unitById as registryUnitById,
+  units as registryUnits,
+} from "../../lib/registry.mjs";
 import { deterministicUlid, deterministicUuid, insertRows, sha256 } from "./_util.mjs";
+import { LEGACY_PUBLICATIONS, LEGACY_UNITS } from "./_legacy.mjs";
 
 const FILE = fileURLToPath(import.meta.url);
+const publicationBySlug = new Map([...registryPublicationBySlug, ...LEGACY_PUBLICATIONS.map((publication) => [publication.slug, publication])]);
+const unitById = new Map([...registryUnitById, ...LEGACY_UNITS.map((unit) => [unit.id, unit])]);
+const units = [...registryUnits, ...LEGACY_UNITS];
+const BOOK_ALIASES = {
+  "ap-prufrock-and-other-observations": "prufrock-and-other-observations",
+};
+for (const [alias, target] of Object.entries(BOOK_ALIASES)) {
+  const publication = publicationBySlug.get(target);
+  if (publication) publicationBySlug.set(alias, publication);
+}
 
 function arg(name, fallback = null) {
   const index = process.argv.indexOf(name);
@@ -33,9 +49,15 @@ function titleCandidates(predicate) {
 
 function resolveUnitRef(ref) {
   if (!ref) return null;
+  for (const unit of LEGACY_UNITS) {
+    if ([unit.id, unit.legacy_key, unit.legacy_runtime_key, ...(unit.runtime_aliases || [])].includes(ref)) return unit;
+  }
   const direct = resolveUnit(ref);
   if (direct) return unitById.get(direct) || null;
   const normalized = String(ref).replace(/::::/g, "::");
+  for (const unit of LEGACY_UNITS) {
+    if ([unit.id, unit.legacy_key, unit.legacy_runtime_key, ...(unit.runtime_aliases || [])].includes(normalized)) return unit;
+  }
   const again = resolveUnit(normalized);
   if (again) return unitById.get(again) || null;
   const parts = normalized.split("::");
@@ -335,9 +357,8 @@ export function buildDomainPlan(snapshot) {
       notePlan.push({ note, route: "checkpoint" });
       continue;
     }
-    if (["discourse_prompt", "discourse_working", "discourse_done"].includes(tag)) {
+    if (["discourse_prompt", "discourse_working", "discourse_done", "board_answer", "board_comment"].includes(tag)) {
       notePlan.push({ note, route: "discourse" });
-      report.skip("annotation", "discourse_not_modelled", note);
       continue;
     }
     const unit = resolveUnitRef(note.unit);
@@ -886,6 +907,8 @@ export function buildDomainPlan(snapshot) {
         deleted_at: null,
         read_at: message.read_at ?? null,
         held: Boolean(message.held),
+        kind: "private_message",
+        state: null,
       });
       if (message.audit !== null && message.audit !== undefined) {
         messageAudit.push({ message, messageId });
@@ -935,6 +958,65 @@ export function buildDomainPlan(snapshot) {
         deleted_at: message.deleted_at ?? null,
         read_at: null,
         held: false,
+        kind: "class_chat",
+        state: null,
+      });
+    }
+  }
+
+  // Discourse notes are private long-form prompt/response threads. The current
+  // schema stores them as notes with a `discourse::<club>::<prompt>` unit;
+  // Conversation/Message keeps them in Learning without pretending they are
+  // passage annotations.
+  const discourseThreads = new Map();
+  for (const note of notes) {
+    const tag = String(note.tag || "");
+    if (!["discourse_prompt", "discourse_working", "discourse_done", "board_answer", "board_comment"].includes(tag)) continue;
+    const [scheme, sectionId, promptId] = String(note.unit || "").split("::");
+    if (scheme !== "discourse" || !sectionId || !promptId) {
+      report.skip("conversation", "invalid_discourse_unit", note);
+      continue;
+    }
+    if (!sectionIds.has(sectionId) || !accountIds.has(note.account_id)) {
+      report.skip("conversation", "missing_discourse_club_or_account", note);
+      continue;
+    }
+    const key = `${sectionId}|${promptId}`;
+    if (!discourseThreads.has(key)) discourseThreads.set(key, []);
+    discourseThreads.get(key).push(note);
+  }
+  for (const [key, thread] of discourseThreads.entries()) {
+    const [sectionId, promptId] = key.split("|");
+    const prompt = thread.find((note) => note.tag === "discourse_prompt") || thread[0];
+    const conversationId = deterministicUlid(`conversation:discourse:${key}`);
+    conversationRows.set(conversationId, {
+      id: conversationId,
+      club_id: sectionId,
+      publication_id: null,
+      unit_id: null,
+      visibility: "private",
+      created_by: prompt.account_id,
+      created_at: prompt.created_at,
+      kind: "discourse",
+      context_annotation_id: null,
+      context_quote: null,
+    });
+    for (const note of thread) {
+      addParticipant(conversationId, note.account_id, note.tag === "discourse_prompt" ? "steward" : "reader");
+      const messageId = deterministicUlid(`message:note:${note.id}`);
+      rows.message.push({
+        id: messageId,
+        conversation_id: conversationId,
+        account_id: note.account_id,
+        body: note.body,
+        created_at: note.created_at,
+        deleted_at: note.deleted_at ?? null,
+        read_at: null,
+        held: false,
+        kind: note.tag === "discourse_prompt" ? "discourse_prompt"
+          : note.tag === "discourse_done" || note.tag === "discourse_working" ? "discourse_response"
+            : note.tag,
+        state: note.tag === "discourse_done" ? "done" : note.tag === "discourse_working" ? "working" : null,
       });
     }
   }

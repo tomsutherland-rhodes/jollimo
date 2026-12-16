@@ -19,6 +19,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { WORK_DATES, AUTHOR_META } from "../../lib/catalogue-meta.mjs";
 import { deterministicUlid, insertRows, sha256 } from "./_util.mjs";
+import { LEGACY_ARABY } from "./_legacy.mjs";
 
 const FILE = fileURLToPath(import.meta.url);
 const ROOT = resolve(dirname(FILE), "../..");
@@ -217,6 +218,101 @@ export function buildCatalogSeed() {
       word_count: unit.words,
       content_asset_id: assetId,
       text_hash: unit.text_hash || sha256(text),
+    });
+  }
+
+  // Araby is no longer a public catalogue entry, but legacy annotations,
+  // definitions, reading progress, claims and verdicts still point at it.
+  // Retain a withdrawn Work/Publication/Unit so those referents survive the
+  // ontology migration without putting it back on the public shelf.
+  if (!ids.works.some((work) => work.slug === LEGACY_ARABY.slug)) {
+    works.push({
+      id: LEGACY_ARABY.workId,
+      canonical_slug: LEGACY_ARABY.slug,
+      title: LEGACY_ARABY.title,
+      original_language: "en",
+      first_publication: `${LEGACY_ARABY.year}-01-01`,
+      status: "withdrawn",
+    });
+    expressions.push({
+      id: LEGACY_ARABY.expressionId,
+      work_id: LEGACY_ARABY.workId,
+      kind: "original",
+      language: "en",
+      title: LEGACY_ARABY.title,
+      date: null,
+      derived_from: null,
+    });
+    rights.push({
+      id: LEGACY_ARABY.rightsId,
+      status: "unknown",
+      basis: null,
+      confidence: "unknown",
+      source: "legacy-withdrawn",
+      note: "Araby retained as a withdrawn identity for live referents",
+    });
+    publications.push({
+      id: LEGACY_ARABY.publicationId,
+      expression_id: LEGACY_ARABY.expressionId,
+      slug: LEGACY_ARABY.slug,
+      publisher: null,
+      place: null,
+      year: LEGACY_ARABY.year,
+      format: "text",
+      source: LEGACY_ARABY.source,
+      source_url: null,
+      rights_id: LEGACY_ARABY.rightsId,
+      status: "withdrawn",
+      text_hash: LEGACY_ARABY.textHash,
+      ocr_status: "none",
+      proofread: false,
+    });
+    assets.push({
+      id: LEGACY_ARABY.assetId,
+      storage_key: `legacy/${LEGACY_ARABY.slug}/1`,
+      media_type: "text/html",
+      bytes: LEGACY_ARABY.bytes,
+      sha256: sha256(LEGACY_ARABY.text),
+    });
+    units.push({
+      id: LEGACY_ARABY.unitId,
+      publication_id: LEGACY_ARABY.publicationId,
+      ordinal: 1,
+      title: LEGACY_ARABY.unit.title,
+      word_count: LEGACY_ARABY.unit.words,
+      content_asset_id: LEGACY_ARABY.assetId,
+      text_hash: LEGACY_ARABY.textHash,
+    });
+    contributions.push({
+      id: LEGACY_ARABY.contributionId,
+      agent_id: LEGACY_ARABY.authorId,
+      work_id: LEGACY_ARABY.workId,
+      expression_id: null,
+      role: "author",
+      ordinal: 1,
+    });
+    publicationEvents.push({
+      id: LEGACY_ARABY.eventId,
+      publication_id: LEGACY_ARABY.publicationId,
+      kind: "first_publication",
+      date: `${LEGACY_ARABY.year}-01-01`,
+      place: null,
+      publisher: null,
+      confidence: "unknown",
+      source: "legacy-withdrawn",
+      checked_at: "2026-12-17T00:00:00.000Z",
+    });
+    slugAliases.push({
+      slug: LEGACY_ARABY.slug,
+      entity_type: "work",
+      entity_id: LEGACY_ARABY.workId,
+      is_canonical: false,
+    });
+    slugAliases.push({
+      slug: LEGACY_ARABY.slug,
+      entity_type: "publication",
+      entity_id: LEGACY_ARABY.publicationId,
+      is_canonical: false,
     });
   }
 

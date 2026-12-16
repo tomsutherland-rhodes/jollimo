@@ -171,7 +171,9 @@ ALTER TABLE learning.conversation
 
 ALTER TABLE learning.message
   ADD COLUMN read_at timestamptz,
-  ADD COLUMN held boolean NOT NULL DEFAULT false;
+  ADD COLUMN held boolean NOT NULL DEFAULT false,
+  ADD COLUMN kind text NOT NULL DEFAULT 'message',
+  ADD COLUMN state text;
 
 CREATE TABLE learning.conversation_participant (
   conversation_id       catalog.ulid NOT NULL REFERENCES learning.conversation(id),
