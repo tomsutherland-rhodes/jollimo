@@ -989,6 +989,10 @@
       "destination": "/api/push-unsubscribe"
     },
     {
+      "source": "/push-test",
+      "destination": "/api/push-test"
+    },
+    {
       "source": "/banner",
       "destination": "/api/banner"
     },
