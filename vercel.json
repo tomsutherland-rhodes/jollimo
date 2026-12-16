@@ -965,6 +965,18 @@
       "destination": "/api/board-lock"
     },
     {
+      "source": "/board-pin",
+      "destination": "/api/board-pin"
+    },
+    {
+      "source": "/board-endorse",
+      "destination": "/api/board-endorse"
+    },
+    {
+      "source": "/board-poll-vote",
+      "destination": "/api/board-poll-vote"
+    },
+    {
       "source": "/banner",
       "destination": "/api/banner"
     },
