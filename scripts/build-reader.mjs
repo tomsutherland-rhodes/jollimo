@@ -1,12 +1,14 @@
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { READER_CLIENT_ASSETS } from "./reader-client-assets.mjs";
+import { CATALOGUE } from "../lib/catalogue.mjs";
 
 const root = process.cwd();
 const rebuild = join(root, "rebuild-src");
 const dist = join(rebuild, "dist");
 const stage = process.argv.includes("--stage");
+const check = process.argv.includes("--check");
 
 function run(command, args, cwd) {
   const result = spawnSync(command, args, { cwd, stdio: "inherit", shell: true, env: { ...process.env, PUBLIC_APP_ROOT: "true", PUBLIC_PREVIEW: "false" } });
@@ -62,23 +64,32 @@ function checkAssets() {
   console.log(`asset check: ${refs} references across ${pages.length} pages, all present`);
 }
 
-function stageWindowedReader() {
+function eachCataloguePage(visit) {
+  let pages = 0;
+  for (const book of CATALOGUE) {
+    const bookPage = join("book", book.slug, "index.html");
+    visit(bookPage);
+    pages += 1;
+    for (const unit of book.units || []) {
+      visit(join("book", book.slug, String(unit.index), "index.html"));
+      pages += 1;
+    }
+  }
+  return pages;
+}
+
+function stageBookPages() {
   const bookDir = join(dist, "book");
   if (!existsSync(bookDir)) throw new Error("no dist/book output");
   let copied = 0;
-  for (const book of readdirSync(bookDir)) {
-    const bookPath = join(bookDir, book);
-    if (!statSync(bookPath).isDirectory()) continue;
-    for (const unit of readdirSync(bookPath)) {
-      const source = join(bookPath, unit, "index.html");
-      if (!existsSync(source)) continue;
-      if (!readFileSync(source, "utf8").includes('data-word-mode="window"')) continue;
-      const destination = join(root, "book", book, unit);
-      mkdirSync(destination, { recursive: true });
-      cpSync(source, join(destination, "index.html"));
-      copied += 1;
-    }
-  }
+  eachCataloguePage((relative) => {
+    const source = join(dist, relative);
+    if (!existsSync(source)) return;
+    const destination = join(root, relative);
+    mkdirSync(dirname(destination), { recursive: true });
+    cpSync(source, destination);
+    copied += 1;
+  });
   for (const name of READER_CLIENT_ASSETS) {
     const source = join(dist, name);
     if (!existsSync(source)) throw new Error(`missing built script ${name}`);
@@ -89,10 +100,33 @@ function stageWindowedReader() {
     mkdirSync(join(root, "_astro"), { recursive: true });
     cpSync(astroSource, join(root, "_astro"), { recursive: true, force: true });
   }
-  console.log(`staged ${copied} windowed pages and reader scripts`);
+  console.log(`staged ${copied} catalogue book pages and reader scripts`);
+}
+
+function checkBookPages() {
+  const bookDir = join(dist, "book");
+  if (!existsSync(bookDir)) throw new Error("no dist/book output");
+  const missing = [];
+  const different = [];
+  const pages = eachCataloguePage((relative) => {
+    const source = join(dist, relative);
+    const destination = join(root, relative);
+    if (!existsSync(source) || !existsSync(destination)) {
+      missing.push(relative);
+      return;
+    }
+    if (readFileSync(source, "utf8") !== readFileSync(destination, "utf8")) different.push(relative);
+  });
+  if (missing.length || different.length) {
+    console.error(`generated page check failed: ${missing.length} missing, ${different.length} different across ${pages} catalogue pages`);
+    for (const item of [...missing, ...different].slice(0, 30)) console.error(`  ${item}`);
+    process.exit(1);
+  }
+  console.log(`generated page check: ${pages} catalogue pages match the fresh build`);
 }
 
 if (!existsSync(rebuild)) throw new Error("rebuild-src is missing");
 run("corepack", ["pnpm", "build"], rebuild);
 checkAssets();
-if (stage) stageWindowedReader();
+if (stage) stageBookPages();
+if (check) checkBookPages();

@@ -1,9 +1,12 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const ROOT = "C:/Users/south/Documents/40 Tooling/4 Websites/Jollimo/coming-soon";
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 execFileSync(process.execPath, ["scripts/audit-release.mjs"], { cwd: ROOT, stdio: "inherit" });
+execFileSync(process.execPath, ["scripts/build-reader.mjs", "--check"], { cwd: ROOT, stdio: "inherit" });
 
 let hook = "";
 for (const line of readFileSync(`${ROOT}/.env.local`, "utf8").split(/\r?\n/)) {

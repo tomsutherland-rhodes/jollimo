@@ -18,6 +18,13 @@ legacy `notes.js` copy.
 `scripts/reader-client-assets.mjs` is used by the build, the release audit and
 the tests. Root copies remain staged outputs until Phase 4.
 
+**Generated-page staging fix — done (2026-12-16).**
+`scripts/build-reader.mjs --stage` now copies every catalogue book and unit
+page, not only the windowed pages. The stale static pages are reconciled.
+`pnpm verify:generated` (and `scripts/deploy.mjs`) now builds the reader and
+compares all 5,784 catalogue pages against the repository root before a deploy
+is allowed to trigger.
+
 **Phases 2–5 are not started.** The audit below records the baseline; the
 Phase 0/1 changes above close the reader-client and `notes.js` parity gaps.
 
@@ -100,8 +107,12 @@ asset references. Comparing the fresh `dist/book` output with the committed root
   `stageWindowedReader` would not copy them at all;
 - the commit-to-build freshness gap is therefore real, not theoretical.
 
-This is why Phase 4 (a clean, reproducible build and a deployment path that uses
-it) is the gate for removing committed output.
+These numbers are the baseline before the staging fix. `build-reader --stage`
+now covers both word modes; after the fix, `verify:generated` confirmed all
+5,784 catalogue pages match a fresh build. The 27 built pages for books outside
+the public catalogue (including `animal-farm`, `araby` and duplicate slugs)
+remain deliberately unstaged and are still a source-data discrepancy for
+Phase 2/4. This is why Phase 4 remains the gate for removing committed output.
 
 ## What is actually canonical today
 

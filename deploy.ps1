@@ -41,7 +41,7 @@ if (-not $SkipBuild) {
     Write-Host $build
     exit 1
   }
-  $staged = ($build -split "`n" | Where-Object { $_ -match "staged \d+ windowed" } | Select-Object -Last 1).Trim()
+  $staged = ($build -split "`n" | Where-Object { $_ -match "staged \d+ catalogue" } | Select-Object -Last 1).Trim()
   Write-Host " $staged" -ForegroundColor Green
 }
 

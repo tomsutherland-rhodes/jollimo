@@ -32,7 +32,9 @@ Read [docs/CONSOLIDATION.md](docs/CONSOLIDATION.md) before changing page,
 client-asset, author-page or deployment structure.
 
 - **`/book/...` pages**: generated from `rebuild-src/src/pages/book/`. Never edit
-  `book/` by hand. Run `pnpm build:reader --stage` and commit the result.
+  `book/` by hand. Run `pnpm build:reader --stage`, then `pnpm verify:generated`,
+  and commit the result. Staging copies every catalogue book and unit page,
+  including the static word-mode pages.
 - **Reader client** (`reader-app.js`, `reader-live.js`, `reader-support.js`,
   `reading-score.js`, `homework-broadcast.js`, `mentions.js`): edit only
   `rebuild-src/public/<file>`; the root file is a staged output. The list lives

@@ -13,7 +13,9 @@ node scripts/deploy.mjs
 `scripts/deploy.mjs`:
 
 1. runs `scripts/audit-release.mjs`;
-2. posts to the Vercel deploy hook for the project.
+2. runs `scripts/build-reader.mjs --check` to compare a fresh build with the
+   catalogue pages in the repository;
+3. posts to the Vercel deploy hook for the project.
 
 `vercel.json` disables Vercel's Git auto-deploy, so a normal `git push` updates
 the source branch but does not trigger a production deployment. The project has
@@ -45,7 +47,8 @@ pnpm build:reader --stage
 That runs the Astro build, checks every generated stylesheet/script reference,
 and stages:
 
-- windowed `/book/...` pages into `book/`;
+- every catalogue `/book/...` book and unit page into `book/` (both windowed
+  and static word modes);
 - the reader client files into the repository root;
 - `_astro` assets into `_astro/`.
 
@@ -68,8 +71,18 @@ This checks that every catalogue book, reading unit and author page exists, that
 every reader client file at the root matches `rebuild-src/public/`, and that
 every legacy `notes.js` copy matches `lib/notes.js`.
 
-`node scripts/deploy.mjs` runs the same audit automatically before posting the
-deploy hook.
+To prove the committed `/book` pages are current with the Astro source:
+
+```powershell
+pnpm verify:generated
+```
+
+That runs a fresh Astro build and compares every catalogue book and unit page
+with the repository root. It needs the same local corpus as the build until
+Phase 4 moves the content into the repository.
+
+`node scripts/deploy.mjs` runs both the audit and the generated-page check
+automatically before posting the deploy hook.
 
 ## Legacy path
 
