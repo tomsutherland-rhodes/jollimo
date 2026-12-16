@@ -32,6 +32,18 @@ test("print edition preserves poetry as stanzas and lines", () => {
   assert.match(html, /Please keep this notice/);
 });
 
+test("print edition keeps every word of a poetry line", () => {
+  const content = readerContent(page("book/poem-william-carlos-williams-the-red-wheelbarrow/1/index.html"));
+  assert.equal(content.poetry, true);
+  assert.deepEqual(content.stanzas[0], ["so much depends", "upon"]);
+  assert.deepEqual(content.stanzas[1], ["a red wheel", "barrow"]);
+  const html = printView({ book: { title: "The Red Wheelbarrow", author: "William Carlos Williams" }, unit: { index: 1, title: content.title }, content, href: "/book/poem-william-carlos-williams-the-red-wheelbarrow/1/" });
+  assert.match(html, />so much depends</);
+  assert.match(html, />a red wheel</);
+  assert.match(html, />glazed with rain</);
+  assert.match(html, />beside the white</);
+});
+
 test("whole-book print edition uses the book cover and page-breaks every part", () => {
   const first = readerContent(page("book/mhudi/1/index.html"));
   const second = readerContent(page("book/mhudi/2/index.html"));
