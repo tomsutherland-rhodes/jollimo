@@ -40,7 +40,11 @@ The target is:
 The migration should be incremental. Do not remove committed generated files until
 a clean-checkout build and the chosen deployment path are proven.
 
-## Verified current state
+## Verified baseline (before Phase 0/1)
+
+This section records the audit baseline; see Implementation status above for
+what changed on 2026-12-16. The remaining contradictions are intentional
+evidence of the old state, not current instructions.
 
 | Area | Current source | Current build / writer | Current deployed artifact | Issue |
 |---|---|---|---|---|
@@ -59,7 +63,7 @@ a clean-checkout build and the chosen deployment path are proven.
 | Generated output in Git | `book/`, author pages, root reader scripts, `_astro`, `search-index.json` | committed | production reads these committed files | `DEPLOY.md` claims generated output is not committed; the incident review and the tree say otherwise |
 | CI | `.github/workflows/health.yml` | builds a **one-book fixture**, not the full site; no deploy | — | No release gate for the real full build; no deploy gate |
 
-### Concrete release-audit gaps
+### Concrete release-audit gaps (baseline)
 
 `scripts/audit-release.mjs` checks:
 
@@ -210,6 +214,8 @@ path; no skipped generated pages.
   `/book/<slug>/<unit>/` (and root book index URLs to `/book/<slug>/`).
 - Delete the legacy root page folders and the 566 `notes.js` copies once the
   redirects pass.
+- Remove the temporary `notes.js` parity check when the copies are gone; the
+  current test deliberately requires at least one copy while they exist.
 - Keep `/classic/` only if it is still required; otherwise retire it too.
 - Re-run navigation and link checks; there should be no 404s.
 
