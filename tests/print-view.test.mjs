@@ -16,6 +16,8 @@ test("print edition extracts a prose chapter and keeps its paragraphs", () => {
   assert.match(html, /not-for-profit reading project/);
   assert.match(html, /Print \/ Save as PDF/);
   assert.match(html, /A4/);
+  assert.match(html, /class="print-provisions"/);
+  assert.ok(!html.includes('class="print-source"'));
   assert.match(html, /Solomon T\. Plaatje/);
 });
 
