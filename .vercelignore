@@ -12,6 +12,7 @@ node_modules/
 rebuild-src/
 tests/
 .github/
+migrations/
 
 test-env/
 atlas-mock.html
