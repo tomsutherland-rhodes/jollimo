@@ -135,7 +135,8 @@ ALTER TABLE reading.account
   ADD COLUMN is_operator boolean NOT NULL DEFAULT false,
   ADD COLUMN banned_at timestamptz,
   ADD COLUMN ban_reason text,
-  ADD COLUMN banned_by uuid REFERENCES reading.account(id);
+  ADD COLUMN banned_by uuid REFERENCES reading.account(id),
+  ADD COLUMN consent_mode text;
 
 ALTER TABLE reading.annotation
   ADD COLUMN tag text NOT NULL DEFAULT 'observation',
@@ -204,5 +205,17 @@ CREATE TABLE learning.handout (
   created_at            timestamptz NOT NULL DEFAULT now(),
   archived_at           timestamptz
 );
+
+CREATE TABLE learning.membership_history (
+  id                    uuid PRIMARY KEY,
+  club_id               uuid NOT NULL REFERENCES learning.club(id),
+  account_id            uuid NOT NULL REFERENCES reading.account(id),
+  role                  text NOT NULL CHECK (role IN ('reader', 'club_lead')),
+  joined_at             timestamptz NOT NULL,
+  left_at               timestamptz,
+  CHECK (left_at IS NULL OR left_at >= joined_at),
+  CONSTRAINT membership_history_once_key UNIQUE (club_id, account_id, joined_at)
+);
+CREATE INDEX membership_history_club_idx ON learning.membership_history (club_id, joined_at);
 
 COMMIT;

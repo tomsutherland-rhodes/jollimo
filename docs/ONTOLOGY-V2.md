@@ -351,6 +351,7 @@ Account
   archived_at        timestamptz?      -- Club Lead archive; Operator restore
   archived_by        uuid?             -- Club Lead account
   consent_by         uuid?
+  consent_mode       self | guardian | school | unknown?
   created_at         timestamptz
 ```
 
@@ -590,6 +591,15 @@ Membership
   joined_at          timestamptz
   left_at            timestamptz?
 ```
+
+MembershipHistory
+  id                 uuid PK
+  club_id            uuid FK Club
+  account_id         uuid FK Account
+  role               reader | club_lead
+  joined_at          timestamptz
+  left_at            timestamptz?
+  UNIQUE(club_id, account_id, joined_at)
 
 ### 6.1.1 Circle and CircleMembership
 
@@ -1119,8 +1129,8 @@ the cutover requires a snapshot and explicit approval.
 14. **Legacy Qwen vote-review proposals:** reviews with `reviewed_by` null were overwritten by the old update flow; mark them unknown, or recover whatever proposal text still remains?
 15. **Discourse notes — resolved in the phase 6 draft:** `discourse_prompt`, `discourse_working`, `discourse_done`, `board_answer` and `board_comment` notes map to Conversation(kind=discourse) and Message(kind/state), not passage annotations.
 16. **Removed-work orphans — resolved in the phase 6 draft:** `araby` is retained as a withdrawn Work/Publication/Unit so live notes, definitions, readings, claims and verdicts keep their referents. It is not shown on the public shelf.
-17. **Membership history:** the target Membership has `UNIQUE(club_id, account_id)`, but current `section_memberships` has 218 rows for 125 pairs. Does history belong in Membership or in a separate membership-event/record?
-18. **Account consent:** current accounts use `outside_consent_by = self`; target `consent_by` is an Account reference. Should consent become a typed Account field, a consent record, or self be represented explicitly?
+17. **Membership history — resolved in the phase 6 draft:** target Membership remains current-state; `learning.membership_history` stores join/leave history. Current source rows can all be retained.
+18. **Account consent — resolved in the phase 6 draft:** `Account.consent_mode` stores the explicit consent mode (`self`, `guardian`, `school`, `unknown`); `consent_by` remains an Account reference. Current `self` values are no longer forced into a UUID.
 
 ## 15. Minimal JSON shapes
 

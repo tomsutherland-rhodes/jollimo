@@ -22,13 +22,13 @@ a sidecar specification.
   - `reading`: definitions and votes, annotation votes/lifts/traces, structure
     marks, leaf requirements/state, game content and annotation-vote review
   - `learning`: circle texts, handouts, conversation participants, message
-    context and message kind/state
-  - field extensions for accounts, annotations, notifications and intertext
-    links
+    context/kind/state, membership history
+  - field extensions for accounts (including consent mode), annotations,
+    notifications and intertext links
 
 - `migration-map.json` — maps every current `door` table to a target table or
   an explicit disposition (`mapped`, `partial`, `derived`, `infrastructure`).
-  It also lists resolved and remaining migration decisions.
+  It records resolved and remaining migration decisions.
 
 - `003_seed_catalog.mjs` — catalog seed from the frozen
   `migrations/phase0/ids.json` sidecar and local catalogue/book sources,
@@ -40,9 +40,10 @@ a sidecar specification.
   snapshot is not committed.
 
 - `005_migrate_domain.mjs` — maps a snapshot into reading, learning and
-  assessment. Includes Araby referent resolution and discourse/board mapping.
-  Dry-run reports counts and unresolved rows; `--apply` requires a shadow
-  database with 001 + 002 and the catalog already seeded.
+  assessment. Includes events, membership history, consent mode, Araby
+  referent resolution and discourse/board mapping. Dry-run reports counts and
+  unresolved rows; `--apply` requires a shadow database with 001 + 002 and the
+  catalog already seeded.
 
 - `_legacy.mjs` — the withdrawn Araby identity shared by the catalog seed and
   domain resolver.
@@ -50,9 +51,9 @@ a sidecar specification.
 ## Current shape
 
 - 41 current `door` tables are accounted for.
-- Current map: 21 mapped, 9 partial, 2 derived, 9 infrastructure.
+- Current map: 23 mapped, 7 partial, 2 derived, 9 infrastructure.
 - **No current table is left without a target or disposition.**
-- 52 target tables exist across the four schemas after 001 + 002.
+- 53 target tables exist across the four schemas after 001 + 002.
 
 Auth, sessions, devices, enrolment/seat tokens, push transport, settings and
 operator workflows remain infrastructure and are not redefined by this
@@ -64,18 +65,19 @@ semantic tables or assessment snapshots.
 All runs used a fresh in-memory PostgreSQL instance and a temporary source
 snapshot; no production database was written.
 
-- `001 + 002` created 52 tables.
+- `001 + 002` created 53 tables.
 - Catalog seed rehearsal: 722 works, 151 agents, 722 expressions, 722
   publications, 722 rights statements, 5,040 assets, 5,040 units, 722
   contributions, 620 publication events, 1,444 slug aliases.
 - Domain rehearsal migrated:
-  - 153 accounts, 43 clubs, 125 memberships
-  - 730 annotations/selectors, 33 checkpoint responses
-  - 154 definitions, 72 definition votes
+  - 153 accounts, 65,924 reading events
+  - 43 clubs, 125 current memberships, 219 membership-history rows
+  - 742 annotations/selectors, 34 checkpoint responses
+  - 155 definitions, 72 definition votes
   - 12 annotation votes, 4 annotation-vote reviews
-  - 326 leaf states, 90 leaf requirements
-  - 16 game-content rows, 3 intertext links
-  - 383 notifications, 158 attention events
+  - 331 leaf states, 111 leaf requirements
+  - 16 game-content rows, 4 intertext links
+  - 383 notifications, 163 attention events
   - 16 assignments, 2 claims, 2 verdicts
   - 80 conversations, 176 participants, 90 messages
   - 74 assessment judgments (message-safety audits)
@@ -89,11 +91,16 @@ thread/parent links are inserted unlinked and attached afterward.
   annotations, definitions, reading progress, claims and verdicts keep their
   referents; it is not shown on the public shelf.
 - **Discourse and board notes** map to `learning.conversation` and
-  `learning.message`:
-  - Conversation `kind = discourse`
-  - Message `kind = discourse_prompt | discourse_response | board_answer | board_comment`
-  - Message `state = working | done` where present
-  - The current snapshot has 9 discourse prompts and 4 board notes.
+  `learning.message` (kind/state). The current snapshot has 9 discourse prompts
+  and 4 board notes.
+- **Membership history** is preserved in `learning.membership_history`; the
+  target Membership remains current-state only.
+- **Account consent** uses `Account.consent_mode` for the explicit `self`
+  value; `consent_by` stays available for Account references.
+- **Reading events** map `beat`/`note` events to
+  `reading.reading_event`; other event kinds stay outside this entity.
+- **Duplicate reading rows** resolve to the latest `last_beat` (and greatest
+  seconds on a tie).
 - The `ap-prufrock-and-other-observations` legacy book slug maps to the current
   `prufrock-and-other-observations` publication.
 
@@ -101,23 +108,18 @@ thread/parent links are inserted unlinked and attached afterward.
 
 The program reports rather than invents these rows:
 
-- **83 leaf requirements** use ambiguous or stale title-only unit references;
-  **19** duplicate target `(unit, leaf)` keys.
-- **12 reading rows** duplicate the target `(account, unit, leaf)` key.
-- **93 section-membership history rows** collapse because the target Membership
-  has `UNIQUE(club_id, account_id)`.
+- **61 leaf requirements** use ambiguous or stale title-only unit references;
+  **22** duplicate target `(unit, leaf)` keys.
+- **Two annotation votes** target board notes, which become Learning messages;
+  there is no target vote-on-message entity.
 - **One assignment** uses `midsummer Act I`, which does not resolve to a unit.
-- **Two annotation votes** target board notes, which now become Learning
-  messages; there is no target vote-on-message entity.
-- Current accounts use the literal `outside_consent_by = self`; target
-  `Account.consent_by` only stores Account UUIDs.
+- Non-reading **events** (login, review, Qwen, infrastructure) are not part of
+  `reading.reading_event` and await separate mapping.
 
 ## What still needs decisions before cutover
 
-- where `outside_consent_by = self` belongs
-- whether membership history needs its own event entity
-- how to repair title-only leaf requirements and unresolved assignment units
-- how current `events` split across ReadingEvent, Judgment and audit
+- how to repair/retain title-only leaf requirements and unresolved assignment units
+- how the remaining event kinds split between assessment and infrastructure
 - whether derived `club_scores` / `standing` are materialized or views
 - whether board-note votes need a target vote-on-message entity
 - word-offset vs character-offset selector mode
@@ -131,7 +133,7 @@ See `DECISIONS.md` for the default decision proposal covering these open items.
 ## Validation done
 
 - `001_target_schema.sql` loaded into fresh in-memory PostgreSQL: all 39 tables.
-- `001 + 002` loaded: all 52 tables.
+- `001 + 002` loaded: all 53 tables.
 - `migration-map.json` parsed and checked against the current 41 `door` table
   names; all tables are listed, with no extras.
 - `003_seed_catalog.mjs` dry-run and in-memory rehearsal matched.

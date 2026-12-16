@@ -70,6 +70,9 @@ function resolveUnitRef(ref) {
     const matches = titleCandidates((unit) => unit.title === title);
     if (matches.length === 1) return matches[0];
   }
+  const bareTitle = normalized.includes("::") ? normalized.split("::").pop() : normalized;
+  const titleOnly = titleCandidates((unit) => unit.title === bareTitle);
+  if (titleOnly.length === 1) return titleOnly[0];
   return null;
 }
 
@@ -88,7 +91,7 @@ function makeReport() {
     counts: {},
     skipped: {},
     not_migrated: [
-      "events",
+      "events: non-reading kinds remain infrastructure audit",
       "club_scores",
       "standing",
       "infrastructure tables",
@@ -146,6 +149,7 @@ export function buildDomainPlan(snapshot) {
   const lifts = src.lifts || [];
   const traces = src.traces || [];
   const structureMarks = src.structure_marks || [];
+  const events = src.events || [];
 
   const accountIds = new Set(accounts.map((row) => row.id));
   const sectionIds = new Set(sections.map((row) => row.id));
@@ -157,6 +161,7 @@ export function buildDomainPlan(snapshot) {
     account: [],
     club: [],
     membership: [],
+    membership_history: [],
     circle: [],
     circle_membership: [],
     assignment: [],
@@ -192,6 +197,7 @@ export function buildDomainPlan(snapshot) {
     message_by_source: new Map(),
     assignment_by_id: new Map(),
     claim_by_id: new Map(),
+    reading_event: [],
   };
 
   // ---- identity -----------------------------------------------------------
@@ -211,6 +217,7 @@ export function buildDomainPlan(snapshot) {
       archived_by: accountIds.has(account.archived_by) ? account.archived_by : null,
       consent_by: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(account.outside_consent_by || "")) && accountIds.has(account.outside_consent_by)
         ? account.outside_consent_by : null,
+      consent_mode: account.outside_consent_by === "self" ? "self" : null,
       created_at: account.created_at,
       is_operator: Boolean(account.is_operator),
       banned_at: account.banned_at ?? null,
@@ -219,6 +226,43 @@ export function buildDomainPlan(snapshot) {
     });
   }
   report.bump("account", "rows", rows.account.length);
+
+  // ---- reading events -----------------------------------------------------
+  const eventKindMap = {
+    beat: "heartbeat",
+    note: "annotate",
+    open: "open",
+    complete: "complete",
+  };
+  for (const event of events) {
+    const kind = eventKindMap[event.kind];
+    if (!kind) {
+      report.skip("reading_event", `kind:${event.kind}`, event);
+      continue;
+    }
+    if (!accountIds.has(event.account_id) || !event.at) {
+      report.skip("reading_event", "missing_account_or_time", event);
+      continue;
+    }
+    const unit = resolveUnitRef(event.unit);
+    if (!unit) {
+      report.skip("reading_event", "unit_not_resolved", event);
+      continue;
+    }
+    rows.reading_event.push({
+      id: deterministicUlid(`event:${event.id}`),
+      account_id: event.account_id,
+      publication_id: unit.publication_id,
+      unit_id: unit.id,
+      kind,
+      seconds: Math.max(0, Math.round(Number(event.seconds) || 0)),
+      position: event.leaf === null || event.leaf === undefined ? null : JSON.stringify({ leaf: Number(event.leaf) }),
+      occurred_at: event.at,
+      client: null,
+      idempotency_key: `event:${event.id}`,
+    });
+  }
+  report.bump("reading_event", "rows", rows.reading_event.length);
 
   // ---- learning: clubs, memberships, circles ------------------------------
   for (const section of sections) {
@@ -248,7 +292,6 @@ export function buildDomainPlan(snapshot) {
     }
     const key = `${membership.section_id}|${membership.account_id}`;
     const previous = membershipsByPair.get(key);
-    if (previous) report.skip("membership", "history_collapsed", membership);
     const previousActive = previous && !previous.ended_at;
     const currentActive = !membership.ended_at;
     if (!previous || (currentActive && !previousActive) || (currentActive === previousActive && String(membership.started_at) > String(previous.started_at))) {
@@ -268,6 +311,24 @@ export function buildDomainPlan(snapshot) {
     });
   }
   report.bump("membership", "rows", rows.membership.length);
+
+  const membershipHistorySeen = new Set();
+  for (const membership of memberships) {
+    if (!sectionIds.has(membership.section_id) || !accountIds.has(membership.account_id)) continue;
+    const key = `${membership.section_id}|${membership.account_id}|${membership.started_at}`;
+    if (membershipHistorySeen.has(key)) continue;
+    membershipHistorySeen.add(key);
+    const account = accountById.get(membership.account_id);
+    rows.membership_history.push({
+      id: deterministicUuid(`membership-history:${key}`),
+      club_id: membership.section_id,
+      account_id: membership.account_id,
+      role: account?.role === "teacher" ? "club_lead" : "reader",
+      joined_at: membership.started_at,
+      left_at: membership.ended_at ?? null,
+    });
+  }
+  report.bump("membership_history", "rows", rows.membership_history.length);
 
   for (const club of clubs) {
     if (!sectionIds.has(club.section_id)) {
@@ -558,7 +619,7 @@ export function buildDomainPlan(snapshot) {
   report.bump("structure_mark", "rows", rows.structure_mark.length);
 
   // ---- reading progress ---------------------------------------------------
-  const leafStateSeen = new Map();
+  const leafStateByKey = new Map();
   for (const row of reading) {
     const unit = resolveUnitRef(row.unit);
     if (!unit || !accountIds.has(row.account_id)) {
@@ -566,19 +627,24 @@ export function buildDomainPlan(snapshot) {
       continue;
     }
     const key = `${row.account_id}|${unit.id}|${row.leaf}`;
-    if (leafStateSeen.has(key)) {
-      report.skip("leaf_state", "duplicate_leaf_row", row);
-      continue;
-    }
-    leafStateSeen.set(key, true);
-    rows.leaf_state.push({
+    const candidate = {
       account_id: row.account_id,
       unit_id: unit.id,
       leaf: Number(row.leaf),
       seconds: Math.round(Number(row.seconds) || 0),
       last_beat: row.last_beat ?? null,
-    });
+    };
+    const previous = leafStateByKey.get(key);
+    if (previous) {
+      report.skip("leaf_state", "duplicate_leaf_row", row);
+      const newer = String(candidate.last_beat || "") > String(previous.last_beat || "")
+        || (String(candidate.last_beat || "") === String(previous.last_beat || "") && candidate.seconds > previous.seconds);
+      if (newer) leafStateByKey.set(key, candidate);
+    } else {
+      leafStateByKey.set(key, candidate);
+    }
   }
+  rows.leaf_state = [...leafStateByKey.values()];
   report.bump("leaf_state", "rows", rows.leaf_state.length);
 
   const leafRequirementSeen = new Set();
@@ -1139,8 +1205,10 @@ export function buildDomainPlan(snapshot) {
 export async function seedDomain(client, plan) {
   const order = [
     ["reading", "account"],
+    ["reading", "reading_event"],
     ["learning", "club"],
     ["learning", "membership"],
+    ["learning", "membership_history"],
     ["learning", "circle"],
     ["learning", "circle_membership"],
     ["reading", "definition"],

@@ -51,6 +51,7 @@ const tables = {
   lifts: "*",
   traces: "*",
   structure_marks: "*",
+  events: "*",
 };
 
 const { default: pg } = await import("pg");
