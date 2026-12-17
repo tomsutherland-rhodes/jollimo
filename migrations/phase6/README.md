@@ -1,9 +1,10 @@
 # Phase 6 — single-ontology target migration
 
 **Status:** the target schema (`001` + `002`) is applied to production as 53
-empty tables across `catalog`, `reading`, `learning` and `assessment`. **No data
-backfill or read/write cutover has been applied**; `door` remains the live
-application schema. The data migration program is still a draft.
+tables across `catalog`, `reading`, `learning` and `assessment`, and the
+phase 6 catalog/domain backfill has populated them from a 2026-12-17 snapshot.
+**No read/write cutover has been applied**; `door` remains the live application
+schema.
 
 This directory is the migration artifact for making
 [docs/ONTOLOGY-V2.md](../../docs/ONTOLOGY-V2.md) the live data model instead of
@@ -59,6 +60,25 @@ a sidecar specification.
 - Current map: 23 mapped, 7 partial, 2 derived, 9 infrastructure.
 - **No current table is left without a target or disposition.**
 - 53 target tables exist across the four schemas after 001 + 002.
+
+## Production state (2026-12-17)
+
+- Target schemas and 53 tables applied to production.
+- Catalog backfill: 722 works, 151 agents, 722 expressions, 722 publications,
+  722 rights statements, 5,040 assets, 5,040 units, 722 contributions, 620
+  publication events and 1,444 slug aliases.
+- Domain backfill from snapshot `jollimo-phase6-domain-20261217-100354.json`:
+  153 accounts, 66,316 reading events, 43 clubs, 125 current memberships, 219
+  membership-history rows, 742 annotations, 34 checkpoint responses, 155
+  definitions, 72 definition votes, 12 annotation votes, 4 annotation-vote
+  reviews, 331 leaf states, 111 leaf requirements, 16 game-content rows, 4
+  intertext links, 383 notifications, 163 attention events, 16 assignments,
+  2 claims, 2 verdicts, 80 conversations, 176 participants, 90 messages and
+  74 judgments.
+- `door` remains the live application schema; target reads/writes are not cut
+  over.
+- Remaining quarantined rows are the ones listed below; the unresolved
+  decisions have not been changed by the backfill.
 
 Auth, sessions, devices, enrolment/seat tokens, push transport, settings and
 operator workflows remain infrastructure and are not redefined by this
@@ -147,7 +167,6 @@ See `DECISIONS.md` for the default decision proposal covering these open items.
 - `005_migrate_domain.mjs` dry-run and in-memory rehearsal completed with zero
   SQL failures; target row counts matched the plan.
 
-The target schema is now present in production with 53 empty tables. Data
-backfill and the read/write cutover remain unapplied and are one-way doors: they
-require a fresh snapshot, explicit go-ahead and decisions on the remaining
-quarantined data.
+The target schema and data backfill are now present in production. The
+read/write cutover remains unapplied and is a one-way door: it requires
+application cutover work and decisions on the remaining quarantined data.

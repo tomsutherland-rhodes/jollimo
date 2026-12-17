@@ -31,6 +31,11 @@ function dateFromYear(year) {
   return `${String(number).padStart(4, "0")}-01-01`;
 }
 
+function dateFromMeta(value) {
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  return dateFromYear(value);
+}
+
 function rightsStatus(text) {
   const value = String(text || "").trim();
   if (!value || /^unknown$/i.test(value)) return "unknown";
@@ -92,8 +97,8 @@ export function buildCatalogSeed() {
       kind: "person",
       preferred_name: agent.name,
       sort_name: agent.name,
-      birth: meta.born || null,
-      death: meta.died || null,
+      birth: dateFromMeta(meta.born),
+      death: dateFromMeta(meta.died),
       wikidata_id: null,
       viaf_id: null,
       openlibrary_id: null,

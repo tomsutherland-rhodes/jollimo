@@ -324,7 +324,52 @@
       "assessment"
     ],
     "tables": 53,
-    "data_backfilled": false,
+    "data_backfilled": true,
+    "cutover": false,
+    "backfilled_at": "2026-12-17"
+  },
+  "production_backfill": {
+    "snapshot": "jollimo-phase6-domain-20261217-100354.json",
+    "snapshot_taken_at": "2026-12-17T10:03:54+08:00",
+    "catalog": {
+      "works": 722,
+      "agents": 151,
+      "expressions": 722,
+      "publications": 722,
+      "rights": 722,
+      "assets": 5040,
+      "units": 5040,
+      "contributions": 722,
+      "publicationEvents": 620,
+      "slugAliases": 1444
+    },
+    "domain": {
+      "accounts": 153,
+      "readingEvents": 66316,
+      "clubs": 43,
+      "memberships": 125,
+      "membershipHistory": 219,
+      "annotations": 742,
+      "checkpoints": 34,
+      "definitions": 155,
+      "definitionVotes": 72,
+      "annotationVotes": 12,
+      "annotationVoteReviews": 4,
+      "leafStates": 331,
+      "leafRequirements": 111,
+      "gameContent": 16,
+      "intertextLinks": 4,
+      "notifications": 383,
+      "attentionEvents": 163,
+      "assignments": 16,
+      "claims": 2,
+      "verdicts": 2,
+      "conversations": 80,
+      "participants": 176,
+      "messages": 90,
+      "judgments": 74
+    },
+    "data_backfilled": true,
     "cutover": false
   }
 }
