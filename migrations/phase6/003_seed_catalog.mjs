@@ -18,6 +18,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { WORK_DATES, AUTHOR_META } from "../../lib/catalogue-meta.mjs";
+import { BOXES } from "../../lib/atlas-data.mjs";
 import { deterministicUlid, insertRows, sha256 } from "./_util.mjs";
 import { LEGACY_ARABY } from "./_legacy.mjs";
 
@@ -64,6 +65,10 @@ function workStatus(value) {
   return ["public", "archive", "withdrawn"].includes(value) ? value : "public";
 }
 
+function slugify(value) {
+  return String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+
 export function buildCatalogSeed() {
   const ids = readJson("migrations/phase0/ids.json");
   const books = readJson("rebuild-src/src/data/books.json");
@@ -83,10 +88,66 @@ export function buildCatalogSeed() {
   const contributions = [];
   const publicationEvents = [];
   const slugAliases = [];
+  const subjects = [];
+  const workSubjects = [];
+  const collections = [];
+  const collectionItems = [];
+  const lenses = [];
+  const workLenses = [];
+  const identifiers = [];
 
   const seenAgents = new Set();
   const seenExpressions = new Set();
   const seenPublications = new Set();
+  const subjectByKey = new Map();
+  const collectionByLabel = new Map();
+  const collectionOrdinals = new Map();
+  const lensBySlug = new Map();
+  const seenIdentifiers = new Set();
+  const ensureSubject = (scheme, label) => {
+    const key = `${scheme}:${label}`;
+    if (!subjectByKey.has(key)) {
+      const id = deterministicUlid(`subject:${scheme}:${slugify(label)}`);
+      subjectByKey.set(key, id);
+      subjects.push({ id, scheme, label, parent_id: null });
+    }
+    return subjectByKey.get(key);
+  };
+  const ensureCollection = (label) => {
+    if (!collectionByLabel.has(label)) {
+      const id = deterministicUlid(`collection:${slugify(label)}`);
+      collectionByLabel.set(label, id);
+      collections.push({
+        id,
+        slug: slugify(label),
+        title: label,
+        kind: "canon",
+        description: null,
+        visibility: "public",
+      });
+      collectionOrdinals.set(id, 0);
+    }
+    const id = collectionByLabel.get(label);
+    const ordinal = (collectionOrdinals.get(id) || 0) + 1;
+    collectionOrdinals.set(id, ordinal);
+    return { id, ordinal };
+  };
+  const ensureLens = (box) => {
+    if (!lensBySlug.has(box.slug)) {
+      const id = deterministicUlid(`lens:${box.slug}`);
+      lensBySlug.set(box.slug, id);
+      lenses.push({
+        id,
+        label: box.name,
+        scope: box.scope,
+        color: box.color,
+        description: box.short || null,
+      });
+    }
+    return lensBySlug.get(box.slug);
+  };
+  const boxBySlug = new Map(BOXES.map((box) => [box.slug, box]));
+  for (const box of BOXES) ensureLens(box);
 
   for (const agent of ids.agents) {
     if (seenAgents.has(agent.id)) continue;
@@ -107,6 +168,7 @@ export function buildCatalogSeed() {
 
   for (const work of ids.works) {
     const date = WORK_DATES[work.slug] || {};
+    const book = bookBySlug.get(work.slug);
     works.push({
       id: work.id,
       canonical_slug: work.slug,
@@ -127,6 +189,33 @@ export function buildCatalogSeed() {
     }
     if (work.slug) {
       slugAliases.push({ slug: work.slug, entity_type: "work", entity_id: work.id, is_canonical: true });
+    }
+    if (book) {
+      const subjectIds = new Set();
+      if (book.region) subjectIds.add(ensureSubject("region", book.region));
+      if (book.section) subjectIds.add(ensureSubject("genre", book.section));
+      for (const subjectId of subjectIds) {
+        workSubjects.push({ work_id: work.id, subject_id: subjectId });
+      }
+      if (book.collection) {
+        const collection = ensureCollection(book.collection);
+        collectionItems.push({
+          collection_id: collection.id,
+          work_id: work.id,
+          ordinal: collection.ordinal,
+          note: null,
+          added_by: null,
+        });
+      }
+      const box = boxBySlug.get((AUTHOR_META[book.author] || {}).box);
+      if (box) {
+        workLenses.push({
+          work_id: work.id,
+          lens_id: ensureLens(box),
+          weight: null,
+          source: "author-box",
+        });
+      }
     }
   }
 
@@ -177,6 +266,23 @@ export function buildCatalogSeed() {
       ocr_status: "none",
       proofread: false,
     });
+    const gutenberg = String(book.source || "").match(/gutenberg\.org\/ebooks\/(\d+)|Project Gutenberg\s*#\s*(\d+)/i);
+    if (gutenberg) {
+      const value = gutenberg[1] || gutenberg[2];
+      const key = `gutenberg:${value}`;
+      if (!seenIdentifiers.has(key)) {
+        seenIdentifiers.add(key);
+        identifiers.push({
+          id: deterministicUlid(`identifier:${key}`),
+          entity_type: "publication",
+          entity_id: publication.id,
+          scheme: "gutenberg",
+          value,
+          url: `https://www.gutenberg.org/ebooks/${value}`,
+          confidence: "probable",
+        });
+      }
+    }
     if (publication.slug) {
       slugAliases.push({ slug: publication.slug, entity_type: "publication", entity_id: publication.id, is_canonical: true });
     }
@@ -333,6 +439,13 @@ export function buildCatalogSeed() {
       contribution: contributions,
       publication_event: publicationEvents,
       slug_alias: slugAliases,
+      subject: subjects,
+      work_subject: workSubjects,
+      collection: collections,
+      collection_item: collectionItems,
+      lens: lenses,
+      work_lens: workLenses,
+      identifier: identifiers,
     },
     counts: {
       works: works.length,
@@ -345,6 +458,13 @@ export function buildCatalogSeed() {
       contributions: contributions.length,
       publicationEvents: publicationEvents.length,
       slugAliases: slugAliases.length,
+      subjects: subjects.length,
+      workSubjects: workSubjects.length,
+      collections: collections.length,
+      collectionItems: collectionItems.length,
+      lenses: lenses.length,
+      workLenses: workLenses.length,
+      identifiers: identifiers.length,
     },
   };
 }

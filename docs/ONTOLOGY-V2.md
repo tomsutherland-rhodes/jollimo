@@ -728,6 +728,17 @@ Message
   state              text?         -- discourse working | done
   created_at         timestamptz
   deleted_at         timestamptz?
+
+MessageVote                       -- support entity for votes on Learning messages
+  id                 uuid PK
+  message_id         ulid FK Message
+  account_id         uuid FK Account
+  value              smallint        -- -1 | 0 | 1
+  reason             text?
+  restatement        text
+  q                  numeric?
+  created_at         timestamptz
+  updated_at         timestamptz
 ```
 
 The Qwen audit of a message belongs in `assessment.judgment`; `held` and

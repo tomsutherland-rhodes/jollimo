@@ -1,7 +1,7 @@
 {
   "phase": 6,
   "name": "jollimo single-ontology migration map",
-  "status": "draft-not-applied",
+  "status": "target-applied-data-backfilled-cutover-pending",
   "generated_at": "2026-12-16T21:00:00+08:00",
   "source_schema": "door",
   "target_ddl": "001_target_schema.sql",
@@ -14,7 +14,7 @@
   "target_table_counts": {
     "catalog": 17,
     "reading": 20,
-    "learning": 14,
+    "learning": 15,
     "assessment": 2
   },
   "notes": [
@@ -32,8 +32,8 @@
     },
     "assignments": {
       "target": "learning.assignment",
-      "status": "partial",
-      "notes": "16 of 17 migrate. The remaining row uses midsummer Act I, which does not resolve to a unit; withdrawn Araby assignments resolve."
+      "status": "mapped",
+      "notes": "17 of 17 migrate. The midsummer Act I row resolves to the Act I scene range; withdrawn Araby assignments resolve."
     },
     "atlas_attention": {
       "target": "reading.attention_event",
@@ -106,9 +106,9 @@
       "notes": "Enrolment/auth infrastructure."
     },
     "events": {
-      "target": "reading.reading_event",
+      "target": "reading.reading_event + assessment.judgment",
       "status": "partial",
-      "notes": "65,924 beat/note events map to reading.reading_event. Non-reading event kinds (login, review, Qwen, infra) remain outside this entity and await their separate assessment/infra mapping."
+      "notes": "66,587 beat/note events map to reading.reading_event. AI/review event proposals map to assessment.judgment when the subject migrated; operational event kinds remain infrastructure audit."
     },
     "flags": {
       "target": "assessment.judgment + assessment.judgment_review",
@@ -138,7 +138,7 @@
     "leaf_requirements": {
       "target": "reading.leaf_requirement",
       "status": "partial",
-      "notes": "111 of 194 requirements migrate. 61 use ambiguous or stale title-only unit references; 22 duplicate target (unit, leaf) keys collapse."
+      "notes": "151 of 194 requirements migrate. Four use the malformed midsummer::::Act II reference; 39 duplicate target (unit, leaf) keys collapse under the primary key."
     },
     "lifts": {
       "target": "reading.annotation_lift",
@@ -146,9 +146,9 @@
       "notes": "note_id resolves to annotation_id; account_id/reason/created_at map."
     },
     "messages": {
-      "target": "learning.conversation + learning.message + learning.conversation_participant + assessment.judgment",
+      "target": "learning.conversation + learning.message + learning.message_vote + learning.conversation_participant + assessment.judgment",
       "status": "mapped",
-      "notes": "74 private messages, 3 chat messages, 9 discourse prompts and 4 board notes map to Conversations/Messages; Qwen message audits map to assessment.judgment."
+      "notes": "74 private messages, 3 chat messages, 9 discourse prompts and 4 board notes map to Conversations/Messages; Qwen message audits and AI/review event proposals map to assessment.judgment."
     },
     "notes": {
       "target": "reading.annotation + reading.selector; reading.checkpoint_response; learning.conversation + learning.message",
@@ -226,9 +226,9 @@
       "notes": "Both current verdicts migrate via the withdrawn legacy Araby identity."
     },
     "votes": {
-      "target": "reading.annotation_vote",
-      "status": "partial",
-      "notes": "12 of 14 annotation votes migrate. Two votes target board notes, which become Learning messages; there is no target vote-on-message entity yet."
+      "target": "reading.annotation_vote + learning.message_vote",
+      "status": "mapped",
+      "notes": "12 annotation votes and 2 board-note votes migrate; board votes map to learning.message_vote."
     }
   },
   "blocked_features": [],
@@ -250,13 +250,12 @@
     "A decision on whether assessment policies live in the database or only in exported policy snapshots."
   ],
   "open_decisions": [
-    "How should the 61 title-only leaf requirement rows and 22 duplicate leaf-requirement keys be resolved?",
-    "How should the one unresolved assignment unit (midsummer Act I) be repaired or quarantined?",
-    "How should the remaining event kinds (login, review, Qwen, infra) map between assessment.judgment and infrastructure audit?",
+    "How should the four malformed midsummer::::Act II leaf requirement rows be handled?",
+    "How should duplicate leaf-requirement keys and duplicate reading rows be preserved vs collapsed?",
     "Do derived club_scores and standing remain materialized read models, views, or recompute-on-read?",
-    "Do board-note annotation votes need a target vote-on-message entity, or are they quarantined?",
     "Should Selector offsets be converted from word offsets to character offsets, or keep word offsets as a supported mode?",
-    "Do assessment policies live only in versioned exports, or also in a database policy registry?"
+    "Do assessment policies live only in versioned exports, or also in a database policy registry?",
+    "How should remaining operational event kinds map between assessment.judgment and infrastructure audit?"
   ],
   "support_ddl": "002_support_schema.sql",
   "domain_migration_program": "005_migrate_domain.mjs",
@@ -297,6 +296,26 @@
       "decision": "Duplicate reading rows",
       "choice": "Keep latest last_beat/greatest seconds per account/unit/leaf.",
       "implemented": true
+    },
+    {
+      "decision": "Leaf requirement resolution",
+      "choice": "Resolve by publication-scoped title or group word totals; quarantine the four malformed midsummer Act II rows.",
+      "implemented": true
+    },
+    {
+      "decision": "Assignment spans",
+      "choice": "Resolve midsummer Act I to the Act I scene range.",
+      "implemented": true
+    },
+    {
+      "decision": "Board-note votes",
+      "choice": "Map board-note votes to learning.message_vote.",
+      "implemented": true
+    },
+    {
+      "decision": "AI/review events",
+      "choice": "Map qwen-review, note-review, checkpoint-draft and flag_raised events to assessment.judgment when the subject migrated.",
+      "implemented": true
     }
   ],
   "reader_annotation_taxonomy": {
@@ -323,14 +342,14 @@
       "learning",
       "assessment"
     ],
-    "tables": 53,
+    "tables": 54,
     "data_backfilled": true,
-    "cutover": false,
-    "backfilled_at": "2026-12-17"
+    "backfilled_at": "2026-12-17",
+    "cutover": false
   },
   "production_backfill": {
-    "snapshot": "jollimo-phase6-domain-20261217-100354.json",
-    "snapshot_taken_at": "2026-12-17T10:03:54+08:00",
+    "snapshot": "jollimo-phase6-domain-20261217-102621.json",
+    "snapshot_taken_at": "2026-12-17T10:26:21+08:00",
     "catalog": {
       "works": 722,
       "agents": 151,
@@ -341,11 +360,18 @@
       "units": 5040,
       "contributions": 722,
       "publicationEvents": 620,
-      "slugAliases": 1444
+      "slugAliases": 1444,
+      "subjects": 18,
+      "workSubjects": 763,
+      "collections": 2,
+      "collectionItems": 60,
+      "lenses": 10,
+      "workLenses": 720,
+      "identifiers": 54
     },
     "domain": {
       "accounts": 153,
-      "readingEvents": 66316,
+      "readingEvents": 66587,
       "clubs": 43,
       "memberships": 125,
       "membershipHistory": 219,
@@ -354,20 +380,21 @@
       "definitions": 155,
       "definitionVotes": 72,
       "annotationVotes": 12,
+      "messageVotes": 2,
       "annotationVoteReviews": 4,
       "leafStates": 331,
-      "leafRequirements": 111,
+      "leafRequirements": 151,
       "gameContent": 16,
       "intertextLinks": 4,
       "notifications": 383,
       "attentionEvents": 163,
-      "assignments": 16,
+      "assignments": 17,
       "claims": 2,
       "verdicts": 2,
       "conversations": 80,
       "participants": 176,
       "messages": 90,
-      "judgments": 74
+      "judgments": 131
     },
     "data_backfilled": true,
     "cutover": false

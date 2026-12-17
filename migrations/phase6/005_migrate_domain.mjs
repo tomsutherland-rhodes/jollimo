@@ -86,12 +86,52 @@ function resolveInPublication(bookSlug, ref) {
   return matches.length === 1 ? matches[0] : null;
 }
 
+function resolveLeafRequirementGroup(ref, groupRows) {
+  const normalized = String(ref || "").replace(/::::/g, "::");
+  const parts = normalized.split("::");
+  const title = parts[parts.length - 1];
+  const publication = parts.length >= 2 ? publicationBySlug.get(parts[0]) : null;
+  const titleLower = String(title || "").toLowerCase();
+  let candidates = publication
+    ? units.filter((unit) => unit.publication_id === publication.id
+      && (unit.title.toLowerCase() === titleLower || unit.title.toLowerCase().endsWith(` ${titleLower}`)))
+    : units.filter((unit) => unit.title.toLowerCase() === titleLower);
+  if (!candidates.length && publication) {
+    candidates = units.filter((unit) => unit.publication_id === publication.id
+      && unit.title.toLowerCase().startsWith(`${titleLower},`));
+  }
+  if (candidates.length === 1) return candidates[0];
+  const totalWords = groupRows.reduce((sum, row) => sum + Number(row.words || 0), 0);
+  const close = candidates
+    .map((unit) => ({ unit, diff: Math.abs(Number(unit.words || 0) - totalWords) }))
+    .filter(({ unit, diff }) => diff <= Math.max(2, Math.ceil(Number(unit.words || 0) * 0.002)))
+    .sort((a, b) => a.diff - b.diff);
+  if (close.length && (close.length === 1 || close[0].diff < close[1].diff)) return close[0].unit;
+  return null;
+}
+
+function resolveAssignmentSpan(bookSlug, ref) {
+  const direct = resolveInPublication(bookSlug, ref);
+  if (direct) return { start: direct.ordinal, end: direct.ordinal, title: direct.title };
+  const publication = publicationBySlug.get(bookSlug);
+  const title = String(ref || "").trim();
+  if (!publication || !title) return null;
+  const lower = title.toLowerCase();
+  const matches = units.filter((unit) => unit.publication_id === publication.id
+    && (unit.title.toLowerCase() === lower
+      || unit.title.toLowerCase().startsWith(`${lower},`)
+      || unit.title.toLowerCase().startsWith(`${lower} `)))
+    .sort((a, b) => a.ordinal - b.ordinal);
+  if (!matches.length) return null;
+  return { start: matches[0].ordinal, end: matches.at(-1).ordinal, title: matches.length === 1 ? matches[0].title : title };
+}
+
 function makeReport() {
   const report = {
     counts: {},
     skipped: {},
     not_migrated: [
-      "events: non-reading kinds remain infrastructure audit",
+      "events: non-reading operational kinds remain infrastructure audit",
       "club_scores",
       "standing",
       "infrastructure tables",
@@ -155,6 +195,7 @@ export function buildDomainPlan(snapshot) {
   const sectionIds = new Set(sections.map((row) => row.id));
   const clubIds = new Set(clubs.map((row) => row.id));
   const accountById = new Map(accounts.map((row) => [row.id, row]));
+  const noteById = new Map(notes.map((row) => [row.id, row]));
   const sectionById = new Map(sections.map((row) => [row.id, row]));
 
   const rows = {
@@ -171,6 +212,7 @@ export function buildDomainPlan(snapshot) {
     conversation: [],
     conversation_participant: [],
     message: [],
+    message_vote: [],
     circle_text: [],
     handout: [],
     definition: [],
@@ -194,6 +236,7 @@ export function buildDomainPlan(snapshot) {
     judgment_review: [],
     definition_by_id: new Map(),
     annotation_by_id: new Map(),
+    checkpoint_by_id: new Map(),
     message_by_source: new Map(),
     assignment_by_id: new Map(),
     claim_by_id: new Map(),
@@ -490,8 +533,10 @@ export function buildDomainPlan(snapshot) {
       continue;
     }
     checkpointSeen.set(key, note);
+    const checkpointId = deterministicUlid(`checkpoint:${note.id}`);
+    rows.checkpoint_by_id.set(note.id, checkpointId);
     rows.checkpoint_response.push({
-      id: deterministicUlid(`checkpoint:${note.id}`),
+      id: checkpointId,
       account_id: note.account_id,
       publication_id: unit.publication_id,
       unit_id: unit.id,
@@ -508,6 +553,31 @@ export function buildDomainPlan(snapshot) {
   // ---- annotation votes / lifts / traces / structure marks ----------------
   for (const vote of votes) {
     const annotation = rows.annotation_by_id.get(vote.note_id);
+    const sourceNote = noteById.get(vote.note_id);
+    const isDiscourseMessage = sourceNote
+      && ["discourse_prompt", "discourse_working", "discourse_done", "board_answer", "board_comment"].includes(sourceNote.tag);
+    if (!annotation && isDiscourseMessage) {
+      if (!accountIds.has(vote.voter_id)) {
+        report.skip("message_vote", "missing_voter", vote);
+        continue;
+      }
+      if (![-1, 0, 1].includes(Number(vote.value))) {
+        report.skip("message_vote", "invalid_value", vote);
+        continue;
+      }
+      rows.message_vote.push({
+        id: vote.id,
+        message_id: deterministicUlid(`message:note:${sourceNote.id}`),
+        account_id: vote.voter_id,
+        value: Number(vote.value),
+        reason: vote.reason ?? null,
+        restatement: vote.restatement ?? "",
+        q: vote.q === null || vote.q === undefined ? null : Number(vote.q),
+        created_at: vote.created_at,
+        updated_at: vote.updated_at,
+      });
+      continue;
+    }
     if (!annotation) {
       report.skip("annotation_vote", "annotation_not_migrated", vote);
       continue;
@@ -533,6 +603,7 @@ export function buildDomainPlan(snapshot) {
     });
   }
   report.bump("annotation_vote", "rows", rows.annotation_vote.length);
+  report.bump("message_vote", "rows", rows.message_vote.length);
 
   for (const review of reviews) {
     if (!rows.annotation_vote.some((entry) => entry.id === review.vote_id)) {
@@ -649,8 +720,19 @@ export function buildDomainPlan(snapshot) {
   report.bump("leaf_state", "rows", rows.leaf_state.length);
 
   const leafRequirementSeen = new Set();
+  const leafRequirementGroups = new Map();
   for (const requirement of leafRequirements) {
-    const unit = resolveUnitRef(requirement.unit);
+    const key = String(requirement.unit || "");
+    if (!leafRequirementGroups.has(key)) leafRequirementGroups.set(key, []);
+    leafRequirementGroups.get(key).push(requirement);
+  }
+  const leafRequirementUnits = new Map();
+  for (const [ref, groupRows] of leafRequirementGroups) {
+    const unit = resolveUnitRef(ref) || resolveLeafRequirementGroup(ref, groupRows);
+    if (unit) leafRequirementUnits.set(ref, unit);
+  }
+  for (const requirement of leafRequirements) {
+    const unit = leafRequirementUnits.get(String(requirement.unit || ""));
     if (!unit) {
       report.skip("leaf_requirement", "unit_not_resolved", requirement);
       continue;
@@ -785,8 +867,8 @@ export function buildDomainPlan(snapshot) {
       continue;
     }
     const publication = publicationBySlug.get(assignment.book);
-    const unit = resolveInPublication(assignment.book, assignment.unit);
-    if (!publication || !unit) {
+    const span = resolveAssignmentSpan(assignment.book, assignment.unit);
+    if (!publication || !span) {
       report.skip("assignment", "unit_not_resolved", assignment);
       continue;
     }
@@ -796,9 +878,9 @@ export function buildDomainPlan(snapshot) {
       id,
       club_id: assignment.section_id,
       publication_id: publication.id,
-      unit_start: unit.ordinal,
-      unit_end: unit.ordinal,
-      title: unit.title,
+      unit_start: span.start,
+      unit_end: span.end,
+      title: span.title,
       instructions: assignment.note ?? null,
       opens_at: null,
       due_at: assignment.due_on ?? null,
@@ -1189,6 +1271,115 @@ export function buildDomainPlan(snapshot) {
       });
     }
   }
+
+  // AI/review event proposals are evidence, not authoritative state. Keep them
+  // in the judgment ledger when their subject migrated; leave operational event
+  // kinds (logins, views, chat typing, housekeeping) in the infrastructure audit.
+  const annotationVoteIds = new Set(rows.annotation_vote.map((row) => row.id));
+  const eventJudgment = (event, fields) => ({
+    id: deterministicUlid(`judgment:event:${event.id}`),
+    subject_type: fields.subject_type,
+    subject_id: fields.subject_id,
+    kind: fields.kind,
+    producer_kind: fields.producer_kind ?? "unknown",
+    provider: fields.provider ?? null,
+    model: null,
+    model_version: null,
+    prompt_version: null,
+    prompt_hash: null,
+    rule_version: null,
+    policy_version: "legacy-unknown",
+    input_hash: sha256(JSON.stringify(event.meta ?? {})),
+    output: JSON.stringify(event.meta ?? {}),
+    output_schema_version: fields.output_schema_version ?? "legacy-event",
+    confidence: fields.confidence ?? null,
+    disposition: fields.disposition ?? "proposed",
+    held_reason: fields.held_reason ?? null,
+    fallback: false,
+    latency_ms: null,
+    error_code: null,
+    occurred_at: event.at,
+    created_at: event.at,
+    supersedes: null,
+  });
+  for (const event of events) {
+    const meta = event.meta || {};
+    if (event.kind === "qwen-review") {
+      if (!annotationVoteIds.has(meta.vote)) {
+        report.skip("judgment", "qwen_review_vote_not_migrated", event);
+        continue;
+      }
+      rows.judgment.push(eventJudgment(event, {
+        subject_type: "annotation_vote",
+        subject_id: meta.vote,
+        kind: "annotation_vote_review",
+        producer_kind: "model",
+        provider: "qwen",
+        output_schema_version: "legacy-qwen-review",
+        disposition: "proposed",
+      }));
+      continue;
+    }
+    if (event.kind === "note-review") {
+      const annotation = rows.annotation_by_id.get(meta.note);
+      if (!annotation) {
+        report.skip("judgment", "note_review_annotation_not_migrated", event);
+        continue;
+      }
+      const state = String(meta.state || "");
+      const disposition = state === "published"
+        ? "published"
+        : ["held", "gloss", "blocked", "error"].includes(state) ? "held" : "proposed";
+      rows.judgment.push(eventJudgment(event, {
+        subject_type: "annotation",
+        subject_id: annotation.id,
+        kind: "note_review",
+        producer_kind: producerKind(meta.source),
+        provider: /qwen/i.test(String(meta.source || "")) ? "qwen" : null,
+        output_schema_version: "legacy-note-review",
+        disposition,
+        held_reason: disposition === "held" ? (state || null) : null,
+      }));
+      continue;
+    }
+    if (event.kind === "checkpoint-draft") {
+      const checkpointId = rows.checkpoint_by_id.get(meta.checkpoint);
+      if (!checkpointId) {
+        report.skip("judgment", "checkpoint_draft_not_migrated", event);
+        continue;
+      }
+      const confidence = Number(meta.confidence);
+      rows.judgment.push(eventJudgment(event, {
+        subject_type: "checkpoint",
+        subject_id: checkpointId,
+        kind: "checkpoint_draft",
+        producer_kind: String(meta.provider || "").toLowerCase() === "qwen" ? "model" : "unknown",
+        provider: meta.provider ?? null,
+        output_schema_version: "legacy-checkpoint-draft",
+        disposition: "proposed",
+        confidence: Number.isFinite(confidence) && confidence >= 0 && confidence <= 1 ? confidence : null,
+      }));
+      continue;
+    }
+    if (event.kind === "flag_raised") {
+      const annotation = rows.annotation_by_id.get(meta.note);
+      if (!annotation) {
+        report.skip("judgment", "flag_event_annotation_not_migrated", event);
+        continue;
+      }
+      const held = Boolean(meta.held);
+      rows.judgment.push(eventJudgment(event, {
+        subject_type: "annotation",
+        subject_id: annotation.id,
+        kind: "safety_flag",
+        producer_kind: "unknown",
+        output_schema_version: "legacy-flag-raised",
+        disposition: held ? "held" : "flagged",
+        held_reason: held ? (String(meta.categories || "") || null) : null,
+      }));
+      continue;
+    }
+  }
   report.bump("judgment", "rows", rows.judgment.length);
   report.bump("judgment_review", "rows", rows.judgment_review.length);
 
@@ -1238,6 +1429,7 @@ export async function seedDomain(client, plan) {
     ["learning", "handout"],
     ["learning", "conversation_participant"],
     ["learning", "message"],
+    ["learning", "message_vote"],
     ["assessment", "judgment"],
     ["assessment", "judgment_review"],
   ];

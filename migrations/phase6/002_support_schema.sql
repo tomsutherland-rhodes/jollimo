@@ -177,6 +177,19 @@ ALTER TABLE learning.message
   ADD COLUMN kind text NOT NULL DEFAULT 'message',
   ADD COLUMN state text;
 
+CREATE TABLE learning.message_vote (
+  id                    uuid PRIMARY KEY,
+  message_id            catalog.ulid NOT NULL REFERENCES learning.message(id),
+  account_id            uuid NOT NULL REFERENCES reading.account(id),
+  value                 smallint NOT NULL CHECK (value IN (-1, 0, 1)),
+  reason                text,
+  restatement           text NOT NULL DEFAULT '',
+  q                     numeric,
+  created_at            timestamptz NOT NULL DEFAULT now(),
+  updated_at            timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX message_vote_message_idx ON learning.message_vote (message_id);
+
 CREATE TABLE learning.conversation_participant (
   conversation_id       catalog.ulid NOT NULL REFERENCES learning.conversation(id),
   account_id            uuid NOT NULL REFERENCES reading.account(id),

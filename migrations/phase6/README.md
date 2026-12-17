@@ -1,6 +1,6 @@
 # Phase 6 — single-ontology target migration
 
-**Status:** the target schema (`001` + `002`) is applied to production as 53
+**Status:** the target schema (`001` + `002`) is applied to production as 54
 tables across `catalog`, `reading`, `learning` and `assessment`, and the
 phase 6 catalog/domain backfill has populated them from a 2026-12-17 snapshot.
 **No read/write cutover has been applied**; `door` remains the live application
@@ -28,7 +28,7 @@ a sidecar specification.
   - `reading.annotation`: optional Hulu-style `subtype` for the literature and
     argument annotation families
   - `learning`: circle texts, handouts, conversation participants, message
-    context/kind/state, membership history
+    context/kind/state, message votes, membership history
   - field extensions for accounts (including consent mode), annotations,
     notifications and intertext links
 
@@ -38,7 +38,8 @@ a sidecar specification.
 
 - `003_seed_catalog.mjs` — catalog seed from the frozen
   `migrations/phase0/ids.json` sidecar and local catalogue/book sources,
-  including the withdrawn legacy Araby identity. Dry-run by default; `--apply`
+  including the withdrawn legacy Araby identity, subjects, collections, lenses
+  and Project Gutenberg identifiers. Dry-run by default; `--apply`
   requires `PHASE6_DATABASE_URL` pointing at a shadow database.
 
 - `004_export_snapshot.mjs` — read-only exporter for the domain source tables.
@@ -57,24 +58,26 @@ a sidecar specification.
 ## Current shape
 
 - 41 current `door` tables are accounted for.
-- Current map: 23 mapped, 7 partial, 2 derived, 9 infrastructure.
+- Current map: 25 mapped, 5 partial, 2 derived, 9 infrastructure.
 - **No current table is left without a target or disposition.**
-- 53 target tables exist across the four schemas after 001 + 002.
+- 54 target tables exist across the four schemas after 001 + 002.
 
 ## Production state (2026-12-17)
 
-- Target schemas and 53 tables applied to production.
+- Target schemas and 54 tables applied to production.
 - Catalog backfill: 722 works, 151 agents, 722 expressions, 722 publications,
   722 rights statements, 5,040 assets, 5,040 units, 722 contributions, 620
-  publication events and 1,444 slug aliases.
-- Domain backfill from snapshot `jollimo-phase6-domain-20261217-100354.json`:
-  153 accounts, 66,316 reading events, 43 clubs, 125 current memberships, 219
+  publication events, 1,444 slug aliases, 18 subjects, 763 work-subject links,
+  2 collections, 60 collection items, 10 lenses, 720 work-lens links and 54
+  Project Gutenberg identifiers.
+- Domain backfill from snapshot `jollimo-phase6-domain-20261217-102621.json`:
+  153 accounts, 66,587 reading events, 43 clubs, 125 current memberships, 219
   membership-history rows, 742 annotations, 34 checkpoint responses, 155
-  definitions, 72 definition votes, 12 annotation votes, 4 annotation-vote
-  reviews, 331 leaf states, 111 leaf requirements, 16 game-content rows, 4
-  intertext links, 383 notifications, 163 attention events, 16 assignments,
-  2 claims, 2 verdicts, 80 conversations, 176 participants, 90 messages and
-  74 judgments.
+  definitions, 72 definition votes, 12 annotation votes, 2 message votes, 4
+  annotation-vote reviews, 331 leaf states, 151 leaf requirements, 16
+  game-content rows, 4 intertext links, 383 notifications, 163 attention
+  events, 17 assignments, 2 claims, 2 verdicts, 80 conversations, 176
+  participants, 90 messages and 131 judgment rows.
 - `door` remains the live application schema; target reads/writes are not cut
   over.
 - Remaining quarantined rows are the ones listed below; the unresolved
@@ -90,22 +93,24 @@ semantic tables or assessment snapshots.
 All runs used a fresh in-memory PostgreSQL instance and a temporary source
 snapshot; no production database was written.
 
-- `001 + 002` created 53 tables.
+- `001 + 002` created 54 tables, including `learning.message_vote`.
 - Catalog seed rehearsal: 722 works, 151 agents, 722 expressions, 722
   publications, 722 rights statements, 5,040 assets, 5,040 units, 722
-  contributions, 620 publication events, 1,444 slug aliases.
+  contributions, 620 publication events, 1,444 slug aliases, 18 subjects, 763
+  work-subject links, 2 collections, 60 collection items, 10 lenses, 720
+  work-lens links and 54 Project Gutenberg identifiers.
 - Domain rehearsal migrated:
-  - 153 accounts, 65,924 reading events
+  - 153 accounts, 66,587 reading events
   - 43 clubs, 125 current memberships, 219 membership-history rows
   - 742 annotations/selectors, 34 checkpoint responses
   - 155 definitions, 72 definition votes
-  - 12 annotation votes, 4 annotation-vote reviews
-  - 331 leaf states, 111 leaf requirements
+  - 12 annotation votes, 2 message votes, 4 annotation-vote reviews
+  - 331 leaf states, 151 leaf requirements
   - 16 game-content rows, 4 intertext links
   - 383 notifications, 163 attention events
-  - 16 assignments, 2 claims, 2 verdicts
+  - 17 assignments, 2 claims, 2 verdicts
   - 80 conversations, 176 participants, 90 messages
-  - 74 assessment judgments (message-safety audits)
+  - 131 assessment judgments (message-safety and AI/review evidence)
 
 The rehearsal caught and fixed a self-referencing FK ordering issue: annotation
 thread/parent links are inserted unlinked and attached afterward.
@@ -124,8 +129,15 @@ thread/parent links are inserted unlinked and attached afterward.
   value; `consent_by` stays available for Account references.
 - **Reading events** map `beat`/`note` events to
   `reading.reading_event`; other event kinds stay outside this entity.
+- **AI/review events** (`qwen-review`, `note-review`, `checkpoint-draft`,
+  `flag_raised`) map to `assessment.judgment` when their subject exists;
+  operational events remain infrastructure audit.
 - **Duplicate reading rows** resolve to the latest `last_beat` (and greatest
   seconds on a tie).
+- **Board-note votes** map to the new `learning.message_vote` support table.
+- **Leaf requirements** resolve via publication-scoped title matching or group
+  word totals; the four malformed `midsummer::::Act II` rows remain reported.
+- **Assignment spans**: `midsummer Act I` resolves to the Act I scene range.
 - The `ap-prufrock-and-other-observations` legacy book slug maps to the current
   `prufrock-and-other-observations` publication.
 
@@ -133,32 +145,38 @@ thread/parent links are inserted unlinked and attached afterward.
 
 The program reports rather than invents these rows:
 
-- **61 leaf requirements** use ambiguous or stale title-only unit references;
-  **22** duplicate target `(unit, leaf)` keys.
-- **Two annotation votes** target board notes, which become Learning messages;
-  there is no target vote-on-message entity.
-- **One assignment** uses `midsummer Act I`, which does not resolve to a unit.
-- Non-reading **events** (login, review, Qwen, infrastructure) are not part of
-  `reading.reading_event` and await separate mapping.
+- **Four leaf requirements** use the malformed `midsummer::::Act II` reference;
+  **39** duplicate target `(unit, leaf)` keys are collapsed under the
+  `LeafRequirement` primary key.
+- **Twelve duplicate reading rows** are collapsed to the latest leaf state.
+- Non-reading infrastructure **events** (login, operator view, chat/housekeeping
+  and similar) remain in the source audit; AI/review event proposals now map to
+  `assessment.judgment` when their subject migrated.
+- Leaf-requirement groups are resolved by publication-scoped title matching or
+  by comparing the group's total words with unit word counts; ambiguous groups
+  are not guessed.
+- The one `midsummer Act I` assignment now maps to the Act I scene span (two
+  target units).
+- Board-note votes now map to `learning.message_vote`.
 
 ## What still needs decisions before cutover
 
-- how to repair/retain title-only leaf requirements and unresolved assignment units
-- how the remaining event kinds split between assessment and infrastructure
+- how to handle the four malformed `midsummer::::Act II` leaf requirements
+- how to preserve or discard the duplicate leaf/reading rows beyond the
+  current collapse policy
 - whether derived `club_scores` / `standing` are materialized or views
-- whether board-note votes need a target vote-on-message entity
 - word-offset vs character-offset selector mode
 - whether assessment policies live in exports or a database registry
 
-Catalog metadata not yet seeded: `subject`, `collection`, `lens`, `identifier`
-and their join tables.
+Catalog metadata is seeded from local catalogue metadata: 18 subjects, 2
+collections, 10 lenses, 54 Project Gutenberg identifiers and their join rows.
 
 See `DECISIONS.md` for the default decision proposal covering these open items.
 
 ## Validation done
 
 - `001_target_schema.sql` loaded into fresh in-memory PostgreSQL: all 39 tables.
-- `001 + 002` loaded: all 53 tables.
+- `001 + 002` loaded: all 54 tables.
 - `migration-map.json` parsed and checked against the current 41 `door` table
   names; all tables are listed, with no extras.
 - `003_seed_catalog.mjs` dry-run and in-memory rehearsal matched.
