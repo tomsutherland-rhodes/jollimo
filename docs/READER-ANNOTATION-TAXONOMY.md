@@ -1,8 +1,8 @@
 # Reader annotation taxonomy
 
-**Status:** implemented in code and the migration is prepared, **not applied to
-production**. This is reader annotation only; there is no marking, rubric,
-grade, or final-state model in Jollimo.
+**Status:** implemented and applied to production on 2026-12-17. Feature commit
+`879b4a70ba` is live. This is reader annotation only; there is no marking,
+rubric, grade, or final-state model in Jollimo.
 
 ## Vocabulary
 

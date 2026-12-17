@@ -311,6 +311,8 @@
       "literature": 21,
       "argument": 5
     },
-    "applied_to_production": false
+    "applied_to_production": true,
+    "applied_at": "2026-12-17",
+    "deployed_commit": "879b4a70ba5a53100b2dc398354062632d365aaf"
   }
 }
