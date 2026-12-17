@@ -443,6 +443,7 @@ export function buildDomainPlan(snapshot) {
       body: note.body,
       visibility: note.shared ? "club" : "private",
       tag: note.tag || "observation",
+      subtype: note.subtype ?? null,
       thread_id: null,
       parent_id: null,
       held_at: note.held_at ?? null,

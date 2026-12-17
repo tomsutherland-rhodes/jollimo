@@ -391,6 +391,8 @@ Annotation
   publication_id     ulid FK Publication
   unit_id            ulid FK Unit
   body               text
+  tag                text
+  subtype            text?         -- e.g. literature/theme, argument/thesis
   visibility         private | club | public
   thread_id          ulid?
   created_at         timestamptz
@@ -413,6 +415,10 @@ Use W3C Web Annotation semantics:
 - `TextHash` to detect edition mismatch
 
 Word offsets alone are not enough. If the publication changes, keep the annotation and show “this passage moved” rather than losing it.
+
+Reader annotation taxonomy (phase 6 first pass): `tag` may name an annotation
+family (`literature` or `argument`), with an optional `subtype` scoped to that
+family. Existing Jollimo lens tags remain valid legacy tags with no subtype.
 
 ### 5.4 IntertextLink
 

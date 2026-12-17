@@ -153,7 +153,7 @@
     "notes": {
       "target": "reading.annotation + reading.selector; reading.checkpoint_response; learning.conversation + learning.message",
       "status": "partial",
-      "notes": "The current 789 notes account for 742 annotations, 34 checkpoint responses and 13 Learning messages. Checkpoint prompt text is still a placeholder derived from the legacy tag."
+      "notes": "The current notes account for 742 annotations, 34 checkpoint responses and 13 Learning messages. Annotation now carries optional literature/argument subtype; checkpoint prompt text is still a placeholder derived from the legacy tag."
     },
     "notifications": {
       "target": "reading.notification",
@@ -298,5 +298,19 @@
       "choice": "Keep latest last_beat/greatest seconds per account/unit/leaf.",
       "implemented": true
     }
-  ]
+  ],
+  "reader_annotation_taxonomy": {
+    "doc": "docs/READER-ANNOTATION-TAXONOMY.md",
+    "module": "lib/annotation-taxonomy.mjs",
+    "source_migration": "scripts/migrations/2026-12-17-reader-annotation-subtypes.sql",
+    "families": [
+      "literature",
+      "argument"
+    ],
+    "subtype_counts": {
+      "literature": 21,
+      "argument": 5
+    },
+    "applied_to_production": false
+  }
 }

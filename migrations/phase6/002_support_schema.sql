@@ -140,6 +140,7 @@ ALTER TABLE reading.account
 
 ALTER TABLE reading.annotation
   ADD COLUMN tag text NOT NULL DEFAULT 'observation',
+  ADD COLUMN subtype text,
   ADD COLUMN parent_id catalog.ulid REFERENCES reading.annotation(id),
   ADD COLUMN held_at timestamptz,
   ADD COLUMN held_reason text;

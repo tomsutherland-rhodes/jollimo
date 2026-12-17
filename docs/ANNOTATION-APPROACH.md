@@ -87,9 +87,10 @@ with Hulu's marking component.
    (duplicate anchor vs intentional edit).
 4. **Optional subtype vocabulary.** Hulu separates tag family from subtype and
    scopes both to a subject. Jollimo has a rich controlled tag list in
-   `lib/tags.mjs` but the target `Annotation` has only `tag`. If Jollimo wants
-   grammar/literary subtypes later, add an optional subtype field and keep one
-   shared registry across server, client and exports.
+   `lib/tags.mjs` but the target `Annotation` originally had only `tag`. The
+   first reader pass now adds optional `subtype` with the Hulu `literature` and
+   `argument` vocabularies; the legacy lenses remain valid and the registry is
+   shared by server, client and exports.
 5. **Quote hash.** Hulu stores both `quote_sha256` and an answer hash. Jollimo's
    target stores the quote and unit text hash; adding a quote hash is cheap and
    makes stale/anchor verification stronger.
@@ -131,7 +132,8 @@ correctness checklist:
 2. Add explicit stale detection and a re-anchor/delete path when unit text hashes
    change.
 3. Decide and enforce overlap/duplicate policy at the database boundary.
-4. Consider `quote_sha256` and an optional `subtype` on the target annotation.
+4. Use the new optional `subtype` registry (literature + argument) and consider
+   `quote_sha256`.
 5. Keep AI decisions in the judgment ledger; keep human and reader-authored
    annotation state separate from automated review.
 

@@ -4,6 +4,7 @@ import Breadcrumbs from "../../../components/Breadcrumbs.astro";
 import { books, notesFor, people } from "../../../lib/content";
 import { bookHref, groupForBook } from "../../../lib/shelf";
 import { definitions } from "../../../data/definitions";
+import { ANNOTATION_FAMILIES, annotationLabel, annotationTaxonomyClientPayload } from "../../../../../lib/annotation-taxonomy.mjs";
 const appRoot = import.meta.env.PUBLIC_APP_ROOT === "true";
 
 export function getStaticPaths() {
@@ -178,11 +179,12 @@ const plainHtml = ({ start, tokens }) => tokens.map((word, k) => noted.has(start
                 data-author={role(note) === "teacher" ? "teacher" : author(note)}
                 data-role={role(note)}
                 data-tag={note.tag}
+                data-subtype={note.subtype || ""}
                 aria-label={`Open thread: ${note.body}`}
               >
                 {note.quote ? <p class="note-quote">“{note.quote}”</p> : ""}
                 <p class="note-body">{note.body}</p>
-                <p class="note-meta">{role(note) === "teacher" ? "teacher" : author(note)} · {note.tag}{countReplies(note.id) ? ` · ${countReplies(note.id)} ${countReplies(note.id) === 1 ? "reply" : "replies"}` : ""}<span class="note-thread-hint">Open thread ↗</span></p>
+                <p class="note-meta">{role(note) === "teacher" ? "teacher" : author(note)} · {annotationLabel(note.tag, note.subtype)}{countReplies(note.id) ? ` · ${countReplies(note.id)} ${countReplies(note.id) === 1 ? "reply" : "replies"}` : ""}<span class="note-thread-hint">Open thread ↗</span></p>
               </article>
             ))}
           </details>
@@ -190,10 +192,19 @@ const plainHtml = ({ start, tokens }) => tokens.map((word, k) => noted.has(start
         <form class="local-compose" id="local-note-form" data-book={book.slug} data-chapter={unit.index}>
           <p class="eyebrow">literary commentary</p>
           <p class="composer-anchor" data-anchor>Click a word to anchor the annotation.</p>
-          <label class="sr-only" for="local-lens">Lens for this commentary</label>
+          <label class="sr-only" for="local-lens">Annotation family</label>
           <select id="local-lens" name="lens">
-            <option value="">Lens — optional</option>
-            {commentaryLenses.map((lens) => <option value={lens}>{lens}</option>)}
+            <option value="">Annotation — optional</option>
+            <optgroup label="Literary annotation">
+              {Object.entries(ANNOTATION_FAMILIES).map(([id, family]) => <option value={id}>{family.label}</option>)}
+            </optgroup>
+            <optgroup label="Jollimo lenses">
+              {commentaryLenses.map((lens) => <option value={lens}>{lens}</option>)}
+            </optgroup>
+          </select>
+          <label class="sr-only" for="local-subtype">Annotation subtype</label>
+          <select id="local-subtype" name="subtype" disabled>
+            <option value="">Subtype — optional</option>
           </select>
           <textarea name="body" rows="3" maxlength="240" placeholder="Write what you notice…" required></textarea>
           <div><button type="submit">Save annotation</button><span data-status></span></div>
@@ -330,10 +341,19 @@ const plainHtml = ({ start, tokens }) => tokens.map((word, k) => noted.has(start
       </div>
       <h2 id="composer-pop-title">Write what you notice.</h2>
       <p class="composer-pop-anchor" data-pop-anchor>Choose a word in the text.</p>
-      <label class="sr-only" for="pop-lens">Lens for this commentary</label>
+      <label class="sr-only" for="pop-lens">Annotation family</label>
       <select id="pop-lens" name="lens">
-        <option value="">Lens — optional</option>
-        {commentaryLenses.map((lens) => <option value={lens}>{lens}</option>)}
+        <option value="">Annotation — optional</option>
+        <optgroup label="Literary annotation">
+          {Object.entries(ANNOTATION_FAMILIES).map(([id, family]) => <option value={id}>{family.label}</option>)}
+        </optgroup>
+        <optgroup label="Jollimo lenses">
+          {commentaryLenses.map((lens) => <option value={lens}>{lens}</option>)}
+        </optgroup>
+      </select>
+      <label class="sr-only" for="pop-subtype">Annotation subtype</label>
+      <select id="pop-subtype" name="subtype" disabled>
+        <option value="">Subtype — optional</option>
       </select>
       <label class="sr-only" for="pop-body">Your note</label>
       <textarea id="pop-body" name="body" rows="4" maxlength="400" placeholder="Write what you notice…" required></textarea>
@@ -345,6 +365,7 @@ const plainHtml = ({ start, tokens }) => tokens.map((word, k) => noted.has(start
     </form>
   </dialog>
 
+  <script type="application/json" id="annotation-taxonomy" set:html={JSON.stringify(annotationTaxonomyClientPayload())}></script>
   <script src="/reader-app.js?v=window1" defer></script>
   <script src="/reader-support.js?v=window3" defer></script>
   <script src="/reader-live.js?v=window1" defer></script>

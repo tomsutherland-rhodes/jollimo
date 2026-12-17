@@ -785,6 +785,31 @@
     const popForm = document.getElementById("composer-pop-form");
     const popAnchor = pop?.querySelector("[data-pop-anchor]");
     const popStatus = pop?.querySelector("[data-pop-status]");
+    const annotationTaxonomy = (() => {
+      try {
+        const node = document.getElementById("annotation-taxonomy");
+        return node ? JSON.parse(node.textContent || "{}") : {};
+      } catch {
+        return {};
+      }
+    })();
+    const syncAnnotationSubtypes = (node) => {
+      if (!node) return;
+      const familySelect = node.querySelector('[name="lens"]');
+      const subtypeSelect = node.querySelector('[name="subtype"]');
+      if (!familySelect || !subtypeSelect) return;
+      const subtypes = annotationTaxonomy[familySelect.value]?.subtypes || [];
+      subtypeSelect.replaceChildren(new Option("Subtype — optional", ""));
+      for (const subtype of subtypes) subtypeSelect.append(new Option(subtype.label, subtype.id));
+      subtypeSelect.disabled = subtypes.length === 0;
+      if (!subtypes.length) subtypeSelect.value = "";
+    };
+    for (const node of [form, popForm]) {
+      if (!node) continue;
+      const familySelect = node.querySelector('[name="lens"]');
+      familySelect?.addEventListener("change", () => syncAnnotationSubtypes(node));
+      syncAnnotationSubtypes(node);
+    }
     // Annotations always go to the Club wall; there is no private option.
     if (pop) {
       pop.addEventListener("click", (event) => { if (event.target === pop) pop.close(); });
@@ -796,7 +821,8 @@
         const body = popForm.querySelector("textarea").value.trim();
         if (!body) return;
         const reading = document.querySelector(".reading-body");
-        const lens = popForm.querySelector("select").value;
+        const lens = popForm.querySelector('[name="lens"]').value;
+        const subtype = popForm.querySelector('[name="subtype"]')?.value || "";
         const button = popForm.querySelector('button[type="submit"]');
         button.disabled = true;
         popStatus.textContent = "saving…";
@@ -810,6 +836,7 @@
             quote: pop.dataset.quote || "",
             body,
             tag: lens || "observation",
+            subtype,
             shared: "yes",
             pasted: "0",
           });
@@ -1263,6 +1290,7 @@
         const status = form.querySelector("[data-status]");
         const body = form.querySelector("textarea").value.trim();
         const lens = form.querySelector('[name="lens"]').value;
+        const subtype = form.querySelector('[name="subtype"]')?.value || "";
         if (!body) return;
         status.textContent = "saving…";
         try {
@@ -1277,6 +1305,7 @@
               quote: form.dataset.quote || "",
               body,
               tag: lens || "observation",
+              subtype,
               shared: "yes",
               pasted: "0",
             });
@@ -1292,7 +1321,7 @@
             method: "POST",
             credentials: "include",
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ book: form.dataset.book, chapter: Number(form.dataset.chapter), body, from: 0, to: 2, tag: lens || "commentary" }),
+            body: JSON.stringify({ book: form.dataset.book, chapter: Number(form.dataset.chapter), body, from: 0, to: 2, tag: lens || "commentary", subtype }),
           });
           const data = await response.json();
           if (!response.ok) throw new Error(data.error || "local save failed");
@@ -1316,7 +1345,7 @@
           text.textContent = body;
           const meta = document.createElement("p");
           meta.className = "note-meta";
-          meta.textContent = `local tester · ${data.note?.tag || lens || "commentary"}`;
+          meta.textContent = `local tester · ${data.note?.tag || lens || "commentary"}${subtype ? ` · ${subtype}` : ""}`;
           card.append(text, meta);
           form.before(card);
           form.reset();

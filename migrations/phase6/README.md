@@ -21,6 +21,8 @@ a sidecar specification.
   support:
   - `reading`: definitions and votes, annotation votes/lifts/traces, structure
     marks, leaf requirements/state, game content and annotation-vote review
+  - `reading.annotation`: optional Hulu-style `subtype` for the literature and
+    argument annotation families
   - `learning`: circle texts, handouts, conversation participants, message
     context/kind/state, membership history
   - field extensions for accounts (including consent mode), annotations,
