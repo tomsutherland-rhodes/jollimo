@@ -1,6 +1,9 @@
 # Phase 6 — single-ontology target migration
 
-**Status:** draft, not applied. No production schema or data has been changed.
+**Status:** the target schema (`001` + `002`) is applied to production as 53
+empty tables across `catalog`, `reading`, `learning` and `assessment`. **No data
+backfill or read/write cutover has been applied**; `door` remains the live
+application schema. The data migration program is still a draft.
 
 This directory is the migration artifact for making
 [docs/ONTOLOGY-V2.md](../../docs/ONTOLOGY-V2.md) the live data model instead of
@@ -144,6 +147,7 @@ See `DECISIONS.md` for the default decision proposal covering these open items.
 - `005_migrate_domain.mjs` dry-run and in-memory rehearsal completed with zero
   SQL failures; target row counts matched the plan.
 
-This is not a production apply and does not prove a final lossless cutover.
-Applying it to the live database is a one-way door and requires an explicit
-go-ahead plus decisions on the remaining quarantined data.
+The target schema is now present in production with 53 empty tables. Data
+backfill and the read/write cutover remain unapplied and are one-way doors: they
+require a fresh snapshot, explicit go-ahead and decisions on the remaining
+quarantined data.

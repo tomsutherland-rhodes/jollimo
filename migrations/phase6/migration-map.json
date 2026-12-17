@@ -314,5 +314,17 @@
     "applied_to_production": true,
     "applied_at": "2026-12-17",
     "deployed_commit": "879b4a70ba5a53100b2dc398354062632d365aaf"
+  },
+  "target_schemas_applied": {
+    "applied_at": "2026-12-17",
+    "schemas": [
+      "catalog",
+      "reading",
+      "learning",
+      "assessment"
+    ],
+    "tables": 53,
+    "data_backfilled": false,
+    "cutover": false
   }
 }
