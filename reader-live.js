@@ -39,6 +39,22 @@
   `;
   panel.prepend(style);
 
+  const annotationTaxonomy = (() => {
+    try {
+      const node = document.getElementById("annotation-taxonomy");
+      return node ? JSON.parse(node.textContent || "{}") : {};
+    } catch {
+      return {};
+    }
+  })();
+  const annotationLabel = (note) => {
+    const tag = note.tag || "note";
+    const family = annotationTaxonomy[tag];
+    if (!family) return tag;
+    const subtype = note.subtype ? family.subtypes?.find((item) => item.id === note.subtype)?.label || note.subtype : "";
+    return family.label + (subtype ? " · " + subtype : "");
+  };
+
   const cardFor = (note, { mine = false } = {}) => {
     const card = document.createElement("article");
     card.className = "note-card live note-open" + (mine ? " mine" : "");
@@ -50,6 +66,7 @@
     card.dataset.author = mine ? "you" : (note.penName || "a reader");
     card.dataset.role = note.role || "pupil";
     card.dataset.tag = note.tag || "note";
+    card.dataset.subtype = note.subtype || "";
     card.dataset.source = mine ? "mine" : "club";
     card.tabIndex = 0;
     card.setAttribute("role", "button");
@@ -67,16 +84,16 @@
       const state = note.held
         ? (note.heldReason === "gloss" ? " · glossary (use ESL support)" : " · held for review")
         : note.shared ? " · shared" : " · review pending";
-      meta.textContent = "you · " + (note.tag || "annotation") + state;
+      meta.textContent = "you · " + annotationLabel(note) + state;
     } else if (note.accountId && note.role !== "teacher") {
       const author = document.createElement("a");
       author.className = "note-author-link";
       author.href = `/reader?id=${encodeURIComponent(note.accountId)}`;
       author.textContent = note.penName || "a reader";
       author.addEventListener("click", (event) => event.stopPropagation());
-      meta.append(author, document.createTextNode(" · " + (note.tag || "note") + (note.pin ? " · teacher prompt" : "")));
+      meta.append(author, document.createTextNode(" · " + annotationLabel(note) + (note.pin ? " · teacher prompt" : "")));
     } else {
-      meta.textContent = (note.penName || "a reader") + " · " + (note.tag || "note") + (note.pin ? " · teacher prompt" : "");
+      meta.textContent = (note.penName || "a reader") + " · " + annotationLabel(note) + (note.pin ? " · teacher prompt" : "");
     }
     attachWeekBadge(meta, note);
     if (note.quote) card.append(quote);
