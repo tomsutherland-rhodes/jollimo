@@ -133,7 +133,6 @@ function makeReport() {
     not_migrated: [
       "events: non-reading operational kinds remain infrastructure audit",
       "club_scores",
-      "standing",
       "infrastructure tables",
     ],
   };
@@ -189,6 +188,7 @@ export function buildDomainPlan(snapshot) {
   const lifts = src.lifts || [];
   const traces = src.traces || [];
   const structureMarks = src.structure_marks || [];
+  const standing = src.standing || [];
   const events = src.events || [];
 
   const accountIds = new Set(accounts.map((row) => row.id));
@@ -225,6 +225,7 @@ export function buildDomainPlan(snapshot) {
     annotation_lift: [],
     annotation_trace: [],
     structure_mark: [],
+    standing: [],
     leaf_requirement: [],
     leaf_state: [],
     game_content: [],
@@ -689,6 +690,24 @@ export function buildDomainPlan(snapshot) {
     });
   }
   report.bump("structure_mark", "rows", rows.structure_mark.length);
+
+  // Field-local standing is a decaying demonstration projection. Preserve the
+  // current rows as a target read model; club_scores remains recompute-on-read.
+  for (const row of standing) {
+    const unit = resolveUnitRef(row.field_key);
+    if (!unit || !accountIds.has(row.account_id)) {
+      report.skip("standing", "unit_or_account_not_resolved", row);
+      continue;
+    }
+    rows.standing.push({
+      account_id: row.account_id,
+      unit_id: unit.id,
+      field_key: row.field_key,
+      value: row.value,
+      updated_at: row.updated_at,
+    });
+  }
+  report.bump("standing", "rows", rows.standing.length);
 
   // ---- reading progress ---------------------------------------------------
   const leafStateByKey = new Map();
@@ -1413,6 +1432,7 @@ export async function seedDomain(client, plan) {
     ["reading", "annotation_lift"],
     ["reading", "annotation_trace"],
     ["reading", "structure_mark"],
+    ["reading", "standing"],
     ["reading", "leaf_requirement"],
     ["reading", "leaf_state"],
     ["reading", "game_content"],

@@ -39,7 +39,8 @@ Discourse shape:
 |---|---|---|
 | Four malformed `midsummer::::Act II` leaf requirements | Quarantine; do not guess a target unit | Applied (reported, not migrated) |
 | Duplicate leaf-requirement and reading rows | Keep the collapse policy unless a later requirement demands history | Applied |
-| `club_scores` / `standing` | Recompute/views, not source-of-truth tables | Decision made; target views still to implement with cutover |
+| `club_scores` | Recompute/views, not a source-of-truth table | Decision made; target view still to implement with cutover |
+| `standing` | Preserve the current decaying field projection as a target support table | Applied in `reading.standing` (3 rows) |
 | Selector offsets | Keep word offsets as a supported selector mode; add an explicit mode only for character offsets | Applied in target selectors |
 | Assessment policy versions | Export immutable policy versions with the judgment snapshot; no database policy registry for now | Decision made; export wiring still to implement |
 | Operational events | Leave in infrastructure audit; semantic AI/review events go to `assessment.judgment` | Applied for mapped event kinds |
@@ -50,7 +51,7 @@ Discourse shape:
   writes and route parity checks.
 - A final resync strategy (freeze snapshot or dual-write) so the target is not
   stale at the switch.
-- Target views/recompute path for `club_scores` and `standing`.
+- Target view/recompute path for `club_scores` (`standing` is preserved).
 - Production cutover rehearsal, explicit cutover approval and rollback plan.
 
 No live SQL reads or writes have been moved from `door` to the target.

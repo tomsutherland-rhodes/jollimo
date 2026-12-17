@@ -13,7 +13,7 @@
   ],
   "target_table_counts": {
     "catalog": 17,
-    "reading": 20,
+    "reading": 21,
     "learning": 15,
     "assessment": 2
   },
@@ -201,9 +201,9 @@
       "notes": "Operational config and secrets. Qwen model configuration must be captured as policy metadata in the assessment snapshot; keys never migrate into the ontology."
     },
     "standing": {
-      "target": null,
+      "target": "reading.standing",
       "status": "derived",
-      "notes": "Derived standing projection; recompute or expose a read model, not a base ontology table."
+      "notes": "3 decaying field-local standing rows preserved as a target support projection. club_scores remains recompute-on-read."
     },
     "steward_requests": {
       "target": null,
@@ -250,8 +250,8 @@
     "A decision on whether assessment policies live in the database or only in exported policy snapshots."
   ],
   "open_decisions": [
-    "How should the four malformed midsummer::::Act II leaf requirement rows be handled?",
-    "Implement target views/recompute for club_scores and standing.",
+    "Permanently drop or separately archive the four malformed midsummer::::Act II leaf requirement rows?",
+    "Implement target view/recompute for club_scores.",
     "Implement immutable assessment policy export wiring.",
     "Choose the app cutover sequence and final freeze-or-dual-write resync strategy."
   ],
@@ -340,14 +340,14 @@
       "learning",
       "assessment"
     ],
-    "tables": 54,
+    "tables": 55,
     "data_backfilled": true,
     "backfilled_at": "2026-12-17",
     "cutover": false
   },
   "production_backfill": {
-    "snapshot": "jollimo-phase6-domain-20261217-191334.json",
-    "snapshot_taken_at": "2026-12-17T19:13:34+08:00",
+    "snapshot": "jollimo-phase6-domain-20261217-191932.json",
+    "snapshot_taken_at": "2026-12-17T19:19:32+08:00",
     "catalog": {
       "works": 722,
       "agents": 151,
@@ -369,11 +369,11 @@
     },
     "domain": {
       "accounts": 153,
-      "readingEvents": 79401,
+      "readingEvents": 79416,
       "clubs": 43,
       "memberships": 125,
       "membershipHistory": 221,
-      "annotations": 854,
+      "annotations": 858,
       "checkpoints": 34,
       "definitions": 187,
       "definitionVotes": 72,
@@ -392,7 +392,8 @@
       "conversations": 80,
       "participants": 176,
       "messages": 90,
-      "judgments": 245
+      "judgments": 249,
+      "standing": 3
     },
     "data_backfilled": true,
     "cutover": false
@@ -413,18 +414,20 @@
       "assessment"
     ],
     "anon_authenticated_access": false,
-    "verified_rest": true
+    "verified_rest": true,
+    "table_grants": 220
   },
   "shadow_rehearsal": {
     "database": "jollimo_phase6_shadow",
     "server": "same PostgreSQL server",
-    "snapshot": "jollimo-phase6-domain-20261217-191334.json",
-    "tables": 54,
+    "snapshot": "jollimo-phase6-domain-20261217-191932.json",
+    "tables": 55,
     "works": 722,
-    "annotations": 854,
+    "annotations": 858,
     "message_votes": 2,
-    "judgments": 245,
+    "judgments": 249,
     "postgrest_exposed": false,
-    "kept": true
+    "kept": true,
+    "standing": 3
   }
 }

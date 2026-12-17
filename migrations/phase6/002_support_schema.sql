@@ -118,6 +118,16 @@ CREATE TABLE reading.leaf_state (
   PRIMARY KEY (account_id, unit_id, leaf)
 );
 
+CREATE TABLE reading.standing (
+  account_id            uuid NOT NULL REFERENCES reading.account(id),
+  unit_id               catalog.ulid NOT NULL REFERENCES catalog.unit(id),
+  field_key             text NOT NULL,
+  value                 numeric NOT NULL DEFAULT 0,
+  updated_at            timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (account_id, unit_id),
+  UNIQUE (account_id, field_key)
+);
+
 CREATE TABLE reading.game_content (
   id                    text PRIMARY KEY,
   kind                  text NOT NULL,

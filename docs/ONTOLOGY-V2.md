@@ -572,7 +572,9 @@ GameContent
 `AnnotationVoteReview` is a human decision about a vote. A Qwen vote-review
 proposal lives in `assessment.judgment` with subject type `annotation_vote`.
 `LeafState` is a projection from `ReadingEvent` and `LeafRequirement`; it is
-not an independent source of truth.
+not an independent source of truth. `Standing` is a decaying field-local
+projection kept as a support read model; it is not a source-of-truth ontology
+table.
 
 ## 6. Learning context
 

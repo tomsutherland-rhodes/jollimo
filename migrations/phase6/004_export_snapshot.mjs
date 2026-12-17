@@ -33,6 +33,7 @@ const tables = {
   verdicts: "*",
   notes: "*",
   reading: "*",
+  standing: "*",
   flags: "*",
   reviews: "*",
   notifications: "*",
