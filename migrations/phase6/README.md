@@ -52,6 +52,10 @@ a sidecar specification.
   unresolved rows; `--apply` requires a shadow database with 001 + 002 and the
   catalog already seeded.
 
+- `006_expose_target.sql` — grants the server-side `service_role` access to the
+  target schemas and adds them to PostgREST's exposed schema list. Contains a
+  cluster-wide `ALTER ROLE`; never run it against the isolated shadow database.
+
 - `_legacy.mjs` — the withdrawn Araby identity shared by the catalog seed and
   domain resolver.
 
@@ -70,14 +74,14 @@ a sidecar specification.
   publication events, 1,444 slug aliases, 18 subjects, 763 work-subject links,
   2 collections, 60 collection items, 10 lenses, 720 work-lens links and 54
   Project Gutenberg identifiers.
-- Domain backfill from snapshot `jollimo-phase6-domain-20261217-102621.json`:
-  153 accounts, 66,587 reading events, 43 clubs, 125 current memberships, 219
-  membership-history rows, 742 annotations, 34 checkpoint responses, 155
+- Domain backfill from snapshot `jollimo-phase6-domain-20261217-191334.json`:
+  153 accounts, 79,401 reading events, 43 clubs, 125 current memberships, 221
+  membership-history rows, 854 annotations, 34 checkpoint responses, 187
   definitions, 72 definition votes, 12 annotation votes, 2 message votes, 4
-  annotation-vote reviews, 331 leaf states, 151 leaf requirements, 16
-  game-content rows, 4 intertext links, 383 notifications, 163 attention
+  annotation-vote reviews, 378 leaf states, 159 leaf requirements, 16
+  game-content rows, 7 intertext links, 383 notifications, 213 attention
   events, 17 assignments, 2 claims, 2 verdicts, 80 conversations, 176
-  participants, 90 messages and 131 judgment rows.
+  participants, 90 messages and 245 judgment rows.
 - `door` remains the live application schema; target reads/writes are not cut
   over.
 - Remaining quarantined rows are the ones listed below; the unresolved
@@ -88,10 +92,29 @@ operator workflows remain infrastructure and are not redefined by this
 ontology migration. `settings` contains secrets and must not be migrated into
 semantic tables or assessment snapshots.
 
+## Target access
+
+- `service_role` has `USAGE` on all four target schemas and table grants on
+  every target table; `anon` and `authenticated` do not.
+- PostgREST's exposed schema list is `public, graphql_public, door, catalog,
+  reading, learning, assessment`.
+- A service-key REST probe returned 200 for `catalog.work`,
+  `reading.annotation`, `learning.message_vote` and `assessment.judgment`.
+
+## Shadow database
+
+- A real PostgreSQL database `jollimo_phase6_shadow` was created on the same
+  server and populated from the 19:13 snapshot through the same 001 + 002 +
+  catalog + domain program.
+- Shadow counts: 17/20/15/2 tables, 722 works, 854 annotations, 2 message votes
+  and 245 judgments.
+- The shadow has no PostgREST exposure and no `006` role change. It is kept for
+  further rehearsal; drop it when no longer useful.
+
 ## Rehearsal evidence
 
-All runs used a fresh in-memory PostgreSQL instance and a temporary source
-snapshot; no production database was written.
+Earlier runs used an in-memory PostgreSQL instance; the 19:13 run used the real
+`jollimo_phase6_shadow` database. Production reads/writes remain on `door`.
 
 - `001 + 002` created 54 tables, including `learning.message_vote`.
 - Catalog seed rehearsal: 722 works, 151 agents, 722 expressions, 722
@@ -100,17 +123,17 @@ snapshot; no production database was written.
   work-subject links, 2 collections, 60 collection items, 10 lenses, 720
   work-lens links and 54 Project Gutenberg identifiers.
 - Domain rehearsal migrated:
-  - 153 accounts, 66,587 reading events
-  - 43 clubs, 125 current memberships, 219 membership-history rows
-  - 742 annotations/selectors, 34 checkpoint responses
-  - 155 definitions, 72 definition votes
+  - 153 accounts, 79,401 reading events
+  - 43 clubs, 125 current memberships, 221 membership-history rows
+  - 854 annotations/selectors, 34 checkpoint responses
+  - 187 definitions, 72 definition votes
   - 12 annotation votes, 2 message votes, 4 annotation-vote reviews
-  - 331 leaf states, 151 leaf requirements
-  - 16 game-content rows, 4 intertext links
-  - 383 notifications, 163 attention events
+  - 378 leaf states, 159 leaf requirements
+  - 16 game-content rows, 7 intertext links
+  - 383 notifications, 213 attention events
   - 17 assignments, 2 claims, 2 verdicts
   - 80 conversations, 176 participants, 90 messages
-  - 131 assessment judgments (message-safety and AI/review evidence)
+  - 245 assessment judgments (message-safety and AI/review evidence)
 
 The rehearsal caught and fixed a self-referencing FK ordering issue: annotation
 thread/parent links are inserted unlinked and attached afterward.

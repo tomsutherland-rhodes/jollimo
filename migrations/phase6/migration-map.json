@@ -1,7 +1,7 @@
 {
   "phase": 6,
   "name": "jollimo single-ontology migration map",
-  "status": "target-applied-data-backfilled-cutover-pending",
+  "status": "target-applied-resynced-accessible-cutover-pending",
   "generated_at": "2026-12-16T21:00:00+08:00",
   "source_schema": "door",
   "target_ddl": "001_target_schema.sql",
@@ -251,11 +251,9 @@
   ],
   "open_decisions": [
     "How should the four malformed midsummer::::Act II leaf requirement rows be handled?",
-    "How should duplicate leaf-requirement keys and duplicate reading rows be preserved vs collapsed?",
-    "Do derived club_scores and standing remain materialized read models, views, or recompute-on-read?",
-    "Should Selector offsets be converted from word offsets to character offsets, or keep word offsets as a supported mode?",
-    "Do assessment policies live only in versioned exports, or also in a database policy registry?",
-    "How should remaining operational event kinds map between assessment.judgment and infrastructure audit?"
+    "Implement target views/recompute for club_scores and standing.",
+    "Implement immutable assessment policy export wiring.",
+    "Choose the app cutover sequence and final freeze-or-dual-write resync strategy."
   ],
   "support_ddl": "002_support_schema.sql",
   "domain_migration_program": "005_migrate_domain.mjs",
@@ -348,8 +346,8 @@
     "cutover": false
   },
   "production_backfill": {
-    "snapshot": "jollimo-phase6-domain-20261217-102621.json",
-    "snapshot_taken_at": "2026-12-17T10:26:21+08:00",
+    "snapshot": "jollimo-phase6-domain-20261217-191334.json",
+    "snapshot_taken_at": "2026-12-17T19:13:34+08:00",
     "catalog": {
       "works": 722,
       "agents": 151,
@@ -371,32 +369,62 @@
     },
     "domain": {
       "accounts": 153,
-      "readingEvents": 66587,
+      "readingEvents": 79401,
       "clubs": 43,
       "memberships": 125,
-      "membershipHistory": 219,
-      "annotations": 742,
+      "membershipHistory": 221,
+      "annotations": 854,
       "checkpoints": 34,
-      "definitions": 155,
+      "definitions": 187,
       "definitionVotes": 72,
       "annotationVotes": 12,
       "messageVotes": 2,
       "annotationVoteReviews": 4,
-      "leafStates": 331,
-      "leafRequirements": 151,
+      "leafStates": 378,
+      "leafRequirements": 159,
       "gameContent": 16,
-      "intertextLinks": 4,
+      "intertextLinks": 7,
       "notifications": 383,
-      "attentionEvents": 163,
+      "attentionEvents": 213,
       "assignments": 17,
       "claims": 2,
       "verdicts": 2,
       "conversations": 80,
       "participants": 176,
       "messages": 90,
-      "judgments": 131
+      "judgments": 245
     },
     "data_backfilled": true,
     "cutover": false
+  },
+  "target_access": {
+    "service_role": {
+      "schema_usage": true,
+      "table_grants": 216,
+      "insert_update_delete": true
+    },
+    "postgrest_exposed_schemas": [
+      "public",
+      "graphql_public",
+      "door",
+      "catalog",
+      "reading",
+      "learning",
+      "assessment"
+    ],
+    "anon_authenticated_access": false,
+    "verified_rest": true
+  },
+  "shadow_rehearsal": {
+    "database": "jollimo_phase6_shadow",
+    "server": "same PostgreSQL server",
+    "snapshot": "jollimo-phase6-domain-20261217-191334.json",
+    "tables": 54,
+    "works": 722,
+    "annotations": 854,
+    "message_votes": 2,
+    "judgments": 245,
+    "postgrest_exposed": false,
+    "kept": true
   }
 }
