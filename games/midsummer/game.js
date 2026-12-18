@@ -339,6 +339,8 @@
     state = initialState(seed);
     runStartedAt = Date.now();
     submitted = false;
+    const back = document.getElementById("back-home");
+    if (back) back.hidden = true;
     if (startSceneId) {
       const index = allStages.findIndex((stage) => scenes[stage.sceneIndex]?.id === startSceneId);
       if (index >= 0) state.stageIndex = index;
@@ -364,6 +366,10 @@
       .then((response) => {
         if (response.ok && window.parent !== window) {
           window.parent.postMessage({ type: "jollimo-game-complete", game: content.id }, "*");
+        }
+        if (response.ok) {
+          const back = document.getElementById("back-home");
+          if (back) back.hidden = false;
         }
       })
       .catch(() => {});
