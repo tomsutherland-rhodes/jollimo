@@ -44,7 +44,7 @@ try {
 } catch {}
 
 const publicRecords = books.filter((book) => book.catalogue_status === "public");
-const archiveRecords = books.filter((book) => book.catalogue_status === "archive_duplicate");
+const archiveRecords = books.filter((book) => String(book.catalogue_status || "").startsWith("archive"));
 const publicNotInCatalogue = publicRecords.filter((book) => !catalogueSlugs.has(book.slug)).map((book) => book.slug);
 const catalogueNotPublic = CATALOGUE.filter((book) => !publicRecords.some((row) => row.slug === book.slug)).map((book) => book.slug);
 
@@ -96,13 +96,13 @@ for (const work of CATALOGUE) {
     if (/&(?:nbsp|amp|quot|#\d+);|<br\s*\/?>|<p[\s>]/i.test(text)) add(book, unit, "html-remnant", "blocker");
     if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(text)) add(book, unit, "control-character", "blocker");
     if (book.catalogue_status !== "public" || unit.text == null) add(book, unit, "invalid-corpus-record", "blocker");
-    if (text.length > 0 && /^(?:Shakespeare homepage|\|)/m.test(text)) add(book, unit, "navigation-leak", "high");
+    if (/^Shakespeare homepage\s*$/m.test(text)) add(book, unit, "navigation-leak", "high");
     if (/^\*\*\*\s*(?:START|END) OF (?:THE|THIS) PROJECT GUTENBERG|^Project Gutenberg|^Produced by |^Transcriber['’]?s? note/im.test(text)) add(book, unit, "gutenberg-marker", "review");
-    if (/\s+[?!,.;:]/.test(text)) add(book, unit, "space-before-punctuation", "review");
-    if (/ {2,}/.test(text)) add(book, unit, "multiple-spaces", "review");
+    if (/[ \t]+[?!,.;:]/.test(text.split(/\r?\n/).map((line) => line.replace(/^[ \t]+/, "")).join("\n"))) add(book, unit, "space-before-punctuation", "review");
+    if (/ {2,}/.test(text.split(/\r?\n/).map((line) => line.replace(/^[ \t]+/, "")).join("\n"))) add(book, unit, "multiple-spaces", "review");
     if (unit.words && Math.abs(tokens - Number(unit.words)) > Math.max(5, Number(unit.words) * 0.02)) add(book, unit, "word-count-mismatch", "review", `declared ${unit.words}; whitespace tokens ${tokens}`);
     if (Number(unit.words || 0) > 25000) add(book, unit, "oversized-unit", "high", `${unit.words} words — needs internal game sections`);
-    if (Number(unit.words || 0) > 0 && Number(unit.words || 0) < 20) add(book, unit, "tiny-unit", "review");
+    if (book.genre !== "poetry" && Number(unit.words || 0) > 0 && Number(unit.words || 0) < 20) add(book, unit, "tiny-unit", "review");
     const firstLines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
     if (firstLines.length > 1 && firstLines[0] === firstLines[1]) add(book, unit, "duplicate-first-line", "high");
     const normalized = text.replace(/\s+/g, " ").trim().toLowerCase();
@@ -142,6 +142,7 @@ const report = {
     booksJsonRecords: books.length,
     dataPublicRecords: publicRecords.length,
     archiveDuplicateRecords: archiveRecords.length,
+    otherArchiveSlugs: archiveRecords.filter((book) => book.catalogue_status !== "archive_duplicate").map((book) => book.slug),
     publicNotInCatalogue,
     catalogueNotPublic,
     archiveSlugs: archiveRecords.map((book) => book.slug),

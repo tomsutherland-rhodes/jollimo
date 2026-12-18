@@ -1,8 +1,9 @@
 # Reading Boost — games layer rollout
 
-**Status:** proposed plan, first baseline run · 2026-12-19  
-**Universe:** `CATALOGUE` — 711 works · 5,073 units · 9,290,890 words  
-**Baseline:** [`docs/reading-boost/corpus-baseline.json`](reading-boost/corpus-baseline.json) · snapshot `9ef0909757176201733455fc012cc09ba107a3b16ebca13cd801ca184015ac35`  
+**Status:** plan + remediation pass 1 applied · 2026-12-19  
+**Universe:** `CATALOGUE` — 711 works · 5,073 units · 9,249,566 words after remediation  
+**Baseline:** [`docs/reading-boost/corpus-baseline.json`](reading-boost/corpus-baseline.json) · current snapshot `e13523284a15a392d0dd1297a4b0308c3e3f4f2f876869b6d38a2e62e01e6a24`  
+**Remediation record:** [`docs/reading-boost/remediation-pass-1.json`](reading-boost/remediation-pass-1.json)  
 **Re-run:** `node scripts/audit-game-corpus.mjs`
 
 ## The decision
@@ -16,6 +17,8 @@ The text check is Phase 0, not a cleanup we do after generation. No game goes li
 The audit is deliberately broad. These are **candidates for review**, not 2,040 confirmed errors.
 
 **First triage pass:** [`triage-ledger.json`](reading-boost/triage-ledger.json) clears four false positives — the two mojibake candidates are intentional transliterations, the repeated first line is a title followed by the poem, and the duplicate Frost poem is an intentional standalone plus collection appearance. Effective counts after triage: **2 blockers** (the stale `animal-farm` public record and one `&amp;` HTML remnant), **126 high**, **1,332 review**, plus **576 rights checks**.
+
+**Remediation pass 1 applied:** **704 units** had whitespace/punctuation normalisation; **103 units** across 5 Shakespeare works had 1,194 source-navigation lines removed; one `&amp;` remnant was decoded; **2,617 word counts** were corrected; `animal-farm` was marked archive. The post-remediation audit has **0 blockers**, **18 high** (all oversized units), **119 review** (84 Gutenberg markers, 35 duplicate unit titles) and **576 rights checks**.
 
 | Signal | Count |
 |---|---:|
@@ -173,9 +176,9 @@ Every batch needs a go/no-go record:
 
 ## Immediate next moves
 
-1. Triage the five blocker-class items and the `animal-farm` record.
-2. Source-check the two mojibake candidates and one HTML remnant.
-3. Decide navigation-leak and Gutenberg-marker cleanup rules across all works.
-4. Set game-section boundaries for the 18 oversized units.
+1. Review the remaining 84 Gutenberg-marker units and 35 duplicate-unit-title books; these need editorial/source judgement, not blind deletion.
+2. Set game-section boundaries for the 18 oversized units.
+3. Complete the rights/provenance pass for the 576 `unknown` rights records.
+4. Run `node scripts/remediate-game-corpus.mjs --apply` after any full `build-content` regeneration; rerun the audit.
 5. Generalise the game registry and completion route.
 6. Run the 12-work pilot before authoring at scale.

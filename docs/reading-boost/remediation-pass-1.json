@@ -1,0 +1,21 @@
+{
+  "applied": true,
+  "beforeSha256": "9ef0909757176201733455fc012cc09ba107a3b16ebca13cd801ca184015ac35",
+  "unitsNormalized": 704,
+  "navigationUnitsCleaned": 103,
+  "navigationLinesRemoved": 1194,
+  "navigationCharactersRemoved": 22258,
+  "entityUnitsFixed": 1,
+  "wordCountsChanged": 2617,
+  "wordsBefore": 9290890,
+  "wordsAfter": 9249566,
+  "archiveRecords": [
+    "animal-farm"
+  ],
+  "afterSha256": "e13523284a15a392d0dd1297a4b0308c3e3f4f2f876869b6d38a2e62e01e6a24",
+  "totalWordsAfter": 9249566,
+  "deltaWords": -41324,
+  "unitsTouched": 704,
+  "canonicalBooks": 711,
+  "reportPath": "docs\\reading-boost\\remediation-pass-1.json"
+}
