@@ -4,16 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <title>Poem Lab</title>
+  <meta name="theme-color" content="#0b090e">
+  <title>Reading Boost — A Midsummer Night's Dream</title>
   <link rel="stylesheet" href="./shell.css">
 </head>
 <body>
   <div class="ambient" aria-hidden="true"></div>
   <main class="lab" id="app">
+    <header class="topbar">
+      <a class="brand" href="/home" aria-label="Jollimo reading room">
+        <span class="brand-mark" aria-hidden="true">J</span>
+        <span class="brand-word">jollimo<span class="brand-dot">.</span></span>
+      </a>
+      <span class="topbar-label">Reading Boost</span>
+      <nav class="topbar-nav" aria-label="Jollimo">
+        <a href="/home">Reading room</a>
+        <a href="/shelf">Library</a>
+      </nav>
+    </header>
     <header class="masthead">
       <div>
-        <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>Poem Lab · close reading</p>
-        <h1 id="poem-title">Loading poem…</h1>
+        <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>Reading Boost · close reading</p>
+        <h1 id="poem-title">Loading the play…</h1>
         <p id="poem-author" class="byline"></p>
       </div>
       <span id="shell-badge" class="badge" hidden>shell sample</span>
@@ -49,7 +61,7 @@
           <p class="voice-note">Spoken verse lines across all nine scenes.</p>
           <div id="voice-bars" class="voice-bars"></div>
         </section>
-        <p class="fineprint">No grades. No marks. Annotations only.</p>
+        <p class="fineprint">Jollimo Reading Boost · No grades. No marks. Annotations only.</p>
       </aside>
     </section>
 

@@ -164,7 +164,7 @@
     const legal = legalActions();
     const legalIds = new Set(legal.map((action) => action.id));
 
-    document.title = [content.title, scene?.label].filter(Boolean).join(" — ");
+    document.title = ["Reading Boost", content.title, scene?.label].filter(Boolean).join(" — ");
     $("poem-title").textContent = content.title;
     $("poem-author").textContent = [content.author, scene?.label].filter(Boolean).join(" · ");
     $("poem-source").textContent = content.source || "";
