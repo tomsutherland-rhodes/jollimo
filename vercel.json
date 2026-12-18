@@ -745,6 +745,10 @@
       "destination": "/api/game-items"
     },
     {
+      "source": "/game-session",
+      "destination": "/api/game-session"
+    },
+    {
       "source": "/board",
       "destination": "/api/board"
     },
