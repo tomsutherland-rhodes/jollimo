@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "snapshotSha256": "9ef0909757176201733455fc012cc09ba107a3b16ebca13cd801ca184015ac35",
+  "notes": "First-pass adjudications for the frozen corpus snapshot. not-an-error means the flag is valid text or an intentional duplicate and should not count as a defect. confirmed means the flag remains a real issue for the next remediation pass.",
+  "decisions": [
+    {
+      "slug": "agamemnon",
+      "unit": 1,
+      "flag": "mojibake-candidate",
+      "status": "not-an-error",
+      "reason": "The flagged forms are intentional transliterations (Agâ, old-style Menelâüs) and genuine Greek quotation; the forms are not mojibake and should stay as printed."
+    },
+    {
+      "slug": "the-bhagavad-gita",
+      "unit": 22,
+      "flag": "mojibake-candidate",
+      "status": "not-an-error",
+      "reason": "Mahâbhârata and Bhagavad-Gîtâ are intentional diacritics in the Gutenberg title/boilerplate; no replacement character is present."
+    },
+    {
+      "slug": "the-weary-blues",
+      "unit": 6,
+      "flag": "duplicate-first-line",
+      "status": "not-an-error",
+      "reason": "The repeated opening is the poem title appearing as the text's heading followed by the first line. It is a layout artefact, not duplicated content."
+    },
+    {
+      "slug": "mountain-interval",
+      "unit": 15,
+      "flag": "duplicate-unit-text",
+      "status": "not-an-error",
+      "reason": "The same Frost poem is intentionally present both as a standalone selection and inside Mountain Interval #15."
+    },
+    {
+      "slug": "story-of-an-african-farm",
+      "unit": 17,
+      "flag": "html-remnant",
+      "status": "confirmed",
+      "reason": "Cobb &amp; Co. still contains the source EPUB entity. The correction should render Cobb & Co. after source confirmation."
+    },
+    {
+      "slug": "animal-farm",
+      "unit": null,
+      "flag": "public-record-not-in-catalogue",
+      "status": "confirmed",
+      "reason": "Not in CATALOGUE and not built; block from game generation and resolve the stale public data record separately."
+    }
+  ]
+}

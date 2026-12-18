@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T23:06:27.353Z",
+  "generatedAt": "2026-12-18T23:08:33.281Z",
   "snapshot": {
     "path": "rebuild-src\\src\\data\\books.json",
     "sha256": "9ef0909757176201733455fc012cc09ba107a3b16ebca13cd801ca184015ac35",
@@ -64,13 +64,20 @@
     "US PD (1928); SA PD (d. 1956); UK/EU PD from 2027": 1,
     "Public domain in the US": 76
   },
-  "severityCounts": {
+  "triage": {
+    "ledger": "docs\\reading-boost\\triage-ledger.json",
+    "snapshotMatches": true,
+    "matchedFlags": 6,
+    "notAnError": 4,
+    "confirmed": 2
+  },
+  "rawSeverityCounts": {
     "blocker": 5,
     "rights": 576,
     "review": 1332,
     "high": 127
   },
-  "issueCounts": {
+  "rawIssueCounts": {
     "public-record-not-in-catalogue": 1,
     "rights-unknown": 576,
     "duplicate-unit-title": 35,
@@ -86,8 +93,27 @@
     "duplicate-unit-text": 1,
     "duplicate-first-line": 1
   },
+  "severityCounts": {
+    "blocker": 2,
+    "rights": 576,
+    "review": 1332,
+    "high": 126
+  },
+  "issueCounts": {
+    "public-record-not-in-catalogue": 1,
+    "rights-unknown": 576,
+    "duplicate-unit-title": 35,
+    "space-before-punctuation": 546,
+    "multiple-spaces": 387,
+    "tiny-unit": 14,
+    "word-count-mismatch": 266,
+    "navigation-leak": 108,
+    "html-remnant": 1,
+    "gutenberg-marker": 84,
+    "oversized-unit": 18
+  },
   "flaggedWorks": 695,
-  "flaggedUnits": 1231,
+  "flaggedUnits": 1229,
   "oversizedUnits": [
     {
       "slug": "robbery-under-arms",
@@ -205,7 +231,9 @@
       "unitTitle": null,
       "id": "public-record-not-in-catalogue",
       "severity": "blocker",
-      "detail": "not in the published CATALOGUE"
+      "detail": "not in the published CATALOGUE",
+      "triage": "confirmed",
+      "triageReason": "Not in CATALOGUE and not built; block from game generation and resolve the stale public data record separately."
     },
     {
       "slug": "collected-poems-roy-campbell",
@@ -2477,7 +2505,9 @@
       "unitTitle": "Chapter 2.IV. Lyndall.",
       "id": "html-remnant",
       "severity": "blocker",
-      "detail": ""
+      "detail": "",
+      "triage": "confirmed",
+      "triageReason": "Cobb &amp; Co. still contains the source EPUB entity. The correction should render Cobb & Co. after source confirmation."
     },
     {
       "slug": "story-of-an-african-farm",
@@ -12701,7 +12731,9 @@
       "unitTitle": "Agamemnon · part 1",
       "id": "mojibake-candidate",
       "severity": "blocker",
-      "detail": ""
+      "detail": "",
+      "triage": "not-an-error",
+      "triageReason": "The flagged forms are intentional transliterations (Agâ, old-style Menelâüs) and genuine Greek quotation; the forms are not mojibake and should stay as printed."
     },
     {
       "slug": "agamemnon",
@@ -14205,7 +14237,9 @@
       "unitTitle": "PUTTING IN THE SEED",
       "id": "duplicate-unit-text",
       "severity": "blocker",
-      "detail": "also putting-in-the-seed#1"
+      "detail": "also putting-in-the-seed#1",
+      "triage": "not-an-error",
+      "triageReason": "The same Frost poem is intentionally present both as a standalone selection and inside Mountain Interval #15."
     },
     {
       "slug": "mountain-interval",
@@ -15165,7 +15199,9 @@
       "unitTitle": "CHAPTER XVIII",
       "id": "mojibake-candidate",
       "severity": "blocker",
-      "detail": ""
+      "detail": "",
+      "triage": "not-an-error",
+      "triageReason": "Mahâbhârata and Bhagavad-Gîtâ are intentional diacritics in the Gutenberg title/boilerplate; no replacement character is present."
     },
     {
       "slug": "the-bhagavad-gita",
@@ -16421,7 +16457,9 @@
       "unitTitle": "PROEM",
       "id": "duplicate-first-line",
       "severity": "high",
-      "detail": ""
+      "detail": "",
+      "triage": "not-an-error",
+      "triageReason": "The repeated opening is the poem title appearing as the text's heading followed by the first line. It is a layout artefact, not duplicated content."
     },
     {
       "slug": "the-weary-blues",

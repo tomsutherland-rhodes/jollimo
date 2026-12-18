@@ -10,6 +10,7 @@ import { CATALOGUE } from "../lib/catalogue.mjs";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const BOOKS_PATH = resolve(ROOT, "rebuild-src/src/data/books.json");
 const REPORT_PATH = resolve(ROOT, "docs/reading-boost/corpus-baseline.json");
+const TRIAGE_PATH = resolve(ROOT, "docs/reading-boost/triage-ledger.json");
 const raw = readFileSync(BOOKS_PATH);
 const books = JSON.parse(raw.toString("utf8"));
 const bySlug = new Map(books.map((book) => [book.slug, book]));
@@ -31,6 +32,16 @@ const add = (book, unit, id, severity, detail = "") => flags.push({
   severity,
   detail,
 });
+
+let triage = new Map();
+let triageApplied = false;
+try {
+  const ledger = JSON.parse(readFileSync(TRIAGE_PATH, "utf8"));
+  if (ledger.snapshotSha256 === hash(raw)) {
+    triage = new Map((ledger.decisions || []).map((decision) => [`${decision.slug}|${decision.unit ?? ""}|${decision.flag}`, decision]));
+    triageApplied = true;
+  }
+} catch {}
 
 const publicRecords = books.filter((book) => book.catalogue_status === "public");
 const archiveRecords = books.filter((book) => book.catalogue_status === "archive_duplicate");
@@ -102,10 +113,21 @@ for (const work of CATALOGUE) {
   }
 }
 
-const issueCounts = count(flags.map((flag) => flag.id));
-const severityCounts = count(flags.map((flag) => flag.severity));
-const flaggedWorks = new Set(flags.map((flag) => flag.slug));
-const flaggedUnits = new Set(flags.filter((flag) => flag.unit != null).map((flag) => `${flag.slug}#${flag.unit}`));
+const rawIssueCounts = count(flags.map((flag) => flag.id));
+const rawSeverityCounts = count(flags.map((flag) => flag.severity));
+let triageMatches = 0;
+for (const flag of flags) {
+  const decision = triage.get(`${flag.slug}|${flag.unit ?? ""}|${flag.id}`);
+  if (!decision) continue;
+  triageMatches += 1;
+  flag.triage = decision.status;
+  flag.triageReason = decision.reason;
+}
+const activeFlags = flags.filter((flag) => flag.triage !== "not-an-error");
+const issueCounts = count(activeFlags.map((flag) => flag.id));
+const severityCounts = count(activeFlags.map((flag) => flag.severity));
+const flaggedWorks = new Set(activeFlags.map((flag) => flag.slug));
+const flaggedUnits = new Set(activeFlags.filter((flag) => flag.unit != null).map((flag) => `${flag.slug}#${flag.unit}`));
 const report = {
   schemaVersion: 1,
   generatedAt: new Date().toISOString(),
@@ -126,6 +148,15 @@ const report = {
   },
   genre,
   rights,
+  triage: {
+    ledger: relative(ROOT, TRIAGE_PATH),
+    snapshotMatches: triageApplied,
+    matchedFlags: triageMatches,
+    notAnError: flags.filter((flag) => flag.triage === "not-an-error").length,
+    confirmed: flags.filter((flag) => flag.triage === "confirmed").length,
+  },
+  rawSeverityCounts,
+  rawIssueCounts,
   severityCounts,
   issueCounts,
   flaggedWorks: flaggedWorks.size,
@@ -139,10 +170,12 @@ writeFileSync(REPORT_PATH, JSON.stringify(report, null, 2) + "\n");
 console.log(JSON.stringify({
   report: relative(ROOT, REPORT_PATH),
   snapshot: report.snapshot,
+  rawSeverityCounts,
   severityCounts,
   issueCounts,
   flaggedWorks: report.flaggedWorks,
   flaggedUnits: report.flaggedUnits,
   publicNotInCatalogue,
+  triage: report.triage,
   oversizedUnits: report.oversizedUnits.length,
 }, null, 2));

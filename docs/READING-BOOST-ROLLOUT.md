@@ -15,6 +15,8 @@ The text check is Phase 0, not a cleanup we do after generation. No game goes li
 
 The audit is deliberately broad. These are **candidates for review**, not 2,040 confirmed errors.
 
+**First triage pass:** [`triage-ledger.json`](reading-boost/triage-ledger.json) clears four false positives — the two mojibake candidates are intentional transliterations, the repeated first line is a title followed by the poem, and the duplicate Frost poem is an intentional standalone plus collection appearance. Effective counts after triage: **2 blockers** (the stale `animal-farm` public record and one `&amp;` HTML remnant), **126 high**, **1,332 review**, plus **576 rights checks**.
+
 | Signal | Count |
 |---|---:|
 | Catalogue works / units / words | 711 / 5,073 / 9,290,890 |
