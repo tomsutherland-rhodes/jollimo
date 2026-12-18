@@ -38,6 +38,7 @@ The audit is deliberately broad. These are **candidates for review**, not 2,040 
 ### What the first scan already tells us
 
 - **The canonical data and the catalogue disagree.** `books.json` has 721 records: 9 archive duplicates, 712 marked public, and 1 public record (`animal-farm`) that is not in `CATALOGUE`. `CATALOGUE` has 711. Games must generate from `CATALOGUE`, and the stale public record needs an explicit disposition.
+- **The old text inventory is stale.** `docs/TEXTS.md` still describes 712 works / 5,030 units / 9,328,110 words. Regenerate it from the frozen catalogue snapshot before any batch is signed off.
 - **Midsummer itself still exposes the problem.** All nine raw units contain navigation leakage (`Shakespeare homepage`, `| ...`), and its rights field is `unknown`. The Midsummer game used a cleaned copy. That fork is exactly what the rollout must end: one text version, checked at source, used by both reader and game.
 - **Oversized units are a real authoring blocker.** For example, `robbery-under-arms` is one 210,779-word unit; `for-the-term-of-his-natural-life` is 180,546 words; `such-is-life` is 160,135. A game cannot sensibly treat those as one screen. They need internal game sections before cue authoring.
 - **Mojibake, HTML and duplication are small in number** — 2, 1 and 1 candidates — so the source-level review is tractable; the larger work is the 576 rights records and the whitespace/navigation consistency pass.
