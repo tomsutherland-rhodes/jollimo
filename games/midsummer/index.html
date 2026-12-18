@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Poem Lab</title>
+  <link rel="stylesheet" href="./shell.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <main class="lab" id="app">
+    <header class="masthead">
+      <div>
+        <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>Poem Lab · close reading</p>
+        <h1 id="poem-title">Loading poem…</h1>
+        <p id="poem-author" class="byline"></p>
+      </div>
+      <span id="shell-badge" class="badge" hidden>shell sample</span>
+    </header>
+
+    <nav id="scene-map" class="scene-map" aria-label="Play scenes"></nav>
+
+    <section class="workspace">
+      <article class="poem-panel" aria-label="Play text">
+        <p id="scene-setting" class="scene-setting"></p>
+        <div id="poem-lines" class="poem-lines"></div>
+        <p id="poem-source" class="source"></p>
+      </article>
+
+      <aside class="reading-panel">
+        <p id="stage-count" class="eyebrow"></p>
+        <div id="progress" class="progress-track" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><span id="progress-fill" class="progress-fill"></span></div>
+        <h2 id="stage-prompt"></h2>
+        <p id="stage-help" class="small">Select a line to place the annotation.</p>
+        <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+        <div id="found-list" class="found-list" aria-label="Annotations found"></div>
+        <div class="actions">
+          <button id="next-button" type="button" class="primary" hidden></button>
+          <button id="restart-button" type="button" class="ghost" data-ga-ui="restart" hidden>Read again</button>
+        </div>
+        <section id="reflection" class="reflection" hidden>
+          <h3>Reflect</h3>
+          <p id="reflection-text"></p>
+        </section>
+        <section id="voice-map" class="voice-map" hidden>
+          <h3>Who speaks across the play?</h3>
+          <p class="voice-note">Spoken verse lines across all nine scenes.</p>
+          <div id="voice-bars" class="voice-bars"></div>
+        </section>
+        <p class="fineprint">No grades. No marks. Annotations only.</p>
+      </aside>
+    </section>
+
+    <footer id="footer" class="footer"></footer>
+  </main>
+  <script src="./poem-content.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>
