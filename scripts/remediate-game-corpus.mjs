@@ -17,6 +17,10 @@ const books = JSON.parse(raw);
 const catalogueSlugs = new Set(CATALOGUE.map((book) => book.slug));
 const sha = (value) => createHash("sha256").update(value).digest("hex");
 const wordsOf = (text) => String(text || "").trim().split(/\s+/).filter(Boolean).length;
+const blocksOf = (text, genre) => String(text || "").replace(/\r/g, "").split(/\n\s*\n/).map((block) => block.trim()).filter(Boolean).map((block) => ({
+  kind: genre === "poetry" || genre === "play" ? "stanza" : "paragraph",
+  lines: block.split("\n").map((line) => line.trim()).filter(Boolean),
+}));
 
 const stats = {
   applied: apply,
@@ -89,6 +93,8 @@ for (const book of books) {
     stats.wordsAfter += afterWords;
     if (beforeWords !== afterWords) stats.wordCountsChanged += 1;
     unit.words = afterWords;
+    unit.blocks = blocksOf(text, book.genre);
+    unit.lines = text.split(/\n/).length;
   }
 }
 

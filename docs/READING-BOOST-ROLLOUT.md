@@ -18,7 +18,7 @@ The audit is deliberately broad. These are **candidates for review**, not 2,040 
 
 **First triage pass:** [`triage-ledger.json`](reading-boost/triage-ledger.json) clears four false positives — the two mojibake candidates are intentional transliterations, the repeated first line is a title followed by the poem, and the duplicate Frost poem is an intentional standalone plus collection appearance. Effective counts after triage: **2 blockers** (the stale `animal-farm` public record and one `&amp;` HTML remnant), **126 high**, **1,332 review**, plus **576 rights checks**.
 
-**Remediation pass 1 applied:** **704 units** had whitespace/punctuation normalisation; **103 units** across 5 Shakespeare works had 1,194 source-navigation lines removed; one `&amp;` remnant was decoded; **2,617 word counts** were corrected; `animal-farm` was marked archive. The post-remediation audit has **0 blockers**, **18 high** (all oversized units), **119 review** (84 Gutenberg markers, 35 duplicate unit titles) and **576 rights checks**.
+**Remediation pass 1 applied:** **704 units** had whitespace/punctuation normalisation; **103 units** across 5 Shakespeare works had 1,194 source-navigation lines removed; one `&amp;` remnant was decoded; **2,617 word counts** were corrected; `animal-farm` was marked archive. Precomputed reader blocks/lines were refreshed from the cleaned text and pages rebuilt. The post-remediation audit has **0 blockers**, **18 high** (all oversized units), **119 review** (84 Gutenberg markers, 35 duplicate unit titles) and **576 rights checks**.
 
 | Signal | Count |
 |---|---:|

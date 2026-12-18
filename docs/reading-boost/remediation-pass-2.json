@@ -1,0 +1,8 @@
+{
+  "applied": true,
+  "why": "refresh precomputed reader blocks after text remediation",
+  "units": 5073,
+  "blocksChanged": 697,
+  "oldBlocks": 175827,
+  "newBlocks": 175827
+}
