@@ -1781,7 +1781,15 @@ window.POEM_LAB_CONTENT = {
             "1-1-L4"
           ],
           "success": "The old moon becomes an image of desire and delay: Theseus is counting days.",
-          "hint": "Look in Theseus's opening speech; the moon is 'old' and 'wanes'."
+          "hint": "Look in Theseus's opening speech; the moon is 'old' and 'wanes'.",
+          "note": {
+            "book": "midsummer",
+            "chapter": 1,
+            "unit": "Act I, Scene 1",
+            "fromWord": 59,
+            "toWord": 66,
+            "quote": "This old moon wanes! she lingers my desires,"
+          }
         },
         {
           "id": "1-1-law",
@@ -1791,7 +1799,15 @@ window.POEM_LAB_CONTENT = {
             "1-1-L45"
           ],
           "success": "The law of Athens is Egeus's instrument: the father's will becomes a death sentence.",
-          "hint": "Look for the word 'law' in Egeus's first speech."
+          "hint": "Look for the word 'law' in Egeus's first speech.",
+          "note": {
+            "book": "midsummer",
+            "chapter": 1,
+            "unit": "Act I, Scene 1",
+            "fromWord": 361,
+            "toWord": 368,
+            "quote": "Or to her death, according to our law"
+          }
         },
         {
           "id": "1-1-agency",
@@ -1801,7 +1817,15 @@ window.POEM_LAB_CONTENT = {
             "1-1-L93"
           ],
           "success": "Demetrius speaks once in the scene. His two lines are a command backed by 'my certain right'.",
-          "hint": "He is the one who says 'Relent, sweet Hermia'."
+          "hint": "He is the one who says 'Relent, sweet Hermia'.",
+          "note": {
+            "book": "midsummer",
+            "chapter": 1,
+            "unit": "Act I, Scene 1",
+            "fromWord": 723,
+            "toWord": 728,
+            "quote": "Relent, sweet Hermia: and, Lysander, yield"
+          }
         },
         {
           "id": "1-1-argument",
@@ -1811,7 +1835,15 @@ window.POEM_LAB_CONTENT = {
             "1-1-L136"
           ],
           "success": "Lysander makes his own trouble sound like a law of the world.",
-          "hint": "It begins 'The course of true love...'."
+          "hint": "It begins 'The course of true love...'.",
+          "note": {
+            "book": "midsummer",
+            "chapter": 1,
+            "unit": "Act I, Scene 1",
+            "fromWord": 1061,
+            "toWord": 1069,
+            "quote": "The course of true love never did run smooth;"
+          }
         },
         {
           "id": "1-1-turn",
@@ -1821,7 +1853,15 @@ window.POEM_LAB_CONTENT = {
             "1-1-L142"
           ],
           "success": "Hermia's 'O hell' turns arranged marriage into a question of sight and consent.",
-          "hint": "It follows Lysander's line about 'the choice of friends'."
+          "hint": "It follows Lysander's line about 'the choice of friends'.",
+          "note": {
+            "book": "midsummer",
+            "chapter": 1,
+            "unit": "Act I, Scene 1",
+            "fromWord": 1116,
+            "toWord": 1123,
+            "quote": "O hell! to choose love by another's eyes."
+          }
         },
         {
           "id": "1-1-sight",
@@ -1831,7 +1871,15 @@ window.POEM_LAB_CONTENT = {
             "1-1-L238"
           ],
           "success": "Helena makes love a matter of perception, not eyesight.",
-          "hint": "Look near the closing speech; 'Love looks...'."
+          "hint": "Look near the closing speech; 'Love looks...'.",
+          "note": {
+            "book": "midsummer",
+            "chapter": 1,
+            "unit": "Act I, Scene 1",
+            "fromWord": 1878,
+            "toWord": 1887,
+            "quote": "Love looks not with the eyes, but with the mind;"
+          }
         }
       ]
     },
@@ -2629,7 +2677,15 @@ window.POEM_LAB_CONTENT = {
             "1-2-L46"
           ],
           "success": "Bottom wants the heroine's voice too, and imagines hiding his face to make it small.",
-          "hint": "Look for 'let me play Thisby too'."
+          "hint": "Look for 'let me play Thisby too'.",
+          "note": {
+            "book": "midsummer",
+            "chapter": 2,
+            "unit": "Act I, Scene 2",
+            "fromWord": 385,
+            "toWord": 396,
+            "quote": "An I may hide my face, let me play Thisby too, I'll"
+          }
         },
         {
           "id": "1-2-lion",
@@ -2639,7 +2695,15 @@ window.POEM_LAB_CONTENT = {
             "1-2-L63"
           ],
           "success": "Bottom cannot leave the cast alone: even the lion becomes another role to perform.",
-          "hint": "Look for 'Let me play the lion too'."
+          "hint": "Look for 'Let me play the lion too'.",
+          "note": {
+            "book": "midsummer",
+            "chapter": 2,
+            "unit": "Act I, Scene 2",
+            "fromWord": 510,
+            "toWord": 521,
+            "quote": "Let me play the lion too: I will roar, that I will"
+          }
         }
       ]
     },
@@ -4489,7 +4553,15 @@ window.POEM_LAB_CONTENT = {
             "2-1-L44"
           ],
           "success": "Puck introduces himself as a wandering, playful spirit.",
-          "hint": "Puck says 'I am that...'."
+          "hint": "Puck says 'I am that...'.",
+          "note": {
+            "book": "midsummer",
+            "chapter": 3,
+            "unit": "Act II, Scene 1",
+            "fromWord": 343,
+            "toWord": 350,
+            "quote": "I am that merry wanderer of the night."
+          }
         },
         {
           "id": "2-1-moonlight",
@@ -4499,7 +4571,15 @@ window.POEM_LAB_CONTENT = {
             "2-1-L61"
           ],
           "success": "The fairy king's greeting is a challenge in four words: 'Ill met'.",
-          "hint": "It begins 'Ill met...'."
+          "hint": "It begins 'Ill met...'.",
+          "note": {
+            "book": "midsummer",
+            "chapter": 3,
+            "unit": "Act II, Scene 1",
+            "fromWord": 493,
+            "toWord": 498,
+            "quote": "Ill met by moonlight, proud Titania."
+          }
         }
       ]
     },
@@ -5603,7 +5683,15 @@ window.POEM_LAB_CONTENT = {
             "2-2-L27"
           ],
           "success": "The juice makes the next thing seen become the beloved.",
-          "hint": "Look for 'What thou seest...'."
+          "hint": "Look for 'What thou seest...'.",
+          "note": {
+            "book": "midsummer",
+            "chapter": 4,
+            "unit": "Act II, Scene 2",
+            "fromWord": 214,
+            "toWord": 220,
+            "quote": "What thou seest when thou dost wake,"
+          }
         },
         {
           "id": "2-2-reason",
@@ -5613,7 +5701,15 @@ window.POEM_LAB_CONTENT = {
             "2-2-L120"
           ],
           "success": "Lysander makes reason serve desire rather than rule it.",
-          "hint": "Look for 'Reason becomes...'."
+          "hint": "Look for 'Reason becomes...'.",
+          "note": {
+            "book": "midsummer",
+            "chapter": 4,
+            "unit": "Act II, Scene 2",
+            "fromWord": 948,
+            "toWord": 954,
+            "quote": "Reason becomes the marshal to my will"
+          }
         }
       ]
     },
@@ -7129,7 +7225,15 @@ window.POEM_LAB_CONTENT = {
             "3-1-L109"
           ],
           "success": "Quince's blessing stops at 'thou art': he cannot say the rest.",
-          "hint": "It begins 'Bless thee, Bottom!'."
+          "hint": "It begins 'Bless thee, Bottom!'.",
+          "note": {
+            "book": "midsummer",
+            "chapter": 5,
+            "unit": "Act III, Scene 1",
+            "fromWord": 997,
+            "toWord": 1003,
+            "quote": "Bless thee, Bottom! bless thee! thou art"
+          }
         },
         {
           "id": "3-1-rate",
@@ -7139,7 +7243,15 @@ window.POEM_LAB_CONTENT = {
             "3-1-L143"
           ],
           "success": "Titania's 'no common rate' places Bottom in a different order of being.",
-          "hint": "Look for 'no common rate'."
+          "hint": "Look for 'no common rate'.",
+          "note": {
+            "book": "midsummer",
+            "chapter": 5,
+            "unit": "Act III, Scene 1",
+            "fromWord": 1279,
+            "toWord": 1286,
+            "quote": "I am a spirit of no common rate;"
+          }
         }
       ]
     },
@@ -10633,7 +10745,15 @@ window.POEM_LAB_CONTENT = {
             "3-2-L118"
           ],
           "success": "Puck's joke makes the lovers' chaos a spectator sport.",
-          "hint": "Look for 'what fools'."
+          "hint": "Look for 'what fools'.",
+          "note": {
+            "book": "midsummer",
+            "chapter": 6,
+            "unit": "Act III, Scene 2",
+            "fromWord": 952,
+            "toWord": 957,
+            "quote": "Lord, what fools these mortals be!"
+          }
         },
         {
           "id": "3-2-mare",
@@ -10643,7 +10763,15 @@ window.POEM_LAB_CONTENT = {
             "3-2-L485"
           ],
           "success": "Puck's rhyme announces the restoration of order.",
-          "hint": "Look for 'The man shall have his mare again'."
+          "hint": "Look for 'The man shall have his mare again'.",
+          "note": {
+            "book": "midsummer",
+            "chapter": 6,
+            "unit": "Act III, Scene 2",
+            "fromWord": 3823,
+            "toWord": 3834,
+            "quote": "The man shall have his mare again, and all shall be well."
+          }
         }
       ]
     },
@@ -12263,7 +12391,15 @@ window.POEM_LAB_CONTENT = {
             "4-1-L191"
           ],
           "success": "Hermia sees with a 'parted eye': the night has split ordinary sight.",
-          "hint": "Look for 'parted eye'."
+          "hint": "Look for 'parted eye'.",
+          "note": {
+            "book": "midsummer",
+            "chapter": 7,
+            "unit": "Act IV, Scene 1",
+            "fromWord": 1534,
+            "toWord": 1541,
+            "quote": "Methinks I see these things with parted eye,"
+          }
         },
         {
           "id": "4-1-jewel",
@@ -12273,7 +12409,15 @@ window.POEM_LAB_CONTENT = {
             "4-1-L194"
           ],
           "success": "Helena's jewel is 'mine own, and not mine own': love and possession split.",
-          "hint": "Look for 'like a jewel'."
+          "hint": "Look for 'like a jewel'.",
+          "note": {
+            "book": "midsummer",
+            "chapter": 7,
+            "unit": "Act IV, Scene 1",
+            "fromWord": 1550,
+            "toWord": 1557,
+            "quote": "And I have found Demetrius like a jewel,"
+          }
         }
       ]
     },
@@ -12611,7 +12755,15 @@ window.POEM_LAB_CONTENT = {
             "4-2-L1"
           ],
           "success": "The scene returns to Quince's house and the ordinariness of Bottom's absence.",
-          "hint": "Look for 'Bottom's house'."
+          "hint": "Look for 'Bottom's house'.",
+          "note": {
+            "book": "midsummer",
+            "chapter": 8,
+            "unit": "Act IV, Scene 2",
+            "fromWord": 37,
+            "toWord": 48,
+            "quote": "Have you sent to Bottom's house ? is he come home yet?"
+          }
         },
         {
           "id": "4-2-wonders",
@@ -12621,7 +12773,15 @@ window.POEM_LAB_CONTENT = {
             "4-2-L26"
           ],
           "success": "Bottom makes his dream into a performance—and refuses to tell it plainly.",
-          "hint": "Look for 'discourse wonders'."
+          "hint": "Look for 'discourse wonders'.",
+          "note": {
+            "book": "midsummer",
+            "chapter": 8,
+            "unit": "Act IV, Scene 2",
+            "fromWord": 249,
+            "toWord": 258,
+            "quote": "Masters, I am to discourse wonders: but ask me not"
+          }
         }
       ]
     },
@@ -15759,7 +15919,15 @@ window.POEM_LAB_CONTENT = {
             "5-1-L8"
           ],
           "success": "Theseus folds lover and poet into the same imagination.",
-          "hint": "Look for 'The lunatic, the lover and the poet'."
+          "hint": "Look for 'The lunatic, the lover and the poet'.",
+          "note": {
+            "book": "midsummer",
+            "chapter": 9,
+            "unit": "Act V, Scene 1",
+            "fromWord": 82,
+            "toWord": 88,
+            "quote": "The lunatic, the lover and the poet"
+          }
         },
         {
           "id": "5-1-shadows",
@@ -15769,7 +15937,15 @@ window.POEM_LAB_CONTENT = {
             "5-1-L412"
           ],
           "success": "Puck turns the play's shadows into a request for forgiveness.",
-          "hint": "Look for 'If we shadows...'."
+          "hint": "Look for 'If we shadows...'.",
+          "note": {
+            "book": "midsummer",
+            "chapter": 9,
+            "unit": "Act V, Scene 1",
+            "fromWord": 3160,
+            "toWord": 3164,
+            "quote": "If we shadows have offended,"
+          }
         },
         {
           "id": "5-1-hands",
@@ -15779,7 +15955,15 @@ window.POEM_LAB_CONTENT = {
             "5-1-L426"
           ],
           "success": "The play ends by asking for applause and friendship.",
-          "hint": "Look for 'Give me your hands'."
+          "hint": "Look for 'Give me your hands'.",
+          "note": {
+            "book": "midsummer",
+            "chapter": 9,
+            "unit": "Act V, Scene 1",
+            "fromWord": 3241,
+            "toWord": 3248,
+            "quote": "Give me your hands, if we be friends,"
+          }
         }
       ]
     }
