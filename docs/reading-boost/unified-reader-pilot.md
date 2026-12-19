@@ -1,12 +1,13 @@
-# Floating-card Reading Boost pilot — On Women's Right to Vote
+# Bookplate Reading Boost pilot — On Women's Right to Vote
 
 **Pilot:** Susan B. Anthony, *On Women's Right to Vote* · 2026-12-19
 
-The reader is still the reader. Reading Boost is a small object floating over it.
+The reader is still the reader. Reading Boost is a small paper object floating over it.
 
 - `/book/susan-b-anthony-womens-right-to-vote/1/` — the normal reader page, with its original title, width, text and find bar.
-- **Boost this text →** opens the floating card without changing the reader layout.
-- The card is fixed at the bottom-right, can collapse to a **Reading Boost · n/4 ↑** pill, and can be closed to restore shared notes.
+- The top-nav **Boost this text →** is a plain brass-underlined reader link, not a chip, and opens the card without changing the reader layout.
+- The card is fixed at the bottom-right, can collapse to a cloth **Reading Boost · n/4** bookmark at the page edge, and can be closed to restore shared notes.
+- The floating slip uses the book's own vocabulary: `--paper-card`, ink, brass rules and serif type; a double hairline border and a small brass diamond replace the dark app panel. The bookmark uses plum cloth with a stitched edge.
 - `/games/susan-b-anthony-womens-right-to-vote/` redirects to `/book/susan-b-anthony-womens-right-to-vote/1/?boost=1`.
 
 ## The answer is the text
