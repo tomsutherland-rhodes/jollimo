@@ -244,9 +244,6 @@ html[data-glow-page="games"] .game-card:hover { border-color: rgba(214, 169, 95,
 
 /* Signed-in reading room */
 html[data-glow-page="home"] #home-desk .home-bar {
-  position: sticky;
-  top: 0;
-  z-index: 80;
   background: linear-gradient(180deg, #15101d, #0b090e) !important;
 }
 html[data-glow-page="home"] #home-desk .home-hero {
