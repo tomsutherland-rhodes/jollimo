@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-19T07:35:28.721Z",
+  "generatedAt": "2026-12-19T08:10:21.451Z",
   "snapshot": {
     "path": "rebuild-src\\src\\data\\books.json",
-    "sha256": "ed4de6f4a4de23fb6076b9bb4422e4800861e86ab7ca183ab3d2653d214fb804",
+    "sha256": "0737dd8d86ad99206ecf396efaf423d43bb51d53cdbb45a87c344e689f19547d",
     "catalogueWorks": 745,
     "catalogueUnits": 5107,
     "catalogueWords": 10129994
@@ -83,8 +83,8 @@
       "exceptions": [],
       "clearedForSouthAfrica": 3,
       "unresolved": 0,
-      "apLangStrictScreen": 34,
-      "reviewedTotal": 610
+      "reviewedTotal": 610,
+      "rhetoricStrictScreen": 34
     },
     "exceptions": []
   },

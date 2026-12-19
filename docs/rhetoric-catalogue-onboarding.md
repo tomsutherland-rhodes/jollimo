@@ -1,13 +1,13 @@
-# AP Lang catalogue onboarding
+# Public-domain rhetoric catalogue onboarding
 
-Imported from the machine-local **AP Lang public-domain catalogue** (built 19 December 2026).
+Imported from the machine-local **public-domain rhetoric catalogue** (built 19 December 2026).
 All 39 entries are public domain in both the United States and China under that catalogue's strict screen.
 
 **Added: 34 works · 34 units · 880,428 words**
 
 ## Already present — skipped
 
-| AP Lang title | Existing Jollimo slug |
+| Catalogue title | Existing Jollimo slug |
 |---|---|
 | The Great Gatsby | gatsby |
 | Macbeth | macbeth |
@@ -54,6 +54,6 @@ All 39 entries are public domain in both the United States and China under that 
 | patrick-henry-give-me-liberty | Give Me Liberty or Give Me Death! | Patrick Henry | 1,223 |
 | susan-b-anthony-womens-right-to-vote | On Women's Right to Vote | Susan B. Anthony | 538 |
 
-Every added work carries `rights: Public domain in the US and China (strict screen)` and `collection: AP Lang`.
-Each text hash was verified against the AP Lang catalogue's `text_sha256` before writing.
-The machine-readable plan, source keys, hashes and teacher evidence are in [`ap-lang-onboarding.json`](ap-lang-onboarding.json).
+Every added work carries `rights: Public domain in the US and China (strict screen)` and `collection: Rhetoric`.
+Each text hash was verified against the catalogue's `text_sha256` before writing.
+The machine-readable plan, source keys, hashes and teacher evidence are in [`rhetoric-catalogue-onboarding.json`](rhetoric-catalogue-onboarding.json).

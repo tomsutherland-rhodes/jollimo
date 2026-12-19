@@ -1,5 +1,5 @@
 {
-  "source": "C:/Users/south/Documents/Parent/10 Teaching/10.4 Courses/_ap-lang-seat/public-domain-catalogue",
+  "source": "machine-local public-domain rhetoric catalogue",
   "sourceRows": 39,
   "alreadyPresent": [
     {
@@ -51,7 +51,6 @@
       "sha256": "3d3eba6f88ad3203ca904055571bf7aa708039c7efd490e6a6b63feaa652830d",
       "sourceKey": "WS-TRUTH",
       "sourceUrl": "https://en.wikisource.org/wiki/Ain%27t_I_a_Woman%3F",
-      "teacher_evidence": "Current register U2 row 6 (PD); S01 p.6",
       "use_tags": "rhetorical analysis; claims & evidence; tone; appeals"
     },
     {
@@ -66,7 +65,6 @@
       "sha256": "82a527f0f0f2aff2e92f33812116c00c26fe0e63c0399f6ba4036320e62975c9",
       "sourceKey": "PG205",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/205/pg205.txt",
-      "teacher_evidence": "Current register U4 row 11 (PD); S01 p.8",
       "use_tags": "analytical thesis; description; method; style"
     },
     {
@@ -81,7 +79,6 @@
       "sha256": "2232319a5965afd1dbb8d85331768ac6e44007f3adbd04421c7435d7c08e493e",
       "sourceKey": "PG29433",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/29433/pg29433.txt",
-      "teacher_evidence": "Current register U4 row 12 (PD); S01 p.8",
       "use_tags": "analytical thesis; definition; style; nature writing"
     },
     {
@@ -96,7 +93,6 @@
       "sha256": "6d2baf13cb032f1cf2d6506b1082bf0abdf17e1a223295bf177c1d28cdca72c1",
       "sourceKey": "PG8813",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/8813/pg8813.txt",
-      "teacher_evidence": "Current register U7 row 26 (PD); S01 p.11",
       "use_tags": "language; definition; style; examples"
     },
     {
@@ -111,7 +107,6 @@
       "sha256": "756927b4069da6a6271cf68601e2a1fbb63e86feace4d5e607d2349884f13421",
       "sourceKey": "PG23",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/23/pg23.txt",
-      "teacher_evidence": "Current register U7 row 28 (PD); S01 p.11",
       "use_tags": "language; narrative; argument; style"
     },
     {
@@ -126,7 +121,6 @@
       "sha256": "d6d96528d67197bdc4e8fea327770c78276603d28b2878440c4206af2de407b2",
       "sourceKey": "PG29363",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/29363/pg29363.txt",
-      "teacher_evidence": "Current register U8 row 33 (PD); S01 p.13",
       "use_tags": "visual rhetoric; style; comparison; satire"
     },
     {
@@ -141,7 +135,6 @@
       "sha256": "1d1c2e97236bfd2a800d87495161b155ec5561845b47258e608bf4e03b998139",
       "sourceKey": "PG4800",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/4800/pg4800.txt",
-      "teacher_evidence": "Current register U8 row 45 (PD); S01 p.13",
       "use_tags": "style; comparison; tone; poetry"
     },
     {
@@ -156,7 +149,6 @@
       "sha256": "0e1a35b4745ee2e5d8c0e3735dc98fabf3e54499ab9b40f2e0e41bed1247c7f3",
       "sourceKey": "PG60356",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/60356/pg60356.txt",
-      "teacher_evidence": "Current register U9 row 52 (PD); S01 p.13",
       "use_tags": "argument; style; gender; metaphor"
     },
     {
@@ -171,7 +163,6 @@
       "sha256": "bc787856fa14a83f12ee72730f2fa610152d571f1fd0a6de899546015cfdb00e",
       "sourceKey": "WS-POLLY",
       "sourceUrl": "https://en.wikisource.org/wiki/The_Speech_of_Polly_Baker",
-      "teacher_evidence": "S01 p.6 (AP Central sample syllabus, Unit 2)",
       "use_tags": "rhetorical analysis; satire; persona; irony"
     },
     {
@@ -186,7 +177,6 @@
       "sha256": "ca02d19c03672c751605fb11836dc8b6f7fea8e43479c4a545912328506e422b",
       "sourceKey": "KELLEY-DUPAGE",
       "sourceUrl": "https://dupage88.libguides.com/ld.php?content_id=31241307",
-      "teacher_evidence": "S01 p.6 ('Florence Kelley's speech (AP prompt)')",
       "use_tags": "rhetorical analysis; parallelism; appeals; rhetorical questions"
     },
     {
@@ -201,7 +191,6 @@
       "sha256": "02fbe76af3ffc67ff2d2a00a3cc6af744feea43d99e72bdc8abf2c762faa738c",
       "sourceKey": "PG34123",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/34123/pg34123.txt",
-      "teacher_evidence": "S01 p.6 ('Letters of John and Abigail Adams')",
       "use_tags": "rhetorical situation; audience; letters; voice; gender"
     },
     {
@@ -216,7 +205,6 @@
       "sha256": "df26ba683b4b357199da2da6dbefca5f474ff0fec99cc7f2cc8959e8b7daf6e1",
       "sourceKey": "PG3420",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/3420/pg3420.txt",
-      "teacher_evidence": "S01 p.6 (excerpt named)",
       "use_tags": "argument; gender; claims & evidence; style"
     },
     {
@@ -231,7 +219,6 @@
       "sha256": "ed647a6fb3fd7ce0208deafad12c1845300d9ea62f135712716037b62046d0fb",
       "sourceKey": "WS-SENTIMENTS",
       "sourceUrl": "https://en.wikisource.org/wiki/Declaration_of_Sentiments",
-      "teacher_evidence": "S01 p.6 (Unit 2)",
       "use_tags": "rhetorical analysis; parallelism; claims; allusion; tone"
     },
     {
@@ -246,7 +233,6 @@
       "sha256": "3d36499234c31862619aacda06cece51c505b6c25197e886baa823fe4601217a",
       "sourceKey": "PG4239",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/4239/pg4239.txt",
-      "teacher_evidence": "S01 p.7 ('Thomas Malthus on Population Growth')",
       "use_tags": "argument; evidence; economics; causal reasoning"
     },
     {
@@ -261,7 +247,6 @@
       "sha256": "467849ddbb2f9b744dda13b4b066301e4e7224e02cdad22dcde4826127982186",
       "sourceKey": "PG39827",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/39827/pg39827.txt",
-      "teacher_evidence": "S01 p.8 (Unit 4)",
       "use_tags": "style; syntax; figurative language; tone"
     },
     {
@@ -276,7 +261,6 @@
       "sha256": "fd3152eb67d39d7a86f2c3c7b9c5ceb0a1e303e767143aba70b6f7854cae6603",
       "sourceKey": "PG75942",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/75942/pg75942.txt",
-      "teacher_evidence": "S01 p.10; S11 (AP Favorites survey)",
       "use_tags": "style; definition; education; figurative language"
     },
     {
@@ -291,7 +275,6 @@
       "sha256": "fe9a59328f06ff1aca8f54960ef16f2966856ceadea497ce375b11c341f2c58e",
       "sourceKey": "PG2944",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/2944/pg2944.txt",
-      "teacher_evidence": "S02 p.1 (summer reading); S11 (AP Favorites survey)",
       "use_tags": "style; argument; epigram; individualism; aphorism"
     },
     {
@@ -306,7 +289,6 @@
       "sha256": "532c1b6b1d4690299987a249a362d8f9e8d322149a8b232e91fcc95b6379e88e",
       "sourceKey": "PG3741",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/3741/pg3741.txt",
-      "teacher_evidence": "S02 p.1 ('The Crisis')",
       "use_tags": "rhetorical analysis; appeals; occasion; syntax; patriotism"
     },
     {
@@ -321,7 +303,6 @@
       "sha256": "6e7571b18d6a3cbe174b6d1b547b851a33ec49ace3a80e3cbb625833df4ad2ed",
       "sourceKey": "PG1",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/1/pg1.txt",
-      "teacher_evidence": "S02 p.1; also the AP Lang/APUSH shared-text example in College Board training material",
       "use_tags": "rhetorical analysis; claims; parallelism; style; founding document"
     },
     {
@@ -336,7 +317,6 @@
       "sha256": "65576344bc67f8c31f4cd57f9511a825f14a65a0830b87dd917441438e9c6ecd",
       "sourceKey": "PG5682",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/5682/pg5682.txt",
-      "teacher_evidence": "S02 p.1 (excerpt from Groundwork)",
       "use_tags": "definition; ethics; reasoning; concession"
     },
     {
@@ -351,7 +331,6 @@
       "sha256": "b018a00e3ed95dcdcc56267236b27a8c85472747d6c0a53c1074a1c32435653d",
       "sourceKey": "PG205",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/205/pg205.txt",
-      "teacher_evidence": "S02 p.2; S11 (AP Favorites survey)",
       "use_tags": "argument; claims & evidence; rhetorical situation; style"
     },
     {
@@ -366,7 +345,6 @@
       "sha256": "1439626f5ee075c9c685db1c88c5ecaea748a58c4c746f0573444abc4c502eb9",
       "sourceKey": "PG70123",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/70123/pg70123.txt",
-      "teacher_evidence": "S02 p.2 (excerpt named)",
       "use_tags": "style; argument; economy; tone"
     },
     {
@@ -381,7 +359,6 @@
       "sha256": "e33e915c264d2ec37448eaea538043549512da1ef50ea3b78ba63f0a5d663749",
       "sourceKey": "PG1315",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/1315/pg1315.txt",
-      "teacher_evidence": "S02 p.2",
       "use_tags": "definition; analogy; science writing; reasoning"
     },
     {
@@ -396,7 +373,6 @@
       "sha256": "eb862a18f05a12c27f2db311aad69deeb004690b97b295ed46c4f5688e5a4a9b",
       "sourceKey": "PG5116",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/5116/pg5116.txt",
-      "teacher_evidence": "S02 p.2 ('Pragmatism', summer reading)",
       "use_tags": "definition; philosophy; style; evidence"
     },
     {
@@ -411,7 +387,6 @@
       "sha256": "c3b4a50d7458b0ef29fdd35645fd72a2912c90022c172eb8bf33e684abc1549b",
       "sourceKey": "PG76",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/76/pg76.txt",
-      "teacher_evidence": "S02 p.5 (unit 'Huck Finn and Race', title names the work)",
       "use_tags": "satire; voice; syntax; American dialect; irony"
     },
     {
@@ -426,7 +401,6 @@
       "sha256": "ee8d27d176f18e9b49ace552f219189849c1fdafc2ffa1152432c14324488380",
       "sourceKey": "PG34632",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/34632/pg34632.txt",
-      "teacher_evidence": "S11 — McGraw-Hill The Art of Voice, 'AP Favorites' survey of several hundred AP teachers",
       "use_tags": "rhetorical analysis; appeals; imagery; fear; sermon form"
     },
     {
@@ -441,7 +415,6 @@
       "sha256": "0fe54553f67d4dc0bd8e30baafcabc3a470147150b0bf8aa96b40d041775b085",
       "sourceKey": "ELIZABETH-GOLDEN",
       "sourceUrl": "https://scholarsbank.uoregon.edu/server/api/core/bitstreams/b6e1a782-96ff-4734-a6b2-ce3902f68a7f/content",
-      "teacher_evidence": "S11 — McGraw-Hill The Art of Voice, 'AP Favorites' survey",
       "use_tags": "rhetorical analysis; ethos; audience; syntax; tone"
     },
     {
@@ -456,7 +429,6 @@
       "sha256": "3f3989206aabd7e89f5f791ed628aff7407a14c4a30dd512c03a02dbdfb47d35",
       "sourceKey": "PG3207",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/3207/pg3207.txt",
-      "teacher_evidence": "S11 — McGraw-Hill The Art of Voice, 'AP Favorites' survey",
       "use_tags": "argument; definition; social contract; style"
     },
     {
@@ -471,7 +443,6 @@
       "sha256": "bfe290684ffc96da40b4357e46cbfc66bf73fc680fd3ab45b7a43db71e4254b5",
       "sourceKey": "PG8",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/8/pg8.txt",
-      "teacher_evidence": "S11 — McGraw-Hill The Art of Voice, 'AP Favorites' survey",
       "use_tags": "rhetorical analysis; appeal to ethos; syntax; allusion; closure"
     },
     {
@@ -486,7 +457,6 @@
       "sha256": "91a98ed4037b010344f871bde482d3947a476d14f470b4d7834b917355b4b46d",
       "sourceKey": "PG1232",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/1232/pg1232.txt",
-      "teacher_evidence": "S11 — McGraw-Hill The Art of Voice, 'AP Favorites' survey",
       "use_tags": "argument; rhetorical situation; power; style"
     },
     {
@@ -501,7 +471,6 @@
       "sha256": "c677a6cd64faa51fbcddaa8510eed1d462b68d6e9bf09daecbd8a2368b559729",
       "sourceKey": "PG1497",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/1497/pg1497.txt",
-      "teacher_evidence": "S11 — McGraw-Hill The Art of Voice, 'AP Favorites' survey (as 'Allegory of the Cave')",
       "use_tags": "allegory; definition; rhetorical analysis; metaphor"
     },
     {
@@ -516,7 +485,6 @@
       "sha256": "737d4051de5d60acba3094ecc158e890a858f0ce605a4bc04d981ffa61826318",
       "sourceKey": "PG73549",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/73549/pg73549.txt",
-      "teacher_evidence": "The Language of Composition 4e Teacher Edition sample p.75 (Macmillan Learning) gives a lesson plan for this text; CommonLit 11th-grade library lists it. Not in the earlier crawl.",
       "use_tags": "style; voice; tone; identity; metaphor; personal essay"
     },
     {
@@ -531,7 +499,6 @@
       "sha256": "12b54005d9564670bccb385c8d8fa7bfe6654f0d6fe403e31f666ea5641ddc54",
       "sourceKey": "PG6",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/6/pg6.txt",
-      "teacher_evidence": "CommonLit 11th-grade library lists it (public-domain description); also in an AP Language Rhetorical Analysis Practice Bundle (Teachers Pay Teachers) listing public-domain texts. Not in earlier crawl.",
       "use_tags": "rhetorical analysis; rhetorical questions; appeals; audience; call to action"
     },
     {
@@ -546,7 +513,6 @@
       "sha256": "7d9375fad86e7d7baced5ece55fb952c25646fdc2868a42a62c2e3adf255642b",
       "sourceKey": "ANTHONY-DIGITALHISTORY",
       "sourceUrl": "https://www.digitalhistory.uh.edu/disp_textbook.cfm?smtID=3&psid=3604",
-      "teacher_evidence": "An AP Language Rhetorical Analysis Practice Bundle (Teachers Pay Teachers) lists Susan B. Anthony's 'Women's Right to Vote' as a public-domain rhetorical-analysis text; Digital History (University of Houston) hosts the speech. Not in earlier crawl.",
       "use_tags": "rhetorical analysis; claims & evidence; assertion; repetition; definition"
     }
   ],

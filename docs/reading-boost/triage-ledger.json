@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "snapshotSha256": "ed4de6f4a4de23fb6076b9bb4422e4800861e86ab7ca183ab3d2653d214fb804",
+  "snapshotSha256": "0737dd8d86ad99206ecf396efaf423d43bb51d53cdbb45a87c344e689f19547d",
   "notes": "First-pass adjudications for the frozen corpus snapshot. not-an-error means the flag is valid text or an intentional duplicate and should not count as a defect. confirmed means the flag remains a real issue for the next remediation pass.",
   "decisions": [
     {

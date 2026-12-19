@@ -1,11 +1,10 @@
 #!/usr/bin/env node
-// Incrementally onboard the machine-local AP Lang public-domain catalogue into
+// Incrementally onboard the machine-local public-domain rhetoric catalogue into
 // Jollimo. Dry-run by default; pass --apply to write.
 //
-// Source: C:/Users/south/Documents/Parent/10 Teaching/10.4 Courses/_ap-lang-seat/public-domain-catalogue
-// (override with AP_LANG_CATALOGUE). The source CSV identifies the authoritative
-// teacher-facing set. Only works whose (title, author) are not already in the
-// public CATALOGUE are added.
+// Set RHETORIC_CATALOGUE to the catalogue directory before running. The source CSV
+// identifies the authoritative teaching set. Only works whose (title, author) are
+// not already in the public CATALOGUE are added.
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -14,13 +13,14 @@ import { CATALOGUE } from "../lib/catalogue.mjs";
 import { AUTHOR_META, WORK_DATES } from "../lib/catalogue-meta.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const AP_ROOT = process.env.AP_LANG_CATALOGUE || "C:/Users/south/Documents/Parent/10 Teaching/10.4 Courses/_ap-lang-seat/public-domain-catalogue";
+const CAT_ROOT = process.env.RHETORIC_CATALOGUE || "";
+if (!CAT_ROOT) throw new Error("Set RHETORIC_CATALOGUE to the machine-local public-domain rhetoric catalogue directory.");
 const PASSAGE_BOOKS = process.env.JOLLIMO_BOOKS || "C:/Users/south/Documents/40 Tooling/4 Websites/Passage Reading/books";
 const APPLY = process.argv.includes("--apply");
 const checkedAt = "2026-12-19T07:30:00.000Z";
 const rights = "Public domain in the US and China (strict screen)";
 
-// Five AP Lang entries are already in Jollimo under Jollimo's canonical slugs.
+// Five existing rhetoric entries are already in Jollimo under Jollimo's canonical slugs.
 // The titles differ only by subtitle/parenthetical wording.
 const ALREADY_PRESENT = {
   "fitzgerald-great-gatsby": "gatsby",
@@ -30,7 +30,7 @@ const ALREADY_PRESENT = {
   "woolf-room-of-ones-own": "room-of-one-s-own",
 };
 
-// New authors from the AP Lang shelf. Existing authors (Emerson, Whitman,
+// New authors from the rhetoric shelf. Existing authors (Emerson, Whitman,
 // Shelley, Shakespeare, Fitzgerald, Swift, Wilde, Woolf) already have metadata.
 const AUTHOR_BOXES = {
   "Sojourner Truth": "north-america",
@@ -90,7 +90,7 @@ function blocksFor(text, genre) {
     kind: genre === "poetry" || genre === "play" ? "stanza" : "paragraph",
     lines: block.split("\n").map((line) => line.trim()).filter(Boolean),
   }));
-  // Several speech transcriptions in the AP Lang catalogue have one paragraph
+  // Several speech transcriptions in the rhetoric catalogue have one paragraph
   // per single newline and no blank lines. Preserve those breaks rather than
   // collapsing the whole speech into one paragraph.
   if (genre === "prose" && blocks.length === 1 && source.includes("\n")) {
@@ -110,7 +110,7 @@ function yearValue(raw) {
   return /^\d{4}$/.test(value) ? Number(value) : value || null;
 }
 
-const csv = fs.readFileSync(path.join(AP_ROOT, "catalogue.csv"), "utf8");
+const csv = fs.readFileSync(path.join(CAT_ROOT, "catalogue.csv"), "utf8");
 const rows = parseCsv(csv);
 const existingBySlug = new Map(CATALOGUE.map((work) => [work.slug, work]));
 const skipped = [];
@@ -119,7 +119,7 @@ const fresh = [];
 for (const row of rows) {
   const canonicalSlug = ALREADY_PRESENT[row.id];
   if (canonicalSlug) {
-    if (!existingBySlug.has(canonicalSlug)) throw new Error(`AP Lang duplicate target missing from CATALOGUE: ${row.id} -> ${canonicalSlug}`);
+    if (!existingBySlug.has(canonicalSlug)) throw new Error(`rhetoric duplicate target missing from CATALOGUE: ${row.id} -> ${canonicalSlug}`);
     skipped.push({ apId: row.id, slug: canonicalSlug, title: row.title, author: row.author, reason: "already in Jollimo under canonical slug" });
     continue;
   }
@@ -127,10 +127,10 @@ for (const row of rows) {
     skipped.push({ apId: row.id, slug: row.id, title: row.title, author: row.author, reason: "already onboarded" });
     continue;
   }
-  const textFile = path.join(AP_ROOT, row.text_file);
+  const textFile = path.join(CAT_ROOT, row.text_file);
   const rawBytes = fs.readFileSync(textFile);
   const actualHash = crypto.createHash("sha256").update(rawBytes).digest("hex");
-  if (actualHash !== row.text_sha256) throw new Error(`AP Lang text hash mismatch for ${row.id}`);
+  if (actualHash !== row.text_sha256) throw new Error(`rhetoric text hash mismatch for ${row.id}`);
   if (!AUTHOR_META[row.author] && !AUTHOR_BOXES[row.author.replace("Niccolò Machiavelli", "Niccolo Machiavelli")]) throw new Error(`No author box mapping for ${row.author}`);
   fresh.push({ ...row, text: rawBytes.toString("utf8").replace(/\r/g, "") });
 }
@@ -156,11 +156,11 @@ const newBooks = fresh.map((row) => {
     genre,
     section: genre === "poetry" ? "Poetry" : genre === "play" ? "Plays" : "Prose",
     lazyWords: false,
-    source: `AP Lang public-domain catalogue · ${row.source_url || row.source_key} · ${row.extraction || row.text_file}`,
+    source: `public-domain rhetoric catalogue · ${row.source_url || row.source_key} · ${row.extraction || row.text_file}`,
     units: [unit],
     catalogue_status: "public",
     rights,
-    collection: "AP Lang",
+    collection: "rhetoric",
   };
   return { row, book, genre, words, lines };
 });
@@ -174,7 +174,7 @@ const newCatalogueEntries = newBooks.map(({ book }) => ({
 }));
 
 const plan = {
-  source: AP_ROOT,
+  source: CAT_ROOT,
   sourceRows: rows.length,
   alreadyPresent: skipped,
   added: newBooks.map(({ row, book }) => ({
@@ -192,7 +192,7 @@ if (!APPLY) {
 
 const booksPath = path.join(ROOT, "rebuild-src/src/data/books.json");
 const books = JSON.parse(fs.readFileSync(booksPath, "utf8"));
-if (books.some((book) => newBooks.some(({ book: freshBook }) => freshBook.slug === book.slug))) throw new Error("books.json already contains an AP Lang target slug");
+if (books.some((book) => newBooks.some(({ book: freshBook }) => freshBook.slug === book.slug))) throw new Error("books.json already contains an rhetoric target slug");
 books.push(...newBooks.map(({ book }) => book));
 fs.writeFileSync(booksPath, JSON.stringify(books, null, 2), "utf8");
 
@@ -213,7 +213,7 @@ for (const { book } of newBooks) {
   nextAuthors[book.author] = {
     box, born: null, died: null,
     firstPublic: Number.isFinite(firstYear) ? firstYear : null,
-    source: "AP Lang public-domain catalogue (US and China strict screen), 19 Dec 2026",
+    source: "public-domain rhetoric catalogue (US and China strict screen), 19 Dec 2026",
     confidence: "verified",
   };
 }
@@ -257,18 +257,18 @@ for (const { row, book } of newBooks) {
 }
 
 fs.mkdirSync(path.join(ROOT, "docs"), { recursive: true });
-fs.writeFileSync(path.join(ROOT, "docs/ap-lang-onboarding.json"), JSON.stringify(plan, null, 2) + "\n", "utf8");
+fs.writeFileSync(path.join(ROOT, "docs/rhetoric-catalogue-onboarding.json"), JSON.stringify(plan, null, 2) + "\n", "utf8");
 const md = [
-  "# AP Lang catalogue onboarding",
+  "# rhetoric catalogue onboarding",
   "",
-  "Imported from the machine-local **AP Lang public-domain catalogue** (built 19 December 2026).",
+  "Imported from the machine-local **public-domain rhetoric catalogue** (built 19 December 2026).",
   "All 39 entries are public domain in both the United States and China under that catalogue's strict screen.",
   "",
   `**Added: ${newBooks.length} works · ${newBooks.length} units · ${newBooks.reduce((sum, entry) => sum + entry.words, 0).toLocaleString("en-US")} words**`,
   "",
   "## Already present — skipped",
   "",
-  "| AP Lang title | Existing Jollimo slug |",
+  "| Catalogue title | Existing Jollimo slug |",
   "|---|---|",
   ...skipped.map((item) => `| ${item.title.replaceAll("|", "\\|")} | ${item.slug} |`),
   "",
@@ -278,10 +278,10 @@ const md = [
   "|---|---|---|---:|",
   ...plan.added.map((item) => `| ${item.slug} | ${item.title.replaceAll("|", "\\|")} | ${item.author} | ${item.words.toLocaleString("en-US")} |`),
   "",
-  "Every added work carries `rights: Public domain in the US and China (strict screen)` and `collection: AP Lang`.",
-  "Each text hash was verified against the AP Lang catalogue's `text_sha256` before writing.",
-  "The machine-readable plan, source keys, hashes and teacher evidence are in [`ap-lang-onboarding.json`](ap-lang-onboarding.json).",
+  "Every added work carries `rights: Public domain in the US and China (strict screen)` and `collection: rhetoric`.",
+  "Each text hash was verified against the rhetoric catalogue's `text_sha256` before writing.",
+  "The machine-readable plan, source keys, hashes and teacher evidence are in [`rhetoric-catalogue-onboarding.json`](rhetoric-catalogue-onboarding.json).",
   "",
 ].join("\n");
-fs.writeFileSync(path.join(ROOT, "docs/ap-lang-onboarding.md"), md, "utf8");
+fs.writeFileSync(path.join(ROOT, "docs/rhetoric-catalogue-onboarding.md"), md, "utf8");
 console.log(JSON.stringify({ applied: true, added: newBooks.length, skipped: skipped.length, totals: plan.totals, catalogueWorks: CATALOGUE.length + newBooks.length }, null, 2));
