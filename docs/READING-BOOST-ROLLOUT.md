@@ -153,7 +153,7 @@ The current Midsummer route is intentionally single-game. Before scale:
 | 0 · Baseline | Done: corpus audit + rollout plan | Make the work visible |
 | 1 · Pilot 12 | 3 plays, 3 prose, 6 poems across lengths | Calibrate prompts, review and budget |
 | 2 · Genre release | 10 plays, 10 prose, 25 poems | Prove each authoring lane |
-| 3 · Broad release | 50 → 150 → remainder, sized by review capacity | Reach all 711 |
+| 3 · Broad release | 50 → 150 → remainder, sized by review capacity | Reach all 745 |
 | 4 · Steady state | New texts join only after text + game gates | No post-launch drift |
 
 Every batch needs a go/no-go record:

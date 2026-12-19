@@ -682,5 +682,727 @@
         "success": "A private love becomes a national inheritance, making the republic itself grow from the dust of a single hidden life."
       }
     ]
+  },
+  {
+    "slug": "truth-aint-i-woman",
+    "reflection": "What does Truth make her audience feel they must answer? Use a marked line.",
+    "stages": [
+      {
+        "annotation": "Claim",
+        "depth": "Notice",
+        "prompt": "Find the sentence where the speaker repeats a gentleman's claim about the help women should be given.",
+        "target": "That man over there says that women need to be helped into carriages, and lifted over ditches, and to have the best place everywhere.",
+        "hint": "Look for the man she points to, and the carriages and ditches.",
+        "success": "She restates the supposed courtesy as a privilege she has never actually received."
+      },
+      {
+        "annotation": "Labour",
+        "depth": "Interpret",
+        "prompt": "Find the sentence where the speaker turns her work in the fields into a claim of equality.",
+        "target": "I have ploughed and planted, and gathered into barns, and no man could head me!",
+        "hint": "Look for what she has ploughed, planted, and gathered.",
+        "success": "Her body's work becomes evidence that she can lead a field, so 'woman' cannot mean incapacity."
+      },
+      {
+        "annotation": "Measure",
+        "depth": "Analyze",
+        "prompt": "Find the sentence where the speaker turns a cup's capacity into a demand for a fair share of rights.",
+        "target": "If my cup won't hold but a pint, and yours holds a quart, wouldn't you be mean not to let me have my little half measure full?",
+        "hint": "Look for the cup that holds a pint and the one that holds a quart.",
+        "success": "The unequal cup makes inequality visible as a failure of generosity, not a fact of nature."
+      },
+      {
+        "annotation": "Turn",
+        "depth": "Synthesize",
+        "prompt": "Find the sentence where the first woman becomes proof that women together can turn the world right side up.",
+        "target": "If the first woman God ever made was strong enough to turn the world upside down all alone, these women together ought to be able to turn it back, and get it right side up again!",
+        "hint": "Look near the end for 'upside down'.",
+        "success": "The creation story becomes an argument for collective power: if one woman could turn the world over, many can turn it back."
+      }
+    ]
+  },
+  {
+    "slug": "susan-b-anthony-womens-right-to-vote",
+    "reflection": "Where does Anthony make the Constitution's own words do her arguing? Use one marked line.",
+    "stages": [
+      {
+        "annotation": "Charge",
+        "depth": "Notice",
+        "prompt": "Find the sentence where the speaker names the charge against her and the act that produced it.",
+        "target": "Friends and fellow citizens: I stand before you tonight under indictment for the alleged crime of having voted at the last presidential election, without having a lawful right to vote.",
+        "hint": "She opens by naming the alleged crime.",
+        "success": "The speech opens by turning the act of voting into an accusation the state must justify."
+      },
+      {
+        "annotation": "Whole people",
+        "depth": "Interpret",
+        "prompt": "Find the sentence where the speaker reads 'we, the people' as including the whole people rather than only white men.",
+        "target": "It was we, the people; not we, the white male citizens; nor yet we, the male citizens; but we, the whole people, who formed the Union.",
+        "hint": "The sentence contrasts 'we, the people' with two narrower groups.",
+        "success": "She makes the Constitution's opening words include the women it has excluded."
+      },
+      {
+        "annotation": "Mockery",
+        "depth": "Analyze",
+        "prompt": "Find the sentence where she calls it a mockery to promise women the blessings of liberty while denying them the ballot.",
+        "target": "And it is a downright mockery to talk to women of their enjoyment of the blessings of liberty while they are denied the use of the only means of securing them provided by this democratic-republican government - the ballot.",
+        "hint": "Look for 'downright mockery' and 'blessings of liberty'.",
+        "success": "Denied access to the ballot, the promised blessing of liberty becomes a taunt rather than a protection."
+      },
+      {
+        "annotation": "Persons",
+        "depth": "Synthesize",
+        "prompt": "Find the question where she turns the whole case into a single test of personhood.",
+        "target": "The only question left to be settled now is: Are women persons?",
+        "hint": "Look for the question with 'persons' near the end.",
+        "success": "The argument's final test is personhood: if the law cannot say women are not persons, it cannot deny them citizenship."
+      }
+    ]
+  },
+  {
+    "slug": "kelley-child-labor-speech",
+    "reflection": "How does Kelley turn a statistic into a scene you cannot look away from? Use one marked line.",
+    "stages": [
+      {
+        "annotation": "Count",
+        "depth": "Notice",
+        "prompt": "Find the sentence where the speaker gives the number of under-sixteen children earning their bread.",
+        "target": "We have, in this country, two million children under the age of sixteen years who are earning their bread.",
+        "hint": "Look for 'two million children'.",
+        "success": "The speech opens with a statistic that turns a hidden workforce into a number the room must see."
+      },
+      {
+        "annotation": "Night shift",
+        "depth": "Interpret",
+        "prompt": "Find the sentence where the speaker makes the deafening night shift visible while the audience sleeps.",
+        "target": "Tonight while we sleep, several thousand little girls will be working in textile mills, all the night through, in the deafening noise of the spindles and the looms spinning and weaving cotton and wool, silks and ribbons for us to buy.",
+        "hint": "Look for 'while we sleep' and 'spindles'.",
+        "success": "The audience's sleep becomes the condition that makes the child's night work possible."
+      },
+      {
+        "annotation": "Mothers vote",
+        "depth": "Analyze",
+        "prompt": "Find the question where she turns the refusal to protect children into an indictment of women's exclusion from the vote.",
+        "target": "If the mothers and the teachers in Georgia could vote, would the Georgia Legislature have refused at every session for the last three years to stop the work in the mills of children under twelve years of age?",
+        "hint": "Look for a question beginning 'If the mothers and the teachers'.",
+        "success": "The question links child labor to disfranchisement: legislators can ignore children's labor because mothers cannot vote."
+      },
+      {
+        "annotation": "Burdens",
+        "depth": "Synthesize",
+        "prompt": "Find the sentence where she calls the child workers little beasts of burden robbed of school for our sake.",
+        "target": "They carry bundles of garments from the factories to the tenements, little beasts of burden, robbed of school life that they may work for us.",
+        "hint": "Look for 'little beasts of burden'.",
+        "success": "The consumer becomes implicated: the children's opened future is the price of our comfort."
+      }
+    ]
+  },
+  {
+    "slug": "stanton-declaration-sentiments",
+    "reflection": "Which sentence makes the borrowed language of the Declaration sound newly dangerous? Use one marked line.",
+    "stages": [
+      {
+        "annotation": "Founding words",
+        "depth": "Notice",
+        "prompt": "Find the sentence where the declaration borrows the nation's founding formula but adds women to the equality it names.",
+        "target": "We hold these truths to be self-evident; that all men and women are created equal; that they are endowed by their Creator with certain inalienable rights; that among these are life, liberty, and the pursuit of happiness; that to secure these rights governments are instituted, deriving their just powers from the consent of the governed.",
+        "hint": "Look for 'all men and women are created equal'.",
+        "success": "It repeats the Declaration's cadence and enlarges its subject: women are included from the start."
+      },
+      {
+        "annotation": "History",
+        "depth": "Interpret",
+        "prompt": "Find the sentence where the speaker calls the whole history of mankind a record of man's repeated injuries toward woman.",
+        "target": "The history of mankind is a history of repeated injuries and usurpations on the part of man toward woman, having in direct object the establishment of an absolute tyranny over her.",
+        "hint": "Look for 'history of mankind' and 'tyranny'.",
+        "success": "The sentence turns history itself into the prosecution's evidence."
+      },
+      {
+        "annotation": "Civil death",
+        "depth": "Analyze",
+        "prompt": "Find the sentence where a married woman is declared civilly dead in the eye of the law.",
+        "target": "He has made her, if married, in the eye of the law, civilly dead.",
+        "hint": "Look for 'civilly dead'.",
+        "success": "Marriage is shown to erase a woman's legal existence rather than simply joining two lives."
+      },
+      {
+        "annotation": "Self-respect",
+        "depth": "Synthesize",
+        "prompt": "Find the sentence where the speaker names women's confidence in their own powers as another thing the law has tried to destroy.",
+        "target": "He has endeavored, in every way that he could to destroy her confidence in her own powers, to lessen her self-respect, and to make her willing to lead a dependent and abject life.",
+        "hint": "Look for 'confidence in her own powers'.",
+        "success": "The final injury is internal: law teaches a woman to doubt the very powers the declaration needs her to claim."
+      }
+    ]
+  },
+  {
+    "slug": "franklin-polly-baker",
+    "reflection": "Where does Polly Baker turn the court's values against its law? Use one marked line.",
+    "stages": [
+      {
+        "annotation": "Unreasonable law",
+        "depth": "Notice",
+        "prompt": "Find the sentence where Polly Baker asks the court to consider its own law unreasonable.",
+        "target": "I think this Law, by which I am punished, is both unreasonable in itself",
+        "hint": "Look for 'unreasonable in itself'.",
+        "success": "From the opening, the law is put on trial rather than the woman."
+      },
+      {
+        "annotation": "King's subjects",
+        "depth": "Interpret",
+        "prompt": "Find the question where she asks whether adding subjects to a new country can really be a crime.",
+        "target": "Can it be a Crime (in the Nature of Things I mean) to add to the Number of the King’s Subjects, in a new Country that really wants People?",
+        "hint": "Look for 'King’s Subjects' and 'wants People'.",
+        "success": "Population becomes a public good, making her crime look like service."
+      },
+      {
+        "annotation": "Unproduced",
+        "depth": "Analyze",
+        "prompt": "Find the sentence where she turns the withheld children of unmarried men into a larger offense against the public good.",
+        "target": "unproduced (which is little better than Murder) Hundreds of their Posterity to the Thousandth Generation.",
+        "hint": "Look for 'unproduced' and 'Posterity'.",
+        "success": "She compares the withheld children of frightened bachelors to her own abundance and outdoes her judges' arithmetic."
+      },
+      {
+        "annotation": "Statue",
+        "depth": "Synthesize",
+        "prompt": "Find the sentence where she ends by asking for a statue instead of a whipping.",
+        "target": "instead of a Whipping, to have a Statue erected to my Memory.",
+        "hint": "Look at her final request.",
+        "success": "The concluding demand flips the court's judgment into a public monument to the very life it punished."
+      }
+    ]
+  },
+  {
+    "slug": "declaration-independence",
+    "reflection": "Which sentence turns a political claim into a risk the signers must personally take? Use one marked line.",
+    "stages": [
+      {
+        "annotation": "Self-evident",
+        "depth": "Notice",
+        "prompt": "Find the sentence where the declaration announces the self-evident truths it holds about equality and rights.",
+        "target": "We hold these truths to be self-evident, that all men are created equal, that they are endowed by their Creator with certain unalienable Rights, that among these are Life, Liberty, and the pursuit of Happiness.",
+        "hint": "Look for 'We hold these truths'.",
+        "success": "The argument rests on truths that are presented as self-evident, not as claims needing proof."
+      },
+      {
+        "annotation": "Consent",
+        "depth": "Interpret",
+        "prompt": "Find the sentence where government is said to derive its just powers from the consent of the governed.",
+        "target": "deriving their just powers from the consent of the governed",
+        "hint": "Look for 'consent of the governed'.",
+        "success": "Power is legitimate only when it comes from below, which makes its abuse grounds for change."
+      },
+      {
+        "annotation": "Candid world",
+        "depth": "Analyze",
+        "prompt": "Find the sentence where the long list of abuses is introduced as evidence for a candid world.",
+        "target": "To prove this, let Facts be submitted to a candid world.",
+        "hint": "Look for the sentence right before 'He has refused'.",
+        "success": "The declaration stages its grievances as facts offered to a jury of mankind."
+      },
+      {
+        "annotation": "Pledge",
+        "depth": "Synthesize",
+        "prompt": "Find the sentence where the signers pledge their lives, fortunes, and sacred honor to the declaration.",
+        "target": "And for the support of this Declaration, with a firm reliance on the Protection of Divine Providence, we mutually pledge to each other our Lives, our Fortunes and our sacred Honor.",
+        "hint": "Look at the final sentence.",
+        "success": "The argument ends by converting a statement of rights into a personal wager."
+      }
+    ]
+  },
+  {
+    "slug": "zora-hurston-how-it-feels",
+    "reflection": "Where does Hurston make colour feel like a scene rather than a fact? Use one marked line.",
+    "stages": [
+      {
+        "annotation": "Colored",
+        "depth": "Notice",
+        "prompt": "Find the sentence where the narrator announces the exact day she became colored.",
+        "target": "I remember the very day that I became colored.",
+        "hint": "Look near the opening.",
+        "success": "Colour is not a fact she was born with, but an event with a date."
+      },
+      {
+        "annotation": "Not always",
+        "depth": "Interpret",
+        "prompt": "Find the sentence where she says she does not always feel colored.",
+        "target": "I do not always feel colored.",
+        "hint": "Look for the short sentence that begins 'I do not always'.",
+        "success": "The sentence denies race as a constant feeling, making it a situation that can come and go."
+      },
+      {
+        "annotation": "Background",
+        "depth": "Analyze",
+        "prompt": "Find the sentence where she says she feels most colored when thrown against a sharp white background.",
+        "target": "I feel most colored when I am thrown against a sharp white background.",
+        "hint": "Look for 'sharp white background'.",
+        "success": "The backdrop, not the body, produces the colouring; race is shown as relational."
+      },
+      {
+        "annotation": "Cabaret",
+        "depth": "Synthesize",
+        "prompt": "Find the sentence where the white friend's quiet remark about the music measures the distance between them.",
+        "target": "“Good music they have here,” he remarks, drumming the table with his fingertips.",
+        "hint": "Look for 'Good music they have here'.",
+        "success": "The two hear the same music, but the sentence catches the gap between her imagined ritual and his casual remark."
+      }
+    ]
+  },
+  {
+    "slug": "whitman-slang-in-america",
+    "reflection": "Which sentence makes slang sound like an energy the dictionary cannot contain? Use one marked line.",
+    "stages": [
+      {
+        "annotation": "Germinal",
+        "depth": "Notice",
+        "prompt": "Find the sentence where Whitman calls slang the lawless, germinal element beneath all poetry.",
+        "target": "Slang, profoundly consider'd, is the lawless germinal element, below all words and sentences, and behind all poetry, and proves a certain perennial rankness and protestantism in speech.",
+        "hint": "Look for 'lawless germinal element'.",
+        "success": "Slang is placed below and behind literature, a root rather than a corrupt addition."
+      },
+      {
+        "annotation": "Ferment",
+        "depth": "Interpret",
+        "prompt": "Find the sentence where slang is called the wholesome fermentation of language, throwing froth and specks up and occasionally crystallizing.",
+        "target": "Slang, too, is the wholesome fermentation or eructation of those processes eternally active in language, by which froth and specks are thrown up, mostly to pass away; though occasionally to settle and permanently crystallize.",
+        "hint": "Look for 'wholesome fermentation'.",
+        "success": "The metaphor turns slang into a working process: most of it passes, but some of it becomes permanent language."
+      },
+      {
+        "annotation": "Accretion",
+        "depth": "Analyze",
+        "prompt": "Find the sentence where the English language is described as the accretion and growth of every dialect, race, and range of time.",
+        "target": "View'd freely, the English language is the accretion and growth of every dialect, race, and range of time, and is both the free and compacted composition of all.",
+        "hint": "Look for 'accretion and growth'.",
+        "success": "The sentence makes the language a layered record of many peoples rather than a fixed inheritance."
+      },
+      {
+        "annotation": "Retrospect",
+        "depth": "Synthesize",
+        "prompt": "Find the sentence where recalling slang is said to recover what is most poetical in human utterance.",
+        "target": "the retrospect of slang from the start would be the recalling from their nebulous conditions of all that is poetical in the stores of human utterance.",
+        "hint": "Look for 'retrospect of slang'.",
+        "success": "Looking back over slang becomes a way of recovering poetry from the speech of ordinary life."
+      }
+    ]
+  },
+  {
+    "slug": "douglass-learning-to-read-write",
+    "reflection": "Where does learning to read become both a promise and a wound? Use one marked line.",
+    "stages": [
+      {
+        "annotation": "Seven years",
+        "depth": "Notice",
+        "prompt": "Find the sentence that opens the chapter with the number of years he lived in Master Hugh's family.",
+        "target": "I lived in Master Hugh’s family about seven years.",
+        "hint": "Look at the first sentence.",
+        "success": "The chapter opens with a plain measure of time inside a household where reading was forbidden."
+      },
+      {
+        "annotation": "No teacher",
+        "depth": "Interpret",
+        "prompt": "Find the sentence where Douglass says plainly that he had no regular teacher.",
+        "target": "I had no regular teacher.",
+        "hint": "Look for the short sentence with the word teacher.",
+        "success": "The plain admission measures the deprivation before any lesson begins."
+      },
+      {
+        "annotation": "Injured alike",
+        "depth": "Analyze",
+        "prompt": "Find the sentence where Douglass says slavery harmed his mistress as much as it harmed him.",
+        "target": "Slavery proved as injurious to her as it did to me.",
+        "hint": "Look for the sentence with the word injurious.",
+        "success": "The sentence widens the indictment: slavery corrupts the slaveholder as well as the enslaved."
+      },
+      {
+        "annotation": "Silver trump",
+        "depth": "Synthesize",
+        "prompt": "Find the sentence where freedom is called a silver trumpet that wakes his soul forever.",
+        "target": "The silver trump of freedom had roused my soul to eternal wakefulness.",
+        "hint": "Look for 'silver trump'.",
+        "success": "Literacy changes what freedom sounds like: a call that keeps him awake, not a single word."
+      }
+    ]
+  },
+  {
+    "slug": "huxley-method-scientific",
+    "reflection": "Which sentence makes science sound like something you already do every day? Use one marked line.",
+    "stages": [
+      {
+        "annotation": "Method",
+        "depth": "Notice",
+        "prompt": "Find the sentence where Huxley defines scientific investigation as the working of the human mind.",
+        "target": "The method of scientific investigation is nothing but the expression of the necessary mode of working of the human mind.",
+        "hint": "Look for 'nothing but the expression'.",
+        "success": "Science is not a special revelation but ordinary mental work made explicit."
+      },
+      {
+        "annotation": "Verification",
+        "depth": "Interpret",
+        "prompt": "Find the sentence that turns an everyday burglar hypothesis into an experimental verification.",
+        "target": "Well, if we were talking science instead of common sense, we should call that an experimental verification.",
+        "hint": "Look for 'common sense' and 'experimental verification'.",
+        "success": "Science is renamed common sense methodised; the everyday inference becomes an experiment."
+      },
+      {
+        "annotation": "Train of reasoning",
+        "depth": "Analyze",
+        "prompt": "Find the sentence where he describes a complex train of reasoning that ordinary people set in motion every day.",
+        "target": "Probably there is not one here who has not in the course of the day had occasion to set in motion a complex train of reasoning, of the very same kind, though differing of course in degree, as that which a scientific man goes through in tracing the causes of natural phenomena.",
+        "hint": "Look for 'complex train of reasoning'.",
+        "success": "The sentence makes the scientist's reasoning continuous with the audience's own daily thinking."
+      },
+      {
+        "annotation": "Syllogism",
+        "depth": "Synthesize",
+        "prompt": "Find the sentence where the everyday train of reasoning is given its logical name: syllogism.",
+        "target": "That train of reasoning is what logicians call a syllogism, and has all its various parts and terms,--its major premiss, its minor premiss and its conclusion.",
+        "hint": "Look for 'logicians call'.",
+        "success": "He names ordinary argument as a formal structure, so science's authority is discovered in habits we already use."
+      }
+    ]
+  },
+  {
+    "slug": "paine-american-crisis-i",
+    "reflection": "Where does Paine turn hardship into a reason for confidence? Use one marked line.",
+    "stages": [
+      {
+        "annotation": "Times",
+        "depth": "Notice",
+        "prompt": "Find the sentence where Paine declares that the present times try men's souls.",
+        "target": "THESE are the times that try men's souls.",
+        "hint": "Look at the opening.",
+        "success": "A political crisis is announced as a trial of the inner self, not just a battle of armies."
+      },
+      {
+        "annotation": "Summer soldier",
+        "depth": "Interpret",
+        "prompt": "Find the sentence where the summer soldier and sunshine patriot are set against the person who stands now.",
+        "target": "The summer soldier and the sunshine patriot will, in this crisis, shrink from the service of their country; but he that stands it now, deserves the love and thanks of man and woman.",
+        "hint": "Look for 'summer soldier' and 'sunshine patriot'.",
+        "success": "The sentence invents two names for easy patriotism, then makes endurance the test of true service."
+      },
+      {
+        "annotation": "Cheap",
+        "depth": "Analyze",
+        "prompt": "Find the sentence where he turns the cheapness of a thing into proof that we value it too lightly.",
+        "target": "What we obtain too cheap, we esteem too lightly: it is dearness only that gives every thing its value.",
+        "hint": "Look for 'What we obtain too cheap'.",
+        "success": "The sentence makes cost a condition of value, preparing the reader to see sacrifice as proof of worth."
+      },
+      {
+        "annotation": "Tyranny",
+        "depth": "Synthesize",
+        "prompt": "Find the sentence where tyranny is called hard to conquer and the difficulty becomes a promise of glory.",
+        "target": "Tyranny, like hell, is not easily conquered; yet we have this consolation with us, that the harder the conflict, the more glorious the triumph.",
+        "hint": "Look for 'Tyranny, like hell'.",
+        "success": "The sentence converts the cost of the war into the proof of its worth."
+      }
+    ]
+  },
+  {
+    "slug": "thoreau-where-i-lived",
+    "reflection": "Which sentence makes a small deliberate life feel like the largest possible wager? Use one marked line.",
+    "stages": [
+      {
+        "annotation": "Woods",
+        "depth": "Notice",
+        "prompt": "Find the sentence where Thoreau gives his reason for going to the woods: to live deliberately and face the essential facts.",
+        "target": "I went to the woods because I wished to live deliberately, to front only the essential facts of life, and see if I could not learn what it had to teach, and not, when I came to die, discover that I had not lived.",
+        "hint": "Look for 'I went to the woods'.",
+        "success": "A move into the woods becomes a test of whether he has really lived."
+      },
+      {
+        "annotation": "Simplify",
+        "depth": "Interpret",
+        "prompt": "Find the sentence where his single-word command to simplify is repeated.",
+        "target": "Simplify, simplify.",
+        "hint": "Look for the repeated command.",
+        "success": "The repeated word enacts the reduction it demands."
+      },
+      {
+        "annotation": "Stream",
+        "depth": "Analyze",
+        "prompt": "Find the sentence where time becomes a stream in which he goes fishing.",
+        "target": "Time is but the stream I go a-fishing in.",
+        "hint": "Look for 'Time is but the stream'.",
+        "success": "The metaphor turns time into something he can enter and draw from, not a line he is caught in."
+      },
+      {
+        "annotation": "One day",
+        "depth": "Synthesize",
+        "prompt": "Find the sentence where living one day deliberately is set against being derailed by a nutshell or a mosquito's wing.",
+        "target": "Let us spend one day as deliberately as Nature, and not be thrown off the track by every nutshell and mosquito’s wing that falls on the rails.",
+        "hint": "Look for 'nutshell and mosquito’s wing'.",
+        "success": "A single day becomes the scale for a deliberate life, with small accidents imagined as train-wreck hazards."
+      }
+    ]
+  },
+  {
+    "slug": "thackeray-hogarth",
+    "reflection": "Which sentence makes you hear a critic weighing what will outlast its own period? Use one marked line.",
+    "stages": [
+      {
+        "annotation": "Marriage à la Mode",
+        "depth": "Notice",
+        "prompt": "Find the sentence where the critic introduces the series 'Marriage à la Mode' as Hogarth's most important and highly wrought comedy.",
+        "target": "The famous set of pictures called “Marriage à la Mode”, and which are exhibited at Marlborough House [1853], in London, contains the most important and highly wrought of the Hogarth comedies.",
+        "hint": "Look for 'Marriage à la Mode'.",
+        "success": "The lecture turns first to one series and calls it the most highly wrought of Hogarth's comic works."
+      },
+      {
+        "annotation": "Satiric wit",
+        "depth": "Interpret",
+        "prompt": "Find the sentence where the critic says mere satiric wit addresses different readers from the simple souls who laugh and weep over a novel.",
+        "target": "There never was perhaps a greatly popular story but this simple plot was carried through it: mere satiric wit is addressed to a class of readers and thinkers quite different to those simple souls who laugh and weep over the novel.",
+        "hint": "Look for 'mere satiric wit'.",
+        "success": "The sentence separates the audience of satire from the audience of the novel."
+      },
+      {
+        "annotation": "Age",
+        "depth": "Analyze",
+        "prompt": "Find the sentence where the critic separates the fashions of an age from the buildings that remain strong and lofty.",
+        "target": "The fashion and ornaments are, perhaps, of the architecture of that age; but the buildings remain strong and lofty, and of admirable proportions—masterpieces of genius and monuments of workmanlike skill.",
+        "hint": "Look for 'fashion and ornaments' and 'buildings remain'.",
+        "success": "Taste changes, but the sentence locates permanent achievement in form and workmanship."
+      },
+      {
+        "annotation": "Gulliver",
+        "depth": "Synthesize",
+        "prompt": "Find the sentence where the critic imagines very few ladies being brought to like Gulliver heartily.",
+        "target": "I fancy very few ladies indeed, for instance, could be brought to like _Gulliver_ heartily",
+        "hint": "Look for _Gulliver_.",
+        "success": "The joke measures the cost of satire: the very coarseness that gives it force also limits who will listen."
+      }
+    ]
+  },
+  {
+    "slug": "plato-republic-book-vii",
+    "reflection": "Which sentence makes the journey out of the cave feel like a change in what a person is able to see? Use one marked line.",
+    "stages": [
+      {
+        "annotation": "Den",
+        "depth": "Notice",
+        "prompt": "Find the sentence where Socrates asks us to imagine people chained in an underground den facing the light.",
+        "target": "Imagine human beings living in an underground den which is open towards the light; they have been there from childhood, having their necks and legs chained, and can only see into the den.",
+        "hint": "Look for 'underground den'.",
+        "success": "The image places human beings in a cave, looking toward a light they cannot yet understand."
+      },
+      {
+        "annotation": "Dazzle",
+        "depth": "Interpret",
+        "prompt": "Find the question where the prisoners' eyes are dazzled and they try to turn away from the light.",
+        "target": "Will not their eyes be dazzled, and will they not try to get away from the light to something which they are able to behold without blinking?",
+        "hint": "Look for 'eyes be dazzled'.",
+        "success": "The question makes the light painful before it becomes liberating."
+      },
+      {
+        "annotation": "Shadows",
+        "depth": "Analyze",
+        "prompt": "Find the sentence where Socrates identifies the prisoners with ourselves and says they see only shadows of images on the wall.",
+        "target": "They are ourselves, I replied; and they see only the shadows of the images which the fire throws on the wall of the den",
+        "hint": "Look for 'They are ourselves'.",
+        "success": "The prisoners are not other people: they are us, mistaking shadows for the whole of reality."
+      },
+      {
+        "annotation": "Ascent",
+        "depth": "Synthesize",
+        "prompt": "Find the sentence where the prisoners gradually learn to see shadows, reflections, the moon, the stars, and at last the sun.",
+        "target": "Some time will pass before they get the habit of perceiving at all; and at first they will be able to perceive only shadows and reflections in the water; then they will recognize the moon and the stars, and will at length behold the sun in his own proper place as he is.",
+        "hint": "Look for 'at length behold the sun'.",
+        "success": "The sentence makes enlightenment a gradual ascent through larger and truer objects, ending in the sun itself."
+      }
+    ]
+  },
+  {
+    "slug": "edwards-sinners",
+    "reflection": "Where does the sermon make danger feel near enough to touch? Use one marked line.",
+    "stages": [
+      {
+        "annotation": "Furnace",
+        "depth": "Notice",
+        "prompt": "Find the sentence where the wrath of God is made into a fire already burning and a furnace already hot.",
+        "target": "The wrath of God burns against them; their damnation don't slumber; the pit is prepared; the fire is made ready; the furnace is now hot, ready to receive them; the flames do now rage and glow.",
+        "hint": "Look for 'furnace is now hot'.",
+        "success": "The sentence makes hell present tense: the fire is already prepared and already burning."
+      },
+      {
+        "annotation": "Opportunity",
+        "depth": "Interpret",
+        "prompt": "Find the sentence where the audience is told they are still in the land of the living and have an opportunity for salvation.",
+        "target": "But here you are in the land of the living and in the house of God, and have an opportunity to obtain salvation.",
+        "hint": "Look for 'land of the living'.",
+        "success": "The audience's ordinary situation is reframed as a narrow and precious chance."
+      },
+      {
+        "annotation": "One day",
+        "depth": "Analyze",
+        "prompt": "Find the question where the damned would give anything for one day of the audience's opportunity.",
+        "target": "What would not those poor, damned, hopeless souls give for one day's such opportunity as you now enjoy!",
+        "hint": "Look for 'one day's such opportunity'.",
+        "success": "The imagined envy of the damned turns the listener's present day into a terrifying gift."
+      },
+      {
+        "annotation": "Hand",
+        "depth": "Synthesize",
+        "prompt": "Find the sentence where natural men are said to be held in the hand of God over the pit of hell.",
+        "target": "natural men are held in the hand of God over the pit of hell",
+        "hint": "Look for 'the hand of God over the pit of hell'.",
+        "success": "The whole sermon gathers into one image: a person suspended over the pit by a hand that is already provoked."
+      }
+    ]
+  },
+  {
+    "slug": "emerson-education",
+    "reflection": "Which sentence makes teaching sound like an act of respect rather than control? Use one marked line.",
+    "stages": [
+      {
+        "annotation": "Respect",
+        "depth": "Notice",
+        "prompt": "Find the sentence where Emerson locates the secret of education in respecting the pupil.",
+        "target": "I believe that our own experience instructs us that the secret of Education lies in respecting the pupil.",
+        "hint": "Look for 'respecting the pupil'.",
+        "success": "Teaching begins with regard for a person, not with a method for filling a vessel."
+      },
+      {
+        "annotation": "Genius and drill",
+        "depth": "Interpret",
+        "prompt": "Find the sentence where he names the two capital facts as genius and drill.",
+        "target": "Here are the two capital facts, genius and drill.",
+        "hint": "Look for 'capital facts'.",
+        "success": "Growth needs both a spark and the discipline that gives it shape."
+      },
+      {
+        "annotation": "Uniformity",
+        "depth": "Analyze",
+        "prompt": "Find the sentence where the pupil's genius is sacrificed to a neat and safe uniformity.",
+        "target": "Or we sacrifice the genius of the pupil, the unknown possibilities of his nature, to a neat and safe uniformity, as the Turks whitewash the costly mosaics of ancient art which the Greeks left on their temple walls.",
+        "hint": "Look for 'whitewash' and 'mosaics'.",
+        "success": "The whitewashed mosaic makes uniformity look like erasure rather than order."
+      },
+      {
+        "annotation": "Repeat",
+        "depth": "Synthesize",
+        "prompt": "Find the sentence where a parent's low self-love wants the child only to repeat his character and fortune.",
+        "target": "A low self-love in the parent desires that his child should repeat his character and fortune; an expectation which the child, if justice is done him, will nobly disappoint.",
+        "hint": "Look for 'low self-love'.",
+        "success": "The child's refusal to repeat the parent becomes a kind of justice."
+      }
+    ]
+  },
+  {
+    "slug": "thoreau-life-without-principle",
+    "reflection": "Which sentence draws the hardest line between earning a living and living? Use one marked line.",
+    "stages": [
+      {
+        "annotation": "Politics",
+        "depth": "Notice",
+        "prompt": "Find the sentence where Thoreau calls politics rather superficial and inhuman.",
+        "target": "What is called politics is comparatively something so superficial and inhuman, that, practically, I have never fairly recognized that it concerns me at all.",
+        "hint": "Look for 'superficial and inhuman'.",
+        "success": "The essay begins by refusing politics the first claim on a person's attention."
+      },
+      {
+        "annotation": "Work well",
+        "depth": "Interpret",
+        "prompt": "Find the sentence where the aim of the laborer is not to get his living but to do a certain work well.",
+        "target": "The aim of the laborer should be, not to get his living, to get “a good job,” but to perform well a certain work",
+        "hint": "Look for 'The aim of the laborer'.",
+        "success": "Work is separated from mere payment and made a question of how well it is done."
+      },
+      {
+        "annotation": "Fatal blunderer",
+        "depth": "Analyze",
+        "prompt": "Find the sentence where no blunder is more fatal than spending the greater part of life getting a living.",
+        "target": "There is no more fatal blunderer than he who consumes the greater part of his life getting his living.",
+        "hint": "Look for 'fatal blunderer'.",
+        "success": "The sentence turns the ordinary struggle for a livelihood into a way of losing your life."
+      },
+      {
+        "annotation": "Make-shifts",
+        "depth": "Synthesize",
+        "prompt": "Find the sentence where the ways most men get their living are called make-shifts and a shirking of the real business of life.",
+        "target": "The ways in which most men get their living, that is, live, are mere make-shifts, and a shirking of the real business of life,—chiefly because they do not know, but partly because they do not mean, any better.",
+        "hint": "Look for 'make-shifts'.",
+        "success": "The whole essay compresses its judgment of a life spent merely earning into one sentence."
+      }
+    ]
+  },
+  {
+    "slug": "thoreau-civil-disobedience",
+    "reflection": "Where does Thoreau turn conscience into a demand you cannot hand to the majority? Use one marked line.",
+    "stages": [
+      {
+        "annotation": "Motto",
+        "depth": "Notice",
+        "prompt": "Find the sentence where Thoreau says he heartily accepts the motto that government is best when it governs least.",
+        "target": "I heartily accept the motto,—“That government is best which governs least;” and I should like to see it acted up to more rapidly and systematically.",
+        "hint": "Look for the opening motto.",
+        "success": "The essay opens by trusting less government, then asks the reader to live up to that belief."
+      },
+      {
+        "annotation": "Unjust laws",
+        "depth": "Interpret",
+        "prompt": "Find the question where he asks whether we should obey unjust laws, try to amend them, or transgress them at once.",
+        "target": "Unjust laws exist: shall we be content to obey them, or shall we endeavor to amend them, and obey them until we have succeeded, or shall we transgress them at once?",
+        "hint": "Look for three alternatives after 'Unjust laws exist'.",
+        "success": "The question shifts the issue from whether a law exists to what a person should do with it."
+      },
+      {
+        "annotation": "Better government",
+        "depth": "Analyze",
+        "prompt": "Find the sentence where he asks not for no government at once but for at once a better government.",
+        "target": "But, to speak practically and as a citizen, unlike those who call themselves no-government men, I ask for, not at once no government, but _at once_ a better government.",
+        "hint": "Look for 'not at once no government'.",
+        "success": "He distinguishes the demand for a better government from the vision of no government at all."
+      },
+      {
+        "annotation": "Right above law",
+        "depth": "Synthesize",
+        "prompt": "Find the sentence where Thoreau ranks respect for the right above respect for the law.",
+        "target": "It is not desirable to cultivate a respect for the law, so much as for the right.",
+        "hint": "Look for 'a respect for the law' and 'the right'.",
+        "success": "The sentence reverses the usual order of obedience: law is valuable only when it answers to right."
+      }
+    ]
+  },
+  {
+    "slug": "emerson-self-reliance",
+    "reflection": "Which sentence makes trusting your own thought feel like a risk and an obligation? Use one marked line.",
+    "stages": [
+      {
+        "annotation": "Genius",
+        "depth": "Notice",
+        "prompt": "Find the sentence where Emerson says trusting one's private thought as true for all men is genius.",
+        "target": "To believe your own thought, to believe that what is true for you in your private heart is true for all men,—that is genius.",
+        "hint": "Look for 'true in your private heart'.",
+        "success": "Genius is located in trust of a private thought, not in a public display."
+      },
+      {
+        "annotation": "Nonconformist",
+        "depth": "Interpret",
+        "prompt": "Find the sentence where Emerson says anyone who would be a man must be a nonconformist.",
+        "target": "Whoso would be a man, must be a nonconformist.",
+        "hint": "Look for 'nonconformist'.",
+        "success": "The sentence makes nonconformity not a pose but a condition of being a person."
+      },
+      {
+        "annotation": "Consistency",
+        "depth": "Analyze",
+        "prompt": "Find the sentence where a foolish consistency is called the hobgoblin of little minds.",
+        "target": "A foolish consistency is the hobgoblin of little minds, adored by little statesmen and philosophers and divines.",
+        "hint": "Look for 'hobgoblin'.",
+        "success": "The insult joins style to thought: a small mind clings to consistency because it cannot afford to change."
+      },
+      {
+        "annotation": "Great soul",
+        "depth": "Synthesize",
+        "prompt": "Find the sentence where a great soul is said to have simply nothing to do with consistency.",
+        "target": "With consistency a great soul has simply nothing to do.",
+        "hint": "Look for 'a great soul'.",
+        "success": "The sentence reverses the usual praise of consistency and makes change the mark of a great soul."
+      }
+    ]
   }
 ]

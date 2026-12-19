@@ -1,6 +1,6 @@
 # Reading Boost — poetry rollout
 
-**Status:** first poetry wave live · 19 Reading Boost games total (including Midsummer)
+**Status:** first poetry wave live · 38 Reading Boost games total (including Midsummer)
 
 ## Coverage
 

@@ -1,6 +1,6 @@
 # Reading Boost — question depth ladder
 
-The 18 pilot editions now run a four-stage ladder. Each stage still asks the
+The 37 pilot editions now run a four-stage ladder. Each stage still asks the
 reader to find a real line, but the prompt moves from locating a detail to
 making an interpretive claim from it. The fourth stage is a new synthesis
 question that asks the reader to connect the line to the whole work's method.
@@ -18,8 +18,9 @@ question that asks the reader to connect the line to the whole work's method.
   through keyword recall. They ask the reader to infer from the image,
   structure, tone, allusion or argument.
 - Every pilot work gained a fourth close-reading stage in the **Synthesize**
-  tier — now **72 cue stages** across the 18 pilot works. The second poetry
-  wave added the six remaining rights-cleared, flag-free poetry works.
+  tier — now **148 cue stages** across the 37 pilot works. The second poetry
+  wave added six rights-cleared, flag-free poetry works; the AP Lang wave
+  added 19 unflagged public-domain AP Lang works.
 - Stage order and stable stage IDs were preserved, so a mid-run snapshot taken
   before the change keeps its stage index and found lines.
 - Every new target line has a reader-verified word anchor and auto-saved
