@@ -70,6 +70,7 @@
   let state;
   let runStartedAt = Date.now();
   let submitted = false;
+  let completionSaving = false;
   let curtainTimer = null;
   const keptLines = new Set();
   const canKeepNotes = window.location.pathname.startsWith("/games/");
@@ -537,6 +538,7 @@
     keptLines.clear();
     const back = document.getElementById("back-home");
     if (back) back.hidden = true;
+    completionStatus("");
     if (startSceneId) {
       const index = allStages.findIndex((stage) => scenes[stage.sceneIndex]?.id === startSceneId);
       if (index >= 0) state.stageIndex = index;
@@ -576,10 +578,41 @@
     }
   }
 
-  function submitCompletion() {
-    if (submitted) return;
-    submitted = true;
+  function completionStatus(text) {
+    let box = document.getElementById("completion-status");
+    if (!box) {
+      box = document.createElement("p");
+      box.id = "completion-status";
+      box.className = "small";
+      box.setAttribute("role", "status");
+      box.setAttribute("aria-live", "polite");
+      const actions = document.querySelector(".actions");
+      if (actions && actions.parentNode) actions.parentNode.insertBefore(box, actions.nextSibling);
+      else document.getElementById("reading-panel")?.append(box);
+    }
+    box.hidden = !text;
+    box.textContent = text || "";
+    return box;
+  }
+
+  function completionRetry(text) {
+    const box = completionStatus(text);
+    if (!box) return;
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "ghost";
+    retry.textContent = "Try saving again";
+    retry.addEventListener("click", () => {
+      retry.remove();
+      submitCompletion();
+    });
+    box.append(" ", retry);
+  }
+
+  async function submitCompletion() {
+    if (submitted || completionSaving) return;
     if (!location.pathname.startsWith("/games/")) return;
+    completionSaving = true;
     const seconds = Math.max(1, Math.min(3600, Math.round((Date.now() - runStartedAt) / 1000)));
     const form = new URLSearchParams({
       game: content.id,
@@ -590,17 +623,51 @@
       seconds: String(seconds),
       completed: "yes",
     });
-    fetch("/game-session", { method: "POST", body: form, credentials: "same-origin" })
-      .then((response) => {
-        if (response.ok && window.parent !== window) {
-          window.parent.postMessage({ type: "jollimo-game-complete", game: content.id }, "*");
-        }
-        if (response.ok) {
-          const back = document.getElementById("back-home");
-          if (back) back.hidden = false;
-        }
-      })
-      .catch(() => {});
+    const pendingKey = `jollimo-reading-boost-pending:${content.id}`;
+    try { window.localStorage.setItem(pendingKey, form.toString()); } catch {}
+    try {
+      const response = await fetch("/game-session", { method: "POST", body: form, credentials: "same-origin" });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        const reason = response.status === 401
+          ? "Your game is complete, but it was not saved. Sign in, then try saving again."
+          : data.error || "Your game is complete, but it was not saved. Please try saving again.";
+        completionRetry(reason);
+        return;
+      }
+      const data = await response.json().catch(() => ({}));
+      submitted = true;
+      try { window.localStorage.removeItem(pendingKey); } catch {}
+      const back = document.getElementById("back-home");
+      if (back) back.hidden = false;
+      completionStatus(data.recorded === false ? "This Reading Boost is already saved for this week." : "Saved to your weekly reading.");
+      if (window.parent !== window) window.parent.postMessage({ type: "jollimo-game-complete", game: content.id }, "*");
+    } catch {
+      completionRetry("Your game is complete, but the connection dropped before it was saved.");
+    } finally {
+      completionSaving = false;
+    }
+  }
+
+  async function retryPendingCompletion() {
+    const pendingKey = `jollimo-reading-boost-pending:${content.id}`;
+    let raw = "";
+    try { raw = window.localStorage.getItem(pendingKey) || ""; } catch {}
+    if (!raw || submitted) return;
+    const form = new URLSearchParams(raw);
+    if (form.get("game") !== content.id) return;
+    completionSaving = true;
+    try {
+      const response = await fetch("/game-session", { method: "POST", body: form, credentials: "same-origin" });
+      if (!response.ok) return;
+      const data = await response.json().catch(() => ({}));
+      submitted = true;
+      try { window.localStorage.removeItem(pendingKey); } catch {}
+      const back = document.getElementById("back-home");
+      if (back) back.hidden = false;
+      completionStatus(data.recorded === false ? "Your Reading Boost was already saved." : "Your earlier completion is saved.");
+    } catch {}
+    finally { completionSaving = false; }
   }
 
   function initOverture() {
@@ -656,5 +723,6 @@
   reset(Number(params.get("seed")) || 1, params.get("scene") || undefined);
   wireSheet();
   initOverture();
+  retryPendingCompletion();
   window.__GA_READY__ = true;
 })();
