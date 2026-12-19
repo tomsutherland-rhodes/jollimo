@@ -6,9 +6,10 @@
   if (path === "/home" || path === "/welcome" || path === "/login" || path === "/join" || path.startsWith("/steward-request")) return;
   if (document.querySelector(".site-global-nav")) return;
 
-  const oldHeader = document.querySelector("body > header.masthead, body > header.top");
-  const oldBrandBar = document.querySelector("main.sheet > .brand-bar");
-  if (!oldHeader && !oldBrandBar) return;
+  const oldHeader = document.querySelector("body > header.masthead, body > header.top, body > header.atlas-bar");
+  const oldGameBar = !oldHeader ? document.querySelector("main.lab > header.topbar") : null;
+  const oldBrandBar = !oldHeader && !oldGameBar ? document.querySelector("main.sheet > .brand-bar") : null;
+  if (!oldHeader && !oldBrandBar && !oldGameBar) return;
 
   const link = document.createElement("link");
   link.rel = "stylesheet";
@@ -43,6 +44,7 @@
     const current = document.querySelector(".site-global-nav");
     if (current) current.replaceWith(nav);
     else if (oldHeader && oldHeader.parentNode) oldHeader.replaceWith(nav);
+    else if (oldGameBar && oldGameBar.parentNode) oldGameBar.replaceWith(nav);
     else {
       if (oldBrandBar && oldBrandBar.parentNode) oldBrandBar.remove();
       const main = document.querySelector("main.sheet");
