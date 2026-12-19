@@ -170,6 +170,8 @@ Every batch needs a go/no-go record:
 | Publishable works | `lib/catalogue.mjs` → `CATALOGUE` |
 | Baseline scanner | `scripts/audit-game-corpus.mjs` |
 | Baseline report | `docs/reading-boost/corpus-baseline.json` |
+| Game-feel & reduced-motion contract | `docs/reading-boost/game-feel.md` |
+| Reading Boost QA | `npm run check:reading-boost` → `docs/reading-boost/qa-report.json` |
 | Midsummer pilot | `poem-trial/` + `games/midsummer/` |
 | Completion route | `lib/gateway.mjs` → `/game-session` |
 | Home rollout surface | `lib/home-view.mjs` → `/games/` link and weekly card |
