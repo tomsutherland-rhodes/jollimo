@@ -185,7 +185,15 @@
         label: stage.annotation || "Annotation",
       });
       const stageDone = stage.targetLineIds.every((target) => isFound(target));
-      if (stageDone) state.awaitingNext = true;
+      if (stageDone) {
+        state.awaitingNext = true;
+        // On phones the prompt lives in a collapsible bottom sheet. Re-open it
+        // so the Next line / Next scene button is visible after a correct line.
+        const sheet = $("reading-panel");
+        if (sheet) sheet.classList.remove("sheet-collapsed");
+        const sheetToggle = $("sheet-toggle");
+        if (sheetToggle) sheetToggle.setAttribute("aria-expanded", "true");
+      }
       state.feedback = { kind: "success", text: stage.success || "Annotation placed.", lineId };
     } else {
       state.wrongCount += 1;
