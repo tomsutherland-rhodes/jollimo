@@ -20,6 +20,7 @@
     "audit:release": "node scripts/audit-release.mjs",
     "check:live": "node scripts/check-live.mjs",
     "check:ontology": "node scripts/check-ontology.mjs",
+    "check:reading-boost": "node scripts/check-reading-boost.mjs",
     "deploy": "node scripts/deploy.mjs",
     "smoke:ui": "node scripts/browser-smoke.mjs"
   },

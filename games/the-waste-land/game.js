@@ -72,6 +72,9 @@
   let submitted = false;
   let completionSaving = false;
   let lastPromptKey = "";
+  let progressRevision = 0;
+  let progressLocked = false;
+  let progressWarned = false;
   let curtainTimer = null;
   const keptLines = new Set();
   const canKeepNotes = window.location.pathname.startsWith("/games/");
@@ -575,8 +578,10 @@
     }
 
     const restart = $("restart-button");
-    restart.hidden = !won;
-    restart.onclick = won ? () => {
+    const canRestart = won || state.stageIndex > 0 || state.found.length > 0;
+    restart.hidden = !canRestart;
+    restart.textContent = won ? "Read again" : "Start over";
+    restart.onclick = canRestart ? () => {
       reset(state.seed);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } : null;
@@ -604,49 +609,85 @@
     return `jollimo-reading-boost-progress:${content.id}`;
   }
 
+  function validProgressSnapshot(saved) {
+    if (!saved || saved.schema !== 1 || saved.version !== (content.version || 1) || !saved.state) return false;
+    const candidate = saved.state;
+    if (candidate.poemId !== content.id) return false;
+    if (!Number.isInteger(candidate.stageIndex) || candidate.stageIndex < 0 || candidate.stageIndex >= allStages.length) return false;
+    if (candidate.status !== "playing" && candidate.status !== "won") return false;
+    if (!Array.isArray(candidate.found)) return false;
+    const validTargets = new Set(allStages.flatMap((stage) => stage.targetLineIds));
+    const seen = new Set();
+    if (candidate.found.some((entry) => !entry || !validTargets.has(entry.lineId) || seen.has(entry.lineId) || !seen.add(entry.lineId))) return false;
+    if (candidate.status === "won" && candidate.found.length !== validTargets.size) return false;
+    if (!Number.isFinite(Number(candidate.wrongCount)) || !Number.isFinite(Number(candidate.idleCount))) return false;
+    if (candidate.feedback != null && typeof candidate.feedback !== "object") return false;
+    return true;
+  }
+
   function saveProgress() {
     if (!location.pathname.startsWith("/games/")) return;
+    if (progressLocked) return;
     try {
-      window.localStorage.setItem(progressKey(), JSON.stringify({
+      const key = progressKey();
+      let existing = null;
+      try { existing = JSON.parse(window.localStorage.getItem(key) || "null"); } catch {}
+      const existingRevision = Number.isInteger(existing?.revision) ? existing.revision : 0;
+      const existingIsSameGame = existing && existing.schema === 1 && existing.version === (content.version || 1) && existing.state?.poemId === content.id;
+      if (existingIsSameGame && existingRevision > progressRevision) {
+        progressLocked = true;
+        completionStatus("Progress was updated in another tab. Refresh this tab to continue from the newer save.");
+        return;
+      }
+      const previous = window.localStorage.getItem(key);
+      if (previous) {
+        try { window.localStorage.setItem(key + ":previous", previous); } catch {}
+      }
+      window.localStorage.setItem(key, JSON.stringify({
         schema: 1,
         version: content.version || 1,
+        revision: progressRevision + 1,
+        savedAt: Date.now(),
         state,
         runStartedAt,
         submitted,
         keptLines: [...keptLines],
       }));
-    } catch {}
+      progressRevision += 1;
+    } catch {
+      if (!progressWarned) {
+        progressWarned = true;
+        completionStatus("This browser is blocking progress storage. You can keep reading, but don't close this tab.");
+      }
+    }
   }
 
   function restoreProgress() {
-    let saved;
-    try {
-      const raw = window.localStorage.getItem(progressKey());
-      if (!raw) return false;
-      saved = JSON.parse(raw);
-    } catch {
-      return false;
+    for (const key of [progressKey(), progressKey() + ":previous"]) {
+      let saved;
+      try {
+        const raw = window.localStorage.getItem(key);
+        if (!raw) continue;
+        saved = JSON.parse(raw);
+      } catch { continue; }
+      if (!validProgressSnapshot(saved)) continue;
+      state = saved.state;
+      state.awaitingNext = Boolean(state.awaitingNext);
+      if (!state.feedback || typeof state.feedback !== "object") state.feedback = { kind: "neutral", text: "", lineId: null };
+      runStartedAt = Number(saved.runStartedAt) || Date.now();
+      submitted = Boolean(saved.submitted);
+      progressRevision = Number.isInteger(saved.revision) ? saved.revision : 0;
+      progressLocked = false;
+      keptLines.clear();
+      if (Array.isArray(saved.keptLines)) for (const lineId of saved.keptLines) keptLines.add(lineId);
+      voiceView = "whole";
+      completionStatus("");
+      render();
+      const back = document.getElementById("back-home");
+      if (back) back.hidden = state.status !== "won";
+      return true;
     }
-    if (!saved || saved.schema !== 1 || saved.version !== (content.version || 1) || !saved.state || saved.state.poemId !== content.id) return false;
-    const candidate = saved.state;
-    if (!Number.isInteger(candidate.stageIndex) || candidate.stageIndex < 0 || candidate.stageIndex >= allStages.length) return false;
-    if (!Array.isArray(candidate.found)) return false;
-    const validTargets = new Set(allStages.flatMap((stage) => stage.targetLineIds));
-    if (candidate.found.some((entry) => !entry || !validTargets.has(entry.lineId))) return false;
-    state = candidate;
-    if (!state.feedback || typeof state.feedback !== "object") state.feedback = { kind: "neutral", text: "", lineId: null };
-    state.status = state.status === "won" ? "won" : "playing";
-    state.awaitingNext = Boolean(state.awaitingNext);
-    runStartedAt = Number(saved.runStartedAt) || Date.now();
-    submitted = Boolean(saved.submitted);
-    keptLines.clear();
-    if (Array.isArray(saved.keptLines)) for (const lineId of saved.keptLines) keptLines.add(lineId);
-    voiceView = "whole";
-    completionStatus("");
-    render();
-    const back = document.getElementById("back-home");
-    if (back) back.hidden = state.status !== "won";
-    return true;
+    return false;
   }
 
   function reset(seed, startSceneId) {
@@ -883,6 +924,17 @@
     actionTags: () => [],
     phase: () => (state.status === "won" ? "reflect" : currentStage()?.id || "reflect"),
   };
+
+  window.addEventListener("storage", (event) => {
+    if (event.key !== progressKey() || !event.newValue) return;
+    try {
+      const incoming = JSON.parse(event.newValue);
+      if (incoming?.schema === 1 && incoming.state?.poemId === content.id && Number(incoming.revision) > progressRevision) {
+        progressLocked = true;
+        completionStatus("Progress was updated in another tab. Refresh this tab to continue from the newer save.");
+      }
+    } catch {}
+  });
 
   const params = new URLSearchParams(window.location.search);
   const restored = restoreProgress();
