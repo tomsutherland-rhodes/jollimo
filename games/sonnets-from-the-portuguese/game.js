@@ -619,7 +619,12 @@
     const validTargets = new Set(allStages.flatMap((stage) => stage.targetLineIds));
     const seen = new Set();
     if (candidate.found.some((entry) => !entry || !validTargets.has(entry.lineId) || seen.has(entry.lineId) || !seen.add(entry.lineId))) return false;
-    if (candidate.status === "won" && candidate.found.length !== validTargets.size) return false;
+    if (candidate.status === "won" && candidate.found.length !== validTargets.size) {
+      // A completed three-stage pilot from before the synthesis ladder points
+      // at the new fourth stage instead of being discarded.
+      const previousTargets = new Set(allStages.slice(0, -1).flatMap((stage) => stage.targetLineIds));
+      if (candidate.found.length !== previousTargets.size || ![...previousTargets].every((lineId) => candidate.found.some((entry) => entry.lineId === lineId))) return false;
+    }
     if (!Number.isFinite(Number(candidate.wrongCount)) || !Number.isFinite(Number(candidate.idleCount))) return false;
     if (candidate.feedback != null && typeof candidate.feedback !== "object") return false;
     return true;
@@ -672,6 +677,13 @@
       } catch { continue; }
       if (!validProgressSnapshot(saved)) continue;
       state = saved.state;
+      const allTargetIds = new Set(allStages.flatMap((stage) => stage.targetLineIds));
+      if (state.status === "won" && state.found.length < allTargetIds.size) {
+        state.status = "playing";
+        state.stageIndex = allStages.length - 1;
+        state.awaitingNext = false;
+        state.feedback = { kind: "neutral", text: "", lineId: null };
+      }
       state.awaitingNext = Boolean(state.awaitingNext);
       if (!state.feedback || typeof state.feedback !== "object") state.feedback = { kind: "neutral", text: "", lineId: null };
       runStartedAt = Number(saved.runStartedAt) || Date.now();
