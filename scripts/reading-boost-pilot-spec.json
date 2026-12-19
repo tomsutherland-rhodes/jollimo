@@ -454,5 +454,233 @@
         "depth": "Synthesize"
       }
     ]
+  },
+  {
+    "slug": "flint-and-feather",
+    "reflection": "Which poem makes a landscape feel like a person? Use one marked line as evidence.",
+    "stages": [
+      {
+        "annotation": "Address",
+        "depth": "Notice",
+        "prompt": "Find the line where the speaker commands the west wind as if it were a living creature.",
+        "target": "West wind, blow from your prairie nest,",
+        "hint": "Look at the opening of The Song My Paddle Sings.",
+        "success": "The wind is addressed as a listener and servant, turning weather into a companion."
+      },
+      {
+        "annotation": "Friend",
+        "depth": "Interpret",
+        "prompt": "Find the line where the speaker turns the canoe into a companion that must be encouraged.",
+        "target": "Be strong, O paddle! be brave, canoe!",
+        "hint": "Look for a direct command to the canoe and paddle.",
+        "success": "The canoe is treated as a fighting companion, so its courage becomes the speaker's own."
+      },
+      {
+        "annotation": "War",
+        "depth": "Analyze",
+        "prompt": "Find the line where war is imagined as something that drinks harmless blood.",
+        "target": "Curse to the war that drinks their harmless blood.",
+        "hint": "Look in A Cry from an Indian Wife.",
+        "success": "War becomes a thirsty body, making its appetite the source of grief."
+      },
+      {
+        "annotation": "Peace",
+        "depth": "Synthesize",
+        "prompt": "Find the line where a plea for peace asks the victor to put away a weapon that has already been used.",
+        "target": "Sheathe thy knife whose blade has tasted my young kinsman's blood to-night",
+        "hint": "Look for a request to sheathe a knife near the poem's close.",
+        "success": "The appeal for peace does not deny the blood already shed: it asks for peace after violence has been tasted."
+      }
+    ]
+  },
+  {
+    "slug": "constab-ballads",
+    "reflection": "Where does the speaker's own voice break through the uniform? Use one marked line as evidence.",
+    "stages": [
+      {
+        "annotation": "Rank",
+        "depth": "Notice",
+        "prompt": "Find the line where the speaker puts himself at the front of a marching squad.",
+        "target": "IN de fus' squad an' de front rank,",
+        "hint": "Look at the opening of the march poem.",
+        "success": "The speaker begins by claiming the front rank, so the poem is also a claim to belonging."
+      },
+      {
+        "annotation": "Freedom",
+        "depth": "Interpret",
+        "prompt": "Find the line where the speaker compares the squad's hearts to the open air.",
+        "target": "An' our glad hearts like de air free.",
+        "hint": "Look for a simile about hearts and air.",
+        "success": "The marching body is not a cage: the simile makes discipline feel like freedom."
+      },
+      {
+        "annotation": "Mood",
+        "depth": "Analyze",
+        "prompt": "Find the line where a whole week is coloured by the weather.",
+        "target": "ALL dat week was cold an' dreary,",
+        "hint": "Look for the week that was cold and dreary.",
+        "success": "Weather becomes a measurement of the speaker's mood, not just a report of the climate."
+      },
+      {
+        "annotation": "Question",
+        "depth": "Synthesize",
+        "prompt": "Find the line where the speaker asks whether a constable can also be true.",
+        "target": "T'ink a constab could be true!",
+        "hint": "Look for a question about a constab being true.",
+        "success": "The question makes truthfulness the test of a person inside a role, holding the institution to its own ideal."
+      }
+    ]
+  },
+  {
+    "slug": "madman-his-parables-and-poems",
+    "reflection": "What does the madman see that others cannot afford to see? Use one marked line.",
+    "stages": [
+      {
+        "annotation": "Mask",
+        "depth": "Notice",
+        "prompt": "Find the line where the speaker discovers that the masks he wore in seven lives are gone.",
+        "target": "my masks were stolen",
+        "hint": "Look at the opening parable, for the stolen masks.",
+        "success": "The theft of the masks exposes him to a nakedness that society calls madness."
+      },
+      {
+        "annotation": "Control",
+        "depth": "Interpret",
+        "prompt": "Find the sentence where being understood is described as a form of control.",
+        "target": "the freedom of loneliness and the safety from being understood",
+        "hint": "Look for a sentence about the freedom of loneliness.",
+        "success": "To be understood is to be mastered; the madman wins safety by remaining opaque."
+      },
+      {
+        "annotation": "Audience",
+        "depth": "Analyze",
+        "prompt": "Find the line where the speaker gives a scarecrow a human complaint.",
+        "target": "You must be tired of standing",
+        "hint": "Look for a speech addressed to a scarecrow.",
+        "success": "The scarecrow is given a voice and a complaint, and the reader begins to stand in its place."
+      },
+      {
+        "annotation": "Reversal",
+        "depth": "Synthesize",
+        "prompt": "Find the sentence where the defender of the gods ends by burning his own sacred books.",
+        "target": "burned his sacred books. For he had become an unbeliever.",
+        "hint": "Look at the ending of the parable of the two learned men.",
+        "success": "The parable makes belief and unbelief swap places, leaving the reader with the reversal rather than a verdict."
+      }
+    ]
+  },
+  {
+    "slug": "wheatley-poems",
+    "reflection": "How does Wheatley use the language available to her without surrendering her own claim to belong? Use one marked line.",
+    "stages": [
+      {
+        "annotation": "Mercy",
+        "depth": "Notice",
+        "prompt": "Find the line where the speaker names mercy as the force that moved her from her homeland.",
+        "target": "mercy brought me from my Pagan land",
+        "hint": "Look for the opening line of the poem about being brought from Africa.",
+        "success": "Wheatley begins by giving agency to mercy, turning a forced removal into a providential story."
+      },
+      {
+        "annotation": "Gaze",
+        "depth": "Interpret",
+        "prompt": "Find the line where the speaker describes the scornful way others look at her race.",
+        "target": "Some view our sable race with scornful eye,",
+        "hint": "Look for the line with a scornful eye.",
+        "success": "The line makes the judgment belong to the viewers' eyes, not to the people being looked at."
+      },
+      {
+        "annotation": "Rebuttal",
+        "depth": "Analyze",
+        "prompt": "Find the line where the speaker addresses Christians and names the shared ancestry of black and white.",
+        "target": "Remember, Christians, Negroes, black as Cain,",
+        "hint": "Look for an imperative addressed to Christians.",
+        "success": "The line turns a scriptural curse into a shared origin, refusing the hierarchy that the curse is used to justify."
+      },
+      {
+        "annotation": "Heaven",
+        "depth": "Synthesize",
+        "prompt": "Find the line where the speaker says the despised race may be refined and join the angels.",
+        "target": "May be refin'd, and join th' angelic train.",
+        "hint": "Look at the final line of the poem.",
+        "success": "The claim moves from earthly prejudice to a final equality, making the reader's spiritual logic correct the social one."
+      }
+    ]
+  },
+  {
+    "slug": "paradise-lost",
+    "reflection": "When does Milton make a voice sound heroic, and when does that heroism become evidence against it? Use one marked line.",
+    "stages": [
+      {
+        "annotation": "Subject",
+        "depth": "Notice",
+        "prompt": "Find the line where the epic announces that its subject is disobedience and its consequence.",
+        "target": "Of Man’s first disobedience, and the fruit",
+        "hint": "Look at the very first line of the poem.",
+        "success": "The epic begins with the fall already named, so the poem's task is to make the reader understand how it happened."
+      },
+      {
+        "annotation": "Ambition",
+        "depth": "Interpret",
+        "prompt": "Find the line where a fallen angel chooses to rule in hell rather than serve in heaven.",
+        "target": "Better to reign in Hell than serve in Heaven.",
+        "hint": "Look for the famous comparison of reigning and serving.",
+        "success": "The sentence sounds like principled courage and like wounded vanity at once, which is what makes Satan's voice dangerous."
+      },
+      {
+        "annotation": "Mind",
+        "depth": "Analyze",
+        "prompt": "Find the line where the mind is said to be able to make a heaven of hell and a hell of heaven.",
+        "target": "Can make a Heaven of Hell, a Hell of Heaven.",
+        "hint": "Look just after the line that calls the mind its own place.",
+        "success": "The mind is given the power to rename any place, which makes the fallen angels sound free even while they are trapped."
+      },
+      {
+        "annotation": "Paradox",
+        "depth": "Synthesize",
+        "prompt": "Find the phrase where darkness becomes visible, turning an oxymoron into a whole image of hell.",
+        "target": "No light; but rather darkness visible",
+        "hint": "Look in Book I for the description of the lightless place.",
+        "success": "The oxymoron gives hell a double nature: absence of light that the reader can nevertheless see, making absence itself present."
+      }
+    ]
+  },
+  {
+    "slug": "spoon-river-anthology",
+    "reflection": "What can one voice tell us that the whole town's roll-call cannot? Use one marked line.",
+    "stages": [
+      {
+        "annotation": "Roll-call",
+        "depth": "Notice",
+        "prompt": "Find the line where the elegy begins by naming the town's dead as a list of ordinary names.",
+        "target": "Where are Elmer, Herman, Bert, Tom and Charley,",
+        "hint": "Look at The Hill.",
+        "success": "The town's dead are first a string of names, each one a life reduced to a line."
+      },
+      {
+        "annotation": "Scale",
+        "depth": "Interpret",
+        "prompt": "Find the line where the poet's tiny measures are answered by the music of a pine tree.",
+        "target": "But the pine tree makes a symphony thereof.",
+        "hint": "Look in Petit, the Poet.",
+        "success": "The pine tree's symphony treats the village as a score and the poet as a listener who missed the scale of its music."
+      },
+      {
+        "annotation": "Loom",
+        "depth": "Analyze",
+        "prompt": "Find the line where ordinary lives become patterns in a piece of weaving.",
+        "target": "All in the loom, and oh what patterns!",
+        "hint": "Look in Petit, the Poet for the word loom.",
+        "success": "The metaphor makes heroism, failure and comedy part of one woven design that the poet was blind to."
+      },
+      {
+        "annotation": "Blessing",
+        "depth": "Synthesize",
+        "prompt": "Find the line where one woman's private grave becomes a blessing spoken to the whole republic.",
+        "target": "Bloom forever, O Republic,",
+        "hint": "Look at the end of Anne Rutledge's epitaph.",
+        "success": "A private love becomes a national inheritance, making the republic itself grow from the dust of a single hidden life."
+      }
+    ]
   }
 ]

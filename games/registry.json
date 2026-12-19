@@ -115,5 +115,59 @@
     "scenes": 2,
     "stages": 4,
     "version": 1
+  },
+  {
+    "id": "flint-and-feather-reading-boost",
+    "book": "flint-and-feather",
+    "title": "Flint and Feather",
+    "unit": "flint-and-feather::reading-boost",
+    "scenes": 5,
+    "stages": 4,
+    "version": 1
+  },
+  {
+    "id": "constab-ballads-reading-boost",
+    "book": "constab-ballads",
+    "title": "Constab Ballads",
+    "unit": "constab-ballads::reading-boost",
+    "scenes": 2,
+    "stages": 4,
+    "version": 1
+  },
+  {
+    "id": "madman-his-parables-and-poems-reading-boost",
+    "book": "madman-his-parables-and-poems",
+    "title": "The Madman: His Parables and Poems",
+    "unit": "madman-his-parables-and-poems::reading-boost",
+    "scenes": 2,
+    "stages": 4,
+    "version": 1
+  },
+  {
+    "id": "wheatley-poems-reading-boost",
+    "book": "wheatley-poems",
+    "title": "Poems on Various Subjects, Religious and Moral",
+    "unit": "wheatley-poems::reading-boost",
+    "scenes": 1,
+    "stages": 4,
+    "version": 1
+  },
+  {
+    "id": "paradise-lost-reading-boost",
+    "book": "paradise-lost",
+    "title": "Paradise Lost",
+    "unit": "paradise-lost::reading-boost",
+    "scenes": 14,
+    "stages": 4,
+    "version": 1
+  },
+  {
+    "id": "spoon-river-anthology-reading-boost",
+    "book": "spoon-river-anthology",
+    "title": "Spoon River Anthology",
+    "unit": "spoon-river-anthology::reading-boost",
+    "scenes": 247,
+    "stages": 4,
+    "version": 1
   }
 ]

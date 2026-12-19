@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#0b090e">
+  <title>Reading Boost — The Madman: His Parables and Poems</title>
+  <link rel="stylesheet" href="./shell.css">
+  <link rel="stylesheet" href="/site-glow.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <section id="overture" class="overture" aria-labelledby="overture-title" hidden>
+    <div class="overture-card">
+      <p class="overture-imprint"><span class="brand-mark" aria-hidden="true">J</span><span class="brand-word">jollimo<span class="brand-dot">.</span></span><span class="overture-series">Reading Boost</span></p>
+      <p class="overture-kicker">A close-reading prompt book</p>
+      <h1 id="overture-title">The Madman: His Parables and Poems</h1>
+      <p class="overture-author">William Shakespeare</p>
+      <p class="overture-lede">2 sections. 4 lines to find. No marks — just the evidence you notice.</p>
+      <div class="overture-meta" aria-label="The reading">
+        <span>4 lines to find</span>
+        <span>2 sections</span>
+        <span>No grades</span>
+      </div>
+      <button id="enter-play" class="primary" type="button">Enter the play <span aria-hidden="true">→</span></button>
+      <p class="overture-foot">Jollimo Reading Boost · read closely, at your own pace.</p>
+    </div>
+  </section>
+  <div id="curtain" class="curtain" aria-hidden="true" hidden>
+    <div class="curtain-card">
+      <p id="curtain-kicker" class="curtain-kicker">Act II · Scene I</p>
+      <h2 id="curtain-title">The wood</h2>
+      <p id="curtain-setting"></p>
+    </div>
+  </div>
+  <main class="lab" id="app">
+    <header class="topbar">
+      <a class="brand" href="/home" aria-label="Jollimo reading room">
+        <span class="brand-mark" aria-hidden="true">J</span>
+        <span class="brand-word">jollimo<span class="brand-dot">.</span></span>
+      </a>
+      <span class="topbar-label">Reading Boost</span>
+      <nav class="topbar-nav" aria-label="Jollimo">
+        <a href="/home">Reading room</a>
+        <a href="/shelf">Library</a>
+      </nav>
+    </header>
+    <header class="masthead">
+      <div>
+        <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>Reading Boost · close reading</p>
+        <h1 id="poem-title">Loading the play…</h1>
+        <p id="poem-author" class="byline"></p>
+      </div>
+      <span id="shell-badge" class="badge" hidden>shell sample</span>
+    </header>
+
+    <nav id="scene-map" class="scene-map" aria-label="Play scenes"></nav>
+
+    <section class="workspace">
+      <article class="poem-panel" aria-label="Play text">
+        <span id="page-ribbon" class="page-ribbon" aria-hidden="true"><span id="page-ribbon-fill"></span></span>
+        <p id="scene-setting" class="scene-setting"></p>
+        <div id="poem-lines" class="poem-lines"></div>
+        <p id="poem-source" class="source"></p>
+      </article>
+
+      <aside id="reading-panel" class="reading-panel">
+        <button id="sheet-toggle" class="sheet-toggle" type="button" aria-expanded="true" aria-controls="reading-panel">The prompt <span aria-hidden="true">⌄</span></button>
+        <p id="stage-count" class="eyebrow"></p>
+        <div id="progress" class="progress-track" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><span id="progress-fill" class="progress-fill"></span></div>
+        <div id="stage-pips" class="stage-pips" aria-hidden="true"></div>
+        <p id="cue-kicker" class="cue-kicker">The prompt</p>
+        <h2 id="stage-prompt"></h2>
+        <p id="stage-help" class="small">Select a line to place the annotation.</p>
+        <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+        <div class="found-wrap">
+          <p id="found-label" class="desk-label" hidden>In your prompt book</p>
+          <div id="found-list" class="found-list" aria-label="Annotations found"></div>
+        </div>
+        <div class="actions">
+          <button id="next-button" type="button" class="primary" hidden></button>
+          <button id="restart-button" type="button" class="ghost" data-ga-ui="restart" hidden>Read again</button>
+          <a id="back-home" class="back-home" href="/home" hidden>Back to Jollimo</a>
+        </div>
+        <section id="reflection" class="reflection" hidden>
+          <h3>Reflect</h3>
+          <p id="reflection-text"></p>
+        </section>
+        <section id="voice-map" class="voice-map" hidden>
+          <div class="voice-head">
+            <div>
+              <p class="desk-label">The cast</p>
+              <h3 id="voice-title">Who holds the floor?</h3>
+            </div>
+            <div id="voice-tabs" class="voice-tabs" role="tablist" aria-label="Voice map view"></div>
+          </div>
+          <p id="voice-note" class="voice-note">Spoken verse lines across all nine scenes.</p>
+          <div id="voice-bars" class="voice-bars"></div>
+          <details class="voice-table-wrap"><summary>Show as table</summary><div id="voice-table"></div></details>
+        </section>
+        <p class="fineprint">Jollimo Reading Boost · No grades. No marks. Annotations only.</p>
+      </aside>
+    </section>
+
+    <footer id="footer" class="footer"></footer>
+  </main>
+  <script src="./poem-content.js"></script>
+  <script src="./game.js"></script>
+  <script src="/site-global-nav.js" defer></script>
+  <script src="/site-glow.js" defer></script>
+</body>
+</html>
