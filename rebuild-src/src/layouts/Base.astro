@@ -25,7 +25,7 @@ const appMode = preview || appRoot;
     <header class="masthead">
       <a class="wordmark" href="/"><span class="mark">J</span><span>jollimo<span class="dot">.</span></span></a>
       <nav>
-        <a href="/" aria-current={pathname === "/" ? "page" : undefined}>Shelf</a>
+        <a href="/shelf" aria-current={pathname === "/shelf" ? "page" : undefined}>Shelf</a>
         {preview
           ? <a href="https://jollimo.com/">Old Jollimo</a>
           : appRoot
@@ -97,5 +97,6 @@ const appMode = preview || appRoot;
     </script>
     <script is:inline src="/homework-broadcast.js" defer></script>
     <script is:inline src="/reading-score.js" defer></script>
+    <script is:inline src="/site-global-nav.js" defer></script>
   </body>
 </html>

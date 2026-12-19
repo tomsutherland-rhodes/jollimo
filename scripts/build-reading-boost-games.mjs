@@ -154,6 +154,7 @@ const hub = `<!doctype html>
 <body>
   <header class="top"><a class="brand" href="/home"><span class="mark" aria-hidden="true">J</span><span>jollimo<span class="dot">.</span></span></a><span class="tag">Reading Boost</span><nav aria-label="Jollimo"><a href="/home">Reading room</a><a href="/shelf">Library</a></nav></header>
   <main class="wrap"><header class="hero"><p class="kicker">Jollimo Reading Boost</p><h1>Read closely. Mark a line.</h1><p class="lede">A growing set of close-reading prompt books. No grades. No marks. Just the evidence you notice.</p></header><section class="grid" aria-label="Reading Boost games">${cards}</section><p class="foot"><a href="/home">← Back to your reading room</a></p></main>
+<script src="/site-global-nav.js" defer></script>
 </body>
 </html>
 `;
