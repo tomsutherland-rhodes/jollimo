@@ -4,13 +4,13 @@
 
 ## Coverage
 
-The catalogue contains **588 poetry works**. Rolling out means publishing only
+The catalogue contains **589 poetry works**. Rolling out means publishing only
 works that pass both the rights gate and the text-integrity gate.
 
 | Status | Works | Reading Boost |
 |---|---:|---|
 | Rights recorded and no audit flags | **552** | 12 live; 540 eligible for the next poetry wave |
-| Rights recorded but flagged for text review | 36 | not published |
+| Rights recorded but flagged for text review | 37 | not published |
 | Rights `unknown` + flagged | 0 | — |
 
 The 2026-12-19 rights review clears 544 previously unknown poetry records for
@@ -58,5 +58,5 @@ one woman's epitaph.
 5. `npm run check:reading-boost` must pass before deployment.
 
 The next poetry wave has **540 eligible works** after rights and flag gates.
-The remaining 36 flagged poetry records need text review first. A generated
+The remaining 37 flagged poetry records need text review first. A generated
 draft is not a launch.

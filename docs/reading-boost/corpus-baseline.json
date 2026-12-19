@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-19T06:11:50.241Z",
+  "generatedAt": "2026-12-19T07:35:28.721Z",
   "snapshot": {
     "path": "rebuild-src\\src\\data\\books.json",
-    "sha256": "09b7de10a1d5b384a4aa3ecbfa7d43e30c1122ce1a56987be1b8eb6c6cf931d7",
-    "catalogueWorks": 711,
-    "catalogueUnits": 5073,
-    "catalogueWords": 9249566
+    "sha256": "ed4de6f4a4de23fb6076b9bb4422e4800861e86ab7ca183ab3d2653d214fb804",
+    "catalogueWorks": 745,
+    "catalogueUnits": 5107,
+    "catalogueWords": 10129994
   },
   "sourceReconciliation": {
-    "booksJsonRecords": 721,
-    "dataPublicRecords": 711,
+    "booksJsonRecords": 755,
+    "dataPublicRecords": 745,
     "archiveDuplicateRecords": 10,
     "otherArchiveSlugs": [
       "animal-farm"
@@ -32,14 +32,14 @@
   },
   "genre": {
     "poetry": {
-      "works": 588,
-      "units": 3591,
-      "words": 2836451
+      "works": 589,
+      "units": 3592,
+      "words": 2836507
     },
     "prose": {
-      "works": 74,
-      "units": 912,
-      "words": 5038927
+      "works": 107,
+      "units": 945,
+      "words": 5919299
     },
     "play": {
       "works": 46,
@@ -64,24 +64,27 @@
     "Public domain in life+50 jurisdictions; US public domain": 1,
     "US PD (1925); SA PD (d. 1959); UK/EU PD from 2030": 1,
     "Public domain life+70; US copyright retained": 1,
-    "US PD (1928); SA PD (d. 1956); UK/EU PD from 2027": 1
+    "US PD (1928); SA PD (d. 1956); UK/EU PD from 2027": 1,
+    "Public domain in the US and China (strict screen)": 34
   },
   "rightsReview": {
     "ledger": "docs\\reading-boost\\rights-review.json",
     "reviewedAt": "2026-12-19T05:06:48.591Z",
-    "clearedForUs": 573,
+    "clearedForUs": 607,
     "clearedForSouthAfrica": 3,
-    "reviewedCount": 576,
+    "reviewedCount": 610,
     "basis": {
       "totalUnknown": 576,
-      "clearedForUs": 573,
+      "clearedForUs": 607,
       "poetsOrgPagesChecked": 90,
       "poetsOrgExplicitPublicDomain": 79,
       "poetsOrgNoStandardStatement": 11,
       "gutenbergEditionPagesChecked": 16,
       "exceptions": [],
       "clearedForSouthAfrica": 3,
-      "unresolved": 0
+      "unresolved": 0,
+      "apLangStrictScreen": 34,
+      "reviewedTotal": 610
     },
     "exceptions": []
   },
@@ -93,30 +96,40 @@
     "confirmed": 0
   },
   "rawSeverityCounts": {
-    "review": 119,
-    "high": 19,
+    "review": 136,
+    "high": 27,
     "blocker": 3
   },
   "rawIssueCounts": {
     "duplicate-unit-title": 35,
-    "gutenberg-marker": 84,
-    "oversized-unit": 18,
+    "gutenberg-marker": 87,
+    "oversized-unit": 26,
     "mojibake-candidate": 2,
     "duplicate-unit-text": 1,
-    "duplicate-first-line": 1
+    "duplicate-first-line": 1,
+    "multiple-spaces": 11,
+    "space-before-punctuation": 3
   },
   "severityCounts": {
-    "review": 119,
-    "high": 18
+    "review": 136,
+    "high": 26
   },
   "issueCounts": {
     "duplicate-unit-title": 35,
-    "gutenberg-marker": 84,
-    "oversized-unit": 18
+    "gutenberg-marker": 87,
+    "oversized-unit": 26,
+    "multiple-spaces": 11,
+    "space-before-punctuation": 3
   },
-  "flaggedWorks": 90,
-  "flaggedUnits": 93,
+  "flaggedWorks": 105,
+  "flaggedUnits": 108,
   "oversizedUnits": [
+    {
+      "slug": "hobbes-leviathan",
+      "unit": 1,
+      "title": "Leviathan",
+      "words": 213346
+    },
     {
       "slug": "robbery-under-arms",
       "unit": 1,
@@ -130,16 +143,34 @@
       "words": 180520
     },
     {
+      "slug": "adams-familiar-letters",
+      "unit": 1,
+      "title": "Familiar Letters of John Adams and His Wife Abigail Adams, During the Revolution",
+      "words": 167933
+    },
+    {
       "slug": "such-is-life",
       "unit": 1,
       "title": "Complete text",
       "words": 159647
     },
     {
+      "slug": "twain-huckleberry-finn",
+      "unit": 1,
+      "title": "Adventures of Huckleberry Finn",
+      "words": 111085
+    },
+    {
       "slug": "my-brilliant-career",
       "unit": 1,
       "title": "Complete text",
       "words": 88453
+    },
+    {
+      "slug": "wollstonecraft-vindication",
+      "unit": 1,
+      "title": "A Vindication of the Rights of Woman",
+      "words": 86474
     },
     {
       "slug": "the-getting-of-wisdom",
@@ -160,10 +191,28 @@
       "words": 64849
     },
     {
+      "slug": "malthus-principle-population",
+      "unit": 1,
+      "title": "An Essay on the Principle of Population",
+      "words": 54356
+    },
+    {
+      "slug": "william-james-pragmatism",
+      "unit": 1,
+      "title": "Pragmatism: A New Name for Some Old Ways of Thinking",
+      "words": 51972
+    },
+    {
       "slug": "anno-domini-2000-or-woman-s-destiny",
       "unit": 1,
       "title": "Complete text",
       "words": 50598
+    },
+    {
+      "slug": "machiavelli-prince",
+      "unit": 1,
+      "title": "The Prince",
+      "words": 49943
     },
     {
       "slug": "the-oedipus-trilogy",
@@ -184,46 +233,16 @@
       "words": 34933
     },
     {
+      "slug": "kant-groundwork",
+      "unit": 1,
+      "title": "Fundamental Principles of the Metaphysic of Morals (Groundwork of the Metaphysics of Morals)",
+      "words": 30798
+    },
+    {
       "slug": "in-a-german-pension",
       "unit": 1,
       "title": "Complete text",
       "words": 30304
-    },
-    {
-      "slug": "sherlock-holmes",
-      "unit": 3,
-      "title": "Part 3 of 4",
-      "words": 30044
-    },
-    {
-      "slug": "sherlock-holmes",
-      "unit": 2,
-      "title": "Part 2 of 4",
-      "words": 29998
-    },
-    {
-      "slug": "sherlock-holmes",
-      "unit": 1,
-      "title": "Part 1 of 4",
-      "words": 29975
-    },
-    {
-      "slug": "in-the-days-when-the-world-was-wide",
-      "unit": 1,
-      "title": "Complete text",
-      "words": 28603
-    },
-    {
-      "slug": "maori-religion-and-mythology",
-      "unit": 1,
-      "title": "Complete text",
-      "words": 27655
-    },
-    {
-      "slug": "jekyll",
-      "unit": 1,
-      "title": "Complete text",
-      "words": 25631
     }
   ],
   "flags": [
@@ -1360,6 +1379,206 @@
       "unit": 11,
       "unitTitle": "Volpone · part 11",
       "id": "gutenberg-marker",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "emerson-nature",
+      "unit": 1,
+      "unitTitle": "Nature",
+      "id": "multiple-spaces",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "shelley-to-music",
+      "unit": 1,
+      "unitTitle": "To — ('Music, when soft voices die')",
+      "id": "multiple-spaces",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "willard-how-i-learned-bicycle",
+      "unit": 1,
+      "unitTitle": "A Wheel Within a Wheel: How I Learned to Ride the Bicycle",
+      "id": "multiple-spaces",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "adams-familiar-letters",
+      "unit": 1,
+      "unitTitle": "Familiar Letters of John Adams and His Wife Abigail Adams, During the Revolution",
+      "id": "multiple-spaces",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "adams-familiar-letters",
+      "unit": 1,
+      "unitTitle": "Familiar Letters of John Adams and His Wife Abigail Adams, During the Revolution",
+      "id": "oversized-unit",
+      "severity": "high",
+      "detail": "167933 words — needs internal game sections"
+    },
+    {
+      "slug": "wollstonecraft-vindication",
+      "unit": 1,
+      "unitTitle": "A Vindication of the Rights of Woman",
+      "id": "gutenberg-marker",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "wollstonecraft-vindication",
+      "unit": 1,
+      "unitTitle": "A Vindication of the Rights of Woman",
+      "id": "multiple-spaces",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "wollstonecraft-vindication",
+      "unit": 1,
+      "unitTitle": "A Vindication of the Rights of Woman",
+      "id": "oversized-unit",
+      "severity": "high",
+      "detail": "86474 words — needs internal game sections"
+    },
+    {
+      "slug": "malthus-principle-population",
+      "unit": 1,
+      "unitTitle": "An Essay on the Principle of Population",
+      "id": "gutenberg-marker",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "malthus-principle-population",
+      "unit": 1,
+      "unitTitle": "An Essay on the Principle of Population",
+      "id": "multiple-spaces",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "malthus-principle-population",
+      "unit": 1,
+      "unitTitle": "An Essay on the Principle of Population",
+      "id": "oversized-unit",
+      "severity": "high",
+      "detail": "54356 words — needs internal game sections"
+    },
+    {
+      "slug": "emerson-illusions",
+      "unit": 1,
+      "unitTitle": "Illusions",
+      "id": "multiple-spaces",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "kant-groundwork",
+      "unit": 1,
+      "unitTitle": "Fundamental Principles of the Metaphysic of Morals (Groundwork of the Metaphysics of Morals)",
+      "id": "oversized-unit",
+      "severity": "high",
+      "detail": "30798 words — needs internal game sections"
+    },
+    {
+      "slug": "william-james-pragmatism",
+      "unit": 1,
+      "unitTitle": "Pragmatism: A New Name for Some Old Ways of Thinking",
+      "id": "space-before-punctuation",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "william-james-pragmatism",
+      "unit": 1,
+      "unitTitle": "Pragmatism: A New Name for Some Old Ways of Thinking",
+      "id": "oversized-unit",
+      "severity": "high",
+      "detail": "51972 words — needs internal game sections"
+    },
+    {
+      "slug": "twain-huckleberry-finn",
+      "unit": 1,
+      "unitTitle": "Adventures of Huckleberry Finn",
+      "id": "space-before-punctuation",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "twain-huckleberry-finn",
+      "unit": 1,
+      "unitTitle": "Adventures of Huckleberry Finn",
+      "id": "oversized-unit",
+      "severity": "high",
+      "detail": "111085 words — needs internal game sections"
+    },
+    {
+      "slug": "elizabeth-golden-speech",
+      "unit": 1,
+      "unitTitle": "The Golden Speech (Speech to her Last Parliament, 30 November 1601)",
+      "id": "multiple-spaces",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "hobbes-leviathan",
+      "unit": 1,
+      "unitTitle": "Leviathan",
+      "id": "gutenberg-marker",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "hobbes-leviathan",
+      "unit": 1,
+      "unitTitle": "Leviathan",
+      "id": "multiple-spaces",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "hobbes-leviathan",
+      "unit": 1,
+      "unitTitle": "Leviathan",
+      "id": "oversized-unit",
+      "severity": "high",
+      "detail": "213346 words — needs internal game sections"
+    },
+    {
+      "slug": "lincoln-second-inaugural",
+      "unit": 1,
+      "unitTitle": "Second Inaugural Address",
+      "id": "multiple-spaces",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "machiavelli-prince",
+      "unit": 1,
+      "unitTitle": "The Prince",
+      "id": "space-before-punctuation",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "machiavelli-prince",
+      "unit": 1,
+      "unitTitle": "The Prince",
+      "id": "oversized-unit",
+      "severity": "high",
+      "detail": "49943 words — needs internal game sections"
+    },
+    {
+      "slug": "patrick-henry-give-me-liberty",
+      "unit": 1,
+      "unitTitle": "Give Me Liberty or Give Me Death!",
+      "id": "multiple-spaces",
       "severity": "review",
       "detail": ""
     }

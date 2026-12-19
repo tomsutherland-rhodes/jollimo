@@ -1,8 +1,8 @@
 # Reading Boost — games layer rollout
 
 **Status:** plan + remediation + first poetry wave + rights review · 2026-12-19  
-**Universe:** `CATALOGUE` — 711 works · 5,073 units · 9,249,566 words after remediation  
-**Baseline:** [`docs/reading-boost/corpus-baseline.json`](reading-boost/corpus-baseline.json) · current snapshot `09b7de10a1d5b384a4aa3ecbfa7d43e30c1122ce1a56987be1b8eb6c6cf931d7`  
+**Universe:** `CATALOGUE` — 745 works · 5,107 units · 10,129,994 words after remediation + AP Lang onboarding  
+**Baseline:** [`docs/reading-boost/corpus-baseline.json`](reading-boost/corpus-baseline.json) · current snapshot `ed4de6f4a4de23fb6076b9bb4422e4800861e86ab7ca183ab3d2653d214fb804`  
 **Remediation record:** [`docs/reading-boost/remediation-pass-1.json`](reading-boost/remediation-pass-1.json)  
 **Re-run:** `node scripts/audit-game-corpus.mjs`
 
@@ -21,6 +21,8 @@ The audit is deliberately broad. These are **candidates for review**, not 2,040 
 **Remediation pass 1 applied:** **704 units** had whitespace/punctuation normalisation; **103 units** across 5 Shakespeare works had 1,194 source-navigation lines removed; one `&amp;` remnant was decoded; **2,617 word counts** were corrected; `animal-farm` was marked archive. Precomputed reader blocks/lines were refreshed from the cleaned text and pages rebuilt. The post-remediation audit has **0 blockers**, **18 high** (all oversized units), **119 review** (84 Gutenberg markers, 35 duplicate unit titles) and **576 rights checks**.
 
 **Rights review, 2026-12-19:** [`rights-review.json`](reading-boost/rights-review.json) clears **573 of the 576** `rights: unknown` works for the US public domain: 79 through explicit poets.org public-domain statements, 449 through their Project Gutenberg edition pages, and 45 through a pre-1931 publication date/source label. South Africa's life-plus-50 term clears **The Collected Poems of Roy Campbell, Volume 1** (Campbell d. 1957), **Cold Stone Jug** and the Oom Schalk Lourens story text (Bosman d. 1951) in South Africa; these are not asserted as US clearances and the 2006 edition's editorial/illustration matter is outside the story-text clearance. **All 576 rights records are now reviewed; none remain `unknown`.** The current audit is **0 blockers**, **18 high** (oversized) and **119 review** (Gutenberg markers / duplicate titles).
+
+**AP Lang onboarding, 2026-12-19:** [`ap-lang-onboarding.md`](ap-lang-onboarding.md) adds **34 works · 34 units · 880,428 words** from the machine-local AP Lang public-domain catalogue (strict US + China screen). Five AP Lang entries were already present and skipped. Every text hash was matched against the catalogue manifest. The corpus audit now covers **745 works**, with **0 blockers**, **26 high** (oversized units) and **136 review** findings (87 Gutenberg markers, 35 duplicate unit titles, 11 multiple-spaces, 3 space-before-punctuation); the new texts account for the increase from the pre-onboarding audit. No text was silently rewritten.
 
 | Signal | Count |
 |---|---:|

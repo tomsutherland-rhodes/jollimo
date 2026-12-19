@@ -22,18 +22,25 @@
       "id": "south-africa-life-plus-50",
       "text": "South African Copyright Act 98 of 1978: literary works are protected for the life of the author and 50 years from the end of the year in which the author dies.",
       "url": "https://lawlibrary.org.za/akn/za/act/1978/98/eng@1978-06-30/source.pdf"
+    },
+    {
+      "id": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "text": "AP Lang machine-local public-domain catalogue, built 19 December 2026: strict screen requires US and China public domain for author, translator and first publication. Every added text hash was checked against the catalogue text_sha256 before ingestion.",
+      "source": "docs/ap-lang-onboarding.json"
     }
   ],
   "evidence": {
     "totalUnknown": 576,
-    "clearedForUs": 573,
+    "clearedForUs": 607,
     "poetsOrgPagesChecked": 90,
     "poetsOrgExplicitPublicDomain": 79,
     "poetsOrgNoStandardStatement": 11,
     "gutenbergEditionPagesChecked": 16,
     "exceptions": [],
     "clearedForSouthAfrica": 3,
-    "unresolved": 0
+    "unresolved": 0,
+    "apLangStrictScreen": 34,
+    "reviewedTotal": 610
   },
   "decisions": {
     "dolls-house": {
@@ -2342,6 +2349,176 @@
       "status": "Public domain in South Africa",
       "basis": "south-africa-life-plus-50",
       "note": "Bosman died 1951; the Oom Schalk Lourens story text is public domain in South Africa under the life+50 term. This is not a US clearance and does not cover the 2006 edition’s new editorial/illustration matter."
+    },
+    "truth-aint-i-woman": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://en.wikisource.org/wiki/Ain%27t_I_a_Woman%3F"
+    },
+    "thoreau-where-i-lived": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/205/pg205.txt"
+    },
+    "emerson-nature": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/29433/pg29433.txt"
+    },
+    "whitman-slang-in-america": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/8813/pg8813.txt"
+    },
+    "douglass-learning-to-read-write": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/23/pg23.txt"
+    },
+    "thackeray-hogarth": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/29363/pg29363.txt"
+    },
+    "shelley-to-music": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/4800/pg4800.txt"
+    },
+    "willard-how-i-learned-bicycle": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/60356/pg60356.txt"
+    },
+    "franklin-polly-baker": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://en.wikisource.org/wiki/The_Speech_of_Polly_Baker"
+    },
+    "kelley-child-labor-speech": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://dupage88.libguides.com/ld.php?content_id=31241307"
+    },
+    "adams-familiar-letters": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/34123/pg34123.txt"
+    },
+    "wollstonecraft-vindication": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/3420/pg3420.txt"
+    },
+    "stanton-declaration-sentiments": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://en.wikisource.org/wiki/Declaration_of_Sentiments"
+    },
+    "malthus-principle-population": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/4239/pg4239.txt"
+    },
+    "emerson-illusions": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/39827/pg39827.txt"
+    },
+    "emerson-education": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/75942/pg75942.txt"
+    },
+    "emerson-self-reliance": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/2944/pg2944.txt"
+    },
+    "paine-american-crisis-i": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/3741/pg3741.txt"
+    },
+    "declaration-independence": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/1/pg1.txt"
+    },
+    "kant-groundwork": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/5682/pg5682.txt"
+    },
+    "thoreau-civil-disobedience": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/205/pg205.txt"
+    },
+    "thoreau-life-without-principle": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/70123/pg70123.txt"
+    },
+    "huxley-method-scientific": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/1315/pg1315.txt"
+    },
+    "william-james-pragmatism": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/5116/pg5116.txt"
+    },
+    "twain-huckleberry-finn": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/76/pg76.txt"
+    },
+    "edwards-sinners": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/34632/pg34632.txt"
+    },
+    "elizabeth-golden-speech": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://scholarsbank.uoregon.edu/server/api/core/bitstreams/b6e1a782-96ff-4734-a6b2-ce3902f68a7f/content"
+    },
+    "hobbes-leviathan": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/3207/pg3207.txt"
+    },
+    "lincoln-second-inaugural": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/8/pg8.txt"
+    },
+    "machiavelli-prince": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/1232/pg1232.txt"
+    },
+    "plato-republic-book-vii": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/1497/pg1497.txt"
+    },
+    "zora-hurston-how-it-feels": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/73549/pg73549.txt"
+    },
+    "patrick-henry-give-me-liberty": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/6/pg6.txt"
+    },
+    "susan-b-anthony-womens-right-to-vote": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "ap-lang-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.digitalhistory.uh.edu/disp_textbook.cfm?smtID=3&psid=3604"
     }
   },
   "exceptions": []
