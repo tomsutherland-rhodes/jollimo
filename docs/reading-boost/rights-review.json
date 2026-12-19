@@ -31,18 +31,9 @@
     "poetsOrgExplicitPublicDomain": 79,
     "poetsOrgNoStandardStatement": 11,
     "gutenbergEditionPagesChecked": 16,
-    "exceptions": [
-      {
-        "slug": "complete-oom-schalk-lourens-stories",
-        "title": "The Complete Oom Schalk Lourens Stories",
-        "author": "Herman Charles Bosman",
-        "year": 1930,
-        "status": "needs review",
-        "reason": "Human & Rousseau 2006 compilation; individual stories 1930–51; 2006 edition copyright is live."
-      }
-    ],
-    "clearedForSouthAfrica": 2,
-    "unresolved": 1
+    "exceptions": [],
+    "clearedForSouthAfrica": 3,
+    "unresolved": 0
   },
   "decisions": {
     "dolls-house": {
@@ -2346,16 +2337,12 @@
       "basis": "south-africa-life-plus-50",
       "status": "Public domain in South Africa",
       "note": "Author died 1951; South Africa life+50 term expired at the end of 2001. This is not a US clearance."
+    },
+    "complete-oom-schalk-lourens-stories": {
+      "status": "Public domain in South Africa",
+      "basis": "south-africa-life-plus-50",
+      "note": "Bosman died 1951; the Oom Schalk Lourens story text is public domain in South Africa under the life+50 term. This is not a US clearance and does not cover the 2006 edition’s new editorial/illustration matter."
     }
   },
-  "exceptions": [
-    {
-      "slug": "complete-oom-schalk-lourens-stories",
-      "title": "The Complete Oom Schalk Lourens Stories",
-      "author": "Herman Charles Bosman",
-      "year": 1930,
-      "status": "needs review",
-      "reason": "Human & Rousseau 2006 compilation; individual stories 1930–51; 2006 edition copyright is live."
-    }
-  ]
+  "exceptions": []
 }

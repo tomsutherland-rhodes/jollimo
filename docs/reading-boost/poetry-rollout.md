@@ -17,9 +17,10 @@ The 2026-12-19 rights review clears 544 previously unknown poetry records for
 the US public domain. South Africa's life-plus-50 term additionally clears
 *The Collected Poems of Roy Campbell, Volume 1* in South Africa (Campbell d.
 1957). It remains text-flagged for its duplicate unit titles, so it is not
-yet eligible to launch. The one remaining rights-unknown work is the 2006
-prose edition *The Complete Oom Schalk Lourens Stories*. See
-[`rights-review.json`](rights-review.json).
+yet eligible to launch. The three South Africa-only clearances are Roy
+Campbell's collected poems, *Cold Stone Jug*, and the Oom Schalk Lourens
+story text in *The Complete Oom Schalk Lourens Stories*; none is asserted as a
+US clearance. See [`rights-review.json`](rights-review.json).
 
 ## Wave 1 — original poetry pilots
 

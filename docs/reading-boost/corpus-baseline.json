@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-19T05:10:28.219Z",
+  "generatedAt": "2026-12-19T06:11:50.241Z",
   "snapshot": {
     "path": "rebuild-src\\src\\data\\books.json",
     "sha256": "09b7de10a1d5b384a4aa3ecbfa7d43e30c1122ce1a56987be1b8eb6c6cf931d7",
@@ -53,9 +53,8 @@
     }
   },
   "rights": {
-    "Public domain in South Africa": 2,
+    "Public domain in South Africa": 3,
     "Public domain in the US": 649,
-    "unknown": 1,
     "US PD (1919); SA PD (d. 1968); UK/EU PD from 2039": 1,
     "Public domain in the US and life+70": 39,
     "US PD (1926); SA PD (d. 1920); UK/EU PD": 1,
@@ -71,8 +70,8 @@
     "ledger": "docs\\reading-boost\\rights-review.json",
     "reviewedAt": "2026-12-19T05:06:48.591Z",
     "clearedForUs": 573,
-    "clearedForSouthAfrica": 2,
-    "reviewedCount": 575,
+    "clearedForSouthAfrica": 3,
+    "reviewedCount": 576,
     "basis": {
       "totalUnknown": 576,
       "clearedForUs": 573,
@@ -80,29 +79,11 @@
       "poetsOrgExplicitPublicDomain": 79,
       "poetsOrgNoStandardStatement": 11,
       "gutenbergEditionPagesChecked": 16,
-      "exceptions": [
-        {
-          "slug": "complete-oom-schalk-lourens-stories",
-          "title": "The Complete Oom Schalk Lourens Stories",
-          "author": "Herman Charles Bosman",
-          "year": 1930,
-          "status": "needs review",
-          "reason": "Human & Rousseau 2006 compilation; individual stories 1930–51; 2006 edition copyright is live."
-        }
-      ],
-      "clearedForSouthAfrica": 2,
-      "unresolved": 1
+      "exceptions": [],
+      "clearedForSouthAfrica": 3,
+      "unresolved": 0
     },
-    "exceptions": [
-      {
-        "slug": "complete-oom-schalk-lourens-stories",
-        "title": "The Complete Oom Schalk Lourens Stories",
-        "author": "Herman Charles Bosman",
-        "year": 1930,
-        "status": "needs review",
-        "reason": "Human & Rousseau 2006 compilation; individual stories 1930–51; 2006 edition copyright is live."
-      }
-    ]
+    "exceptions": []
   },
   "triage": {
     "ledger": "docs\\reading-boost\\triage-ledger.json",
@@ -113,13 +94,11 @@
   },
   "rawSeverityCounts": {
     "review": 119,
-    "rights": 1,
     "high": 19,
     "blocker": 3
   },
   "rawIssueCounts": {
     "duplicate-unit-title": 35,
-    "rights-unknown": 1,
     "gutenberg-marker": 84,
     "oversized-unit": 18,
     "mojibake-candidate": 2,
@@ -128,16 +107,14 @@
   },
   "severityCounts": {
     "review": 119,
-    "rights": 1,
     "high": 18
   },
   "issueCounts": {
     "duplicate-unit-title": 35,
-    "rights-unknown": 1,
     "gutenberg-marker": 84,
     "oversized-unit": 18
   },
-  "flaggedWorks": 91,
+  "flaggedWorks": 90,
   "flaggedUnits": 93,
   "oversizedUnits": [
     {
@@ -257,14 +234,6 @@
       "id": "duplicate-unit-title",
       "severity": "review",
       "detail": "two units in this work share a title"
-    },
-    {
-      "slug": "complete-oom-schalk-lourens-stories",
-      "unit": null,
-      "unitTitle": null,
-      "id": "rights-unknown",
-      "severity": "rights",
-      "detail": "not cleared for a new public adaptation until reviewed"
     },
     {
       "slug": "millin-dark-river",

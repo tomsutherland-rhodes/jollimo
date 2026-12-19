@@ -20,12 +20,12 @@ The audit is deliberately broad. These are **candidates for review**, not 2,040 
 
 **Remediation pass 1 applied:** **704 units** had whitespace/punctuation normalisation; **103 units** across 5 Shakespeare works had 1,194 source-navigation lines removed; one `&amp;` remnant was decoded; **2,617 word counts** were corrected; `animal-farm` was marked archive. Precomputed reader blocks/lines were refreshed from the cleaned text and pages rebuilt. The post-remediation audit has **0 blockers**, **18 high** (all oversized units), **119 review** (84 Gutenberg markers, 35 duplicate unit titles) and **576 rights checks**.
 
-**Rights review, 2026-12-19:** [`rights-review.json`](reading-boost/rights-review.json) clears **573 of the 576** `rights: unknown` works for the US public domain: 79 through explicit poets.org public-domain statements, 449 through their Project Gutenberg edition pages, and 45 through a pre-1931 publication date/source label. South Africa's life-plus-50 term clears **The Collected Poems of Roy Campbell, Volume 1** (Campbell d. 1957) and **Cold Stone Jug** (Bosman d. 1951) in South Africa; these are not asserted as US clearances. One work remains `unknown`: *The Complete Oom Schalk Lourens Stories* (2006 Human & Rousseau edition; stories 1930–51). The current audit is **0 blockers**, **18 high** (oversized), **119 review** (Gutenberg markers / duplicate titles), and **1 rights check**.
+**Rights review, 2026-12-19:** [`rights-review.json`](reading-boost/rights-review.json) clears **573 of the 576** `rights: unknown` works for the US public domain: 79 through explicit poets.org public-domain statements, 449 through their Project Gutenberg edition pages, and 45 through a pre-1931 publication date/source label. South Africa's life-plus-50 term clears **The Collected Poems of Roy Campbell, Volume 1** (Campbell d. 1957), **Cold Stone Jug** and the Oom Schalk Lourens story text (Bosman d. 1951) in South Africa; these are not asserted as US clearances and the 2006 edition's editorial/illustration matter is outside the story-text clearance. **All 576 rights records are now reviewed; none remain `unknown`.** The current audit is **0 blockers**, **18 high** (oversized) and **119 review** (Gutenberg markers / duplicate titles).
 
 | Signal | Count |
 |---|---:|
 | Catalogue works / units / words | 711 / 5,073 / 9,290,890 |
-| Rights marked `unknown` (initial scan) | 576 works; 1 after review |
+| Rights marked `unknown` (initial scan) | 576 works; 0 after review |
 | Works with any non-rights flag | 380 |
 | Units with any non-rights flag | 1,231 |
 | Source-navigation leaks | 108 units |
@@ -182,7 +182,7 @@ Every batch needs a go/no-go record:
 
 1. Review the remaining 84 Gutenberg-marker units and 35 duplicate-unit-title books; these need editorial/source judgement, not blind deletion.
 2. Set game-section boundaries for the 18 oversized units.
-3. Resolve the remaining rights exception, *The Complete Oom Schalk Lourens Stories* (2006 edition, stories 1930–51).
+3. Rights review is complete: 573 works are US public domain and 3 are cleared in South Africa only. Keep those jurisdictions distinct.
 4. Run `node scripts/remediate-game-corpus.mjs --apply` after any full `build-content` regeneration; rerun the audit.
 5. Roll out the next poetry wave from the **540 eligible works**; see [`poetry-rollout.md`](reading-boost/poetry-rollout.md).
 6. Keep `npm run check:reading-boost` passing before each release.
