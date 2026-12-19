@@ -1,6 +1,6 @@
 {
   "base": "https://jollimo.com",
-  "at": "2026-12-19T02:09:17.264Z",
+  "at": "2026-12-19T04:45:33.996Z",
   "passed": true,
   "results": [
     {
@@ -8,91 +8,91 @@
       "book": "midsummer",
       "stages": 23,
       "ok": true,
-      "milliseconds": 21218
+      "milliseconds": 28999
     },
     {
       "game": "the-waste-land-reading-boost",
       "book": "the-waste-land",
-      "stages": 3,
+      "stages": 4,
       "ok": true,
-      "milliseconds": 4591
+      "milliseconds": 4797
     },
     {
       "game": "prufrock-and-other-observations-reading-boost",
       "book": "prufrock-and-other-observations",
-      "stages": 3,
+      "stages": 4,
       "ok": true,
-      "milliseconds": 4104
+      "milliseconds": 3182
     },
     {
       "game": "sonnets-from-the-portuguese-reading-boost",
       "book": "sonnets-from-the-portuguese",
-      "stages": 3,
+      "stages": 4,
       "ok": true,
-      "milliseconds": 4510
+      "milliseconds": 4256
     },
     {
       "game": "gitanjali-reading-boost",
       "book": "gitanjali",
-      "stages": 3,
+      "stages": 4,
       "ok": true,
-      "milliseconds": 5674
+      "milliseconds": 7559
     },
     {
       "game": "golden-threshold-reading-boost",
       "book": "golden-threshold",
-      "stages": 3,
+      "stages": 4,
       "ok": true,
-      "milliseconds": 6624
+      "milliseconds": 6510
     },
     {
       "game": "harlem-shadows-reading-boost",
       "book": "harlem-shadows",
-      "stages": 3,
+      "stages": 4,
       "ok": true,
-      "milliseconds": 5151
+      "milliseconds": 6682
     },
     {
       "game": "riders-to-the-sea-reading-boost",
       "book": "riders-to-the-sea",
-      "stages": 3,
+      "stages": 4,
       "ok": true,
-      "milliseconds": 3903
+      "milliseconds": 5225
     },
     {
       "game": "importance-of-being-earnest-reading-boost",
       "book": "importance-of-being-earnest",
-      "stages": 3,
+      "stages": 4,
       "ok": true,
-      "milliseconds": 5216
+      "milliseconds": 5483
     },
     {
       "game": "twelfth-night-reading-boost",
       "book": "twelfth-night",
-      "stages": 3,
+      "stages": 4,
       "ok": true,
-      "milliseconds": 5768
+      "milliseconds": 8740
     },
     {
       "game": "venture-smith-narrative-reading-boost",
       "book": "venture-smith-narrative",
-      "stages": 3,
+      "stages": 4,
       "ok": true,
-      "milliseconds": 4312
+      "milliseconds": 5639
     },
     {
       "game": "dhlomo-african-tragedy-reading-boost",
       "book": "dhlomo-african-tragedy",
-      "stages": 3,
+      "stages": 4,
       "ok": true,
-      "milliseconds": 4733
+      "milliseconds": 4746
     },
     {
       "game": "schreiner-dream-life-reading-boost",
       "book": "schreiner-dream-life",
-      "stages": 3,
+      "stages": 4,
       "ok": true,
-      "milliseconds": 5277
+      "milliseconds": 5491
     }
   ],
   "failures": []
