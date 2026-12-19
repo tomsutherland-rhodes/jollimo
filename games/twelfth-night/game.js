@@ -596,6 +596,56 @@
       idleButton.addEventListener("click", () => step("idle"));
       footer.append(idleButton);
     }
+    saveProgress();
+  }
+
+  function progressKey() {
+    return `jollimo-reading-boost-progress:${content.id}`;
+  }
+
+  function saveProgress() {
+    if (!location.pathname.startsWith("/games/")) return;
+    try {
+      window.localStorage.setItem(progressKey(), JSON.stringify({
+        schema: 1,
+        version: content.version || 1,
+        state,
+        runStartedAt,
+        submitted,
+        keptLines: [...keptLines],
+      }));
+    } catch {}
+  }
+
+  function restoreProgress() {
+    let saved;
+    try {
+      const raw = window.localStorage.getItem(progressKey());
+      if (!raw) return false;
+      saved = JSON.parse(raw);
+    } catch {
+      return false;
+    }
+    if (!saved || saved.schema !== 1 || saved.version !== (content.version || 1) || !saved.state || saved.state.poemId !== content.id) return false;
+    const candidate = saved.state;
+    if (!Number.isInteger(candidate.stageIndex) || candidate.stageIndex < 0 || candidate.stageIndex >= allStages.length) return false;
+    if (!Array.isArray(candidate.found)) return false;
+    const validTargets = new Set(allStages.flatMap((stage) => stage.targetLineIds));
+    if (candidate.found.some((entry) => !entry || !validTargets.has(entry.lineId))) return false;
+    state = candidate;
+    if (!state.feedback || typeof state.feedback !== "object") state.feedback = { kind: "neutral", text: "", lineId: null };
+    state.status = state.status === "won" ? "won" : "playing";
+    state.awaitingNext = Boolean(state.awaitingNext);
+    runStartedAt = Number(saved.runStartedAt) || Date.now();
+    submitted = Boolean(saved.submitted);
+    keptLines.clear();
+    if (Array.isArray(saved.keptLines)) for (const lineId of saved.keptLines) keptLines.add(lineId);
+    voiceView = "whole";
+    completionStatus("");
+    render();
+    const back = document.getElementById("back-home");
+    if (back) back.hidden = state.status !== "won";
+    return true;
   }
 
   function reset(seed, startSceneId) {
@@ -705,6 +755,7 @@
       }
       const data = await response.json().catch(() => ({}));
       submitted = true;
+      saveProgress();
       try { window.localStorage.removeItem(pendingKey); } catch {}
       const back = document.getElementById("back-home");
       if (back) back.hidden = false;
@@ -730,6 +781,7 @@
       if (!response.ok) return;
       const data = await response.json().catch(() => ({}));
       submitted = true;
+      saveProgress();
       try { window.localStorage.removeItem(pendingKey); } catch {}
       const back = document.getElementById("back-home");
       if (back) back.hidden = false;
@@ -788,7 +840,8 @@
   };
 
   const params = new URLSearchParams(window.location.search);
-  reset(Number(params.get("seed")) || 1, params.get("scene") || undefined);
+  const restored = restoreProgress();
+  if (!restored) reset(Number(params.get("seed")) || 1, params.get("scene") || undefined);
   wireSheet();
   initOverture();
   retryPendingCompletion();
