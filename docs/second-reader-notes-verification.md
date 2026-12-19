@@ -32,7 +32,7 @@ The map is generated from the same `FEATURED` source and checked by tests.
 - **Rendered, all 301 pages in Chromium:** exactly one comment node; marker,
   email and message absent from `document.body.innerText`; absent from
   Playwright’s accessibility-tree `ariaSnapshot`. **301/301**
-- **Non-target pages:** all **5,784** local reader pages scanned; **0** contain
+- **Non-target pages:** all **5,852** local reader pages scanned; **0** contain
   the marker.
 - **Layout / visible markup:** removing only the inserted comment from each of
   the 301 post-change pages gives the exact pre-change SHA-256 for **301/301**.
@@ -41,7 +41,7 @@ The map is generated from the same `FEATURED` source and checked by tests.
   page errors**. Signed-out pages emit three network-401 console entries from
   existing authenticated endpoints; untouched control pages produce the same
   three.
-- **Tests:** `npm test` → **111/111 pass**. Build: 5,944 Astro pages, all 5,784
+- **Tests:** `npm test` → **111/111 pass**. Build: 5,944 Astro pages, all 5,852
   catalogue pages staged.
 
 Machine QA: [`second-reader-notes-qa.json`](second-reader-notes-qa.json) ·
