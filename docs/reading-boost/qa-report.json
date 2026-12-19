@@ -1,6 +1,6 @@
 {
   "base": "https://jollimo.com",
-  "at": "2026-12-19T13:40:12.333Z",
+  "at": "2026-12-19T13:51:59.026Z",
   "passed": true,
   "results": [
     {
@@ -8,266 +8,266 @@
       "book": "midsummer",
       "stages": 23,
       "ok": true,
-      "milliseconds": 31173
+      "milliseconds": 23911
     },
     {
       "game": "the-waste-land-reading-boost",
       "book": "the-waste-land",
       "stages": 4,
       "ok": true,
-      "milliseconds": 5406
+      "milliseconds": 5336
     },
     {
       "game": "prufrock-and-other-observations-reading-boost",
       "book": "prufrock-and-other-observations",
       "stages": 4,
       "ok": true,
-      "milliseconds": 3943
+      "milliseconds": 2994
     },
     {
       "game": "sonnets-from-the-portuguese-reading-boost",
       "book": "sonnets-from-the-portuguese",
       "stages": 4,
       "ok": true,
-      "milliseconds": 4174
+      "milliseconds": 4062
     },
     {
       "game": "gitanjali-reading-boost",
       "book": "gitanjali",
       "stages": 4,
       "ok": true,
-      "milliseconds": 6465
+      "milliseconds": 7270
     },
     {
       "game": "golden-threshold-reading-boost",
       "book": "golden-threshold",
       "stages": 4,
       "ok": true,
-      "milliseconds": 5653
+      "milliseconds": 4410
     },
     {
       "game": "harlem-shadows-reading-boost",
       "book": "harlem-shadows",
       "stages": 4,
       "ok": true,
-      "milliseconds": 6073
+      "milliseconds": 5841
     },
     {
       "game": "riders-to-the-sea-reading-boost",
       "book": "riders-to-the-sea",
       "stages": 4,
       "ok": true,
-      "milliseconds": 5034
+      "milliseconds": 5768
     },
     {
       "game": "importance-of-being-earnest-reading-boost",
       "book": "importance-of-being-earnest",
       "stages": 4,
       "ok": true,
-      "milliseconds": 5243
+      "milliseconds": 5015
     },
     {
       "game": "twelfth-night-reading-boost",
       "book": "twelfth-night",
       "stages": 4,
       "ok": true,
-      "milliseconds": 7733
+      "milliseconds": 6691
     },
     {
       "game": "venture-smith-narrative-reading-boost",
       "book": "venture-smith-narrative",
       "stages": 4,
       "ok": true,
-      "milliseconds": 6338
+      "milliseconds": 4334
     },
     {
       "game": "dhlomo-african-tragedy-reading-boost",
       "book": "dhlomo-african-tragedy",
       "stages": 4,
       "ok": true,
-      "milliseconds": 5453
+      "milliseconds": 4502
     },
     {
       "game": "schreiner-dream-life-reading-boost",
       "book": "schreiner-dream-life",
       "stages": 4,
       "ok": true,
-      "milliseconds": 4531
+      "milliseconds": 5297
     },
     {
       "game": "flint-and-feather-reading-boost",
       "book": "flint-and-feather",
       "stages": 4,
       "ok": true,
-      "milliseconds": 5111
+      "milliseconds": 4132
     },
     {
       "game": "constab-ballads-reading-boost",
       "book": "constab-ballads",
       "stages": 4,
       "ok": true,
-      "milliseconds": 6108
+      "milliseconds": 4932
     },
     {
       "game": "madman-his-parables-and-poems-reading-boost",
       "book": "madman-his-parables-and-poems",
       "stages": 4,
       "ok": true,
-      "milliseconds": 5446
+      "milliseconds": 5448
     },
     {
       "game": "wheatley-poems-reading-boost",
       "book": "wheatley-poems",
       "stages": 4,
       "ok": true,
-      "milliseconds": 6517
+      "milliseconds": 6994
     },
     {
       "game": "paradise-lost-reading-boost",
       "book": "paradise-lost",
       "stages": 4,
       "ok": true,
-      "milliseconds": 6017
+      "milliseconds": 6129
     },
     {
       "game": "spoon-river-anthology-reading-boost",
       "book": "spoon-river-anthology",
       "stages": 4,
       "ok": true,
-      "milliseconds": 6584
+      "milliseconds": 6343
     },
     {
       "game": "truth-aint-i-woman-reading-boost",
       "book": "truth-aint-i-woman",
       "stages": 4,
       "ok": true,
-      "milliseconds": 3772
+      "milliseconds": 4530
     },
     {
       "game": "susan-b-anthony-womens-right-to-vote-reading-boost",
       "book": "susan-b-anthony-womens-right-to-vote",
       "stages": 4,
       "ok": true,
-      "milliseconds": 6409
+      "milliseconds": 5354
     },
     {
       "game": "kelley-child-labor-speech-reading-boost",
       "book": "kelley-child-labor-speech",
       "stages": 4,
       "ok": true,
-      "milliseconds": 3053
+      "milliseconds": 4512
     },
     {
       "game": "stanton-declaration-sentiments-reading-boost",
       "book": "stanton-declaration-sentiments",
       "stages": 4,
       "ok": true,
-      "milliseconds": 3907
+      "milliseconds": 4599
     },
     {
       "game": "franklin-polly-baker-reading-boost",
       "book": "franklin-polly-baker",
       "stages": 4,
       "ok": true,
-      "milliseconds": 2989
+      "milliseconds": 4169
     },
     {
       "game": "declaration-independence-reading-boost",
       "book": "declaration-independence",
       "stages": 4,
       "ok": true,
-      "milliseconds": 3105
+      "milliseconds": 4878
     },
     {
       "game": "zora-hurston-how-it-feels-reading-boost",
       "book": "zora-hurston-how-it-feels",
       "stages": 4,
       "ok": true,
-      "milliseconds": 4002
+      "milliseconds": 4690
     },
     {
       "game": "whitman-slang-in-america-reading-boost",
       "book": "whitman-slang-in-america",
       "stages": 4,
       "ok": true,
-      "milliseconds": 3071
+      "milliseconds": 4738
     },
     {
       "game": "douglass-learning-to-read-write-reading-boost",
       "book": "douglass-learning-to-read-write",
       "stages": 4,
       "ok": true,
-      "milliseconds": 4059
+      "milliseconds": 5774
     },
     {
       "game": "huxley-method-scientific-reading-boost",
       "book": "huxley-method-scientific",
       "stages": 4,
       "ok": true,
-      "milliseconds": 3843
+      "milliseconds": 4691
     },
     {
       "game": "paine-american-crisis-i-reading-boost",
       "book": "paine-american-crisis-i",
       "stages": 4,
       "ok": true,
-      "milliseconds": 3883
+      "milliseconds": 4607
     },
     {
       "game": "thoreau-where-i-lived-reading-boost",
       "book": "thoreau-where-i-lived",
       "stages": 4,
       "ok": true,
-      "milliseconds": 3878
+      "milliseconds": 6140
     },
     {
       "game": "thackeray-hogarth-reading-boost",
       "book": "thackeray-hogarth",
       "stages": 4,
       "ok": true,
-      "milliseconds": 4950
+      "milliseconds": 6030
     },
     {
       "game": "plato-republic-book-vii-reading-boost",
       "book": "plato-republic-book-vii",
       "stages": 4,
       "ok": true,
-      "milliseconds": 4399
+      "milliseconds": 5376
     },
     {
       "game": "edwards-sinners-reading-boost",
       "book": "edwards-sinners",
       "stages": 4,
       "ok": true,
-      "milliseconds": 5759
+      "milliseconds": 5966
     },
     {
       "game": "emerson-education-reading-boost",
       "book": "emerson-education",
       "stages": 4,
       "ok": true,
-      "milliseconds": 4126
+      "milliseconds": 5218
     },
     {
       "game": "thoreau-life-without-principle-reading-boost",
       "book": "thoreau-life-without-principle",
       "stages": 4,
       "ok": true,
-      "milliseconds": 5943
+      "milliseconds": 5182
     },
     {
       "game": "thoreau-civil-disobedience-reading-boost",
       "book": "thoreau-civil-disobedience",
       "stages": 4,
       "ok": true,
-      "milliseconds": 5875
+      "milliseconds": 5860
     },
     {
       "game": "emerson-self-reliance-reading-boost",
       "book": "emerson-self-reliance",
       "stages": 4,
       "ok": true,
-      "milliseconds": 5964
+      "milliseconds": 6157
     }
   ],
   "failures": []
