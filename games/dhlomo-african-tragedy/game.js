@@ -508,7 +508,7 @@
     if (stage && !won) {
       const stageFound = stage.targetLineIds.filter((lineId) => isFound(lineId)).length;
       $("stage-count").textContent = `${scene?.short || "Scene"} · Stage ${state.stageIndex + 1} of ${allStages.length} · ${stageFound} of ${stage.targetLineIds.length} found`;
-      $("cue-kicker").textContent = `The prompt · ${stage.annotation || "close reading"}`;
+      $("cue-kicker").textContent = `The prompt · ${stage.annotation || "close reading"}${stage.depth ? ` · ${stage.depth}` : ""}`;
       $("stage-prompt").textContent = stage.prompt;
       $("stage-help").textContent = state.awaitingNext
         ? "You found the line. Read the result, then continue."

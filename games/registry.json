@@ -14,7 +14,7 @@
     "title": "The Waste Land",
     "unit": "the-waste-land::reading-boost",
     "scenes": 5,
-    "stages": 3,
+    "stages": 4,
     "version": 1
   },
   {
@@ -23,7 +23,7 @@
     "title": "Prufrock and Other Observations",
     "unit": "prufrock-and-other-observations::reading-boost",
     "scenes": 12,
-    "stages": 3,
+    "stages": 4,
     "version": 1
   },
   {
@@ -32,7 +32,7 @@
     "title": "Sonnets from the Portuguese",
     "unit": "sonnets-from-the-portuguese::reading-boost",
     "scenes": 46,
-    "stages": 3,
+    "stages": 4,
     "version": 1
   },
   {
@@ -41,7 +41,7 @@
     "title": "Gitanjali",
     "unit": "gitanjali::reading-boost",
     "scenes": 3,
-    "stages": 3,
+    "stages": 4,
     "version": 1
   },
   {
@@ -50,7 +50,7 @@
     "title": "The Golden Threshold",
     "unit": "golden-threshold::reading-boost",
     "scenes": 2,
-    "stages": 3,
+    "stages": 4,
     "version": 1
   },
   {
@@ -59,7 +59,7 @@
     "title": "Harlem Shadows",
     "unit": "harlem-shadows::reading-boost",
     "scenes": 2,
-    "stages": 3,
+    "stages": 4,
     "version": 1
   },
   {
@@ -68,7 +68,7 @@
     "title": "Riders to the Sea",
     "unit": "riders-to-the-sea::reading-boost",
     "scenes": 2,
-    "stages": 3,
+    "stages": 4,
     "version": 1
   },
   {
@@ -77,7 +77,7 @@
     "title": "The Importance of Being Earnest",
     "unit": "importance-of-being-earnest::reading-boost",
     "scenes": 4,
-    "stages": 3,
+    "stages": 4,
     "version": 1
   },
   {
@@ -86,7 +86,7 @@
     "title": "Twelfth Night",
     "unit": "twelfth-night::reading-boost",
     "scenes": 18,
-    "stages": 3,
+    "stages": 4,
     "version": 1
   },
   {
@@ -95,7 +95,7 @@
     "title": "A Narrative of the Life and Adventures of Venture, a Native of Africa",
     "unit": "venture-smith-narrative::reading-boost",
     "scenes": 3,
-    "stages": 3,
+    "stages": 4,
     "version": 1
   },
   {
@@ -104,7 +104,7 @@
     "title": "An African Tragedy",
     "unit": "dhlomo-african-tragedy::reading-boost",
     "scenes": 2,
-    "stages": 3,
+    "stages": 4,
     "version": 1
   },
   {
@@ -113,7 +113,7 @@
     "title": "Dream Life and Real Life: A Little African Story",
     "unit": "schreiner-dream-life::reading-boost",
     "scenes": 2,
-    "stages": 3,
+    "stages": 4,
     "version": 1
   }
 ]

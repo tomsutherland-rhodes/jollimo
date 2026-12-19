@@ -118,6 +118,7 @@ for (const entry of spec) {
       targetLineIds: [line.id],
       success: stage.success,
       hint: stage.hint,
+      depth: stage.depth || "",
       note: noteFor(book, unit, line.text),
     });
   });
