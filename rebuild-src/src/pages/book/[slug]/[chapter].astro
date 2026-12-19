@@ -5,6 +5,7 @@ import { books, notesFor, people } from "../../../lib/content";
 import { bookHref, groupForBook } from "../../../lib/shelf";
 import { definitions } from "../../../data/definitions";
 import { ANNOTATION_FAMILIES, annotationLabel, annotationTaxonomyClientPayload } from "../../../../../lib/annotation-taxonomy.mjs";
+import { secondReaderCommentFor } from "../../../../../lib/second-reader-notes.mjs";
 const appRoot = import.meta.env.PUBLIC_APP_ROOT === "true";
 
 export function getStaticPaths() {
@@ -14,6 +15,7 @@ export function getStaticPaths() {
   })));
 }
 const { book, unit, prev, next } = Astro.props;
+const secondReaderNote = secondReaderCommentFor(book.slug, unit.index);
 const commentaryLenses = book.genre === "poetry"
   ? ["Interpretation", "Speaker note", "Tone", "Imagery", "Figurative language", "Sound", "Rhythm and metre", "Line break", "Form", "Diction", "Turn"]
   : book.genre === "play"
@@ -109,6 +111,7 @@ const plainHtml = ({ start, tokens }) => tokens.map((word, k) => noted.has(start
           ) : (
             (() => { const run = numbered(block.lines.join(" ")); return <p class="paragraph" data-w-start={run.start} data-w-count={run.count} set:html={windowed ? plainHtml(run) : spannedHtml(run)} />; })()
           ))}
+          {secondReaderNote ? <Fragment set:html={secondReaderNote} /> : null}
         </div>
       </article>
       <aside class="margin-notes" id="margin-notes" aria-label="Shared field">
