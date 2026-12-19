@@ -71,6 +71,7 @@
   let runStartedAt = Date.now();
   let submitted = false;
   let completionSaving = false;
+  let lastPromptKey = "";
   let curtainTimer = null;
   const keptLines = new Set();
   const canKeepNotes = window.location.pathname.startsWith("/games/");
@@ -165,6 +166,7 @@
         const curtain = $("curtain");
         if (curtain) { curtain.classList.remove("show"); curtain.hidden = true; }
         submitCompletion();
+        window.setTimeout(celebrateWin, 80);
         window.setTimeout(() => window.scrollTo(0, 0), 50);
       } else if (currentSceneIndex() !== previousScene) {
         showCurtain(currentScene());
@@ -195,6 +197,10 @@
         if (sheetToggle) sheetToggle.setAttribute("aria-expanded", "true");
       }
       state.feedback = { kind: "success", text: stage.success || "Annotation placed.", lineId };
+      window.requestAnimationFrame(() => {
+        const foundButton = [...document.querySelectorAll(".poem-line")].find((item) => item.dataset.lineId === lineId);
+        if (foundButton) sparkBurst(foundButton);
+      });
     } else {
       state.wrongCount += 1;
       state.feedback = {
@@ -222,6 +228,49 @@
       overlay.classList.remove("show");
       overlay.hidden = true;
     }, 1100);
+  }
+
+  function prefersReducedMotion() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function sparkBurst(center, power = 1) {
+    if (prefersReducedMotion()) return;
+    let layer = document.getElementById("glow-spark-layer");
+    if (!layer) {
+      layer = document.createElement("div");
+      layer.id = "glow-spark-layer";
+      layer.className = "glow-spark-layer";
+      layer.setAttribute("aria-hidden", "true");
+      document.body.append(layer);
+    }
+    const rect = center.getBoundingClientRect ? center.getBoundingClientRect() : null;
+    const x = rect ? rect.left + rect.width * 0.78 : center.x;
+    const y = rect ? rect.top + Math.min(rect.height * 0.45, 42) : center.y;
+    const count = Math.round((window.innerWidth < 640 ? 8 : 14) * power);
+    for (let index = 0; index < count; index += 1) {
+      const dot = document.createElement("span");
+      dot.className = "glow-spark";
+      const angle = -Math.PI + Math.random() * Math.PI * 2;
+      const distance = (28 + Math.random() * 72) * power;
+      dot.style.left = `${x}px`;
+      dot.style.top = `${y}px`;
+      dot.style.setProperty("--dx", `${Math.cos(angle) * distance}px`);
+      dot.style.setProperty("--dy", `${Math.sin(angle) * distance - 18}px`);
+      dot.style.setProperty("--spin", `${Math.random() * 180 - 90}deg`);
+      dot.style.width = dot.style.height = `${3 + Math.random() * 5}px`;
+      dot.style.animationDelay = `${Math.random() * 70}ms`;
+      layer.append(dot);
+      dot.addEventListener("animationend", () => dot.remove(), { once: true });
+      window.setTimeout(() => dot.remove(), 1400);
+    }
+    window.setTimeout(() => { if (!layer.children.length) layer.remove(); }, 1600);
+  }
+
+  function celebrateWin() {
+    if (prefersReducedMotion()) return;
+    sparkBurst({ x: window.innerWidth / 2, y: Math.min(window.innerHeight * 0.28, 300) }, 1.8);
+    window.setTimeout(() => sparkBurst({ x: window.innerWidth / 2, y: Math.min(window.innerHeight * 0.3, 320) }, 2.1), 180);
   }
 
   function paintPips() {
@@ -262,8 +311,11 @@
       const button = document.createElement("button");
       button.type = "button";
       button.className = "poem-line";
+      button.dataset.lineId = line.id;
       const foundEntry = state.found.find((entry) => entry.lineId === line.id);
       if (foundEntry) button.classList.add("found");
+      if (state.feedback.kind === "success" && state.feedback.lineId === line.id) button.classList.add("just-found");
+      if (state.feedback.kind === "hint" && state.feedback.lineId === line.id) button.classList.add("just-hint");
       button.disabled = state.status !== "playing" || state.awaitingNext || Boolean(foundEntry);
       const actionId = `mark-${line.id}`;
       if (legalIds.has(actionId)) {
@@ -462,6 +514,14 @@
       $("cue-kicker").textContent = "The play, read closely";
       $("stage-prompt").textContent = "Your Prompt Book";
       $("stage-help").textContent = `${totals} lines across nine scenes. No score — just the evidence you found.`;
+    }
+    const promptKey = `${state.stageIndex}|${state.status}`;
+    if (promptKey !== lastPromptKey) {
+      lastPromptKey = promptKey;
+      const promptElement = $("stage-prompt");
+      promptElement.classList.remove("prompt-swap");
+      void promptElement.offsetWidth;
+      promptElement.classList.add("prompt-swap");
     }
 
     const feedback = $("feedback");

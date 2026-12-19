@@ -1094,3 +1094,131 @@ body.overture-open { overflow: hidden; }
   .curtain-card { transition: none; }
   .overture::before { animation: none; }
 }
+
+/* Reading Boost glow-up: small, readable rewards for close attention. */
+
+.poem-line {
+  position: relative;
+  transition: background 120ms ease, border-color 120ms ease, transform 120ms ease, box-shadow 220ms ease;
+}
+.poem-line:hover:not(:disabled) {
+  transform: translateX(2px);
+  box-shadow: 0 7px 20px -16px rgba(76, 29, 149, 0.55);
+}
+.poem-line.found { box-shadow: inset 3px 0 0 rgba(29, 107, 87, 0.55); }
+.poem-line.just-found {
+  z-index: 1;
+  animation: found-flash 850ms cubic-bezier(0.2, 0.8, 0.2, 1) 1;
+}
+.poem-line.just-found::after {
+  position: absolute;
+  inset: -4px;
+  border: 1px solid rgba(214, 169, 95, 0.8);
+  border-radius: 11px;
+  content: "";
+  pointer-events: none;
+  animation: found-ring 820ms ease-out 1;
+}
+.poem-line.just-found .line-annotation {
+  animation: annotation-pop 420ms cubic-bezier(0.2, 1.35, 0.4, 1) 1;
+}
+.poem-line.just-hint {
+  border-color: rgba(138, 75, 8, 0.35);
+  background: rgba(248, 226, 190, 0.56);
+  animation: hint-nudge 340ms ease-out 1;
+}
+
+.line-feedback { animation: feedback-reveal 380ms cubic-bezier(0.2, 0.85, 0.25, 1) 1; }
+.line-feedback.success { box-shadow: 0 7px 18px -15px rgba(29, 107, 87, 0.5); }
+
+#next-button:not([hidden]) {
+  box-shadow: 0 12px 26px -14px rgba(76, 29, 149, 0.72), 0 0 0 1px rgba(214, 169, 95, 0.25) inset;
+  animation: next-reveal 420ms cubic-bezier(0.16, 1, 0.3, 1) 1;
+}
+#next-button:not([hidden]):hover { box-shadow: 0 15px 30px -14px rgba(76, 29, 149, 0.82), 0 0 0 1px rgba(214, 169, 95, 0.4) inset; }
+
+#stage-prompt.prompt-swap { animation: prompt-swap 380ms cubic-bezier(0.2, 0.85, 0.25, 1) 1; }
+.progress-fill {
+  background: linear-gradient(90deg, var(--purple), #8b5cf6, #d6a95f, #8b5cf6);
+  background-size: 220% 100%;
+  transition: width 420ms cubic-bezier(0.2, 0.85, 0.25, 1);
+  animation: progress-flow 5s linear infinite;
+}
+.scene-chip.current { box-shadow: 0 0 0 3px rgba(91, 58, 110, 0.12), 0 5px 18px -14px rgba(76, 29, 149, 0.8); }
+.reading-won .poem-panel {
+  border-color: rgba(214, 169, 95, 0.4);
+  box-shadow: 0 24px 70px -48px rgba(214, 169, 95, 0.55), 0 10px 34px -26px rgba(35, 29, 22, 0.3);
+}
+
+.glow-spark-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  overflow: hidden;
+  pointer-events: none;
+}
+.glow-spark {
+  position: fixed;
+  display: block;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #fff8dc 0 16%, #f4d58d 32%, #d6a95f 58%, rgba(214, 169, 95, 0) 72%);
+  box-shadow: 0 0 9px rgba(214, 169, 95, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: spark-fly 760ms cubic-bezier(0.15, 0.8, 0.3, 1) 1 both;
+}
+
+@keyframes found-flash {
+  0% { background: rgba(242, 222, 173, 0.7); box-shadow: 0 0 0 0 rgba(214, 169, 95, 0.58), 0 0 0 0 rgba(29, 107, 87, 0.16); }
+  45% { background: rgba(214, 235, 216, 0.92); box-shadow: 0 0 0 8px rgba(214, 169, 95, 0), 0 0 26px 3px rgba(29, 107, 87, 0.25); }
+  100% { background: var(--green-soft); box-shadow: inset 3px 0 0 rgba(29, 107, 87, 0.55); }
+}
+@keyframes found-ring {
+  0% { opacity: 0.85; transform: scale(0.985); }
+  100% { opacity: 0; transform: scale(1.025); }
+}
+@keyframes annotation-pop {
+  0% { opacity: 0; transform: translateY(3px) scale(0.86); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes hint-nudge {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  55% { transform: translateX(3px); }
+  80% { transform: translateX(-2px); }
+}
+@keyframes feedback-reveal {
+  0% { opacity: 0; transform: translateY(-4px); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes next-reveal {
+  0% { opacity: 0; transform: translateY(7px) scale(0.96); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes prompt-swap {
+  0% { opacity: 0.3; transform: translateY(5px); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes progress-flow {
+  0% { background-position: 100% 0; }
+  100% { background-position: -120% 0; }
+}
+@keyframes spark-fly {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.25) rotate(0deg); }
+  16% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.1) rotate(var(--spin)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poem-line,
+  .progress-fill,
+  #next-button:not([hidden]),
+  #stage-prompt.prompt-swap,
+  .poem-line.just-found,
+  .poem-line.just-found::after,
+  .poem-line.just-found .line-annotation,
+  .poem-line.just-hint,
+  .line-feedback,
+  .glow-spark { animation: none !important; transition: none !important; }
+}
