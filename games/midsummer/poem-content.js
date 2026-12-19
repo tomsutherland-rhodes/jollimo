@@ -1786,8 +1786,8 @@ window.POEM_LAB_CONTENT = {
             "book": "midsummer",
             "chapter": 1,
             "unit": "Act I, Scene 1",
-            "fromWord": 59,
-            "toWord": 66,
+            "fromWord": 35,
+            "toWord": 42,
             "quote": "This old moon wanes! she lingers my desires,"
           }
         },
@@ -1804,8 +1804,8 @@ window.POEM_LAB_CONTENT = {
             "book": "midsummer",
             "chapter": 1,
             "unit": "Act I, Scene 1",
-            "fromWord": 361,
-            "toWord": 368,
+            "fromWord": 337,
+            "toWord": 344,
             "quote": "Or to her death, according to our law"
           }
         },
@@ -1822,8 +1822,8 @@ window.POEM_LAB_CONTENT = {
             "book": "midsummer",
             "chapter": 1,
             "unit": "Act I, Scene 1",
-            "fromWord": 723,
-            "toWord": 728,
+            "fromWord": 699,
+            "toWord": 704,
             "quote": "Relent, sweet Hermia: and, Lysander, yield"
           }
         },
@@ -1840,8 +1840,8 @@ window.POEM_LAB_CONTENT = {
             "book": "midsummer",
             "chapter": 1,
             "unit": "Act I, Scene 1",
-            "fromWord": 1061,
-            "toWord": 1069,
+            "fromWord": 1037,
+            "toWord": 1045,
             "quote": "The course of true love never did run smooth;"
           }
         },
@@ -1858,8 +1858,8 @@ window.POEM_LAB_CONTENT = {
             "book": "midsummer",
             "chapter": 1,
             "unit": "Act I, Scene 1",
-            "fromWord": 1116,
-            "toWord": 1123,
+            "fromWord": 1092,
+            "toWord": 1099,
             "quote": "O hell! to choose love by another's eyes."
           }
         },
@@ -1876,8 +1876,8 @@ window.POEM_LAB_CONTENT = {
             "book": "midsummer",
             "chapter": 1,
             "unit": "Act I, Scene 1",
-            "fromWord": 1878,
-            "toWord": 1887,
+            "fromWord": 1854,
+            "toWord": 1863,
             "quote": "Love looks not with the eyes, but with the mind;"
           }
         }
@@ -2682,8 +2682,8 @@ window.POEM_LAB_CONTENT = {
             "book": "midsummer",
             "chapter": 2,
             "unit": "Act I, Scene 2",
-            "fromWord": 385,
-            "toWord": 396,
+            "fromWord": 360,
+            "toWord": 371,
             "quote": "An I may hide my face, let me play Thisby too, I'll"
           }
         },
@@ -2700,8 +2700,8 @@ window.POEM_LAB_CONTENT = {
             "book": "midsummer",
             "chapter": 2,
             "unit": "Act I, Scene 2",
-            "fromWord": 510,
-            "toWord": 521,
+            "fromWord": 485,
+            "toWord": 496,
             "quote": "Let me play the lion too: I will roar, that I will"
           }
         }
@@ -4558,8 +4558,8 @@ window.POEM_LAB_CONTENT = {
             "book": "midsummer",
             "chapter": 3,
             "unit": "Act II, Scene 1",
-            "fromWord": 343,
-            "toWord": 350,
+            "fromWord": 317,
+            "toWord": 324,
             "quote": "I am that merry wanderer of the night."
           }
         },
@@ -4576,8 +4576,8 @@ window.POEM_LAB_CONTENT = {
             "book": "midsummer",
             "chapter": 3,
             "unit": "Act II, Scene 1",
-            "fromWord": 493,
-            "toWord": 498,
+            "fromWord": 467,
+            "toWord": 472,
             "quote": "Ill met by moonlight, proud Titania."
           }
         }
@@ -5688,8 +5688,8 @@ window.POEM_LAB_CONTENT = {
             "book": "midsummer",
             "chapter": 4,
             "unit": "Act II, Scene 2",
-            "fromWord": 214,
-            "toWord": 220,
+            "fromWord": 187,
+            "toWord": 193,
             "quote": "What thou seest when thou dost wake,"
           }
         },
@@ -5706,8 +5706,8 @@ window.POEM_LAB_CONTENT = {
             "book": "midsummer",
             "chapter": 4,
             "unit": "Act II, Scene 2",
-            "fromWord": 948,
-            "toWord": 954,
+            "fromWord": 921,
+            "toWord": 927,
             "quote": "Reason becomes the marshal to my will"
           }
         }
@@ -7230,8 +7230,8 @@ window.POEM_LAB_CONTENT = {
             "book": "midsummer",
             "chapter": 5,
             "unit": "Act III, Scene 1",
-            "fromWord": 997,
-            "toWord": 1003,
+            "fromWord": 970,
+            "toWord": 976,
             "quote": "Bless thee, Bottom! bless thee! thou art"
           }
         },
@@ -7248,8 +7248,8 @@ window.POEM_LAB_CONTENT = {
             "book": "midsummer",
             "chapter": 5,
             "unit": "Act III, Scene 1",
-            "fromWord": 1279,
-            "toWord": 1286,
+            "fromWord": 1252,
+            "toWord": 1259,
             "quote": "I am a spirit of no common rate;"
           }
         }
@@ -10750,8 +10750,8 @@ window.POEM_LAB_CONTENT = {
             "book": "midsummer",
             "chapter": 6,
             "unit": "Act III, Scene 2",
-            "fromWord": 952,
-            "toWord": 957,
+            "fromWord": 925,
+            "toWord": 930,
             "quote": "Lord, what fools these mortals be!"
           }
         },
@@ -10768,8 +10768,8 @@ window.POEM_LAB_CONTENT = {
             "book": "midsummer",
             "chapter": 6,
             "unit": "Act III, Scene 2",
-            "fromWord": 3823,
-            "toWord": 3834,
+            "fromWord": 3796,
+            "toWord": 3807,
             "quote": "The man shall have his mare again, and all shall be well."
           }
         }
@@ -12396,8 +12396,8 @@ window.POEM_LAB_CONTENT = {
             "book": "midsummer",
             "chapter": 7,
             "unit": "Act IV, Scene 1",
-            "fromWord": 1534,
-            "toWord": 1541,
+            "fromWord": 1505,
+            "toWord": 1512,
             "quote": "Methinks I see these things with parted eye,"
           }
         },
@@ -12414,8 +12414,8 @@ window.POEM_LAB_CONTENT = {
             "book": "midsummer",
             "chapter": 7,
             "unit": "Act IV, Scene 1",
-            "fromWord": 1550,
-            "toWord": 1557,
+            "fromWord": 1521,
+            "toWord": 1528,
             "quote": "And I have found Demetrius like a jewel,"
           }
         }
@@ -12439,7 +12439,7 @@ window.POEM_LAB_CONTENT = {
           "type": "verse",
           "id": "4-2-L1",
           "number": 1,
-          "text": "Have you sent to Bottom's house ? is he come home yet?"
+          "text": "Have you sent to Bottom's house? is he come home yet?"
         },
         {
           "type": "speaker",
@@ -12760,9 +12760,9 @@ window.POEM_LAB_CONTENT = {
             "book": "midsummer",
             "chapter": 8,
             "unit": "Act IV, Scene 2",
-            "fromWord": 37,
-            "toWord": 48,
-            "quote": "Have you sent to Bottom's house ? is he come home yet?"
+            "fromWord": 12,
+            "toWord": 22,
+            "quote": "Have you sent to Bottom's house? is he come home yet?"
           }
         },
         {
@@ -12778,8 +12778,8 @@ window.POEM_LAB_CONTENT = {
             "book": "midsummer",
             "chapter": 8,
             "unit": "Act IV, Scene 2",
-            "fromWord": 249,
-            "toWord": 258,
+            "fromWord": 223,
+            "toWord": 232,
             "quote": "Masters, I am to discourse wonders: but ask me not"
           }
         }
@@ -15924,8 +15924,8 @@ window.POEM_LAB_CONTENT = {
             "book": "midsummer",
             "chapter": 9,
             "unit": "Act V, Scene 1",
-            "fromWord": 82,
-            "toWord": 88,
+            "fromWord": 58,
+            "toWord": 64,
             "quote": "The lunatic, the lover and the poet"
           }
         },
@@ -15942,8 +15942,8 @@ window.POEM_LAB_CONTENT = {
             "book": "midsummer",
             "chapter": 9,
             "unit": "Act V, Scene 1",
-            "fromWord": 3160,
-            "toWord": 3164,
+            "fromWord": 3136,
+            "toWord": 3140,
             "quote": "If we shadows have offended,"
           }
         },
@@ -15960,8 +15960,8 @@ window.POEM_LAB_CONTENT = {
             "book": "midsummer",
             "chapter": 9,
             "unit": "Act V, Scene 1",
-            "fromWord": 3241,
-            "toWord": 3248,
+            "fromWord": 3217,
+            "toWord": 3224,
             "quote": "Give me your hands, if we be friends,"
           }
         }

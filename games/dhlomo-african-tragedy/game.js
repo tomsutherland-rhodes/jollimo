@@ -210,6 +210,7 @@
       };
     }
     render();
+    if (state.feedback.kind === "success" && state.feedback.lineId === lineId) autoKeepLine(stage, lineId);
     return clone(state);
   }
 
@@ -684,6 +685,7 @@
       const data = await response.json().catch(() => ({}));
       if (response.ok) {
         keptLines.add(lineId);
+        saveProgress();
         button.disabled = true;
         button.textContent = "Kept in your Jollimo notes";
         return;
@@ -693,6 +695,49 @@
     } catch {
       button.disabled = false;
       button.textContent = "Could not save — try again";
+    }
+  }
+
+  async function autoKeepLine(stage, lineId) {
+    if (!canKeepNotes || !stage?.note || keptLines.has(lineId)) return;
+    const source = stage.note;
+    const row = [...document.querySelectorAll(".line-row")].find((item) => item.querySelector(".poem-line")?.dataset.lineId === lineId);
+    const button = row?.querySelector(".keep-line");
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Saving to your Jollimo notes…";
+    }
+    const form = new URLSearchParams({
+      book: source.book,
+      chapter: String(source.chapter),
+      unit: source.unit,
+      from: String(source.fromWord),
+      to: String(source.toWord),
+      quote: source.quote,
+      body: stage.success || "A line I kept from Reading Boost.",
+      tag: "observation",
+      auto: "yes",
+    });
+    try {
+      const response = await fetch("/note", { method: "POST", body: form, credentials: "same-origin" });
+      if (!response.ok) {
+        if (button) {
+          button.disabled = false;
+          button.textContent = "Keep this line in my Jollimo notes";
+        }
+        return;
+      }
+      keptLines.add(lineId);
+      saveProgress();
+      if (button) {
+        button.disabled = true;
+        button.textContent = "Kept in your Jollimo notes";
+      }
+    } catch {
+      if (button) {
+        button.disabled = false;
+        button.textContent = "Keep this line in my Jollimo notes";
+      }
     }
   }
 

@@ -69,6 +69,36 @@ function ordinaryLines(book) {
   return sections;
 }
 
+function readerTokens(unit) {
+  const tokens = [];
+  for (const block of unit.blocks || []) {
+    if (block.kind === "stanza") {
+      for (const line of block.lines || []) tokens.push(...String(line).trim().split(/\s+/).filter(Boolean));
+    } else {
+      tokens.push(...String((block.lines || []).join(" ")).trim().split(/\s+/).filter(Boolean));
+    }
+  }
+  return tokens;
+}
+
+function noteFor(book, unit, quote) {
+  const tokens = readerTokens(unit);
+  const wanted = String(quote || "").trim().split(/\s+/).filter(Boolean);
+  const hits = [];
+  for (let index = 0; index <= tokens.length - wanted.length; index += 1) {
+    if (wanted.every((word, offset) => tokens[index + offset] === word)) hits.push(index);
+  }
+  if (hits.length !== 1) throw new Error(`${book.slug} :: ${unit.title}: note anchor matched ${hits.length} times for "${quote}"`);
+  return {
+    book: book.slug,
+    chapter: unit.index,
+    unit: unit.title,
+    fromWord: hits[0],
+    toWord: hits[0] + wanted.length - 1,
+    quote: wanted.join(" "),
+  };
+}
+
 const built = [];
 for (const entry of spec) {
   const book = bySlug.get(entry.slug);
@@ -79,6 +109,8 @@ for (const entry of spec) {
     const matches = lineRows.filter((row) => allText(row.line).includes(stage.target));
     if (matches.length !== 1) throw new Error(`${entry.slug}: target matched ${matches.length} lines: ${stage.target}`);
     const { scene, line } = matches[0];
+    const unit = book.units[scenes.indexOf(scene)];
+    if (!unit) throw new Error(`${entry.slug}: no reader unit for target scene`);
     scene.stages.push({
       id: `${entry.slug}-s${index + 1}`,
       annotation: stage.annotation,
@@ -86,6 +118,7 @@ for (const entry of spec) {
       targetLineIds: [line.id],
       success: stage.success,
       hint: stage.hint,
+      note: noteFor(book, unit, line.text),
     });
   });
   const gameId = `${entry.slug}-reading-boost`;
