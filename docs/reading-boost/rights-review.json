@@ -17,6 +17,11 @@
       "id": "poets-org",
       "text": "Poets.org source page states: This poem is in the public domain.",
       "url": "https://poets.org/"
+    },
+    {
+      "id": "south-africa-life-plus-50",
+      "text": "South African Copyright Act 98 of 1978: literary works are protected for the life of the author and 50 years from the end of the year in which the author dies.",
+      "url": "https://lawlibrary.org.za/akn/za/act/1978/98/eng@1978-06-30/source.pdf"
     }
   ],
   "evidence": {
@@ -34,24 +39,10 @@
         "year": 1930,
         "status": "needs review",
         "reason": "Human & Rousseau 2006 compilation; individual stories 1930–51; 2006 edition copyright is live."
-      },
-      {
-        "slug": "cold-stone-jug",
-        "title": "Cold Stone Jug",
-        "author": "Herman Charles Bosman",
-        "year": 1949,
-        "status": "needs review",
-        "reason": "Author died 1951 (public domain in life+70 countries), but US status for a 1949 publication has not been checked."
-      },
-      {
-        "slug": "collected-poems-roy-campbell",
-        "title": "The Collected Poems of Roy Campbell, Volume 1",
-        "author": "Roy Campbell",
-        "year": 1949,
-        "status": "needs review",
-        "reason": "Faded Page says public domain in Canada only; author died 1957; US/UK/EU status not established."
       }
-    ]
+    ],
+    "clearedForSouthAfrica": 2,
+    "unresolved": 1
   },
   "decisions": {
     "dolls-house": {
@@ -2345,6 +2336,16 @@
     "maori-religion-and-mythology": {
       "status": "Public domain in the US",
       "basis": "gutenberg-edition-page"
+    },
+    "collected-poems-roy-campbell": {
+      "basis": "south-africa-life-plus-50",
+      "status": "Public domain in South Africa",
+      "note": "Author died 1957; South Africa grants life+50 years from the end of the death year, so PD in South Africa from 2008. This is not a US clearance."
+    },
+    "cold-stone-jug": {
+      "basis": "south-africa-life-plus-50",
+      "status": "Public domain in South Africa",
+      "note": "Author died 1951; South Africa life+50 term expired at the end of 2001. This is not a US clearance."
     }
   },
   "exceptions": [
@@ -2355,22 +2356,6 @@
       "year": 1930,
       "status": "needs review",
       "reason": "Human & Rousseau 2006 compilation; individual stories 1930–51; 2006 edition copyright is live."
-    },
-    {
-      "slug": "cold-stone-jug",
-      "title": "Cold Stone Jug",
-      "author": "Herman Charles Bosman",
-      "year": 1949,
-      "status": "needs review",
-      "reason": "Author died 1951 (public domain in life+70 countries), but US status for a 1949 publication has not been checked."
-    },
-    {
-      "slug": "collected-poems-roy-campbell",
-      "title": "The Collected Poems of Roy Campbell, Volume 1",
-      "author": "Roy Campbell",
-      "year": 1949,
-      "status": "needs review",
-      "reason": "Faded Page says public domain in Canada only; author died 1957; US/UK/EU status not established."
     }
   ]
 }

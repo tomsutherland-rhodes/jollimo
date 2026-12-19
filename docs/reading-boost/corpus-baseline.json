@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-19T05:07:12.144Z",
+  "generatedAt": "2026-12-19T05:10:28.219Z",
   "snapshot": {
     "path": "rebuild-src\\src\\data\\books.json",
     "sha256": "09b7de10a1d5b384a4aa3ecbfa7d43e30c1122ce1a56987be1b8eb6c6cf931d7",
@@ -53,8 +53,9 @@
     }
   },
   "rights": {
-    "unknown": 3,
+    "Public domain in South Africa": 2,
     "Public domain in the US": 649,
+    "unknown": 1,
     "US PD (1919); SA PD (d. 1968); UK/EU PD from 2039": 1,
     "Public domain in the US and life+70": 39,
     "US PD (1926); SA PD (d. 1920); UK/EU PD": 1,
@@ -70,6 +71,8 @@
     "ledger": "docs\\reading-boost\\rights-review.json",
     "reviewedAt": "2026-12-19T05:06:48.591Z",
     "clearedForUs": 573,
+    "clearedForSouthAfrica": 2,
+    "reviewedCount": 575,
     "basis": {
       "totalUnknown": 576,
       "clearedForUs": 573,
@@ -85,24 +88,10 @@
           "year": 1930,
           "status": "needs review",
           "reason": "Human & Rousseau 2006 compilation; individual stories 1930–51; 2006 edition copyright is live."
-        },
-        {
-          "slug": "cold-stone-jug",
-          "title": "Cold Stone Jug",
-          "author": "Herman Charles Bosman",
-          "year": 1949,
-          "status": "needs review",
-          "reason": "Author died 1951 (public domain in life+70 countries), but US status for a 1949 publication has not been checked."
-        },
-        {
-          "slug": "collected-poems-roy-campbell",
-          "title": "The Collected Poems of Roy Campbell, Volume 1",
-          "author": "Roy Campbell",
-          "year": 1949,
-          "status": "needs review",
-          "reason": "Faded Page says public domain in Canada only; author died 1957; US/UK/EU status not established."
         }
-      ]
+      ],
+      "clearedForSouthAfrica": 2,
+      "unresolved": 1
     },
     "exceptions": [
       {
@@ -112,22 +101,6 @@
         "year": 1930,
         "status": "needs review",
         "reason": "Human & Rousseau 2006 compilation; individual stories 1930–51; 2006 edition copyright is live."
-      },
-      {
-        "slug": "cold-stone-jug",
-        "title": "Cold Stone Jug",
-        "author": "Herman Charles Bosman",
-        "year": 1949,
-        "status": "needs review",
-        "reason": "Author died 1951 (public domain in life+70 countries), but US status for a 1949 publication has not been checked."
-      },
-      {
-        "slug": "collected-poems-roy-campbell",
-        "title": "The Collected Poems of Roy Campbell, Volume 1",
-        "author": "Roy Campbell",
-        "year": 1949,
-        "status": "needs review",
-        "reason": "Faded Page says public domain in Canada only; author died 1957; US/UK/EU status not established."
       }
     ]
   },
@@ -139,14 +112,14 @@
     "confirmed": 0
   },
   "rawSeverityCounts": {
-    "rights": 3,
     "review": 119,
+    "rights": 1,
     "high": 19,
     "blocker": 3
   },
   "rawIssueCounts": {
-    "rights-unknown": 3,
     "duplicate-unit-title": 35,
+    "rights-unknown": 1,
     "gutenberg-marker": 84,
     "oversized-unit": 18,
     "mojibake-candidate": 2,
@@ -154,13 +127,13 @@
     "duplicate-first-line": 1
   },
   "severityCounts": {
-    "rights": 3,
     "review": 119,
+    "rights": 1,
     "high": 18
   },
   "issueCounts": {
-    "rights-unknown": 3,
     "duplicate-unit-title": 35,
+    "rights-unknown": 1,
     "gutenberg-marker": 84,
     "oversized-unit": 18
   },
@@ -277,14 +250,6 @@
     }
   ],
   "flags": [
-    {
-      "slug": "collected-poems-roy-campbell",
-      "unit": null,
-      "unitTitle": null,
-      "id": "rights-unknown",
-      "severity": "rights",
-      "detail": "not cleared for a new public adaptation until reviewed"
-    },
     {
       "slug": "collected-poems-roy-campbell",
       "unit": null,
@@ -420,14 +385,6 @@
       "id": "oversized-unit",
       "severity": "high",
       "detail": "64849 words — needs internal game sections"
-    },
-    {
-      "slug": "cold-stone-jug",
-      "unit": null,
-      "unitTitle": null,
-      "id": "rights-unknown",
-      "severity": "rights",
-      "detail": "not cleared for a new public adaptation until reviewed"
     },
     {
       "slug": "cold-stone-jug",

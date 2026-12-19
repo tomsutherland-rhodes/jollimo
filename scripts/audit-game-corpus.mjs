@@ -161,7 +161,9 @@ const report = {
   rightsReview: rightsReview ? {
     ledger: relative(ROOT, RIGHTS_REVIEW_PATH),
     reviewedAt: rightsReview.reviewedAt,
-    clearedForUs: reviewedRights.size,
+    clearedForUs: rightsReview.evidence?.clearedForUs ?? reviewedRights.size,
+    clearedForSouthAfrica: rightsReview.evidence?.clearedForSouthAfrica ?? 0,
+    reviewedCount: reviewedRights.size,
     basis: rightsReview.evidence || {},
     exceptions: rightsReview.exceptions || [],
   } : null,

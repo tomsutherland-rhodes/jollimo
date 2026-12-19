@@ -10,15 +10,16 @@ works that pass both the rights gate and the text-integrity gate.
 | Status | Works | Reading Boost |
 |---|---:|---|
 | Rights recorded and no audit flags | **552** | 12 live; 540 eligible for the next poetry wave |
-| Rights recorded but flagged for text review | 35 | not published |
-| Rights `unknown` + flagged | 1 (*Collected Poems of Roy Campbell*) | not published |
+| Rights recorded but flagged for text review | 36 | not published |
+| Rights `unknown` + flagged | 0 | — |
 
 The 2026-12-19 rights review clears 544 previously unknown poetry records for
-the US public domain. The remaining poetry exception is *The Collected Poems
-of Roy Campbell, Volume 1*: its source page claims Canadian/South African
-public domain, and the author died in 1957, so it is not cleared by a US rule.
-Two further exceptions are prose: *Cold Stone Jug* and *The Complete Oom
-Schalk Lourens Stories*. See [`rights-review.json`](rights-review.json).
+the US public domain. South Africa's life-plus-50 term additionally clears
+*The Collected Poems of Roy Campbell, Volume 1* in South Africa (Campbell d.
+1957). It remains text-flagged for its duplicate unit titles, so it is not
+yet eligible to launch. The one remaining rights-unknown work is the 2006
+prose edition *The Complete Oom Schalk Lourens Stories*. See
+[`rights-review.json`](rights-review.json).
 
 ## Wave 1 — original poetry pilots
 
@@ -56,5 +57,5 @@ one woman's epitaph.
 5. `npm run check:reading-boost` must pass before deployment.
 
 The next poetry wave has **540 eligible works** after rights and flag gates.
-The remaining 35 flagged poetry records need text review first. A generated
+The remaining 36 flagged poetry records need text review first. A generated
 draft is not a launch.
