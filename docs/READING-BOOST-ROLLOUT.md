@@ -1,8 +1,8 @@
 # Reading Boost — games layer rollout
 
-**Status:** plan + remediation pass 1 applied · 2026-12-19  
+**Status:** plan + remediation + first poetry wave + rights review · 2026-12-19  
 **Universe:** `CATALOGUE` — 711 works · 5,073 units · 9,249,566 words after remediation  
-**Baseline:** [`docs/reading-boost/corpus-baseline.json`](reading-boost/corpus-baseline.json) · current snapshot `e13523284a15a392d0dd1297a4b0308c3e3f4f2f876869b6d38a2e62e01e6a24`  
+**Baseline:** [`docs/reading-boost/corpus-baseline.json`](reading-boost/corpus-baseline.json) · current snapshot `09b7de10a1d5b384a4aa3ecbfa7d43e30c1122ce1a56987be1b8eb6c6cf931d7`  
 **Remediation record:** [`docs/reading-boost/remediation-pass-1.json`](reading-boost/remediation-pass-1.json)  
 **Re-run:** `node scripts/audit-game-corpus.mjs`
 
@@ -20,10 +20,12 @@ The audit is deliberately broad. These are **candidates for review**, not 2,040 
 
 **Remediation pass 1 applied:** **704 units** had whitespace/punctuation normalisation; **103 units** across 5 Shakespeare works had 1,194 source-navigation lines removed; one `&amp;` remnant was decoded; **2,617 word counts** were corrected; `animal-farm` was marked archive. Precomputed reader blocks/lines were refreshed from the cleaned text and pages rebuilt. The post-remediation audit has **0 blockers**, **18 high** (all oversized units), **119 review** (84 Gutenberg markers, 35 duplicate unit titles) and **576 rights checks**.
 
+**Rights review, 2026-12-19:** [`rights-review.json`](reading-boost/rights-review.json) clears **573 of the 576** `rights: unknown` works for the US public domain: 79 through explicit poets.org public-domain statements, 449 through their Project Gutenberg edition pages, and 45 through a pre-1931 publication date/source label. Three works remain `unknown` because the online evidence does not support a blanket clearance: *The Collected Poems of Roy Campbell, Volume 1*, *Cold Stone Jug*, and *The Complete Oom Schalk Lourens Stories*. The current audit is **0 blockers**, **18 high** (oversized), **119 review** (Gutenberg markers / duplicate titles), and **3 rights checks**.
+
 | Signal | Count |
 |---|---:|
 | Catalogue works / units / words | 711 / 5,073 / 9,290,890 |
-| Rights marked `unknown` | 576 works |
+| Rights marked `unknown` (initial scan) | 576 works; 3 after review |
 | Works with any non-rights flag | 380 |
 | Units with any non-rights flag | 1,231 |
 | Source-navigation leaks | 108 units |
@@ -46,7 +48,7 @@ The audit is deliberately broad. These are **candidates for review**, not 2,040 
 - **The old text inventory is stale.** `docs/TEXTS.md` still describes 712 works / 5,030 units / 9,328,110 words. Regenerate it from the frozen catalogue snapshot before any batch is signed off.
 - **Midsummer itself still exposes the problem.** All nine raw units contain navigation leakage (`Shakespeare homepage`, `| ...`), and its rights field is `unknown`. The Midsummer game used a cleaned copy. That fork is exactly what the rollout must end: one text version, checked at source, used by both reader and game.
 - **Oversized units are a real authoring blocker.** For example, `robbery-under-arms` is one 210,779-word unit; `for-the-term-of-his-natural-life` is 180,546 words; `such-is-life` is 160,135. A game cannot sensibly treat those as one screen. They need internal game sections before cue authoring.
-- **Mojibake, HTML and duplication are small in number** — 2, 1 and 1 candidates — so the source-level review is tractable; the larger work is the 576 rights records and the whitespace/navigation consistency pass.
+- **Mojibake, HTML and duplication are small in number** — 2, 1 and 1 candidates — so the source-level review is tractable. The 576-record rights review is now complete except for three jurisdiction/edition exceptions.
 
 ## Product shape
 
@@ -180,7 +182,7 @@ Every batch needs a go/no-go record:
 
 1. Review the remaining 84 Gutenberg-marker units and 35 duplicate-unit-title books; these need editorial/source judgement, not blind deletion.
 2. Set game-section boundaries for the 18 oversized units.
-3. Complete the rights/provenance pass for the 576 `unknown` rights records.
+3. Resolve the three remaining rights exceptions: *Collected Poems of Roy Campbell, Volume 1*, *Cold Stone Jug*, and *The Complete Oom Schalk Lourens Stories*.
 4. Run `node scripts/remediate-game-corpus.mjs --apply` after any full `build-content` regeneration; rerun the audit.
-5. Generalise the game registry and completion route.
-6. Run the 12-work pilot before authoring at scale.
+5. Roll out the next poetry wave from the **540 eligible works**; see [`poetry-rollout.md`](reading-boost/poetry-rollout.md).
+6. Keep `npm run check:reading-boost` passing before each release.

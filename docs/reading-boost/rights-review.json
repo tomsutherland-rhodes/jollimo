@@ -1,0 +1,2376 @@
+{
+  "schema": 1,
+  "reviewedAt": "2026-12-19T05:06:48.591Z",
+  "scope": "576 catalogue works marked rights-unknown in corpus-baseline.json",
+  "legalBasis": [
+    {
+      "id": "us-pre-1931",
+      "text": "Works published in the United States in 1930 or earlier are in the US public domain in 2026 (95-year term expired).",
+      "url": "https://guides.library.cornell.edu/copyright/publicdomain"
+    },
+    {
+      "id": "gutenberg",
+      "text": "Project Gutenberg: books in its collection are not restricted by US copyright; its license distinguishes the US public-domain text from the Project Gutenberg trademark.",
+      "url": "https://www.gutenberg.org/policy/license"
+    },
+    {
+      "id": "poets-org",
+      "text": "Poets.org source page states: This poem is in the public domain.",
+      "url": "https://poets.org/"
+    }
+  ],
+  "evidence": {
+    "totalUnknown": 576,
+    "clearedForUs": 573,
+    "poetsOrgPagesChecked": 90,
+    "poetsOrgExplicitPublicDomain": 79,
+    "poetsOrgNoStandardStatement": 11,
+    "gutenbergEditionPagesChecked": 16,
+    "exceptions": [
+      {
+        "slug": "complete-oom-schalk-lourens-stories",
+        "title": "The Complete Oom Schalk Lourens Stories",
+        "author": "Herman Charles Bosman",
+        "year": 1930,
+        "status": "needs review",
+        "reason": "Human & Rousseau 2006 compilation; individual stories 1930–51; 2006 edition copyright is live."
+      },
+      {
+        "slug": "cold-stone-jug",
+        "title": "Cold Stone Jug",
+        "author": "Herman Charles Bosman",
+        "year": 1949,
+        "status": "needs review",
+        "reason": "Author died 1951 (public domain in life+70 countries), but US status for a 1949 publication has not been checked."
+      },
+      {
+        "slug": "collected-poems-roy-campbell",
+        "title": "The Collected Poems of Roy Campbell, Volume 1",
+        "author": "Roy Campbell",
+        "year": 1949,
+        "status": "needs review",
+        "reason": "Faded Page says public domain in Canada only; author died 1957; US/UK/EU status not established."
+      }
+    ]
+  },
+  "decisions": {
+    "dolls-house": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "midsummer": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "hamlet": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "macbeth": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "romeo-and-juliet": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "merchant-of-venice": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "t-was-later-when-the-summer-went": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-emily-dickinson-hope-is-the-thing-with-feathers": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "troubled-about-many-things": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "a-book": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "a-charm-invests-a-face": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "a-clock-stopped-not-the-mantels": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "a-country-burial": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "a-day": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "a-death-blow-is-a-life-blow-to-some": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "a-dew-sufficed-itself": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-edgar-allan-poe-a-dream-within-a-dream": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "a-light-exists-in-spring": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "a-little-road-not-made-of-man": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "a-man": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "a-modest-lot-a-fame-petite": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "a-murmur-in-the-trees-to-note": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "a-narrow-fellow": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-walt-whitman-a-noiseless-patient-spider": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "poem-william-blake-a-poison-tree": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "a-poor-torn-heart-a-tattered-heart": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "a-portrait": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "a-prayer": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-henry-wadsworth-longfellow-a-psalm-of-life": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "poem-robert-burns-a-red-red-rose": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "a-rose": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "a-service-of-song": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "a-shady-friend-for-torrid-days": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "a-sickness-of-this-world-it-most-occasions": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "a-snake": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "a-syllable": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "a-tempest": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "a-thought-went-up-my-mind-to-day": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "a-throe-upon-the-features": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "a-thunder-storm": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "a-toad-can-die-of-light": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "a-train-went-through-a-burial-gate": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "a-well": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "a-word": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "a-wounded-deer-leaps-highest": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-james-henry-leigh-hunt-abou-ben-adhem": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "acquainted-with-the-night": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "adrift-a-little-boat-adrift": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "afraid-of-whom-am-i-afraid": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "aftermath": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-william-shakespeare-all-the-world-s-a-stage": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "almost": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "along-the-potomac": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "alpine-glow": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "alter-when-the-hills-do": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "anecdote-of-the-jar": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "angels-in-the-early-morning": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-edgar-allan-poe-annabel-lee": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "apocalypse": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "apotheosis": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "april": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "as-by-the-dead-we-love-to-sit": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "as-children-bid-the-guest-good-night": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "as-imperceptibly-as-grief": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "asleep": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "aspiration": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "astra-castra": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "at-half-past-three-a-single-bird": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "at-home": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "at-least-to-pray-is-left-is-left": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "at-length": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-robert-burns-auld-lang-syne": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "aurora": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "autumn": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "because-i-could-not-stop": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "beclouded": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "before-the-ice-is-in-the-pools": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "belshazzar-had-a-letter": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "bequest": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "bless-god-he-went-as-soldiers": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "by-the-sea": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "called-back": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "charlotte-bront-s-grave": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-carl-sandburg-chicago": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "childish-griefs": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "choice": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "cobwebs": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "cocoon": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "compensation": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-ralph-waldo-emerson-concord-hymn": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "consecration": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "contrast": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "could-i-but-ride-indefinite": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-alfred-lord-tennyson-crossing-the-bar": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "dawn": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "days-parlor": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "dead": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "death": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "death-and-life": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-john-donne-death-be-not-proud-holy-sonnet-x": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "death-is-a-dialogue-between": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "deed": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "delight-becomes-pictorial": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "design": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "desire": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "disenchantment": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-matthew-arnold-dover-beach": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "dreams": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "drowning-is-not-so-pitiful": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-wilfred-owen-dulce-et-decorum-est": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "dying": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "each-that-we-lose-takes-part-of-us": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-thomas-gray-elegy-written-in-a-country-churchyard": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "emancipation": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "ending": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "enough": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "epitaph": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "escape": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "essential-oils-are-wrung": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "eternity": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "evening": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "except-the-heaven-had-come-so-near": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "except-to-heaven-she-is-nought": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "experience": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "experiment-to-me": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "faith-is-a-fine-invention": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "far-from-love-the-heavenly-father": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "farewell": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "father-i-bring-thee-not-myself": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "few-get-enough-enough-is-one": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "fire": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-robert-frost-fire-and-ice": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "poem-edna-st-vincent-millay-first-fig": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "following": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "forbidden-fruit-a-flavor-has": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "forgotten": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "frequently-the-woods-are-pink": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "friends": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "fringed-gentian": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "from-the-chrysalis": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "ghosts": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "given-in-marriage-unto-thee": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "glee-the-great-storm-is-over": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-edmund-waller-go-lovely-rose": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "gods-grandeur": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "going": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "going-to-heaven": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "gone": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "good-night-which-put-the-candle-out": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "gossip": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "griefs": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-rudyard-kipling-gunga-din": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "have-you-got-a-brook-in-your-little": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "he-put-the-belt-around-my-life": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "he-touched-me-so-i-live-to-know": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "heart-not-so-heavy-as-mine": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "heart-we-will-forget-him": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "heaven-is-what-i-cannot-reach": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "high-from-the-earth-i-heard-a-bird": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-john-donne-holy-sonnet-xiv-batter-my-heart": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "hope-2": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "how-dare-the-robins-sing": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-elizabeth-barrett-browning-how-do-i-love-thee-sonnet-43": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "how-still-the-bells-in-steeples-stand": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "hunger": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "i-asked-no-other-thing": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "i-breathed-enough-to-learn-the-trick": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "i-bring-an-unaccustomed-wine": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "i-died-for-beauty-but-was-scarce": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "i-felt-a-funeral-in-my-brain": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "i-found-the-phrase-to-every-thought": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "i-gained-it-so": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "i-had-a-guinea-golden": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "i-had-no-time-to-hate-because": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "i-have-a-king-who-does-not-speak": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "i-have-no-life-but-this": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "i-have-not-told-my-garden-yet": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-emily-dickinson-i-heard-a-fly-buzz-when-i-died": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "i-know-a-place-where-summer-strives": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "i-know-that-he-exists": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "i-lived-on-dread-to-those-who-know": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "i-many-times-thought-peace-had-come": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "i-meant-to-find-her-when-i-came": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "i-never-lost-as-much-but-twice": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "i-never-saw-a-moor": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "i-noticed-people-disappeared": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "i-read-my-sentence-steadily": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "i-reason-earth-is-short": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "i-shall-know-why-when-time-is-over": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "i-taste-a-liquor-never-brewed": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "i-think-just-how-my-shape-will-rise": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-william-wordsworth-i-wandered-lonely-as-a-cloud": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "i-went-to-heaven": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "i-went-to-thank-her": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "i-wish-i-knew-that-womans-name": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "i-wonder-if-the-sepulchre": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "i-worked-for-chaff-and-earning-wheat": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "im-nobody": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "ive-got-an-arrow-here": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "ive-seen-a-dying-eye": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "if-anybodys-friend-be-dead": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "if-i-can-stop-one-heart-from-breaking": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "if-i-may-have-it-when-its-dead": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "if-i-should-die": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "if-i-shouldnt-be-alive": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "if-the-foolish-call-them-flowers": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "if-you-were-coming-in-the-fall": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-rudyard-kipling-if": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "immortal-is-an-ample-word": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "immortality": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "in-a-library": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-john-mccrae-in-flanders-fields": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "in-lands-i-never-saw-they-say": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "in-shadow": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "in-the-garden": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "in-vain": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "indian-summer": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-william-ernest-henley-invictus": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "invisible": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "is-bliss-then-such-abyss": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "is-heaven-a-physician": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "it-cant-be-summer-that-got-through": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "it-was-not-death-for-i-stood-up": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "it-was-too-late-for-man": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-lewis-carroll-jabberwocky": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "poem-william-blake-jerusalem": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "joy-in-death": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-samuel-taylor-coleridge-kubla-khan": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "poem-john-keats-la-belle-dame-sans-merci": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "lay-this-laurel-on-the-one": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "leaves-of-grass": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "let-down-the-bars-o-death": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "life-and-death-and-giants": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "lifes-trades": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "like-mighty-footlights-burned-the-red": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-william-blake-london": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "longing": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "look-back-on-time-with-kindly-eyes": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-anonymous-lord-randall": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "lost": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "lost-faith": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "lost-joy": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-george-herbert-love-iii": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "loves-baptism": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "loves-humility": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "loyalty": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "march": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "may-flower": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "me-come-my-dazzled-face": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "melodies-unheard": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "memorials": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-robert-frost-mending-wall": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "mine": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-edwin-arlington-robinson-miniver-cheevy": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "morning-is-the-place-for-dew": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "morns-like-these-we-parted": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "mother-nature": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "much-madness": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "my-countrys-wardrobe": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "my-cricket": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-robert-browning-my-last-duchess": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "my-rose": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "nature-rarer-uses-yellow": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "natures-changes": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "new-feet-within-my-garden-go": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-john-donne-no-man-is-an-island": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "not-any-higher-stands-the-grave": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "not-with-a-club-the-heart-is-broken": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "nothing-gold-can-stay": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "november": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "numen-lumen": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-walt-whitman-o-captain-my-captain": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "poem-thomas-gray-ode-on-the-death-of-a-favourite-cat": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "poem-john-keats-ode-to-a-nightingale": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "poem-percy-bysshe-shelley-ode-to-the-west-wind": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "poem-oliver-wendell-holmes-sr-old-ironsides": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "old-fashioned": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-john-keats-on-first-looking-into-chapman-s-homer": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "poem-ben-jonson-on-my-first-son": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "on-the-bleakness-of-my-lot": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "on-this-long-storm-the-rainbow-rose": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "one-dignity-delays-for-all": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "our-share-of-night-to-bear": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "out-of-the-morning": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "ozymandias": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "parting": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-henry-wadsworth-longfellow-paul-revere-s-ride": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "perhaps-youd-like-to-buy-a-flower": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "philosophy": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-gerard-manley-hopkins-pied-beauty": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "playmates": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "pompless-no-life-can-pass-away": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poor-little-heart": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "portraits-are-to-daily-faces": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "possession": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "power": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "precedence": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "presentiment-is-that-long-shadow-on-the-lawn": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "problems": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "proof": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "psalm-of-the-day": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "purple-clover": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "putting-in-the-seed": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "real": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "real-riches": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "refuge": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "remembrance": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "remorse": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "renunciation": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-robert-louis-stevenson-requiem": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "requiem": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "resurgam": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "resurrection": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "reticence": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "retrospect": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "returning": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-edwin-arlington-robinson-richard-cory": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "rouge-et-noir": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "rouge-gagne": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "safe-in-their-alabaster-chambers": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-w-b-yeats-sailing-to-byzantium": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "satisfied": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "saturday-afternoon": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "saved": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "secrets": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "setting-sail": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "she-sweeps-with-many-colored-brooms": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-lord-byron-she-walks-in-beauty": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "she-went-as-quiet-as-the-dew": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "shipwreck": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "sight": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "simplicity": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "sleep-is-supposed-to-be": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "sleeping": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "so-bashful-when-i-spied-her": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "so-proud-she-was-to-die": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "some-too-fragile-for-winter-winds": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "song": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-william-shakespeare-sonnet-116-let-me-not-to-the-marriage-of-true-minds": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "poem-william-shakespeare-sonnet-129": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "poem-william-shakespeare-sonnet-130-my-mistress-eyes-are-nothing-like-the-sun": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "poem-william-shakespeare-sonnet-18-shall-i-compare-thee-to-a-summer-s-day": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "poem-william-shakespeare-sonnet-29": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "poem-william-shakespeare-sonnet-73-that-time-of-year-thou-mayst-in-me-behold": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "poem-gerard-manley-hopkins-spring-and-fall": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "poem-robert-frost-stopping-by-woods-on-a-snowy-evening": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "storm": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "success": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "summer-shower": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "summers-armies": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "summers-obsequies": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "sunset": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "superfluous-were-the-sun": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "superiority-to-fate": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "surgeons-must-be-very-careful": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "surrender": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "suspense": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "sweet-hours-have-perished-here": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "sympathy": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "talk-with-prudence-to-a-beggar": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "thanksgiving-day": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "that-such-have-died-enables-us": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-balloon": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-bat": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-battle-field": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-bee": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-bee-is-not-afraid-of-me": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-blue-jay": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-bluebird": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-bone-that-has-no-marrow": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-book-of-martyrs": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-brain": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-brain-within-its-groove": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-bustle-in-a-house": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-butterflys-assumption-gown": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-butterflys-day": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-alfred-lord-tennyson-the-charge-of-the-light-brigade": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "poem-henry-wadsworth-longfellow-the-children-s-hour": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "the-coming-of-night": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-contract": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-daisy-follows-soft-the-sun": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "darkling-thrush": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "the-distance-that-the-dead-have-gone": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-duel": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-dying-need-but-little-dear": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-farthest-thunder-that-i-heard": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-first-lesson": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-forgotten-grave": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-funeral": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-goal": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-john-donne-the-good-morrow": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "the-grass": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-grave-my-little-cottage-is": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-heart-asks-pleasure-first": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-hemlock": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-humming-bird": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-inevitable": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-journey": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-juggler-of-day": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-w-b-yeats-the-lake-isle-of-innisfree": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "poem-william-blake-the-lamb": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "the-last-night-that-she-lived": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-letter": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-walter-de-la-mare-the-listeners": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "the-lonely-house": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-lost-jewel": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-lost-thought": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-lovers": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-martyrs": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-master": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-monument": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-moon": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-moon-is-distant-from-the-sea": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-mountain": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-mushroom": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-mystery-of-pain": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-nearest-dream-recedes-unrealized": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-emma-lazarus-the-new-colossus": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "the-one-that-could-repeat-the-summer-day": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-only-ghost-i-ever-saw": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-oriole": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-orioles-secret": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-outlet": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-christopher-marlowe-the-passionate-shepherd-to-his-love": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "the-past": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-pedigree-of-honey": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-preacher": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-railway-train": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-rat": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-edgar-allan-poe-the-raven": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "poem-william-carlos-williams-the-red-wheelbarrow": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "the-return": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-robert-frost-the-road-not-taken": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "the-robin": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-sea": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-sea-of-sunset": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-w-b-yeats-the-second-coming": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "the-secret": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-shelter": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-show": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-william-blake-the-sick-rose": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "the-sleeping-flowers": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-snow": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-rupert-brooke-the-soldier": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "the-soul-selects": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-soul-should-always-stand-ajar": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-soul-unto-itself": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-souls-storm": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-spider": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-spirit": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-stimulus-beyond-the-grave": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-suns-wooing": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-test": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-thought-beneath-so-slight-a-film": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-tulip": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-william-blake-the-tyger": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "poem-henry-wadsworth-longfellow-the-village-blacksmith": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "the-waking-year": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-way-i-read-a-letter-s-this": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-white-heat": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-wife": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-wind": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-winds-visit": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-gerard-manley-hopkins-the-windhover": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "the-woodpecker": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-william-wordsworth-the-world-is-too-much-with-us": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "their-height-in-heaven-comforts-not": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "there-is-a-shame-of-nobleness": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "certain-slant-of-light": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "theres-been-a-death-in-the-opposite-house": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "they-say-that-time-assuages": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "they-wont-frown-always-some-sweet-day": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "thirst": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-wallace-stevens-thirteen-ways-of-looking-at-a-blackbird": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "this-merit-hath-the-worst": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "this-was-in-the-white-of-the-year": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "this-world-is-not-conclusion": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "three-weeks-passed-since-i-had-seen-her": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "till-the-end": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "times-lesson": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-robert-burns-to-a-mouse": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "poem-william-cullen-bryant-to-a-waterfowl": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "poem-richard-lovelace-to-althea-from-prison": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "poem-john-keats-to-autumn": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "poem-ben-jonson-to-celia": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "to-fight-aloud-is-very-brave": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "to-hang-our-head-ostensibly": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "to-help-our-bleaker-parts": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "to-his-coy-mistress": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "to-know-just-how-he-suffered-would-be": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "to-learn-the-transport-by-the-pain": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "to-lose-thee-sweeter-than-to-gain": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-richard-lovelace-to-lucasta-going-to-the-wars": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "to-make-a-prairie-it-takes-a-clover": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "to-march": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-matthew-arnold-to-marguerite": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "poem-anne-bradstreet-to-my-dear-and-loving-husband": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "to-my-quick-ear-the-leaves-conferred": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-robert-herrick-to-the-virgins-to-make-much-of-time": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "to-venerate-the-simple-days": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "too-late": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "too-much": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "transplanted": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-joyce-kilmer-trees": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "triumph": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "triumphant": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "trying-to-forget": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "two-swimmers-wrestled-on-the-spar": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "two-voyagers": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "two-worlds": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-alfred-lord-tennyson-ulysses": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "undue-significance-a-starving-man-attaches": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "unreturning": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "unto-my-books-so-good-to-turn": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "unwarned": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-robert-herrick-upon-julia-s-clothes": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "upon-the-gallows-hung-a-wretch": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "vanished": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "ventures": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "victory-comes-late": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "void": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "waiting": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "water-is-taught-by-thirst": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "we-cover-thee-sweet-face": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "we-learn-in-the-retreating": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "we-never-know-we-go-when-we": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "we-outgrow-love-like-other-things": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "we-play-at-paste": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-paul-laurence-dunbar-we-wear-the-mask": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "wedded": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "what-if-i-say-i-shall-not-wait": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "what-inn-is-this": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "what-soft-cherubic-creatures": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-john-milton-when-i-consider-how-my-light-is-spent-sonnet-19": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "when-i-hoped-i-feared": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "where-every-bird-is-bold-to-go": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "whether-my-bark-went-down-at-sea": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "who-has-not-found-the-heaven-below": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "who-robbed-the-woods": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "who": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "poem-sir-john-suckling-why-so-pale-and-wan-fond-lover": {
+      "status": "Public domain in the US",
+      "basis": "poets-org-public-domain-statement"
+    },
+    "why": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "wild-nights-wild-nights": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "with-a-flower": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "with-flowers": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "your-riches-taught-me-poverty": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "modest-proposal": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "tale-of-two-cities": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "alice": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "dracula": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "frankenstein": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "pride-and-prejudice": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "sherlock-holmes": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "gatsby": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "dorian-gray": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "jekyll": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "hills-like-white-elephants": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "mhudi": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "story-of-an-african-farm": {
+      "status": "Public domain in the US",
+      "basis": "publication-pre-1931-or-source-pd-label"
+    },
+    "jock-of-the-bushveld": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "for-the-term-of-his-natural-life": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "my-brilliant-career": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "dot-and-the-kangaroo": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "robbery-under-arms": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-getting-of-wisdom": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "such-is-life": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-man-from-snowy-river": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "the-songs-of-a-sentimental-bloke": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "in-the-days-when-the-world-was-wide": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "in-a-german-pension": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "bliss-and-other-stories": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "anno-domini-2000-or-woman-s-destiny": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    },
+    "maori-religion-and-mythology": {
+      "status": "Public domain in the US",
+      "basis": "gutenberg-edition-page"
+    }
+  },
+  "exceptions": [
+    {
+      "slug": "complete-oom-schalk-lourens-stories",
+      "title": "The Complete Oom Schalk Lourens Stories",
+      "author": "Herman Charles Bosman",
+      "year": 1930,
+      "status": "needs review",
+      "reason": "Human & Rousseau 2006 compilation; individual stories 1930–51; 2006 edition copyright is live."
+    },
+    {
+      "slug": "cold-stone-jug",
+      "title": "Cold Stone Jug",
+      "author": "Herman Charles Bosman",
+      "year": 1949,
+      "status": "needs review",
+      "reason": "Author died 1951 (public domain in life+70 countries), but US status for a 1949 publication has not been checked."
+    },
+    {
+      "slug": "collected-poems-roy-campbell",
+      "title": "The Collected Poems of Roy Campbell, Volume 1",
+      "author": "Roy Campbell",
+      "year": 1949,
+      "status": "needs review",
+      "reason": "Faded Page says public domain in Canada only; author died 1957; US/UK/EU status not established."
+    }
+  ]
+}

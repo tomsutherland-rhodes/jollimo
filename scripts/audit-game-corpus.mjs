@@ -11,6 +11,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const BOOKS_PATH = resolve(ROOT, "rebuild-src/src/data/books.json");
 const REPORT_PATH = resolve(ROOT, "docs/reading-boost/corpus-baseline.json");
 const TRIAGE_PATH = resolve(ROOT, "docs/reading-boost/triage-ledger.json");
+const RIGHTS_REVIEW_PATH = resolve(ROOT, "docs/reading-boost/rights-review.json");
 const raw = readFileSync(BOOKS_PATH);
 const books = JSON.parse(raw.toString("utf8"));
 const bySlug = new Map(books.map((book) => [book.slug, book]));
@@ -35,12 +36,19 @@ const add = (book, unit, id, severity, detail = "") => flags.push({
 
 let triage = new Map();
 let triageApplied = false;
+let rightsReview = null;
+let reviewedRights = new Map();
 try {
   const ledger = JSON.parse(readFileSync(TRIAGE_PATH, "utf8"));
   if (ledger.snapshotSha256 === hash(raw)) {
     triage = new Map((ledger.decisions || []).map((decision) => [`${decision.slug}|${decision.unit ?? ""}|${decision.flag}`, decision]));
     triageApplied = true;
   }
+} catch {}
+
+try {
+  rightsReview = JSON.parse(readFileSync(RIGHTS_REVIEW_PATH, "utf8"));
+  reviewedRights = new Map(Object.entries(rightsReview.decisions || {}).map(([slug, decision]) => [slug, typeof decision === "string" ? decision : decision.status]).filter(([, status]) => status));
 } catch {}
 
 const publicRecords = books.filter((book) => book.catalogue_status === "public");
@@ -73,8 +81,9 @@ for (const work of CATALOGUE) {
   bucket.words += bookWords;
   if (!book.title || !book.author) add(book, null, "missing-metadata", "blocker");
   if (!book.source) add(book, null, "missing-source", "blocker");
-  if (!book.rights || /^unknown$/i.test(String(book.rights))) add(book, null, "rights-unknown", "rights", "not cleared for a new public adaptation until reviewed");
-  rights[String(book.rights || "missing")] = (rights[String(book.rights || "missing")] || 0) + 1;
+  const effectiveRights = reviewedRights.get(book.slug) || book.rights;
+  if (!effectiveRights || /^unknown$/i.test(String(effectiveRights))) add(book, null, "rights-unknown", "rights", "not cleared for a new public adaptation until reviewed");
+  rights[String(effectiveRights || "missing")] = (rights[String(effectiveRights || "missing")] || 0) + 1;
 
   const dataUnits = book.units || [];
   if (!dataUnits.length) add(book, null, "no-units", "blocker");
@@ -149,6 +158,13 @@ const report = {
   },
   genre,
   rights,
+  rightsReview: rightsReview ? {
+    ledger: relative(ROOT, RIGHTS_REVIEW_PATH),
+    reviewedAt: rightsReview.reviewedAt,
+    clearedForUs: reviewedRights.size,
+    basis: rightsReview.evidence || {},
+    exceptions: rightsReview.exceptions || [],
+  } : null,
   triage: {
     ledger: relative(ROOT, TRIAGE_PATH),
     snapshotMatches: triageApplied,

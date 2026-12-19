@@ -9,13 +9,16 @@ works that pass both the rights gate and the text-integrity gate.
 
 | Status | Works | Reading Boost |
 |---|---:|---|
-| Rights recorded and no audit flags | **12** | all 12 live |
-| Rights recorded but flagged for text review | 32 | not published |
-| Rights still `unknown` | 544 | not published |
+| Rights recorded and no audit flags | **552** | 12 live; 540 eligible for the next poetry wave |
+| Rights recorded but flagged for text review | 35 | not published |
+| Rights `unknown` + flagged | 1 (*Collected Poems of Roy Campbell*) | not published |
 
-The 544 rights-unknown works include large Dickinson and Frost groups. They
-are not rejected as public domain or copyrighted; they simply have no recorded
-status in the corpus and must not be given one by guesswork.
+The 2026-12-19 rights review clears 544 previously unknown poetry records for
+the US public domain. The remaining poetry exception is *The Collected Poems
+of Roy Campbell, Volume 1*: its source page claims Canadian/South African
+public domain, and the author died in 1957, so it is not cleared by a US rule.
+Two further exceptions are prose: *Cold Stone Jug* and *The Complete Oom
+Schalk Lourens Stories*. See [`rights-review.json`](rights-review.json).
 
 ## Wave 1 — original poetry pilots
 
@@ -42,8 +45,8 @@ one woman's epitaph.
 
 ## Gate for the next poetry batch
 
-1. **Rights recorded** from the corpus record or a documented source. Do not
-   promote `unknown` by assumption.
+1. **Rights recorded** from the corpus record or a documented source. The
+   evidence-backed US status is recorded in [`rights-review.json`](rights-review.json).
 2. **No unresolved audit flag**: no duplicate title/text, Gutenberg boilerplate,
    mojibake, oversized or duplicate first-line issue.
 3. **Reader-verified anchor** for every target line and an auto-saved note for
@@ -52,6 +55,6 @@ one woman's epitaph.
    both the stage and found lines, and reduced motion remains static.
 5. `npm run check:reading-boost` must pass before deployment.
 
-The rollout is intentionally one gate at a time: the next work is to resolve
-the 32 flagged poetry records and begin a documented rights review for the
-544 `rights: unknown` records. A generated draft is not a launch.
+The next poetry wave has **540 eligible works** after rights and flag gates.
+The remaining 35 flagged poetry records need text review first. A generated
+draft is not a launch.
