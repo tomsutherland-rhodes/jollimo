@@ -20,16 +20,21 @@
     }
   }
 
-  const VOICE_GROUP_ORDER = ["The court", "The lovers", "The wood", "The mechanicals", "The play", "Everyone"];
-  const VOICE_GROUPS = [
-    ["The court", new Set(["THESEUS", "HIPPOLYTA", "EGEUS", "PHILOSTRATE"])],
-    ["The lovers", new Set(["HERMIA", "LYSANDER", "DEMETRIUS", "HELENA"])],
-    ["The wood", new Set(["OBERON", "TITANIA", "PUCK", "Fairy", "PEASEBLOSSOM", "COBWEB", "MOTH", "MUSTARDSEED"])],
-    ["The mechanicals", new Set(["QUINCE", "SNUG", "BOTTOM", "FLUTE", "SNOUT", "STARVELING"])],
-    ["The play", new Set(["Prologue", "Wall", "Pyramus", "Thisbe", "Lion", "Moonshine"])],
-    ["Everyone", new Set(["ALL"])],
-  ];
-  const voiceGroupFor = (speaker) => VOICE_GROUPS.find(([, names]) => names.has(speaker))?.[0] || "Everyone";
+  const isMidsummer = content?.id === "midsummer-whole-play";
+  const VOICE_GROUP_ORDER = isMidsummer
+    ? ["The court", "The lovers", "The wood", "The mechanicals", "The play", "Everyone"]
+    : ["Voices"];
+  const VOICE_GROUPS = isMidsummer
+    ? [
+        ["The court", new Set(["THESEUS", "HIPPOLYTA", "EGEUS", "PHILOSTRATE"])],
+        ["The lovers", new Set(["HERMIA", "LYSANDER", "DEMETRIUS", "HELENA"])],
+        ["The wood", new Set(["OBERON", "TITANIA", "PUCK", "Fairy", "PEASEBLOSSOM", "COBWEB", "MOTH", "MUSTARDSEED"])],
+        ["The mechanicals", new Set(["QUINCE", "SNUG", "BOTTOM", "FLUTE", "SNOUT", "STARVELING"])],
+        ["The play", new Set(["Prologue", "Wall", "Pyramus", "Thisbe", "Lion", "Moonshine"])],
+        ["Everyone", new Set(["ALL"])],
+      ]
+    : [];
+  const voiceGroupFor = (speaker) => isMidsummer ? (VOICE_GROUPS.find(([, names]) => names.has(speaker))?.[0] || "Everyone") : "Voices";
 
   function voiceCountsFor(selectedScenes) {
     const counts = new Map();
@@ -578,6 +583,7 @@
     const seconds = Math.max(1, Math.min(3600, Math.round((Date.now() - runStartedAt) / 1000)));
     const form = new URLSearchParams({
       game: content.id,
+      version: String(content.version || 1),
       scenes: String(scenes.length),
       stages: String(allStages.length),
       found: String(state.found.length),
@@ -602,7 +608,8 @@
     if (!overlay) return;
     const params = new URLSearchParams(window.location.search);
     let seen = false;
-    try { seen = window.localStorage.getItem("jollimo-reading-boost-overture") === "1"; } catch {}
+    const overtureKey = `jollimo-reading-boost-overture:${content.id}`;
+    try { seen = window.localStorage.getItem(overtureKey) === "1"; } catch {}
     const mode = params.get("overture");
     const show = mode === "1" || (mode !== "0" && !seen);
     overlay.hidden = !show;
@@ -612,7 +619,7 @@
       enter.addEventListener("click", () => {
         overlay.hidden = true;
         document.body.classList.remove("overture-open");
-        try { window.localStorage.setItem("jollimo-reading-boost-overture", "1"); } catch {}
+        try { window.localStorage.setItem(overtureKey, "1"); } catch {}
         window.scrollTo(0, 0);
       });
     }

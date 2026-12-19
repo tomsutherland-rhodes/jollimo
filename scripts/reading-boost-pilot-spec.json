@@ -1,0 +1,110 @@
+[
+  {
+    "slug": "the-waste-land",
+    "reflection": "Which fragment would you keep? Use one of your marked lines as your evidence.",
+    "stages": [
+      { "annotation": "Opening", "prompt": "Find the line that calls April cruel.", "target": "April is the cruellest month, breeding", "success": "The poem opens by making spring itself sound like a burden.", "hint": "Look at the very first line." },
+      { "annotation": "Imagery", "prompt": "Find the line that turns fear into a handful of dust.", "target": "I will show you fear in a handful of dust.", "success": "Dust and fear are held in the same handful.", "hint": "Look for 'fear' in the first section." },
+      { "annotation": "Structure", "prompt": "Find the line where these fragments are shored against ruins.", "target": "These fragments I have shored against my ruins", "success": "The ruined speaker shoring fragments against ruins is the poem's own method.", "hint": "Look in the final section for 'fragments' and 'ruins'." }
+    ]
+  },
+  {
+    "slug": "prufrock-and-other-observations",
+    "reflection": "What does Prufrock fear more: being seen, or being answered? Point to a marked line.",
+    "stages": [
+      { "annotation": "Imagery", "prompt": "Find the line that measures a life with coffee spoons.", "target": "I have measured out my life with coffee spoons;", "success": "A whole life gets measured in the smallest domestic units.", "hint": "Look for 'coffee spoons'." },
+      { "annotation": "Question", "prompt": "Find the line where the question turns to eating a peach.", "target": "Shall I part my hair behind? Do I dare to eat a peach?", "success": "The terrifying question is absurdly small: a peach.", "hint": "Look for 'peach'." },
+      { "annotation": "Ending", "prompt": "Find the line that ends with waking and drowning.", "target": "Till human voices wake us, and we drown.", "success": "The poem closes by letting social voices break the dream.", "hint": "Look at the final line." }
+    ]
+  },
+  {
+    "slug": "sonnets-from-the-portuguese",
+    "reflection": "How does the speaker count love? Use one marked line to explain what kind of measure she chooses.",
+    "stages": [
+      { "annotation": "Opening", "prompt": "Find the line that begins the famous counting of love.", "target": "How do I love thee? Let me count the ways", "success": "The sonnet turns love into something that can be counted yet is not exhausted.", "hint": "Look for 'count the ways'." },
+      { "annotation": "Measure", "prompt": "Find the line that measures love in depth, breadth and height.", "target": "I love thee to the depth and breadth and height", "success": "Love is given three dimensions, as if it were a world.", "hint": "Look for 'depth and breadth'." },
+      { "annotation": "Promise", "prompt": "Find the line that promises to love better after death.", "target": "I shall but love thee better after death.", "success": "The ending makes death increase rather than end the love.", "hint": "Look for 'after death'." }
+    ]
+  },
+  {
+    "slug": "gitanjali",
+    "reflection": "Where does freedom live in this gathering? Use one marked line as your evidence.",
+    "stages": [
+      { "annotation": "Theme", "prompt": "Find the line where the mind is without fear and the head is held high.", "target": "Where the mind is without fear and the head is held high;", "success": "Freedom begins in a mind that can stand upright without fear.", "hint": "Look for 'without fear'." },
+      { "annotation": "Voice", "prompt": "Find the line that says the speaker has been made endless.", "target": "Thou hast made me endless, such is thy pleasure.", "success": "The speaker begins as something poured out by another.", "hint": "Look for 'endless'." },
+      { "annotation": "Refrain", "prompt": "Find the line that turns the whole cry into 'I want thee, only thee'.", "target": "still its cry is—I want thee, only thee.", "success": "The repeated cry becomes the book's simplest hunger.", "hint": "Look for the repeated 'only thee'." }
+    ]
+  },
+  {
+    "slug": "golden-threshold",
+    "reflection": "Which image makes the ordinary world feel sacred? Use one marked line as your evidence.",
+    "stages": [
+      { "annotation": "Sound", "prompt": "Find the line that hears sorrow inside bridal and cradle songs.", "target": "The bridal-songs and cradle-songs have cadences of sorrow,", "success": "The songs of love and childhood carry a hidden sadness.", "hint": "Look for 'bridal-songs'." },
+      { "annotation": "Motion", "prompt": "Find the line that moves from silence to singing and swinging.", "target": "Now silent, now singing and swaying and swinging,", "success": "The line swings on its own repeated sounds.", "hint": "Look for 'silent' and 'singing'." },
+      { "annotation": "Question", "prompt": "Find the closing question about the Lotus-throne.", "target": "Nirvana of thy Lotus-throne?", "success": "The book ends by asking how to reach the unknown.", "hint": "Look for 'Lotus-throne'." }
+    ]
+  },
+  {
+    "slug": "harlem-shadows",
+    "reflection": "How does the speaker turn a demand for dignity into action? Use one marked line.",
+    "stages": [
+      { "annotation": "Opening", "prompt": "Find the line that refuses to die like hogs.", "target": "If we must die, let it not be like hogs", "success": "The poem begins by refusing the terms of a degrading death.", "hint": "Look for 'hogs'." },
+      { "annotation": "Turn", "prompt": "Find the line that asks for a noble death.", "target": "If we must die, O let us nobly die,", "success": "The repeated opening turns from refusal into a choice of dignity.", "hint": "Look for 'nobly die'." },
+      { "annotation": "Ending", "prompt": "Find the line that ends with a vow to venture on the eternal quest.", "target": "Once more to venture on the eternal quest.", "success": "The collection finishes not with rest but with another attempt.", "hint": "Look at the last line of the final section." }
+    ]
+  },
+  {
+    "slug": "riders-to-the-sea",
+    "reflection": "Who has the right to speak about the sea? Use one marked line as your evidence.",
+    "stages": [
+      { "annotation": "Imagery", "prompt": "Find the line that imagines a power of young men floating round in the sea.", "target": "There does be a power of young men floating round in the sea, and what way", "success": "The sea becomes a crowded, social place even as it takes lives.", "hint": "Look for 'young men floating'." },
+      { "annotation": "Lament", "prompt": "Find the line that measures grief by a long time of crying.", "target": "It’s a long time we’ll be, and the two of us crying.", "success": "Mourning becomes a length of time shared by two sisters.", "hint": "Look for 'long time'." },
+      { "annotation": "Turn", "prompt": "Find the line where the cry turns to 'He’s gone now, God spare'.", "target": "He’s gone now, God spare", "success": "The lament breaks through in a cry for the drowned.", "hint": "Look for 'God spare'." }
+    ]
+  },
+  {
+    "slug": "importance-of-being-earnest",
+    "reflection": "Who takes language most seriously in this comedy? Use one marked line.",
+    "stages": [
+      { "annotation": "Wit", "prompt": "Find the line that says the truth is rarely pure and never simple.", "target": "The truth is rarely pure and never simple.", "success": "The play announces its wit through a mock-serious maxim.", "hint": "Look for 'never simple'." },
+      { "annotation": "Tone", "prompt": "Find the line that turns mothers into a tragedy.", "target": "All women become like their mothers.", "success": "The comedy balances a polished generality with a sting.", "hint": "Look for 'mothers'." },
+      { "annotation": "Ending", "prompt": "Find the final line where Jack discovers the vital Importance of Being Earnest.", "target": "the vital Importance of Being Earnest.", "success": "The last joke makes the whole plot turn on the spelling of a name.", "hint": "Look for 'vital Importance'." }
+    ]
+  },
+  {
+    "slug": "twelfth-night",
+    "reflection": "Who is playing whom in this comedy? Use one marked line as your evidence.",
+    "stages": [
+      { "annotation": "Opening", "prompt": "Find the line that begins with music as the food of love.", "target": "If music be the food of love, play on;", "success": "Orsino opens the play by making appetite a musical command.", "hint": "Look for 'food of love'." },
+      { "annotation": "Wit", "prompt": "Find the line that prefers a witty fool to a foolish wit.", "target": "Better a witty fool than a foolish wit.", "success": "The play turns intelligence into a kind of performance.", "hint": "Look for 'witty fool'." },
+      { "annotation": "Turn", "prompt": "Find the line where greatness is divided into birth, achievement and inheritance.", "target": "some are born great, some achieve greatness, and some have", "success": "Greatness becomes a line that can be performed rather than simply owned.", "hint": "Look for 'some are born great'." }
+    ]
+  },
+  {
+    "slug": "venture-smith-narrative",
+    "reflection": "How does Venture Smith turn his own life into evidence? Use one marked sentence.",
+    "stages": [
+      { "annotation": "Opening", "prompt": "Find the sentence that begins Venture’s life story.", "target": "I was born at Dukandarra, in Guinea, about the year 1729.", "success": "A whole life begins with a precise place and an uncertain date.", "hint": "Look for 'Dukandarra'." },
+      { "annotation": "Agency", "prompt": "Find the sentence that explains how Venture got his name.", "target": "called VENTURE, on account of his having purchased me with his own private venture.", "success": "His name is turned into a sign of someone else's private gamble.", "hint": "Look for 'called VENTURE'." },
+      { "annotation": "Theme", "prompt": "Find the sentence that remembers the enormous sum paid for freedom.", "target": "paid an enormous sum for my freedom.", "success": "Freedom ends the account but is also given a price.", "hint": "Look for 'enormous sum'." }
+    ]
+  },
+  {
+    "slug": "dhlomo-african-tragedy",
+    "reflection": "What is the city promising Robert, and what does it take? Use one marked line.",
+    "stages": [
+      { "annotation": "Opening", "prompt": "Find the sentence that gives the reasons Robert leaves teaching.", "target": "Two reasons made Robert Zulu leave teaching at Siam Village School.", "success": "The novel opens with a decision already made.", "hint": "Look for 'Two reasons'." },
+      { "annotation": "Argument", "prompt": "Find the sentence where Robert imagines town life is better than country life.", "target": "town life is better in every way than country life", "success": "The city's promise is an argument Robert has already accepted.", "hint": "Look for 'town life'." },
+      { "annotation": "Ending", "prompt": "Find the question that closes the book.", "target": "Had the Boundless Love of Jesus revealed itself to Robert Zulu during that brief hour of his visitation?", "success": "The ending turns Robert’s fate into a question rather than a verdict.", "hint": "Look at the last question." }
+    ]
+  },
+  {
+    "slug": "schreiner-dream-life",
+    "reflection": "When does dreaming help, and when does it fail? Use one marked line as your evidence.",
+    "stages": [
+      { "annotation": "Setting", "prompt": "Find the sentence that places Jannita alone beside a milk-bush.", "target": "Little Jannita sat alone beside a milk-bush.", "success": "The story begins with a small figure in a wide, dry landscape.", "hint": "Look for 'milk-bush'." },
+      { "annotation": "Turn", "prompt": "Find the sentence that turns from sleeping to dreaming.", "target": "She dreamed a beautiful dream.", "success": "Dreaming arrives as a second landscape.", "hint": "Look for 'beautiful dream'." },
+      { "annotation": "Theme", "prompt": "Find the sentence that keeps faith in spring.", "target": "Spring cannot fail us.", "success": "The story puts its hope in a season that may still arrive.", "hint": "Look for 'Spring'." }
+    ]
+  }
+]
