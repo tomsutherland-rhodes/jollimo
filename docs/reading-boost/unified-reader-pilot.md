@@ -5,7 +5,7 @@
 The reader page is now the only surface for this text:
 
 - `/book/susan-b-anthony-womens-right-to-vote/1/` — quiet reading with the existing annotations.
-- **Boost this text →** opens the prompt book in the reader's right margin.
+- **Boost this text →** turns the reader page into the prompt-book flow.
 - `/games/susan-b-anthony-womens-right-to-vote/` redirects to the reader's Boost mode.
 
 ## What stayed the same
@@ -17,16 +17,19 @@ The reader page is now the only surface for this text:
 
 ## What is new
 
-- The prompt rail sits in the reader's margin column; closing it restores shared notes. On phones it follows the text as a single-column card.
-- A boost marker highlights found lines in the actual reader text.
+- Boost is now a full-width guided flow: a sticky stage card holds the prompt, progress, feedback and **Next line** button while the options scroll naturally down the page. There is no inner scroll pane.
+- The options are wide, numbered sentence cards; solved lines leave the list, and the stage card reports feedback without moving the Next button off-screen. Closing Boost restores shared notes and highlights the lines already found in the reader text.
 - The reader page uses the compiled prompt data already shipped with the game, loaded only for this pilot. Moving stage generation onto one shared build source is the next step before rolling this out to all 38.
 
 ## Evidence
 
 - [Read mode](unified-susan-read.png)
-- [Boost mode](unified-susan-boost.png)
-- [Completed run](unified-susan-complete.png)
-- [Phone layout](unified-susan-boost-mobile.png)
+- [Boost mode](unified-susan-boost-v2.png)
+- [Sticky prompt while scrolled](unified-susan-boost-v2-scroll.png)
+- [Answered — feedback and Next in view](unified-susan-boost-v2-answered.png)
+- [Completed run](unified-susan-complete-v2.png)
+- [Phone layout](unified-susan-boost-mobile-v2.png)
+- [Phone — answered](unified-susan-boost-mobile-v2-answered.png)
 
 Local Playwright run: all four stages, first-stage reload resume, completed-run reload retention, zero page errors, zero horizontal overflow at 390px.
 

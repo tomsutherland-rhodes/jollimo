@@ -118,22 +118,21 @@
   panel.setAttribute("aria-label", "Reading Boost");
   panel.hidden = true;
   panel.innerHTML = [
-    '<div class="rbp-head">',
-    '  <div>',
+    '<div class="rbp-stagebar">',
+    '  <div class="rbp-barhead">',
     '    <p class="rbp-eyebrow"><span class="rbp-pulse" aria-hidden="true"></span>Reading Boost</p>',
-    '    <p class="rbp-title">Close reading, in the margin</p>',
+    '    <button type="button" class="rbp-exit" data-rbp-exit aria-label="Back to reading">×</button>',
     '  </div>',
-    '  <button type="button" class="rbp-exit" data-rbp-exit aria-label="Back to reading">×</button>',
-    '</div>',
-    '<div class="rbp-progress-row"><span id="rbp-progress-label"></span><span class="rbp-progress-track" aria-hidden="true"><span id="page-ribbon-fill"></span></span></div>',
-    '<div class="rbp-playing">',
+    '  <div class="rbp-progress-row"><span id="rbp-progress-label"></span><span class="rbp-progress-track" aria-hidden="true"><span id="page-ribbon-fill"></span></span><span id="rbp-pips" class="rbp-pips" aria-hidden="true"></span></div>',
     '  <p id="stage-count" class="rbp-stagecount"></p>',
     '  <p id="stage-prompt" class="rbp-prompt"></p>',
     '  <p id="stage-help" class="rbp-help"></p>',
-    '  <p id="feedback" class="rbp-feedback" role="status" aria-live="polite" hidden></p>',
-    '  <div id="rbp-lines" class="rbp-lines" role="group" aria-labelledby="stage-prompt"></div>',
-    '  <button id="next-button" class="rbp-next" type="button" hidden></button>',
+    '  <div class="rbp-answerbar">',
+    '    <p id="feedback" class="rbp-feedback" role="status" aria-live="polite" hidden></p>',
+    '    <button id="next-button" class="rbp-next" type="button" hidden></button>',
+    '  </div>',
     '</div>',
+    '<div class="rbp-playing"><div id="rbp-lines" class="rbp-lines" role="group" aria-labelledby="stage-prompt"></div></div>',
     '<div id="reflection" class="rbp-reflection" hidden>',
     '  <p class="rbp-eyebrow">Reading Boost · complete</p>',
     '  <h2>You found all ' + totals + ' lines.</h2>',
@@ -143,9 +142,15 @@
     '</div>',
     '<p class="rbp-foot"><span>One text. Stay with it.</span><a href="/games/leaderboard">Boost Board ↗</a></p>',
   ].join("\n");
-  layout.append(panel);
+  var article = document.querySelector(".reader-main");
+  var findBar = article && article.querySelector(".find-bar");
+  if (findBar) article.insertBefore(panel, findBar);
+  else layout.append(panel);
 
   var els = {
+    stagebar: panel.querySelector(".rbp-stagebar"),
+    answerbar: panel.querySelector(".rbp-answerbar"),
+    pips: panel.querySelector("#rbp-pips"),
     playing: panel.querySelector(".rbp-playing"),
     reflection: panel.querySelector("#reflection"),
     progressLabel: panel.querySelector("#rbp-progress-label"),
@@ -198,10 +203,15 @@
 
   function render() {
     var won = state.status === "won";
+    els.stagebar.hidden = won;
     els.playing.hidden = won;
     els.reflection.hidden = !won;
     els.progressLabel.textContent = state.found.length + " of " + totals + " lines found";
     els.progressFill.style.width = Math.round((state.found.length / totals) * 100) + "%";
+    els.pips.innerHTML = allStages.map(function (entry, index) {
+      var done = entry.targetLineIds && entry.targetLineIds.every(isFound);
+      return '<span class="rbp-pip' + (done ? " is-on" : "") + (index === state.stageIndex ? " is-now" : "") + '"></span>';
+    }).join("");
 
     if (won) {
       els.reflectionText.textContent = content.reflection || "You found the evidence. Stay with the line you noticed.";
@@ -229,28 +239,27 @@
       els.feedback.textContent = "";
       els.feedback.removeAttribute("data-kind");
     }
+    els.answerbar.hidden = !feedback.text && !state.awaitingNext;
 
     els.lines.innerHTML = "";
     (scene.lines || []).forEach(function (line, index) {
+      if (isFound(line.id)) return;
       var button = document.createElement("button");
       button.type = "button";
       button.className = "rbp-line";
       button.dataset.gaAction = "mark-" + line.id;
       button.dataset.lineId = line.id;
-      var found = isFound(line.id);
-      if (found) button.classList.add("is-found");
       if (feedback.kind === "hint" && feedback.lineId === line.id) button.classList.add("is-missed");
-      button.disabled = found || state.awaitingNext || state.status !== "playing";
+      button.disabled = state.awaitingNext || state.status !== "playing";
 
       var number = document.createElement("span");
       number.className = "rbp-line-no";
       number.setAttribute("aria-hidden", "true");
-      number.textContent = found ? "✓" : String(line.number || index + 1);
+      number.textContent = String(line.number || index + 1);
       var text = document.createElement("span");
       text.className = "rbp-line-text";
       text.textContent = line.text;
       button.append(number, text);
-      if (found) button.setAttribute("aria-label", "Found: " + line.text);
       button.addEventListener("click", function () { step("mark-" + line.id); });
       els.lines.append(button);
     });
