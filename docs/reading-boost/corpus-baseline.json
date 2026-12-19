@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-19T08:10:21.451Z",
+  "generatedAt": "2026-12-19T08:18:04.728Z",
   "snapshot": {
     "path": "rebuild-src\\src\\data\\books.json",
-    "sha256": "0737dd8d86ad99206ecf396efaf423d43bb51d53cdbb45a87c344e689f19547d",
-    "catalogueWorks": 745,
-    "catalogueUnits": 5107,
-    "catalogueWords": 10129994
+    "sha256": "c744c042043c61ec3a46e1d6b5e438947d4d0a78ec14ab8f9f91b4d70db15354",
+    "catalogueWorks": 766,
+    "catalogueUnits": 5129,
+    "catalogueWords": 11750236
   },
   "sourceReconciliation": {
-    "booksJsonRecords": 755,
-    "dataPublicRecords": 745,
+    "booksJsonRecords": 776,
+    "dataPublicRecords": 766,
     "archiveDuplicateRecords": 10,
     "otherArchiveSlugs": [
       "animal-farm"
@@ -32,14 +32,14 @@
   },
   "genre": {
     "poetry": {
-      "works": 589,
-      "units": 3592,
-      "words": 2836507
+      "works": 590,
+      "units": 3593,
+      "words": 2836630
     },
     "prose": {
-      "works": 107,
-      "units": 945,
-      "words": 5919299
+      "works": 127,
+      "units": 966,
+      "words": 7539418
     },
     "play": {
       "works": 46,
@@ -65,17 +65,17 @@
     "US PD (1925); SA PD (d. 1959); UK/EU PD from 2030": 1,
     "Public domain life+70; US copyright retained": 1,
     "US PD (1928); SA PD (d. 1956); UK/EU PD from 2027": 1,
-    "Public domain in the US and China (strict screen)": 34
+    "Public domain in the US and China (strict screen)": 55
   },
   "rightsReview": {
     "ledger": "docs\\reading-boost\\rights-review.json",
     "reviewedAt": "2026-12-19T05:06:48.591Z",
-    "clearedForUs": 607,
+    "clearedForUs": 628,
     "clearedForSouthAfrica": 3,
-    "reviewedCount": 610,
+    "reviewedCount": 631,
     "basis": {
       "totalUnknown": 576,
-      "clearedForUs": 607,
+      "clearedForUs": 628,
       "poetsOrgPagesChecked": 90,
       "poetsOrgExplicitPublicDomain": 79,
       "poetsOrgNoStandardStatement": 11,
@@ -83,8 +83,8 @@
       "exceptions": [],
       "clearedForSouthAfrica": 3,
       "unresolved": 0,
-      "reviewedTotal": 610,
-      "rhetoricStrictScreen": 34
+      "reviewedTotal": 631,
+      "rhetoricStrictScreen": 55
     },
     "exceptions": []
   },
@@ -96,33 +96,33 @@
     "confirmed": 0
   },
   "rawSeverityCounts": {
-    "review": 136,
-    "high": 27,
+    "review": 163,
+    "high": 41,
     "blocker": 3
   },
   "rawIssueCounts": {
     "duplicate-unit-title": 35,
-    "gutenberg-marker": 87,
-    "oversized-unit": 26,
+    "gutenberg-marker": 90,
+    "oversized-unit": 40,
     "mojibake-candidate": 2,
     "duplicate-unit-text": 1,
     "duplicate-first-line": 1,
-    "multiple-spaces": 11,
-    "space-before-punctuation": 3
+    "multiple-spaces": 23,
+    "space-before-punctuation": 15
   },
   "severityCounts": {
-    "review": 136,
-    "high": 26
+    "review": 163,
+    "high": 40
   },
   "issueCounts": {
     "duplicate-unit-title": 35,
-    "gutenberg-marker": 87,
-    "oversized-unit": 26,
-    "multiple-spaces": 11,
-    "space-before-punctuation": 3
+    "gutenberg-marker": 90,
+    "oversized-unit": 40,
+    "multiple-spaces": 23,
+    "space-before-punctuation": 15
   },
-  "flaggedWorks": 105,
-  "flaggedUnits": 108,
+  "flaggedWorks": 121,
+  "flaggedUnits": 125,
   "oversizedUnits": [
     {
       "slug": "hobbes-leviathan",
@@ -137,6 +137,12 @@
       "words": 208425
     },
     {
+      "slug": "democracy-in-america-vol-1",
+      "unit": 1,
+      "title": "Democracy in America — Volume 1",
+      "words": 187675
+    },
+    {
       "slug": "for-the-term-of-his-natural-life",
       "unit": 1,
       "title": "Complete text",
@@ -149,16 +155,58 @@
       "words": 167933
     },
     {
+      "slug": "sumner-forgotten-man",
+      "unit": 1,
+      "title": "The Forgotten Man, and Other Essays",
+      "words": 166319
+    },
+    {
       "slug": "such-is-life",
       "unit": 1,
       "title": "Complete text",
       "words": 159647
     },
     {
+      "slug": "tarbell-history-standard-oil",
+      "unit": 1,
+      "title": "Volume One",
+      "words": 151444
+    },
+    {
+      "slug": "sinclair-the-jungle",
+      "unit": 1,
+      "title": "The Jungle",
+      "words": 149189
+    },
+    {
+      "slug": "tarbell-history-standard-oil",
+      "unit": 2,
+      "title": "Volume Two",
+      "words": 147668
+    },
+    {
+      "slug": "democracy-in-america-vol-2",
+      "unit": 1,
+      "title": "Democracy in America — Volume 2",
+      "words": 141242
+    },
+    {
       "slug": "twain-huckleberry-finn",
       "unit": 1,
       "title": "Adventures of Huckleberry Finn",
       "words": 111085
+    },
+    {
+      "slug": "addams-twenty-years-hull-house",
+      "unit": 1,
+      "title": "Twenty Years at Hull-House, with Autobiographical Notes",
+      "words": 105615
+    },
+    {
+      "slug": "veblen-theory-leisure-class",
+      "unit": 1,
+      "title": "The Theory of the Leisure Class",
+      "words": 105367
     },
     {
       "slug": "my-brilliant-career",
@@ -173,76 +221,28 @@
       "words": 86474
     },
     {
+      "slug": "riis-how-other-half-lives",
+      "unit": 1,
+      "title": "How the Other Half Lives: Studies Among the Tenements of New York",
+      "words": 81743
+    },
+    {
+      "slug": "washington-up-from-slavery",
+      "unit": 1,
+      "title": "Up from Slavery: An Autobiography",
+      "words": 76742
+    },
+    {
+      "slug": "crevecoeur-letters-farmer",
+      "unit": 1,
+      "title": "Letters from an American Farmer",
+      "words": 73929
+    },
+    {
       "slug": "the-getting-of-wisdom",
       "unit": 1,
       "title": "Complete text",
       "words": 72066
-    },
-    {
-      "slug": "cold-stone-jug",
-      "unit": 1,
-      "title": "Cold Stone Jug",
-      "words": 71929
-    },
-    {
-      "slug": "bliss-and-other-stories",
-      "unit": 1,
-      "title": "Complete text",
-      "words": 64849
-    },
-    {
-      "slug": "malthus-principle-population",
-      "unit": 1,
-      "title": "An Essay on the Principle of Population",
-      "words": 54356
-    },
-    {
-      "slug": "william-james-pragmatism",
-      "unit": 1,
-      "title": "Pragmatism: A New Name for Some Old Ways of Thinking",
-      "words": 51972
-    },
-    {
-      "slug": "anno-domini-2000-or-woman-s-destiny",
-      "unit": 1,
-      "title": "Complete text",
-      "words": 50598
-    },
-    {
-      "slug": "machiavelli-prince",
-      "unit": 1,
-      "title": "The Prince",
-      "words": 49943
-    },
-    {
-      "slug": "the-oedipus-trilogy",
-      "unit": 1,
-      "title": "Scene: Thebes. Before the Palace of Oedipus.",
-      "words": 40042
-    },
-    {
-      "slug": "julius-caesar",
-      "unit": 20,
-      "title": "ACT V — Scene V.[109] Another part of the field[110]",
-      "words": 35797
-    },
-    {
-      "slug": "dot-and-the-kangaroo",
-      "unit": 1,
-      "title": "Complete text",
-      "words": 34933
-    },
-    {
-      "slug": "kant-groundwork",
-      "unit": 1,
-      "title": "Fundamental Principles of the Metaphysic of Morals (Groundwork of the Metaphysics of Morals)",
-      "words": 30798
-    },
-    {
-      "slug": "in-a-german-pension",
-      "unit": 1,
-      "title": "Complete text",
-      "words": 30304
     }
   ],
   "flags": [
@@ -1581,6 +1581,334 @@
       "id": "multiple-spaces",
       "severity": "review",
       "detail": ""
+    },
+    {
+      "slug": "gettysburg-address",
+      "unit": 1,
+      "unitTitle": "Gettysburg Address",
+      "id": "space-before-punctuation",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "gettysburg-address",
+      "unit": 1,
+      "unitTitle": "Gettysburg Address",
+      "id": "multiple-spaces",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "common-sense",
+      "unit": 1,
+      "unitTitle": "Common Sense",
+      "id": "multiple-spaces",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "democracy-in-america-vol-1",
+      "unit": 1,
+      "unitTitle": "Democracy in America — Volume 1",
+      "id": "gutenberg-marker",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "democracy-in-america-vol-1",
+      "unit": 1,
+      "unitTitle": "Democracy in America — Volume 1",
+      "id": "space-before-punctuation",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "democracy-in-america-vol-1",
+      "unit": 1,
+      "unitTitle": "Democracy in America — Volume 1",
+      "id": "multiple-spaces",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "democracy-in-america-vol-1",
+      "unit": 1,
+      "unitTitle": "Democracy in America — Volume 1",
+      "id": "oversized-unit",
+      "severity": "high",
+      "detail": "187675 words — needs internal game sections"
+    },
+    {
+      "slug": "democracy-in-america-vol-2",
+      "unit": 1,
+      "unitTitle": "Democracy in America — Volume 2",
+      "id": "space-before-punctuation",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "democracy-in-america-vol-2",
+      "unit": 1,
+      "unitTitle": "Democracy in America — Volume 2",
+      "id": "oversized-unit",
+      "severity": "high",
+      "detail": "141242 words — needs internal game sections"
+    },
+    {
+      "slug": "crevecoeur-letters-farmer",
+      "unit": 1,
+      "unitTitle": "Letters from an American Farmer",
+      "id": "gutenberg-marker",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "crevecoeur-letters-farmer",
+      "unit": 1,
+      "unitTitle": "Letters from an American Farmer",
+      "id": "multiple-spaces",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "crevecoeur-letters-farmer",
+      "unit": 1,
+      "unitTitle": "Letters from an American Farmer",
+      "id": "oversized-unit",
+      "severity": "high",
+      "detail": "73929 words — needs internal game sections"
+    },
+    {
+      "slug": "pankhurst-freedom-or-death",
+      "unit": 1,
+      "unitTitle": "Militant Suffragist, 1913 (excerpt from 'Freedom or Death')",
+      "id": "space-before-punctuation",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "du-bois-souls-black-folk",
+      "unit": 1,
+      "unitTitle": "The Souls of Black Folk",
+      "id": "space-before-punctuation",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "du-bois-souls-black-folk",
+      "unit": 1,
+      "unitTitle": "The Souls of Black Folk",
+      "id": "multiple-spaces",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "du-bois-souls-black-folk",
+      "unit": 1,
+      "unitTitle": "The Souls of Black Folk",
+      "id": "oversized-unit",
+      "severity": "high",
+      "detail": "68628 words — needs internal game sections"
+    },
+    {
+      "slug": "washington-up-from-slavery",
+      "unit": 1,
+      "unitTitle": "Up from Slavery: An Autobiography",
+      "id": "oversized-unit",
+      "severity": "high",
+      "detail": "76742 words — needs internal game sections"
+    },
+    {
+      "slug": "cooper-voice-from-south",
+      "unit": 1,
+      "unitTitle": "A Voice from the South",
+      "id": "space-before-punctuation",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "cooper-voice-from-south",
+      "unit": 1,
+      "unitTitle": "A Voice from the South",
+      "id": "multiple-spaces",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "cooper-voice-from-south",
+      "unit": 1,
+      "unitTitle": "A Voice from the South",
+      "id": "oversized-unit",
+      "severity": "high",
+      "detail": "60242 words — needs internal game sections"
+    },
+    {
+      "slug": "addams-twenty-years-hull-house",
+      "unit": 1,
+      "unitTitle": "Twenty Years at Hull-House, with Autobiographical Notes",
+      "id": "space-before-punctuation",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "addams-twenty-years-hull-house",
+      "unit": 1,
+      "unitTitle": "Twenty Years at Hull-House, with Autobiographical Notes",
+      "id": "multiple-spaces",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "addams-twenty-years-hull-house",
+      "unit": 1,
+      "unitTitle": "Twenty Years at Hull-House, with Autobiographical Notes",
+      "id": "oversized-unit",
+      "severity": "high",
+      "detail": "105615 words — needs internal game sections"
+    },
+    {
+      "slug": "veblen-theory-leisure-class",
+      "unit": 1,
+      "unitTitle": "The Theory of the Leisure Class",
+      "id": "oversized-unit",
+      "severity": "high",
+      "detail": "105367 words — needs internal game sections"
+    },
+    {
+      "slug": "riis-how-other-half-lives",
+      "unit": 1,
+      "unitTitle": "How the Other Half Lives: Studies Among the Tenements of New York",
+      "id": "multiple-spaces",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "riis-how-other-half-lives",
+      "unit": 1,
+      "unitTitle": "How the Other Half Lives: Studies Among the Tenements of New York",
+      "id": "oversized-unit",
+      "severity": "high",
+      "detail": "81743 words — needs internal game sections"
+    },
+    {
+      "slug": "tarbell-history-standard-oil",
+      "unit": 1,
+      "unitTitle": "Volume One",
+      "id": "space-before-punctuation",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "tarbell-history-standard-oil",
+      "unit": 1,
+      "unitTitle": "Volume One",
+      "id": "multiple-spaces",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "tarbell-history-standard-oil",
+      "unit": 1,
+      "unitTitle": "Volume One",
+      "id": "oversized-unit",
+      "severity": "high",
+      "detail": "151444 words — needs internal game sections"
+    },
+    {
+      "slug": "tarbell-history-standard-oil",
+      "unit": 2,
+      "unitTitle": "Volume Two",
+      "id": "space-before-punctuation",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "tarbell-history-standard-oil",
+      "unit": 2,
+      "unitTitle": "Volume Two",
+      "id": "multiple-spaces",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "tarbell-history-standard-oil",
+      "unit": 2,
+      "unitTitle": "Volume Two",
+      "id": "oversized-unit",
+      "severity": "high",
+      "detail": "147668 words — needs internal game sections"
+    },
+    {
+      "slug": "steffens-shame-cities",
+      "unit": 1,
+      "unitTitle": "The Shame of the Cities",
+      "id": "space-before-punctuation",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "steffens-shame-cities",
+      "unit": 1,
+      "unitTitle": "The Shame of the Cities",
+      "id": "multiple-spaces",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "steffens-shame-cities",
+      "unit": 1,
+      "unitTitle": "The Shame of the Cities",
+      "id": "oversized-unit",
+      "severity": "high",
+      "detail": "63441 words — needs internal game sections"
+    },
+    {
+      "slug": "sinclair-the-jungle",
+      "unit": 1,
+      "unitTitle": "The Jungle",
+      "id": "space-before-punctuation",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "sinclair-the-jungle",
+      "unit": 1,
+      "unitTitle": "The Jungle",
+      "id": "oversized-unit",
+      "severity": "high",
+      "detail": "149189 words — needs internal game sections"
+    },
+    {
+      "slug": "sumner-forgotten-man",
+      "unit": 1,
+      "unitTitle": "The Forgotten Man, and Other Essays",
+      "id": "gutenberg-marker",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "sumner-forgotten-man",
+      "unit": 1,
+      "unitTitle": "The Forgotten Man, and Other Essays",
+      "id": "space-before-punctuation",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "sumner-forgotten-man",
+      "unit": 1,
+      "unitTitle": "The Forgotten Man, and Other Essays",
+      "id": "multiple-spaces",
+      "severity": "review",
+      "detail": ""
+    },
+    {
+      "slug": "sumner-forgotten-man",
+      "unit": 1,
+      "unitTitle": "The Forgotten Man, and Other Essays",
+      "id": "oversized-unit",
+      "severity": "high",
+      "detail": "166319 words — needs internal game sections"
     }
   ]
 }

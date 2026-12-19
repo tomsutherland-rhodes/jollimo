@@ -20,7 +20,7 @@ const APPLY = process.argv.includes("--apply");
 const checkedAt = "2026-12-19T07:30:00.000Z";
 const rights = "Public domain in the US and China (strict screen)";
 
-// Five existing rhetoric entries are already in Jollimo under Jollimo's canonical slugs.
+// Six existing rhetoric entries are already in Jollimo under Jollimo's canonical slugs.
 // The titles differ only by subtitle/parenthetical wording.
 const ALREADY_PRESENT = {
   "fitzgerald-great-gatsby": "gatsby",
@@ -28,6 +28,7 @@ const ALREADY_PRESENT = {
   "swift-modest-proposal": "modest-proposal",
   "wilde-importance-being-earnest": "importance-of-being-earnest",
   "woolf-room-of-ones-own": "room-of-one-s-own",
+  "poe-the-raven": "poem-edgar-allan-poe-the-raven",
 };
 
 // New authors from the rhetoric shelf. Existing authors (Emerson, Whitman,
@@ -59,6 +60,20 @@ const AUTHOR_BOXES = {
   "Zora Neale Hurston": "north-america",
   "Patrick Henry": "north-america",
   "Susan B. Anthony": "north-america",
+  "Alexis de Tocqueville": "world",
+  "J. Hector St. John de Crèvecoeur": "north-america",
+  "Emmeline Pankhurst": "england",
+  "W. E. B. Du Bois": "north-america",
+  "Booker T. Washington": "north-america",
+  "Ida B. Wells-Barnett": "north-america",
+  "Anna Julia Cooper": "north-america",
+  "Jane Addams": "north-america",
+  "Thorstein Veblen": "north-america",
+  "Jacob A. Riis": "north-america",
+  "Ida M. Tarbell": "north-america",
+  "Lincoln Steffens": "north-america",
+  "Upton Sinclair": "north-america",
+  "William Graham Sumner": "north-america",
 };
 
 function parseCsv(source) {
@@ -120,11 +135,11 @@ for (const row of rows) {
   const canonicalSlug = ALREADY_PRESENT[row.id];
   if (canonicalSlug) {
     if (!existingBySlug.has(canonicalSlug)) throw new Error(`rhetoric duplicate target missing from CATALOGUE: ${row.id} -> ${canonicalSlug}`);
-    skipped.push({ apId: row.id, slug: canonicalSlug, title: row.title, author: row.author, reason: "already in Jollimo under canonical slug" });
+    skipped.push({ catalogueId: row.id, slug: canonicalSlug, title: row.title, author: row.author, reason: "already in Jollimo under canonical slug" });
     continue;
   }
   if (existingBySlug.has(row.id)) {
-    skipped.push({ apId: row.id, slug: row.id, title: row.title, author: row.author, reason: "already onboarded" });
+    skipped.push({ catalogueId: row.id, slug: row.id, title: row.title, author: row.author, reason: "already onboarded" });
     continue;
   }
   const textFile = path.join(CAT_ROOT, row.text_file);
@@ -156,11 +171,11 @@ const newBooks = fresh.map((row) => {
     genre,
     section: genre === "poetry" ? "Poetry" : genre === "play" ? "Plays" : "Prose",
     lazyWords: false,
-    source: `public-domain rhetoric catalogue · ${row.source_url || row.source_key} · ${row.extraction || row.text_file}`,
+    source: `Public-domain rhetoric catalogue · ${row.source_url || row.source_key} · ${row.extraction || row.text_file}`,
     units: [unit],
     catalogue_status: "public",
     rights,
-    collection: "rhetoric",
+    collection: "Rhetoric",
   };
   return { row, book, genre, words, lines };
 });
@@ -174,13 +189,13 @@ const newCatalogueEntries = newBooks.map(({ book }) => ({
 }));
 
 const plan = {
-  source: CAT_ROOT,
+  source: "machine-local public-domain rhetoric catalogue",
   sourceRows: rows.length,
   alreadyPresent: skipped,
   added: newBooks.map(({ row, book }) => ({
-    apId: row.id, slug: book.slug, title: book.title, author: book.author, year: book.year, form: row.form,
+    catalogueId: row.id, slug: book.slug, title: book.title, author: book.author, year: book.year, form: row.form,
     genre: book.genre, words: book.units[0].words, sha256: row.text_sha256, sourceKey: row.source_key,
-    sourceUrl: row.source_url, teacher_evidence: row.teacher_evidence, use_tags: row.use_tags,
+    sourceUrl: row.source_url, use_tags: row.use_tags,
   })),
   totals: { works: newBooks.length, units: newBooks.length, words: newBooks.reduce((sum, entry) => sum + entry.words, 0) },
 };

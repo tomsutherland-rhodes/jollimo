@@ -1,6 +1,6 @@
 import { books, type Book } from "./content";
 
-const slugify = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const slugify = (value: string) => value.normalize("NFKD").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").toLowerCase();
 
 export type ShelfGroup = {
   kind: "poet" | "writer";

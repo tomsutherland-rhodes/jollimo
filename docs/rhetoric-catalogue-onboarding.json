@@ -1,46 +1,53 @@
 {
   "source": "machine-local public-domain rhetoric catalogue",
-  "sourceRows": 39,
+  "sourceRows": 61,
   "alreadyPresent": [
     {
-      "apId": "fitzgerald-great-gatsby",
+      "catalogueId": "fitzgerald-great-gatsby",
       "slug": "gatsby",
       "title": "The Great Gatsby",
       "author": "F. Scott Fitzgerald",
       "reason": "already in Jollimo under canonical slug"
     },
     {
-      "apId": "shakespeare-macbeth",
+      "catalogueId": "shakespeare-macbeth",
       "slug": "macbeth",
       "title": "Macbeth",
       "author": "William Shakespeare",
       "reason": "already in Jollimo under canonical slug"
     },
     {
-      "apId": "swift-modest-proposal",
+      "catalogueId": "swift-modest-proposal",
       "slug": "modest-proposal",
       "title": "A Modest Proposal",
       "author": "Jonathan Swift",
       "reason": "already in Jollimo under canonical slug"
     },
     {
-      "apId": "wilde-importance-being-earnest",
+      "catalogueId": "wilde-importance-being-earnest",
       "slug": "importance-of-being-earnest",
       "title": "The Importance of Being Earnest: A Trivial Comedy for Serious People",
       "author": "Oscar Wilde",
       "reason": "already in Jollimo under canonical slug"
     },
     {
-      "apId": "woolf-room-of-ones-own",
+      "catalogueId": "woolf-room-of-ones-own",
       "slug": "room-of-one-s-own",
       "title": "A Room of One's Own",
       "author": "Virginia Woolf",
+      "reason": "already in Jollimo under canonical slug"
+    },
+    {
+      "catalogueId": "poe-the-raven",
+      "slug": "poem-edgar-allan-poe-the-raven",
+      "title": "The Raven",
+      "author": "Edgar Allan Poe",
       "reason": "already in Jollimo under canonical slug"
     }
   ],
   "added": [
     {
-      "apId": "truth-aint-i-woman",
+      "catalogueId": "truth-aint-i-woman",
       "slug": "truth-aint-i-woman",
       "title": "Ain't I a Woman?",
       "author": "Sojourner Truth",
@@ -51,10 +58,11 @@
       "sha256": "3d3eba6f88ad3203ca904055571bf7aa708039c7efd490e6a6b63feaa652830d",
       "sourceKey": "WS-TRUTH",
       "sourceUrl": "https://en.wikisource.org/wiki/Ain%27t_I_a_Woman%3F",
-      "use_tags": "rhetorical analysis; claims & evidence; tone; appeals"
+      "use_tags": "rhetorical analysis; claims & evidence; tone; appeals",
+      "wave": 1
     },
     {
-      "apId": "thoreau-where-i-lived",
+      "catalogueId": "thoreau-where-i-lived",
       "slug": "thoreau-where-i-lived",
       "title": "Where I Lived, and What I Lived For",
       "author": "Henry David Thoreau",
@@ -65,10 +73,11 @@
       "sha256": "82a527f0f0f2aff2e92f33812116c00c26fe0e63c0399f6ba4036320e62975c9",
       "sourceKey": "PG205",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/205/pg205.txt",
-      "use_tags": "analytical thesis; description; method; style"
+      "use_tags": "analytical thesis; description; method; style",
+      "wave": 1
     },
     {
-      "apId": "emerson-nature",
+      "catalogueId": "emerson-nature",
       "slug": "emerson-nature",
       "title": "Nature",
       "author": "Ralph Waldo Emerson",
@@ -79,10 +88,11 @@
       "sha256": "2232319a5965afd1dbb8d85331768ac6e44007f3adbd04421c7435d7c08e493e",
       "sourceKey": "PG29433",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/29433/pg29433.txt",
-      "use_tags": "analytical thesis; definition; style; nature writing"
+      "use_tags": "analytical thesis; definition; style; nature writing",
+      "wave": 1
     },
     {
-      "apId": "whitman-slang-in-america",
+      "catalogueId": "whitman-slang-in-america",
       "slug": "whitman-slang-in-america",
       "title": "Slang in America",
       "author": "Walt Whitman",
@@ -93,10 +103,11 @@
       "sha256": "6d2baf13cb032f1cf2d6506b1082bf0abdf17e1a223295bf177c1d28cdca72c1",
       "sourceKey": "PG8813",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/8813/pg8813.txt",
-      "use_tags": "language; definition; style; examples"
+      "use_tags": "language; definition; style; examples",
+      "wave": 1
     },
     {
-      "apId": "douglass-learning-to-read-write",
+      "catalogueId": "douglass-learning-to-read-write",
       "slug": "douglass-learning-to-read-write",
       "title": "Learning to Read and Write (Narrative of the Life of Frederick Douglass, Chapter VII)",
       "author": "Frederick Douglass",
@@ -107,10 +118,11 @@
       "sha256": "756927b4069da6a6271cf68601e2a1fbb63e86feace4d5e607d2349884f13421",
       "sourceKey": "PG23",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/23/pg23.txt",
-      "use_tags": "language; narrative; argument; style"
+      "use_tags": "language; narrative; argument; style",
+      "wave": 1
     },
     {
-      "apId": "thackeray-hogarth",
+      "catalogueId": "thackeray-hogarth",
       "slug": "thackeray-hogarth",
       "title": "Hogarth, Smollett, and Fielding (Lecture the Fifth, The English Humourists of the Eighteenth Century)",
       "author": "William Makepeace Thackeray",
@@ -121,10 +133,11 @@
       "sha256": "d6d96528d67197bdc4e8fea327770c78276603d28b2878440c4206af2de407b2",
       "sourceKey": "PG29363",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/29363/pg29363.txt",
-      "use_tags": "visual rhetoric; style; comparison; satire"
+      "use_tags": "visual rhetoric; style; comparison; satire",
+      "wave": 1
     },
     {
-      "apId": "shelley-to-music",
+      "catalogueId": "shelley-to-music",
       "slug": "shelley-to-music",
       "title": "To — ('Music, when soft voices die')",
       "author": "Percy Bysshe Shelley",
@@ -135,10 +148,11 @@
       "sha256": "1d1c2e97236bfd2a800d87495161b155ec5561845b47258e608bf4e03b998139",
       "sourceKey": "PG4800",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/4800/pg4800.txt",
-      "use_tags": "style; comparison; tone; poetry"
+      "use_tags": "style; comparison; tone; poetry",
+      "wave": 1
     },
     {
-      "apId": "willard-how-i-learned-bicycle",
+      "catalogueId": "willard-how-i-learned-bicycle",
       "slug": "willard-how-i-learned-bicycle",
       "title": "A Wheel Within a Wheel: How I Learned to Ride the Bicycle",
       "author": "Frances E. Willard",
@@ -149,10 +163,11 @@
       "sha256": "0e1a35b4745ee2e5d8c0e3735dc98fabf3e54499ab9b40f2e0e41bed1247c7f3",
       "sourceKey": "PG60356",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/60356/pg60356.txt",
-      "use_tags": "argument; style; gender; metaphor"
+      "use_tags": "argument; style; gender; metaphor",
+      "wave": 1
     },
     {
-      "apId": "franklin-polly-baker",
+      "catalogueId": "franklin-polly-baker",
       "slug": "franklin-polly-baker",
       "title": "The Speech of Miss Polly Baker",
       "author": "Benjamin Franklin",
@@ -163,10 +178,11 @@
       "sha256": "bc787856fa14a83f12ee72730f2fa610152d571f1fd0a6de899546015cfdb00e",
       "sourceKey": "WS-POLLY",
       "sourceUrl": "https://en.wikisource.org/wiki/The_Speech_of_Polly_Baker",
-      "use_tags": "rhetorical analysis; satire; persona; irony"
+      "use_tags": "rhetorical analysis; satire; persona; irony",
+      "wave": 1
     },
     {
-      "apId": "kelley-child-labor-speech",
+      "catalogueId": "kelley-child-labor-speech",
       "slug": "kelley-child-labor-speech",
       "title": "Speech on Child Labor and Woman Suffrage (Philadelphia, 22 July 1905)",
       "author": "Florence Kelley",
@@ -177,10 +193,11 @@
       "sha256": "ca02d19c03672c751605fb11836dc8b6f7fea8e43479c4a545912328506e422b",
       "sourceKey": "KELLEY-DUPAGE",
       "sourceUrl": "https://dupage88.libguides.com/ld.php?content_id=31241307",
-      "use_tags": "rhetorical analysis; parallelism; appeals; rhetorical questions"
+      "use_tags": "rhetorical analysis; parallelism; appeals; rhetorical questions",
+      "wave": 1
     },
     {
-      "apId": "adams-familiar-letters",
+      "catalogueId": "adams-familiar-letters",
       "slug": "adams-familiar-letters",
       "title": "Familiar Letters of John Adams and His Wife Abigail Adams, During the Revolution",
       "author": "John Adams and Abigail Adams",
@@ -191,10 +208,11 @@
       "sha256": "02fbe76af3ffc67ff2d2a00a3cc6af744feea43d99e72bdc8abf2c762faa738c",
       "sourceKey": "PG34123",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/34123/pg34123.txt",
-      "use_tags": "rhetorical situation; audience; letters; voice; gender"
+      "use_tags": "rhetorical situation; audience; letters; voice; gender",
+      "wave": 1
     },
     {
-      "apId": "wollstonecraft-vindication",
+      "catalogueId": "wollstonecraft-vindication",
       "slug": "wollstonecraft-vindication",
       "title": "A Vindication of the Rights of Woman",
       "author": "Mary Wollstonecraft",
@@ -205,10 +223,11 @@
       "sha256": "df26ba683b4b357199da2da6dbefca5f474ff0fec99cc7f2cc8959e8b7daf6e1",
       "sourceKey": "PG3420",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/3420/pg3420.txt",
-      "use_tags": "argument; gender; claims & evidence; style"
+      "use_tags": "argument; gender; claims & evidence; style",
+      "wave": 1
     },
     {
-      "apId": "stanton-declaration-sentiments",
+      "catalogueId": "stanton-declaration-sentiments",
       "slug": "stanton-declaration-sentiments",
       "title": "Declaration of Sentiments",
       "author": "Elizabeth Cady Stanton",
@@ -219,10 +238,11 @@
       "sha256": "ed647a6fb3fd7ce0208deafad12c1845300d9ea62f135712716037b62046d0fb",
       "sourceKey": "WS-SENTIMENTS",
       "sourceUrl": "https://en.wikisource.org/wiki/Declaration_of_Sentiments",
-      "use_tags": "rhetorical analysis; parallelism; claims; allusion; tone"
+      "use_tags": "rhetorical analysis; parallelism; claims; allusion; tone",
+      "wave": 1
     },
     {
-      "apId": "malthus-principle-population",
+      "catalogueId": "malthus-principle-population",
       "slug": "malthus-principle-population",
       "title": "An Essay on the Principle of Population",
       "author": "Thomas Robert Malthus",
@@ -233,10 +253,11 @@
       "sha256": "3d36499234c31862619aacda06cece51c505b6c25197e886baa823fe4601217a",
       "sourceKey": "PG4239",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/4239/pg4239.txt",
-      "use_tags": "argument; evidence; economics; causal reasoning"
+      "use_tags": "argument; evidence; economics; causal reasoning",
+      "wave": 1
     },
     {
-      "apId": "emerson-illusions",
+      "catalogueId": "emerson-illusions",
       "slug": "emerson-illusions",
       "title": "Illusions",
       "author": "Ralph Waldo Emerson",
@@ -247,10 +268,11 @@
       "sha256": "467849ddbb2f9b744dda13b4b066301e4e7224e02cdad22dcde4826127982186",
       "sourceKey": "PG39827",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/39827/pg39827.txt",
-      "use_tags": "style; syntax; figurative language; tone"
+      "use_tags": "style; syntax; figurative language; tone",
+      "wave": 1
     },
     {
-      "apId": "emerson-education",
+      "catalogueId": "emerson-education",
       "slug": "emerson-education",
       "title": "Education",
       "author": "Ralph Waldo Emerson",
@@ -261,10 +283,11 @@
       "sha256": "fd3152eb67d39d7a86f2c3c7b9c5ceb0a1e303e767143aba70b6f7854cae6603",
       "sourceKey": "PG75942",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/75942/pg75942.txt",
-      "use_tags": "style; definition; education; figurative language"
+      "use_tags": "style; definition; education; figurative language",
+      "wave": 1
     },
     {
-      "apId": "emerson-self-reliance",
+      "catalogueId": "emerson-self-reliance",
       "slug": "emerson-self-reliance",
       "title": "Self-Reliance",
       "author": "Ralph Waldo Emerson",
@@ -275,10 +298,11 @@
       "sha256": "fe9a59328f06ff1aca8f54960ef16f2966856ceadea497ce375b11c341f2c58e",
       "sourceKey": "PG2944",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/2944/pg2944.txt",
-      "use_tags": "style; argument; epigram; individualism; aphorism"
+      "use_tags": "style; argument; epigram; individualism; aphorism",
+      "wave": 1
     },
     {
-      "apId": "paine-american-crisis-i",
+      "catalogueId": "paine-american-crisis-i",
       "slug": "paine-american-crisis-i",
       "title": "The American Crisis, No. I",
       "author": "Thomas Paine",
@@ -289,10 +313,11 @@
       "sha256": "532c1b6b1d4690299987a249a362d8f9e8d322149a8b232e91fcc95b6379e88e",
       "sourceKey": "PG3741",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/3741/pg3741.txt",
-      "use_tags": "rhetorical analysis; appeals; occasion; syntax; patriotism"
+      "use_tags": "rhetorical analysis; appeals; occasion; syntax; patriotism",
+      "wave": 1
     },
     {
-      "apId": "declaration-independence",
+      "catalogueId": "declaration-independence",
       "slug": "declaration-independence",
       "title": "The Declaration of Independence",
       "author": "Second Continental Congress (Thomas Jefferson, principal drafter)",
@@ -303,10 +328,11 @@
       "sha256": "6e7571b18d6a3cbe174b6d1b547b851a33ec49ace3a80e3cbb625833df4ad2ed",
       "sourceKey": "PG1",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/1/pg1.txt",
-      "use_tags": "rhetorical analysis; claims; parallelism; style; founding document"
+      "use_tags": "rhetorical analysis; claims; parallelism; style; founding document",
+      "wave": 1
     },
     {
-      "apId": "kant-groundwork",
+      "catalogueId": "kant-groundwork",
       "slug": "kant-groundwork",
       "title": "Fundamental Principles of the Metaphysic of Morals (Groundwork of the Metaphysics of Morals)",
       "author": "Immanuel Kant",
@@ -317,10 +343,11 @@
       "sha256": "65576344bc67f8c31f4cd57f9511a825f14a65a0830b87dd917441438e9c6ecd",
       "sourceKey": "PG5682",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/5682/pg5682.txt",
-      "use_tags": "definition; ethics; reasoning; concession"
+      "use_tags": "definition; ethics; reasoning; concession",
+      "wave": 1
     },
     {
-      "apId": "thoreau-civil-disobedience",
+      "catalogueId": "thoreau-civil-disobedience",
       "slug": "thoreau-civil-disobedience",
       "title": "On the Duty of Civil Disobedience",
       "author": "Henry David Thoreau",
@@ -331,10 +358,11 @@
       "sha256": "b018a00e3ed95dcdcc56267236b27a8c85472747d6c0a53c1074a1c32435653d",
       "sourceKey": "PG205",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/205/pg205.txt",
-      "use_tags": "argument; claims & evidence; rhetorical situation; style"
+      "use_tags": "argument; claims & evidence; rhetorical situation; style",
+      "wave": 1
     },
     {
-      "apId": "thoreau-life-without-principle",
+      "catalogueId": "thoreau-life-without-principle",
       "slug": "thoreau-life-without-principle",
       "title": "Life Without Principle",
       "author": "Henry David Thoreau",
@@ -345,10 +373,11 @@
       "sha256": "1439626f5ee075c9c685db1c88c5ecaea748a58c4c746f0573444abc4c502eb9",
       "sourceKey": "PG70123",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/70123/pg70123.txt",
-      "use_tags": "style; argument; economy; tone"
+      "use_tags": "style; argument; economy; tone",
+      "wave": 1
     },
     {
-      "apId": "huxley-method-scientific",
+      "catalogueId": "huxley-method-scientific",
       "slug": "huxley-method-scientific",
       "title": "The Method of Scientific Investigation",
       "author": "T. H. Huxley",
@@ -359,10 +388,11 @@
       "sha256": "e33e915c264d2ec37448eaea538043549512da1ef50ea3b78ba63f0a5d663749",
       "sourceKey": "PG1315",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/1315/pg1315.txt",
-      "use_tags": "definition; analogy; science writing; reasoning"
+      "use_tags": "definition; analogy; science writing; reasoning",
+      "wave": 1
     },
     {
-      "apId": "william-james-pragmatism",
+      "catalogueId": "william-james-pragmatism",
       "slug": "william-james-pragmatism",
       "title": "Pragmatism: A New Name for Some Old Ways of Thinking",
       "author": "William James",
@@ -373,10 +403,11 @@
       "sha256": "eb862a18f05a12c27f2db311aad69deeb004690b97b295ed46c4f5688e5a4a9b",
       "sourceKey": "PG5116",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/5116/pg5116.txt",
-      "use_tags": "definition; philosophy; style; evidence"
+      "use_tags": "definition; philosophy; style; evidence",
+      "wave": 1
     },
     {
-      "apId": "twain-huckleberry-finn",
+      "catalogueId": "twain-huckleberry-finn",
       "slug": "twain-huckleberry-finn",
       "title": "Adventures of Huckleberry Finn",
       "author": "Mark Twain",
@@ -387,10 +418,11 @@
       "sha256": "c3b4a50d7458b0ef29fdd35645fd72a2912c90022c172eb8bf33e684abc1549b",
       "sourceKey": "PG76",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/76/pg76.txt",
-      "use_tags": "satire; voice; syntax; American dialect; irony"
+      "use_tags": "satire; voice; syntax; American dialect; irony",
+      "wave": 1
     },
     {
-      "apId": "edwards-sinners",
+      "catalogueId": "edwards-sinners",
       "slug": "edwards-sinners",
       "title": "Sinners in the Hands of an Angry God",
       "author": "Jonathan Edwards",
@@ -401,10 +433,11 @@
       "sha256": "ee8d27d176f18e9b49ace552f219189849c1fdafc2ffa1152432c14324488380",
       "sourceKey": "PG34632",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/34632/pg34632.txt",
-      "use_tags": "rhetorical analysis; appeals; imagery; fear; sermon form"
+      "use_tags": "rhetorical analysis; appeals; imagery; fear; sermon form",
+      "wave": 1
     },
     {
-      "apId": "elizabeth-golden-speech",
+      "catalogueId": "elizabeth-golden-speech",
       "slug": "elizabeth-golden-speech",
       "title": "The Golden Speech (Speech to her Last Parliament, 30 November 1601)",
       "author": "Queen Elizabeth I",
@@ -415,10 +448,11 @@
       "sha256": "0fe54553f67d4dc0bd8e30baafcabc3a470147150b0bf8aa96b40d041775b085",
       "sourceKey": "ELIZABETH-GOLDEN",
       "sourceUrl": "https://scholarsbank.uoregon.edu/server/api/core/bitstreams/b6e1a782-96ff-4734-a6b2-ce3902f68a7f/content",
-      "use_tags": "rhetorical analysis; ethos; audience; syntax; tone"
+      "use_tags": "rhetorical analysis; ethos; audience; syntax; tone",
+      "wave": 1
     },
     {
-      "apId": "hobbes-leviathan",
+      "catalogueId": "hobbes-leviathan",
       "slug": "hobbes-leviathan",
       "title": "Leviathan",
       "author": "Thomas Hobbes",
@@ -429,10 +463,11 @@
       "sha256": "3f3989206aabd7e89f5f791ed628aff7407a14c4a30dd512c03a02dbdfb47d35",
       "sourceKey": "PG3207",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/3207/pg3207.txt",
-      "use_tags": "argument; definition; social contract; style"
+      "use_tags": "argument; definition; social contract; style",
+      "wave": 1
     },
     {
-      "apId": "lincoln-second-inaugural",
+      "catalogueId": "lincoln-second-inaugural",
       "slug": "lincoln-second-inaugural",
       "title": "Second Inaugural Address",
       "author": "Abraham Lincoln",
@@ -443,10 +478,11 @@
       "sha256": "bfe290684ffc96da40b4357e46cbfc66bf73fc680fd3ab45b7a43db71e4254b5",
       "sourceKey": "PG8",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/8/pg8.txt",
-      "use_tags": "rhetorical analysis; appeal to ethos; syntax; allusion; closure"
+      "use_tags": "rhetorical analysis; appeal to ethos; syntax; allusion; closure",
+      "wave": 1
     },
     {
-      "apId": "machiavelli-prince",
+      "catalogueId": "machiavelli-prince",
       "slug": "machiavelli-prince",
       "title": "The Prince",
       "author": "Niccolo Machiavelli",
@@ -457,10 +493,11 @@
       "sha256": "91a98ed4037b010344f871bde482d3947a476d14f470b4d7834b917355b4b46d",
       "sourceKey": "PG1232",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/1232/pg1232.txt",
-      "use_tags": "argument; rhetorical situation; power; style"
+      "use_tags": "argument; rhetorical situation; power; style",
+      "wave": 1
     },
     {
-      "apId": "plato-republic-book-vii",
+      "catalogueId": "plato-republic-book-vii",
       "slug": "plato-republic-book-vii",
       "title": "The Republic, Book VII (the Allegory of the Cave)",
       "author": "Plato",
@@ -471,10 +508,11 @@
       "sha256": "c677a6cd64faa51fbcddaa8510eed1d462b68d6e9bf09daecbd8a2368b559729",
       "sourceKey": "PG1497",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/1497/pg1497.txt",
-      "use_tags": "allegory; definition; rhetorical analysis; metaphor"
+      "use_tags": "allegory; definition; rhetorical analysis; metaphor",
+      "wave": 1
     },
     {
-      "apId": "zora-hurston-how-it-feels",
+      "catalogueId": "zora-hurston-how-it-feels",
       "slug": "zora-hurston-how-it-feels",
       "title": "How It Feels to Be Colored Me",
       "author": "Zora Neale Hurston",
@@ -485,10 +523,11 @@
       "sha256": "737d4051de5d60acba3094ecc158e890a858f0ce605a4bc04d981ffa61826318",
       "sourceKey": "PG73549",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/73549/pg73549.txt",
-      "use_tags": "style; voice; tone; identity; metaphor; personal essay"
+      "use_tags": "style; voice; tone; identity; metaphor; personal essay",
+      "wave": 1
     },
     {
-      "apId": "patrick-henry-give-me-liberty",
+      "catalogueId": "patrick-henry-give-me-liberty",
       "slug": "patrick-henry-give-me-liberty",
       "title": "Give Me Liberty or Give Me Death!",
       "author": "Patrick Henry",
@@ -499,10 +538,11 @@
       "sha256": "12b54005d9564670bccb385c8d8fa7bfe6654f0d6fe403e31f666ea5641ddc54",
       "sourceKey": "PG6",
       "sourceUrl": "https://www.gutenberg.org/cache/epub/6/pg6.txt",
-      "use_tags": "rhetorical analysis; rhetorical questions; appeals; audience; call to action"
+      "use_tags": "rhetorical analysis; rhetorical questions; appeals; audience; call to action",
+      "wave": 1
     },
     {
-      "apId": "susan-b-anthony-womens-right-to-vote",
+      "catalogueId": "susan-b-anthony-womens-right-to-vote",
       "slug": "susan-b-anthony-womens-right-to-vote",
       "title": "On Women's Right to Vote",
       "author": "Susan B. Anthony",
@@ -513,12 +553,329 @@
       "sha256": "7d9375fad86e7d7baced5ece55fb952c25646fdc2868a42a62c2e3adf255642b",
       "sourceKey": "ANTHONY-DIGITALHISTORY",
       "sourceUrl": "https://www.digitalhistory.uh.edu/disp_textbook.cfm?smtID=3&psid=3604",
-      "use_tags": "rhetorical analysis; claims & evidence; assertion; repetition; definition"
+      "use_tags": "rhetorical analysis; claims & evidence; assertion; repetition; definition",
+      "wave": 1
+    },
+    {
+      "catalogueId": "gettysburg-address",
+      "slug": "gettysburg-address",
+      "title": "Gettysburg Address",
+      "author": "Abraham Lincoln",
+      "year": 1863,
+      "form": "Speech",
+      "genre": "prose",
+      "words": 299,
+      "sha256": "d054a2d9965b6d5a1156bad067dfd731170980ab15293215d958273c75a6a612",
+      "sourceKey": "PG4",
+      "sourceUrl": "https://www.gutenberg.org/cache/epub/4/pg4.txt",
+      "use_tags": "rhetorical analysis; appeals; syntax; allusion; concision; occasion",
+      "wave": 2
+    },
+    {
+      "catalogueId": "common-sense",
+      "slug": "common-sense",
+      "title": "Common Sense",
+      "author": "Thomas Paine",
+      "year": 1776,
+      "form": "Pamphlet",
+      "genre": "prose",
+      "words": 21706,
+      "sha256": "24549c3835844336851298f7059d64018845fa2afbc48d731fd72b4d30638b28",
+      "sourceKey": "PG147",
+      "sourceUrl": "https://www.gutenberg.org/cache/epub/147/pg147.txt",
+      "use_tags": "argument; rhetorical situation; audience; political writing; style",
+      "wave": 2
+    },
+    {
+      "catalogueId": "democracy-in-america-vol-1",
+      "slug": "democracy-in-america-vol-1",
+      "title": "Democracy in America — Volume 1",
+      "author": "Alexis de Tocqueville",
+      "year": 1835,
+      "form": "Book (political science)",
+      "genre": "prose",
+      "words": 187675,
+      "sha256": "6ed5b5fd71bf404453f94526d14e8f61c38058a4220bc9fe33ba6ef07eb07669",
+      "sourceKey": "PG815",
+      "sourceUrl": "https://www.gutenberg.org/cache/epub/815/pg815.txt",
+      "use_tags": "argument; evidence; style; democracy; extended nonfiction",
+      "wave": 2
+    },
+    {
+      "catalogueId": "democracy-in-america-vol-2",
+      "slug": "democracy-in-america-vol-2",
+      "title": "Democracy in America — Volume 2",
+      "author": "Alexis de Tocqueville",
+      "year": 1840,
+      "form": "Book (political science)",
+      "genre": "prose",
+      "words": 141242,
+      "sha256": "55c5984365275d8efc8df9f90b6257e25d599b7ac00658f8fb31ce1a828ba9a8",
+      "sourceKey": "PG816",
+      "sourceUrl": "https://www.gutenberg.org/cache/epub/816/pg816.txt",
+      "use_tags": "argument; evidence; style; democracy; extended nonfiction",
+      "wave": 2
+    },
+    {
+      "catalogueId": "crevecoeur-letters-farmer",
+      "slug": "crevecoeur-letters-farmer",
+      "title": "Letters from an American Farmer",
+      "author": "J. Hector St. John de Crèvecoeur",
+      "year": 1782,
+      "form": "Book / Letters",
+      "genre": "prose",
+      "words": 73929,
+      "sha256": "dd37c045e7862d8f9de8f235022a3df845148beb5a6bf6fc07f3b94e45e75691",
+      "sourceKey": "PG4666",
+      "sourceUrl": "https://www.gutenberg.org/cache/epub/4666/pg4666.txt",
+      "use_tags": "American identity; definition; rhetorical situation; audience; style",
+      "wave": 2
+    },
+    {
+      "catalogueId": "poe-philosophy-composition",
+      "slug": "poe-philosophy-composition",
+      "title": "The Philosophy of Composition",
+      "author": "Edgar Allan Poe",
+      "year": 1846,
+      "form": "Essay",
+      "genre": "prose",
+      "words": 4500,
+      "sha256": "3bf152c0882732da083ce66ff7780486db163ad4a7647fec9bdab4003c7ee330",
+      "sourceKey": "PG55749",
+      "sourceUrl": "https://www.gutenberg.org/cache/epub/55749/pg55749.txt",
+      "use_tags": "argument; method; style; rhetoric of composition",
+      "wave": 2
+    },
+    {
+      "catalogueId": "whitman-o-me-o-life",
+      "slug": "whitman-o-me-o-life",
+      "title": "O Me! O Life!",
+      "author": "Walt Whitman",
+      "year": "1855-1892",
+      "form": "Poem",
+      "genre": "poetry",
+      "words": 123,
+      "sha256": "45dcfb9edf68d5b34094e97b258070df0effb0f48f7583a3335c9054415781e1",
+      "sourceKey": "PG1322",
+      "sourceUrl": "https://www.gutenberg.org/cache/epub/1322/pg1322.txt",
+      "use_tags": "style; tone; apostrophe; rhetorical question; poetry",
+      "wave": 2
+    },
+    {
+      "catalogueId": "twain-two-views-mississippi",
+      "slug": "twain-two-views-mississippi",
+      "title": "Two Views of the Mississippi (Life on the Mississippi, Chapter 9)",
+      "author": "Mark Twain",
+      "year": 1883,
+      "form": "Book chapter / Memoir",
+      "genre": "prose",
+      "words": 2438,
+      "sha256": "05a3cab041d4edb102a46562f0104a40b88f1666870a6435b45493c98011b998",
+      "sourceKey": "PG245",
+      "sourceUrl": "https://www.gutenberg.org/cache/epub/245/pg245.txt",
+      "use_tags": "description; point of view; tone; change; syntax; extended nonfiction",
+      "wave": 2
+    },
+    {
+      "catalogueId": "twain-corn-pone-opinions",
+      "slug": "twain-corn-pone-opinions",
+      "title": "Corn-Pone Opinions",
+      "author": "Mark Twain",
+      "year": 1923,
+      "form": "Essay",
+      "genre": "prose",
+      "words": 1908,
+      "sha256": "2ab22fa923217cd5e3893c52a8e3479962d03dc7a776485cfcd1c3a87ff9cb0d",
+      "sourceKey": "PG68604",
+      "sourceUrl": "https://www.gutenberg.org/cache/epub/68604/pg68604.txt",
+      "use_tags": "argument; satire; conformity; style; irony",
+      "wave": 2
+    },
+    {
+      "catalogueId": "pankhurst-freedom-or-death",
+      "slug": "pankhurst-freedom-or-death",
+      "title": "Militant Suffragist, 1913 (excerpt from 'Freedom or Death')",
+      "author": "Emmeline Pankhurst",
+      "year": 1913,
+      "form": "Speech excerpt",
+      "genre": "prose",
+      "words": 412,
+      "sha256": "e09daf18672fc640349d5e0cc8796d3b6fdad5cdae2fb3f0f40754ae911b06df",
+      "sourceKey": "PANKHURST-FORDHAM",
+      "sourceUrl": "https://sourcebooks.fordham.edu/mod/1913pankhurst.asp",
+      "use_tags": "rhetorical analysis; ethos; audience; analogy; direct address",
+      "wave": 2
+    },
+    {
+      "catalogueId": "du-bois-souls-black-folk",
+      "slug": "du-bois-souls-black-folk",
+      "title": "The Souls of Black Folk",
+      "author": "W. E. B. Du Bois",
+      "year": 1903,
+      "form": "Essay collection / Book",
+      "genre": "prose",
+      "words": 68628,
+      "sha256": "d53b5fc67045768e75aa12bb771c0a1843817de02d2880a4232cea3fd87f731f",
+      "sourceKey": "PG408",
+      "sourceUrl": "https://www.gutenberg.org/cache/epub/408/pg408.txt",
+      "use_tags": "rhetorical analysis; double consciousness; style; evidence; extended nonfiction",
+      "wave": 2
+    },
+    {
+      "catalogueId": "washington-up-from-slavery",
+      "slug": "washington-up-from-slavery",
+      "title": "Up from Slavery: An Autobiography",
+      "author": "Booker T. Washington",
+      "year": 1901,
+      "form": "Memoir",
+      "genre": "prose",
+      "words": 76742,
+      "sha256": "7c6ffb0ff934ca73e7facf0cbde412446cd9308f07d4ce3f770c0783ee4a1147",
+      "sourceKey": "PG2376",
+      "sourceUrl": "https://www.gutenberg.org/cache/epub/2376/pg2376.txt",
+      "use_tags": "narrative; ethos; education; race; autobiography; extended nonfiction",
+      "wave": 2
+    },
+    {
+      "catalogueId": "wells-southern-horrors",
+      "slug": "wells-southern-horrors",
+      "title": "Southern Horrors: Lynch Law in All Its Phases",
+      "author": "Ida B. Wells-Barnett",
+      "year": 1892,
+      "form": "Pamphlet / Investigative essay",
+      "genre": "prose",
+      "words": 9612,
+      "sha256": "429a8dd2d7c3316e876a2cd49fe65fe13045914ad47463c8d92e1fb28d6f11e5",
+      "sourceKey": "PG14975",
+      "sourceUrl": "https://www.gutenberg.org/cache/epub/14975/pg14975.txt",
+      "use_tags": "argument; evidence; appeals; race; journalism; extended nonfiction",
+      "wave": 2
+    },
+    {
+      "catalogueId": "cooper-voice-from-south",
+      "slug": "cooper-voice-from-south",
+      "title": "A Voice from the South",
+      "author": "Anna Julia Cooper",
+      "year": 1892,
+      "form": "Book / Essay collection",
+      "genre": "prose",
+      "words": 60242,
+      "sha256": "917f14b97a93f7bc0eecd2aa6a5680a928ff3051176ec09abed46d4768ab0ea9",
+      "sourceKey": "PG61741",
+      "sourceUrl": "https://www.gutenberg.org/cache/epub/61741/pg61741.txt",
+      "use_tags": "argument; race; gender; style; extended nonfiction",
+      "wave": 2
+    },
+    {
+      "catalogueId": "addams-twenty-years-hull-house",
+      "slug": "addams-twenty-years-hull-house",
+      "title": "Twenty Years at Hull-House, with Autobiographical Notes",
+      "author": "Jane Addams",
+      "year": 1910,
+      "form": "Memoir",
+      "genre": "prose",
+      "words": 105615,
+      "sha256": "2446ba4c416c8a9c408dc766c33f3e947cbac96cc83b5e3d39be3724f90853f4",
+      "sourceKey": "PG1325",
+      "sourceUrl": "https://www.gutenberg.org/cache/epub/1325/pg1325.txt",
+      "use_tags": "narrative; social reform; ethos; evidence; urban life; extended nonfiction",
+      "wave": 2
+    },
+    {
+      "catalogueId": "veblen-theory-leisure-class",
+      "slug": "veblen-theory-leisure-class",
+      "title": "The Theory of the Leisure Class",
+      "author": "Thorstein Veblen",
+      "year": 1899,
+      "form": "Book / Social criticism",
+      "genre": "prose",
+      "words": 105367,
+      "sha256": "d9e619c83716cad0bc67f186483277bbf9f2d257e410066ec128ff42c85c4f95",
+      "sourceKey": "PG833",
+      "sourceUrl": "https://www.gutenberg.org/cache/epub/833/pg833.txt",
+      "use_tags": "argument; definition; irony; economics; extended nonfiction",
+      "wave": 2
+    },
+    {
+      "catalogueId": "riis-how-other-half-lives",
+      "slug": "riis-how-other-half-lives",
+      "title": "How the Other Half Lives: Studies Among the Tenements of New York",
+      "author": "Jacob A. Riis",
+      "year": 1890,
+      "form": "Book / Photojournalism",
+      "genre": "prose",
+      "words": 81743,
+      "sha256": "1f5e6db018daf0d81f0f18fd1e8a1e8e462f1624f15fb15aae85aa5295f78d82",
+      "sourceKey": "PG45502",
+      "sourceUrl": "https://www.gutenberg.org/cache/epub/45502/pg45502.txt",
+      "use_tags": "description; evidence; journalism; social reform; visual-text pairing; extended nonfiction",
+      "wave": 2
+    },
+    {
+      "catalogueId": "tarbell-history-standard-oil",
+      "slug": "tarbell-history-standard-oil",
+      "title": "The History of the Standard Oil Company",
+      "author": "Ida M. Tarbell",
+      "year": 1904,
+      "form": "Book / Investigative journalism",
+      "genre": "prose",
+      "words": 299112,
+      "sha256": "f246556b31eadeeefcae29e1435cccdc8c17437e4f22349fcd0064d9a3e5a56b",
+      "sourceKey": "PG60692",
+      "sourceUrl": "https://www.gutenberg.org/cache/epub/60692/pg60692.txt",
+      "use_tags": "evidence; argument; journalism; muckraking; extended nonfiction",
+      "wave": 2,
+      "units": 2
+    },
+    {
+      "catalogueId": "steffens-shame-cities",
+      "slug": "steffens-shame-cities",
+      "title": "The Shame of the Cities",
+      "author": "Lincoln Steffens",
+      "year": 1904,
+      "form": "Book / Investigative journalism",
+      "genre": "prose",
+      "words": 63441,
+      "sha256": "01c1bb89ef883f37bb145f7c01c145c6e8ddfd05e0cd9d63c923161836ecd8fe",
+      "sourceKey": "PG54710",
+      "sourceUrl": "https://www.gutenberg.org/cache/epub/54710/pg54710.txt",
+      "use_tags": "argument; evidence; journalism; urban politics; muckraking",
+      "wave": 2
+    },
+    {
+      "catalogueId": "sinclair-the-jungle",
+      "slug": "sinclair-the-jungle",
+      "title": "The Jungle",
+      "author": "Upton Sinclair",
+      "year": 1906,
+      "form": "Novel (documentary purpose)",
+      "genre": "prose",
+      "words": 149189,
+      "sha256": "b04cd97474c15b4d3e4900d02f9b3ebf560e6b9d9b2949ac8219ec9db56e5351",
+      "sourceKey": "PG140",
+      "sourceUrl": "https://www.gutenberg.org/cache/epub/140/pg140.txt",
+      "use_tags": "argument; evidence; narrative; social criticism; muckraking",
+      "wave": 2
+    },
+    {
+      "catalogueId": "sumner-forgotten-man",
+      "slug": "sumner-forgotten-man",
+      "title": "The Forgotten Man, and Other Essays",
+      "author": "William Graham Sumner",
+      "year": 1883,
+      "form": "Essay collection",
+      "genre": "prose",
+      "words": 166319,
+      "sha256": "c19a1b5118d4beb72f621196905d3cde407c565102e0445a013585ecb5e93581",
+      "sourceKey": "PG65693",
+      "sourceUrl": "https://www.gutenberg.org/cache/epub/65693/pg65693.txt",
+      "use_tags": "argument; definition; political economy; style; extended nonfiction",
+      "wave": 2
     }
   ],
   "totals": {
-    "works": 34,
-    "units": 34,
-    "words": 880428
+    "works": 55,
+    "units": 56,
+    "words": 2500670
   }
 }

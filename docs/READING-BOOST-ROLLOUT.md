@@ -1,8 +1,8 @@
 # Reading Boost — games layer rollout
 
 **Status:** plan + remediation + first poetry wave + rights review · 2026-12-19  
-**Universe:** `CATALOGUE` — 745 works · 5,107 units · 10,129,994 words after remediation + Rhetoric catalogue onboarding  
-**Baseline:** [`docs/reading-boost/corpus-baseline.json`](reading-boost/corpus-baseline.json) · current snapshot `0737dd8d86ad99206ecf396efaf423d43bb51d53cdbb45a87c344e689f19547d`  
+**Universe:** `CATALOGUE` — 766 works · 5,129 units · 11,750,236 words after remediation + Rhetoric catalogue onboarding  
+**Baseline:** [`docs/reading-boost/corpus-baseline.json`](reading-boost/corpus-baseline.json) · current snapshot `c744c042043c61ec3a46e1d6b5e438947d4d0a78ec14ab8f9f91b4d70db15354`  
 **Remediation record:** [`docs/reading-boost/remediation-pass-1.json`](reading-boost/remediation-pass-1.json)  
 **Re-run:** `node scripts/audit-game-corpus.mjs`
 
@@ -22,7 +22,7 @@ The audit is deliberately broad. These are **candidates for review**, not 2,040 
 
 **Rights review, 2026-12-19:** [`rights-review.json`](reading-boost/rights-review.json) clears **573 of the 576** `rights: unknown` works for the US public domain: 79 through explicit poets.org public-domain statements, 449 through their Project Gutenberg edition pages, and 45 through a pre-1931 publication date/source label. South Africa's life-plus-50 term clears **The Collected Poems of Roy Campbell, Volume 1** (Campbell d. 1957), **Cold Stone Jug** and the Oom Schalk Lourens story text (Bosman d. 1951) in South Africa; these are not asserted as US clearances and the 2006 edition's editorial/illustration matter is outside the story-text clearance. **All 576 rights records are now reviewed; none remain `unknown`.** The current audit is **0 blockers**, **18 high** (oversized) and **119 review** (Gutenberg markers / duplicate titles).
 
-**Rhetoric catalogue onboarding, 2026-12-19:** [`rhetoric-catalogue-onboarding.md`](rhetoric-catalogue-onboarding.md) adds **34 works · 34 units · 880,428 words** from the machine-local public-domain rhetoric catalogue (strict US + China screen). Five rhetoric entries were already present and skipped. Every text hash was matched against the catalogue manifest. The corpus audit now covers **745 works**, with **0 blockers**, **26 high** (oversized units) and **136 review** findings (87 Gutenberg markers, 35 duplicate unit titles, 11 multiple-spaces, 3 space-before-punctuation); the new texts account for the increase from the pre-onboarding audit. No text was silently rewritten.
+**Rhetoric catalogue onboarding, 2026-12-19:** [`rhetoric-catalogue-onboarding.md`](rhetoric-catalogue-onboarding.md) adds **55 works · 56 units · 2,500,670 words** across two waves from the machine-local public-domain rhetoric catalogue (strict US + China screen). Six catalogue entries were already present and skipped. Every text hash was matched against the manifest. The corpus now has **766 works**, with **0 blockers**, **40 high** (oversized units) and **163 review** findings (90 Gutenberg markers, 35 duplicate unit titles, 23 multiple-spaces, 15 space-before-punctuation). Tarbell was split into Volume One and Volume Two to stay inside the page-weight budget; no words changed.
 
 | Signal | Count |
 |---|---:|

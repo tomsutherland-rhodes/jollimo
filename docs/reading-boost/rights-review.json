@@ -31,7 +31,7 @@
   ],
   "evidence": {
     "totalUnknown": 576,
-    "clearedForUs": 607,
+    "clearedForUs": 628,
     "poetsOrgPagesChecked": 90,
     "poetsOrgExplicitPublicDomain": 79,
     "poetsOrgNoStandardStatement": 11,
@@ -39,8 +39,8 @@
     "exceptions": [],
     "clearedForSouthAfrica": 3,
     "unresolved": 0,
-    "reviewedTotal": 610,
-    "rhetoricStrictScreen": 34
+    "reviewedTotal": 631,
+    "rhetoricStrictScreen": 55
   },
   "decisions": {
     "dolls-house": {
@@ -2519,6 +2519,111 @@
       "status": "Public domain in the US and China (strict screen)",
       "basis": "rhetoric-catalogue-strict-screen-2026-12-19",
       "source": "https://www.digitalhistory.uh.edu/disp_textbook.cfm?smtID=3&psid=3604"
+    },
+    "gettysburg-address": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "rhetoric-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/4/pg4.txt"
+    },
+    "common-sense": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "rhetoric-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/147/pg147.txt"
+    },
+    "democracy-in-america-vol-1": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "rhetoric-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/815/pg815.txt"
+    },
+    "democracy-in-america-vol-2": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "rhetoric-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/816/pg816.txt"
+    },
+    "crevecoeur-letters-farmer": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "rhetoric-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/4666/pg4666.txt"
+    },
+    "poe-philosophy-composition": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "rhetoric-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/55749/pg55749.txt"
+    },
+    "whitman-o-me-o-life": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "rhetoric-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/1322/pg1322.txt"
+    },
+    "twain-two-views-mississippi": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "rhetoric-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/245/pg245.txt"
+    },
+    "twain-corn-pone-opinions": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "rhetoric-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/68604/pg68604.txt"
+    },
+    "pankhurst-freedom-or-death": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "rhetoric-catalogue-strict-screen-2026-12-19",
+      "source": "https://sourcebooks.fordham.edu/mod/1913pankhurst.asp"
+    },
+    "du-bois-souls-black-folk": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "rhetoric-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/408/pg408.txt"
+    },
+    "washington-up-from-slavery": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "rhetoric-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/2376/pg2376.txt"
+    },
+    "wells-southern-horrors": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "rhetoric-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/14975/pg14975.txt"
+    },
+    "cooper-voice-from-south": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "rhetoric-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/61741/pg61741.txt"
+    },
+    "addams-twenty-years-hull-house": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "rhetoric-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/1325/pg1325.txt"
+    },
+    "veblen-theory-leisure-class": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "rhetoric-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/833/pg833.txt"
+    },
+    "riis-how-other-half-lives": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "rhetoric-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/45502/pg45502.txt"
+    },
+    "tarbell-history-standard-oil": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "rhetoric-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/60692/pg60692.txt"
+    },
+    "steffens-shame-cities": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "rhetoric-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/54710/pg54710.txt"
+    },
+    "sinclair-the-jungle": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "rhetoric-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/140/pg140.txt"
+    },
+    "sumner-forgotten-man": {
+      "status": "Public domain in the US and China (strict screen)",
+      "basis": "rhetoric-catalogue-strict-screen-2026-12-19",
+      "source": "https://www.gutenberg.org/cache/epub/65693/pg65693.txt"
     }
   },
   "exceptions": []
