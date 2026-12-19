@@ -29,3 +29,5 @@ The reader page is now the only surface for this text:
 - [Phone layout](unified-susan-boost-mobile.png)
 
 Local Playwright run: all four stages, first-stage reload resume, completed-run reload retention, zero page errors, zero horizontal overflow at 390px.
+
+Live QA after deploy: the redirected `/games/susan-b-anthony-womens-right-to-vote/` URL completed all four stages through the reader surface, and the full Reading Boost QA passed **38/38**. `/reader-boost-pilot.js` and `/reader-boost-pilot.css` are served from the root, and the old game URL returns **307** to `/book/susan-b-anthony-womens-right-to-vote/1/?boost=1`.
