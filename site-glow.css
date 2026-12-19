@@ -1,0 +1,297 @@
+/* Jollimo — the golden-hour reading room. A site-wide layer over the existing surfaces. */
+
+:root {
+  --glow-gold: #d6a95f;
+  --glow-gold-soft: #f4dfb6;
+  --glow-plum: #5b3a6e;
+  --glow-night: #0b090e;
+  --glow-ease: cubic-bezier(.2, .85, .25, 1);
+}
+
+html[data-glow-page] { scroll-behavior: smooth; }
+html[data-glow-page] ::selection { background: #e4bd78; color: #1d1309; }
+html[data-glow-page] :focus-visible { outline-color: rgba(91, 58, 110, .8); }
+
+html[data-glow-page] body {
+  background:
+    radial-gradient(1150px 700px at 108% -10%, rgba(91, 58, 110, .16), transparent 62%),
+    radial-gradient(900px 580px at -10% 14%, rgba(214, 169, 95, .16), transparent 64%),
+    radial-gradient(700px 620px at 56% 112%, rgba(91, 58, 110, .075), transparent 72%),
+    var(--paper) !important;
+  background-attachment: fixed;
+}
+
+.glow-scroll-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 10000;
+  height: 3px;
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, #d6a95f, #b48ae8 48%, #6f4a97 78%, #d6a95f);
+  box-shadow: 0 0 18px rgba(214, 169, 95, .55);
+  will-change: transform;
+}
+
+/* Shared top navigation */
+.site-global-nav {
+  position: sticky;
+  top: 0;
+  background: linear-gradient(180deg, #15101d 0%, #0b090e 100%) !important;
+  box-shadow: 0 1px 0 rgba(214, 169, 95, .28), 0 20px 46px -34px rgba(0, 0, 0, .8);
+}
+.site-global-nav::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 1px;
+  content: "";
+  background: linear-gradient(90deg, transparent, rgba(214, 169, 95, .85) 30%, rgba(180, 138, 232, .62) 70%, transparent);
+  opacity: .8;
+}
+.site-global-mark {
+  background: linear-gradient(145deg, #e3be78, #8f63ac 55%, #4c1d95) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18), 0 8px 22px -10px rgba(214, 169, 95, .7);
+  transition: transform .35s var(--glow-ease), box-shadow .35s var(--glow-ease);
+}
+.site-global-brand:hover .site-global-mark { transform: rotate(-9deg) scale(1.08); box-shadow: 0 0 28px rgba(214, 169, 95, .55); }
+.site-global-links a { position: relative; transition: color .22s ease; }
+.site-global-links a::after {
+  position: absolute;
+  right: 0;
+  bottom: 8px;
+  left: 0;
+  height: 1px;
+  content: "";
+  background: linear-gradient(90deg, #d6a95f, #c0a0f0);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .3s var(--glow-ease);
+}
+.site-global-links a:hover::after, .site-global-links a.is-on::after { transform: scaleX(1); }
+.site-global-account-name { transition: color .2s ease, text-shadow .2s ease; }
+.site-global-account-name:hover { color: #f1e7d5 !important; text-shadow: 0 0 18px rgba(214, 169, 95, .55); }
+
+/* Spotlight & scroll-reveal primitives, supplied by site-glow.js. */
+.book-card, .game-card, .home-card, .home-boost, .home-hero-cover, .shelf-stat, .search-results li, .note-card {
+  --glow-x: 50%;
+  --glow-y: 20%;
+}
+.glow-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity .72s var(--glow-ease) var(--glow-delay, 0ms), transform .72s var(--glow-ease) var(--glow-delay, 0ms), box-shadow .35s var(--glow-ease), border-color .35s ease, background .35s ease;
+}
+.glow-reveal.glow-in { opacity: 1; transform: none; }
+
+/* Welcome — the American shelf */
+html[data-glow-page="welcome"] .bar { position: relative; z-index: 2; }
+html[data-glow-page="welcome"] .intro { position: relative; }
+html[data-glow-page="welcome"] .intro::before {
+  position: absolute;
+  top: -38px;
+  right: 2%;
+  color: rgba(91, 58, 110, .065);
+  content: "“";
+  font: 600 420px/.7 var(--display, var(--serif));
+  pointer-events: none;
+}
+html[data-glow-page="welcome"] .intro h1 {
+  background: linear-gradient(105deg, #1e1710 8%, #422056 57%, #95621f 104%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-wrap: balance;
+}
+html[data-glow-page="welcome"] .intro .lede { font-size: 18px; }
+html[data-glow-page="welcome"] .viewport {
+  border-color: rgba(139, 99, 39, .2);
+  border-radius: 24px;
+  background: linear-gradient(145deg, rgba(255, 251, 244, .97), rgba(247, 236, 218, .92));
+  box-shadow: 0 48px 82px -55px rgba(48, 35, 23, .62), 0 15px 32px -26px rgba(48, 35, 23, .38), inset 0 1px 0 rgba(255, 255, 255, .6);
+}
+html[data-glow-page="welcome"] .carousel .cover {
+  transition: transform .55s var(--glow-ease), box-shadow .55s var(--glow-ease);
+}
+html[data-glow-page="welcome"] .carousel .cover-wrap:hover .cover {
+  transform: translateY(-8px) rotate(-1.2deg) scale(1.025);
+  box-shadow: 0 38px 58px -26px rgba(48, 35, 23, .58), inset -1px 0 0 rgba(255, 255, 255, .13);
+}
+html[data-glow-page="welcome"] .stats { border-color: rgba(139, 99, 39, .18); box-shadow: 0 24px 40px -38px rgba(48, 35, 23, .65); }
+html[data-glow-page="welcome"] .stat { transition: background .3s ease, transform .35s var(--glow-ease); }
+html[data-glow-page="welcome"] .stat:hover { z-index: 1; background: #fffaf0; transform: translateY(-3px); }
+html[data-glow-page="welcome"] .stat b { background: linear-gradient(130deg, #242019, #6b3a70); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* Shelf — cover cards with a swept-in sheen */
+html[data-glow-page="shelf"] .shelf-hero h1 { text-shadow: 0 22px 42px rgba(40, 25, 10, .08); }
+html[data-glow-page="shelf"] .shelf-hero h1 em { text-shadow: 0 0 42px rgba(214, 169, 95, .26); }
+html[data-glow-page="shelf"] .shelf-stat { border-color: rgba(139, 99, 39, .18); }
+html[data-glow-page="shelf"] .shelf-stat strong { font-size: 27px; color: #251a12; }
+html[data-glow-page="shelf"] .shelf-controls input {
+  border-color: rgba(139, 99, 39, .22);
+  border-radius: 14px;
+  background: rgba(255, 251, 242, .74);
+  box-shadow: inset 0 1px 2px rgba(35, 25, 15, .05), 0 10px 24px -22px rgba(35, 25, 15, .5);
+  transition: border-color .25s ease, box-shadow .25s ease, background .25s ease;
+}
+html[data-glow-page="shelf"] .shelf-controls input:focus { border-color: rgba(91, 58, 110, .48); background: #fffaf0; box-shadow: 0 0 0 4px rgba(214, 169, 95, .16), 0 12px 26px -20px rgba(35, 25, 15, .45); outline: none; }
+html[data-glow-page="shelf"] .book-card { position: relative; border-radius: 10px; }
+html[data-glow-page="shelf"] .book-card::after {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  border-radius: 10px;
+  content: "";
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(190px circle at var(--glow-x) var(--glow-y), rgba(255, 239, 202, .34), transparent 66%);
+  transition: opacity .28s ease;
+}
+html[data-glow-page="shelf"] .book-card:hover::after { opacity: 1; }
+html[data-glow-page="shelf"] .book-card:hover .cover {
+  transform: translateY(-7px) rotate(-.55deg) scale(1.018);
+  box-shadow: 0 32px 42px -24px rgba(31, 20, 8, .64), 0 0 0 1px rgba(214, 169, 95, .28);
+}
+html[data-glow-page="shelf"] .cover { transition: transform .4s var(--glow-ease), box-shadow .4s var(--glow-ease), border-color .3s ease; }
+html[data-glow-page="shelf"] .shelf-section .section-head h2 { letter-spacing: .14em; }
+
+/* Reader — a lit manuscript page inside a dark reading room */
+html[data-glow-page="reader"] .reader-page { padding-top: clamp(20px, 2.6vw, 34px); padding-bottom: 76px; }
+html[data-glow-page="reader"] .reader-main {
+  position: relative;
+  padding: clamp(22px, 3.2vw, 46px) clamp(20px, 3.6vw, 50px) clamp(32px, 4vw, 56px);
+  border: 1px solid rgba(139, 99, 39, .17);
+  border-radius: 28px;
+  background: linear-gradient(168deg, rgba(255, 252, 244, .91), rgba(249, 241, 225, .72));
+  box-shadow: 0 42px 80px -60px rgba(38, 24, 10, .68), 0 8px 24px -20px rgba(38, 24, 10, .25), inset 0 1px 0 rgba(255, 255, 255, .72);
+}
+html[data-glow-page="reader"] .reader-main::before {
+  position: absolute;
+  top: 2px;
+  right: 32px;
+  color: rgba(91, 58, 110, .055);
+  content: "“";
+  font: 600 270px/.8 var(--serif);
+  pointer-events: none;
+}
+html[data-glow-page="reader"] .reader-main h1 {
+  background: linear-gradient(103deg, #21170f 10%, #422054 65%, #8f5a20);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 22px 35px rgba(38, 24, 10, .07);
+}
+html[data-glow-page="reader"] .reader-kicker { color: var(--brass); font-size: 10px; letter-spacing: .15em; }
+html[data-glow-page="reader"] .reader-meta { color: var(--muted); letter-spacing: .04em; }
+html[data-glow-page="reader"] .find-bar {
+  border: 1px solid rgba(139, 99, 39, .22);
+  border-radius: 999px;
+  background: rgba(255, 251, 242, .8);
+  box-shadow: inset 0 1px 2px rgba(35, 25, 15, .04), 0 12px 24px -22px rgba(35, 25, 15, .45);
+  transition: border-color .25s ease, box-shadow .25s ease;
+}
+html[data-glow-page="reader"] .find-bar:focus-within { border-color: rgba(91, 58, 110, .46); box-shadow: 0 0 0 4px rgba(214, 169, 95, .14); }
+html[data-glow-page="reader"] .reading-body { letter-spacing: -.006em; }
+html[data-glow-page="reader"] .reading-body .word { transition: background .14s ease, color .14s ease, box-shadow .14s ease; }
+html[data-glow-page="reader"] .reading-body .word.anchorable:hover {
+  background: linear-gradient(180deg, transparent 14%, rgba(214, 169, 95, .28) 14%) !important;
+  color: #241a12;
+  box-shadow: 0 1px 0 rgba(142, 96, 26, .4);
+}
+html[data-glow-page="reader"] .margin-notes {
+  border: 1px solid rgba(139, 99, 39, .16);
+  border-radius: 22px;
+  padding: 17px 16px;
+  background: linear-gradient(175deg, rgba(255, 251, 242, .82), rgba(248, 239, 222, .56));
+  box-shadow: 0 30px 55px -50px rgba(38, 24, 10, .65);
+}
+html[data-glow-page="reader"] .margin-notes > h2 { color: var(--ink); }
+html[data-glow-page="reader"] .reader-top-nav a { text-decoration: none; transition: color .2s ease; }
+html[data-glow-page="reader"] .reader-top-nav a:hover { color: var(--brass); }
+
+/* Search */
+html[data-glow-page="search"] .search-head h1, html[data-glow-page="search"] .search-head .eyebrow { position: relative; z-index: 1; }
+html[data-glow-page="search"] .search-head h1 {
+  background: linear-gradient(103deg, #23180f 20%, #4b245e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 400;
+}
+html[data-glow-page="search"] .search-form { border-radius: 18px; box-shadow: 0 24px 46px -38px rgba(38, 24, 10, .65); }
+
+/* Reading Boost hub */
+html[data-glow-page="games"] .hero h1 {
+  background: linear-gradient(103deg, #23180f 14%, #4b245e 62%, #926122 104%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+html[data-glow-page="games"] .game-card { position: relative; overflow: hidden; border-color: rgba(139, 99, 39, .18); box-shadow: 0 20px 40px -35px rgba(38, 24, 10, .6); }
+html[data-glow-page="games"] .game-card::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(220px circle at var(--glow-x) var(--glow-y), rgba(214, 169, 95, .22), transparent 68%);
+  transition: opacity .3s ease;
+}
+html[data-glow-page="games"] .game-card:hover::after { opacity: 1; }
+html[data-glow-page="games"] .game-card:hover { border-color: rgba(214, 169, 95, .78); box-shadow: 0 24px 42px -25px rgba(35, 25, 15, .38); }
+
+/* Signed-in reading room */
+html[data-glow-page="home"] #home-desk .home-bar {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  background: linear-gradient(180deg, #15101d, #0b090e) !important;
+}
+html[data-glow-page="home"] #home-desk .home-hero {
+  background:
+    radial-gradient(620px 300px at 82% 10%, rgba(139, 92, 246, .25), transparent 62%),
+    radial-gradient(480px 300px at 12% 88%, rgba(214, 169, 95, .18), transparent 66%),
+    linear-gradient(120deg, #0b090e 20%, #171023 60%, #0b090e) !important;
+}
+html[data-glow-page="home"] #home-desk .home-hero h1 {
+  background: linear-gradient(100deg, #f1e7d5 35%, #e8c987 72%, #c8a8ea);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  text-shadow: 0 0 48px rgba(214, 169, 95, .13);
+}
+html[data-glow-page="home"] #home-desk .home-hero-cover { transition: transform .5s var(--glow-ease), box-shadow .5s var(--glow-ease); }
+html[data-glow-page="home"] #home-desk .home-hero-cover:hover { transform: translateY(-7px) rotate(1deg) scale(1.018); box-shadow: 0 32px 50px -24px rgba(0, 0, 0, .75), 0 0 0 1px rgba(214, 169, 95, .3); }
+html[data-glow-page="home"] #home-desk .home-card { border-color: rgba(139, 99, 39, .14); box-shadow: 0 20px 42px -36px rgba(38, 24, 10, .58); transition: transform .35s var(--glow-ease), box-shadow .35s var(--glow-ease); }
+html[data-glow-page="home"] #home-desk .home-card:hover { transform: translateY(-3px); box-shadow: 0 28px 45px -32px rgba(38, 24, 10, .48); }
+html[data-glow-page="home"] #home-desk .home-boost { position: relative; overflow: hidden; }
+html[data-glow-page="home"] #home-desk .home-boost::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(220px circle at var(--glow-x) var(--glow-y), rgba(214, 169, 95, .2), transparent 70%);
+  transition: opacity .3s ease;
+}
+html[data-glow-page="home"] #home-desk .home-boost:hover::after { opacity: 1; }
+html[data-glow-page="home"] #home-desk .home-boost:hover { border-color: rgba(214, 169, 95, .55); box-shadow: 0 22px 42px -28px rgba(38, 24, 10, .55); }
+
+/* Atlas header and invitation */
+html[data-glow-page="atlas"] .atlas-bar { background: linear-gradient(180deg, #15101d, #0b090e) !important; }
+html[data-glow-page="atlas"] .atlas-kicker { background: linear-gradient(100deg, #f1e7d5, #e8c987, #c8a8ea); -webkit-background-clip: text; background-clip: text; color: transparent !important; text-shadow: none; }
+html[data-glow-page="atlas"] .atlas-guest-cta { box-shadow: 0 0 35px -12px rgba(214, 169, 95, .65); }
+
+@media (max-width: 720px) {
+  html[data-glow-page="welcome"] .intro::before { display: none; }
+  html[data-glow-page="reader"] .reader-main { padding: 22px 18px 30px; border-radius: 20px; }
+  html[data-glow-page="reader"] .margin-notes { padding: 14px 13px; }
+  html[data-glow-page="shelf"] .book-card:hover .cover { transform: translateY(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .site-global-mark, .site-global-links a::after, .book-card::after, .game-card::after, .carousel .cover, .home-hero-cover, .home-card { animation: none !important; transition: none !important; }
+}
