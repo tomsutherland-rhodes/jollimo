@@ -19,7 +19,7 @@ The reader stays a reader. Reading Boost is a small paper object floating over i
 ## The 100× glow-up
 
 - The dark app panel is now a **gilt bookplate**: cream `--paper-card`, an engraved brass gradient frame with double hairline, warm outer halo, plumed serif prompt, an **illuminated brass drop cap**, brass diamond ornament and fine-ruled progress.
-- **Correct selection:** the whole sentence washes gold, throws 20 pale-gold diamond sparks on desktop (10 on phone), the card pulses a gold ring, feedback self-ink has a brass rule and pops in, the progress bar and pips advance, and **Next line →** springs into view.
+- **Correct selection:** the whole sentence washes gold, throws 20 gold sparks on desktop (13 bright diamond-cut + 7 soft dust; 10 total on phone), the card pulses a gold ring, feedback self-ink has a brass rule and pops in, the progress bar and pips advance, and **Next line →** springs into view.
 - The final answer fires two larger bursts and reveals the reflection inside the same floating bookplate. Found sentences remain underlined and gold in the essay.
 - Everything honours `prefers-reduced-motion`: the gold state remains, sparks and animations stop.
 
