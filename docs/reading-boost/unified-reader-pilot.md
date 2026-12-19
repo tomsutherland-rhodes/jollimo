@@ -5,7 +5,7 @@
 The reader page is now the only surface for this text:
 
 - `/book/susan-b-anthony-womens-right-to-vote/1/` — quiet reading with the existing annotations.
-- **Boost this text →** turns the reader page into the prompt-book flow.
+- **Boost this text →** adds the prompt flow to the reader page.
 - `/games/susan-b-anthony-womens-right-to-vote/` redirects to the reader's Boost mode.
 
 ## What stayed the same
@@ -17,19 +17,18 @@ The reader page is now the only surface for this text:
 
 ## What is new
 
-- Boost is now a full-width guided flow: a sticky stage card holds the prompt, progress, feedback and **Next line** button while the options scroll naturally down the page. There is no inner scroll pane.
-- The options are wide, numbered sentence cards; solved lines leave the list, and the stage card reports feedback without moving the Next button off-screen. Closing Boost restores shared notes and highlights the lines already found in the reader text.
+- The real reader text stays exactly where it is. Each of its 19 sentences is an inline answer button: hover lightly marks it, a wrong choice gets a red wash and hint, and a correct choice turns gold. There is no second list of sentence cards and no inner scroll pane.
+- A compact sticky stage card above the text holds the prompt, progress, feedback and **Next line** button. Closing Boost restores shared notes and leaves found sentences highlighted in the text.
 - The reader page uses the compiled prompt data already shipped with the game, loaded only for this pilot. Moving stage generation onto one shared build source is the next step before rolling this out to all 38.
 
 ## Evidence
 
 - [Read mode](unified-susan-read.png)
-- [Boost mode](unified-susan-boost-v2.png)
-- [Sticky prompt while scrolled](unified-susan-boost-v2-scroll.png)
-- [Answered — feedback and Next in view](unified-susan-boost-v2-answered.png)
-- [Completed run](unified-susan-complete-v2.png)
-- [Phone layout](unified-susan-boost-mobile-v2.png)
-- [Phone — answered](unified-susan-boost-mobile-v2-answered.png)
+- [Boost mode — the answer is in the text](unified-susan-boost-v3.png)
+- [Answered — the sentence turns gold, feedback and Next in view](unified-susan-boost-v3-answered.png)
+- [Completed run — reflection above the highlighted text](unified-susan-complete-v3.png)
+- [Phone layout](unified-susan-boost-mobile-v3.png)
+- [Phone — answered](unified-susan-boost-mobile-v3-answered.png)
 
 Local Playwright run: all four stages, first-stage reload resume, completed-run reload retention, zero page errors, zero horizontal overflow at 390px.
 

@@ -6,7 +6,8 @@
   var topNav = document.querySelector(".reader-top-nav");
   var marginNotes = document.getElementById("margin-notes");
   var launch = document.querySelector("[data-reader-boost-launch]");
-  if (!content || !layout || !topNav || !marginNotes || !launch) return;
+  var readingBody = document.querySelector(".reading-body");
+  if (!content || !layout || !topNav || !marginNotes || !launch || !readingBody) return;
 
   window.__GA_READY__ = false;
 
@@ -132,7 +133,6 @@
     '    <button id="next-button" class="rbp-next" type="button" hidden></button>',
     '  </div>',
     '</div>',
-    '<div class="rbp-playing"><div id="rbp-lines" class="rbp-lines" role="group" aria-labelledby="stage-prompt"></div></div>',
     '<div id="reflection" class="rbp-reflection" hidden>',
     '  <p class="rbp-eyebrow">Reading Boost · complete</p>',
     '  <h2>You found all ' + totals + ' lines.</h2>',
@@ -140,18 +140,15 @@
     '  <p id="rbp-completion-status" class="rbp-completion" role="status" aria-live="polite"></p>',
     '  <button id="restart-button" class="rbp-replay" type="button">Read again</button>',
     '</div>',
-    '<p class="rbp-foot"><span>One text. Stay with it.</span><a href="/games/leaderboard">Boost Board ↗</a></p>',
   ].join("\n");
   var article = document.querySelector(".reader-main");
-  var findBar = article && article.querySelector(".find-bar");
-  if (findBar) article.insertBefore(panel, findBar);
+  if (article) article.insertBefore(panel, readingBody);
   else layout.append(panel);
 
   var els = {
     stagebar: panel.querySelector(".rbp-stagebar"),
     answerbar: panel.querySelector(".rbp-answerbar"),
     pips: panel.querySelector("#rbp-pips"),
-    playing: panel.querySelector(".rbp-playing"),
     reflection: panel.querySelector("#reflection"),
     progressLabel: panel.querySelector("#rbp-progress-label"),
     progressFill: panel.querySelector("#page-ribbon-fill"),
@@ -159,7 +156,6 @@
     prompt: panel.querySelector("#stage-prompt"),
     help: panel.querySelector("#stage-help"),
     feedback: panel.querySelector("#feedback"),
-    lines: panel.querySelector("#rbp-lines"),
     next: panel.querySelector("#next-button"),
     reflectionText: panel.querySelector("#reflection-text"),
     completion: panel.querySelector("#rbp-completion-status"),
@@ -167,17 +163,72 @@
     exit: panel.querySelector("[data-rbp-exit]"),
   };
 
-  function markFoundWords() {
-    document.querySelectorAll(".reading-body .rbp-found-word").forEach(function (word) {
-      word.classList.remove("rbp-found-word");
+  var sentenceEls = new Map();
+  var sentenceRanges = {};
+  (function mapSentenceRanges() {
+    var cursor = 0;
+    scenes.forEach(function (scene) {
+      (scene.lines || []).forEach(function (line) {
+        var count = String(line.text || "").trim().split(/\s+/).filter(Boolean).length;
+        sentenceRanges[line.id] = { from: cursor, to: cursor + count };
+        cursor += count;
+      });
     });
-    state.found.forEach(function (entry) {
-      var stage = allStages.find(function (item) { return item.targetLineIds && item.targetLineIds.indexOf(entry.lineId) !== -1; });
-      var note = stage && stage.note;
-      if (!note) return;
-      for (var i = Number(note.fromWord); i < Number(note.toWord); i += 1) {
-        var word = document.querySelector('.reading-body [data-i="' + i + '"]');
-        if (word) word.classList.add("rbp-found-word");
+  })();
+
+  function wrapSentences() {
+    scenes.forEach(function (scene) {
+      (scene.lines || []).forEach(function (line) {
+        var rangeInfo = sentenceRanges[line.id];
+        if (!rangeInfo) return;
+        var first = readingBody.querySelector('.word[data-i="' + rangeInfo.from + '"]');
+        var last = readingBody.querySelector('.word[data-i="' + (rangeInfo.to - 1) + '"]');
+        if (!first || !last) return;
+        var wrapper = document.createElement("span");
+        wrapper.className = "rbp-sentence";
+        wrapper.dataset.lineId = line.id;
+        wrapper.dataset.gaAction = "mark-" + line.id;
+        try {
+          var range = document.createRange();
+          range.setStartBefore(first);
+          range.setEndAfter(last);
+          range.surroundContents(wrapper);
+          sentenceEls.set(line.id, wrapper);
+          wrapper.addEventListener("click", function (event) {
+            if (!boostOn) return;
+            event.preventDefault();
+            event.stopPropagation();
+            if (state.status !== "playing" || state.awaitingNext || isFound(line.id)) return;
+            step("mark-" + line.id);
+          });
+          wrapper.addEventListener("keydown", function (event) {
+            if (!boostOn || (event.key !== "Enter" && event.key !== " ")) return;
+            event.preventDefault();
+            event.stopPropagation();
+            if (state.status !== "playing" || state.awaitingNext || isFound(line.id)) return;
+            step("mark-" + line.id);
+          });
+        } catch (error) { /* A windowed or non-standard page simply stays a normal reader. */ }
+      });
+    });
+  }
+
+  function syncSentenceState(feedback) {
+    var currentFeedback = feedback || state.feedback || { kind: "neutral", lineId: null };
+    sentenceEls.forEach(function (element, lineId) {
+      var found = isFound(lineId);
+      var missed = currentFeedback.kind === "hint" && currentFeedback.lineId === lineId;
+      element.classList.toggle("is-found", found);
+      element.classList.toggle("is-missed", missed);
+      if (boostOn) {
+        var locked = found || state.awaitingNext || state.status !== "playing";
+        element.setAttribute("role", "button");
+        element.setAttribute("aria-disabled", String(locked));
+        element.tabIndex = locked ? -1 : 0;
+      } else {
+        element.removeAttribute("role");
+        element.removeAttribute("aria-disabled");
+        element.removeAttribute("tabindex");
       }
     });
   }
@@ -204,7 +255,6 @@
   function render() {
     var won = state.status === "won";
     els.stagebar.hidden = won;
-    els.playing.hidden = won;
     els.reflection.hidden = !won;
     els.progressLabel.textContent = state.found.length + " of " + totals + " lines found";
     els.progressFill.style.width = Math.round((state.found.length / totals) * 100) + "%";
@@ -218,7 +268,7 @@
       els.completion.textContent = completionMessage;
       els.completion.hidden = !completionMessage;
       els.restart.hidden = false;
-      markFoundWords();
+      syncSentenceState();
       return;
     }
 
@@ -227,7 +277,7 @@
     var scene = scenes[stage.sceneIndex];
     els.stageCount.textContent = "Stage " + (state.stageIndex + 1) + " of " + totals;
     els.prompt.textContent = stage.prompt || "";
-    els.help.textContent = state.awaitingNext ? "Line found. Read the note, then continue." : "Choose the line that answers the prompt.";
+    els.help.textContent = state.awaitingNext ? "Line found. Read the note, then continue." : "Select the sentence in the text that answers the prompt.";
 
     var feedback = state.feedback || { kind: "neutral", text: "", lineId: null };
     if (feedback.text) {
@@ -241,32 +291,9 @@
     }
     els.answerbar.hidden = !feedback.text && !state.awaitingNext;
 
-    els.lines.innerHTML = "";
-    (scene.lines || []).forEach(function (line, index) {
-      if (isFound(line.id)) return;
-      var button = document.createElement("button");
-      button.type = "button";
-      button.className = "rbp-line";
-      button.dataset.gaAction = "mark-" + line.id;
-      button.dataset.lineId = line.id;
-      if (feedback.kind === "hint" && feedback.lineId === line.id) button.classList.add("is-missed");
-      button.disabled = state.awaitingNext || state.status !== "playing";
-
-      var number = document.createElement("span");
-      number.className = "rbp-line-no";
-      number.setAttribute("aria-hidden", "true");
-      number.textContent = String(line.number || index + 1);
-      var text = document.createElement("span");
-      text.className = "rbp-line-text";
-      text.textContent = line.text;
-      button.append(number, text);
-      button.addEventListener("click", function () { step("mark-" + line.id); });
-      els.lines.append(button);
-    });
-
     els.next.hidden = !state.awaitingNext;
     els.next.textContent = state.awaitingNext ? renderNextLabel() : "";
-    markFoundWords();
+    syncSentenceState(feedback);
   }
 
   function step(action) {
@@ -410,7 +437,7 @@
     if (boostOn) {
       render();
       if (window.innerWidth <= 860) window.setTimeout(function () { panel.scrollIntoView({ block: "start", behavior: "smooth" }); }, 40);
-    }
+    } else syncSentenceState();
   }
 
   launch.addEventListener("click", function (event) {
@@ -442,6 +469,7 @@
     snapshot: function () { return clone(state); },
   };
 
+  wrapSentences();
   restoreProgress();
   if (state.status === "won") {
     if (submitted) completionStatus("Saved to your weekly reading.");

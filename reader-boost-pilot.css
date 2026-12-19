@@ -1,4 +1,4 @@
-/* One-surface pilot: Boost is a full-width guided reading flow, not a narrow scroll pane. */
+/* One-surface pilot: the text stays the text. Its sentences are the answer surface. */
 .reader-boost-launch {
   display: inline-flex;
   align-items: center;
@@ -17,25 +17,25 @@
 .reader-boost-launch[aria-expanded="true"] { border-color: #e6c986; color: #ffecbf !important; }
 
 body.reader-boost-on .reader-layout { display: block; }
-body.reader-boost-on .reader-main { max-width: 920px; margin: 0 auto; }
-body.reader-boost-on .reader-main > :not(.reader-kicker):not(h1):not(.reader-meta):not(.reader-boost-panel) { display: none !important; }
+body.reader-boost-on .reader-main { max-width: 840px; margin: 0 auto; }
+body.reader-boost-on .find-bar,
 body.reader-boost-on .margin-notes,
 body.reader-boost-on .field-fab,
 body.reader-boost-on .field-sheet,
 body.reader-boost-on .field-sheet-scrim,
 body.reader-boost-on .reading-score { display: none !important; }
 
-.reader-boost-panel { margin-top: 4px; color: var(--ink); font-family: var(--sans); }
+.reader-boost-panel { margin: 2px 0 22px; color: var(--ink); font-family: var(--sans); }
 .reader-boost-panel[hidden],
 .reader-boost-panel [hidden] { display: none !important; }
 
-/* The stage card stays in view while the options flow naturally down the page. */
+/* A compact stage card stays in view while the reader scrolls the actual text. */
 .rbp-stagebar {
   position: sticky;
   top: 10px;
   z-index: 30;
-  margin: 0 0 14px;
-  padding: 17px 24px 20px;
+  margin: 0 0 22px;
+  padding: 15px 24px 18px;
   border: 1px solid #5b3b73;
   border-radius: 24px;
   background:
@@ -69,7 +69,7 @@ body.reader-boost-on .reading-score { display: none !important; }
 }
 .rbp-exit:hover { background: rgba(255, 255, 255, .13); }
 
-.rbp-progress-row { display: flex; align-items: center; gap: 10px; margin: 11px 0 15px; color: #c7b6d4; font-size: 8px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; }
+.rbp-progress-row { display: flex; align-items: center; gap: 10px; margin: 9px 0 12px; color: #c7b6d4; font-size: 8px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; }
 .rbp-progress-track { flex: 1; height: 2px; overflow: hidden; background: rgba(244, 236, 223, .14); }
 #page-ribbon-fill { display: block; width: 0; height: 100%; background: #e3c98b; transition: width .25s ease; }
 .rbp-pips { display: inline-flex; align-items: center; gap: 5px; }
@@ -77,10 +77,10 @@ body.reader-boost-on .reading-score { display: none !important; }
 .rbp-pip.is-on { border-color: #e3c98b; background: #e3c98b; }
 .rbp-pip.is-now { width: 15px; border-radius: 99px; border-color: #e3c98b; }
 
-.rbp-stagecount { margin: 0 0 7px; color: #e3c98b; font: 650 8px/1.4 var(--sans); letter-spacing: .15em; text-transform: uppercase; }
-.rbp-prompt { margin: 0; max-width: 790px; color: #fff7e9; font: 400 clamp(28px, 3.2vw, 38px)/1.08 var(--serif); letter-spacing: -.03em; }
-.rbp-help { margin: 10px 0 0; color: #bfaecb; font-size: 10px; line-height: 1.45; }
-.rbp-answerbar:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; }
+.rbp-stagecount { margin: 0 0 5px; color: #e3c98b; font: 650 8px/1.4 var(--sans); letter-spacing: .15em; text-transform: uppercase; }
+.rbp-prompt { margin: 0; max-width: 790px; color: #fff7e9; font: 400 clamp(26px, 2.8vw, 34px)/1.09 var(--serif); letter-spacing: -.03em; }
+.rbp-help { margin: 8px 0 0; color: #bfaecb; font-size: 10px; line-height: 1.45; }
+.rbp-answerbar:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
 .rbp-feedback { flex: 1 1 280px; margin: 0; padding: 11px 13px; border-radius: 9px; font-size: 11px; line-height: 1.5; }
 .rbp-feedback[data-kind="success"] { border: 1px solid rgba(227, 201, 139, .36); background: rgba(227, 201, 139, .10); color: #ffecbf; }
 .rbp-feedback[data-kind="hint"] { border: 1px solid rgba(244, 162, 162, .30); background: rgba(244, 162, 162, .10); color: #ffd9d2; }
@@ -101,55 +101,33 @@ body.reader-boost-on .reading-score { display: none !important; }
 .rbp-next:hover { background: #f3dca3; }
 .rbp-next:focus-visible, .rbp-exit:focus-visible, .rbp-replay:focus-visible, .reader-boost-launch:focus-visible { outline: 2px solid #fff4c9; outline-offset: 3px; }
 
-/* The options ARE the reading text in this mode: wide numbered sentences on paper, no nested scroll. */
-.rbp-playing { margin-top: 0; }
-.rbp-lines { display: grid; gap: 9px; }
-.rbp-line {
-  display: grid;
-  grid-template-columns: 31px minmax(0, 1fr);
-  gap: 10px;
-  align-items: start;
-  width: 100%;
-  padding: 15px 20px 15px 15px;
-  border: 1px solid rgba(74, 54, 42, .16);
-  border-radius: 14px;
-  background: rgba(255, 252, 246, .75);
-  box-shadow: 0 3px 10px rgba(70, 44, 35, .035);
-  color: #2c211c;
-  text-align: left;
-  font: 400 19px/1.58 var(--serif);
-  cursor: pointer;
-  transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, background .16s ease;
+/* Sentence-level buttons are inline spans, so the real reading layout never becomes a list of quiz cards. */
+.reading-body .rbp-sentence {
+  border-radius: .22em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-color .14s ease, box-shadow .14s ease;
 }
-.rbp-line:hover:not(:disabled) { transform: translateX(3px); border-color: #b992d3; background: #fffdf9; box-shadow: 0 9px 22px rgba(53, 28, 73, .10); }
-.rbp-line:focus-visible { outline: 2px solid #7d5c9e; outline-offset: 2px; }
-.rbp-line-no {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 25px;
-  height: 25px;
-  margin-top: 3px;
-  border-radius: 50%;
-  background: #f0e6da;
-  color: #76558a;
-  font: 700 9px/1 var(--sans);
-  letter-spacing: .02em;
+body.reader-boost-on .reading-body .rbp-sentence[role="button"] { cursor: pointer; }
+body.reader-boost-on .reading-body .rbp-sentence[role="button"]:hover:not([aria-disabled="true"]) {
+  background: rgba(125, 85, 155, .13);
+  box-shadow: 0 0 0 1px rgba(125, 85, 155, .18);
 }
-.rbp-line:hover:not(:disabled) .rbp-line-no { background: #e9d8ba; color: #44285a; }
-.rbp-line:disabled { cursor: default; opacity: .52; }
-.rbp-line.is-missed { border-color: #d5928c; background: #fff4f1; opacity: 1; }
-.rbp-line.is-missed .rbp-line-no { background: #f3d9d5; color: #924c45; }
-.rbp-line-text { display: block; }
-
-.rbp-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 19px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 8px; letter-spacing: .05em; }
-.rbp-foot a { color: #604176; text-decoration: none; white-space: nowrap; }
-.rbp-foot a:hover { text-decoration: underline; }
+body.reader-boost-on .reading-body .rbp-sentence[role="button"][aria-disabled="true"] { cursor: default; }
+body.reader-boost-on .reading-body .rbp-sentence[role="button"]:focus-visible { outline: 2px solid #7d5c9e; outline-offset: 2px; }
+.reading-body .rbp-sentence.is-missed {
+  background: rgba(202, 93, 79, .15);
+  box-shadow: 0 0 0 1px rgba(180, 101, 88, .30);
+}
+.reading-body .rbp-sentence.is-found {
+  background: linear-gradient(to top, rgba(212, 174, 88, .45) 60%, transparent 60%);
+  box-shadow: 0 0 0 1px rgba(185, 143, 71, .18);
+}
 
 .rbp-reflection {
   position: relative;
   overflow: hidden;
-  margin: 2px 0 14px;
+  margin: 2px 0 22px;
   padding: 35px 40px 32px;
   border: 1px solid #5b3b73;
   border-radius: 24px;
@@ -166,29 +144,24 @@ body.reader-boost-on .reading-score { display: none !important; }
 .rbp-completion { max-width: 560px; margin: 19px 0 0 !important; padding: 10px 12px; border: 1px solid rgba(227, 201, 139, .28); border-radius: 8px; background: rgba(227, 201, 139, .08); color: #ffecbf !important; font: 500 10px/1.5 var(--sans) !important; }
 .rbp-replay { position: relative; z-index: 1; margin-top: 17px; padding: 8px 0 5px; border: 0; border-bottom: 1px solid rgba(227, 201, 139, .6); background: transparent; color: #e3c98b; font: 650 10px/1.4 var(--sans); letter-spacing: .08em; cursor: pointer; }
 
-.reading-body .rbp-found-word { border-radius: 2px; background: linear-gradient(to top, rgba(212, 174, 88, .37) 74%, transparent 74%); }
-
 @media (max-width: 860px) {
   .rbp-stagebar { top: 6px; }
 }
 @media (max-width: 680px) {
-  .rbp-stagebar { top: 0; margin-bottom: 10px; padding: 14px 16px 16px; border-radius: 18px; }
-  .rbp-progress-row { margin: 9px 0 12px; }
-  .rbp-stagecount { margin-bottom: 5px; }
-  .rbp-prompt { font-size: clamp(24px, 7.2vw, 31px); line-height: 1.09; }
-  .rbp-help { margin-top: 8px; font-size: 9.5px; }
-  .rbp-answerbar:not([hidden]) { flex-direction: column; align-items: stretch; gap: 9px; margin-top: 11px; }
+  .reader-boost-panel { margin-bottom: 16px; }
+  .rbp-stagebar { top: 0; margin-bottom: 16px; padding: 14px 16px 16px; border-radius: 18px; }
+  .rbp-progress-row { margin: 8px 0 10px; }
+  .rbp-stagecount { margin-bottom: 4px; }
+  .rbp-prompt { font-size: clamp(23px, 6.8vw, 29px); line-height: 1.09; }
+  .rbp-help { margin-top: 7px; font-size: 9.5px; }
+  .rbp-answerbar:not([hidden]) { flex-direction: column; align-items: stretch; gap: 9px; margin-top: 10px; }
   .rbp-feedback { flex: 0 0 auto; padding: 9px 10px; font-size: 10px; }
   .rbp-next { align-self: flex-start; padding: 11px 18px; }
-  .rbp-lines { gap: 7px; }
-  .rbp-line { grid-template-columns: 25px minmax(0, 1fr); gap: 7px; padding: 12px 12px 12px 10px; border-radius: 11px; font-size: 17.5px; line-height: 1.5; }
-  .rbp-line-no { width: 22px; height: 22px; margin-top: 2px; font-size: 8px; }
   .rbp-reflection { padding: 26px 22px 25px; border-radius: 18px; }
   .rbp-reflection::after { right: 18px; bottom: 18px; font-size: 27px; }
   .rbp-reflection p:not(.rbp-eyebrow):not(.rbp-completion) { font-size: 17px; }
-  .rbp-foot { margin-top: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   #page-ribbon-fill { transition: none; }
-  .rbp-line, .rbp-next, .rbp-exit, .rbp-replay, .reader-boost-launch { transition: none; }
+  .rbp-sentence, .rbp-next, .rbp-exit, .rbp-replay, .reader-boost-launch { transition: none; }
 }
