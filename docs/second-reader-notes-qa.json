@@ -1,6 +1,6 @@
 {
   "base": "https://jollimo.com",
-  "at": "2026-12-19T07:45:11.310Z",
+  "at": "2026-12-19T08:25:38.768Z",
   "passed": true,
   "pages": 301,
   "raw": {
@@ -15,7 +15,7 @@
     "commentNodes": 301
   },
   "nonTarget": {
-    "scanned": 5852,
+    "scanned": 5895,
     "hits": 0
   },
   "failures": [],
