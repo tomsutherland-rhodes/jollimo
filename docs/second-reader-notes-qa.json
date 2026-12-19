@@ -1,0 +1,35 @@
+{
+  "base": "https://jollimo.com",
+  "at": "2026-12-19T07:01:19.184Z",
+  "passed": true,
+  "pages": 301,
+  "raw": {
+    "fetched": 301,
+    "exact": 301,
+    "placed": 301,
+    "uniqueCodes": 301
+  },
+  "rendered": {
+    "textAbsent": 301,
+    "ariaAbsent": 301,
+    "commentNodes": 301
+  },
+  "nonTarget": {
+    "scanned": 5784,
+    "hits": 0
+  },
+  "failures": [],
+  "layout": {
+    "baselinePagesCompared": 301,
+    "pagesMatchingAfterRemovingOnlyComment": 301,
+    "otherMarkupChanges": 0
+  },
+  "console": {
+    "samplePages": 8,
+    "onePerFeaturedWork": true,
+    "pageErrors": 0,
+    "console401MessagesPerPage": 3,
+    "untouchedControlPagesWithSame401Messages": 2,
+    "detail": "docs/second-reader-notes-console-qa.json"
+  }
+}

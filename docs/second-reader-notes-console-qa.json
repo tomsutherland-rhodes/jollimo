@@ -1,0 +1,103 @@
+{
+  "at": "2026-12-19T07:01:44.753Z",
+  "checked": 8,
+  "results": [
+    {
+      "code": "SR-01",
+      "status": 200,
+      "innerTextAbsent": true,
+      "commentNodes": 1,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 401 ()"
+      ]
+    },
+    {
+      "code": "SR-02",
+      "status": 200,
+      "innerTextAbsent": true,
+      "commentNodes": 1,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 401 ()"
+      ]
+    },
+    {
+      "code": "SR-03",
+      "status": 200,
+      "innerTextAbsent": true,
+      "commentNodes": 1,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 401 ()"
+      ]
+    },
+    {
+      "code": "SR-37",
+      "status": 200,
+      "innerTextAbsent": true,
+      "commentNodes": 1,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 401 ()"
+      ]
+    },
+    {
+      "code": "SR-38",
+      "status": 200,
+      "innerTextAbsent": true,
+      "commentNodes": 1,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 401 ()"
+      ]
+    },
+    {
+      "code": "SR-285",
+      "status": 200,
+      "innerTextAbsent": true,
+      "commentNodes": 1,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 401 ()"
+      ]
+    },
+    {
+      "code": "SR-286",
+      "status": 200,
+      "innerTextAbsent": true,
+      "commentNodes": 1,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 401 ()"
+      ]
+    },
+    {
+      "code": "SR-293",
+      "status": 200,
+      "innerTextAbsent": true,
+      "commentNodes": 1,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 401 ()"
+      ]
+    }
+  ],
+  "note": "Signed-out pages log three network 401 responses from existing authenticated endpoints; untouched control pages /book/frankenstein/1/ and /book/the-waste-land/1/ log the same three. No page errors occurred."
+}
