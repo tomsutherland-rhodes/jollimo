@@ -1,6 +1,6 @@
 {
   "base": "https://jollimo.com",
-  "at": "2026-12-19T04:45:33.996Z",
+  "at": "2026-12-19T04:57:56.347Z",
   "passed": true,
   "results": [
     {
@@ -8,91 +8,133 @@
       "book": "midsummer",
       "stages": 23,
       "ok": true,
-      "milliseconds": 28999
+      "milliseconds": 28691
     },
     {
       "game": "the-waste-land-reading-boost",
       "book": "the-waste-land",
       "stages": 4,
       "ok": true,
-      "milliseconds": 4797
+      "milliseconds": 4741
     },
     {
       "game": "prufrock-and-other-observations-reading-boost",
       "book": "prufrock-and-other-observations",
       "stages": 4,
       "ok": true,
-      "milliseconds": 3182
+      "milliseconds": 3333
     },
     {
       "game": "sonnets-from-the-portuguese-reading-boost",
       "book": "sonnets-from-the-portuguese",
       "stages": 4,
       "ok": true,
-      "milliseconds": 4256
+      "milliseconds": 4320
     },
     {
       "game": "gitanjali-reading-boost",
       "book": "gitanjali",
       "stages": 4,
       "ok": true,
-      "milliseconds": 7559
+      "milliseconds": 7582
     },
     {
       "game": "golden-threshold-reading-boost",
       "book": "golden-threshold",
       "stages": 4,
       "ok": true,
-      "milliseconds": 6510
+      "milliseconds": 7375
     },
     {
       "game": "harlem-shadows-reading-boost",
       "book": "harlem-shadows",
       "stages": 4,
       "ok": true,
-      "milliseconds": 6682
+      "milliseconds": 4508
     },
     {
       "game": "riders-to-the-sea-reading-boost",
       "book": "riders-to-the-sea",
       "stages": 4,
       "ok": true,
-      "milliseconds": 5225
+      "milliseconds": 5022
     },
     {
       "game": "importance-of-being-earnest-reading-boost",
       "book": "importance-of-being-earnest",
       "stages": 4,
       "ok": true,
-      "milliseconds": 5483
+      "milliseconds": 5555
     },
     {
       "game": "twelfth-night-reading-boost",
       "book": "twelfth-night",
       "stages": 4,
       "ok": true,
-      "milliseconds": 8740
+      "milliseconds": 7792
     },
     {
       "game": "venture-smith-narrative-reading-boost",
       "book": "venture-smith-narrative",
       "stages": 4,
       "ok": true,
-      "milliseconds": 5639
+      "milliseconds": 6806
     },
     {
       "game": "dhlomo-african-tragedy-reading-boost",
       "book": "dhlomo-african-tragedy",
       "stages": 4,
       "ok": true,
-      "milliseconds": 4746
+      "milliseconds": 6988
     },
     {
       "game": "schreiner-dream-life-reading-boost",
       "book": "schreiner-dream-life",
       "stages": 4,
       "ok": true,
-      "milliseconds": 5491
+      "milliseconds": 7318
+    },
+    {
+      "game": "flint-and-feather-reading-boost",
+      "book": "flint-and-feather",
+      "stages": 4,
+      "ok": true,
+      "milliseconds": 6558
+    },
+    {
+      "game": "constab-ballads-reading-boost",
+      "book": "constab-ballads",
+      "stages": 4,
+      "ok": true,
+      "milliseconds": 6350
+    },
+    {
+      "game": "madman-his-parables-and-poems-reading-boost",
+      "book": "madman-his-parables-and-poems",
+      "stages": 4,
+      "ok": true,
+      "milliseconds": 6276
+    },
+    {
+      "game": "wheatley-poems-reading-boost",
+      "book": "wheatley-poems",
+      "stages": 4,
+      "ok": true,
+      "milliseconds": 7456
+    },
+    {
+      "game": "paradise-lost-reading-boost",
+      "book": "paradise-lost",
+      "stages": 4,
+      "ok": true,
+      "milliseconds": 5676
+    },
+    {
+      "game": "spoon-river-anthology-reading-boost",
+      "book": "spoon-river-anthology",
+      "stages": 4,
+      "ok": true,
+      "milliseconds": 5731
     }
   ],
   "failures": []
