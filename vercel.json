@@ -4,10 +4,22 @@
   },
   "functions": {
     "api/[...path].js": {
-      "regions": ["sin1"]
+      "regions": [
+        "sin1"
+      ]
     }
   },
   "redirects": [
+    {
+      "source": "/games/susan-b-anthony-womens-right-to-vote/",
+      "destination": "/book/susan-b-anthony-womens-right-to-vote/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/susan-b-anthony-womens-right-to-vote",
+      "destination": "/book/susan-b-anthony-womens-right-to-vote/1/?boost=1",
+      "permanent": false
+    },
     {
       "source": "/",
       "destination": "/api/start",

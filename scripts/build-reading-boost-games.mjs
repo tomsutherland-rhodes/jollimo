@@ -145,6 +145,7 @@ for (const entry of spec) {
   html = html
     .replace("<title>Reading Boost — A Midsummer Night's Dream</title>", `<title>Reading Boost — ${esc(book.title)}</title>`)
     .replace('<h1 id="overture-title">A Midsummer Night\'s Dream</h1>', `<h1 id="overture-title">${esc(book.title)}</h1>`)
+    .replace('<p class="overture-author">William Shakespeare</p>', `<p class="overture-author">${esc(book.author)}</p>`)
     .replace("Nine scenes. Twenty-three lines to find. No marks — just the evidence you notice.", `${scenes.length} ${sceneNoun}. ${entry.stages.length} lines to find. No marks — just the evidence you notice.`)
     .replace("<span>23 lines to find</span>", `<span>${entry.stages.length} lines to find</span>`)
     .replace("<span>9 scenes</span>", `<span>${scenes.length} ${sceneNoun}</span>`);

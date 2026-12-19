@@ -480,9 +480,10 @@
     const legalIds = new Set(legal.map((action) => action.id));
     const won = state.status === "won";
 
-    document.title = ["Reading Boost", content.title, scene?.label].filter(Boolean).join(" — ");
+    const sceneLabel = scene?.label && scene.label !== content.title ? scene.label : "";
+    document.title = ["Reading Boost", content.title, sceneLabel].filter(Boolean).join(" — ");
     $("poem-title").textContent = content.title;
-    $("poem-author").textContent = [content.author, scene?.label].filter(Boolean).join(" · ");
+    $("poem-author").textContent = [content.author, sceneLabel].filter(Boolean).join(" · ");
     $("poem-source").textContent = content.source || "";
     $("shell-badge").hidden = !content.placeholder;
     $("scene-setting").textContent = scene?.setting || "";

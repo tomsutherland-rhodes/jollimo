@@ -16,6 +16,7 @@ export function getStaticPaths() {
 }
 const { book, unit, prev, next } = Astro.props;
 const secondReaderNote = secondReaderCommentFor(book.slug, unit.index);
+const boostPilot = book.slug === "susan-b-anthony-womens-right-to-vote" && unit.index === 1;
 const commentaryLenses = book.genre === "poetry"
   ? ["Interpretation", "Speaker note", "Tone", "Imagery", "Figurative language", "Sound", "Rhythm and metre", "Line break", "Form", "Diction", "Turn"]
   : book.genre === "play"
@@ -80,6 +81,7 @@ const plainHtml = ({ start, tokens }) => tokens.map((word, k) => noted.has(start
       <span><a href={standalone && group ? group.href : `/book/${book.slug}/`}>{standalone ? "← author" : "← contents"}</a></span>
       <span>{book.title === unit.title ? book.title : `${book.title} · ${unit.title}`}</span>
       <span class="reader-top-nav">
+        {boostPilot ? <a class="reader-boost-launch" href={`/book/${book.slug}/${unit.index}/?boost=1`} data-reader-boost-launch aria-expanded="false">Boost this text →</a> : ""}
         <a class="reader-claim-link" href={`/claims?book=${book.slug}&chapter=${unit.index}&unit=${encodeURIComponent(claimUnit)}`}>Claims</a>
         <button type="button" class="esl-toggle" data-esl-toggle aria-pressed="true" aria-label="Hide ESL support">ESL on</button>
         {prev ? <a href={`/book/${book.slug}/${prev.index}`}>← {prev.title}</a> : ""}
@@ -372,4 +374,11 @@ const plainHtml = ({ start, tokens }) => tokens.map((word, k) => noted.has(start
   <script src="/reader-app.js?v=window1" defer></script>
   <script src="/reader-support.js?v=window3" defer></script>
   <script src="/reader-live.js?v=window1" defer></script>
+  {boostPilot ? (
+    <>
+      <link rel="stylesheet" href="/reader-boost-pilot.css" />
+      <script is:inline src="/games/susan-b-anthony-womens-right-to-vote/poem-content.js" defer></script>
+      <script is:inline src="/reader-boost-pilot.js" defer></script>
+    </>
+  ) : null}
 </Base>

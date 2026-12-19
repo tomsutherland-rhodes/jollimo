@@ -4,6 +4,8 @@ export const READER_CLIENT_ASSETS = [
   "reader-live.js",
   "reader-support.js",
   "reading-score.js",
+  "reader-boost-pilot.js",
+  "reader-boost-pilot.css",
   "homework-broadcast.js",
   "mentions.js",
 ];

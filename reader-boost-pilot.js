@@ -1,0 +1,444 @@
+(function () {
+  "use strict";
+
+  var content = window.POEM_LAB_CONTENT;
+  var layout = document.querySelector(".reader-layout");
+  var topNav = document.querySelector(".reader-top-nav");
+  var marginNotes = document.getElementById("margin-notes");
+  var launch = document.querySelector("[data-reader-boost-launch]");
+  if (!content || !layout || !topNav || !marginNotes || !launch) return;
+
+  window.__GA_READY__ = false;
+
+  var scenes = content.scenes && content.scenes.length ? content.scenes : [{
+    id: "scene-1",
+    label: content.section || "Reading",
+    setting: "",
+    lines: content.lines || [],
+    stages: content.stages || [],
+  }];
+  var allStages = [];
+  scenes.forEach(function (scene, sceneIndex) {
+    (scene.stages || []).forEach(function (stage) {
+      allStages.push(Object.assign({}, stage, { sceneIndex: sceneIndex }));
+    });
+  });
+  var totals = allStages.length;
+  if (!totals) return;
+
+  var progressKey = "jollimo-reading-boost-progress:" + content.id;
+  var pendingKey = "jollimo-reading-boost-pending:" + content.id;
+  var runStartedAt = Date.now();
+  var submitted = false;
+  var keptLines = new Set();
+  var progressRevision = 0;
+  var completionSaving = false;
+  var completionMessage = "";
+  var boostOn = false;
+
+  function clone(value) {
+    return JSON.parse(JSON.stringify(value));
+  }
+
+  function initialState() {
+    return {
+      seed: 1,
+      poemId: content.id,
+      stageIndex: 0,
+      status: "playing",
+      found: [],
+      awaitingNext: false,
+      feedback: { kind: "neutral", text: "", lineId: null },
+      wrongCount: 0,
+      idleCount: 0,
+      reflection: content.reflection || "",
+    };
+  }
+
+  var state = initialState();
+
+  function isFound(lineId) {
+    return state.found.some(function (entry) { return entry.lineId === lineId; });
+  }
+
+  function currentStage() {
+    return allStages[state.stageIndex] || null;
+  }
+
+  function validSnapshot(saved) {
+    if (!saved || saved.schema !== 1 || !saved.state) return false;
+    var candidate = saved.state;
+    if (candidate.poemId !== content.id) return false;
+    if (!Number.isInteger(candidate.stageIndex) || candidate.stageIndex < 0 || candidate.stageIndex >= totals) return false;
+    if (candidate.status !== "playing" && candidate.status !== "won") return false;
+    if (!Array.isArray(candidate.found)) return false;
+    if (candidate.found.some(function (entry) { return !entry || typeof entry.lineId !== "string"; })) return false;
+    return true;
+  }
+
+  function restoreProgress() {
+    var keys = [progressKey, progressKey + ":previous"];
+    for (var i = 0; i < keys.length; i += 1) {
+      var saved = null;
+      try { saved = JSON.parse(window.localStorage.getItem(keys[i]) || "null"); } catch (error) { saved = null; }
+      if (!validSnapshot(saved)) continue;
+      state = Object.assign(initialState(), saved.state);
+      state.feedback = state.feedback || { kind: "neutral", text: "", lineId: null };
+      runStartedAt = Number(saved.runStartedAt) || Date.now();
+      submitted = Boolean(saved.submitted);
+      keptLines = new Set(Array.isArray(saved.keptLines) ? saved.keptLines : []);
+      progressRevision = Number.isInteger(saved.revision) ? saved.revision : 0;
+      return;
+    }
+  }
+
+  function persist() {
+    try {
+      var previous = window.localStorage.getItem(progressKey);
+      if (previous) window.localStorage.setItem(progressKey + ":previous", previous);
+      var previousRevision = 0;
+      try { previousRevision = Number(JSON.parse(previous || "null") && JSON.parse(previous || "null").revision) || 0; } catch (error) { previousRevision = 0; }
+      progressRevision = Math.max(progressRevision, previousRevision) + 1;
+      window.localStorage.setItem(progressKey, JSON.stringify({
+        schema: 1,
+        version: content.version || 1,
+        revision: progressRevision,
+        savedAt: Date.now(),
+        state: state,
+        runStartedAt: runStartedAt,
+        submitted: submitted,
+        keptLines: Array.from(keptLines),
+      }));
+    } catch (error) { /* The mode still works when storage is blocked. */ }
+  }
+
+  var panel = document.createElement("aside");
+  panel.className = "reader-boost-panel";
+  panel.id = "reader-boost-panel";
+  panel.setAttribute("aria-label", "Reading Boost");
+  panel.hidden = true;
+  panel.innerHTML = [
+    '<div class="rbp-head">',
+    '  <div>',
+    '    <p class="rbp-eyebrow"><span class="rbp-pulse" aria-hidden="true"></span>Reading Boost</p>',
+    '    <p class="rbp-title">Close reading, in the margin</p>',
+    '  </div>',
+    '  <button type="button" class="rbp-exit" data-rbp-exit aria-label="Back to reading">×</button>',
+    '</div>',
+    '<div class="rbp-progress-row"><span id="rbp-progress-label"></span><span class="rbp-progress-track" aria-hidden="true"><span id="page-ribbon-fill"></span></span></div>',
+    '<div class="rbp-playing">',
+    '  <p id="stage-count" class="rbp-stagecount"></p>',
+    '  <p id="stage-prompt" class="rbp-prompt"></p>',
+    '  <p id="stage-help" class="rbp-help"></p>',
+    '  <p id="feedback" class="rbp-feedback" role="status" aria-live="polite" hidden></p>',
+    '  <div id="rbp-lines" class="rbp-lines" role="group" aria-labelledby="stage-prompt"></div>',
+    '  <button id="next-button" class="rbp-next" type="button" hidden></button>',
+    '</div>',
+    '<div id="reflection" class="rbp-reflection" hidden>',
+    '  <p class="rbp-eyebrow">Reading Boost · complete</p>',
+    '  <h2>You found all ' + totals + ' lines.</h2>',
+    '  <p id="reflection-text"></p>',
+    '  <p id="rbp-completion-status" class="rbp-completion" role="status" aria-live="polite"></p>',
+    '  <button id="restart-button" class="rbp-replay" type="button">Read again</button>',
+    '</div>',
+    '<p class="rbp-foot"><span>One text. Stay with it.</span><a href="/games/leaderboard">Boost Board ↗</a></p>',
+  ].join("\n");
+  layout.append(panel);
+
+  var els = {
+    playing: panel.querySelector(".rbp-playing"),
+    reflection: panel.querySelector("#reflection"),
+    progressLabel: panel.querySelector("#rbp-progress-label"),
+    progressFill: panel.querySelector("#page-ribbon-fill"),
+    stageCount: panel.querySelector("#stage-count"),
+    prompt: panel.querySelector("#stage-prompt"),
+    help: panel.querySelector("#stage-help"),
+    feedback: panel.querySelector("#feedback"),
+    lines: panel.querySelector("#rbp-lines"),
+    next: panel.querySelector("#next-button"),
+    reflectionText: panel.querySelector("#reflection-text"),
+    completion: panel.querySelector("#rbp-completion-status"),
+    restart: panel.querySelector("#restart-button"),
+    exit: panel.querySelector("[data-rbp-exit]"),
+  };
+
+  function markFoundWords() {
+    document.querySelectorAll(".reading-body .rbp-found-word").forEach(function (word) {
+      word.classList.remove("rbp-found-word");
+    });
+    state.found.forEach(function (entry) {
+      var stage = allStages.find(function (item) { return item.targetLineIds && item.targetLineIds.indexOf(entry.lineId) !== -1; });
+      var note = stage && stage.note;
+      if (!note) return;
+      for (var i = Number(note.fromWord); i < Number(note.toWord); i += 1) {
+        var word = document.querySelector('.reading-body [data-i="' + i + '"]');
+        if (word) word.classList.add("rbp-found-word");
+      }
+    });
+  }
+
+  function legalActions() {
+    if (state.status !== "playing") return [];
+    if (state.awaitingNext) return [{ id: "next", label: "Next line", type: "next" }];
+    var stage = currentStage();
+    if (!stage) return [];
+    var scene = scenes[stage.sceneIndex];
+    return (scene.lines || []).filter(function (line) {
+      return line.type !== "furniture" && !isFound(line.id);
+    }).map(function (line) {
+      return { id: "mark-" + line.id, label: line.text, type: "mark" };
+    });
+  }
+
+  function renderNextLabel() {
+    if (state.stageIndex >= totals - 1) return "See reflection →";
+    var nextStage = allStages[state.stageIndex + 1];
+    return nextStage && nextStage.sceneIndex !== currentStage().sceneIndex ? "Next section →" : "Next line →";
+  }
+
+  function render() {
+    var won = state.status === "won";
+    els.playing.hidden = won;
+    els.reflection.hidden = !won;
+    els.progressLabel.textContent = state.found.length + " of " + totals + " lines found";
+    els.progressFill.style.width = Math.round((state.found.length / totals) * 100) + "%";
+
+    if (won) {
+      els.reflectionText.textContent = content.reflection || "You found the evidence. Stay with the line you noticed.";
+      els.completion.textContent = completionMessage;
+      els.completion.hidden = !completionMessage;
+      els.restart.hidden = false;
+      markFoundWords();
+      return;
+    }
+
+    var stage = currentStage();
+    if (!stage) return;
+    var scene = scenes[stage.sceneIndex];
+    els.stageCount.textContent = "Stage " + (state.stageIndex + 1) + " of " + totals;
+    els.prompt.textContent = stage.prompt || "";
+    els.help.textContent = state.awaitingNext ? "Line found. Read the note, then continue." : "Choose the line that answers the prompt.";
+
+    var feedback = state.feedback || { kind: "neutral", text: "", lineId: null };
+    if (feedback.text) {
+      els.feedback.hidden = false;
+      els.feedback.textContent = feedback.text;
+      els.feedback.dataset.kind = feedback.kind || "neutral";
+    } else {
+      els.feedback.hidden = true;
+      els.feedback.textContent = "";
+      els.feedback.removeAttribute("data-kind");
+    }
+
+    els.lines.innerHTML = "";
+    (scene.lines || []).forEach(function (line, index) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "rbp-line";
+      button.dataset.gaAction = "mark-" + line.id;
+      button.dataset.lineId = line.id;
+      var found = isFound(line.id);
+      if (found) button.classList.add("is-found");
+      if (feedback.kind === "hint" && feedback.lineId === line.id) button.classList.add("is-missed");
+      button.disabled = found || state.awaitingNext || state.status !== "playing";
+
+      var number = document.createElement("span");
+      number.className = "rbp-line-no";
+      number.setAttribute("aria-hidden", "true");
+      number.textContent = found ? "✓" : String(line.number || index + 1);
+      var text = document.createElement("span");
+      text.className = "rbp-line-text";
+      text.textContent = line.text;
+      button.append(number, text);
+      if (found) button.setAttribute("aria-label", "Found: " + line.text);
+      button.addEventListener("click", function () { step("mark-" + line.id); });
+      els.lines.append(button);
+    });
+
+    els.next.hidden = !state.awaitingNext;
+    els.next.textContent = state.awaitingNext ? renderNextLabel() : "";
+    markFoundWords();
+  }
+
+  function step(action) {
+    if (state.status !== "playing") return clone(state);
+    var id = typeof action === "string" ? action : action && action.id;
+    if (!id) return clone(state);
+
+    if (state.awaitingNext) {
+      if (id !== "next") return clone(state);
+      if (state.stageIndex >= totals - 1) {
+        state.status = "won";
+        state.awaitingNext = false;
+        state.feedback = { kind: "success", text: "All " + totals + " lines found. Your evidence stays on the page.", lineId: null };
+        persist();
+        render();
+        submitCompletion();
+      } else {
+        state.stageIndex += 1;
+        state.awaitingNext = false;
+        state.feedback = { kind: "neutral", text: "", lineId: null };
+        persist();
+        render();
+      }
+      return clone(state);
+    }
+
+    if (id.indexOf("mark-") !== 0) return clone(state);
+    var lineId = id.slice("mark-".length);
+    var stage = currentStage();
+    if (!stage || isFound(lineId)) return clone(state);
+
+    if (stage.targetLineIds && stage.targetLineIds.indexOf(lineId) !== -1) {
+      state.found.push({
+        lineId: lineId,
+        stageId: stage.id,
+        label: stage.annotation || "Annotation",
+      });
+      if (stage.targetLineIds.every(function (target) { return isFound(target); })) state.awaitingNext = true;
+      state.feedback = { kind: "success", text: stage.success || "Annotation placed.", lineId: lineId };
+      persist();
+      render();
+      autoKeepLine(stage, lineId);
+    } else {
+      state.wrongCount += 1;
+      state.feedback = { kind: "hint", text: stage.hint || "Not that line. Try another line.", lineId: lineId };
+      persist();
+      render();
+    }
+    return clone(state);
+  }
+
+  function autoKeepLine(stage, lineId) {
+    if (!stage || !stage.note || keptLines.has(lineId)) return;
+    var source = stage.note;
+    var form = new URLSearchParams({
+      book: source.book,
+      chapter: String(source.chapter),
+      unit: source.unit,
+      from: String(source.fromWord),
+      to: String(source.toWord),
+      quote: source.quote,
+      body: stage.success || "A line I kept from Reading Boost.",
+      tag: "observation",
+      auto: "yes",
+    });
+    fetch("/note", { method: "POST", body: form, credentials: "same-origin" }).then(function (response) {
+      if (!response.ok) return;
+      keptLines.add(lineId);
+      persist();
+    }).catch(function () {});
+  }
+
+  function completionStatus(text) {
+    completionMessage = text || "";
+    els.completion.textContent = completionMessage;
+    els.completion.hidden = !completionMessage;
+  }
+
+  function submitCompletion() {
+    if (submitted || completionSaving || state.status !== "won") return;
+    completionSaving = true;
+    var seconds = Math.max(1, Math.min(3600, Math.round((Date.now() - runStartedAt) / 1000)));
+    var form = new URLSearchParams({
+      game: content.id,
+      version: String(content.version || 1),
+      scenes: String(scenes.length),
+      stages: String(totals),
+      found: String(state.found.length),
+      wrong: String(state.wrongCount || 0),
+      seconds: String(seconds),
+      completed: "yes",
+    });
+    try { window.localStorage.setItem(pendingKey, form.toString()); } catch (error) {}
+    fetch("/game-session", { method: "POST", body: form, credentials: "same-origin" }).then(function (response) {
+      return response.json().catch(function () { return {}; }).then(function (data) {
+        if (!response.ok) {
+          completionStatus(response.status === 401 ? "You finished. Sign in to save this run to the Boost Board." : data.error || "You finished. The score could not be saved yet.");
+          return;
+        }
+        submitted = true;
+        persist();
+        try { window.localStorage.removeItem(pendingKey); } catch (error) {}
+        completionStatus(data.recorded === false ? "This Reading Boost is already saved for this week." : "Saved to your weekly reading.");
+      });
+    }).catch(function () {
+      completionStatus("You finished. The connection dropped before the score was saved.");
+    }).finally(function () {
+      completionSaving = false;
+    });
+  }
+
+  function reset() {
+    state = initialState();
+    runStartedAt = Date.now();
+    submitted = false;
+    keptLines.clear();
+    completionStatus("");
+    persist();
+    render();
+    return clone(state);
+  }
+
+  function shouldStartBoosted() {
+    var params = new URLSearchParams(window.location.search);
+    return params.get("boost") === "1" || window.location.pathname.indexOf("/games/") === 0;
+  }
+
+  function setBoost(on, opts) {
+    boostOn = Boolean(on);
+    panel.hidden = !boostOn;
+    marginNotes.hidden = boostOn;
+    document.body.classList.toggle("reader-boost-on", boostOn);
+    launch.setAttribute("aria-expanded", String(boostOn));
+    launch.textContent = boostOn ? "Boost active" : "Boost this text →";
+    if (!opts || !opts.silent) {
+      var url = new URL(window.location.href);
+      if (boostOn) url.searchParams.set("boost", "1");
+      else url.searchParams.delete("boost");
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    }
+    if (boostOn) {
+      render();
+      if (window.innerWidth <= 860) window.setTimeout(function () { panel.scrollIntoView({ block: "start", behavior: "smooth" }); }, 40);
+    }
+  }
+
+  launch.addEventListener("click", function (event) {
+    event.preventDefault();
+    setBoost(true);
+    panel.querySelector("[data-rbp-exit]").focus({ preventScroll: true });
+  });
+  els.exit.addEventListener("click", function () {
+    setBoost(false);
+    launch.focus({ preventScroll: true });
+  });
+  els.next.addEventListener("click", function () { step("next"); });
+  els.restart.addEventListener("click", function () { reset(); });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && boostOn && panel.contains(document.activeElement)) {
+      setBoost(false);
+      launch.focus({ preventScroll: true });
+    }
+  });
+
+  window.__GA__ = {
+    version: 1,
+    reset: reset,
+    state: function () { return clone(state); },
+    status: function () { return state.status; },
+    legalActions: function () { return clone(legalActions()); },
+    step: step,
+    progress: function () { return totals ? state.found.length / totals : 0; },
+    snapshot: function () { return clone(state); },
+  };
+
+  restoreProgress();
+  if (state.status === "won") {
+    if (submitted) completionStatus("Saved to your weekly reading.");
+    else submitCompletion();
+  }
+  setBoost(shouldStartBoosted(), { silent: false });
+  if (!boostOn) render();
+  window.__GA_READY__ = true;
+})();
