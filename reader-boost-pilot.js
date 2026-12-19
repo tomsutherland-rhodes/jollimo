@@ -298,10 +298,11 @@
       var x = rect.left + rect.width * (0.08 + Math.random() * 0.84);
       var y = rect.top + rect.height * (0.25 + Math.random() * 0.5);
       const dot = document.createElement("span");
-      dot.className = "rbp-spark";
+      var softDust = index % 3 === 0;
+      dot.className = softDust ? "rbp-spark rbp-spark-soft" : "rbp-spark";
       var angle = -Math.PI + Math.random() * Math.PI * 2;
       var distance = (30 + Math.random() * (window.innerWidth < 640 ? 70 : 98)) * (power || 1);
-      var size = 3 + Math.random() * 5;
+      var size = softDust ? 3 + Math.random() * 3 : 6 + Math.random() * 7;
       dot.style.left = x + "px";
       dot.style.top = y + "px";
       dot.style.width = size + "px";

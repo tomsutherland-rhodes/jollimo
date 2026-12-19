@@ -1,25 +1,27 @@
-# Bookplate Reading Boost pilot — On Women's Right to Vote
+# 100× glow-up — floating Reading Boost pilot, On Women's Right to Vote
 
-**Pilot:** Susan B. Anthony, *On Women's Right to Vote* · 2026-12-19
+**Pilot:** Susan B. Anthony, *On Women's Right to Vote* · 2026-12-20
 
-The reader is still the reader. Reading Boost is a small paper object floating over it.
+The reader stays a reader. Reading Boost is a small paper object floating over it.
 
 - `/book/susan-b-anthony-womens-right-to-vote/1/` — the normal reader page, with its original title, width, text and find bar.
-- The top-nav **Boost this text →** is a plain brass-underlined reader link, not a chip, and opens the card without changing the reader layout.
+- The top-nav **Boost this text →** is a plain brass-underlined reader link, not a chip, and opens the bookplate card without changing the reader layout.
 - The card is fixed at the bottom-right, can collapse to a cloth **Reading Boost · n/4** bookmark at the page edge, and can be closed to restore shared notes.
-- The floating slip uses the book's own vocabulary: `--paper-card`, ink, brass rules and serif type; a double hairline border and a small brass diamond replace the dark app panel. The bookmark uses plum cloth with a stitched edge.
 - `/games/susan-b-anthony-womens-right-to-vote/` redirects to `/book/susan-b-anthony-womens-right-to-vote/1/?boost=1`.
 
 ## The answer is the text
 
 - All 19 sentences remain inline in the actual essay as the selectable answers — no duplicate option list.
-- A sentence is a button only while Boost is open. Hover tints it; a wrong choice gets a warm red wash and a hint in the card; a correct choice turns gold.
+- A sentence is a button only while Boost is open. Hover adds a brass dotted underline; a wrong choice gets a warm red wash and a hint; a correct choice turns gold.
 - The floating card holds only the prompt, progress, feedback and **Next line →**. It does not push or reflow the reader.
 - On phones the card anchors at the bottom as a collapsible sheet and the page keeps its natural single-column scroll.
 
-## Restored reward
+## The 100× glow-up
 
-A correct sentence now gets a luminous gold flash and launches gold sparks from its line fragments (20 on desktop, 10 on phone). The card pulses gold, the success note pops in, the progress bar advances and **Next line** springs in. The final correct answer fires two larger bursts and reveals the reflection inside the same floating card. Everything respects `prefers-reduced-motion`.
+- The dark app panel is now a **gilt bookplate**: cream `--paper-card`, an engraved brass gradient frame with double hairline, warm outer halo, plumed serif prompt, an **illuminated brass drop cap**, brass diamond ornament and fine-ruled progress.
+- **Correct selection:** the whole sentence washes gold, throws 20 pale-gold diamond sparks on desktop (10 on phone), the card pulses a gold ring, feedback self-ink has a brass rule and pops in, the progress bar and pips advance, and **Next line →** springs into view.
+- The final answer fires two larger bursts and reveals the reflection inside the same floating bookplate. Found sentences remain underlined and gold in the essay.
+- Everything honours `prefers-reduced-motion`: the gold state remains, sparks and animations stop.
 
 Scoring, progress keys, auto-kept notes and `/game-session` are unchanged. `window.__GA__`, `[data-ga-action="mark-…"]`, `#next-button` and `#reflection` keep the same QA contract.
 
@@ -27,16 +29,17 @@ The reader page still uses the compiled prompt data shipped with the game. Movin
 
 ## Evidence — desktop 1360
 
-- [Read mode before Boost](floating-susan-read.png)
-- [Floating card open](floating-susan-boost.png)
-- [Collapsed to the reading pill](floating-susan-collapsed.png)
-- [Correct selection — gold wash and sparks](floating-susan-correct.png)
-- [Completed card with reflection](floating-susan-complete.png)
+- [Read mode before Boost](glow100-susan-read.png)
+- [100× glow-up — bookplate card](glow100-susan-boost.png)
+- [Collapsed to the cloth reading bookmark](glow100-susan-collapsed.png)
+- [Correct selection — gold wash and diamond sparks](glow100-susan-correct.png)
+- [Sparkle close-up](glow100-sparks-detail.png)
+- [Completed card with reflection](glow100-susan-complete.png)
 
 ## Evidence — phone 390
 
-- [Floating card at the bottom](floating-susan-mobile.png)
-- [Collapsed pill](floating-susan-mobile-collapsed.png)
-- [Correct selection at phone width](floating-susan-mobile-correct.png)
+- [Floating bookplate at the bottom](glow100-susan-mobile.png)
+- [Collapsed bookmark](glow100-susan-mobile-collapsed.png)
+- [Correct selection at phone width](glow100-susan-mobile-correct.png)
 
 Local Playwright: all four stages, first-stage reload resume, completed-run reload retention, zero page errors, zero horizontal overflow at 390px. Live QA after deploy: full Reading Boost QA passed **38/38**.
