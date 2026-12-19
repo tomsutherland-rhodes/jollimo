@@ -836,6 +836,7 @@
       scenes: String(scenes.length),
       stages: String(allStages.length),
       found: String(state.found.length),
+      wrong: String(state.wrongCount || 0),
       seconds: String(seconds),
       completed: "yes",
     });

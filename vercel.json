@@ -917,6 +917,10 @@
       "destination": "/api/leaderboard"
     },
     {
+      "source": "/games/leaderboard",
+      "destination": "/api/games-leaderboard"
+    },
+    {
       "source": "/thread",
       "destination": "/api/thread"
     },
