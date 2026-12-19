@@ -1,4 +1,4 @@
-/* One-surface pilot: the text stays the text. Its sentences are the answer surface. */
+/* One-surface pilot: the reader stays the reader. Boost is a small floating card. */
 .reader-boost-launch {
   display: inline-flex;
   align-items: center;
@@ -16,32 +16,39 @@
 .reader-boost-launch:hover { background: #3a2151; }
 .reader-boost-launch[aria-expanded="true"] { border-color: #e6c986; color: #ffecbf !important; }
 
-body.reader-boost-on .reader-layout { display: block; }
-body.reader-boost-on .reader-main { max-width: 840px; margin: 0 auto; }
-body.reader-boost-on .find-bar,
 body.reader-boost-on .margin-notes,
 body.reader-boost-on .field-fab,
 body.reader-boost-on .field-sheet,
 body.reader-boost-on .field-sheet-scrim,
 body.reader-boost-on .reading-score { display: none !important; }
+body.reader-boost-expanded { padding-bottom: 350px; }
 
-.reader-boost-panel { margin: 2px 0 22px; color: var(--ink); font-family: var(--sans); }
+/* The floating object itself. It never takes layout space from the text. */
+.reader-boost-panel {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 145;
+  width: min(338px, calc(100vw - 24px));
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  border-radius: 24px;
+  color: var(--ink);
+  font-family: var(--sans);
+  scrollbar-width: thin;
+  scrollbar-color: #8a6b9e transparent;
+}
 .reader-boost-panel[hidden],
 .reader-boost-panel [hidden] { display: none !important; }
-
-/* A compact stage card stays in view while the reader scrolls the actual text. */
 .rbp-stagebar {
-  position: sticky;
-  top: 10px;
-  z-index: 30;
-  margin: 0 0 22px;
-  padding: 15px 24px 18px;
-  border: 1px solid #5b3b73;
+  position: relative;
+  padding: 15px 20px 19px;
+  border: 1px solid #674584;
   border-radius: 24px;
   background:
-    radial-gradient(120% 150% at 96% 0, rgba(221, 166, 255, .25), transparent 45%),
-    linear-gradient(135deg, #281338 0%, #180d24 64%, #1c1026 100%);
-  box-shadow: 0 22px 55px rgba(22, 13, 30, .22), inset 0 1px 0 rgba(255, 255, 255, .08);
+    radial-gradient(120% 150% at 100% 0, rgba(221, 166, 255, .27), transparent 46%),
+    linear-gradient(135deg, #2b143d 0%, #180d24 64%, #1b0f27 100%);
+  box-shadow: 0 26px 68px rgba(22, 13, 30, .34), 0 4px 16px rgba(22, 13, 30, .18), inset 0 1px 0 rgba(255, 255, 255, .09);
   color: #f8f0e4;
 }
 .rbp-barhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -56,39 +63,41 @@ body.reader-boost-on .reading-score { display: none !important; }
   text-transform: uppercase;
 }
 .rbp-pulse { width: 5px; height: 5px; border-radius: 50%; background: #e3c98b; box-shadow: 0 0 0 4px rgba(227, 201, 139, .12); }
-.rbp-exit {
-  flex: 0 0 auto;
-  width: 28px;
-  height: 28px;
+.rbp-actions { display: flex; align-items: center; gap: 5px; }
+.rbp-exit, .rbp-minimize {
+  width: 26px;
+  height: 26px;
+  padding: 0;
   border: 1px solid rgba(244, 236, 223, .22);
   border-radius: 50%;
   background: rgba(255, 255, 255, .05);
   color: #eadfce;
-  font: 400 20px/1 var(--serif);
+  font: 400 18px/1 var(--serif);
   cursor: pointer;
 }
-.rbp-exit:hover { background: rgba(255, 255, 255, .13); }
+.rbp-exit:hover, .rbp-minimize:hover { background: rgba(255, 255, 255, .14); }
 
-.rbp-progress-row { display: flex; align-items: center; gap: 10px; margin: 9px 0 12px; color: #c7b6d4; font-size: 8px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; }
+.rbp-progress-row { display: flex; align-items: center; gap: 8px; margin: 10px 0 12px; color: #c7b6d4; font-size: 8px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; }
 .rbp-progress-track { flex: 1; height: 2px; overflow: hidden; background: rgba(244, 236, 223, .14); }
 #page-ribbon-fill { display: block; width: 0; height: 100%; background: #e3c98b; transition: width .25s ease; }
-.rbp-pips { display: inline-flex; align-items: center; gap: 5px; }
+.rbp-pips { display: inline-flex; align-items: center; gap: 4px; }
 .rbp-pip { display: block; width: 5px; height: 5px; border: 1px solid rgba(244, 236, 223, .35); border-radius: 50%; }
 .rbp-pip.is-on { border-color: #e3c98b; background: #e3c98b; }
-.rbp-pip.is-now { width: 15px; border-radius: 99px; border-color: #e3c98b; }
+.rbp-pip.is-now { width: 13px; border-radius: 99px; border-color: #e3c98b; }
 
 .rbp-stagecount { margin: 0 0 5px; color: #e3c98b; font: 650 8px/1.4 var(--sans); letter-spacing: .15em; text-transform: uppercase; }
-.rbp-prompt { margin: 0; max-width: 790px; color: #fff7e9; font: 400 clamp(26px, 2.8vw, 34px)/1.09 var(--serif); letter-spacing: -.03em; }
+.rbp-prompt { margin: 0; color: #fff7e9; font: 400 27px/1.1 var(--serif); letter-spacing: -.03em; }
+.rbp-prompt-swap { animation: rbp-prompt-swap .34s cubic-bezier(.2, .85, .25, 1) 1; }
 .rbp-help { margin: 8px 0 0; color: #bfaecb; font-size: 10px; line-height: 1.45; }
-.rbp-answerbar:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
-.rbp-feedback { flex: 1 1 280px; margin: 0; padding: 11px 13px; border-radius: 9px; font-size: 11px; line-height: 1.5; }
-.rbp-feedback[data-kind="success"] { border: 1px solid rgba(227, 201, 139, .36); background: rgba(227, 201, 139, .10); color: #ffecbf; }
-.rbp-feedback[data-kind="hint"] { border: 1px solid rgba(244, 162, 162, .30); background: rgba(244, 162, 162, .10); color: #ffd9d2; }
+.rbp-answerbar:not([hidden]) { display: flex; flex-direction: column; align-items: stretch; gap: 9px; margin-top: 11px; }
+.rbp-feedback { margin: 0; padding: 10px 11px; border-radius: 9px; font-size: 11px; line-height: 1.5; }
+.rbp-feedback[data-kind="success"] { border: 1px solid rgba(227, 201, 139, .38); background: rgba(227, 201, 139, .12); color: #ffecbf; animation: rbp-feedback-pop .38s cubic-bezier(.2, .85, .25, 1) 1; }
+.rbp-feedback[data-kind="hint"] { border: 1px solid rgba(244, 162, 162, .30); background: rgba(244, 162, 162, .10); color: #ffd9d2; animation: rbp-feedback-pop .32s ease-out 1; }
 .rbp-feedback[data-kind="neutral"] { border: 1px solid rgba(244, 236, 223, .16); background: rgba(255, 255, 255, .04); color: #e1d4e8; }
 .rbp-next {
-  flex: 0 0 auto;
+  align-self: flex-start;
   margin: 0;
-  padding: 12px 20px;
+  padding: 11px 19px;
   border: 0;
   border-radius: 999px;
   background: #e3c98b;
@@ -98,10 +107,11 @@ body.reader-boost-on .reading-score { display: none !important; }
   white-space: nowrap;
   cursor: pointer;
 }
+.rbp-next:not([hidden]) { box-shadow: 0 12px 25px -14px rgba(227, 201, 139, .8), inset 0 0 0 1px rgba(255, 249, 225, .45); animation: rbp-next-in .42s cubic-bezier(.16, 1, .3, 1) 1; }
 .rbp-next:hover { background: #f3dca3; }
-.rbp-next:focus-visible, .rbp-exit:focus-visible, .rbp-replay:focus-visible, .reader-boost-launch:focus-visible { outline: 2px solid #fff4c9; outline-offset: 3px; }
+.rbp-next:focus-visible, .rbp-exit:focus-visible, .rbp-minimize:focus-visible, .rbp-replay:focus-visible, .rbp-pill:focus-visible, .reader-boost-launch:focus-visible { outline: 2px solid #fff4c9; outline-offset: 3px; }
 
-/* Sentence-level buttons are inline spans, so the real reading layout never becomes a list of quiz cards. */
+/* The real reader text is the answer surface. */
 .reading-body .rbp-sentence {
   border-radius: .22em;
   box-decoration-break: clone;
@@ -110,58 +120,125 @@ body.reader-boost-on .reading-score { display: none !important; }
 }
 body.reader-boost-on .reading-body .rbp-sentence[role="button"] { cursor: pointer; }
 body.reader-boost-on .reading-body .rbp-sentence[role="button"]:hover:not([aria-disabled="true"]) {
-  background: rgba(125, 85, 155, .13);
-  box-shadow: 0 0 0 1px rgba(125, 85, 155, .18);
+  background: rgba(125, 85, 155, .14);
+  box-shadow: 0 0 0 1px rgba(125, 85, 155, .22);
 }
 body.reader-boost-on .reading-body .rbp-sentence[role="button"][aria-disabled="true"] { cursor: default; }
 body.reader-boost-on .reading-body .rbp-sentence[role="button"]:focus-visible { outline: 2px solid #7d5c9e; outline-offset: 2px; }
 .reading-body .rbp-sentence.is-missed {
-  background: rgba(202, 93, 79, .15);
-  box-shadow: 0 0 0 1px rgba(180, 101, 88, .30);
+  background: rgba(202, 93, 79, .17);
+  box-shadow: 0 0 0 1px rgba(180, 101, 88, .32);
+  animation: rbp-hint-nudge .34s ease-out 1;
 }
 .reading-body .rbp-sentence.is-found {
-  background: linear-gradient(to top, rgba(212, 174, 88, .45) 60%, transparent 60%);
-  box-shadow: 0 0 0 1px rgba(185, 143, 71, .18);
+  background: linear-gradient(to top, rgba(212, 174, 88, .46) 60%, transparent 60%);
+  box-shadow: 0 0 0 1px rgba(185, 143, 71, .17);
+}
+.reading-body .rbp-sentence.just-found {
+  animation: rbp-found-flash 980ms cubic-bezier(.2, .8, .2, 1) 1 both;
 }
 
-.rbp-reflection {
-  position: relative;
-  overflow: hidden;
-  margin: 2px 0 22px;
-  padding: 35px 40px 32px;
-  border: 1px solid #5b3b73;
-  border-radius: 24px;
-  background:
-    radial-gradient(100% 150% at 100% 0, rgba(221, 166, 255, .23), transparent 45%),
-    linear-gradient(135deg, #281338 0%, #180d24 64%, #1c1026 100%);
-  box-shadow: 0 22px 55px rgba(22, 13, 30, .22), inset 0 1px 0 rgba(255, 255, 255, .08);
-  color: #f8f0e4;
+/* The reward: gold dust lifts off the selected sentence, the card breathes once. */
+.rbp-spark-layer { position: fixed; inset: 0; z-index: 300; overflow: hidden; pointer-events: none; }
+.rbp-spark {
+  position: fixed;
+  display: block;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #fffbe7 0 16%, #ffe6a0 31%, #d9a64d 58%, rgba(217, 166, 77, 0) 72%);
+  box-shadow: 0 0 12px rgba(255, 218, 124, .75);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: rbp-spark-fly 800ms cubic-bezier(.15, .8, .3, 1) 1 both;
 }
-.rbp-reflection::after { content: "✓ ✓ ✓ ✓"; position: absolute; right: 35px; bottom: 26px; color: rgba(227, 201, 139, .11); font: 400 42px/1 var(--serif); letter-spacing: .1em; pointer-events: none; }
+.reader-boost-panel.just-correct .rbp-stagebar { animation: rbp-card-celebrate .9s cubic-bezier(.2, .8, .2, 1) 1; }
+
+.rbp-reflection { margin: 0; padding: 19px 0 3px; color: #f8f0e4; }
 .rbp-reflection .rbp-eyebrow { color: #e3c98b; }
-.rbp-reflection h2 { max-width: 650px; margin: 10px 0 13px; color: #fff7e9; font: 400 clamp(38px, 5vw, 58px)/1.02 var(--serif); letter-spacing: -.04em; }
-.rbp-reflection p:not(.rbp-eyebrow):not(.rbp-completion) { max-width: 610px; margin: 0; color: #d4c4df; font: 400 19px/1.55 var(--serif); }
-.rbp-completion { max-width: 560px; margin: 19px 0 0 !important; padding: 10px 12px; border: 1px solid rgba(227, 201, 139, .28); border-radius: 8px; background: rgba(227, 201, 139, .08); color: #ffecbf !important; font: 500 10px/1.5 var(--sans) !important; }
-.rbp-replay { position: relative; z-index: 1; margin-top: 17px; padding: 8px 0 5px; border: 0; border-bottom: 1px solid rgba(227, 201, 139, .6); background: transparent; color: #e3c98b; font: 650 10px/1.4 var(--sans); letter-spacing: .08em; cursor: pointer; }
+.rbp-reflection h2 { margin: 9px 0 11px; color: #fff7e9; font: 400 36px/1.03 var(--serif); letter-spacing: -.04em; }
+.rbp-reflection p:not(.rbp-eyebrow):not(.rbp-completion) { margin: 0; color: #d4c4df; font: 400 17px/1.5 var(--serif); }
+.rbp-completion { margin: 15px 0 0 !important; padding: 9px 10px; border: 1px solid rgba(227, 201, 139, .28); border-radius: 8px; background: rgba(227, 201, 139, .08); color: #ffecbf !important; font: 500 10px/1.5 var(--sans) !important; }
+.rbp-replay { margin-top: 14px; padding: 7px 0 5px; border: 0; border-bottom: 1px solid rgba(227, 201, 139, .6); background: transparent; color: #e3c98b; font: 650 10px/1.4 var(--sans); letter-spacing: .08em; cursor: pointer; }
+
+.rbp-pill {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 150;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 15px;
+  border: 1px solid #674584;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #2b143d, #180d24);
+  box-shadow: 0 18px 42px rgba(22, 13, 30, .32), inset 0 1px 0 rgba(255, 255, 255, .08);
+  color: #f8f0e4;
+  font: 650 10px/1.2 var(--sans);
+  letter-spacing: .05em;
+  cursor: pointer;
+}
+.rbp-pill[hidden] { display: none !important; }
+.rbp-pill:hover { border-color: #a77ac3; }
+.rbp-pill-dot { width: 7px; height: 7px; border-radius: 50%; background: #e3c98b; box-shadow: 0 0 0 4px rgba(227, 201, 139, .13); }
+.rbp-pill-meta { padding-left: 8px; border-left: 1px solid rgba(244, 236, 223, .22); color: #e3c98b; }
+.rbp-pill-arrow { color: #bfaecb; font-size: 12px; }
+
+@keyframes rbp-found-flash {
+  0% { background-color: rgba(255, 242, 184, .95); box-shadow: 0 0 0 0 rgba(227, 201, 139, .8), 0 0 0 0 rgba(227, 201, 139, .35); }
+  42% { background-color: rgba(255, 223, 137, .96); box-shadow: 0 0 0 9px rgba(227, 201, 139, 0), 0 0 30px 7px rgba(227, 201, 139, .58); }
+  100% { background-color: rgba(227, 201, 139, 0); box-shadow: 0 0 0 11px rgba(227, 201, 139, 0), 0 0 0 0 rgba(227, 201, 139, 0); }
+}
+@keyframes rbp-hint-nudge {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  55% { transform: translateX(3px); }
+  80% { transform: translateX(-2px); }
+}
+@keyframes rbp-spark-fly {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.25) rotate(0deg); }
+  16% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.1) rotate(var(--spin)); }
+}
+@keyframes rbp-card-celebrate {
+  0% { box-shadow: 0 26px 68px rgba(22, 13, 30, .34), 0 4px 16px rgba(22, 13, 30, .18), inset 0 1px 0 rgba(255, 255, 255, .09); }
+  35% { box-shadow: 0 30px 72px rgba(22, 13, 30, .36), 0 0 0 1px rgba(227, 201, 139, .48), 0 0 55px 9px rgba(227, 201, 139, .27), inset 0 0 28px rgba(227, 201, 139, .10); }
+  100% { box-shadow: 0 26px 68px rgba(22, 13, 30, .34), 0 4px 16px rgba(22, 13, 30, .18), inset 0 1px 0 rgba(255, 255, 255, .09); }
+}
+@keyframes rbp-feedback-pop {
+  0% { opacity: 0; transform: translateY(4px) scale(.985); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes rbp-next-in {
+  0% { opacity: 0; transform: translateY(6px) scale(.96); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes rbp-prompt-swap {
+  0% { opacity: .25; transform: translateY(5px); }
+  100% { opacity: 1; transform: none; }
+}
 
 @media (max-width: 860px) {
-  .rbp-stagebar { top: 6px; }
+  .reader-boost-panel { right: 12px; bottom: 14px; width: min(338px, calc(100vw - 24px)); max-height: calc(100vh - 24px); }
+  .rbp-stagebar { padding: 14px 16px 17px; border-radius: 20px; }
+  .rbp-prompt { font-size: 25px; }
+  .rbp-pill { right: 12px; bottom: 14px; }
+  body.reader-boost-expanded { padding-bottom: 390px; }
 }
-@media (max-width: 680px) {
-  .reader-boost-panel { margin-bottom: 16px; }
-  .rbp-stagebar { top: 0; margin-bottom: 16px; padding: 14px 16px 16px; border-radius: 18px; }
-  .rbp-progress-row { margin: 8px 0 10px; }
-  .rbp-stagecount { margin-bottom: 4px; }
-  .rbp-prompt { font-size: clamp(23px, 6.8vw, 29px); line-height: 1.09; }
-  .rbp-help { margin-top: 7px; font-size: 9.5px; }
-  .rbp-answerbar:not([hidden]) { flex-direction: column; align-items: stretch; gap: 9px; margin-top: 10px; }
-  .rbp-feedback { flex: 0 0 auto; padding: 9px 10px; font-size: 10px; }
-  .rbp-next { align-self: flex-start; padding: 11px 18px; }
-  .rbp-reflection { padding: 26px 22px 25px; border-radius: 18px; }
-  .rbp-reflection::after { right: 18px; bottom: 18px; font-size: 27px; }
-  .rbp-reflection p:not(.rbp-eyebrow):not(.rbp-completion) { font-size: 17px; }
+@media (max-width: 380px) {
+  .reader-boost-panel { right: 8px; width: calc(100vw - 16px); }
+  .rbp-stagebar { padding-left: 13px; padding-right: 13px; }
+  .rbp-prompt { font-size: 23px; }
+  .rbp-pill { right: 8px; }
+}
+@media (max-height: 640px) {
+  body.reader-boost-expanded { padding-bottom: 330px; }
 }
 @media (prefers-reduced-motion: reduce) {
   #page-ribbon-fill { transition: none; }
-  .rbp-sentence, .rbp-next, .rbp-exit, .rbp-replay, .reader-boost-launch { transition: none; }
+  .rbp-sentence, .rbp-next, .rbp-exit, .rbp-minimize, .rbp-replay, .reader-boost-launch, .rbp-pill { transition: none; }
+  .rbp-sentence.just-found, .rbp-sentence.is-missed, .reader-boost-panel.just-correct .rbp-stagebar,
+  .rbp-feedback[data-kind="success"], .rbp-feedback[data-kind="hint"], .rbp-next:not([hidden]),
+  .rbp-prompt-swap, .rbp-spark { animation: none !important; }
+  .rbp-spark { display: none; }
 }

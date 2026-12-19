@@ -36,6 +36,7 @@
   var completionSaving = false;
   var completionMessage = "";
   var boostOn = false;
+  var collapsed = false;
 
   function clone(value) {
     return JSON.parse(JSON.stringify(value));
@@ -122,31 +123,45 @@
     '<div class="rbp-stagebar">',
     '  <div class="rbp-barhead">',
     '    <p class="rbp-eyebrow"><span class="rbp-pulse" aria-hidden="true"></span>Reading Boost</p>',
-    '    <button type="button" class="rbp-exit" data-rbp-exit aria-label="Back to reading">×</button>',
+    '    <div class="rbp-actions">',
+    '      <button type="button" class="rbp-minimize" data-rbp-minimize aria-label="Collapse Reading Boost">−</button>',
+    '      <button type="button" class="rbp-exit" data-rbp-exit aria-label="Close Reading Boost">×</button>',
+    '    </div>',
     '  </div>',
-    '  <div class="rbp-progress-row"><span id="rbp-progress-label"></span><span class="rbp-progress-track" aria-hidden="true"><span id="page-ribbon-fill"></span></span><span id="rbp-pips" class="rbp-pips" aria-hidden="true"></span></div>',
-    '  <p id="stage-count" class="rbp-stagecount"></p>',
-    '  <p id="stage-prompt" class="rbp-prompt"></p>',
-    '  <p id="stage-help" class="rbp-help"></p>',
-    '  <div class="rbp-answerbar">',
-    '    <p id="feedback" class="rbp-feedback" role="status" aria-live="polite" hidden></p>',
-    '    <button id="next-button" class="rbp-next" type="button" hidden></button>',
+    '  <div class="rbp-live">',
+    '    <div class="rbp-progress-row"><span id="rbp-progress-label"></span><span class="rbp-progress-track" aria-hidden="true"><span id="page-ribbon-fill"></span></span><span id="rbp-pips" class="rbp-pips" aria-hidden="true"></span></div>',
+    '    <p id="stage-count" class="rbp-stagecount"></p>',
+    '    <p id="stage-prompt" class="rbp-prompt"></p>',
+    '    <p id="stage-help" class="rbp-help"></p>',
+    '    <div class="rbp-answerbar">',
+    '      <p id="feedback" class="rbp-feedback" role="status" aria-live="polite" hidden></p>',
+    '      <button id="next-button" class="rbp-next" type="button" hidden></button>',
+    '    </div>',
     '  </div>',
-    '</div>',
-    '<div id="reflection" class="rbp-reflection" hidden>',
-    '  <p class="rbp-eyebrow">Reading Boost · complete</p>',
-    '  <h2>You found all ' + totals + ' lines.</h2>',
-    '  <p id="reflection-text"></p>',
-    '  <p id="rbp-completion-status" class="rbp-completion" role="status" aria-live="polite"></p>',
-    '  <button id="restart-button" class="rbp-replay" type="button">Read again</button>',
+    '  <div id="reflection" class="rbp-reflection" hidden>',
+    '    <p class="rbp-eyebrow">Reading Boost · complete</p>',
+    '    <h2>You found all ' + totals + ' lines.</h2>',
+    '    <p id="reflection-text"></p>',
+    '    <p id="rbp-completion-status" class="rbp-completion" role="status" aria-live="polite"></p>',
+    '    <button id="restart-button" class="rbp-replay" type="button">Read again</button>',
+    '  </div>',
     '</div>',
   ].join("\n");
-  var article = document.querySelector(".reader-main");
-  if (article) article.insertBefore(panel, readingBody);
-  else layout.append(panel);
+  document.body.append(panel);
+
+  var pill = document.createElement("button");
+  pill.type = "button";
+  pill.className = "rbp-pill";
+  pill.hidden = true;
+  pill.setAttribute("aria-label", "Open Reading Boost");
+  pill.setAttribute("aria-controls", "reader-boost-panel");
+  pill.setAttribute("aria-expanded", "false");
+  pill.innerHTML = '<span class="rbp-pill-dot" aria-hidden="true"></span><span>Reading Boost</span><span id="rbp-pill-meta" class="rbp-pill-meta"></span><span class="rbp-pill-arrow" aria-hidden="true">↑</span>';
+  document.body.append(pill);
 
   var els = {
     stagebar: panel.querySelector(".rbp-stagebar"),
+    live: panel.querySelector(".rbp-live"),
     answerbar: panel.querySelector(".rbp-answerbar"),
     pips: panel.querySelector("#rbp-pips"),
     reflection: panel.querySelector("#reflection"),
@@ -161,6 +176,8 @@
     completion: panel.querySelector("#rbp-completion-status"),
     restart: panel.querySelector("#restart-button"),
     exit: panel.querySelector("[data-rbp-exit]"),
+    minimize: panel.querySelector("[data-rbp-minimize]"),
+    pillMeta: pill.querySelector("#rbp-pill-meta"),
   };
 
   var sentenceEls = new Map();
@@ -199,6 +216,7 @@
             event.preventDefault();
             event.stopPropagation();
             if (state.status !== "playing" || state.awaitingNext || isFound(line.id)) return;
+            if (collapsed) setCollapsed(false);
             step("mark-" + line.id);
           });
           wrapper.addEventListener("keydown", function (event) {
@@ -206,6 +224,7 @@
             event.preventDefault();
             event.stopPropagation();
             if (state.status !== "playing" || state.awaitingNext || isFound(line.id)) return;
+            if (collapsed) setCollapsed(false);
             step("mark-" + line.id);
           });
         } catch (error) { /* A windowed or non-standard page simply stays a normal reader. */ }
@@ -218,8 +237,10 @@
     sentenceEls.forEach(function (element, lineId) {
       var found = isFound(lineId);
       var missed = currentFeedback.kind === "hint" && currentFeedback.lineId === lineId;
+      var justFound = found && currentFeedback.kind === "success" && currentFeedback.lineId === lineId;
       element.classList.toggle("is-found", found);
       element.classList.toggle("is-missed", missed);
+      element.classList.toggle("just-found", justFound);
       if (boostOn) {
         var locked = found || state.awaitingNext || state.status !== "playing";
         element.setAttribute("role", "button");
@@ -252,10 +273,61 @@
     return nextStage && nextStage.sceneIndex !== currentStage().sceneIndex ? "Next section →" : "Next line →";
   }
 
+  var reduceMotion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+
+  function sparkBurst(target, power) {
+    if (!reduceMotion || reduceMotion.matches) return;
+    var layer = document.getElementById("rbp-spark-layer");
+    if (!layer) {
+      layer = document.createElement("div");
+      layer.id = "rbp-spark-layer";
+      layer.className = "rbp-spark-layer";
+      layer.setAttribute("aria-hidden", "true");
+      document.body.append(layer);
+    }
+    var rects = target && target.getClientRects ? Array.prototype.slice.call(target.getClientRects()).filter(function (rect) {
+      return rect.width > 0 && rect.height > 0;
+    }) : [];
+    if (!rects.length) {
+      var fallback = target && target.getBoundingClientRect ? target.getBoundingClientRect() : { left: window.innerWidth / 2 - 40, top: window.innerHeight * 0.35, width: 80, height: 20 };
+      rects = [fallback];
+    }
+    var count = Math.round((window.innerWidth < 640 ? 10 : 20) * (power || 1));
+    for (var index = 0; index < count; index += 1) {
+      var rect = rects[index % rects.length];
+      var x = rect.left + rect.width * (0.08 + Math.random() * 0.84);
+      var y = rect.top + rect.height * (0.25 + Math.random() * 0.5);
+      const dot = document.createElement("span");
+      dot.className = "rbp-spark";
+      var angle = -Math.PI + Math.random() * Math.PI * 2;
+      var distance = (30 + Math.random() * (window.innerWidth < 640 ? 70 : 98)) * (power || 1);
+      var size = 3 + Math.random() * 5;
+      dot.style.left = x + "px";
+      dot.style.top = y + "px";
+      dot.style.width = size + "px";
+      dot.style.height = size + "px";
+      dot.style.setProperty("--dx", Math.cos(angle) * distance + "px");
+      dot.style.setProperty("--dy", Math.sin(angle) * distance - 20 + "px");
+      dot.style.setProperty("--spin", Math.random() * 180 - 90 + "deg");
+      dot.style.animationDelay = Math.random() * 70 + "ms";
+      layer.append(dot);
+      dot.addEventListener("animationend", function () { dot.remove(); }, { once: true });
+      window.setTimeout(function () { dot.remove(); }, 1500);
+    }
+  }
+
+  function celebrateWin(target) {
+    if (!reduceMotion || reduceMotion.matches) return;
+    sparkBurst(target, 1.6);
+    window.setTimeout(function () { sparkBurst(target, 1.35); }, 150);
+  }
+
   function render() {
     var won = state.status === "won";
-    els.stagebar.hidden = won;
+    els.live.hidden = won;
     els.reflection.hidden = !won;
+    panel.classList.toggle("is-won", won);
+    els.pillMeta.textContent = won ? "Complete" : state.found.length + "/" + totals;
     els.progressLabel.textContent = state.found.length + " of " + totals + " lines found";
     els.progressFill.style.width = Math.round((state.found.length / totals) * 100) + "%";
     els.pips.innerHTML = allStages.map(function (entry, index) {
@@ -306,16 +378,21 @@
       if (state.stageIndex >= totals - 1) {
         state.status = "won";
         state.awaitingNext = false;
-        state.feedback = { kind: "success", text: "All " + totals + " lines found. Your evidence stays on the page.", lineId: null };
+        var lastLineId = allStages[totals - 1].targetLineIds[0];
+        state.feedback = { kind: "success", text: "All " + totals + " lines found. Your evidence stays on the page.", lineId: lastLineId };
         persist();
         render();
         submitCompletion();
+        celebrateWin(sentenceEls.get(lastLineId));
       } else {
         state.stageIndex += 1;
         state.awaitingNext = false;
         state.feedback = { kind: "neutral", text: "", lineId: null };
         persist();
         render();
+        els.prompt.classList.remove("rbp-prompt-swap");
+        void els.prompt.offsetWidth;
+        els.prompt.classList.add("rbp-prompt-swap");
       }
       return clone(state);
     }
@@ -336,6 +413,11 @@
       persist();
       render();
       autoKeepLine(stage, lineId);
+      var foundSentence = sentenceEls.get(lineId);
+      if (foundSentence) sparkBurst(foundSentence, 1);
+      panel.classList.remove("just-correct");
+      void panel.offsetWidth;
+      panel.classList.add("just-correct");
     } else {
       state.wrongCount += 1;
       state.feedback = { kind: "hint", text: stage.hint || "Not that line. Try another line.", lineId: lineId };
@@ -421,9 +503,25 @@
     return params.get("boost") === "1" || window.location.pathname.indexOf("/games/") === 0;
   }
 
+  function syncBoostVisibility() {
+    panel.hidden = !boostOn || collapsed;
+    pill.hidden = !boostOn || !collapsed;
+    pill.setAttribute("aria-expanded", String(boostOn && !collapsed));
+    document.body.classList.toggle("reader-boost-expanded", boostOn && !collapsed);
+    document.body.classList.toggle("reader-boost-collapsed", boostOn && collapsed);
+  }
+
+  function setCollapsed(value) {
+    if (!boostOn) return;
+    collapsed = Boolean(value);
+    syncBoostVisibility();
+    if (collapsed) pill.focus({ preventScroll: true });
+    else if (document.activeElement === pill) els.minimize.focus({ preventScroll: true });
+  }
+
   function setBoost(on, opts) {
     boostOn = Boolean(on);
-    panel.hidden = !boostOn;
+    if (!boostOn) collapsed = false;
     marginNotes.hidden = boostOn;
     document.body.classList.toggle("reader-boost-on", boostOn);
     launch.setAttribute("aria-expanded", String(boostOn));
@@ -435,24 +533,27 @@
       window.history.replaceState(null, "", url.pathname + url.search + url.hash);
     }
     if (boostOn) {
+      collapsed = false;
       render();
-      if (window.innerWidth <= 860) window.setTimeout(function () { panel.scrollIntoView({ block: "start", behavior: "smooth" }); }, 40);
     } else syncSentenceState();
+    syncBoostVisibility();
   }
 
   launch.addEventListener("click", function (event) {
     event.preventDefault();
-    setBoost(true);
-    panel.querySelector("[data-rbp-exit]").focus({ preventScroll: true });
+    if (boostOn) setCollapsed(false);
+    else setBoost(true);
   });
   els.exit.addEventListener("click", function () {
     setBoost(false);
     launch.focus({ preventScroll: true });
   });
+  els.minimize.addEventListener("click", function () { setCollapsed(true); });
+  pill.addEventListener("click", function () { setCollapsed(false); });
   els.next.addEventListener("click", function () { step("next"); });
   els.restart.addEventListener("click", function () { reset(); });
   document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape" && boostOn && panel.contains(document.activeElement)) {
+    if (event.key === "Escape" && boostOn && (panel.contains(document.activeElement) || document.activeElement === pill)) {
       setBoost(false);
       launch.focus({ preventScroll: true });
     }
