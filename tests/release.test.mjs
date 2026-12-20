@@ -74,6 +74,21 @@ test("the site-wide reveal can reveal very tall reading surfaces", () => {
   assert.match(source, /rootMargin: "0px 0px -5% 0px", threshold: 0 \}/);
 });
 
+test("every public HTML shell carries the AGPL source notice", () => {
+  const shells = [
+    "rebuild-src/src/layouts/Base.astro",
+    "lib/gateway.mjs",
+    "welcome/index.html",
+    "search/index.html",
+    "games/index.html",
+    "404.html",
+  ];
+  for (const file of shells) {
+    assert.match(readFileSync(join(ROOT, file), "utf8"), /Source code<\/a> is free under AGPL-3\.0-or-later\./, `${file} has no source/licence notice`);
+  }
+  assert.match(readFileSync(join(ROOT, "site-global-nav.js"), "utf8"), /Source · AGPL-3\.0-or-later/, "Atlas has no source/licence link");
+});
+
 test("every legacy notes.js copy matches lib/notes.js", () => {
   const expected = readFileSync(join(ROOT, "lib", "notes.js"), "utf8");
   const copies = readdirSync(ROOT, { withFileTypes: true })

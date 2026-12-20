@@ -29,6 +29,8 @@
     const links = signedIn
       ? [["Reading", "/home", "reading"], ["Reading Boost", "/games/", "games"], ["Library", "/shelf", "library"], ["Atlas", "/atlas", "atlas"], ["Search", "/search", "search"]]
       : [["Reading Boost", "/games/", "games"], ["Library", "/shelf", "library"], ["Atlas", "/atlas", "atlas"], ["Search", "/search", "search"]];
+    // Atlas is a full-screen canvas with no footer. Its replaced header carries the source/licence link instead.
+    if (path === "/atlas" || path.startsWith("/atlas-")) links.push(["Source · AGPL-3.0-or-later", "https://github.com/tomsutherland-rhodes/jollimo", "source"]);
     const accountHtml = signedIn
       ? `<a class="site-global-account-name" href="/profile">${esc(account.penName || "My reading")}</a><a href="/logout">Sign out</a>`
       : `<a class="site-global-signin" href="/login">Sign in</a>`;
