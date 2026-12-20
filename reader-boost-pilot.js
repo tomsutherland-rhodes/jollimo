@@ -53,6 +53,7 @@
       stageIndex: 0,
       status: "playing",
       found: [],
+      missedStages: [],
       awaitingNext: false,
       feedback: { kind: "neutral", text: "", lineId: null },
       wrongCount: 0,
@@ -120,6 +121,9 @@
       if (!validSnapshot(saved)) continue;
       state = Object.assign(initialState(), saved.state);
       state.feedback = state.feedback || { kind: "neutral", text: "", lineId: null };
+      state.missedStages = Array.isArray(state.missedStages)
+        ? state.missedStages.filter(function (index) { return Number.isInteger(index) && index >= 0 && index < totals; })
+        : [];
       runStartedAt = Number(saved.runStartedAt) || Date.now();
       submitted = Boolean(saved.submitted);
       keptLines = new Set(Array.isArray(saved.keptLines) ? saved.keptLines : []);
@@ -177,6 +181,11 @@
     '    <h2>You found all ' + totals + ' lines.</h2>',
     '    <p id="reflection-text"></p>',
     '    <p id="rbp-completion-status" class="rbp-completion" role="status" aria-live="polite"></p>',
+    '    <div id="second-look" class="rbp-second-look" hidden>',
+    '      <p class="rbp-eyebrow">A second look</p>',
+    '      <p id="second-look-copy" class="rbp-second-look-copy"></p>',
+    '      <button id="second-look-button" class="rbp-second-look-button" type="button">Second look →</button>',
+    '    </div>',
     '    <button id="restart-button" class="rbp-replay" type="button">Read again</button>',
     '  </div>',
     '</div>',
@@ -208,6 +217,9 @@
     next: panel.querySelector("#next-button"),
     reflectionText: panel.querySelector("#reflection-text"),
     completion: panel.querySelector("#rbp-completion-status"),
+    secondLook: panel.querySelector("#second-look"),
+    secondLookCopy: panel.querySelector("#second-look-copy"),
+    secondLookButton: panel.querySelector("#second-look-button"),
     restart: panel.querySelector("#restart-button"),
     exit: panel.querySelector("[data-rbp-exit]"),
     minimize: panel.querySelector("[data-rbp-minimize]"),
@@ -420,6 +432,13 @@
       els.reflectionText.textContent = content.reflection || "You found the evidence. Stay with the line you noticed.";
       els.completion.textContent = completionMessage;
       els.completion.hidden = !completionMessage;
+      var missedStages = state.missedStages || [];
+      els.secondLook.hidden = !missedStages.length;
+      if (missedStages.length) {
+        els.secondLookCopy.textContent = missedStages.length === 1
+          ? "One prompt is worth another look. No score, no penalty — just the line."
+          : missedStages.length + " prompts are worth another look. No score, no penalty — just the lines.";
+      }
       els.restart.hidden = false;
       syncSentenceState();
       return;
@@ -505,6 +524,7 @@
       void panel.offsetWidth;
       panel.classList.add("just-correct");
     } else {
+      if (state.missedStages.indexOf(state.stageIndex) === -1) state.missedStages.push(state.stageIndex);
       state.wrongCount += 1;
       state.feedback = { kind: "hint", text: stage.hint || "Not that line. Try another line.", lineId: lineId };
       persist();
@@ -588,6 +608,29 @@
     return clone(state);
   }
 
+  function startSecondLook() {
+    if (state.status !== "won" || !Array.isArray(state.missedStages) || !state.missedStages.length) return clone(state);
+    var queue = state.missedStages.filter(function (index) {
+      return Number.isInteger(index) && allStages[index];
+    }).slice().sort(function (a, b) { return a - b; });
+    if (!queue.length) return clone(state);
+    state.found = state.found.filter(function (entry) {
+      return !queue.some(function (index) { return allStages[index].targetLineIds.indexOf(entry.lineId) !== -1; });
+    });
+    state.stageIndex = queue[0];
+    state.status = "playing";
+    state.awaitingNext = false;
+    state.feedback = { kind: "neutral", text: "", lineId: null };
+    state.missedStages = [];
+    persist();
+    if (currentStage().sceneIndex !== pageSceneIndex) {
+      window.location.assign(readerUnitUrl(currentStage()));
+      return clone(state);
+    }
+    render();
+    return clone(state);
+  }
+
   function shouldStartBoosted() {
     var params = new URLSearchParams(window.location.search);
     return params.get("boost") === "1" || window.location.pathname.indexOf("/games/") === 0;
@@ -648,6 +691,7 @@
   pill.addEventListener("click", function () { setCollapsed(false); });
   els.next.addEventListener("click", function () { step("next"); });
   els.restart.addEventListener("click", function () { reset(); });
+  els.secondLookButton.addEventListener("click", function () { startSecondLook(); });
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape" && boostOn && (panel.contains(document.activeElement) || document.activeElement === pill)) {
       setBoost(false);
@@ -658,6 +702,7 @@
   window.__GA__ = {
     version: 1,
     reset: reset,
+    secondLook: startSecondLook,
     state: function () { return clone(state); },
     status: function () { return state.status; },
     legalActions: function () { return clone(legalActions()); },

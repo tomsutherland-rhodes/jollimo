@@ -127,7 +127,7 @@ body.reader-boost-expanded { padding-bottom: 350px; }
 }
 .rbp-next:not([hidden]) { box-shadow: 0 12px 22px -14px rgba(112, 70, 13, .85), inset 0 1px 0 rgba(255, 246, 211, .55); animation: rbp-next-in .42s cubic-bezier(.16, 1, .3, 1) 1; }
 .rbp-next:hover { background: linear-gradient(180deg, #e5c580, #b5833c); }
-.rbp-next:focus-visible, .rbp-exit:focus-visible, .rbp-minimize:focus-visible, .rbp-replay:focus-visible, .rbp-pill:focus-visible, .reader-boost-launch:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+.rbp-next:focus-visible, .rbp-exit:focus-visible, .rbp-minimize:focus-visible, .rbp-replay:focus-visible, .rbp-second-look-button:focus-visible, .rbp-pill:focus-visible, .reader-boost-launch:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
 
 /* The real reader text is the answer surface. */
 .reading-body .rbp-sentence {
@@ -186,9 +186,14 @@ body.reader-boost-on .reading-body .rbp-sentence[role="button"]:focus-visible { 
 .rbp-reflection { margin: 0; padding: 19px 0 3px; color: var(--ink); }
 .rbp-reflection .rbp-eyebrow { color: var(--brass); }
 .rbp-reflection h2 { margin: 9px 0 11px; color: var(--ink); font: 400 36px/1.03 var(--serif); letter-spacing: -.04em; }
-.rbp-reflection p:not(.rbp-eyebrow):not(.rbp-completion) { margin: 0; color: var(--ink-soft); font: 400 17px/1.5 var(--serif); }
+.rbp-reflection p:not(.rbp-eyebrow):not(.rbp-completion):not(.rbp-second-look-copy) { margin: 0; color: var(--ink-soft); font: 400 17px/1.5 var(--serif); }
 .rbp-completion { margin: 15px 0 0 !important; padding: 9px 10px; border: 1px solid color-mix(in srgb, var(--brass) 36%, transparent); border-radius: 8px; background: color-mix(in srgb, var(--brass-light) 13%, transparent); color: var(--ink-soft) !important; font: 500 10px/1.5 var(--sans) !important; }
 .rbp-replay { margin-top: 14px; padding: 7px 0 5px; border: 0; border-bottom: 1px solid var(--brass); background: transparent; color: var(--brass); font: 650 10px/1.4 var(--sans); letter-spacing: .08em; cursor: pointer; }
+.rbp-second-look { margin: 16px 0 0; padding: 13px 13px 12px; border: 1px solid color-mix(in srgb, var(--brass) 30%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--brass-light) 9%, transparent); }
+.rbp-second-look .rbp-eyebrow { margin: 0 0 5px; }
+.rbp-second-look-copy { margin: 0; color: var(--ink-soft); font: 400 15px/1.45 var(--serif); }
+.rbp-second-look-button { margin-top: 10px; padding: 9px 13px; border: 1px solid color-mix(in srgb, var(--brass) 72%, #3e1e35); border-radius: 999px; background: linear-gradient(180deg, var(--brass-light), var(--brass)); color: #281a0d; font: 700 10px/1.2 var(--sans); letter-spacing: .06em; cursor: pointer; }
+.rbp-second-look-button:hover { background: linear-gradient(180deg, #e5c580, #b5833c); }
 
 /* Collapsed Boost is a cloth bookmark tucked into the edge of the page. */
 .rbp-pill {

@@ -132,6 +132,56 @@ try {
   check(directErrors.length === 0, `direct link: page error ${directErrors[0] || ""}`);
   await direct.close();
 
+  // A missed prompt comes back as an optional Second look, survives reload,
+  // and stays available if it is missed again.
+  const revisit = await browser.newContext({ viewport: { width: 1360, height: 950 } });
+  const revisitPage = await revisit.newPage();
+  const revisitErrors = [];
+  revisitPage.on("pageerror", (error) => revisitErrors.push(error.message));
+  await revisitPage.goto(`${base}/book/susan-b-anthony-womens-right-to-vote/1/?boost=1`, { waitUntil: "networkidle", timeout: 60000 });
+  await waitReady(revisitPage);
+  const revisitStages = await revisitPage.evaluate(() => window.POEM_LAB_CONTENT.scenes.flatMap((scene, sceneIndex) => scene.stages.map((stage) => ({ ...stage, sceneIndex }))));
+  const revisitTarget = revisitStages[0].targetLineIds[0];
+  const wrongLine = await revisitPage.evaluate(() => {
+    const targets = new Set(window.POEM_LAB_CONTENT.scenes.flatMap((scene) => (scene.stages || []).flatMap((stage) => stage.targetLineIds || [])));
+    const candidate = [...document.querySelectorAll(".rbp-sentence[data-line-id]")].find((line) => !targets.has(line.dataset.lineId));
+    return candidate ? candidate.dataset.lineId : null;
+  });
+  check(Boolean(wrongLine), "second look: no wrong line available");
+  await revisitPage.locator(`[data-ga-action="mark-${wrongLine}"]`).click({ timeout: 5000 });
+  check((await revisitPage.evaluate(() => window.__GA__.state().missedStages.join(","))) === "0", "second look: a wrong line was not noted");
+  for (let index = 0; index < revisitStages.length; index += 1) {
+    await revisitPage.locator(`[data-ga-action="mark-${revisitStages[index].targetLineIds[0]}"]`).click({ timeout: 5000 });
+    await revisitPage.locator("#next-button").waitFor({ state: "visible", timeout: 5000 });
+    await revisitPage.locator("#next-button").click({ timeout: 5000 });
+    await revisitPage.waitForTimeout(220);
+  }
+  await revisitPage.waitForFunction(() => window.__GA__.status() === "won", null, { timeout: 5000 }).catch(() => {});
+  check(await revisitPage.locator("#second-look").isVisible(), "second look: offer missing after a missed prompt");
+  check((await revisitPage.locator("#second-look-copy").innerText()).includes("One prompt"), "second look: offer count is wrong");
+  await revisitPage.reload({ waitUntil: "networkidle" });
+  await waitReady(revisitPage);
+  await revisitPage.waitForTimeout(250);
+  check(await revisitPage.locator("#second-look-button").isVisible(), "second look: offer lost on reload");
+  await revisitPage.locator("#second-look-button").click({ timeout: 5000 });
+  await revisitPage.waitForFunction(() => window.__GA__.status() === "playing" && window.__GA__.state().stageIndex === 0, null, { timeout: 5000 });
+  check((await revisitPage.evaluate(() => window.__GA__.state().found.length)) === revisitStages.length - revisitStages[0].targetLineIds.length, "second look: replay did not clear the missed prompt");
+  check((await revisitPage.evaluate(() => window.__GA__.state().missedStages.length)) === 0, "second look: old miss was not cleared for the replay");
+  await revisitPage.locator(`[data-ga-action="mark-${wrongLine}"]`).click({ timeout: 5000 });
+  await revisitPage.locator(`[data-ga-action="mark-${revisitTarget}"]`).click({ timeout: 5000 });
+  await revisitPage.locator("#next-button").click({ timeout: 5000 });
+  await revisitPage.waitForFunction(() => window.__GA__.status() === "won", null, { timeout: 5000 }).catch(() => {});
+  check(await revisitPage.locator("#second-look").isVisible(), "second look: missing the replay should offer another look");
+  await revisitPage.locator("#second-look-button").click({ timeout: 5000 });
+  await revisitPage.waitForFunction(() => window.__GA__.status() === "playing", null, { timeout: 5000 });
+  await revisitPage.locator(`[data-ga-action="mark-${revisitTarget}"]`).click({ timeout: 5000 });
+  await revisitPage.locator("#next-button").click({ timeout: 5000 });
+  await revisitPage.waitForFunction(() => window.__GA__.status() === "won", null, { timeout: 5000 }).catch(() => {});
+  check(await revisitPage.locator("#second-look").isHidden(), "second look: clean replay should leave no offer");
+  check((await revisitPage.evaluate(() => window.__GA__.state().missedStages.length)) === 0, "second look: clean replay still records a miss");
+  check(revisitErrors.length === 0, `second look: page error ${revisitErrors[0] || ""}`);
+  await revisit.close();
+
   // Phone layout: collapsing the prompt to its bookmark and finding a line must bring the card and Next back.
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const { page: phone } = await loadGame(mobile, "midsummer");
@@ -181,5 +231,5 @@ const destination = process.env.JOLLIMO_QA_OUT || resolve(ROOT, "docs/reading-bo
 fs.writeFileSync(destination, JSON.stringify(report, null, 2) + "\n");
 for (const row of results) console.log(`${row.ok ? "PASS" : "FAIL"} ${row.book} — ${row.stages} stages — ${row.milliseconds}ms`);
 for (const failure of failures) console.error(`FAIL ${failure}`);
-console.log(failures.length ? `Reading Boost QA failed (${failures.length})` : `Reading Boost QA passed (${registry.length} games + direct-unit deep link + phone + reduced motion + site glow)`);
+console.log(failures.length ? `Reading Boost QA failed (${failures.length})` : `Reading Boost QA passed (${registry.length} games + direct-unit deep link + second look + phone + reduced motion + site glow)`);
 process.exit(failures.length ? 1 : 0);
