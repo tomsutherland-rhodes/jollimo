@@ -1,5 +1,7 @@
 # Third-party notices
 
+Jollimo's own source code is licensed under `AGPL-3.0-or-later` — see [LICENSE](LICENSE) and [LICENSING.md](LICENSING.md). The third-party material below remains under its own licence.
+
 ## The Long Silence
 
 - Source: https://github.com/achimala/TheLongSilence
