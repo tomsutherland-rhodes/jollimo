@@ -150,12 +150,15 @@ for (const entry of spec) {
     .replace("<span>23 lines to find</span>", `<span>${entry.stages.length} lines to find</span>`)
     .replace("<span>9 scenes</span>", `<span>${scenes.length} ${sceneNoun}</span>`);
   writeFileSync(resolve(dir, "index.html"), html);
-  built.push({ id: gameId, book: entry.slug, title: book.title, unit: `${entry.slug}::reading-boost`, scenes: scenes.length, stages: entry.stages.length, version: 1 });
+  const startScene = scenes.find((scene) => scene.stages.length > 0);
+  const startUnit = startScene ? book.units[scenes.indexOf(startScene)].index : 1;
+  built.push({ id: gameId, book: entry.slug, title: book.title, unit: `${entry.slug}::reading-boost`, scenes: scenes.length, stages: entry.stages.length, startUnit, version: 1 });
   console.log(`${entry.slug}: ${scenes.length} sections · ${lineRows.length} verse lines · ${entry.stages.length} stages`);
 }
 
 const merged = { ...GAME_REGISTRY };
 for (const entry of built) merged[entry.id] = entry;
+for (const game of Object.values(merged)) if (!Number.isInteger(game.startUnit)) game.startUnit = 1;
 writeFileSync(
   resolve(ROOT, "lib/game-registry.mjs"),
   `// Published Reading Boost game definitions.\n// Keep this registry in step with games/<book>/poem-content.js: game-session\n// validation uses the expected stage count and the unit-scoped weekly key.\nexport const GAME_REGISTRY = Object.freeze(${JSON.stringify(merged, null, 2)});\n\nexport function gameFor(gameId) {\n  return GAME_REGISTRY[String(gameId || "")] || null;\n}\n`,
@@ -183,7 +186,7 @@ const cards = hubGames.map((game, index) => {
   const genre = hubGenreOf(game);
   const type = hubGenreLabel(genre);
   const [accent, wash] = hubTones[index % hubTones.length];
-  return `<a class="game-card rb-card" href="/games/${esc(game.book)}/" data-genre="${genre}" data-search="${esc(`${game.title} ${author} ${type} ${game.book}`.toLowerCase())}" style="--rb-accent:${accent};--rb-wash:${wash}">
+  return `<a class="game-card rb-card" href="/book/${esc(game.book)}/${game.startUnit || 1}/?boost=1" data-genre="${genre}" data-search="${esc(`${game.title} ${author} ${type} ${game.book}`.toLowerCase())}" style="--rb-accent:${accent};--rb-wash:${wash}">
         <span class="rb-card-top"><span class="rb-card-no" aria-hidden="true">${String(index + 1).padStart(2, "0")}</span><span class="rb-chip">${esc(game.book === "midsummer" ? "The whole play" : type)}</span></span>
         <strong class="rb-card-title">${esc(game.title)}</strong>
         <span class="rb-card-author">${esc(author)}</span>
@@ -287,7 +290,7 @@ const hub = `<!doctype html>
           <h1 id="rb-title">Read closely.<br><em>Mark a line.</em></h1>
           <p class="rb-lede">A growing set of close-reading prompt books. <b>No grades. No marks.</b> Just the evidence you notice.</p>
           <div class="rb-actions">
-            <a class="rb-btn" href="/games/${esc(starterGame?.book || "")}/">Start with a short one <span aria-hidden="true">→</span></a>
+            <a class="rb-btn" href="/book/${esc(starterGame?.book || "")}/${starterGame?.startUnit || 1}/?boost=1">Start with a short one <span aria-hidden="true">→</span></a>
             <button class="rb-btn ghost" type="button" data-random-game>Surprise me <span aria-hidden="true">✦</span></button>
             <a class="rb-btn ghost" href="/games/leaderboard">The Boost Board <span aria-hidden="true">↗</span></a>
           </div>

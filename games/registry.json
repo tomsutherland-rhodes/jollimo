@@ -6,7 +6,8 @@
     "unit": "midsummer::whole-play",
     "scenes": 9,
     "stages": 23,
-    "version": 1
+    "version": 1,
+    "startUnit": 1
   },
   {
     "id": "the-waste-land-reading-boost",
@@ -15,6 +16,7 @@
     "unit": "the-waste-land::reading-boost",
     "scenes": 5,
     "stages": 4,
+    "startUnit": 1,
     "version": 1
   },
   {
@@ -24,6 +26,7 @@
     "unit": "prufrock-and-other-observations::reading-boost",
     "scenes": 12,
     "stages": 4,
+    "startUnit": 1,
     "version": 1
   },
   {
@@ -33,6 +36,7 @@
     "unit": "sonnets-from-the-portuguese::reading-boost",
     "scenes": 46,
     "stages": 4,
+    "startUnit": 2,
     "version": 1
   },
   {
@@ -42,6 +46,7 @@
     "unit": "gitanjali::reading-boost",
     "scenes": 3,
     "stages": 4,
+    "startUnit": 1,
     "version": 1
   },
   {
@@ -51,6 +56,7 @@
     "unit": "golden-threshold::reading-boost",
     "scenes": 2,
     "stages": 4,
+    "startUnit": 1,
     "version": 1
   },
   {
@@ -60,6 +66,7 @@
     "unit": "harlem-shadows::reading-boost",
     "scenes": 2,
     "stages": 4,
+    "startUnit": 2,
     "version": 1
   },
   {
@@ -69,6 +76,7 @@
     "unit": "riders-to-the-sea::reading-boost",
     "scenes": 2,
     "stages": 4,
+    "startUnit": 2,
     "version": 1
   },
   {
@@ -78,6 +86,7 @@
     "unit": "importance-of-being-earnest::reading-boost",
     "scenes": 4,
     "stages": 4,
+    "startUnit": 1,
     "version": 1
   },
   {
@@ -87,6 +96,7 @@
     "unit": "twelfth-night::reading-boost",
     "scenes": 18,
     "stages": 4,
+    "startUnit": 1,
     "version": 1
   },
   {
@@ -96,6 +106,7 @@
     "unit": "venture-smith-narrative::reading-boost",
     "scenes": 3,
     "stages": 4,
+    "startUnit": 1,
     "version": 1
   },
   {
@@ -105,6 +116,7 @@
     "unit": "dhlomo-african-tragedy::reading-boost",
     "scenes": 2,
     "stages": 4,
+    "startUnit": 1,
     "version": 1
   },
   {
@@ -114,6 +126,7 @@
     "unit": "schreiner-dream-life::reading-boost",
     "scenes": 2,
     "stages": 4,
+    "startUnit": 1,
     "version": 1
   },
   {
@@ -123,6 +136,7 @@
     "unit": "flint-and-feather::reading-boost",
     "scenes": 5,
     "stages": 4,
+    "startUnit": 2,
     "version": 1
   },
   {
@@ -132,6 +146,7 @@
     "unit": "constab-ballads::reading-boost",
     "scenes": 2,
     "stages": 4,
+    "startUnit": 1,
     "version": 1
   },
   {
@@ -141,6 +156,7 @@
     "unit": "madman-his-parables-and-poems::reading-boost",
     "scenes": 2,
     "stages": 4,
+    "startUnit": 1,
     "version": 1
   },
   {
@@ -150,6 +166,7 @@
     "unit": "wheatley-poems::reading-boost",
     "scenes": 1,
     "stages": 4,
+    "startUnit": 1,
     "version": 1
   },
   {
@@ -159,6 +176,7 @@
     "unit": "paradise-lost::reading-boost",
     "scenes": 14,
     "stages": 4,
+    "startUnit": 3,
     "version": 1
   },
   {
@@ -168,6 +186,7 @@
     "unit": "spoon-river-anthology::reading-boost",
     "scenes": 247,
     "stages": 4,
+    "startUnit": 2,
     "version": 1
   },
   {
@@ -177,6 +196,7 @@
     "unit": "truth-aint-i-woman::reading-boost",
     "scenes": 1,
     "stages": 4,
+    "startUnit": 1,
     "version": 1
   },
   {
@@ -186,6 +206,7 @@
     "unit": "susan-b-anthony-womens-right-to-vote::reading-boost",
     "scenes": 1,
     "stages": 4,
+    "startUnit": 1,
     "version": 1
   },
   {
@@ -195,6 +216,7 @@
     "unit": "kelley-child-labor-speech::reading-boost",
     "scenes": 1,
     "stages": 4,
+    "startUnit": 1,
     "version": 1
   },
   {
@@ -204,6 +226,7 @@
     "unit": "stanton-declaration-sentiments::reading-boost",
     "scenes": 1,
     "stages": 4,
+    "startUnit": 1,
     "version": 1
   },
   {
@@ -213,6 +236,7 @@
     "unit": "franklin-polly-baker::reading-boost",
     "scenes": 1,
     "stages": 4,
+    "startUnit": 1,
     "version": 1
   },
   {
@@ -222,6 +246,7 @@
     "unit": "declaration-independence::reading-boost",
     "scenes": 1,
     "stages": 4,
+    "startUnit": 1,
     "version": 1
   },
   {
@@ -231,6 +256,7 @@
     "unit": "zora-hurston-how-it-feels::reading-boost",
     "scenes": 1,
     "stages": 4,
+    "startUnit": 1,
     "version": 1
   },
   {
@@ -240,6 +266,7 @@
     "unit": "whitman-slang-in-america::reading-boost",
     "scenes": 1,
     "stages": 4,
+    "startUnit": 1,
     "version": 1
   },
   {
@@ -249,6 +276,7 @@
     "unit": "douglass-learning-to-read-write::reading-boost",
     "scenes": 1,
     "stages": 4,
+    "startUnit": 1,
     "version": 1
   },
   {
@@ -258,6 +286,7 @@
     "unit": "huxley-method-scientific::reading-boost",
     "scenes": 1,
     "stages": 4,
+    "startUnit": 1,
     "version": 1
   },
   {
@@ -267,6 +296,7 @@
     "unit": "paine-american-crisis-i::reading-boost",
     "scenes": 1,
     "stages": 4,
+    "startUnit": 1,
     "version": 1
   },
   {
@@ -276,6 +306,7 @@
     "unit": "thoreau-where-i-lived::reading-boost",
     "scenes": 1,
     "stages": 4,
+    "startUnit": 1,
     "version": 1
   },
   {
@@ -285,6 +316,7 @@
     "unit": "thackeray-hogarth::reading-boost",
     "scenes": 1,
     "stages": 4,
+    "startUnit": 1,
     "version": 1
   },
   {
@@ -294,6 +326,7 @@
     "unit": "plato-republic-book-vii::reading-boost",
     "scenes": 1,
     "stages": 4,
+    "startUnit": 1,
     "version": 1
   },
   {
@@ -303,6 +336,7 @@
     "unit": "edwards-sinners::reading-boost",
     "scenes": 1,
     "stages": 4,
+    "startUnit": 1,
     "version": 1
   },
   {
@@ -312,6 +346,7 @@
     "unit": "emerson-education::reading-boost",
     "scenes": 1,
     "stages": 4,
+    "startUnit": 1,
     "version": 1
   },
   {
@@ -321,6 +356,7 @@
     "unit": "thoreau-life-without-principle::reading-boost",
     "scenes": 1,
     "stages": 4,
+    "startUnit": 1,
     "version": 1
   },
   {
@@ -330,6 +366,7 @@
     "unit": "thoreau-civil-disobedience::reading-boost",
     "scenes": 1,
     "stages": 4,
+    "startUnit": 1,
     "version": 1
   },
   {
@@ -339,6 +376,7 @@
     "unit": "emerson-self-reliance::reading-boost",
     "scenes": 1,
     "stages": 4,
+    "startUnit": 1,
     "version": 1
   }
 ]

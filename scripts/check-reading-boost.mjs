@@ -47,7 +47,7 @@ try {
   for (const game of registry) {
     const context = await browser.newContext({ viewport: { width: 1360, height: 950 } });
     const { page, errors } = await loadGame(context, game.book);
-    const stages = await page.evaluate(() => window.POEM_LAB_CONTENT.scenes.flatMap((scene) => scene.stages));
+    const stages = await page.evaluate(() => window.POEM_LAB_CONTENT.scenes.flatMap((scene, sceneIndex) => scene.stages.map((stage) => ({ ...stage, sceneIndex }))));
     const started = Date.now();
     let ok = check(stages.length === game.stages, `${game.book}: registry says ${game.stages} stages, content has ${stages.length}`);
     check((await page.evaluate(() => window.POEM_LAB_CONTENT.id)) === game.id, `${game.book}: content id mismatch`);
@@ -68,7 +68,16 @@ try {
       }
       await page.locator("#next-button").click({ timeout: 5000 });
       if (index < stages.length - 1) {
-        await page.waitForFunction((i) => window.__GA__.status() === "won" || window.__GA__.state().stageIndex > i, index, { timeout: 5000 });
+        const nextSceneIndex = stages[index + 1].sceneIndex;
+        if (nextSceneIndex !== stage.sceneIndex) {
+          const nextUnit = nextSceneIndex + 1;
+          await page.waitForURL((url) => url.pathname === `/book/${game.book}/${nextUnit}/` || url.pathname === `/book/${game.book}/${nextUnit}`, { timeout: 10000 });
+          await waitReady(page);
+          await page.waitForTimeout(150);
+          ok = check((await page.evaluate(() => window.__GA__.state().stageIndex)) === index + 1, `${game.book}: next reader unit did not resume at stage ${index + 2}`);
+        } else {
+          await page.waitForFunction((i) => window.__GA__.status() === "won" || window.__GA__.state().stageIndex > i, index, { timeout: 5000 });
+        }
       }
     }
     if (ok) {
@@ -86,14 +95,17 @@ try {
     await context.close();
   }
 
-  // Phone layout: collapsing the prompt and finding a line must bring Next back.
+  // Phone layout: collapsing the prompt to its bookmark and finding a line must bring the card and Next back.
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const { page: phone } = await loadGame(mobile, "midsummer");
   const firstStage = await phone.evaluate(() => window.POEM_LAB_CONTENT.scenes.flatMap((scene) => scene.stages)[0]);
-  await phone.locator("#sheet-toggle").click();
+  await phone.locator("[data-rbp-minimize]").click();
+  await phone.waitForTimeout(100);
+  check(await phone.locator("#reader-boost-panel").isHidden(), "phone: minimising the card did not hide it");
+  check(await phone.locator(".rbp-pill").isVisible(), "phone: the reading bookmark is not visible");
   await phone.locator(`[data-ga-action="mark-${firstStage.targetLineIds[0]}"]`).click({ timeout: 10000 });
   await phone.waitForTimeout(450);
-  check((await phone.locator("#sheet-toggle").getAttribute("aria-expanded")) === "true", "phone: prompt sheet did not reopen after a correct line");
+  check(await phone.locator("#reader-boost-panel").isVisible(), "phone: the prompt card did not reopen after a correct line");
   check(await phone.locator("#next-button").isVisible(), "phone: Next button is not visible after a correct line");
   check((await phone.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 1, "phone: horizontal overflow");
   await mobile.close();
@@ -104,8 +116,8 @@ try {
   const calmStage = await calm.evaluate(() => window.POEM_LAB_CONTENT.scenes.flatMap((scene) => scene.stages)[0]);
   await calm.locator(`[data-ga-action="mark-${calmStage.targetLineIds[0]}"]`).click();
   await calm.waitForTimeout(120);
-  check((await calm.locator(".glow-spark").count()) === 0, "reduced motion: sparkles still spawn");
-  check((await calm.evaluate(() => getComputedStyle(document.querySelector(".poem-line.just-found")).animationName)) === "none", "reduced motion: found-line flash still animates");
+  check((await calm.locator(".rbp-spark").count()) === 0, "reduced motion: sparkles still spawn");
+  check((await calm.evaluate(() => getComputedStyle(document.querySelector(".rbp-sentence.just-found")).animationName)) === "none", "reduced motion: found-line flash still animates");
   check((await calm.evaluate(() => getComputedStyle(document.getElementById("next-button")).animationName)) === "none", "reduced motion: Next reveal still animates");
   await reduced.close();
 

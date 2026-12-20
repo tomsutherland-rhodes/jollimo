@@ -10,6 +10,10 @@
   if (!content || !layout || !topNav || !marginNotes || !launch || !readingBody) return;
 
   window.__GA_READY__ = false;
+  var bookSlug = readingBody.dataset.book || "";
+  var unitIndex = Number(readingBody.dataset.chapter) || 1;
+  var pageSceneIndex = unitIndex - 1;
+  var windowed = readingBody.dataset.wordMode === "window";
 
   var scenes = content.scenes && content.scenes.length ? content.scenes : [{
     id: "scene-1",
@@ -181,54 +185,84 @@
   };
 
   var sentenceEls = new Map();
-  var sentenceRanges = {};
-  (function mapSentenceRanges() {
-    var cursor = 0;
-    scenes.forEach(function (scene) {
-      (scene.lines || []).forEach(function (line) {
-        var count = String(line.text || "").trim().split(/\s+/).filter(Boolean).length;
-        sentenceRanges[line.id] = { from: cursor, to: cursor + count };
-        cursor += count;
+
+  function domWordTokens() {
+    if (!windowed) {
+      return Array.prototype.map.call(readingBody.querySelectorAll(".word[data-i]"), function (span) {
+        return { text: span.textContent, el: span };
       });
-    });
-  })();
+    }
+    var tokens = [];
+    var walker = document.createTreeWalker(readingBody, NodeFilter.SHOW_TEXT, null);
+    var node;
+    while ((node = walker.nextNode())) {
+      var value = node.nodeValue || "";
+      var expression = /\S+/g;
+      var match;
+      while ((match = expression.exec(value))) {
+        tokens.push({ text: match[0], node: node, start: match.index, end: match.index + match[0].length });
+      }
+    }
+    return tokens;
+  }
 
   function wrapSentences() {
-    scenes.forEach(function (scene) {
-      (scene.lines || []).forEach(function (line) {
-        var rangeInfo = sentenceRanges[line.id];
-        if (!rangeInfo) return;
-        var first = readingBody.querySelector('.word[data-i="' + rangeInfo.from + '"]');
-        var last = readingBody.querySelector('.word[data-i="' + (rangeInfo.to - 1) + '"]');
-        if (!first || !last) return;
-        var wrapper = document.createElement("span");
-        wrapper.className = "rbp-sentence";
-        wrapper.dataset.lineId = line.id;
-        wrapper.dataset.gaAction = "mark-" + line.id;
-        try {
-          var range = document.createRange();
-          range.setStartBefore(first);
-          range.setEndAfter(last);
-          range.surroundContents(wrapper);
-          sentenceEls.set(line.id, wrapper);
-          wrapper.addEventListener("click", function (event) {
-            if (!boostOn) return;
-            event.preventDefault();
-            event.stopPropagation();
-            if (state.status !== "playing" || state.awaitingNext || isFound(line.id)) return;
-            if (collapsed) setCollapsed(false);
-            step("mark-" + line.id);
-          });
-          wrapper.addEventListener("keydown", function (event) {
-            if (!boostOn || (event.key !== "Enter" && event.key !== " ")) return;
-            event.preventDefault();
-            event.stopPropagation();
-            if (state.status !== "playing" || state.awaitingNext || isFound(line.id)) return;
-            if (collapsed) setCollapsed(false);
-            step("mark-" + line.id);
-          });
-        } catch (error) { /* A windowed or non-standard page simply stays a normal reader. */ }
-      });
+    var scene = scenes[pageSceneIndex];
+    if (!scene) return;
+    var tokens = domWordTokens();
+    var cursor = 0;
+    (scene.lines || []).forEach(function (line) {
+      if (line.type !== "verse") return;
+      var wanted = String(line.text || "").trim().split(/\s+/).filter(Boolean);
+      if (!wanted.length) return;
+      var found = -1;
+      for (var start = cursor; start <= tokens.length - wanted.length; start += 1) {
+        var matched = true;
+        for (var offset = 0; offset < wanted.length; offset += 1) {
+          if (tokens[start + offset].text !== wanted[offset]) { matched = false; break; }
+        }
+        if (matched) { found = start; break; }
+      }
+      if (found < 0) return;
+      var first = tokens[found];
+      var last = tokens[found + wanted.length - 1];
+      var wrapper = document.createElement("span");
+      wrapper.className = "rbp-sentence";
+      wrapper.dataset.lineId = line.id;
+      wrapper.dataset.gaAction = "mark-" + line.id;
+      try {
+        var range = document.createRange();
+        if (windowed) {
+          range.setStart(first.node, first.start);
+          range.setEnd(last.node, last.end);
+        } else {
+          if (!first.el || !last.el) throw new Error("missing reader word");
+          range.setStartBefore(first.el);
+          range.setEndAfter(last.el);
+        }
+        var fragment = range.extractContents();
+        wrapper.appendChild(fragment);
+        range.insertNode(wrapper);
+        sentenceEls.set(line.id, wrapper);
+        wrapper.addEventListener("click", function (event) {
+          if (!boostOn) return;
+          event.preventDefault();
+          event.stopPropagation();
+          if (state.status !== "playing" || state.awaitingNext || isFound(line.id)) return;
+          if (collapsed) setCollapsed(false);
+          step("mark-" + line.id);
+        });
+        wrapper.addEventListener("keydown", function (event) {
+          if (!boostOn || (event.key !== "Enter" && event.key !== " ")) return;
+          event.preventDefault();
+          event.stopPropagation();
+          if (state.status !== "playing" || state.awaitingNext || isFound(line.id)) return;
+          if (collapsed) setCollapsed(false);
+          step("mark-" + line.id);
+        });
+        if (windowed) tokens = domWordTokens();
+      } catch (error) { /* An unmatched line simply stays unselectable reading text. */ }
+      cursor = found + wanted.length;
     });
   }
 
@@ -390,6 +424,10 @@
         state.awaitingNext = false;
         state.feedback = { kind: "neutral", text: "", lineId: null };
         persist();
+        if (currentStage().sceneIndex !== pageSceneIndex) {
+          window.location.assign(readerUnitUrl(currentStage()));
+          return clone(state);
+        }
         render();
         els.prompt.classList.remove("rbp-prompt-swap");
         void els.prompt.offsetWidth;
@@ -495,6 +533,10 @@
     keptLines.clear();
     completionStatus("");
     persist();
+    if (allStages[0].sceneIndex !== pageSceneIndex) {
+      window.location.assign(readerUnitUrl(allStages[0]));
+      return clone(state);
+    }
     render();
     return clone(state);
   }
@@ -502,6 +544,10 @@
   function shouldStartBoosted() {
     var params = new URLSearchParams(window.location.search);
     return params.get("boost") === "1" || window.location.pathname.indexOf("/games/") === 0;
+  }
+
+  function readerUnitUrl(stage) {
+    return "/book/" + encodeURIComponent(bookSlug) + "/" + (stage.sceneIndex + 1) + "/?boost=1";
   }
 
   function syncBoostVisibility() {
@@ -534,6 +580,11 @@
       window.history.replaceState(null, "", url.pathname + url.search + url.hash);
     }
     if (boostOn) {
+      var activeStage = currentStage();
+      if (state.status === "playing" && activeStage && activeStage.sceneIndex !== pageSceneIndex) {
+        window.location.assign(readerUnitUrl(activeStage));
+        return;
+      }
       collapsed = false;
       render();
     } else syncSentenceState();
@@ -571,13 +622,18 @@
     snapshot: function () { return clone(state); },
   };
 
-  wrapSentences();
   restoreProgress();
+  var startBoosted = shouldStartBoosted();
+  if (startBoosted && state.status === "playing" && currentStage() && currentStage().sceneIndex !== pageSceneIndex) {
+    window.location.replace(readerUnitUrl(currentStage()));
+    return;
+  }
+  wrapSentences();
   if (state.status === "won") {
     if (submitted) completionStatus("Saved to your weekly reading.");
     else submitCompletion();
   }
-  setBoost(shouldStartBoosted(), { silent: false });
+  setBoost(startBoosted, { silent: false });
   if (!boostOn) render();
   window.__GA_READY__ = true;
 })();

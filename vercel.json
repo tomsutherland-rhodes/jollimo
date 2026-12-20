@@ -11,6 +11,176 @@
   },
   "redirects": [
     {
+      "source": "/games/emerson-self-reliance/",
+      "destination": "/book/emerson-self-reliance/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/emerson-self-reliance",
+      "destination": "/book/emerson-self-reliance/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/thoreau-civil-disobedience/",
+      "destination": "/book/thoreau-civil-disobedience/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/thoreau-civil-disobedience",
+      "destination": "/book/thoreau-civil-disobedience/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/thoreau-life-without-principle/",
+      "destination": "/book/thoreau-life-without-principle/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/thoreau-life-without-principle",
+      "destination": "/book/thoreau-life-without-principle/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/emerson-education/",
+      "destination": "/book/emerson-education/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/emerson-education",
+      "destination": "/book/emerson-education/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/edwards-sinners/",
+      "destination": "/book/edwards-sinners/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/edwards-sinners",
+      "destination": "/book/edwards-sinners/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/plato-republic-book-vii/",
+      "destination": "/book/plato-republic-book-vii/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/plato-republic-book-vii",
+      "destination": "/book/plato-republic-book-vii/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/thackeray-hogarth/",
+      "destination": "/book/thackeray-hogarth/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/thackeray-hogarth",
+      "destination": "/book/thackeray-hogarth/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/thoreau-where-i-lived/",
+      "destination": "/book/thoreau-where-i-lived/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/thoreau-where-i-lived",
+      "destination": "/book/thoreau-where-i-lived/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/paine-american-crisis-i/",
+      "destination": "/book/paine-american-crisis-i/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/paine-american-crisis-i",
+      "destination": "/book/paine-american-crisis-i/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/huxley-method-scientific/",
+      "destination": "/book/huxley-method-scientific/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/huxley-method-scientific",
+      "destination": "/book/huxley-method-scientific/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/douglass-learning-to-read-write/",
+      "destination": "/book/douglass-learning-to-read-write/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/douglass-learning-to-read-write",
+      "destination": "/book/douglass-learning-to-read-write/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/whitman-slang-in-america/",
+      "destination": "/book/whitman-slang-in-america/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/whitman-slang-in-america",
+      "destination": "/book/whitman-slang-in-america/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/zora-hurston-how-it-feels/",
+      "destination": "/book/zora-hurston-how-it-feels/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/zora-hurston-how-it-feels",
+      "destination": "/book/zora-hurston-how-it-feels/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/declaration-independence/",
+      "destination": "/book/declaration-independence/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/declaration-independence",
+      "destination": "/book/declaration-independence/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/franklin-polly-baker/",
+      "destination": "/book/franklin-polly-baker/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/franklin-polly-baker",
+      "destination": "/book/franklin-polly-baker/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/stanton-declaration-sentiments/",
+      "destination": "/book/stanton-declaration-sentiments/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/stanton-declaration-sentiments",
+      "destination": "/book/stanton-declaration-sentiments/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/kelley-child-labor-speech/",
+      "destination": "/book/kelley-child-labor-speech/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/kelley-child-labor-speech",
+      "destination": "/book/kelley-child-labor-speech/1/?boost=1",
+      "permanent": false
+    },
+    {
       "source": "/games/susan-b-anthony-womens-right-to-vote/",
       "destination": "/book/susan-b-anthony-womens-right-to-vote/1/?boost=1",
       "permanent": false
@@ -18,6 +188,206 @@
     {
       "source": "/games/susan-b-anthony-womens-right-to-vote",
       "destination": "/book/susan-b-anthony-womens-right-to-vote/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/truth-aint-i-woman/",
+      "destination": "/book/truth-aint-i-woman/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/truth-aint-i-woman",
+      "destination": "/book/truth-aint-i-woman/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/spoon-river-anthology/",
+      "destination": "/book/spoon-river-anthology/2/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/spoon-river-anthology",
+      "destination": "/book/spoon-river-anthology/2/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/paradise-lost/",
+      "destination": "/book/paradise-lost/3/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/paradise-lost",
+      "destination": "/book/paradise-lost/3/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/wheatley-poems/",
+      "destination": "/book/wheatley-poems/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/wheatley-poems",
+      "destination": "/book/wheatley-poems/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/madman-his-parables-and-poems/",
+      "destination": "/book/madman-his-parables-and-poems/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/madman-his-parables-and-poems",
+      "destination": "/book/madman-his-parables-and-poems/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/constab-ballads/",
+      "destination": "/book/constab-ballads/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/constab-ballads",
+      "destination": "/book/constab-ballads/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/flint-and-feather/",
+      "destination": "/book/flint-and-feather/2/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/flint-and-feather",
+      "destination": "/book/flint-and-feather/2/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/schreiner-dream-life/",
+      "destination": "/book/schreiner-dream-life/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/schreiner-dream-life",
+      "destination": "/book/schreiner-dream-life/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/dhlomo-african-tragedy/",
+      "destination": "/book/dhlomo-african-tragedy/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/dhlomo-african-tragedy",
+      "destination": "/book/dhlomo-african-tragedy/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/venture-smith-narrative/",
+      "destination": "/book/venture-smith-narrative/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/venture-smith-narrative",
+      "destination": "/book/venture-smith-narrative/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/twelfth-night/",
+      "destination": "/book/twelfth-night/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/twelfth-night",
+      "destination": "/book/twelfth-night/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/importance-of-being-earnest/",
+      "destination": "/book/importance-of-being-earnest/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/importance-of-being-earnest",
+      "destination": "/book/importance-of-being-earnest/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/riders-to-the-sea/",
+      "destination": "/book/riders-to-the-sea/2/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/riders-to-the-sea",
+      "destination": "/book/riders-to-the-sea/2/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/harlem-shadows/",
+      "destination": "/book/harlem-shadows/2/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/harlem-shadows",
+      "destination": "/book/harlem-shadows/2/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/golden-threshold/",
+      "destination": "/book/golden-threshold/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/golden-threshold",
+      "destination": "/book/golden-threshold/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/gitanjali/",
+      "destination": "/book/gitanjali/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/gitanjali",
+      "destination": "/book/gitanjali/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/sonnets-from-the-portuguese/",
+      "destination": "/book/sonnets-from-the-portuguese/2/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/sonnets-from-the-portuguese",
+      "destination": "/book/sonnets-from-the-portuguese/2/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/prufrock-and-other-observations/",
+      "destination": "/book/prufrock-and-other-observations/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/prufrock-and-other-observations",
+      "destination": "/book/prufrock-and-other-observations/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/the-waste-land/",
+      "destination": "/book/the-waste-land/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/the-waste-land",
+      "destination": "/book/the-waste-land/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/midsummer/",
+      "destination": "/book/midsummer/1/?boost=1",
+      "permanent": false
+    },
+    {
+      "source": "/games/midsummer",
+      "destination": "/book/midsummer/1/?boost=1",
       "permanent": false
     },
     {

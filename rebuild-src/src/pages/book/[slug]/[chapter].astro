@@ -6,7 +6,9 @@ import { bookHref, groupForBook } from "../../../lib/shelf";
 import { definitions } from "../../../data/definitions";
 import { ANNOTATION_FAMILIES, annotationLabel, annotationTaxonomyClientPayload } from "../../../../../lib/annotation-taxonomy.mjs";
 import { secondReaderCommentFor } from "../../../../../lib/second-reader-notes.mjs";
+import { GAME_REGISTRY } from "../../../../../lib/game-registry.mjs";
 const appRoot = import.meta.env.PUBLIC_APP_ROOT === "true";
+const boostGamesBySlug = new Map(Object.values(GAME_REGISTRY).map((entry) => [entry.book, entry]));
 
 export function getStaticPaths() {
   return books.flatMap((book) => book.units.map((unit, index) => ({
@@ -16,7 +18,7 @@ export function getStaticPaths() {
 }
 const { book, unit, prev, next } = Astro.props;
 const secondReaderNote = secondReaderCommentFor(book.slug, unit.index);
-const boostPilot = book.slug === "susan-b-anthony-womens-right-to-vote" && unit.index === 1;
+const boostPilot = boostGamesBySlug.has(book.slug);
 const commentaryLenses = book.genre === "poetry"
   ? ["Interpretation", "Speaker note", "Tone", "Imagery", "Figurative language", "Sound", "Rhythm and metre", "Line break", "Form", "Diction", "Turn"]
   : book.genre === "play"
@@ -377,7 +379,7 @@ const plainHtml = ({ start, tokens }) => tokens.map((word, k) => noted.has(start
   {boostPilot ? (
     <>
       <link rel="stylesheet" href="/reader-boost-pilot.css" />
-      <script is:inline src="/games/susan-b-anthony-womens-right-to-vote/poem-content.js" defer></script>
+      <script is:inline src={`/games/${book.slug}/poem-content.js`} defer></script>
       <script is:inline src="/reader-boost-pilot.js" defer></script>
     </>
   ) : null}
