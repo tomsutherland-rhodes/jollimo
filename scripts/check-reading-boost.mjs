@@ -47,11 +47,13 @@ try {
   for (const game of registry) {
     const context = await browser.newContext({ viewport: { width: 1360, height: 950 } });
     const { page, errors } = await loadGame(context, game.book);
+    console.log(`CHECK ${game.book}`);
     const stages = await page.evaluate(() => window.POEM_LAB_CONTENT.scenes.flatMap((scene, sceneIndex) => scene.stages.map((stage) => ({ ...stage, sceneIndex }))));
     const started = Date.now();
     let ok = check(stages.length === game.stages, `${game.book}: registry says ${game.stages} stages, content has ${stages.length}`);
     check((await page.evaluate(() => window.POEM_LAB_CONTENT.id)) === game.id, `${game.book}: content id mismatch`);
     for (let index = 0; ok && index < stages.length; index += 1) {
+      console.log(`  stage ${index + 1}/${stages.length}`);
       const stage = stages[index];
       const target = stage.targetLineIds[0];
       const line = page.locator(`[data-ga-action="mark-${target}"]`);
