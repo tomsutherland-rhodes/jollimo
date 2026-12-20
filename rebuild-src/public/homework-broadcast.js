@@ -1,4 +1,4 @@
-/* Homework broadcast — appears on every student-facing screen until dismissed for this session. */
+/* Reading-set alert — a top-of-page notice, not a modal. */
 (function () {
   "use strict";
   if (window.__jollimoHomeworkBroadcast) return;
@@ -7,6 +7,7 @@
   var DISMISSED = "jollimo-homework-dismissed";
   var dismissed = [];
   try { dismissed = JSON.parse(sessionStorage.getItem(DISMISSED) || "[]"); } catch (error) { dismissed = []; }
+  if (!Array.isArray(dismissed)) dismissed = [];
 
   var keyOf = function (item) { return String(item.id) + ":" + String(item.due || ""); };
   var escapeHtml = function (value) {
@@ -21,69 +22,80 @@
     return date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
   };
 
+  var remember = function (item) {
+    var key = keyOf(item);
+    if (dismissed.indexOf(key) === -1) dismissed.push(key);
+    try { sessionStorage.setItem(DISMISSED, JSON.stringify(dismissed)); } catch (error) {}
+  };
+
   var render = function (items) {
-    if (!document.getElementById("homework-broadcast-style")) {
+    if (document.querySelector(".reading-alert")) return;
+
+    if (!document.getElementById("reading-alert-style")) {
       var style = document.createElement("style");
-      style.id = "homework-broadcast-style";
+      style.id = "reading-alert-style";
       style.textContent = [
-        "body.homework-broadcast-open{overflow:hidden}",
-        ".homework-broadcast{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:20px;background:rgba(35,30,22,.42);backdrop-filter:blur(4px)}",
-        ".homework-broadcast-card{width:min(540px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:26px;border:1px solid rgba(35,32,25,.24);border-radius:2px;background:#fffdf8;color:#232019;box-shadow:0 30px 80px -34px rgba(35,26,18,.65);font-family:Georgia,'Times New Roman',serif}",
-        ".homework-broadcast-kicker{margin:0 0 9px;color:#82541f;font-family:'Segoe UI',Arial,sans-serif;font-size:8px;font-weight:650;letter-spacing:.16em;text-transform:uppercase}",
-        ".homework-broadcast-card h2{margin:0 0 9px;color:#232019;font-size:34px;font-weight:400;line-height:1;letter-spacing:-.035em}",
-        ".homework-broadcast-lede{margin:0 0 18px;color:#6b6256;font-size:14px;line-height:1.5}",
-        ".homework-broadcast-list{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:0}",
-        ".homework-broadcast-list li{padding:14px 0;border-top:1px solid rgba(35,32,25,.14)}",
-        ".homework-broadcast-section{margin:0 0 5px;color:#82541f;font-family:'Segoe UI',Arial,sans-serif;font-size:8px;letter-spacing:.1em;text-transform:uppercase}",
-        ".homework-broadcast-link{display:block;color:#232019;text-decoration:none}",
-        ".homework-broadcast-link strong{display:block;font-size:20px;font-weight:400;line-height:1.15}",
-        ".homework-broadcast-link span{display:block;margin-top:3px;color:#6b6256;font-family:'Segoe UI',Arial,sans-serif;font-size:9px}",
-        ".homework-broadcast-link em{display:inline-block;margin-top:8px;color:#82541f;font-family:'Segoe UI',Arial,sans-serif;font-size:8px;font-style:normal;letter-spacing:.08em;text-transform:uppercase}",
-        ".homework-broadcast-note{margin:8px 0 0;color:#6b6256;font-size:12px;font-style:italic;line-height:1.4}",
-        ".homework-broadcast-close{width:100%;padding:12px 14px;border:0;border-radius:0;background:#232019;color:#f3ede1;font-family:'Segoe UI',Arial,sans-serif;font-size:9px;font-weight:650;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}",
-        ".homework-broadcast-close:hover{background:#5b3a6e}",
-        "@media(max-width:520px){.homework-broadcast{padding:12px}.homework-broadcast-card{padding:21px 18px}.homework-broadcast-card h2{font-size:29px}}"
+        ".reading-alert{position:relative;z-index:145;width:min(1240px,calc(100% - 28px));margin:12px auto 0;border:1px solid color-mix(in srgb,var(--brass,#9b6c2c) 42%,var(--rule-strong,rgba(40,30,20,.24)));border-left:4px solid var(--brass,#9b6c2c);border-radius:14px;background:radial-gradient(110% 150% at 100% 0,color-mix(in srgb,var(--brass-light,#d4ad68) 20%,transparent),transparent 48%),var(--paper-card,#fff7e8);box-shadow:0 16px 40px rgba(52,31,13,.13),0 2px 4px rgba(52,31,13,.06);color:var(--ink,#1b1710);font-family:var(--sans,'Segoe UI',Arial,sans-serif)}",
+        ".reading-alert-inner{padding:13px 18px 15px}",
+        ".reading-alert-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}",
+        ".reading-alert-kicker{display:flex;align-items:center;gap:8px;margin:0;color:var(--brass,#9b6c2c);font:700 8px/1.4 var(--sans,'Segoe UI',Arial,sans-serif);letter-spacing:.17em;text-transform:uppercase}",
+        ".reading-alert-mark{color:var(--brass,#9b6c2c);font-size:9px;line-height:1;transform:rotate(45deg)}",
+        ".reading-alert-count{margin:4px 0 0;color:var(--muted,#81745e);font:italic 13px/1.35 var(--serif,Georgia,'Times New Roman',serif)}",
+        ".reading-alert-dismiss{flex:0 0 auto;border:0;border-bottom:1px solid var(--rule-strong,rgba(40,30,20,.28));padding:2px 0 3px;background:transparent;color:var(--muted,#81745e);font:650 9px/1.2 var(--sans,'Segoe UI',Arial,sans-serif);letter-spacing:.07em;cursor:pointer}",
+        ".reading-alert-dismiss:hover,.reading-alert-link:hover .reading-alert-title{color:var(--ink,#1b1710)}",
+        ".reading-alert-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin:12px 0 0;padding:0;list-style:none}",
+        ".reading-alert-item{min-width:0;padding:11px 14px 12px;border:1px solid var(--rule,rgba(27,23,16,.14));border-radius:9px;background:color-mix(in srgb,var(--paper,#f4e5cf) 35%,transparent)}",
+        ".reading-alert-link{display:block;min-width:0;color:inherit;text-decoration:none}",
+        ".reading-alert-meta{display:block;margin:0 0 4px;color:var(--brass,#9b6c2c);font:650 8px/1.4 var(--sans,'Segoe UI',Arial,sans-serif);letter-spacing:.11em;text-transform:uppercase}",
+        ".reading-alert-title{display:block;margin:0 0 3px;color:var(--ink,#1b1710);font:400 22px/1.08 var(--serif,Georgia,'Times New Roman',serif);letter-spacing:-.025em}",
+        ".reading-alert-unit{display:flex;align-items:baseline;justify-content:space-between;gap:12px;color:var(--muted,#81745e);font-size:9px;line-height:1.4}",
+        ".reading-alert-go{flex:0 0 auto;color:var(--brass,#9b6c2c);font-weight:650;letter-spacing:.07em;text-transform:uppercase}",
+        ".reading-alert-note{margin:7px 0 0;color:var(--muted,#81745e);font:italic 13px/1.35 var(--serif,Georgia,'Times New Roman',serif)}",
+        "@media(max-width:640px){.reading-alert{width:calc(100% - 20px);margin-top:8px}.reading-alert-inner{padding:12px 13px 13px}.reading-alert-title{font-size:20px}.reading-alert-items{grid-template-columns:1fr}}",
+        "@media print{.reading-alert{display:none!important}}"
       ].join("");
       document.head.appendChild(style);
     }
-    var overlay = document.createElement("div");
-    overlay.className = "homework-broadcast";
-    overlay.setAttribute("role", "dialog");
-    overlay.setAttribute("aria-modal", "true");
-    overlay.setAttribute("aria-labelledby", "homework-broadcast-title");
-    overlay.innerHTML = '<div class="homework-broadcast-card">' +
-      '<p class="homework-broadcast-kicker">Reading set for you</p>' +
-      '<h2 id="homework-broadcast-title">Set for you.</h2>' +
-      '<p class="homework-broadcast-lede">This is the reading your club lead has asked for. Open it here; your place and notes are waiting.</p>' +
-      '<ul class="homework-broadcast-list">' +
+
+    var alert = document.createElement("section");
+    alert.className = "reading-alert";
+    alert.setAttribute("aria-labelledby", "reading-alert-title");
+    alert.innerHTML = '<div class="reading-alert-inner">' +
+      '<div class="reading-alert-head">' +
+        '<div>' +
+          '<h2 id="reading-alert-title" class="reading-alert-kicker"><span class="reading-alert-mark" aria-hidden="true">✦</span>Reading set for you</h2>' +
+          '<p class="reading-alert-count">' + items.length + (items.length === 1 ? " reading" : " readings") + ' from your club lead</p>' +
+        '</div>' +
+        '<button class="reading-alert-dismiss" type="button" aria-label="Dismiss reading alerts">Dismiss ×</button>' +
+      '</div>' +
+      '<ul class="reading-alert-items">' +
       items.map(function (item) {
         var due = dateLabel(item.due);
-        return '<li>' +
-          '<p class="homework-broadcast-section">' + escapeHtml(item.section || "") + (due ? " · due " + escapeHtml(due) : "") + "</p>" +
-          '<a class="homework-broadcast-link" href="' + escapeHtml(item.readerHref) + '">' +
-          '<strong>' + escapeHtml(item.bookTitle || item.book) + "</strong>" +
-          "<span>" + escapeHtml(item.unit) + (item.started ? " · in progress" : "") + "</span>" +
-          '<em>Open reading →</em></a>' +
-          (item.note ? '<p class="homework-broadcast-note">' + escapeHtml(item.note) + "</p>" : "") +
-          "</li>";
+        var meta = escapeHtml(item.section || "") + (due ? " · due " + escapeHtml(due) : "");
+        var unit = escapeHtml(item.unit || "") + (item.started ? " · in progress" : "");
+        return '<li class="reading-alert-item">' +
+          '<a class="reading-alert-link" href="' + escapeHtml(item.readerHref) + '" data-reading-key="' + escapeHtml(keyOf(item)) + '">' +
+            '<span class="reading-alert-meta">' + meta + '</span>' +
+            '<strong class="reading-alert-title">' + escapeHtml(item.bookTitle || item.book) + '</strong>' +
+            '<span class="reading-alert-unit"><span>' + unit + '</span><span class="reading-alert-go">Open reading →</span></span>' +
+          '</a>' +
+          (item.note ? '<p class="reading-alert-note">' + escapeHtml(item.note) + '</p>' : '') +
+        '</li>';
       }).join("") +
-      "</ul>" +
-      '<button class="homework-broadcast-close" type="button">Got it</button>' +
-      "</div>";
-    document.body.appendChild(overlay);
-    document.body.classList.add("homework-broadcast-open");
+      '</ul>' +
+      '</div>';
+    document.body.prepend(alert);
 
-    var close = function () {
-      overlay.remove();
-      document.body.classList.remove("homework-broadcast-open");
-      for (var i = 0; i < items.length; i += 1) {
-        if (dismissed.indexOf(keyOf(items[i])) === -1) dismissed.push(keyOf(items[i]));
-      }
-      try { sessionStorage.setItem(DISMISSED, JSON.stringify(dismissed)); } catch (error) {}
-    };
-    overlay.querySelector(".homework-broadcast-close").addEventListener("click", close);
-    overlay.addEventListener("keydown", function (event) { if (event.key === "Escape") close(); });
-    setTimeout(function () { var button = overlay.querySelector(".homework-broadcast-close"); if (button) button.focus(); }, 20);
+    alert.querySelectorAll(".reading-alert-link").forEach(function (link) {
+      link.addEventListener("click", function () {
+        var item = items.find(function (entry) { return keyOf(entry) === link.getAttribute("data-reading-key"); });
+        if (item) remember(item);
+      });
+    });
+    alert.querySelector(".reading-alert-dismiss").addEventListener("click", function () {
+      items.forEach(remember);
+      alert.remove();
+    });
   };
 
   var assignmentsRequest = window.__jollimoReaderData

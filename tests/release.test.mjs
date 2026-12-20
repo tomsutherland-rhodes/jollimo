@@ -61,6 +61,13 @@ test("every served reader client file matches its rebuild source", () => {
   assert.deepEqual(mismatched, []);
 });
 
+test("the reading-set notice is a top alert, not a blocking modal", () => {
+  const script = readFileSync(join(ROOT, "rebuild-src", "public", "homework-broadcast.js"), "utf8");
+  assert.doesNotMatch(script, /homework-broadcast-card|aria-modal="true"|homework-broadcast-open/);
+  assert.match(script, /alert\.className = "reading-alert"/);
+  assert.match(script, /document\.body\.prepend\(alert\)/);
+});
+
 test("every legacy notes.js copy matches lib/notes.js", () => {
   const expected = readFileSync(join(ROOT, "lib", "notes.js"), "utf8");
   const copies = readdirSync(ROOT, { withFileTypes: true })
