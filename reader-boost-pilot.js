@@ -266,6 +266,18 @@
     });
   }
 
+  function rewrapAfterReaderScroll() {
+    if (!windowed || !window.__jollimoWords) return;
+    readingBody.querySelectorAll(".rbp-sentence").forEach(function (wrapper) {
+      var parent = wrapper.parentNode;
+      while (wrapper.firstChild) parent.insertBefore(wrapper.firstChild, wrapper);
+      wrapper.remove();
+    });
+    sentenceEls.clear();
+    wrapSentences();
+    syncSentenceState();
+  }
+
   function syncSentenceState(feedback) {
     var currentFeedback = feedback || state.feedback || { kind: "neutral", lineId: null };
     sentenceEls.forEach(function (element, lineId) {
@@ -622,6 +634,9 @@
     snapshot: function () { return clone(state); },
   };
 
+  if (windowed && window.__jollimoWords && typeof window.__jollimoWords.onChange === "function") {
+    window.__jollimoWords.onChange(rewrapAfterReaderScroll);
+  }
   restoreProgress();
   var startBoosted = shouldStartBoosted();
   if (startBoosted && state.status === "playing" && currentStage() && currentStage().sceneIndex !== pageSceneIndex) {
