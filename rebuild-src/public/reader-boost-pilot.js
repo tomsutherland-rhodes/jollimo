@@ -71,6 +71,36 @@
     return allStages[state.stageIndex] || null;
   }
 
+  function stageIsComplete(stage) {
+    return Boolean(stage && stage.targetLineIds && stage.targetLineIds.length && stage.targetLineIds.every(isFound));
+  }
+
+  function nextIncompleteStage(fromIndex) {
+    for (var pass = 0; pass < 2; pass += 1) {
+      var from = pass ? 0 : fromIndex;
+      var to = pass ? Math.min(fromIndex, totals) : totals;
+      for (var i = from; i < to; i += 1) if (!stageIsComplete(allStages[i])) return i;
+    }
+    return -1;
+  }
+
+  function alignBoostToPage() {
+    if (state.status !== "playing" || !currentStage() || currentStage().sceneIndex === pageSceneIndex) return null;
+    var target = -1;
+    for (var i = 0; i < totals; i += 1) {
+      if (allStages[i].sceneIndex === pageSceneIndex) {
+        target = nextIncompleteStage(i);
+        break;
+      }
+    }
+    if (target !== -1) {
+      state.stageIndex = target;
+      state.awaitingNext = false;
+      state.feedback = { kind: "neutral", text: "", lineId: null };
+    }
+    return currentStage().sceneIndex !== pageSceneIndex ? readerUnitUrl(currentStage()) : null;
+  }
+
   function validSnapshot(saved) {
     if (!saved || saved.schema !== 1 || !saved.state) return false;
     var candidate = saved.state;
@@ -316,8 +346,10 @@
   }
 
   function renderNextLabel() {
-    if (state.stageIndex >= totals - 1) return "See reflection →";
-    var nextStage = allStages[state.stageIndex + 1];
+    var nextIndex = nextIncompleteStage(state.stageIndex + 1);
+    if (nextIndex === -1) return "See reflection →";
+    if (nextIndex < state.stageIndex) return "Back to missing line →";
+    var nextStage = allStages[nextIndex];
     return nextStage && nextStage.sceneIndex !== currentStage().sceneIndex ? "Next section →" : "Next line →";
   }
 
@@ -424,17 +456,18 @@
 
     if (state.awaitingNext) {
       if (id !== "next") return clone(state);
-      if (state.stageIndex >= totals - 1) {
+      var nextIndex = nextIncompleteStage(state.stageIndex + 1);
+      if (nextIndex === -1) {
         state.status = "won";
         state.awaitingNext = false;
-        var lastLineId = allStages[totals - 1].targetLineIds[0];
+        var lastLineId = currentStage().targetLineIds[0];
         state.feedback = { kind: "success", text: "All " + totals + " lines found. Your evidence stays on the page.", lineId: lastLineId };
         persist();
         render();
         submitCompletion();
         celebrateWin(sentenceEls.get(lastLineId));
       } else {
-        state.stageIndex += 1;
+        state.stageIndex = nextIndex;
         state.awaitingNext = false;
         state.feedback = { kind: "neutral", text: "", lineId: null };
         persist();
@@ -594,11 +627,8 @@
       window.history.replaceState(null, "", url.pathname + url.search + url.hash);
     }
     if (boostOn) {
-      var activeStage = currentStage();
-      if (state.status === "playing" && activeStage && activeStage.sceneIndex !== pageSceneIndex) {
-        window.location.assign(readerUnitUrl(activeStage));
-        return;
-      }
+      var targetUrl = alignBoostToPage();
+      if (targetUrl) { window.location.assign(targetUrl); return; }
       collapsed = false;
       render();
     } else syncSentenceState();
@@ -641,9 +671,9 @@
   }
   restoreProgress();
   var startBoosted = shouldStartBoosted();
-  if (startBoosted && state.status === "playing" && currentStage() && currentStage().sceneIndex !== pageSceneIndex) {
-    window.location.replace(readerUnitUrl(currentStage()));
-    return;
+  if (startBoosted) {
+    var startTarget = alignBoostToPage();
+    if (startTarget) { window.location.replace(startTarget); return; }
   }
   wrapSentences();
   if (state.status === "won") {

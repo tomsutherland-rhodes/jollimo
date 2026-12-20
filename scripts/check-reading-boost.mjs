@@ -98,6 +98,40 @@ try {
     await context.close();
   }
 
+  // A fresh Boost link for a later unit must open that unit's own prompt, not
+  // bounce to the start. Finishing that run wraps back to skipped prompts
+  // before showing the reflection.
+  const direct = await browser.newContext({ viewport: { width: 1360, height: 950 } });
+  const directPage = await direct.newPage();
+  const directErrors = [];
+  directPage.on("pageerror", (error) => directErrors.push(error.message));
+  await directPage.goto(`${base}/book/twelfth-night/5/?boost=1`, { waitUntil: "networkidle", timeout: 60000 });
+  await waitReady(directPage);
+  const directStages = await directPage.evaluate(() => window.POEM_LAB_CONTENT.scenes.flatMap((scene, sceneIndex) => scene.stages.map((stage) => ({ ...stage, sceneIndex }))));
+  check(new URL(directPage.url()).pathname === "/book/twelfth-night/5/", "direct link: unit 5 bounced away");
+  check((await directPage.evaluate(() => window.__GA__.state().stageIndex)) === 1, "direct link: unit 5 did not open its own stage");
+  const visitOrder = [];
+  for (let turn = 0; turn < directStages.length; turn += 1) {
+    const at = await directPage.evaluate(() => ({ index: window.__GA__.state().stageIndex, status: window.__GA__.status() }));
+    if (at.status !== "playing") break;
+    visitOrder.push(at.index);
+    const target = directStages[at.index].targetLineIds[0];
+    const line = directPage.locator(`[data-ga-action="mark-${target}"]`);
+    if (!await line.count()) { check(false, `direct link: stage ${at.index + 1} target line is not in the scene`); break; }
+    await line.click({ timeout: 5000 });
+    await directPage.locator("#next-button").waitFor({ state: "visible", timeout: 5000 });
+    if (turn === directStages.length - 2) check((await directPage.locator("#next-button").innerText()).includes("Back to missing line"), "direct link: no wrap-back label before the skipped prompt");
+    await directPage.locator("#next-button").click({ timeout: 5000 });
+    await directPage.waitForTimeout(700);
+    if (await directPage.evaluate(() => Boolean(window.__GA_READY__))) await waitReady(directPage);
+  }
+  await directPage.waitForFunction(() => window.__GA__.status() === "won", null, { timeout: 5000 }).catch(() => {});
+  check(visitOrder.join(",") === "1,2,3,0", `direct link: unexpected visit order ${visitOrder.join(",")}`);
+  check((await directPage.evaluate(() => window.__GA__.status())) === "won", "direct link: wrapped run did not reach won");
+  check((await directPage.evaluate(() => window.__GA__.state().found.length)) === directStages.length, "direct link: wrapped run missed a prompt");
+  check(directErrors.length === 0, `direct link: page error ${directErrors[0] || ""}`);
+  await direct.close();
+
   // Phone layout: collapsing the prompt to its bookmark and finding a line must bring the card and Next back.
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const { page: phone } = await loadGame(mobile, "midsummer");
