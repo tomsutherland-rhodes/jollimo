@@ -233,6 +233,13 @@ button, input, textarea { font: inherit; }
   line-height: 1.45;
   text-transform: none;
 }
+.footer-legal a {
+  color: var(--brass);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+.footer-legal a:hover { color: var(--ink); }
 
 .eyebrow {
   margin: 0 0 13px;
@@ -2353,4 +2360,3 @@ html[data-theme="dark"] .anchor-line circle { fill: #ef8b80; }
   .reader-listen-toggle { margin-left: 0; }
   .pre-read-vocab ul { grid-template-columns: 1fr; }
 }
-
