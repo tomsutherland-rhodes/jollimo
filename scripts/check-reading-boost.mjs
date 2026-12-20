@@ -181,5 +181,5 @@ const destination = process.env.JOLLIMO_QA_OUT || resolve(ROOT, "docs/reading-bo
 fs.writeFileSync(destination, JSON.stringify(report, null, 2) + "\n");
 for (const row of results) console.log(`${row.ok ? "PASS" : "FAIL"} ${row.book} — ${row.stages} stages — ${row.milliseconds}ms`);
 for (const failure of failures) console.error(`FAIL ${failure}`);
-console.log(failures.length ? `Reading Boost QA failed (${failures.length})` : `Reading Boost QA passed (${registry.length} games + phone + reduced motion + site glow)`);
+console.log(failures.length ? `Reading Boost QA failed (${failures.length})` : `Reading Boost QA passed (${registry.length} games + direct-unit deep link + phone + reduced motion + site glow)`);
 process.exit(failures.length ? 1 : 0);
