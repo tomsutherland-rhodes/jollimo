@@ -213,7 +213,9 @@
     var cursor = 0;
     (scene.lines || []).forEach(function (line) {
       if (line.type !== "verse") return;
-      var wanted = String(line.text || "").trim().split(/\s+/).filter(Boolean);
+      var wanted = String(line.text || "").trim().split(/\s+/).filter(Boolean).map(function (word) {
+        return word.replace(/_/g, "");
+      });
       if (!wanted.length) return;
       var found = -1;
       for (var start = cursor; start <= tokens.length - wanted.length; start += 1) {
