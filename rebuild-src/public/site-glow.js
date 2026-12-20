@@ -61,7 +61,7 @@
       entry.target.classList.add("glow-in");
       io.unobserve(entry.target);
     }
-  }, { rootMargin: "0px 0px -5% 0px", threshold: 0.04 }) : null;
+  }, { rootMargin: "0px 0px -5% 0px", threshold: 0 }) : null;
   for (const element of revealTargets) {
     element.classList.add("glow-reveal");
     element.style.setProperty("--glow-delay", `${Math.min(7, revealTargets.indexOf(element) % 7) * 38}ms`);

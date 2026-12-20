@@ -68,6 +68,12 @@ test("the reading-set notice is a top alert, not a blocking modal", () => {
   assert.match(script, /document\.body\.prepend\(alert\)/);
 });
 
+test("the site-wide reveal can reveal very tall reading surfaces", () => {
+  const source = readFileSync(join(ROOT, "rebuild-src", "public", "site-glow.js"), "utf8");
+  assert.equal(readFileSync(join(ROOT, "site-glow.js"), "utf8"), source);
+  assert.match(source, /rootMargin: "0px 0px -5% 0px", threshold: 0 \}/);
+});
+
 test("every legacy notes.js copy matches lib/notes.js", () => {
   const expected = readFileSync(join(ROOT, "lib", "notes.js"), "utf8");
   const copies = readdirSync(ROOT, { withFileTypes: true })

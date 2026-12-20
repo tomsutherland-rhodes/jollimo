@@ -52,6 +52,7 @@ try {
     const started = Date.now();
     let ok = check(stages.length === game.stages, `${game.book}: registry says ${game.stages} stages, content has ${stages.length}`);
     check((await page.evaluate(() => window.POEM_LAB_CONTENT.id)) === game.id, `${game.book}: content id mismatch`);
+    ok = check((await page.locator(".reader-main.glow-in").count()) === 1, `${game.book}: reader main was never revealed`) && ok;
     for (let index = 0; ok && index < stages.length; index += 1) {
       console.log(`  stage ${index + 1}/${stages.length}`);
       const stage = stages[index];
