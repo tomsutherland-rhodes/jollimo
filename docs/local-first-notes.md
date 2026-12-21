@@ -6,7 +6,7 @@ A reader's annotation is now written to **IndexedDB before any network request**
 
 - The local margin-note form and the word pop-up composer save to the outbox first.
 - A note appears inside the margin notes under **On this device** with *Saved on this device · waiting to sync*.
-- The note survives page reload and is sent automatically on `online`, focus, tab visibility, every 15 seconds while open, and at the next page load.
+- The note survives page reload and is sent automatically on `online`, focus, page-show and at the next page load. While anything is pending it retries with backoff **5s → 15s → 1m → 5m**, then stops; when the queue is empty there is no timer at all.
 - After `/note` confirms the server id, the note enters the normal model-review/share flow and the page refreshes as before.
 - Reading Boost's automatically kept lines use the same outbox but skip sharing review and never reload the reading page just to save.
 - Reading Boost's `keptLines` entry is added after the IndexedDB write, so going offline mid-question no longer loses the auto-kept line.

@@ -11,7 +11,9 @@
   var listeners = new Set();
   var flushing = null;
   var started = false;
-  var pollTimer = 0;
+  var retryTimer = 0;
+  var retryStep = 0;
+  var RETRY_DELAYS = [5000, 15000, 60000, 300000];
   var owner = "";
   try { owner = window.localStorage.getItem("jollimo.outbox.owner") || ""; } catch (error) {}
 
@@ -109,6 +111,7 @@
     };
     await putRecord(record);
     announce("queued", record);
+    resetRetry();
     flush();
     return record;
   }
@@ -150,7 +153,7 @@
         item.lastError = "Waiting for a connection";
         await putRecord(item);
         announce("pending", item);
-        return;
+        return true;
       }
       if (response.ok && data && data.id) {
         await removeRecord(item.id);
@@ -163,33 +166,50 @@
         item.lastError = "Sign in to sync";
         await putRecord(item);
         announce("pending", item);
-        return;
+        return false;
       }
       if (response.status === 429 || response.status >= 500) {
         await putRecord(item);
         announce("pending", item);
-        return;
+        return true;
       }
       item.status = "failed";
       await putRecord(item);
       announce("failed", item);
     }
+    return false;
+  }
+
+  function resetRetry() {
+    if (retryTimer) window.clearTimeout(retryTimer);
+    retryTimer = 0;
+    retryStep = 0;
+  }
+
+  function scheduleRetry() {
+    if (retryTimer) return;
+    var delay = RETRY_DELAYS[Math.min(retryStep, RETRY_DELAYS.length - 1)];
+    retryStep += 1;
+    retryTimer = window.setTimeout(function () { retryTimer = 0; flush(); }, delay);
   }
 
   function flush() {
     if (flushing) return flushing;
     flushing = (async function () {
+      var retryable = false;
       try {
         if (navigator.locks && typeof navigator.locks.request === "function") {
-          await navigator.locks.request("jollimo-note-outbox", drain);
+          retryable = await navigator.locks.request("jollimo-note-outbox", drain);
         } else {
-          await drain();
+          retryable = await drain();
         }
       } catch (error) {
-        /* The record is still on this device; the next online/focus/tick retries. */
+        retryable = true;
       } finally {
         flushing = null;
       }
+      if (retryable) scheduleRetry();
+      else resetRetry();
     })();
     return flushing;
   }
@@ -197,8 +217,9 @@
   function start() {
     if (started) return;
     started = true;
-    window.addEventListener("online", flush);
+    window.addEventListener("online", function () { resetRetry(); flush(); });
     window.addEventListener("focus", flush);
+    window.addEventListener("pageshow", function () { resetRetry(); flush(); });
     document.addEventListener("click", function (event) {
       var link = event.target && event.target.closest ? event.target.closest('a[href="/logout"]') : null;
       if (!link) return;
@@ -209,8 +230,7 @@
         window.location.assign(link.href);
       });
     }, true);
-    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") flush(); });
-    pollTimer = window.setInterval(flush, 15000);
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { resetRetry(); flush(); } });
     flush();
   }
 
@@ -226,6 +246,7 @@
       if (next === owner) return;
       owner = next;
       try { window.localStorage.setItem("jollimo.outbox.owner", owner); } catch (error) {}
+      resetRetry();
       flush();
     },
     subscribe: function (listener) { listeners.add(listener); return function () { listeners.delete(listener); }; },
