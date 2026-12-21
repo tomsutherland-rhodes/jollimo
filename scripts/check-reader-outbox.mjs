@@ -44,6 +44,8 @@ async function makeContext(viewport) {
   let online = false;
   let notes = 0;
   let reviews = 0;
+  let liveBeats = 0;
+  const offlineBatches = [];
   await context.route("**/me", (route) => route.fulfill({ json: { ok: true, role: "pupil", code: "123456", penName: "Test Reader" } }));
   await context.route("**/note", (route) => {
     if (!online) return route.abort("failed");
@@ -54,12 +56,25 @@ async function makeContext(viewport) {
     reviews += 1;
     return route.fulfill({ status: 200, json: { ok: true, published: true } });
   });
+  await context.route("**/beat", (route) => {
+    if (!online) return route.abort("failed");
+    liveBeats += 1;
+    return route.fulfill({ status: 200, json: { ok: true, credited: 5 } });
+  });
+  await context.route("**/beat-offline", (route) => {
+    if (!online) return route.abort("failed");
+    const batch = JSON.parse(new URLSearchParams(route.request().postData() || "").get("batch") || "[]");
+    offlineBatches.push(batch);
+    return route.fulfill({ status: 200, json: { ok: true, results: batch.map((entry) => ({ id: entry.id, credited: Math.min(8, Number(entry.elapsed) || 0) })) } });
+  });
   await context.route("**/game-session", (route) => route.fulfill({ status: 200, json: { ok: true, recorded: true } }));
   return {
-    context, get notes() { return notes; }, get reviews() { return reviews; },
+    context, get notes() { return notes; }, get reviews() { return reviews; }, get liveBeats() { return liveBeats; }, get offlineBatches() { return offlineBatches; },
     goOnline() { online = true; },
   };
 }
+
+const noteCount = (page) => page.evaluate(async () => (await window.__JollimoOutbox.records()).filter((record) => record.kind === "note").length);
 
 try {
   // A normal annotation: local first, survives reload, syncs only when online.
@@ -75,14 +90,14 @@ try {
   await page.waitForSelector(".note-pending");
   await page.locator(".note-outbox-state", { hasText: "Saved on this device" }).waitFor({ timeout: 4000 });
   check((await page.locator(".note-outbox-state").textContent()).includes("Saved on this device"), "outbox: pending state is not shown");
-  check((await page.evaluate(async () => (await window.__JollimoOutbox.records()).length)) === 1, "outbox: failed /note was not written locally");
+  check((await noteCount(page)) === 1, "outbox: failed /note was not written locally");
   check(normal.notes === 0, "outbox: the failed request was unexpectedly counted");
 
   await page.reload({ waitUntil: "networkidle" });
   await page.waitForSelector(".note-pending");
-  check((await page.evaluate(async () => (await window.__JollimoOutbox.records()).length)) === 1, "outbox: local note was lost on reload");
+  check((await noteCount(page)) === 1, "outbox: local note was lost on reload");
   await page.evaluate(async () => {
-    window.__JollimoOutbox.setOwner("999999");
+    window.__JollimoOutbox.setOwner("999999", "pupil");
     await window.__JollimoOutbox.flush();
   });
   await page.locator(".note-outbox-state", { hasText: "Sign in as the reader" }).waitFor({ timeout: 4000 });
@@ -90,13 +105,13 @@ try {
   check((await page.locator(".note-outbox-state").textContent()).includes("Sign in as the reader"), "outbox: account boundary is not explained");
   normal.goOnline();
   await page.evaluate(async () => {
-    window.__JollimoOutbox.setOwner("123456");
+    window.__JollimoOutbox.setOwner("123456", "pupil");
     await window.__JollimoOutbox.flush();
   });
   await page.waitForTimeout(900);
   check(normal.notes === 1, "outbox: reconnect did not send the note once");
   check(normal.reviews === 1, "outbox: synced annotation did not enter model review");
-  check((await page.evaluate(async () => (await window.__JollimoOutbox.records()).length)) === 0, "outbox: synced note stayed queued");
+  check((await noteCount(page)) === 0, "outbox: synced note stayed queued");
   check(errors.length === 0, `outbox: page error ${errors[0] || ""}`);
   await normal.context.close();
 
@@ -109,7 +124,7 @@ try {
   const target = await boostPage.evaluate(() => window.POEM_LAB_CONTENT.scenes[0].stages[0].targetLineIds[0]);
   await boostPage.locator(`[data-ga-action="mark-${target}"]`).click();
   await boostPage.waitForTimeout(500);
-  check((await boostPage.evaluate(async () => (await window.__JollimoOutbox.records()).length)) === 1, "outbox: auto-kept Boost line was not stored offline");
+  check((await noteCount(boostPage)) === 1, "outbox: auto-kept Boost line was not stored offline");
   boost.goOnline();
   await boostPage.evaluate(() => window.dispatchEvent(new Event("online")));
   await boostPage.waitForTimeout(700);
@@ -117,6 +132,31 @@ try {
   check(boost.reviews === 0, "outbox: auto-kept line wrongly entered sharing review");
   check((await boostPage.evaluate(() => window.__GA__.status())) === "playing", "outbox: auto-keep sync interrupted Boost");
   await boost.context.close();
+
+  // Offline reading: the regular heartbeat fails, a timestamped beat is kept locally,
+  // and it syncs as one batch only after reconnect — never as a note.
+  const reading = await makeContext({ width: 1360, height: 950 });
+  const readerPage = await reading.context.newPage();
+  await readerPage.goto(`${base}/book/susan-b-anthony-womens-right-to-vote/1/`, { waitUntil: "networkidle", timeout: 120000 });
+  await readerPage.waitForFunction(() => Boolean(window.__JollimoOutbox) && localStorage.getItem("jollimo.outbox.ownerRole") === "pupil");
+  let beats = [];
+  for (let attempt = 0; attempt < 50 && !beats.length; attempt += 1) {
+    await readerPage.waitForTimeout(200);
+    beats = await readerPage.evaluate(async () => (await window.__JollimoOutbox.records()).filter((record) => record.kind === "beat"));
+  }
+  const beat = JSON.parse(beats[0].body);
+  check(beats.length >= 1, "offline reading: failed heartbeat was not queued");
+  check(Number.isFinite(Date.parse(beat.at)) && beat.elapsed >= 1, "offline reading: beat has no original time or readable duration");
+  check(Boolean(beat.book && beat.chapter && beat.unit), "offline reading: beat lost its book location");
+  check((await readerPage.locator(".note-pending").count()) === 0, "offline reading: a beat was rendered as an annotation");
+  reading.goOnline();
+  await readerPage.evaluate(() => window.dispatchEvent(new Event("online")));
+  await readerPage.waitForTimeout(700);
+  check(reading.offlineBatches.length === 1, "offline reading: reconnect did not send one batch");
+  check(reading.offlineBatches[0]?.some((entry) => entry.id === beats[0].id), "offline reading: batch lost the local beat id");
+  check((await readerPage.evaluate(async () => (await window.__JollimoOutbox.records()).filter((record) => record.kind === "beat").length)) === 0, "offline reading: sent beat stayed queued");
+  check(reading.reviews === 0 && reading.notes === 0, "offline reading: heartbeat entered the annotation path");
+  await reading.context.close();
 } finally {
   await browser.close();
   server.close();
@@ -127,4 +167,4 @@ if (failures.length) {
   console.error(`Reader outbox QA failed (${failures.length})`);
   process.exit(1);
 }
-console.log("Reader outbox QA passed (local save, reload, account boundary, sync, review, Boost auto-keep)");
+console.log("Reader outbox QA passed (local save, reload, account boundary, sync, review, Boost auto-keep, offline reading batch)");

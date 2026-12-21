@@ -1386,25 +1386,40 @@
         let visibleSince = document.visibilityState === "visible" ? Date.now() : 0;
         const sendBeat = async () => {
           if (!visibleSince) return;
-          const elapsed = (Date.now() - visibleSince) / 1000;
-          visibleSince = Date.now();
+          const endedAt = Date.now();
+          const elapsed = (endedAt - visibleSince) / 1000;
+          visibleSince = endedAt;
           if (elapsed < 1) return;
+          const book = reading.dataset.book || "";
+          const chapter = reading.dataset.chapter || "";
+          const unit = reading.dataset.unit || "";
+          const words = String(WordRegistry ? WordRegistry.total : document.querySelectorAll(".reading-body .word").length);
           try {
             const payload = new URLSearchParams({
-              book: reading.dataset.book || "",
-              chapter: reading.dataset.chapter || "",
-              unit: reading.dataset.unit || "",
+              book,
+              chapter,
+              unit,
               leaf: "0",
               // How many words the unit holds, counted from the page's own numbering, not from the spans on screen.
-              words: String(WordRegistry ? WordRegistry.total : document.querySelectorAll(".reading-body .word").length),
+              words,
               elapsed: String(elapsed),
             });
-            await fetch(previewOnly ? "/beat" : `${API}/api/beat`, {
+            const response = await fetch(previewOnly ? "/beat" : `${API}/api/beat`, {
               method: "POST",
               body: payload,
               credentials: "same-origin",
             });
-          } catch {}
+            if (!response.ok) throw new Error("Heartbeat not accepted");
+          } catch {
+            if (previewOnly && window.__JollimoOutbox && window.__JollimoOutbox.enqueueBeat) {
+              try {
+                await window.__JollimoOutbox.enqueueBeat({
+                  at: new Date(endedAt).toISOString(),
+                  book, chapter, unit, leaf: 0, words, elapsed,
+                });
+              } catch {}
+            }
+          }
         };
         window.setInterval(sendBeat, 5000);
         document.addEventListener("visibilitychange", () => {
@@ -2366,7 +2381,7 @@
         Promise.resolve().then(async () => {
           renderQueued = false;
           try {
-            const pending = await outbox.records();
+            const pending = (await outbox.records()).filter((record) => record.kind === "note");
             list.replaceChildren();
             for (const record of pending) {
               const fields = new URLSearchParams(record.body || "");
@@ -2424,6 +2439,9 @@
         redraw();
       });
       redraw();
-      if (window.__jollimoMe) window.__jollimoMe().then((me) => { if (me && me.code) outbox.setOwner(me.code); }).catch(() => {});
+      if (window.__jollimoMe) window.__jollimoMe().then((me) => {
+        if (me && me.code && me.role) outbox.setOwner(me.code, me.role);
+        else if (navigator.onLine && outbox.clearOwner) outbox.clearOwner();
+      }).catch(() => {});
       outbox.start();
     })();

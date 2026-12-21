@@ -24,7 +24,22 @@ The existing `/note` route already upserts by account, unit and from/to anchor. 
 
 Included: new annotations from both reader composers and Reading Boost auto-kept lines.
 
-Not yet included: replies, edits/deletes, and offline **reading-time beats**. Offline reading time needs its own timestamp-bearing sync endpoint and capped offline-credit rules; it should not be mixed into the verified live heartbeat total.
+Not yet included: replies and edits/deletes.
+
+## Offline reading time
+
+Failed live heartbeats are also kept in the same IndexedDB outbox as `kind: "beat"` when a pupil is signed in. They are not notes and never appear in the annotation cards. On reconnect they go as one `batch` to `POST /beat-offline`.
+
+Each beat carries the time it ended and the visible reading time it measured. The server:
+
+- writes a separate event kind, **`beat-offline`**, with the original `at` time and the client beat id in `meta.offlineId`;
+- caps each beat at **8 seconds**, like a live heartbeat;
+- caps offline credit at **30 minutes per UTC day** for each account;
+- ignores beats older than 7 days and clamps a future-dated beat to server time;
+- replays the same beat id as a duplicate with zero credit (including after a lost response);
+- never changes `door.reading.seconds`, atlas attention or the verified `kind: "beat"` total. The care views can adopt the separate capped signal deliberately.
+
+The client retries the batch with the same pending-only backoff as notes. The local queue is tied to the pupil reader code, so another reader on a shared device cannot upload it; sign-out clears it.
 
 ## Evidence
 
@@ -37,4 +52,6 @@ Not yet included: replies, edits/deletes, and offline **reading-time beats**. Of
 5. Reading Boost correct line with `/note` failing → auto-kept note stored with `auto=yes`
 6. reconnect → `/note` called once, `/note-review` called zero times, the Boost page stays open and `found` remains 1
 
-Unit suite: **115/115**. Generated-page check passes. The live reader serves `/reader-outbox.js` before `/reader-app.js`.
+Unit suite: **120/120**. Generated-page check passes. The live reader serves `/reader-outbox.js` before `/reader-app.js`.
+
+The browser QA also blocks `/beat`, waits for the first heartbeat to be stored as a beat (not an annotation), reconnects, and checks that exactly one `/beat-offline` batch carries its original id and that the queue clears. The planner has unit tests for the 8-second per-beat cap, 30-minute UTC-day cap, duplicate id, stale/future times and malformed beats; the authenticated route was also exercised against the real store with a verifier pupil and its test events removed afterwards.

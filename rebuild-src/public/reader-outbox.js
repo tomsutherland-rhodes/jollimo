@@ -15,7 +15,10 @@
   var retryStep = 0;
   var RETRY_DELAYS = [5000, 15000, 60000, 300000];
   var owner = "";
+  var ownerRole = "";
+  var BEAT_BATCH_SIZE = 120;
   try { owner = window.localStorage.getItem("jollimo.outbox.owner") || ""; } catch (error) {}
+  try { ownerRole = window.localStorage.getItem("jollimo.outbox.ownerRole") || ""; } catch (error) {}
 
   function newId() {
     if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
@@ -116,6 +119,24 @@
     return record;
   }
 
+  async function enqueueBeat(beat) {
+    if (!owner || ownerRole !== "pupil") return null;
+    var record = {
+      id: newId(),
+      kind: "beat",
+      body: JSON.stringify(beat || {}),
+      createdAt: Date.parse((beat && beat.at) || "") || Date.now(),
+      owner: owner,
+      status: "pending",
+      attempts: 0,
+      lastError: "",
+    };
+    await putRecord(record);
+    resetRetry();
+    flush();
+    return record;
+  }
+
   async function fetchNote(body) {
     var controller = typeof AbortController === "function" ? new AbortController() : null;
     var timer = controller ? window.setTimeout(function () { controller.abort(); }, 8000) : 0;
@@ -132,7 +153,7 @@
     }
   }
 
-  async function drain() {
+  async function drainNotes() {
     var items = (await records()).filter(function (item) { return item && item.kind === "note" && item.status === "pending"; });
     for (var index = 0; index < items.length; index += 1) {
       var item = items[index];
@@ -178,6 +199,77 @@
       announce("failed", item);
     }
     return false;
+  }
+
+  async function drainBeats() {
+    if (!owner || ownerRole !== "pupil") return false;
+    var items = (await records()).filter(function (item) {
+      return item && item.kind === "beat" && item.status === "pending" && item.owner === owner;
+    });
+    if (!items.length) return false;
+    var batch = items.slice(0, BEAT_BATCH_SIZE);
+    var beats = [];
+    for (var index = 0; index < batch.length; index += 1) {
+      try {
+        beats.push(Object.assign({}, JSON.parse(batch[index].body), { id: batch[index].id }));
+      } catch (error) {
+        batch[index].status = "failed";
+        batch[index].lastError = "Local reading beat is unreadable";
+        await putRecord(batch[index]);
+      }
+    }
+    if (!beats.length) return false;
+
+    var controller = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = controller ? window.setTimeout(function () { controller.abort(); }, 30000) : 0;
+    var response = null;
+    var data = {};
+    try {
+      response = await fetch("/beat-offline", {
+        method: "POST",
+        body: new URLSearchParams({ batch: JSON.stringify(beats) }),
+        credentials: "same-origin",
+        keepalive: true,
+        signal: controller ? controller.signal : undefined,
+      });
+      data = await response.json().catch(function () { return {}; });
+    } catch (error) {
+      for (var failed = 0; failed < batch.length; failed += 1) batch[failed].lastError = "Waiting for a connection";
+      return true;
+    } finally {
+      if (timer) window.clearTimeout(timer);
+    }
+    if (!response.ok) {
+      if (response.status === 401) return false;
+      if (response.status === 429 || response.status >= 500 || response.status === 404 || response.status === 405) return true;
+      for (var rejected = 0; rejected < batch.length; rejected += 1) {
+        batch[rejected].status = "failed";
+        batch[rejected].lastError = (data && data.error) || ("Offline reading failed (" + response.status + ")");
+        await putRecord(batch[rejected]);
+      }
+      return false;
+    }
+
+    var results = Array.isArray(data.results) ? data.results : [];
+    var confirmed = new Set();
+    for (var i = 0; i < results.length; i += 1) if (results[i] && results[i].id) confirmed.add(String(results[i].id));
+    var retryable = false;
+    for (var j = 0; j < batch.length; j += 1) {
+      if (confirmed.has(batch[j].id)) {
+        await removeRecord(batch[j].id);
+      } else {
+        batch[j].lastError = "Waiting for the server to confirm this reading";
+        await putRecord(batch[j]);
+        retryable = true;
+      }
+    }
+    return retryable || items.length > batch.length;
+  }
+
+  async function drain() {
+    var notesRetry = await drainNotes();
+    var beatsRetry = await drainBeats();
+    return notesRetry || beatsRetry;
   }
 
   function resetRetry() {
@@ -226,7 +318,11 @@
       event.preventDefault();
       clearAll().catch(function () {}).then(function () {
         owner = "";
-        try { window.localStorage.removeItem("jollimo.outbox.owner"); } catch (error) {}
+        ownerRole = "";
+        try {
+          window.localStorage.removeItem("jollimo.outbox.owner");
+          window.localStorage.removeItem("jollimo.outbox.ownerRole");
+        } catch (error) {}
         window.location.assign(link.href);
       });
     }, true);
@@ -239,15 +335,29 @@
     flush: flush,
     records: records,
     enqueueNote: enqueueNote,
+    enqueueBeat: enqueueBeat,
     removeRecord: removeRecord,
     clear: clearAll,
-    setOwner: function (value) {
+    setOwner: function (value, role) {
       var next = String(value || "");
-      if (next === owner) return;
+      var nextRole = String(role || "");
+      if (next === owner && nextRole === ownerRole) return;
       owner = next;
-      try { window.localStorage.setItem("jollimo.outbox.owner", owner); } catch (error) {}
+      ownerRole = nextRole;
+      try {
+        window.localStorage.setItem("jollimo.outbox.owner", owner);
+        window.localStorage.setItem("jollimo.outbox.ownerRole", ownerRole);
+      } catch (error) {}
       resetRetry();
       flush();
+    },
+    clearOwner: function () {
+      owner = "";
+      ownerRole = "";
+      try {
+        window.localStorage.removeItem("jollimo.outbox.owner");
+        window.localStorage.removeItem("jollimo.outbox.ownerRole");
+      } catch (error) {}
     },
     subscribe: function (listener) { listeners.add(listener); return function () { listeners.delete(listener); }; },
   };
