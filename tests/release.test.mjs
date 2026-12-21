@@ -74,6 +74,13 @@ test("the site-wide reveal can reveal very tall reading surfaces", () => {
   assert.match(source, /rootMargin: "0px 0px -5% 0px", threshold: 0 \}/);
 });
 
+test("the glowing reader follows the dark theme instead of leaving light text on lit paper", () => {
+  const source = readFileSync(join(ROOT, "rebuild-src", "public", "site-glow.css"), "utf8");
+  assert.equal(readFileSync(join(ROOT, "site-glow.css"), "utf8"), source);
+  assert.match(source, /html\[data-theme="dark"\]\[data-glow-page="reader"\] \.reader-main/);
+  assert.match(source, /background: linear-gradient\(168deg, #2b241a, #1d1812\)/);
+});
+
 test("every public HTML shell carries the AGPL source notice", () => {
   const shells = [
     "rebuild-src/src/layouts/Base.astro",
