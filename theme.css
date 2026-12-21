@@ -1242,3 +1242,6 @@ html[data-theme="dark"] .homework-pick-status { color: #b8aa92; }
 .print-check-actions .act{background:#4b3a86;color:#f4ecdc;border:0;padding:.6em .9em;font:600 10px/1.2 ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;border-radius:2px}
 .print-check-actions .ghost{background:none;border:0;color:#5b5245;font:11px/1.2 ui-sans-serif,system-ui,sans-serif;text-decoration:underline;cursor:pointer}
 @media print{.print-check{display:none!important}}
+
+/* These public reading-room pages fill the browser window too. */
+.discourse-shell, .rep-nav, .rep-shell, .reader-public, .thread-room { max-width:none; width:100%; }

@@ -13,7 +13,7 @@ The blocking “Reading set for you” dialog is gone. New readings now arrive a
 
 ## Layout
 
-The alert uses the reader's paper, ink and brass tokens. On desktop, up to two readings sit side by side in a 1240px slip; long sets wrap. On phones it stacks into one column with no horizontal overflow. It is hidden in print.
+The alert uses the reader's paper, ink and brass tokens. On desktop, up to two readings sit side by side in a slip spanning the page; long sets wrap. On phones it stacks into one column with no horizontal overflow. It is hidden in print.
 
 ## Evidence
 

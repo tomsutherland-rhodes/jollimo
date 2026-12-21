@@ -1779,3 +1779,9 @@ html[data-theme="dark"] .wrapped-quote { background: rgba(138,98,38,.1); }
 .op-btn:hover{transform:translateY(-1px);background:#4b3a86;color:#fdfaf2;border-color:#4b3a86}
 .op-btn.danger:hover{background:#8d2f2a;color:#fff;border-color:#8d2f2a}
 .op-alert.ok{border-left-color:#2f6b4a;background:#eef4ec}
+
+/* Public room pages fill the browser window. */
+.sheet:has(.grid), .sheet:has(header.console),
+.wrapped-page, .checkpoint-review-page, .console-report-page,
+.board-page, .claims-page, .gloss-debate-page, .msg-shell,
+.intertext-picker, .intertext-detail { max-width:none; width:100%; }
