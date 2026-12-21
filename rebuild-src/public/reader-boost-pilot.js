@@ -547,6 +547,13 @@
       tag: "observation",
       auto: "yes",
     });
+    if (window.__JollimoOutbox) {
+      window.__JollimoOutbox.enqueueNote(form).then(function () {
+        keptLines.add(lineId);
+        persist();
+      }).catch(function () {});
+      return;
+    }
     fetch("/note", { method: "POST", body: form, credentials: "same-origin" }).then(function (response) {
       if (!response.ok) return;
       keptLines.add(lineId);

@@ -22,6 +22,7 @@
     "check:live": "node scripts/check-live.mjs",
     "check:ontology": "node scripts/check-ontology.mjs",
     "check:reading-boost": "node scripts/check-reading-boost.mjs",
+    "check:reader-outbox": "node scripts/check-reader-outbox.mjs",
     "check:second-reader-notes": "node scripts/check-second-reader-notes.mjs",
     "deploy": "node scripts/deploy.mjs",
     "smoke:ui": "node scripts/browser-smoke.mjs"

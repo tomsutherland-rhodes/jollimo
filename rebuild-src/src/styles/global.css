@@ -1137,6 +1137,14 @@ button, input, textarea { font: inherit; }
 }
 .note-card.teacher .note-meta { color: var(--plum); }
 .note-card.local { border-style: dashed; }
+.local-outbox-notes { margin: 0 0 16px; padding: 12px 12px 2px; border: 1px dashed var(--rule-strong); border-radius: 7px; background: color-mix(in srgb, var(--brass-light) 5%, transparent); }
+.local-outbox-notes .eyebrow { margin: 0 0 8px; color: var(--brass); }
+.note-card.note-pending { margin-bottom: 10px; border-style: dashed; box-shadow: none; background: color-mix(in srgb, var(--paper-card) 70%, transparent); }
+.note-card.note-pending:hover { transform: none; border-color: var(--rule); }
+.note-card.note-pending::before { opacity: .45; }
+.note-outbox-state { margin: 8px 0 0; color: var(--brass); font-family: var(--sans); font-size: 7px; font-weight: 650; letter-spacing: .08em; line-height: 1.45; text-transform: uppercase; }
+.note-outbox-discard { margin: 7px 0 0; padding: 0; border: 0; border-bottom: 1px solid var(--rule-strong); background: transparent; color: var(--muted); font: 600 8px/1.3 var(--sans); cursor: pointer; }
+.note-outbox-discard:hover { color: var(--ink); }
 .note-open { cursor: pointer; }
 .note-open:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
 .note-thread-hint {

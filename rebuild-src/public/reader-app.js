@@ -840,6 +840,13 @@
             shared: "yes",
             pasted: "0",
           });
+          if (window.__JollimoOutbox) {
+            await window.__JollimoOutbox.enqueueNote(payload);
+            popStatus.textContent = "Saved on this device · waiting to sync";
+            button.disabled = false;
+            pop.close();
+            return;
+          }
           const response = await fetch("/note", { method: "POST", body: payload, credentials: "same-origin" });
           const data = await response.json().catch(() => ({}));
           if (!response.ok) throw new Error(data.error || "save failed");
@@ -1309,6 +1316,19 @@
               shared: "yes",
               pasted: "0",
             });
+            if (window.__JollimoOutbox) {
+              await window.__JollimoOutbox.enqueueNote(payload);
+              form.reset();
+              form.dataset.from = "0";
+              form.dataset.to = "0";
+              form.dataset.quote = "";
+              const anchor = form.querySelector("[data-anchor]");
+              if (anchor) anchor.textContent = "Click a word to anchor the annotation.";
+              if (WordRegistry) WordRegistry.undecorate("selected");
+              else document.querySelectorAll(".reading-body .word.selected").forEach((node) => node.classList.remove("selected"));
+              status.textContent = "Saved on this device · waiting to sync";
+              return;
+            }
             const response = await fetch("/note", { method: "POST", body: payload, credentials: "same-origin" });
             const data = await response.json().catch(() => ({}));
             if (!response.ok) throw new Error(data.error || "staging save failed");
@@ -2318,3 +2338,92 @@
       }
     });
   
+
+    // Local-first annotations: show what is saved on this device, then hand a
+    // successfully synced note to the normal model-review/share queue.
+    (() => {
+      const outbox = window.__JollimoOutbox;
+      if (!outbox || !form) return;
+      const section = document.createElement("section");
+      section.id = "local-outbox-notes";
+      section.className = "local-outbox-notes";
+      section.hidden = true;
+      section.setAttribute("aria-label", "Saved on this device");
+      section.setAttribute("aria-live", "polite");
+      const heading = document.createElement("p");
+      heading.className = "eyebrow";
+      heading.textContent = "On this device";
+      const list = document.createElement("div");
+      list.className = "local-outbox-list";
+      section.append(heading, list);
+      form.parentNode.insertBefore(section, form);
+
+      const sending = new Set();
+      let renderQueued = false;
+      const redraw = () => {
+        if (renderQueued) return;
+        renderQueued = true;
+        Promise.resolve().then(async () => {
+          renderQueued = false;
+          try {
+            const pending = await outbox.records();
+            list.replaceChildren();
+            for (const record of pending) {
+              const fields = new URLSearchParams(record.body || "");
+              const card = document.createElement("article");
+              card.className = "note-card local note-pending";
+              card.dataset.outboxId = record.id;
+              const quoteText = fields.get("quote") || "";
+              const bodyText = fields.get("body") || "";
+              if (quoteText) {
+                const quote = document.createElement("p");
+                quote.className = "note-quote";
+                quote.textContent = `“${quoteText}”`;
+                card.append(quote);
+              }
+              const body = document.createElement("p");
+              body.className = "note-body";
+              body.textContent = bodyText;
+              const meta = document.createElement("p");
+              meta.className = "note-meta";
+              meta.textContent = "you" + (fields.get("tag") ? " · " + fields.get("tag") : "");
+              const state = document.createElement("p");
+              state.className = "note-outbox-state";
+              if (record.status === "failed") state.textContent = "Not saved on Jollimo · " + (record.lastError || "try again later");
+              else if (sending.has(record.id)) state.textContent = "Sending to Jollimo…";
+              else if (/Sign in/i.test(record.lastError || "")) state.textContent = record.lastError;
+              else state.textContent = "Saved on this device · waiting to sync";
+              card.append(body, meta, state);
+              if (record.status === "failed") {
+                const discard = document.createElement("button");
+                discard.type = "button";
+                discard.className = "note-outbox-discard";
+                discard.textContent = "Remove from this device";
+                discard.addEventListener("click", () => outbox.removeRecord(record.id).then(redraw, () => {}));
+                card.append(discard);
+              }
+              list.append(card);
+            }
+            section.hidden = pending.length === 0;
+          } catch (error) { /* The reader remains usable if the local queue cannot be read. */ }
+        });
+      };
+      outbox.subscribe((change) => {
+        if (!change || !change.record) return;
+        if (change.type === "attempt") sending.add(change.record.id);
+        else {
+          sending.delete(change.record.id);
+          if (change.type === "synced" && change.serverId) {
+            const fields = new URLSearchParams(change.record.body || "");
+            if (fields.get("auto") !== "yes") {
+              queuePendingReview(change.serverId);
+              processPendingReviews();
+            }
+          }
+        }
+        redraw();
+      });
+      redraw();
+      if (window.__jollimoMe) window.__jollimoMe().then((me) => { if (me && me.code) outbox.setOwner(me.code); }).catch(() => {});
+      outbox.start();
+    })();
