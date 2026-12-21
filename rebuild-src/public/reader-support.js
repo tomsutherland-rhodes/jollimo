@@ -71,9 +71,11 @@
   }
 
   /* ---------- display and focus controls ---------- */
-  const settingsKey = "jollimo.reader.settings.v1";
-  const defaults = { font: "serif", size: "19", line: "1.8", width: "720", focus: false, rate: "1" };
-  const stored = { ...defaults, ...storage.get(settingsKey, {}) };
+  const settingsKey = "jollimo.reader.settings.v2";
+  const defaults = { font: "serif", size: "19", line: "1.8", width: "none", focus: false, rate: "1" };
+  const previous = storage.get("jollimo.reader.settings.v1", null);
+  const saved = storage.get(settingsKey, null);
+  const stored = { ...defaults, ...(previous && typeof previous === "object" ? { ...previous, width: "none" } : {}), ...(saved && typeof saved === "object" ? saved : {}) };
   let settings = stored;
 
   const settingsButton = document.createElement("button");
@@ -92,7 +94,7 @@
     <label>Typeface<select data-setting="font"><option value="serif">Literary serif</option><option value="sans">Clean sans</option><option value="dyslexic">Dyslexia-friendly sans</option></select></label>
     <label>Text size<input type="range" min="16" max="24" step="1" data-setting="size"></label>
     <label>Line spacing<select data-setting="line"><option value="1.6">Tight</option><option value="1.8">Comfortable</option><option value="2.1">Wide</option></select></label>
-    <label>Line width<select data-setting="width"><option value="620">Narrow</option><option value="720">Standard</option><option value="820">Wide</option></select></label>
+    <label>Line width<select data-setting="width"><option value="none">Full width</option><option value="620">Narrow</option><option value="720">Standard</option><option value="820">Wide</option></select></label>
     <label class="reader-settings-check"><input type="checkbox" data-setting="focus"> Focus mode: dim everything except the paragraph I am reading</label>
     <label>Read-aloud speed<select data-setting="rate"><option value="0.8">Slow</option><option value="1">Normal</option><option value="1.2">Brisk</option></select></label>
     <p class="reader-access-note">Read-aloud is an access tool, not a comprehension intervention.</p>
@@ -110,7 +112,7 @@
     reading.dataset.readerFont = settings.font;
     reading.style.setProperty("--reader-font-size", `${settings.size}px`);
     reading.style.setProperty("--reader-line-height", settings.line);
-    if (readerMain) readerMain.style.setProperty("--reader-column", `${settings.width}px`);
+    if (readerMain) readerMain.style.setProperty("--reader-column", settings.width === "none" ? "none" : `${settings.width}px`);
     document.body.classList.toggle("reader-focus-on", Boolean(settings.focus));
     if (settings.focus) {
       const active = reading.querySelector("p.paragraph.reader-focus-active, p.stanza.reader-focus-active") || reading.querySelector("p.paragraph, p.stanza");

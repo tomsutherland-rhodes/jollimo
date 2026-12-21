@@ -64,19 +64,19 @@ html[data-theme="dark"] body::before {
 
 /* The reader is a column, not a control panel. */
 .reader-page {
-  max-width: 1180px;
+  max-width: none;
 }
 
 .reader-layout {
-  max-width: 1080px;
+  max-width: none;
   margin: 0 auto;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  gap: clamp(42px, 8vw, 86px);
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 22vw, 460px);
+  gap: clamp(42px, 4vw, 96px);
   padding-top: clamp(30px, 5vh, 52px);
 }
 
 .reader-main {
-  max-width: 680px;
+  max-width: none;
 }
 
 .reader-main h1 {
@@ -99,7 +99,6 @@ html[data-theme="dark"] body::before {
 
 .reading-body .paragraph {
   margin-bottom: 1.35em;
-  max-width: 66ch;
 }
 
 .reading-body .paragraph:first-child::first-letter {

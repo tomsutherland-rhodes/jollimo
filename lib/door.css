@@ -19,7 +19,7 @@ body {
   font-family: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 17px; line-height: 1.6; letter-spacing: -.005em;
 }
-.sheet { max-width: 760px; margin: 0 auto; padding: 44px 24px 96px; }
+.sheet { max-width: none; margin: 0 auto; padding: 44px 24px 96px; }
 .head h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.08; letter-spacing: -0.01em; margin: 0.2em 0 0.35em; }
 .k {
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -139,7 +139,7 @@ button.act.danger:hover { background: #6f231f; }
 /* PREMIUM-SKIN — the door */
 :root { --brass: #8a6226; --paper-2: #faf5ea; }
 body { -webkit-font-smoothing: antialiased; }
-.sheet { max-width: 700px; padding: 56px 28px 120px; }
+.sheet { max-width: none; padding: 56px 28px 120px; }
 .head h1 { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-weight: 400; letter-spacing: -.02em; }
 .k { color: var(--brass); letter-spacing: .3em; }
 .card { background: var(--paper-2); border: 1px solid rgba(20,18,14,.12); border-radius: 4px; box-shadow: 0 1px 0 rgba(255,255,255,.6) inset; }
@@ -274,7 +274,7 @@ a.door-back-link:hover { color: var(--ink); border-color: rgba(75,58,134,.5); ba
   background: color-mix(in srgb, var(--paper) 88%, #fff);
 }
 .doorfoot-inner {
-  max-width: 700px; margin: 0 auto; padding-top: 22px;
+  max-width: none; margin: 0 auto; padding-top: 22px;
   display: flex; align-items: baseline; justify-content: space-between; gap: 18px; flex-wrap: wrap;
 }
 .foot-link {
@@ -1620,7 +1620,7 @@ html[data-theme="dark"] .wrapped-best { background: rgba(33,28,22,.75); border-c
 html[data-theme="dark"] .wrapped-quote { background: rgba(138,98,38,.1); }
 
 /* Reader home: achievement first, shelf second. */
-.home-page{--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--sans:"Avenir Next",Avenir,"Helvetica Neue",ui-sans-serif,system-ui,sans-serif;max-width:1080px;margin:0 auto;padding:0 22px 60px}
+.home-page{--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--sans:"Avenir Next",Avenir,"Helvetica Neue",ui-sans-serif,system-ui,sans-serif;margin:0 auto;padding:0 22px 60px}
 .home-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin:22px 0 24px}
 .home-hero h1{margin:5px 0 8px;color:var(--ink);font:400 clamp(44px,7vw,76px)/.94 var(--serif);letter-spacing:-.045em}
 .home-hero .lede{max-width:600px;margin:0;color:var(--muted);font:17px/1.5 var(--serif)}

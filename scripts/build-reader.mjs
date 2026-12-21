@@ -129,13 +129,17 @@ function stageShelfPages() {
   if (!existsSync(shelfPage)) throw new Error("no dist/index.html output");
   mkdirSync(join(root, "shelf"), { recursive: true });
   cpSync(shelfPage, join(root, "shelf", "index.html"), { force: true });
+  const searchPage = join(dist, "search", "index.html");
+  if (!existsSync(searchPage)) throw new Error("no dist/search/index.html output");
+  mkdirSync(join(root, "search"), { recursive: true });
+  cpSync(searchPage, join(root, "search", "index.html"), { force: true });
   for (const name of ["poets", "writers"]) {
     const source = join(dist, name);
     if (!existsSync(source)) throw new Error(`no dist/${name} output`);
     rmSync(join(root, name), { recursive: true, force: true });
     cpSync(source, join(root, name), { recursive: true, force: true });
   }
-  console.log("staged shelf/index.html, poets/ and writers/");
+  console.log("staged shelf/index.html, search/index.html, poets/ and writers/");
 }
 
 function checkBookPages() {
@@ -180,6 +184,12 @@ function checkShelfPages() {
   else if (!existsSync(shelfBuild) || readFileSync(shelfBuild, "utf8") !== readFileSync(shelfRoot, "utf8")) {
     failures.push("shelf/index.html differs from the fresh build");
   }
+  const searchBuild = join(dist, "search", "index.html");
+  const searchRoot = join(root, "search", "index.html");
+  if (!existsSync(searchRoot)) failures.push("search/index.html is missing");
+  else if (!existsSync(searchBuild) || readFileSync(searchBuild, "utf8") !== readFileSync(searchRoot, "utf8")) {
+    failures.push("search/index.html differs from the fresh build");
+  }
   for (const name of ["poets", "writers"]) {
     const built = join(dist, name);
     const staged = join(root, name);
@@ -206,7 +216,7 @@ function checkShelfPages() {
     for (const failure of failures) console.error(`  ${failure}`);
     process.exit(1);
   }
-  console.log("shelf page check: shelf/index.html, poets/ and writers/ match the fresh build");
+  console.log("shelf page check: shelf/index.html, search/index.html, poets/ and writers/ match the fresh build");
 }
 
 if (!existsSync(rebuild)) throw new Error("rebuild-src is missing");
