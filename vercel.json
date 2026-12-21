@@ -1067,6 +1067,10 @@
       "destination": "/api/beat"
     },
     {
+      "source": "/beat-offline",
+      "destination": "/api/beat-offline"
+    },
+    {
       "source": "/note",
       "destination": "/api/note"
     },
