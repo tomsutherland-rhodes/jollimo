@@ -39,7 +39,6 @@ test("the shared score badge has a light fallback and theme-aware caption", () =
 test("the gateway theme bootstrap Paper-locks non-Lamp surfaces", () => {
   for (const file of ["theme.js", "lib/gateway.mjs"]) {
     const source = read(file);
-    assert.match(source, /login\|join\|home\|console\|welcome/);
-    assert.match(source, /games/);
+    for (const route of ["login", "join", "home", "console", "welcome", "games"]) assert.ok(source.includes(route), `${file}: ${route} must remain Paper-only`);
   }
 });
