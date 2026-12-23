@@ -4,7 +4,10 @@
   var root = document.documentElement;
   var saved = null;
   try { saved = localStorage.getItem("jollimo-theme"); } catch (error) { /* private mode */ }
-  var theme = saved === "dark" || saved === "lamp" ? "dark" : "paper";
+  // These brand and desk surfaces are deliberately Paper-only. A saved Lamp
+  // preference applies to reading and account pages, not to these shells.
+  var fixedPath = /^\/(?:login|join|home|console|welcome)\/?$/.test(location.pathname) || /^\/games\/?$/.test(location.pathname);
+  var theme = !fixedPath && (saved === "dark" || saved === "lamp") ? "dark" : "paper";
   root.setAttribute("data-theme", theme);
 
   if (!document.querySelector("script[data-jollimo-homework]")) {

@@ -69,7 +69,7 @@ body.reader-boost-expanded { padding-bottom: 350px; }
   gap: 8px;
   margin: 0;
   color: var(--brass);
-  font: 700 8px/1.4 var(--sans);
+  font: 700 11px/1.4 var(--sans);
   letter-spacing: .17em;
   text-transform: uppercase;
 }
@@ -88,7 +88,7 @@ body.reader-boost-expanded { padding-bottom: 350px; }
 }
 .rbp-exit:hover, .rbp-minimize:hover { background: color-mix(in srgb, var(--brass-light) 15%, transparent); color: var(--ink); }
 
-.rbp-progress-row { display: flex; align-items: center; gap: 8px; margin: 11px 0 12px; color: var(--muted); font-size: 8px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; }
+.rbp-progress-row { display: flex; align-items: center; gap: 8px; margin: 11px 0 12px; color: var(--muted); font-size: 11px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; }
 .rbp-progress-track { flex: 1; height: 1px; overflow: hidden; background: var(--rule-strong); }
 #page-ribbon-fill { display: block; width: 0; height: 100%; background: linear-gradient(90deg, var(--brass), var(--brass-light)); transition: width .25s ease; }
 .rbp-pips { display: inline-flex; align-items: center; gap: 4px; }
@@ -96,7 +96,7 @@ body.reader-boost-expanded { padding-bottom: 350px; }
 .rbp-pip.is-on { border-color: var(--brass); background: var(--brass); box-shadow: 0 0 5px color-mix(in srgb, var(--brass-light) 70%, transparent); }
 .rbp-pip.is-now { width: 13px; border-radius: 99px; border-color: var(--brass); }
 
-.rbp-stagecount { margin: 0 0 5px; color: var(--brass); font: 700 8px/1.4 var(--sans); letter-spacing: .15em; text-transform: uppercase; }
+.rbp-stagecount { margin: 0 0 5px; color: var(--brass); font: 700 11px/1.4 var(--sans); letter-spacing: .15em; text-transform: uppercase; }
 .rbp-prompt { margin: 0; color: var(--ink); font: 400 27px/1.1 var(--serif); letter-spacing: -.03em; }
 .rbp-prompt::first-letter {
   float: left;
@@ -106,7 +106,7 @@ body.reader-boost-expanded { padding-bottom: 350px; }
   text-shadow: 0 1px 0 rgba(255, 250, 224, .8);
 }
 .rbp-prompt-swap { animation: rbp-prompt-swap .34s cubic-bezier(.2, .85, .25, 1) 1; }
-.rbp-help { margin: 8px 0 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
+.rbp-help { margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
 .rbp-answerbar:not([hidden]) { display: flex; flex-direction: column; align-items: stretch; gap: 9px; margin-top: 11px; }
 .rbp-feedback { margin: 0; padding: 10px 11px; border-radius: 8px; font-size: 11px; line-height: 1.5; }
 .rbp-feedback[data-kind="success"] { border: 1px solid color-mix(in srgb, var(--brass) 45%, transparent); border-left: 3px solid var(--brass); background: color-mix(in srgb, var(--brass-light) 22%, transparent); color: var(--ink); animation: rbp-feedback-pop .38s cubic-bezier(.2, .85, .25, 1) 1; }
@@ -120,7 +120,7 @@ body.reader-boost-expanded { padding-bottom: 350px; }
   border-radius: 999px;
   background: linear-gradient(180deg, var(--brass-light), var(--brass));
   color: #281a0d;
-  font: 700 10px/1.2 var(--sans);
+  font: 700 11px/1.2 var(--sans);
   letter-spacing: .06em;
   white-space: nowrap;
   cursor: pointer;
@@ -187,12 +187,12 @@ body.reader-boost-on .reading-body .rbp-sentence[role="button"]:focus-visible { 
 .rbp-reflection .rbp-eyebrow { color: var(--brass); }
 .rbp-reflection h2 { margin: 9px 0 11px; color: var(--ink); font: 400 36px/1.03 var(--serif); letter-spacing: -.04em; }
 .rbp-reflection p:not(.rbp-eyebrow):not(.rbp-completion):not(.rbp-second-look-copy) { margin: 0; color: var(--ink-soft); font: 400 17px/1.5 var(--serif); }
-.rbp-completion { margin: 15px 0 0 !important; padding: 9px 10px; border: 1px solid color-mix(in srgb, var(--brass) 36%, transparent); border-radius: 8px; background: color-mix(in srgb, var(--brass-light) 13%, transparent); color: var(--ink-soft) !important; font: 500 10px/1.5 var(--sans) !important; }
-.rbp-replay { margin-top: 14px; padding: 7px 0 5px; border: 0; border-bottom: 1px solid var(--brass); background: transparent; color: var(--brass); font: 650 10px/1.4 var(--sans); letter-spacing: .08em; cursor: pointer; }
+.rbp-completion { margin: 15px 0 0 !important; padding: 9px 10px; border: 1px solid color-mix(in srgb, var(--brass) 36%, transparent); border-radius: 8px; background: color-mix(in srgb, var(--brass-light) 13%, transparent); color: var(--ink-soft) !important; font: 500 11px/1.5 var(--sans) !important; }
+.rbp-replay { margin-top: 14px; padding: 7px 0 5px; border: 0; border-bottom: 1px solid var(--brass); background: transparent; color: var(--brass); font: 650 11px/1.4 var(--sans); letter-spacing: .08em; cursor: pointer; }
 .rbp-second-look { margin: 16px 0 0; padding: 13px 13px 12px; border: 1px solid color-mix(in srgb, var(--brass) 30%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--brass-light) 9%, transparent); }
 .rbp-second-look .rbp-eyebrow { margin: 0 0 5px; }
 .rbp-second-look-copy { margin: 0; color: var(--ink-soft); font: 400 15px/1.45 var(--serif); }
-.rbp-second-look-button { margin-top: 10px; padding: 9px 13px; border: 1px solid color-mix(in srgb, var(--brass) 72%, #3e1e35); border-radius: 999px; background: linear-gradient(180deg, var(--brass-light), var(--brass)); color: #281a0d; font: 700 10px/1.2 var(--sans); letter-spacing: .06em; cursor: pointer; }
+.rbp-second-look-button { margin-top: 10px; padding: 9px 13px; border: 1px solid color-mix(in srgb, var(--brass) 72%, #3e1e35); border-radius: 999px; background: linear-gradient(180deg, var(--brass-light), var(--brass)); color: #281a0d; font: 700 11px/1.2 var(--sans); letter-spacing: .06em; cursor: pointer; }
 .rbp-second-look-button:hover { background: linear-gradient(180deg, #e5c580, #b5833c); }
 
 /* Collapsed Boost is a cloth bookmark tucked into the edge of the page. */
@@ -211,7 +211,7 @@ body.reader-boost-on .reading-body .rbp-sentence[role="button"]:focus-visible { 
   background: linear-gradient(90deg, #5a2c48, #3e1e35);
   box-shadow: -7px 12px 24px rgba(47, 23, 29, .22), inset 1px 0 0 rgba(255, 233, 187, .11);
   color: #f7e8c8;
-  font: 650 10px/1.2 var(--sans);
+  font: 650 11px/1.2 var(--sans);
   letter-spacing: .06em;
   cursor: pointer;
 }

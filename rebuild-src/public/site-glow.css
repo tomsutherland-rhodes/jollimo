@@ -183,7 +183,7 @@ html[data-glow-page="reader"] .reader-main h1 {
   color: transparent;
   text-shadow: 0 22px 35px rgba(38, 24, 10, .07);
 }
-html[data-glow-page="reader"] .reader-kicker { color: var(--brass); font-size: 10px; letter-spacing: .15em; }
+html[data-glow-page="reader"] .reader-kicker { color: var(--brass); font-size: 11px; letter-spacing: .15em; }
 html[data-glow-page="reader"] .reader-meta { color: var(--muted); letter-spacing: .04em; }
 html[data-glow-page="reader"] .find-bar {
   border: 1px solid rgba(139, 99, 39, .22);
