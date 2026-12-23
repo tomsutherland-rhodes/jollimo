@@ -95,6 +95,8 @@ html[data-theme="dark"] body::before {
   font-size: clamp(19px, 1.45vw, 21px);
   line-height: 1.78;
   letter-spacing: -0.002em;
+  /* Full-width card, readable line: long prose stops at a book-sized measure. */
+  max-width: 70ch;
 }
 
 .reading-body .paragraph {
@@ -135,6 +137,13 @@ html[data-theme="dark"] body::before {
 
 .shelf-controls input {
   background: var(--paper-card);
+}
+
+/* The filter sets the hidden attribute on cards and empty sections. The card's
+   own display rule must not resurrect them: sighted and AT results stay equal. */
+.shelf-page .book-card[hidden],
+.shelf-page .shelf-section[hidden] {
+  display: none !important;
 }
 
 .cover {

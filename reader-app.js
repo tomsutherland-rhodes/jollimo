@@ -783,6 +783,29 @@
     const form = document.getElementById("local-note-form");
     const pop = document.getElementById("composer-pop");
     const popForm = document.getElementById("composer-pop-form");
+    // A guest cannot persist a note. Do not show a composer that only fails
+    // after they have written in it: wait for the shared /me check, reveal the
+    // form for signed-in readers, and leave a clear way in for guests.
+    let annotationAllowed = false;
+    window.__jollimoMe().then((me) => {
+      annotationAllowed = Boolean(me && me.ok);
+      if (!form) return;
+      if (annotationAllowed) { form.hidden = false; return; }
+      const gate = document.createElement("div");
+      gate.className = "local-compose annotation-gate";
+      const eyebrow = document.createElement("p");
+      eyebrow.className = "eyebrow";
+      eyebrow.textContent = "literary commentary";
+      const copy = document.createElement("p");
+      copy.textContent = "Sign in to write an annotation. It will be saved to your Club wall.";
+      const signIn = document.createElement("a");
+      signIn.href = "/login";
+      signIn.textContent = "Sign in to annotate →";
+      gate.append(eyebrow, copy, signIn);
+      form.replaceWith(gate);
+      const annotateButton = document.querySelector("#selection-tool [data-selection-highlight]");
+      if (annotateButton) annotateButton.remove();
+    });
     const popAnchor = pop?.querySelector("[data-pop-anchor]");
     const popStatus = pop?.querySelector("[data-pop-status]");
     const annotationTaxonomy = (() => {
@@ -1050,6 +1073,7 @@
       });
       selectionButton.addEventListener("mousedown", (event) => event.preventDefault());
       selectionButton.addEventListener("click", () => {
+        if (!annotationAllowed) return;
         if (!selectionAnchor) return;
         pop.dataset.from = selectionAnchor.from;
         pop.dataset.to = selectionAnchor.to;
@@ -1225,6 +1249,7 @@
       if ((document.body.classList.contains("preview") || document.body.classList.contains("app-live"))) {
         // One handler for the whole text. It finds the word that was clicked, even where the text is still plain.
         const onWordClick = async (word) => {
+            if (!annotationAllowed) return;
             const activeSelection = window.getSelection();
             if (activeSelection && !activeSelection.isCollapsed && activeSelection.toString().trim()) return;
             if (structureKind && structurePanel) {

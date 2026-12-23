@@ -922,18 +922,17 @@ button, input, textarea { font: inherit; }
 /* — margin — */
 
 .margin-notes {
-  position: sticky;
-  top: 92px;
-  max-height: calc(100vh - 116px);
-  overflow: auto;
+  /* Let the page do the scrolling. A sticky rail with its own scrollbar traps
+     the wheel and makes the reader manage two viewport positions at once. */
+  position: relative;
+  top: auto;
+  max-height: none;
+  overflow: visible;
   padding: 2px 4px 20px 22px;
   border-left: 1px solid var(--rule);
-  scrollbar-width: thin;
-  scrollbar-color: var(--faint) transparent;
 }
 .margin-notes > h2 {
-  position: sticky;
-  top: 0;
+  position: static;
   z-index: 2;
   margin: 0 0 15px;
   padding: 0 0 9px;
@@ -948,8 +947,7 @@ button, input, textarea { font: inherit; }
 .margin-notes .empty { color: var(--muted); font-size: 14px; line-height: 1.5; }
 
 .margin-modes {
-  position: sticky;
-  top: 31px;
+  position: static;
   z-index: 2;
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1386,6 +1384,14 @@ body.thread-open { overflow: hidden; }
   border-radius: 5px;
   background: color-mix(in srgb, var(--paper-card) 62%, transparent);
 }
+.annotation-gate { display: grid; gap: 9px; }
+.annotation-gate p { margin: 0; color: var(--muted); font: 14px/1.5 var(--serif); }
+.annotation-gate a { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 15px; border-radius: 999px; background: var(--ink); color: var(--paper); font: 650 12px/1.2 var(--sans); letter-spacing: .06em; text-decoration: none; }
+.annotation-gate a:hover { background: var(--plum); color: var(--paper); }
+
+/* The weekly score floats over the annotation rail on a reader page. The rail
+   already carries the active reading evidence; keep the corner for writing. */
+body:has(.margin-notes) .reading-score { display: none !important; }
 .local-compose .eyebrow { margin-bottom: 8px; color: var(--faint); }
 .local-compose textarea {
   display: block;

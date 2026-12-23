@@ -42,3 +42,24 @@ test("the gateway theme bootstrap Paper-locks non-Lamp surfaces", () => {
     for (const route of ["login", "join", "home", "console", "welcome", "games"]) assert.ok(source.includes(route), `${file}: ${route} must remain Paper-only`);
   }
 });
+
+test("hidden shelf cards cannot be resurrected by their display rule", () => {
+  assert.match(read("rebuild-src/src/styles/paper.css"), /\.shelf-page \.book-card\[hidden\][\s\S]{0,140}display:\s*none\s*!important/);
+  assert.match(read("rebuild-src/src/styles/paper.css"), /\.shelf-page \.shelf-section\[hidden\]/);
+});
+
+test("guests see no fake zero score and no writable annotation composer", () => {
+  assert.match(read("lib/gateway.mjs"), /if \(!account\) return \{ ok: true, guest: true, rating: null \};/);
+  const reader = read("rebuild-src/public/reader-app.js");
+  assert.match(reader, /let annotationAllowed = false/);
+  assert.match(reader, /form\.replaceWith\(gate\)/);
+  assert.match(read("rebuild-src/src/pages/book/[slug]/[chapter].astro"), /id="local-note-form"[^>]*hidden>/);
+});
+
+test("reader prose keeps a readable measure and the annotation rail has one scrollbar", () => {
+  const paper = read("rebuild-src/src/styles/paper.css");
+  const global = read("rebuild-src/src/styles/global.css");
+  assert.match(paper, /\.reading-body \{[^}]*max-width:\s*70ch/);
+  assert.match(global, /\.margin-notes \{[^}]*position:\s*relative[^}]*overflow:\s*visible/);
+  assert.match(global, /body:has\(\.margin-notes\) \.reading-score \{ display: none !important; \}/);
+});

@@ -196,7 +196,7 @@ const plainHtml = ({ start, tokens }) => tokens.map((word, k) => noted.has(start
             ))}
           </details>
         ) : ""}
-        <form class="local-compose" id="local-note-form" data-book={book.slug} data-chapter={unit.index}>
+        <form class="local-compose" id="local-note-form" data-book={book.slug} data-chapter={unit.index} hidden>
           <p class="eyebrow">literary commentary</p>
           <p class="composer-anchor" data-anchor>Click a word to anchor the annotation.</p>
           <label class="sr-only" for="local-lens">Annotation family</label>
