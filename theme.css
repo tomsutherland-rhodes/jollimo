@@ -1251,12 +1251,17 @@ html[data-theme="dark"] .homework-pick-status { color: #b8aa92; }
 /* Lamp actions: filled buttons use the brassy accent, so their text must use
    the dark ink (as .pill.on already does). Keep outline/danger/purple door
    variants on their own colour schemes. */
-html[data-theme="dark"] :is(button, a).act:where(:not(.danger, .door-submit, .ghost, .console-action, .op-btn)) { color: #181510; }
-html[data-theme="dark"] :is(button, a).act:where(:not(.danger, .door-submit, .ghost, .console-action, .op-btn)):hover { background: #e0c184; color: #181510; }
+html[data-theme="dark"] :is(button, a).act:where(:not(.danger, .door-submit, .ghost, .console-action, .op-btn, .small-act)) { color: #181510; }
+html[data-theme="dark"] :is(button, a).act:where(:not(.danger, .door-submit, .ghost, .console-action, .op-btn, .small-act)):hover { background: #e0c184; color: #181510; }
 
 /* Touch pass: controls keep their compact look but gain a 44px hit area on phones. */
 @media (max-width: 760px) {
   button.act, .club-submit, .pill, a.pill, button.pill, .notif-bell,
-  .home-nav a, .home-account a, .home-brand { min-height: 44px; }
-  .site-global-brand, .home-brand { min-width: 44px; justify-content: center; }
+  .home-nav a, .home-account a, .home-brand, .login-brand, button.login-submit,
+  .console-first-form button[type="submit"], .doorfoot a, .foot-link { min-height: 44px; }
+  .site-global-brand, .home-brand, .home-nav a, .home-account a { min-width: 44px; justify-content: center; }
+  .login-brand, button.login-submit, .console-first-form button[type="submit"] { display: inline-flex; align-items: center; justify-content: center; }
+  .doorfoot a, .foot-link { display: inline-flex !important; align-items: center; }
+  .home-nav a, .home-account a { min-height: 44px !important; }
+  .home-shelf-head a, .home-notes-head a, .home-foot a { display: inline-flex !important; align-items: center; min-height: 44px; }
 }

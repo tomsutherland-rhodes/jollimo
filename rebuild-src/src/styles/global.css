@@ -2371,4 +2371,10 @@ html[data-theme="dark"] .anchor-line circle { fill: #ef8b80; }
 @media (max-width: 760px) {
   button.act, .club-submit, .pill, a.pill, button.pill, .notif-bell,
   .home-nav a, .home-account a, .home-brand { min-height: 44px; }
+  button, input:not([type="checkbox"]):not([type="radio"]), select, textarea, summary { min-height: 44px; }
+  button { min-width: 44px; }
+  .crumbs a, .collection-nav a, .reader-top-nav > a, .reader-top-nav > button,
+  .reader-boost-launch, .reader-claim-link, .reader-print-link, .shelf-search-all,
+  .pb-head a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+  .skip-link { display: inline-flex; align-items: center; min-height: 44px; }
 }
