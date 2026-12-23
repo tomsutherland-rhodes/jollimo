@@ -2366,3 +2366,9 @@ html[data-theme="dark"] .anchor-line circle { fill: #ef8b80; }
   .reader-listen-toggle { margin-left: 0; }
   .pre-read-vocab ul { grid-template-columns: 1fr; }
 }
+
+/* Touch pass: compact editor controls keep their look but gain a 44px hit area on phones. */
+@media (max-width: 760px) {
+  button.act, .club-submit, .pill, a.pill, button.pill, .notif-bell,
+  .home-nav a, .home-account a, .home-brand { min-height: 44px; }
+}

@@ -3,25 +3,51 @@
 The visual system, and the decisions behind it. A change that contradicts this file is a decision to be argued, not a
 style to be corrected.
 
-## The surface
+## Surfaces and themes
 
-Paper, not screen. Warm stock `#f4ecdc`, ink `#14120e`, muted `#5b5245`. No gradients on a page ground, no dark mode,
-no `prefers-color-scheme`. The reading column is the page; everything else is margin.
+**Paper is the default. Lamp is the reading theme.** A saved `jollimo-theme` value of `dark` or `lamp` applies on
+reading and account pages: shelf, search, reader, Reading Boost, book/poet/writer, privacy, profile, messages,
+standing, club board, discourse, circles, claims, social desk, reports and join tokens.
+
+**Paper-only surfaces:** Welcome, the Reading Boost hub `/games/`, Sign in, Join, Reader home (including the wrapped
+month view), and the first-Club `/console` desk. These keep the warm paper palette and never render half-Lamp. Atlas
+and Atlas system are always dark by design; the print edition is always paper.
+
+The reading-room family uses Paper `#f3ede1` / ink `#232019` / muted `#6b6256` / brass `#82541f` with Avenir Next for
+interface text and Iowan Old Style for reading text and display. Lamp there is `#14110d` / `#f1e7d5` / `#a08e74` /
+`#d6a95f`.
+
+The gateway/account family uses Paper `#f3ede1` on screen, ink `#232019`, with Space Grotesk as the desk interface voice
+and Georgia for editorial display. Its token values and charcoal (`#181510` / `#ebe2d2` / `#b6a990` / `#d2ad68`) are
+the account-desk implementation of the same warm-paper / warm-charcoal idea. Do not mix one family's tokens into the
+other's hard-coded surface; use the family's own tokens.
+
+Accent brass is for rules and display ornament. Dark brass on light paper must not be used for small text. On a light
+panel use the theme's `--muted` / `--ink-soft`; on a dark panel use its `--muted` / `--brass`. Dark-mode filled
+buttons use dark ink on the brass fill (as `.pill.on` does), never cream on brass.
 
 ## Type
 
-- Body: 19px, 1.68 line height for prose, 1.42 for verse.
-- Display: the system serif at `clamp(34px, 5.6vw, 62px)`, tracking -0.022em.
-- **Functional text has an 11px floor.** Labels, kickers, buttons, footers, table cells. Raised from 9–10.5px after the
-  detector found 72 violations on the shelf alone.
-- Small caps and letterspacing are for ornament and for navigation, never to make functional text smaller.
+- Reading prose: 19px with 1.68 line height; verse 1.42. Reading-room interface body may be 16px Iowan; the gateway
+  desk is 17px Space Grotesk. These are separate voices, not interchangeable defaults.
+- Display: editorial serif (Iowan Old Style or Georgia by shell); account leaderboards and club boards may use the bold
+  Space Grotesk heading. Welcome and print are the only Bodoni MT surfaces. Atlas's visual title is its canvas; its H1
+  is an accessible kicker.
+- **Functional text has an 11px floor.** Labels, kickers, buttons, footers, table cells and cover metadata. This is
+  enforced in the source stylesheets and inline CSS. Do not add a smaller label; use spacing, not a 7px font, for density.
+- Small caps and letter spacing are for ornament and navigation. They do not license sub-11px functional text.
+- Keep a heading in the family for its surface role. A page never needs a third unrelated display face.
 
 ## Rules and colour
 
-- Every rule is a hairline: `rgba(20,18,14,.12–.14)`. Never a grey bar.
-- **Brass as text is `#8a6226`** (4.64:1 on paper). The lighter `#a87f42` is for hairlines and ornament only, because it
-  measures 3.09:1 and fails AA as text.
-- Accent violet `#4b3a86` for action, never for large areas.
+- Hairlines are quiet: `rgba(35,32,25,.15)` in Paper, `#3a3327` in Lamp; never a grey bar.
+- Text contrast target is WCAG AA (4.5:1 for normal text, 3:1 for large text) in both themes. Do not use `--faint`,
+  `--catalogue-accent` or `--brass` as small text; use the semantic ink/muted token for the current theme.
+- Accent violet is for action or genre ornament, never a large area of text background. If violet is a control's fill,
+  its label must pass contrast on that fill.
+- The shelf cover genre stripe and rule may keep the accent; the cover kicker and foot text use `--ink-soft`.
+- No horizontal overflow at 1440 or 390. Full-width is the direction: viewport gutters are fluid
+  (`clamp(12px, 2vw, 40px)`), not a centred 1240px page cap.
 
 ## The page
 
@@ -29,92 +55,18 @@ no `prefers-color-scheme`. The reading column is the page; everything else is ma
   itself in the margin. On narrow screens the margin hides and the marker opens the note in a sheet.
 - Plays: each line is a heading, a speaker, a stage direction or verse, and the spacing says which.
 - The text of a poem is never edited for typography. Em-dashes, capitals and spelling belong to the edition.
+- The floating weekly score badge is shared by both renderers. Its disc uses the current theme's paper/card surface and
+  its number uses the current ink. Both themes must be checked. The public shelf hides it.
+- Primary mobile controls have a 44×44px hit area: alert bell, action buttons, pills, nav links, arrows. Compact visual
+  padding may stay; the hit box must not.
 
-## Accepted findings, with reasons
+## Working rules
 
-The Impeccable detector is run against live pages. These findings are accepted deliberately:
-
-| finding | reason |
-|---|---|
-| `cream-palette` | The paperwhite skin is the product. It is not a default; it is the reading surface, chosen and tested |
-| `hero-eyebrow-chip` | The kicker above a title (`Emily Dickinson · 1891`) is attribution, not decoration |
-| `unbalanced-heading` | A title that wraps two lines at display size is a typographic outcome, not a defect |
-| `em-dash-overuse` | The em-dashes are Dickinson's. Editing them would change the text, and the text is certified by hash |
-| `side-tab` | The 1px inset stripe on a jacket is the cover's edge, and it is what makes a card read as a book rather than a tile |
-
-
-## The detector, and the triage of 1 December 2026
-
-Impeccable is installed for this project (`.dsh/skills`), and `node audit-all.mjs --strict` scans every static surface
-with the local engine. The run fails when a page cannot be scanned, because a failed scan read as clean is worse than no
-scan at all.
-
-### Fixed, because they were real
-
-| finding | what it was | fix |
-|---|---|---|
-| `undersized-ui-text` | 72 labels on the shelf at 9–10.5px, 6 on the poet pages, controls and the source label on book pages | an 11px floor for all functional text |
-| `low-contrast` | brass as text measured 3.09:1 on paper | text brass darkened to `#8a6226`, 4.64:1; the light brass stays for hairlines |
-| `line-length` (the hash) | the sha256 line ran ~90 characters | label and fingerprint on separate lines |
-| `straggler` (join copy) | one word alone on a line | sentences shortened |
-
-### Accepted, with the evidence
-
-| finding | why it stays |
-|---|---|
-| `cream-palette` | the paperwhite skin is the product, not a default |
-| `hero-eyebrow-chip`, `kicker-above-heading` | the line above a title is attribution — poet, dates, section |
-| `side-tab` | the 1px inset stripe is the jacket's edge, so a card reads as a book |
-| `em-dash-overuse` | the em-dashes are Dickinson's, and the text is certified by hash |
-| `unbalanced-heading` | a display title wrapping two lines is typography |
-| `overused-font` | Space Grotesk is the brand face, self-hosted, and it is the interface voice against the serif text |
-| `wide-tracking` on `p.dateline` | 0.12em on a small-caps metadata line is a label convention, not body prose |
-| `line-length` on `p.opening` | **measured, not assumed.** The reading column is 624px at 1280, 1600, 1920 and 2560 wide — 62 to 65 characters a line, inside the 65–75ch advice. The detector reports 144 characters on "2 of 2 rendered lines", which the rendered paragraph does not do. Recorded as a detector misread of a drop-cap paragraph |
-
-### Not scannable locally
-
-`/login`, `/privacy` and the 404 are served by the door function, not by static files, so a local static server cannot
-scan them. They are audited against the live site when the network reaches it. The run says `UNSCANNED` and fails rather
-than reporting clean.
-
-## The gate
-
-`node verify-build.mjs` refuses a build whose shipped scripts differ from their source. Legibility is checked by the
-detector against the deployed pages, not the source, because contrast and size are properties of the rendered page.
-
-Last run, 1 December 2026:
-
-- shelf: 75 findings → **2**, both accepted above
-- book page: 15 findings → **5**, four accepted above and one fixed (the source label)
-
-
-## The whole shelf, 1 December 2026
-
-`node audit-all.mjs --all` scans every chapter, not the covers. 197 pages, and the run fails if a page cannot be scanned.
-
-```
-audited 197 page(s) · 3 could not be scanned (door routes: /login /privacy /404)
-cream-palette          194
-hero-eyebrow-chip      187
-wide-tracking          177
-em-dash-overuse         30
-line-length             27
-kicker-above-heading     6
-unbalanced-heading       5
-side-tab                 1
-blocking findings:       0
-```
-
-**Zero blocking findings across the whole shelf.** The counts above are the accepted rules, one per page, which is what
-they look like when a deliberate choice is measured at scale.
-
-### `line-length` on 27 pages, triaged
-
-Every one is `p.opening`, the first paragraph of a chapter, which carries the drop cap. The detector's own numbers
-contradict each other for the same element shape — *"~144 chars on 2 of 2 rendered lines"* on Dorian Gray, *"~91 chars on 6
-of 7 rendered lines"* on Dracula — and both disagree with the rendered page. Measured directly at four viewport widths, the
-reading column is **624px at 1280, 1600, 1920 and 2560**, which is **62 to 65 characters** a line, inside the 65–75ch the
-rule recommends. The drop cap's float distorts the line count the detector infers from element height.
-
-Recorded as a detector misread of drop-cap paragraphs. If it ever becomes a real measure, the column is the thing to
-change, not the copy.
+- Theme decisions are encoded in `theme.js` and the gateway `page()` bootstrap. The two lists above are the source of
+  truth: a Paper-only route is forced to `data-theme="paper"` even when the saved preference is Lamp.
+- Update the generated build after editing `rebuild-src` (`node scripts/build-reader.mjs --stage`). Reading Boost hub
+  styles come from `scripts/build-reading-boost-games.mjs`; run that builder after editing its template.
+- Verify with `npm test`. The live style audit lives in
+  [`docs/STYLE-CONSISTENCY-AUDIT-2026-12-23.md`](docs/STYLE-CONSISTENCY-AUDIT-2026-12-23.md); it records the 136-render
+  matrix (34 routes × 2 viewports × 2 themes) and the post-fix result.
+- One live rulebook: this file. Older detector notes are evidence, not a second constitution.

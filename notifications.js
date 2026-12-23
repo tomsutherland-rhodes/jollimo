@@ -22,22 +22,22 @@
     css.id = "jollimo-notif-style";
     css.textContent = `
       .notif-wrap { position:relative; display:inline-flex; align-items:center; margin-left:6px; }
-      .notif-bell { position:relative; border:1px solid rgba(35,32,25,.25); background:#fbf7ee; color:#232019; border-radius:0; padding:6px 10px; font:650 9px/1.3 "Segoe UI",system-ui,sans-serif; letter-spacing:.11em; text-transform:uppercase; cursor:pointer; }
+      .notif-bell { position:relative; border:1px solid rgba(35,32,25,.25); background:#fbf7ee; color:#232019; border-radius:0; padding:6px 10px; font:650 11px/1.3 "Segoe UI",system-ui,sans-serif; letter-spacing:.11em; text-transform:uppercase; cursor:pointer; }
       .notif-bell:hover { border-color:#232019; }
-      .notif-count { display:inline-grid; place-items:center; min-width:15px; height:15px; margin-left:5px; padding:0 3px; border-radius:99px; background:#82541f; color:#fffdf8; font:650 9px/1 "Segoe UI",system-ui,sans-serif; letter-spacing:0; }
+      .notif-count { display:inline-grid; place-items:center; min-width:15px; height:15px; margin-left:5px; padding:0 3px; border-radius:99px; background:#82541f; color:#fffdf8; font:650 11px/1 "Segoe UI",system-ui,sans-serif; letter-spacing:0; }
       .notif-panel { position:absolute; right:0; top:calc(100% + 9px); z-index:1000; width:360px; max-width:calc(100vw - 24px); max-height:min(72vh,520px); overflow:auto; border:1px solid rgba(35,32,25,.22) !important; border-radius:2px; background:#fffdf8 !important; color:#232019 !important; box-shadow:0 22px 52px -26px rgba(40,28,18,.55); text-align:left; text-transform:none; letter-spacing:normal; }
       .notif-panel::before { content:""; position:absolute; top:-5px; right:17px; width:8px; height:8px; background:#fffdf8; border-left:1px solid rgba(35,32,25,.22); border-top:1px solid rgba(35,32,25,.22); transform:rotate(45deg); }
       .notif-head { position:sticky; top:0; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:14px; padding:12px 14px 10px; background:#fffdf8 !important; border-bottom:1px solid rgba(35,32,25,.14); }
       .notif-head-left { display:flex; align-items:baseline; gap:8px; }
-      .notif-title { color:#232019; font:650 10px/1.3 "Segoe UI",system-ui,sans-serif; letter-spacing:.15em; text-transform:uppercase; }
+      .notif-title { color:#232019; font:650 11px/1.3 "Segoe UI",system-ui,sans-serif; letter-spacing:.15em; text-transform:uppercase; }
       .notif-sub { color:#8f8373; font:11px/1.3 "Segoe UI",system-ui,sans-serif; }
       .notif-actions { display:flex; align-items:center; gap:9px; }
-      .notif-markall { border:0; background:none; color:#5b3a6e; padding:0; font:650 8.5px/1.3 "Segoe UI",system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
+      .notif-markall { border:0; background:none; color:#5b3a6e; padding:0; font:650 11px/1.3 "Segoe UI",system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
       .notif-markall:hover { color:#232019; }
       .notif-close { border:0; background:none; color:#8f8373; padding:0 1px; font:18px/1 Georgia,serif; cursor:pointer; }
       .notif-close:hover { color:#232019; }
       .notif-group { padding:0; }
-      .notif-group-title { margin:0; padding:9px 14px 3px; color:#82541f; font:650 8px/1.3 "Segoe UI",system-ui,sans-serif; letter-spacing:.16em; text-transform:uppercase; }
+      .notif-group-title { margin:0; padding:9px 14px 3px; color:#82541f; font:650 11px/1.3 "Segoe UI",system-ui,sans-serif; letter-spacing:.16em; text-transform:uppercase; }
       .notif-list { list-style:none; margin:0; padding:0; }
       .notif-item { display:grid; grid-template-columns:6px minmax(0,1fr); gap:9px; padding:9px 14px 10px; border-top:1px solid rgba(35,32,25,.09) !important; color:#232019 !important; text-decoration:none; }
       .notif-item:hover { background:#f6f0e5; }
@@ -46,10 +46,10 @@
       .notif-item.read .notif-dot { background:transparent; }
       .notif-text { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; color:#232019 !important; font:13px/1.42 "Segoe UI",system-ui,sans-serif; }
       .notif-item.read .notif-text { color:#6b6256 !important; }
-      .notif-meta { display:flex; gap:5px; margin:3px 0 0; color:#8f8373; font:9.5px/1.4 "Segoe UI",system-ui,sans-serif; }
+      .notif-meta { display:flex; gap:5px; margin:3px 0 0; color:#8f8373; font:11px/1.4 "Segoe UI",system-ui,sans-serif; }
       .notif-meta .notif-count-pill { color:#82541f; }
       .notif-empty { margin:0; padding:18px 14px 22px; color:#6b6256; font:14px/1.5 Georgia,serif; }
-      .notif-foot { padding:9px 14px 11px; border-top:1px solid rgba(35,32,25,.14); color:#8f8373; font:9px/1.4 "Segoe UI",system-ui,sans-serif; }
+      .notif-foot { padding:9px 14px 11px; border-top:1px solid rgba(35,32,25,.14); color:#8f8373; font:11px/1.4 "Segoe UI",system-ui,sans-serif; }
       @media (max-width:640px) {
         .notif-panel { position:fixed; left:12px; right:12px; top:64px; width:auto; max-width:none; max-height:68vh; }
         .notif-panel::before { display:none; }

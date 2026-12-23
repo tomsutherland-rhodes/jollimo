@@ -49,7 +49,7 @@
         link.href = "/print-edition?book=" + encodeURIComponent(match[1]) + "&unit=" + encodeURIComponent(match[2]);
         link.textContent = "Print / PDF";
         link.title = "Print this text as a formatted PDF";
-        link.style.cssText = "color:var(--muted);font-size:10px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;white-space:nowrap";
+        link.style.cssText = "color:var(--muted);font-size:11px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;white-space:nowrap";
         nav.insertBefore(link, nav.querySelector("[data-theme-toggle]"));
       });
     })();

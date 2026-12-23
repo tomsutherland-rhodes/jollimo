@@ -46,10 +46,10 @@ for (const [author, books] of groups) {
 *{box-sizing:border-box}html{background:var(--paper)}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans)}a{color:inherit;text-decoration:none}
 .writer-bar{width:min(1120px,calc(100%-56px));margin:0 auto;min-height:62px;display:flex;align-items:center;gap:24px;border-bottom:1px solid var(--rule)}
 .brand{display:inline-flex;align-items:center;gap:9px;font:600 17px/1 var(--sans);letter-spacing:-.02em}.mark{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:linear-gradient(145deg,#7b5591,#4d2d61);color:#f8f1e6;font:italic 14px/1 var(--serif)}
-.writer-bar nav{margin-left:auto;display:flex;gap:22px;color:var(--muted);font:650 9px/1.3 var(--sans);letter-spacing:.13em;text-transform:uppercase}
+.writer-bar nav{margin-left:auto;display:flex;gap:22px;color:var(--muted);font:650 11px/1.3 var(--sans);letter-spacing:.13em;text-transform:uppercase}
 .writer-bar nav a:hover{color:var(--ink)}
 .writer-main{width:min(840px,calc(100%-56px));margin:0 auto;padding:clamp(44px,8vh,84px) 0 72px}
-.kicker{margin:0 0 12px;color:var(--brass);font:650 9px/1.4 var(--sans);letter-spacing:.18em;text-transform:uppercase}
+.kicker{margin:0 0 12px;color:var(--brass);font:650 11px/1.4 var(--sans);letter-spacing:.18em;text-transform:uppercase}
 h1{margin:0 0 14px;font:400 clamp(48px,7vw,80px)/.93 var(--serif);letter-spacing:-.05em}
 .lede{max-width:540px;margin:0 0 34px;color:var(--muted);font:17px/1.55 var(--serif)}
 .works{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
@@ -57,10 +57,10 @@ h1{margin:0 0 14px;font:400 clamp(48px,7vw,80px)/.93 var(--serif);letter-spacing
 .works a{display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding:17px 0}
 .works a:hover span{color:var(--plum)}
 .works span{font:400 clamp(21px,3vw,30px)/1.15 var(--serif);letter-spacing:-.03em}
-.works small{color:var(--faint);font:10px/1.4 var(--sans);white-space:nowrap}
-.writer-foot{margin-top:34px;color:var(--faint);font:10px/1.5 var(--sans)}
+.works small{color:var(--faint);font:11px/1.4 var(--sans);white-space:nowrap}
+.writer-foot{margin-top:34px;color:var(--faint);font:11px/1.5 var(--sans)}
 .writer-foot a{color:var(--plum);text-decoration:none}
-@media(max-width:600px){.writer-bar,.writer-main{width:calc(100% - 36px)}.writer-bar nav{gap:12px;font-size:8px}.writer-main{padding-top:42px}.works a{flex-direction:column;gap:4px}}
+@media(max-width:600px){.writer-bar,.writer-main{width:calc(100% - 36px)}.writer-bar nav{gap:12px;font-size:11px}.writer-main{padding-top:42px}.works a{flex-direction:column;gap:4px}}
 </style>
 </head>
 <body>

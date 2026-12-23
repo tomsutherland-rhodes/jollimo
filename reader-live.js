@@ -16,12 +16,12 @@
   const style = document.createElement("style");
   style.textContent = `
     .note-source-switch{display:flex;gap:4px;margin:0 0 12px;padding:3px;border:1px solid var(--rule);border-radius:999px;width:max-content;max-width:100%}
-    .note-source-switch button{appearance:none;border:0;border-radius:999px;background:transparent;color:var(--muted);cursor:pointer;font:650 9px/1.2 var(--sans,ui-sans-serif);letter-spacing:.12em;text-transform:uppercase;padding:7px 11px;white-space:nowrap}
+    .note-source-switch button{appearance:none;border:0;border-radius:999px;background:transparent;color:var(--muted);cursor:pointer;font:650 11px/1.2 var(--sans,ui-sans-serif);letter-spacing:.12em;text-transform:uppercase;padding:7px 11px;white-space:nowrap}
     .note-source-switch button:hover{color:var(--ink)}
     .note-source-switch button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
     .note-source-switch button span{opacity:.65;margin-left:4px}
     .note-filter-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 12px}
-    .note-filter-bar button{appearance:none;border:1px solid var(--rule);border-radius:999px;background:transparent;color:var(--muted);cursor:pointer;font:600 10px/1.2 var(--sans,ui-sans-serif);padding:6px 9px}
+    .note-filter-bar button{appearance:none;border:1px solid var(--rule);border-radius:999px;background:transparent;color:var(--muted);cursor:pointer;font:600 11px/1.2 var(--sans,ui-sans-serif);padding:6px 9px}
     .note-filter-bar button:hover{color:var(--ink)}
     .note-filter-bar button[aria-pressed="true"]{border-color:var(--ink);color:var(--ink)}
     .note-filter-bar button span{opacity:.65;margin-left:3px}
@@ -33,7 +33,7 @@
     .note-card .note-comments{margin:8px 0 0;padding:7px 0 0;border-top:1px solid var(--rule)}
     .note-card .note-comment{margin:0 0 5px;color:var(--muted);font:12px/1.45 var(--serif,Georgia,serif)}
     .note-card .note-comment:last-child{margin-bottom:0}
-    .note-card .note-comment strong{color:var(--ink);font-family:var(--sans,ui-sans-serif);font-size:10px;font-weight:650}
+    .note-card .note-comment strong{color:var(--ink);font-family:var(--sans,ui-sans-serif);font-size:11px;font-weight:650}
     .note-card .note-author-link{color:inherit;text-decoration:none;border-bottom:1px solid var(--rule)}
     .note-card .note-author-link:hover{color:var(--plum);border-color:var(--plum)}
   `;

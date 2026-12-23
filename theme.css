@@ -1253,3 +1253,10 @@ html[data-theme="dark"] .homework-pick-status { color: #b8aa92; }
    variants on their own colour schemes. */
 html[data-theme="dark"] :is(button, a).act:where(:not(.danger, .door-submit, .ghost, .console-action, .op-btn)) { color: #181510; }
 html[data-theme="dark"] :is(button, a).act:where(:not(.danger, .door-submit, .ghost, .console-action, .op-btn)):hover { background: #e0c184; color: #181510; }
+
+/* Touch pass: controls keep their compact look but gain a 44px hit area on phones. */
+@media (max-width: 760px) {
+  button.act, .club-submit, .pill, a.pill, button.pill, .notif-bell,
+  .home-nav a, .home-account a, .home-brand { min-height: 44px; }
+  .site-global-brand, .home-brand { min-width: 44px; justify-content: center; }
+}

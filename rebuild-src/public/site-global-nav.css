@@ -93,3 +93,8 @@
   .site-global-account { border-left: 0; padding-left: 0; gap: 12px; }
   .site-global-account .site-global-account-name { max-width: 110px; font-size: 13px; }
 }
+
+@media (max-width: 760px) {
+  .site-global-links a, .site-global-account a { min-width: 44px; justify-content: center; }
+  .site-global-brand { min-height: 44px; }
+}
