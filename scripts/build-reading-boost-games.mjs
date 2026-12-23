@@ -245,7 +245,7 @@ const hub = `<!doctype html>
     #rb-hub .rb-search input { width:100%; min-height:44px; border:1px solid rgba(54,37,24,.2); border-radius:999px; padding:11px 17px; background:#fffaf1; color:var(--rb-ink); font:14px/1.2 var(--sans); outline:none; }
     #rb-hub .rb-search input:focus { border-color:#9a6e36; box-shadow:0 0 0 3px rgba(215,169,99,.2); }
     #rb-hub .rb-filter { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:4px; padding:4px; border:1px solid rgba(54,37,24,.12); border-radius:999px; background:rgba(255,250,241,.6); }
-    #rb-hub .rb-filter button { min-height:35px; border:0; border-radius:999px; padding:8px 13px; background:transparent; color:#706152; font:700 11px/1 var(--sans); letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
+        #rb-hub .rb-filter button { min-height:44px; border:0; border-radius:999px; padding:8px 13px; background:transparent; color:#706152; font:700 11px/1 var(--sans); letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
     #rb-hub .rb-filter button:hover { color:#2b2019; }
     #rb-hub .rb-filter button.is-on { background:#281a32; color:#f4e5cd; box-shadow:0 11px 20px -15px rgba(36,20,46,.8); }
     #rb-hub .rb-count { margin:0 4px 14px; color:#897866; font-size:11px; }

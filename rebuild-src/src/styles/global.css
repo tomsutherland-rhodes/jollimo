@@ -2377,4 +2377,7 @@ html[data-theme="dark"] .anchor-line circle { fill: #ef8b80; }
   .reader-boost-launch, .reader-claim-link, .reader-print-link, .shelf-search-all,
   .pb-head a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
   .skip-link { display: inline-flex; align-items: center; min-height: 44px; }
+  .alphabet button { min-width: 44px; }
+  .toc a { flex-wrap: wrap; gap: 4px 16px; }
+  .toc small { flex: 1 1 100%; overflow-wrap: anywhere; color: var(--muted); }
 }
