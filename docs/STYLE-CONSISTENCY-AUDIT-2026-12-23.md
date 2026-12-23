@@ -170,3 +170,37 @@ These come from the same two causes as #1–#5: dark tokens on light surfaces, a
 **Club Lead (9):** console, console reports, social desk, messages, club-board, discourse, circles, join tokens, claims.
 
 Each in Paper and Lamp at 1440×900 and 390×844. The audit was read-only; no Jollimo content or configuration was changed.
+
+## Resolution — fixed and re-run on live
+
+The findings above are the original audit snapshot. The live site was changed in response and re-rendered across the
+same **136 samples** after deployment:
+
+| Check after fixes | Final live run |
+|---|---:|
+| Samples with horizontal overflow | **0** |
+| Samples with visible direct text below 11px | **0** |
+| Samples with automated solid-background contrast flags | **0** |
+| Samples with page errors | **0** |
+
+- **Lamp is now an explicit theme scope, not a half-applied one.** Paper-only surfaces are forced to
+  `data-theme="paper"` by both the gateway bootstrap and `theme.js`; the tested dark-preference samples for Welcome,
+  Reading Boost hub, Sign in, Join, Reader home, Wrapped, console and print stay intentionally Paper. Reading and
+  account surfaces still switch to Lamp. The list is recorded in `DESIGN.md`.
+- **The floating score badge** now uses the current theme’s paper/card and ink, with separate accessible positive and
+  negative caption colours in both themes. The previously unreadable Paper cases measure cleanly in the final run.
+- **The type floor is enforced**: all explicit CSS/inline font-size and font-shorthand values below 11px were raised,
+  including generated Reading Boost, print (pt equivalents), static Welcome and the reader scripts. Tests now guard it.
+- **Shelf metadata, dark buttons, empty states, login helper text, metadata and print ink** now use the readable
+  semantic colours for their theme. No automated contrast flags remain in the tested matrix.
+- **Mobile hit areas** now cover the bell, primary buttons and pills, login/first-Club controls, footers, reader tools,
+  breadcrumbs, search inputs, filters, alphabet buttons and print links. Remaining geometry-only flags are the Welcome
+  carousel dots (their hit area is a 44px pseudo-element around the small visible dot) and native checkboxes inside
+  larger labels. All substantive controls named in the audit were increased.
+- **The two visual voices are deliberate** — reading-room Iowan/Avenir/paper and gateway Space Grotesk/Georgia desk —
+  and the heading face belongs to the surface role. `DESIGN.md` now describes the current palette, the two roles, Lamp
+  coverage, the type floor, touch rule and full-width direction instead of the obsolete “no dark mode” constitution.
+
+The audit harness was temporary and its raw screenshots/metrics remain in the session’s temp directory. The durable
+checks are the updated [DESIGN.md](../DESIGN.md), `tests/style-consistency.test.mjs`, the existing generated-build and
+release audits, and `npm test` (123 passing at the time of the fix).

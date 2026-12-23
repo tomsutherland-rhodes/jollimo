@@ -1267,4 +1267,6 @@ html[data-theme="dark"] :is(button, a).act:where(:not(.danger, .door-submit, .gh
   .home-nav a, .home-account a { min-height: 44px !important; }
   .home-shelf-head a, .home-notes-head a, .home-foot a { display: inline-flex !important; align-items: center; min-height: 44px; }
   .wrapped-actions .ghost { min-height: 44px !important; }
+  .pb-head a { display: inline-flex; align-items: center; min-height: 44px; }
+  .notes-toolbar input, .notes-toolbar select { min-height: 44px; }
 }
