@@ -48,6 +48,8 @@ buttons use dark ink on the brass fill (as `.pill.on` does), never cream on bras
 - The shelf cover genre stripe and rule may keep the accent; the cover kicker and foot text use `--ink-soft`.
 - No horizontal overflow at 1440 or 390. Full-width is the direction: viewport gutters are fluid
   (`clamp(12px, 2vw, 40px)`), not a centred 1240px page cap.
+- A full-width reading card still sets a book-sized **70ch** measure for prose. The card fills the window; the words
+  do not run the full width of a desktop monitor.
 
 ## The page
 
@@ -56,7 +58,13 @@ buttons use dark ink on the brass fill (as `.pill.on` does), never cream on bras
 - Plays: each line is a heading, a speaker, a stage direction or verse, and the spacing says which.
 - The text of a poem is never edited for typography. Em-dashes, capitals and spelling belong to the edition.
 - The floating weekly score badge is shared by both renderers. Its disc uses the current theme's paper/card surface and
-  its number uses the current ink. Both themes must be checked. The public shelf hides it.
+  its number uses the current ink. It is for signed-in readers only: the anonymous payload is `guest: true, rating:
+  null`, so no deceptive `0.0 / 10` appears to a visitor. The public shelf hides it; on reader pages with the
+  annotation rail it is hidden too, because it overlays the composer.
+- Signed-out readers get a **Sign in to annotate** call to action instead of an editable composer. The server-rendered
+  form is hidden by default and only revealed after `/me` confirms a reader; word-click and selection annotation entry
+  points are disabled for guests.
+- The annotation rail scrolls with the page. It is not a sticky inner scroller: one viewport, one scrollbar.
 - Primary mobile controls have a 44×44px hit area: alert bell, action buttons, pills, nav links, arrows. Compact visual
   padding may stay; the hit box must not.
 

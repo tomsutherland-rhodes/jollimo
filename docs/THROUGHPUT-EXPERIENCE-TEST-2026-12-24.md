@@ -67,3 +67,24 @@ The right rail has its own scrollbar beside the page scrollbar; a wheel over the
 4. Re-run this route with a populated signed-in account and at 390px to check the same intents once the above are fixed.
 
 **Traces:** Chrome was closed after the pass. No annotations, messages, search macros or account settings were saved. The first Chrome launch inherited the machine's existing signed-in browser profile; I closed that window without interacting and ran every timed/gazing step in fresh Incognito. I did not use any private class or account content in this report.
+
+## Repaired — verified on live
+
+Commit `c51bb17392` fixes the human-pass findings and was deployed:
+
+- **Shelf filter:** `.shelf-page .book-card[hidden]` / `.shelf-section[hidden]` now win, so `/shelf?q=midsummer`
+  shows exactly **one visible card, one section and one link** (253 cards, 252 hidden; verified with computed styles).
+- **Guest score:** anonymous `/reading-score` now returns `{ ok: true, guest: true, rating: null }`; the badge does
+  not mount for guests, and CSS hides it on reader pages with the annotation rail for signed-in readers (verified
+  `display:none` while the composer remains).
+- **Guest annotation:** the composer is hidden in the static HTML until `/me` confirms a signed-in reader. Guests get
+  a **Sign in to annotate →** card; word clicks and the Highlight & annotate button no longer open an unusable
+  composer. The signed-in verifier still sees the full composer and annotation tool.
+- **Prose measure:** `.reading-body` is capped at **70ch** inside the full-width card; measured width is now **731px**
+  at 20.88px font on the Midsummer scene (was ~1,000px).
+- **One scrollbar:** the annotation rail is now in normal flow (`position: relative; overflow: visible`) instead of a
+  sticky inner scroller. Its internal heading/mode bars likewise no longer stick.
+
+Post-repair regression: **136 live renders** again pass with **0 page errors, 0 horizontal overflow, 0 sub-11px text
+and 0 automated contrast flags**. The full `npm test` suite passes **126/126**. The only geometric small-target
+exceptions are unchanged (carousel dots with enlarged pseudo hit areas and native checkboxes inside labels).
