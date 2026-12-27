@@ -55,6 +55,26 @@ test("an offline beat id already in the event log is not credited twice", () => 
   assert.deepEqual(plan.results[0], { id: "same-id", duplicate: true, credited: 0 });
 });
 
+test("a lost live response cannot be queued as a second offline credit for the same beat_id", () => {
+  const plan = planOfflineBeats({
+    accountId: "reader-1", nowMs: now,
+    existing: [{ kind: "beat", at: iso(-60000), seconds: 5, meta: { version: 2, beatId: "live-beat-id-123" } }],
+    entries: [engaged("new-outbox-id-123", iso(-60000), 5000, { beat_id: "live-beat-id-123" })],
+  });
+  assert.equal(plan.rows.length, 0);
+  assert.deepEqual(plan.results[0], { id: "new-outbox-id-123", duplicate: true, credited: 0 });
+});
+
+test("two queued entries carrying the same original beat_id credit once", () => {
+  const plan = planOfflineBeats({
+    accountId: "reader-1", nowMs: now,
+    entries: [engaged("outbox-a", iso(-60000), 5000, { beat_id: "shared-live-id-123" }), engaged("outbox-b", iso(-55000), 5000, { beat_id: "shared-live-id-123" })],
+  });
+  assert.equal(plan.rows.length, 1);
+  assert.equal(plan.rows[0].meta.beatId, "shared-live-id-123");
+  assert.equal(plan.results[1].duplicate, true);
+});
+
 test("stale or malformed beats are skipped and a future clock is clamped to now", () => {
   const plan = planOfflineBeats({
     accountId: "reader-1", nowMs: now,
