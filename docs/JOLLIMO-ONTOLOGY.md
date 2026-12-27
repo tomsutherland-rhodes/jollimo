@@ -139,14 +139,14 @@ LeafRequirement
   unit, leaf, words, need
 ```
 
-Live reading uses `reading` rows keyed by account + unit + leaf, plus `leaf_requirements`. A capped heartbeat advances the stored seconds; `last_beat` detects gaps. The raw record is `events` (`kind: beat`). `completionFor()` divides gained leaf-seconds by required leaf-seconds and caps each leaf; **“read” is a binary status at 80%**. Atlas brightness is a separate, continuous view.
+Live reading uses `reading` rows keyed by account + unit + leaf, plus `leaf_requirements`. A capped heartbeat advances the stored seconds; `last_beat` detects gaps. **Since 27 December 2026 the client sends engaged time (`beat_v2=1`)**: visible + focused + a meaningful interaction within the previous 120 s. A visible idle tab earns at most the 120 s grace window; hidden, unfocused and sleep gaps never backfill. After the window a non-modal `Still reading? Keep counting` control starts a new segment. Old protocol ticks receive zero credit and write no `beat` event. Each accepted `beat` event's seconds equal the actual advance of `reading.seconds`; at the leaf requirement no more countable beat rows are written. The raw record is `events` (`kind: beat`, `meta.version: 2`); this is **gated engaged time**, not proof of attention or comprehension. Pre-cutover rows are **legacy recorded visible time** and may include idle tabs. `completionFor()` divides gained leaf-seconds by required leaf-seconds and caps each leaf; **“read” is a binary status at 80%**. Atlas brightness is a separate, continuous view.
 
 `Continue reading` is a projection: the next place suggested from this evidence. It is not an Assignment or a distinct object.
 
 **Live heartbeat and offline heartbeat are not the same evidence.**
 
-- `beat` — a verified live heartbeat, at most 8 seconds credit, with a 45-second continuity window; it contributes to `reading` state and therefore progress, weekly standing, habits and wrapped views.
-- `beat-offline` — a delayed, self-reported beat carrying the original timestamp and elapsed time. It is capped at 8 seconds per beat and 30 minutes per UTC day per reader, is deduplicated by a client beat id, and is stored only as an engagement event. It does **not** change `reading.seconds`, completion, ranking or the verified `beat` total.
+- `beat` — a gated engaged-time heartbeat: v2 active milliseconds, capped at 8 seconds credit, bounded by server wall-clock gap and the leaf's remaining need; it contributes to `reading` state and therefore progress, weekly standing, habits and wrapped views. It is not a cryptographic proof or a grade.
+- `beat-offline` — a delayed, self-reported engaged-time beat carrying the original timestamp and `active_ms`. Only v2 entries are admissible; old visibility-based queued entries are confirmed and dropped with zero credit. It is capped at 8 seconds per beat and 30 minutes per UTC day per reader, is deduplicated by a client beat id, and is stored only as an engagement event. It does **not** change `reading.seconds`, completion, ranking or the `beat` total.
 
 The client keeps pending beats and notes in IndexedDB. These are local queue entries, not canonical ReadingEvents until the server accepts them. The queue is account-bound and cleared on sign-out. Heartbeat retries use the same pending-only backoff as annotations.
 

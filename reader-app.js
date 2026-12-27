@@ -1407,14 +1407,19 @@
     // Keep the heartbeat here so reading in the new app actually qualifies.
     {
       const reading = document.querySelector(".reading-body");
-      if (reading) {
-        let visibleSince = document.visibilityState === "visible" ? Date.now() : 0;
+      const Engaged = window.JollimoEngagedTime;
+      if (reading && Engaged) {
+        let engagement = null;
         const sendBeat = async () => {
-          if (!visibleSince) return;
+          if (!engagement) return;
+          const sample = engagement.take();
+          if (sample.activeMs < 1000) return;
           const endedAt = Date.now();
-          const elapsed = (endedAt - visibleSince) / 1000;
-          visibleSince = endedAt;
-          if (elapsed < 1) return;
+          const activeMs = Math.min(sample.activeMs, Engaged.MAX_CREDIT_MS);
+          const elapsed = Math.round(activeMs) / 1000;
+          const beatId = window.crypto && typeof window.crypto.randomUUID === "function"
+            ? window.crypto.randomUUID()
+            : "beat-" + endedAt.toString(36) + "-" + Math.random().toString(36).slice(2);
           const book = reading.dataset.book || "";
           const chapter = reading.dataset.chapter || "";
           const unit = reading.dataset.unit || "";
@@ -1428,11 +1433,16 @@
               // How many words the unit holds, counted from the page's own numbering, not from the spans on screen.
               words,
               elapsed: String(elapsed),
+              beat_v2: "1",
+              active_ms: String(Math.round(activeMs)),
+              activity_age_ms: String(Math.round(sample.activityAgeMs)),
+              beat_id: beatId,
             });
             const response = await fetch(previewOnly ? "/beat" : `${API}/api/beat`, {
               method: "POST",
               body: payload,
               credentials: "same-origin",
+              keepalive: true,
             });
             if (!response.ok) throw new Error("Heartbeat not accepted");
           } catch {
@@ -1441,20 +1451,20 @@
                 await window.__JollimoOutbox.enqueueBeat({
                   at: new Date(endedAt).toISOString(),
                   book, chapter, unit, leaf: 0, words, elapsed,
+                  beat_v2: "1",
+                  active_ms: Math.round(activeMs),
+                  activity_age_ms: Math.round(sample.activityAgeMs),
+                  beat_id: beatId,
                 });
               } catch {}
             }
           }
         };
-        window.setInterval(sendBeat, 5000);
-        document.addEventListener("visibilitychange", () => {
-          if (document.visibilityState === "hidden") {
-            sendBeat();
-            visibleSince = 0;
-          } else {
-            visibleSince = Date.now();
-          }
+        engagement = Engaged.startReader({
+          surface: reading.closest("main") || document.body,
+          onInterrupt: () => { void sendBeat(); },
         });
+        window.setInterval(sendBeat, Engaged.HEARTBEAT_INTERVAL_MS);
       }
     }
 

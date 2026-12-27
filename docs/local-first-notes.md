@@ -30,14 +30,18 @@ Not yet included: replies and edits/deletes.
 
 Failed live heartbeats are also kept in the same IndexedDB outbox as `kind: "beat"` when a pupil is signed in. They are not notes and never appear in the annotation cards. On reconnect they go as one `batch` to `POST /beat-offline`.
 
-Each beat carries the time it ended and the visible reading time it measured. The server:
+Each beat carries the time it ended, its engaged `active_ms` from the shared `engaged-time.js` clock, and `beat_v2: "1"`. Only visible + focused time with a recent interaction counts; visible idle time is capped at the 120-second grace window and never backfills after a hidden, blurred or sleep gap. The server:
 
 - writes a separate event kind, **`beat-offline`**, with the original `at` time and the client beat id in `meta.offlineId`;
-- caps each beat at **8 seconds**, like a live heartbeat;
+- confirms but refuses old visibility-only entries (`skipped: "unverified"`) and caps each v2 beat at **8 seconds**, like a live heartbeat;
 - caps offline credit at **30 minutes per UTC day** for each account;
 - ignores beats older than 7 days and clamps a future-dated beat to server time;
 - replays the same beat id as a duplicate with zero credit (including after a lost response);
 - never changes `door.reading.seconds`, atlas attention or the verified `kind: "beat"` total. The care views can adopt the separate capped signal deliberately.
+
+The 30-minute daily cap is serialized per reader within one server process. A database-level atomic reservation is
+still required to make the cap exact across concurrent serverless instances; do not present the offline total as
+stronger than that boundary.
 
 The client retries the batch with the same pending-only backoff as notes. The local queue is tied to the pupil reader code, so another reader on a shared device cannot upload it; sign-out clears it.
 
