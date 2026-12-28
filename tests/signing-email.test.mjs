@@ -181,7 +181,7 @@ test("findResetToken rejects an expired token", async () => {
   assert.equal(found, null);
 });
 
-test("findResetToken rejects a token for a non-teacher or inactive account", async () => {
+test("findResetToken rejects an account with no email on file, an inactive account, or an unclaimed seat", async () => {
   for (const account of [{ ...teacher, role: "pupil" }, { ...teacher, active: false }, { ...teacher, password_hash: "locked:not-yet-claimed" }]) {
     const restore = useFetch(tokenFetch({ row: liveRow, account }));
     const found = await findResetToken("any-token");

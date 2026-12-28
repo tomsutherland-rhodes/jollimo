@@ -86,6 +86,56 @@ Phase 4 moves the content into the repository.
 `node scripts/deploy.mjs` runs both the audit and the generated-page check
 automatically before posting the deploy hook.
 
+## Front door: email signup, Google, verification and reset
+
+The public front door is `/signup` → `/verify-email` → `/login`, with
+`/forgot` → `/reset` for everyone who has an email account. Legacy six-digit
+reader sign-in and club-code joining still work; new readers can join a Club by
+class code after signing in.
+
+### Environment variables (Vercel `coming-soon`, Production and Preview)
+
+| Variable | Required | Value |
+|---|---|---|
+| `RESEND_API_KEY` | yes, for email signup and reset | Resend key (`re_…`) |
+| `RESEND_FROM` | recommended | `Jollimo <hello@jollimo.com>` |
+| `GOOGLE_CLIENT_ID` | optional | Google OAuth web client ID |
+| `GOOGLE_CLIENT_SECRET` | optional | Google OAuth web client secret |
+| `GOOGLE_REDIRECT_URI` | optional | Only when the redirect differs from `<site>/auth/google/callback` |
+
+Without `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` the Google button is hidden;
+the email/password door is unaffected.
+
+### Turning on Google Sign-In
+
+1. In Google Cloud Console create (or pick) a project and configure the OAuth
+   consent screen for an external audience. The app only asks for `openid`,
+   `email` and `profile` — no sensitive scopes.
+2. Create an **OAuth client ID** of type **Web application**. Add the
+   Authorized redirect URI:
+   `https://jollimo.com/auth/google/callback`
+   (Add the Preview/localhost callback too if you want Google there, or set
+   `GOOGLE_REDIRECT_URI` for that environment.)
+3. Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to Vercel → project
+   `coming-soon` → Settings → Environment Variables, for Production.
+4. Redeploy. The Google button appears on `/login` and `/signup`. Google
+   confirms the address; an existing account with that address is signed in
+   and a new one becomes a verified reader account.
+
+### Database migration
+
+The front door needs the additive columns, token kind, rate-limit table and
+`door.rate_hit` function. Apply before deploying code that uses them:
+
+```powershell
+node scripts/db-migrate-email-front-door.mjs
+```
+
+The script is idempotent (every statement is `IF NOT EXISTS` / `CREATE OR
+REPLACE`). The front-door throttles use this function so they hold across
+Vercel instances; if the RPC is unavailable the app falls back to its
+per-instance bucket rather than failing closed.
+
 ## Legacy path
 
 `deploy.ps1` is the old local build plus Vercel CLI upload path. It is not the
