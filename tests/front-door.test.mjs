@@ -28,7 +28,9 @@ const {
 const { requestPasswordReset, findResetToken, consumeReset } = await import("../lib/password-reset.mjs");
 const { frontView, profileView, privacyView } = await import("../lib/views.mjs");
 const { checkInboxPage, verifyLandingPage, verifiedPage, joinClubPage } = await import("../lib/auth-views.mjs");
-const { identifierFor } = await import("../lib/auth.mjs");
+const { identifierFor, checkPassword, hashPassword } = await import("../lib/auth.mjs");
+const { createSeat } = await import("../lib/stewards.mjs");
+const store = await import("../lib/store.mjs");
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const realFetch = global.fetch;
@@ -169,6 +171,7 @@ test("signUpReader creates an unverified reader with an email, hashed password, 
     const tokenWrite = captured.find((call) => call.u.includes("/seat_tokens") && call.method === "POST").body;
     assert.equal(tokenWrite.kind, "email-verify");
     assert.equal(tokenWrite.token_hash.length, 64);
+    assert.equal(tokenWrite.pending_password_hash, created.password_hash);
     assert.ok(!tokenWrite.token_hash.includes("verify-email"));
     const mail = captured.find((call) => call.u.includes("api.resend.com")).body;
     assert.deepEqual(mail.to, ["reader@example.com"]);
@@ -207,8 +210,9 @@ test("signUpReader will not create a second account for an existing verified add
   }
 });
 
-test("signUpReader resends a confirmation link for an existing unverified account without changing its password", async () => {
-  const existing = { id: "acct-half", role: "pupil", active: true, password_hash: "old-hash", email: "half@example.com", email_verified_at: null };
+test("signUpReader updates the pending password for an existing unverified account and carries it on the link", async () => {
+  const oldHash = await hashPassword("the-old-password");
+  const existing = { id: "acct-half", role: "pupil", active: true, password_hash: oldHash, email: "half@example.com", email_verified_at: null };
   const captured = [];
   const restore = useFetch(async (url, opts = {}) => {
     const u = String(url);
@@ -217,7 +221,7 @@ test("signUpReader resends a confirmation link for an existing unverified accoun
     if (u.includes("api.resend.com")) return json(200, { id: "email-3" });
     if (u.includes("/bans?")) return json(200, []);
     if (u.includes("/accounts?identifier=")) return json(200, [existing]);
-    if (u.includes("/seat_tokens?") && method === "DELETE") return json(200, []);
+    if (u.includes("/accounts?id=") && method === "PATCH") return json(200, {});
     if (u.includes("/seat_tokens") && method === "POST") return json(201, {});
     throw new Error("unexpected " + method + " " + u);
   });
@@ -227,8 +231,43 @@ test("signUpReader resends a confirmation link for an existing unverified accoun
     assert.equal(result.kind, "unverified");
     assert.equal(result.emailed, true);
     assert.equal(captured.some((call) => call.u.endsWith("/rest/v1/accounts") && call.method === "POST"), false);
+    const passwordPatch = captured.find((call) => call.u.includes("/accounts?id=") && call.method === "PATCH");
+    assert.ok(passwordPatch.body.password_hash);
+    assert.equal(await checkPassword("a-brand-new-password", passwordPatch.body.password_hash), true);
+    assert.equal(await checkPassword("the-old-password", passwordPatch.body.password_hash), false);
+    const tokenWrite = captured.find((call) => call.u.includes("/seat_tokens") && call.method === "POST");
+    assert.equal(tokenWrite.body.pending_password_hash, passwordPatch.body.password_hash);
     const mail = captured.find((call) => call.u.includes("api.resend.com")).body;
     assert.match(mail.subject, /Confirm your email/);
+  } finally {
+    restore();
+  }
+});
+
+test("a raced signup is treated as an existing account and still sends the right email", async () => {
+  const existing = { id: "acct-raced", role: "pupil", active: true, password_hash: "hash", email: "raced@example.com", email_verified_at: future };
+  let lookups = 0;
+  const sent = [];
+  const restore = useFetch(async (url, opts = {}) => {
+    const u = String(url);
+    const method = opts.method || "GET";
+    if (u.includes("/bans?")) return json(200, []);
+    if (u.includes("/accounts?select=pen_name")) return json(200, []);
+    if (u.includes("/accounts?identifier=")) {
+      lookups += 1;
+      return json(200, lookups === 1 ? [] : [existing]);
+    }
+    if (u.endsWith("/rest/v1/accounts") && method === "POST") return json(409, { message: "duplicate key value violates unique constraint" });
+    if (u.includes("api.resend.com")) { sent.push(JSON.parse(opts.body)); return json(200, { id: "email-raced" }); }
+    throw new Error("unexpected " + method + " " + u);
+  });
+  try {
+    const result = await signUpReader({ email: "raced@example.com", password: "a-good-password", baseUrl: "https://jollimo.com" });
+    assert.equal(result.ok, true);
+    assert.equal(result.kind, "existing");
+    assert.equal(result.emailed, true);
+    assert.equal(sent.length, 1);
+    assert.match(sent[0].subject, /already have/i);
   } finally {
     restore();
   }
@@ -305,6 +344,23 @@ test("verifyEmailToken verifies the address and burns the token", async () => {
     const tokenPatch = calls.find((call) => call.u.includes("/seat_tokens?id=") && call.m === "PATCH");
     assert.ok(tokenPatch.body.used_at);
     assert.equal(calls.some((call) => call.u.includes("/seat_tokens?account_id=") && call.m === "DELETE"), true);
+  } finally {
+    restore();
+  }
+});
+
+test("verifyEmailToken sets the password chosen on the signup that owns the clicked link", async () => {
+  const pending = await hashPassword("password-from-this-signup");
+  const calls = [];
+  const base = tokenFetch({ row: { ...verifyRow, pending_password_hash: pending }, account: readerAccount });
+  const restore = useFetch(async (url, opts = {}) => { calls.push({ u: String(url), m: opts.method || "GET", body: parse(opts) }); return base(url, opts); });
+  try {
+    const result = await verifyEmailToken("plain-token");
+    assert.equal(result.ok, true);
+    const accountPatch = calls.find((call) => call.u.includes("/accounts?id=") && call.m === "PATCH");
+    assert.equal(accountPatch.body.password_hash, pending);
+    assert.equal(result.account.password_hash, pending);
+    assert.equal(await checkPassword("password-from-this-signup", result.account.password_hash), true);
   } finally {
     restore();
   }
@@ -397,31 +453,84 @@ test("Google creates a verified reader account without ever leaving a locked pas
   }
 });
 
-test("Google confirms an existing unverified account and links a legacy teacher without creating a new row", async () => {
-  for (const existing of [
-    { id: "acct-half", role: "pupil", active: true, email: "half@example.com", email_verified_at: null },
-    { id: "acct-legacy", role: "teacher", active: true, provenance: "steward", email: null, email_verified_at: null },
-  ]) {
-    const patches = [];
-    const restore = useFetch(async (url, opts = {}) => {
-      const u = String(url);
-      const method = opts.method || "GET";
-      if (u.includes("/bans?")) return json(200, []);
-      if (u.includes("/accounts?identifier=")) return json(200, [existing]);
-      if (u.includes("/accounts?id=") && method === "PATCH") { patches.push(parse(opts)); return json(200, {}); }
-      throw new Error("unexpected " + method + " " + u);
-    });
-    try {
-      const result = await findOrCreateGoogleAccount({ email: "half@example.com", name: "Half" });
-      assert.equal(result.ok, true);
-      assert.equal(result.created, false);
-      assert.equal(patches.length, 1);
-      if (!existing.email) assert.equal(patches[0].email, "half@example.com");
-      else assert.equal(patches[0].email, undefined);
-      assert.ok(patches[0].email_verified_at);
-    } finally {
-      restore();
-    }
+test("Google link to an unconfirmed reader invalidates the old password and burns outstanding confirmation links", async () => {
+  const oldHash = await hashPassword("attacker-password");
+  const existing = { id: "acct-half", role: "pupil", active: true, email: "half@example.com", email_verified_at: null, password_hash: oldHash, provenance: "open" };
+  const patches = [];
+  const deletes = [];
+  const restore = useFetch(async (url, opts = {}) => {
+    const u = String(url);
+    const method = opts.method || "GET";
+    if (u.includes("/bans?")) return json(200, []);
+    if (u.includes("/accounts?identifier=")) return json(200, [existing]);
+    if (u.includes("/accounts?id=") && method === "PATCH") { patches.push(parse(opts)); return json(200, {}); }
+    if (u.includes("/seat_tokens?") && method === "DELETE") { deletes.push(u); return json(200, []); }
+    throw new Error("unexpected " + method + " " + u);
+  });
+  try {
+    const result = await findOrCreateGoogleAccount({ email: "half@example.com", name: "Half" });
+    assert.equal(result.ok, true);
+    assert.equal(result.created, false);
+    assert.equal(patches.length, 1);
+    assert.ok(patches[0].email_verified_at);
+    assert.ok(patches[0].password_hash);
+    assert.notEqual(patches[0].password_hash, oldHash);
+    assert.equal(await checkPassword("attacker-password", patches[0].password_hash), false);
+    assert.equal(await checkPassword("attacker-password", result.account.password_hash), false);
+    assert.equal(deletes.length, 1);
+    assert.match(deletes[0], /kind=eq\.email-verify/);
+  } finally {
+    restore();
+  }
+});
+
+test("Google link preserves a legacy unclaimed seat's locked password and leaves verified accounts untouched", async () => {
+  const legacy = { id: "acct-legacy", role: "teacher", active: true, provenance: "steward", email: null, email_verified_at: null, password_hash: store.LOCKED };
+  let patches = [];
+  let deletes = 0;
+  let restore = useFetch(async (url, opts = {}) => {
+    const u = String(url);
+    const method = opts.method || "GET";
+    if (u.includes("/bans?")) return json(200, []);
+    if (u.includes("/accounts?identifier=")) return json(200, [legacy]);
+    if (u.includes("/accounts?id=") && method === "PATCH") { patches.push(parse(opts)); return json(200, {}); }
+    if (u.includes("/seat_tokens?") && method === "DELETE") { deletes += 1; return json(200, []); }
+    throw new Error("unexpected " + method + " " + u);
+  });
+  try {
+    const result = await findOrCreateGoogleAccount({ email: "half@example.com", name: "Half" });
+    assert.equal(result.ok, true);
+    assert.equal(result.created, false);
+    assert.equal(patches.length, 1);
+    assert.equal(patches[0].email, "half@example.com");
+    assert.ok(patches[0].email_verified_at);
+    assert.equal(patches[0].password_hash, undefined);
+    assert.equal(result.account.password_hash, store.LOCKED);
+    assert.equal(deletes, 0);
+  } finally {
+    restore();
+  }
+
+  const verified = { id: "acct-verified", role: "pupil", active: true, email: "verified@example.com", email_verified_at: future, password_hash: "$argon2id$keep" };
+  patches = [];
+  deletes = 0;
+  restore = useFetch(async (url, opts = {}) => {
+    const u = String(url);
+    const method = opts.method || "GET";
+    if (u.includes("/bans?")) return json(200, []);
+    if (u.includes("/accounts?identifier=")) return json(200, [verified]);
+    if (u.includes("/accounts?id=") && method === "PATCH") { patches.push(parse(opts)); return json(200, {}); }
+    if (u.includes("/seat_tokens?") && method === "DELETE") { deletes += 1; return json(200, []); }
+    throw new Error("unexpected " + method + " " + u);
+  });
+  try {
+    const result = await findOrCreateGoogleAccount({ email: "verified@example.com", name: "V" });
+    assert.equal(result.ok, true);
+    assert.equal(patches.length, 0);
+    assert.equal(deletes, 0);
+    assert.equal(result.account.password_hash, "$argon2id$keep");
+  } finally {
+    restore();
   }
 });
 
@@ -568,6 +677,78 @@ test("a verification link can never be spent as a password reset link", async ()
   }
 });
 
+// ---------------------------------------------------------------- club-lead promotion
+test("operator can make an existing verified reader a club lead without a new account or claim link", async () => {
+  const existing = { id: "reader-1", role: "pupil", active: true, email: "lead@example.com", email_verified_at: future, provenance: "open", pen_name: "Quiet Heron", password_hash: "$argon2id$keep" };
+  const captured = [];
+  const restore = useFetch(async (url, opts = {}) => {
+    const u = String(url);
+    const method = opts.method || "GET";
+    captured.push({ u, method, body: parse(opts) });
+    if (u.includes("/bans?")) return json(200, []);
+    if (u.includes("/accounts?identifier=")) return json(200, [existing]);
+    if (u.includes("/accounts?id=") && method === "PATCH") return json(200, {});
+    if (u.includes("/seat_tokens?") && method === "DELETE") return json(200, []);
+    throw new Error("unexpected " + method + " " + u);
+  });
+  try {
+    const result = await createSeat({ email: "lead@example.com", name: "Thomas" });
+    assert.equal(result.ok, true);
+    assert.equal(result.promoted, true);
+    assert.equal(result.claimUrl, null);
+    assert.equal(result.emailed, false);
+    const patch = captured.find((call) => call.u.includes("/accounts?id=") && call.method === "PATCH");
+    assert.equal(patch.body.role, "teacher");
+    assert.equal(patch.body.provenance, "steward");
+    assert.equal(patch.body.pen_name, "Thomas");
+    assert.equal(patch.body.password_hash, undefined);
+    assert.equal(captured.some((call) => call.u.endsWith("/rest/v1/accounts") && call.method === "POST"), false);
+    assert.equal(captured.some((call) => call.u.includes("/seat_tokens") && call.method === "POST"), false);
+    assert.equal(captured.some((call) => call.u.includes("api.resend.com")), false);
+  } finally {
+    restore();
+  }
+});
+
+test("promoting an existing unverified reader locks the account and sends a fresh claim link", async () => {
+  const oldHash = await hashPassword("old-reader-password");
+  const existing = { id: "reader-2", role: "pupil", active: true, email: "half@example.com", email_verified_at: null, provenance: "open", pen_name: "Quiet Heron", password_hash: oldHash };
+  const captured = [];
+  const restore = useFetch(async (url, opts = {}) => {
+    const u = String(url);
+    const method = opts.method || "GET";
+    captured.push({ u, method, body: parse(opts) });
+    if (u.includes("/bans?")) return json(200, []);
+    if (u.includes("/accounts?identifier=")) return json(200, [existing]);
+    if (u.includes("/accounts?id=") && method === "PATCH") return json(200, {});
+    if (u.includes("/seat_tokens?") && method === "DELETE") return json(200, []);
+    if (u.includes("/seat_tokens") && method === "POST") return json(201, {});
+    if (u.includes("api.resend.com")) return json(200, { id: "claim-mail" });
+    throw new Error("unexpected " + method + " " + u);
+  });
+  try {
+    const result = await createSeat({ email: "half@example.com", name: "Thomas" });
+    assert.equal(result.ok, true);
+    assert.equal(result.promoted, true);
+    assert.ok(result.claimUrl.startsWith("https://jollimo.com/claim?token="));
+    assert.equal(result.emailed, true);
+    assert.equal(captured.some((call) => call.u.endsWith("/rest/v1/accounts") && call.method === "POST"), false);
+    const patch = captured.find((call) => call.u.includes("/accounts?id=") && call.method === "PATCH");
+    assert.equal(patch.body.role, "teacher");
+    assert.equal(patch.body.provenance, "steward");
+    assert.equal(patch.body.password_hash, store.LOCKED);
+    const verifyCleanup = captured.find((call) => call.u.includes("/seat_tokens?") && call.method === "DELETE");
+    assert.match(verifyCleanup.u, /kind=eq\.email-verify/);
+    const tokenWrite = captured.find((call) => call.u.includes("/seat_tokens") && call.method === "POST");
+    assert.equal(tokenWrite.body.kind, "seat-claim");
+    const mail = captured.find((call) => call.u.includes("api.resend.com")).body;
+    assert.deepEqual(mail.to, ["half@example.com"]);
+    assert.match(mail.text, /\/claim\?token=/);
+  } finally {
+    restore();
+  }
+});
+
 // ---------------------------------------------------------------- wiring (source checks)
 test("the front-door routes are present and rewritten exactly once", () => {
   const gateway = readFileSync(join(root, "lib", "gateway.mjs"), "utf8");
@@ -630,8 +811,10 @@ test("front-door throttles are database-backed, with the local bucket as fallbac
   assert.match(storeSource, /rateHit/);
   assert.match(storeSource, /\/rpc\/rate_hit/);
   assert.match(migration, /create table if not exists door\.rate_limits/);
+  assert.match(migration, /alter table door\.rate_limits enable row level security/);
   assert.match(migration, /create or replace function door\.rate_hit/);
   assert.match(migration, /grant execute on function door\.rate_hit/);
+  assert.match(migration, /pending_password_hash/);
 });
 
 test("claim, reset and verify tokens carry distinct kinds, so one kind cannot open another door", () => {

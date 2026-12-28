@@ -14,10 +14,10 @@ try {
   const sql = readFileSync(new URL("./migrations/2026-12-28-email-front-door.sql", import.meta.url), "utf8");
   await client.query(sql);
   const columns = await client.query(
-    "select column_name, data_type from information_schema.columns where table_schema='door' and table_name in ('accounts','seat_tokens') and column_name in ('email','email_verified_at','kind') order by table_name, column_name",
+    "select table_name, column_name, data_type from information_schema.columns where table_schema='door' and table_name in ('accounts','seat_tokens') and column_name in ('email','email_verified_at','kind','pending_password_hash') order by table_name, column_name",
   );
   console.log("email front door migration applied:");
-  for (const row of columns.rows) console.log(`  ${row.column_name} (${row.data_type})`);
+  for (const row of columns.rows) console.log(`  ${row.table_name}.${row.column_name} (${row.data_type})`);
 } finally {
   await client.end();
 }

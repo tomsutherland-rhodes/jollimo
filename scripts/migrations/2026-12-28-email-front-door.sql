@@ -4,6 +4,9 @@ alter table door.accounts add column if not exists email text;
 alter table door.accounts add column if not exists email_verified_at timestamptz;
 create unique index if not exists accounts_email_unique on door.accounts (lower(email)) where email is not null;
 alter table door.seat_tokens add column if not exists kind text;
+-- The password chosen on a signup attempt travels with that signup's confirmation link. Whichever link is
+-- confirmed sets the password; older links cannot be used to force an old password on a verified account.
+alter table door.seat_tokens add column if not exists pending_password_hash text;
 
 -- Front-door throttles that survive between serverless instances and cold starts.
 create table if not exists door.rate_limits (
@@ -11,6 +14,7 @@ create table if not exists door.rate_limits (
   window_start timestamptz not null default now(),
   count integer not null default 0
 );
+alter table door.rate_limits enable row level security;
 
 create or replace function door.rate_hit(p_key text, p_max integer, p_window_seconds integer)
 returns boolean

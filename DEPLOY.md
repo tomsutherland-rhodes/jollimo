@@ -93,6 +93,12 @@ The public front door is `/signup` → `/verify-email` → `/login`, with
 reader sign-in and club-code joining still work; new readers can join a Club by
 class code after signing in.
 
+An operator can make an existing reader a club lead from the operator desk.
+The reader keeps their reading data; a verified reader keeps their password and
+simply gains the club-lead role, while an unverified reader's password is locked
+and they are sent a single-use claim link. Club-lead email addresses are never
+blocked by an existing reader account.
+
 ### Environment variables (Vercel `coming-soon`, Production and Preview)
 
 | Variable | Required | Value |
