@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// A fake database and fake providers: nothing here touches the real shelf, mail or Google.
+// A fake database and fake mail provider: nothing here touches the real shelf or mail.
 process.env.DOOR_SECRET = "ci-test-secret";
 process.env.DOOR_SEAL_SECRET = "ci-test-seal-secret";
 process.env.DOOR_ENV_FILE = join(dirname(fileURLToPath(import.meta.url)), "no-such-env-file.env");
@@ -13,18 +13,11 @@ process.env.SUPABASE_URL = "https://test.supabase.co";
 process.env.SUPABASE_SERVICE_ROLE_KEY = "ci-test-service-key";
 process.env.RESEND_API_KEY = "ci-test-resend-key";
 process.env.RESEND_FROM = "Jollimo <hello@jollimo.com>";
-process.env.GOOGLE_CLIENT_ID = "ci-google-client-id";
-process.env.GOOGLE_CLIENT_SECRET = "ci-google-client-secret";
-delete process.env.GOOGLE_REDIRECT_URI;
-
 const { verifyEmail, existingAccountEmail, resetEmail } = await import("../lib/mailer.mjs");
 const {
-  signUpReader, verifyEmailToken, resendVerification, findOrCreateGoogleAccount,
+  signUpReader, verifyEmailToken, resendVerification,
   cleanEmail, emailLooksValid, needsEmailVerification, VERIFY_TOKEN_HOURS,
 } = await import("../lib/email-accounts.mjs");
-const {
-  googleConfigured, googleRedirectUri, createGoogleAuth, googleStateValue, readGoogleState, exchangeGoogleCode,
-} = await import("../lib/google-auth.mjs");
 const { requestPasswordReset, findResetToken, consumeReset } = await import("../lib/password-reset.mjs");
 const { frontView, profileView, privacyView } = await import("../lib/views.mjs");
 const { checkInboxPage, verifyLandingPage, verifiedPage, joinClubPage } = await import("../lib/auth-views.mjs");
@@ -69,29 +62,23 @@ test("reset email no longer speaks only to club leads", () => {
   assert.doesNotMatch(mail.text, /club lead account/i);
 });
 
-test("front door shows email sign-in, Google button and links to signup, reset and the legacy code door", () => {
-  const html = frontView(undefined, { insecure: false, google: true });
+test("front door shows email sign-in and links to signup, reset and the legacy code door — and no social login", () => {
+  const html = frontView(undefined, { insecure: false });
   assert.match(html, /action="\/login"/);
   assert.match(html, /name="email"/);
-  assert.match(html, /href="\/auth\/google"/);
-  assert.match(html, /Continue with Google/);
   assert.match(html, /href="\/forgot"/);
   assert.match(html, /href="\/signup"/);
   assert.match(html, /href="\/login\?mode=code"/);
-});
-
-test("Google button is hidden when Google is not configured", () => {
-  const html = frontView(undefined, { insecure: false, google: false });
-  assert.doesNotMatch(html, /Continue with Google/);
   assert.doesNotMatch(html, /href="\/auth\/google"/);
+  assert.doesNotMatch(html, /Continue with Google/);
 });
 
 test("signup view posts to /signup, collects consent and explains the confirmation email", () => {
-  const html = frontView(undefined, { insecure: false, mode: "signup", google: true });
+  const html = frontView(undefined, { insecure: false, mode: "signup" });
   assert.match(html, /action="\/signup"/);
   assert.match(html, /name="password2"/);
   assert.match(html, /name="consent"/);
-  assert.match(html, /Continue with Google/);
+  assert.doesNotMatch(html, /Continue with Google/);
   assert.match(html, /confirm your address/i);
 });
 
@@ -121,6 +108,7 @@ test("privacy note discloses the reader email and no longer claims no email is s
   assert.match(html, /reset a forgotten password/);
   assert.match(html, /Accounts made with an email address would show that address/);
   assert.doesNotMatch(html, /No name, no email, no number from school/);
+  assert.doesNotMatch(html, /Google/);
 });
 
 // ---------------------------------------------------------------- email validation
@@ -429,211 +417,6 @@ test("resendVerification is uniform, and only sends for an unverified active ema
   }
 });
 
-// ---------------------------------------------------------------- Google accounts
-test("Google creates a verified reader account without ever leaving a locked password", async () => {
-  const captured = [];
-  const restore = useFetch(async (url, opts = {}) => {
-    const u = String(url);
-    const method = opts.method || "GET";
-    captured.push({ u, method, body: parse(opts) });
-    if (u.includes("/bans?")) return json(200, []);
-    if (u.includes("/accounts?identifier=")) return json(200, []);
-    if (u.includes("/accounts?select=pen_name")) return json(200, []);
-    if (u.endsWith("/rest/v1/accounts") && method === "POST") return json(201, [{ id: "acct-g", ...parse(opts) }]);
-    throw new Error("unexpected " + method + " " + u);
-  });
-  try {
-    const result = await findOrCreateGoogleAccount({ email: "Reader@Example.com", name: "Reader" });
-    assert.equal(result.ok, true);
-    assert.equal(result.created, true);
-    const created = captured.find((call) => call.u.endsWith("/rest/v1/accounts") && call.method === "POST").body;
-    assert.equal(created.role, "pupil");
-    assert.equal(created.email, "reader@example.com");
-    assert.ok(created.email_verified_at);
-    assert.equal(created.provenance, "open");
-    assert.match(created.password_hash, /^\$argon2/);
-    assert.ok(!String(created.password_hash).startsWith("locked:"));
-  } finally {
-    restore();
-  }
-});
-
-test("Google link to an unconfirmed reader invalidates the old password and burns outstanding confirmation links", async () => {
-  const oldHash = await hashPassword("attacker-password");
-  const existing = { id: "acct-half", role: "pupil", active: true, email: "half@example.com", email_verified_at: null, password_hash: oldHash, provenance: "open" };
-  const patches = [];
-  const deletes = [];
-  const restore = useFetch(async (url, opts = {}) => {
-    const u = String(url);
-    const method = opts.method || "GET";
-    if (u.includes("/bans?")) return json(200, []);
-    if (u.includes("/accounts?identifier=")) return json(200, [existing]);
-    if (u.includes("/accounts?id=") && method === "PATCH") { patches.push(parse(opts)); return json(200, {}); }
-    if (u.includes("/seat_tokens?") && method === "DELETE") { deletes.push(u); return json(200, []); }
-    throw new Error("unexpected " + method + " " + u);
-  });
-  try {
-    const result = await findOrCreateGoogleAccount({ email: "half@example.com", name: "Half" });
-    assert.equal(result.ok, true);
-    assert.equal(result.created, false);
-    assert.equal(patches.length, 1);
-    assert.ok(patches[0].email_verified_at);
-    assert.ok(patches[0].password_hash);
-    assert.notEqual(patches[0].password_hash, oldHash);
-    assert.equal(await checkPassword("attacker-password", patches[0].password_hash), false);
-    assert.equal(await checkPassword("attacker-password", result.account.password_hash), false);
-    assert.equal(deletes.length, 1);
-    assert.match(deletes[0], /kind=eq\.email-verify/);
-  } finally {
-    restore();
-  }
-});
-
-test("Google link preserves a legacy unclaimed seat's locked password and leaves verified accounts untouched", async () => {
-  const legacy = { id: "acct-legacy", role: "teacher", active: true, provenance: "steward", email: null, email_verified_at: null, password_hash: store.LOCKED };
-  let patches = [];
-  let deletes = 0;
-  let restore = useFetch(async (url, opts = {}) => {
-    const u = String(url);
-    const method = opts.method || "GET";
-    if (u.includes("/bans?")) return json(200, []);
-    if (u.includes("/accounts?identifier=")) return json(200, [legacy]);
-    if (u.includes("/accounts?id=") && method === "PATCH") { patches.push(parse(opts)); return json(200, {}); }
-    if (u.includes("/seat_tokens?") && method === "DELETE") { deletes += 1; return json(200, []); }
-    throw new Error("unexpected " + method + " " + u);
-  });
-  try {
-    const result = await findOrCreateGoogleAccount({ email: "half@example.com", name: "Half" });
-    assert.equal(result.ok, true);
-    assert.equal(result.created, false);
-    assert.equal(patches.length, 1);
-    assert.equal(patches[0].email, "half@example.com");
-    assert.ok(patches[0].email_verified_at);
-    assert.equal(patches[0].password_hash, undefined);
-    assert.equal(result.account.password_hash, store.LOCKED);
-    assert.equal(deletes, 0);
-  } finally {
-    restore();
-  }
-
-  const verified = { id: "acct-verified", role: "pupil", active: true, email: "verified@example.com", email_verified_at: future, password_hash: "$argon2id$keep" };
-  patches = [];
-  deletes = 0;
-  restore = useFetch(async (url, opts = {}) => {
-    const u = String(url);
-    const method = opts.method || "GET";
-    if (u.includes("/bans?")) return json(200, []);
-    if (u.includes("/accounts?identifier=")) return json(200, [verified]);
-    if (u.includes("/accounts?id=") && method === "PATCH") { patches.push(parse(opts)); return json(200, {}); }
-    if (u.includes("/seat_tokens?") && method === "DELETE") { deletes += 1; return json(200, []); }
-    throw new Error("unexpected " + method + " " + u);
-  });
-  try {
-    const result = await findOrCreateGoogleAccount({ email: "verified@example.com", name: "V" });
-    assert.equal(result.ok, true);
-    assert.equal(patches.length, 0);
-    assert.equal(deletes, 0);
-    assert.equal(result.account.password_hash, "$argon2id$keep");
-  } finally {
-    restore();
-  }
-});
-
-test("Google refuses an inactive or banned account and an unverified Google address", async () => {
-  for (const existing of [{ id: "x", role: "pupil", active: false, email: "x@example.com" }, { id: "y", role: "pupil", active: true, banned_at: past, email: "y@example.com" }]) {
-    const restore = useFetch(async (url) => {
-      const u = String(url);
-      if (u.includes("/bans?")) return json(200, []);
-      if (u.includes("/accounts?identifier=")) return json(200, [existing]);
-      throw new Error("unexpected " + u);
-    });
-    try {
-      const result = await findOrCreateGoogleAccount({ email: existing.email, name: "X" });
-      assert.equal(result.ok, false);
-    } finally {
-      restore();
-    }
-  }
-  assert.equal((await findOrCreateGoogleAccount({ email: "not-an-email" })).ok, false);
-});
-
-// ---------------------------------------------------------------- Google OAuth helpers
-test("createGoogleAuth builds a PKCE authorization request and the state round-trips", () => {
-  const auth = createGoogleAuth({ baseUrl: "https://jollimo.com" });
-  const url = new URL(auth.url);
-  assert.equal(url.origin + url.pathname, "https://accounts.google.com/o/oauth2/v2/auth");
-  assert.equal(url.searchParams.get("client_id"), "ci-google-client-id");
-  assert.equal(url.searchParams.get("redirect_uri"), "https://jollimo.com/auth/google/callback");
-  assert.equal(url.searchParams.get("response_type"), "code");
-  assert.equal(url.searchParams.get("scope"), "openid email profile");
-  assert.equal(url.searchParams.get("code_challenge_method"), "S256");
-  assert.equal(url.searchParams.get("state"), auth.state);
-  assert.ok(url.searchParams.get("code_challenge"));
-  const cookie = googleStateValue(auth.state, auth.verifier);
-  assert.equal(readGoogleState(cookie, auth.state), auth.verifier);
-  assert.equal(readGoogleState(cookie, "wrong-state"), null);
-  assert.equal(readGoogleState("nonsense", auth.state), null);
-  assert.equal(googleConfigured(), true);
-  assert.equal(googleRedirectUri("https://jollimo.com"), "https://jollimo.com/auth/google/callback");
-});
-
-test("exchangeGoogleCode sends the PKCE verifier, asks Google who it is, and requires a verified email", async () => {
-  let tokenRequest;
-  const restore = useFetch(async (url, opts = {}) => {
-    const u = String(url);
-    if (u === "https://oauth2.googleapis.com/token") {
-      tokenRequest = new URLSearchParams(opts.body);
-      return json(200, { access_token: "google-access-token" });
-    }
-    if (u === "https://openidconnect.googleapis.com/v1/userinfo") {
-      assert.equal(opts.headers.Authorization, "Bearer google-access-token");
-      return json(200, { email: "Reader@Example.com", email_verified: true, name: "Quiet Reader", sub: "123" });
-    }
-    throw new Error("unexpected " + u);
-  });
-  try {
-    const result = await exchangeGoogleCode({ code: "code-1", codeVerifier: "verifier-1", baseUrl: "https://jollimo.com" });
-    assert.equal(result.ok, true);
-    assert.equal(result.profile.email, "reader@example.com");
-    assert.equal(tokenRequest.get("code"), "code-1");
-    assert.equal(tokenRequest.get("code_verifier"), "verifier-1");
-    assert.equal(tokenRequest.get("client_secret"), "ci-google-client-secret");
-    assert.equal(tokenRequest.get("redirect_uri"), "https://jollimo.com/auth/google/callback");
-    assert.equal(tokenRequest.get("grant_type"), "authorization_code");
-  } finally {
-    restore();
-  }
-  const restore2 = useFetch(async (url) => {
-    const u = String(url);
-    if (u === "https://oauth2.googleapis.com/token") return json(200, { access_token: "google-access-token" });
-    if (u === "https://openidconnect.googleapis.com/v1/userinfo") return json(200, { email: "unverified@example.com", email_verified: false });
-    throw new Error("unexpected " + u);
-  });
-  try {
-    const result = await exchangeGoogleCode({ code: "code-2", codeVerifier: "v", baseUrl: "https://jollimo.com" });
-    assert.equal(result.ok, false);
-    assert.match(result.error, /verified email/i);
-  } finally {
-    restore2();
-  }
-});
-
-test("Google is optional: without credentials it reports unconfigured and hides the redirect", async () => {
-  const id = process.env.GOOGLE_CLIENT_ID;
-  const secret = process.env.GOOGLE_CLIENT_SECRET;
-  delete process.env.GOOGLE_CLIENT_ID;
-  delete process.env.GOOGLE_CLIENT_SECRET;
-  try {
-    assert.equal(googleConfigured(), false);
-    const result = await exchangeGoogleCode({ code: "x", codeVerifier: "y" });
-    assert.equal(result.ok, false);
-    assert.match(result.error, /not configured/i);
-  } finally {
-    process.env.GOOGLE_CLIENT_ID = id;
-    process.env.GOOGLE_CLIENT_SECRET = secret;
-  }
-});
-
 // ---------------------------------------------------------------- reader password reset
 test("a reader with a verified email can request and complete a password reset", async () => {
   const pupil = { id: "pupil-1", role: "pupil", active: true, email: "reader@example.com", email_verified_at: future, password_hash: "$argon2id$x" };
@@ -859,30 +642,32 @@ test("claiming a seat burns any outstanding email-verify tokens and verifies a s
 // ---------------------------------------------------------------- wiring (source checks)
 test("the front-door routes are present and rewritten exactly once", () => {
   const gateway = readFileSync(join(root, "lib", "gateway.mjs"), "utf8");
-  for (const route of ["/signup", "/verify-email", "/auth/google", "/auth/google/callback", "/login", "/forgot", "/reset"]) {
+  for (const route of ["/signup", "/verify-email", "/login", "/forgot", "/reset"]) {
     assert.ok(gateway.includes(`url.pathname === "${route}"`), `missing route ${route}`);
   }
   const rewrites = JSON.parse(readFileSync(join(root, "vercel.json"), "utf8")).rewrites || [];
-  for (const source of ["/signup", "/verify-email", "/auth/google", "/auth/google/callback"]) {
+  for (const source of ["/signup", "/verify-email"]) {
     const matches = rewrites.filter((row) => row.source === source);
     assert.equal(matches.length, 1, `rewrite for ${source} must exist exactly once`);
     assert.match(matches[0].destination, /^\/api\//);
   }
 });
 
-test("the old teacher self-signup is gone and the new door is wired in", () => {
+test("the old teacher self-signup is gone and the email-only door is wired in", () => {
   const gateway = readFileSync(join(root, "lib", "gateway.mjs"), "utf8");
   assert.doesNotMatch(gateway, /kind: "teacher-created"/);
   assert.match(gateway, /signUpReader\(/);
-  assert.match(gateway, /findOrCreateGoogleAccount\(/);
   assert.match(gateway, /verifyEmailToken\(/);
   assert.match(gateway, /resendVerification\(/);
   assert.match(gateway, /sessionEndFor\(/);
-  assert.match(gateway, /google: googleConfigured\(\)/);
+  assert.doesNotMatch(gateway, /auth\/google|googleConfigured|Google/);
   const views = readFileSync(join(root, "lib", "views.mjs"), "utf8");
-  assert.match(views, /Continue with Google/);
   assert.match(views, /action="\/signup"/);
   assert.match(views, /href="\/forgot"/);
+  assert.doesNotMatch(views, /Continue with Google|auth\/google|Google/);
+  const rewrites = JSON.parse(readFileSync(join(root, "vercel.json"), "utf8")).rewrites || [];
+  assert.equal(rewrites.some((row) => /auth\/google/.test(row.source) || /auth\/google/.test(row.destination)), false);
+  assert.equal(existsSync(join(root, "lib", "google-auth.mjs")), false);
 });
 
 test("the session window keeps school accounts on the old rule and lets email accounts stay in for 30 days", () => {

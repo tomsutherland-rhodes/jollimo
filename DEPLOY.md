@@ -86,7 +86,7 @@ Phase 4 moves the content into the repository.
 `node scripts/deploy.mjs` runs both the audit and the generated-page check
 automatically before posting the deploy hook.
 
-## Front door: email signup, Google, verification and reset
+## Front door: email signup, verification and reset
 
 The public front door is `/signup` → `/verify-email` → `/login`, with
 `/forgot` → `/reset` for everyone who has an email account. Legacy six-digit
@@ -95,10 +95,12 @@ class code after signing in.
 
 An operator can make an existing reader a club lead from the operator desk.
 The reader keeps their reading data; a verified reader keeps their way in
-(password, Google, or a password reset) and simply gains the club-lead role,
+(their password, or a password reset) and simply gains the club-lead role,
 while an unverified reader's password is locked and they are sent a single-use
 claim link. Club-lead email addresses are never blocked by an existing reader
 account.
+
+The front door is deliberately email + password only. There is no social login.
 
 ### Environment variables (Vercel `coming-soon`, Production and Preview)
 
@@ -106,28 +108,6 @@ account.
 |---|---|---|
 | `RESEND_API_KEY` | yes, for email signup and reset | Resend key (`re_…`) |
 | `RESEND_FROM` | recommended | `Jollimo <hello@jollimo.com>` |
-| `GOOGLE_CLIENT_ID` | optional | Google OAuth web client ID |
-| `GOOGLE_CLIENT_SECRET` | optional | Google OAuth web client secret |
-| `GOOGLE_REDIRECT_URI` | optional | Only when the redirect differs from `<site>/auth/google/callback` |
-
-Without `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` the Google button is hidden;
-the email/password door is unaffected.
-
-### Turning on Google Sign-In
-
-1. In Google Cloud Console create (or pick) a project and configure the OAuth
-   consent screen for an external audience. The app only asks for `openid`,
-   `email` and `profile` — no sensitive scopes.
-2. Create an **OAuth client ID** of type **Web application**. Add the
-   Authorized redirect URI:
-   `https://jollimo.com/auth/google/callback`
-   (Add the Preview/localhost callback too if you want Google there, or set
-   `GOOGLE_REDIRECT_URI` for that environment.)
-3. Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to Vercel → project
-   `coming-soon` → Settings → Environment Variables, for Production.
-4. Redeploy. The Google button appears on `/login` and `/signup`. Google
-   confirms the address; an existing account with that address is signed in
-   and a new one becomes a verified reader account.
 
 ### Database migration
 
