@@ -1,1041 +1,1933 @@
 {
-  "generatedAt": "2026-12-28T08:40:35.024Z",
+  "generatedAt": "2026-12-28T10:50:26.011Z",
   "author": "Andrew Marvell",
-  "action": "onboard Marvell catalogue",
+  "action": "onboard/refresh Andrew Marvell catalogue",
   "sourcePack": "docs/marvell-catalogue-source.json",
-  "corpus": "C:/Users/south/Documents/40 Tooling/4 Websites/Passage Reading/books",
+  "rawAllPoetryList": "docs/allpoetry-marvell-list.json",
+  "corpus": "C:\\Users\\south\\Documents\\40 Tooling\\4 Websites\\Passage Reading\\books",
   "counts": {
-    "worksBefore": 766,
-    "worksAdded": 56,
-    "worksAfter": 822,
-    "marvellWorksTotal": 57,
+    "works": 62,
+    "newWorks": 61,
+    "existingWorks": 1,
+    "yearDistribution": {
+      "1637": 2,
+      "1649": 2,
+      "1651": 2,
+      "1655": 1,
+      "1674": 2,
+      "1681": 49,
+      "1689": 2,
+      "1694": 2
+    },
+    "dateConfidence": {
+      "verified": 59,
+      "probable": 3
+    },
     "allpoetryChecklistRows": 62,
     "allpoetryOutcomes": {
       "catalogue": 58,
       "excluded": 4
     }
   },
-  "added": [
+  "scope": {
+    "statement": "62 distinct Andrew Marvell poems: the poems printed in the 1681 Miscellaneous Poems (including the complete 324-line Protector poem from Aitken 1898 and the pre-existing modernised Coy Mistress), the 1689 poems on the AllPoetry list, the other AllPoetry checklist works, the complete Aitken 1898 poetical canon, and the 1689 Douglas episode retained inside Last Instructions to a Painter.",
+    "allPoetryList": {
+      "url": "https://allpoetry.com/Andrew_Marvell?kind=poem&tab=links",
+      "captured": "2026-12-28",
+      "rowCount": 62,
+      "rows": [
+        {
+          "title": "A Dialogue Between The Resolved Soul, And Created Pleasure",
+          "href": "/A-Dialogue-Between-The-Resolved-Soul,-And-Created-Pleasure"
+        },
+        {
+          "title": "A Dialogue Between The Soul And Body",
+          "href": "/A-Dialogue-Between-The-Soul-And-Body"
+        },
+        {
+          "title": "A Dialogue Between Thyrsis And Dorinda",
+          "href": "/A-Dialogue-Between-Thyrsis-And-Dorinda"
+        },
+        {
+          "title": "A Garden, Written after the Civil Wars",
+          "href": "/A-Garden,-Written-after-the-Civil-Wars"
+        },
+        {
+          "title": "A Letter To Doctor Ingelo, then With My Lord Whitlock, Amba",
+          "href": "/A-Letter-To-Doctor-Ingelo,-then-With-My-Lord-Whitlock,-Amba"
+        },
+        {
+          "title": "Aliter",
+          "href": "/Aliter"
+        },
+        {
+          "title": "Ametas And Thestylis Making Hay-Ropes",
+          "href": "/Ametas-And-Thestylis-Making-Hay-Ropes"
+        },
+        {
+          "title": "An Epitaph",
+          "href": "/An-Epitaph"
+        },
+        {
+          "title": "An Horation Ode Upon Cromwell's Return From Ireland",
+          "href": "/An-Horation-Ode-Upon-Cromwell's-Return-From-Ireland"
+        },
+        {
+          "title": "Bermudas",
+          "href": "/Bermudas"
+        },
+        {
+          "title": "Blake's Victory",
+          "href": "/Blake's-Victory"
+        },
+        {
+          "title": "Clorinda And Damon",
+          "href": "/Clorinda-And-Damon"
+        },
+        {
+          "title": "Cromwell's Return",
+          "href": "/Cromwell's-Return"
+        },
+        {
+          "title": "Damon The Mower",
+          "href": "/Damon-The-Mower"
+        },
+        {
+          "title": "Daphnis And Chloe",
+          "href": "/Daphnis-And-Chloe"
+        },
+        {
+          "title": "Dignissimo Suo Amico Doctori Wittie. De Translatione Vulgi",
+          "href": "/Dignissimo-Suo-Amico-Doctori-Wittie.-De-Translatione-Vulgi"
+        },
+        {
+          "title": "Edmundi Trotii Epitaphium",
+          "href": "/Edmundi-Trotii-Epitaphium"
+        },
+        {
+          "title": "Epigramma in Duos montes Amosclivum Et Bilboreum",
+          "href": "/Epigramma-in-Duos-montes-Amosclivum-Et-Bilboreum"
+        },
+        {
+          "title": "Eyes And Tears",
+          "href": "/Eyes-And-Tears"
+        },
+        {
+          "title": "First Anniversary",
+          "href": "/First-Anniversary"
+        },
+        {
+          "title": "Fleckno, an English Priest at Rome",
+          "href": "/Fleckno,-an-English-Priest-at-Rome"
+        },
+        {
+          "title": "Hortus",
+          "href": "/Hortus"
+        },
+        {
+          "title": "In Effigiem Oliveri Cromwell",
+          "href": "/In-Effigiem-Oliveri-Cromwell"
+        },
+        {
+          "title": "In Legationem Domini Oliveri St. John Ad Provincias Foedera",
+          "href": "/In-Legationem-Domini-Oliveri-St.-John-Ad-Provincias-Foedera"
+        },
+        {
+          "title": "In The French Translation Of Lucan, By Monsieur De Brebeuf",
+          "href": "/In-The-French-Translation-Of-Lucan,-By-Monsieur-De-Brebeuf"
+        },
+        {
+          "title": "Inscribenda Luparae",
+          "href": "/Inscribenda-Luparae"
+        },
+        {
+          "title": "Johannis Trottii Epitaphium",
+          "href": "/Johannis-Trottii-Epitaphium"
+        },
+        {
+          "title": "Last Instructions to a Painter",
+          "href": "/Last-Instructions-to-a-Painter"
+        },
+        {
+          "title": "Mourning",
+          "href": "/Mourning"
+        },
+        {
+          "title": "Music's Empire",
+          "href": "/Music's-Empire"
+        },
+        {
+          "title": "Nostradamus's Prophecy",
+          "href": "/Nostradamus's-Prophecy"
+        },
+        {
+          "title": "On A Drop Of Dew",
+          "href": "/On-A-Drop-Of-Dew"
+        },
+        {
+          "title": "On Mr. Milton's Paradise Lost",
+          "href": "/On-Mr.-Milton's-Paradise-Lost"
+        },
+        {
+          "title": "On The Victory Obtained By Blake Over the Spaniards, In The",
+          "href": "/On-The-Victory-Obtained-By-Blake-Over-the-Spaniards,-In-The"
+        },
+        {
+          "title": "Ros",
+          "href": "/poem/8447853-Ros-by-Andrew-Marvell"
+        },
+        {
+          "title": "Senec. Traged. Ex Thyeste Chor.2",
+          "href": "/Senec.-Traged.-Ex-Thyeste-Chor.2"
+        },
+        {
+          "title": "The Character Of Holland",
+          "href": "/The-Character-Of-Holland"
+        },
+        {
+          "title": "The Coronet",
+          "href": "/The-Coronet"
+        },
+        {
+          "title": "The Death of Cromwell",
+          "href": "/The-Death-of-Cromwell"
+        },
+        {
+          "title": "The Definition Of Love",
+          "href": "/The-Definition-Of-Love"
+        },
+        {
+          "title": "The Fair Singer",
+          "href": "/The-Fair-Singer"
+        },
+        {
+          "title": "The Gallery",
+          "href": "/The-Gallery"
+        },
+        {
+          "title": "The Garden",
+          "href": "/poem/8447953-The-Garden-by-Andrew-Marvell"
+        },
+        {
+          "title": "The Match",
+          "href": "/The-Match"
+        },
+        {
+          "title": "The Mower Against Gardens",
+          "href": "/The-Mower-Against-Gardens"
+        },
+        {
+          "title": "The Mower To The Glow-Worms",
+          "href": "/The-Mower-To-The-Glow-Worms"
+        },
+        {
+          "title": "The Mower's Song",
+          "href": "/The-Mower's-Song"
+        },
+        {
+          "title": "The Nymph Complaining For The Death Of Her Faun",
+          "href": "/The-Nymph-Complaining-For-The-Death-Of-Her-Faun"
+        },
+        {
+          "title": "The Picture Of Little T.C. In A Prospect Of Flowers",
+          "href": "/The-Picture-Of-Little-T.C.-In-A-Prospect-Of-Flowers"
+        },
+        {
+          "title": "The Unfortunate Lover",
+          "href": "/The-Unfortunate-Lover"
+        },
+        {
+          "title": "To A Gentleman That Only Upon The Sight Of The Author's Wri",
+          "href": "/To-A-Gentleman-That-Only-Upon-The-Sight-Of-The-Author's-Wri"
+        },
+        {
+          "title": "To Christina, Queen of Sweden",
+          "href": "/To-Christina,-Queen-of-Sweden"
+        },
+        {
+          "title": "To His Coy Mistress",
+          "href": "/To-His-Coy-Mistress"
+        },
+        {
+          "title": "To His Noble Friend, Mr. Richard Lovelace, Upon His Poems",
+          "href": "/To-His-Noble-Friend,-Mr.-Richard-Lovelace,-Upon-His-Poems"
+        },
+        {
+          "title": "To His Worthy Friend Doctor Witty Upon His Translation Of T",
+          "href": "/To-His-Worthy-Friend-Doctor-Witty-Upon-His-Translation-Of-T"
+        },
+        {
+          "title": "To Songs At the Marriage Of The Lord Fauconberg And The Lad",
+          "href": "/To-Songs-At-the-Marriage-Of-The-Lord-Fauconberg-And-The-Lad"
+        },
+        {
+          "title": "Tom May's Death",
+          "href": "/Tom-May's-Death"
+        },
+        {
+          "title": "Translator",
+          "href": "/Translated"
+        },
+        {
+          "title": "Upon An Eunuch; A Poet. Fragment",
+          "href": "/Upon-An-Eunuch;-A-Poet.-Fragment"
+        },
+        {
+          "title": "Upon Appleton House, to My Lord Fairfax",
+          "href": "/Upon-Appleton-House,-to-My-Lord-Fairfax"
+        },
+        {
+          "title": "Upon The Hill And Grove At Bill-borow",
+          "href": "/Upon-The-Hill-And-Grove-At-Bill-borow"
+        },
+        {
+          "title": "Young Love",
+          "href": "/Young-Love"
+        }
+      ]
+    },
+    "addedBeyondAllPoetry": [
+      {
+        "slug": "poem-andrew-marvell-upon-the-death-of-the-lord-hastings",
+        "title": "Upon the Death of the Lord Hastings",
+        "year": 1649,
+        "sourceType": "eebo-tcp-1649",
+        "sourceUrl": "https://quod.lib.umich.edu/e/eebo/A29640.0001.001"
+      },
+      {
+        "slug": "poem-andrew-marvell-the-loyal-scot",
+        "title": "The Loyal Scot",
+        "year": 1694,
+        "sourceType": "eebo-tcp-1694",
+        "sourceUrl": "https://quod.lib.umich.edu/e/eebo/A29976.0001.001"
+      },
+      {
+        "slug": "poem-andrew-marvell-in-eandem-reginae-sueciae-transmissam",
+        "title": "In eandem Reginae Sueciae transmissam",
+        "year": 1681,
+        "sourceType": "eebo-tcp-1681",
+        "sourceUrl": "https://quod.lib.umich.edu/e/eebo/A52133.0001.001"
+      },
+      {
+        "slug": "poem-andrew-marvell-ad-regem-carolum-parodia",
+        "title": "Ad Regem Carolum, Parodia",
+        "year": 1637,
+        "sourceType": "aitken-1898",
+        "sourceUrl": "https://archive.org/details/poemsandrewmarv00marvgoog"
+      },
+      {
+        "slug": "poem-andrew-marvell-to-king-charles-i-greek-epigram",
+        "title": "To King Charles I (Greek epigram)",
+        "year": 1637,
+        "sourceType": "lowell-1857",
+        "sourceUrl": "https://archive.org/details/poeticalworksofa00marv"
+      }
+    ],
+    "excludedProseAndDedicationsFrom1681": [
+      "To the Reader — Mary Marvell's prose preface to the 1681 folio, not an Andrew Marvell poem.",
+      "To Sir John Trott — prose dedication, not a poem.",
+      "Janae Oxenbrigiae Epitaphium — Latin prose epitaph.",
+      "The first 'An Epitaph upon —' entry (the prose epitaph; the 20-line verse 'An Epitaph upon —' is catalogued)."
+    ]
+  },
+  "works": [
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-a-dialogue-between-the-resolved-soul-and-created-pleasure",
       "title": "A Dialogue Between the Resolved Soul, and Created Pleasure",
       "year": 1681,
       "lines": 98,
       "words": 491,
-      "sha256": "ce309eed39bb548d5636457c9c634e7637920032e55d363965a64b8531937c61",
       "bytes": 2781,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FA_Dialogue%2C_Between_the_Resolved_Soul%2C_and_Created_Pleasure",
-      "sourceTitle": "A Dialogue, Between the Resolved Soul, and Created Pleasure",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "A Dialogue, Between the Resolved Soul, and Created Pleasure",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FA_Dialogue%2C_Between_the_Resolved_Soul%2C_and_Created_Pleasure",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "ce309eed39bb548d5636457c9c634e7637920032e55d363965a64b8531937c61",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FA_Dialogue%2C_Between_the_Resolved_Soul%2C_and_Created_Pleasure"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-a-dialogue-between-thyrsis-and-dorinda",
       "title": "A Dialogue Between Thyrsis and Dorinda",
       "year": 1681,
       "lines": 49,
       "words": 355,
-      "sha256": "dd84f62529f206b6ff08096cb6f2b1a2efb23007a89a964099785840b852e8ef",
       "bytes": 2045,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FA_Dialogue_between_Thyrsis_and_Dorinda",
-      "sourceTitle": "A Dialogue between Thyrsis and Dorinda",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "A Dialogue between Thyrsis and Dorinda",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FA_Dialogue_between_Thyrsis_and_Dorinda",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "dd84f62529f206b6ff08096cb6f2b1a2efb23007a89a964099785840b852e8ef",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FA_Dialogue_between_Thyrsis_and_Dorinda"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-a-dialogue-between-the-soul-and-body",
       "title": "A Dialogue Between the Soul and Body",
       "year": 1681,
       "lines": 48,
       "words": 281,
-      "sha256": "afc8dbc47d4b12582490d483fa91b47e5cbfc8e3a65814ebdac24e8cf3cbd556",
       "bytes": 1535,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FA_Dialogue_between_the_Soul_and_Body",
-      "sourceTitle": "A Dialogue between the Soul and Body",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "A Dialogue between the Soul and Body",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FA_Dialogue_between_the_Soul_and_Body",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "afc8dbc47d4b12582490d483fa91b47e5cbfc8e3a65814ebdac24e8cf3cbd556",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FA_Dialogue_between_the_Soul_and_Body"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-a-letter-to-doctor-ingelo",
       "title": "A Letter to Doctor Ingelo",
       "year": 1681,
       "lines": 134,
       "words": 816,
-      "sha256": "80d6cf9563f27aad1be26a17b93da41184eaf78b1e2ad82c0552f9da38599b3b",
       "bytes": 5572,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FA_Letter_to_Doctor_Ingelo",
-      "sourceTitle": "A Letter to Doctor Ingelo",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "A Letter to Doctor Ingelo",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FA_Letter_to_Doctor_Ingelo",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "80d6cf9563f27aad1be26a17b93da41184eaf78b1e2ad82c0552f9da38599b3b",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FA_Letter_to_Doctor_Ingelo"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-a-poem-upon-the-death-of-his-late-highness-the-lord-protector",
       "title": "A Poem upon the Death of His Late Highness the Lord Protector",
       "year": 1681,
-      "lines": 184,
-      "words": 1429,
-      "sha256": "f7ee875c01eedc0297d47a52303a7d13d6c51bea40551c27125f9e998e8c7285",
-      "bytes": 7991,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FA_Poem_upon_the_Death_of_O.C.",
-      "sourceTitle": "A Poem upon the Death of O.C.",
-      "sourceType": "wikisource-1681",
-      "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "lines": 324,
+      "words": 2530,
+      "bytes": 14283,
+      "sourceType": "aitken-1898",
+      "sourceTitle": "A Poem upon the Death of His Late Highness the Lord Protector (complete text, Aitken 1898)",
+      "sourceUrl": "https://archive.org/details/poemsandrewmarv00marvgoog",
+      "edition": "The Poems of Andrew Marvell, ed. G. A. Aitken (London: Lawrence & Bullen, 1898), pp. 155-166; complete 324-line text",
+      "rights": "Public domain worldwide (1898 edition; Marvell, 1621-1678)",
+      "notes": "First published in 1681 in an incomplete form: the folio printing stops at 'Where those that strike from Heaven fetch their blow' (line 184 of the complete text). This is the complete 324-line text printed by Aitken in 1898, ending 'He threats no deluge, yet foretells a shower.'",
+      "sha256": "6cddfc5cf7cf4af3a11e66d3d900dc825b265f2280904f73778947c3fb4ba083",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://archive.org/details/poemsandrewmarv00marvgoog",
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FA_Poem_upon_the_Death_of_O.C."
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-ametas-and-thestylis-making-hay-ropes",
       "title": "Ametas and Thestylis Making Hay-Ropes",
       "year": 1681,
       "lines": 21,
       "words": 103,
-      "sha256": "b8afb21179d1bed8cbeb32ba478428dc85dfdad6078f032d6fb53819ebf9e559",
       "bytes": 561,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FAmetas_and_Thestylis",
-      "sourceTitle": "Ametas and Thestylis",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "Ametas and Thestylis",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FAmetas_and_Thestylis",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "b8afb21179d1bed8cbeb32ba478428dc85dfdad6078f032d6fb53819ebf9e559",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FAmetas_and_Thestylis"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-an-epitaph-upon",
       "title": "An Epitaph upon —",
       "year": 1681,
       "lines": 20,
       "words": 127,
-      "sha256": "740f25b1ad8af2b8ad10584e5a7cc89ab823607e7b4c4a452230ae5c434b9d3d",
       "bytes": 682,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FAn_Epitaph_upon_%E2%80%94_(%22Enough%3A_and_leave_the_rest_to_Fame%22)",
-      "sourceTitle": "An Epitaph upon — (\"Enough: and leave the rest to Fame\")",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "An Epitaph upon — (\"Enough: and leave the rest to Fame\")",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FAn_Epitaph_upon_%E2%80%94_(%22Enough%3A_and_leave_the_rest_to_Fame%22)",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "740f25b1ad8af2b8ad10584e5a7cc89ab823607e7b4c4a452230ae5c434b9d3d",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FAn_Epitaph_upon_%E2%80%94_(%22Enough%3A_and_leave_the_rest_to_Fame%22)"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-an-horatian-ode-upon-cromwells-return-from-ireland",
       "title": "An Horatian Ode upon Cromwell's Return from Ireland",
       "year": 1681,
       "lines": 120,
       "words": 657,
-      "sha256": "f67edacb204f45ed6188b3afa7d3c554a7239f9f704b3e80806c406aa73792f7",
       "bytes": 3572,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FAn_Horatian_Ode_upon_Cromwel's_Return_from_Ireland",
-      "sourceTitle": "An Horatian Ode upon Cromwel's Return from Ireland",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "An Horatian Ode upon Cromwel's Return from Ireland",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FAn_Horatian_Ode_upon_Cromwel's_Return_from_Ireland",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "f67edacb204f45ed6188b3afa7d3c554a7239f9f704b3e80806c406aa73792f7",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FAn_Horatian_Ode_upon_Cromwel's_Return_from_Ireland"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-bermudas",
       "title": "Bermudas",
       "year": 1681,
       "lines": 40,
       "words": 261,
-      "sha256": "402b1056088e8b19d1fb52a73e7a4d320649aa5da65c7c51c6eb32395954b4f8",
       "bytes": 1404,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FBermudas",
-      "sourceTitle": "Bermudas",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "Bermudas",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FBermudas",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "402b1056088e8b19d1fb52a73e7a4d320649aa5da65c7c51c6eb32395954b4f8",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FBermudas"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-clorinda-and-damon",
       "title": "Clorinda and Damon",
       "year": 1681,
       "lines": 31,
       "words": 235,
-      "sha256": "1f7c02270858cb8c486afe5f4f448ad8d9079a27b7c563763e37a1a279cfeef8",
       "bytes": 1222,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FClorinda_and_Damon",
-      "sourceTitle": "Clorinda and Damon",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "Clorinda and Damon",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FClorinda_and_Damon",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "1f7c02270858cb8c486afe5f4f448ad8d9079a27b7c563763e37a1a279cfeef8",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FClorinda_and_Damon"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-damon-the-mower",
       "title": "Damon the Mower",
       "year": 1681,
       "lines": 88,
       "words": 573,
-      "sha256": "8486c30b4e9e52530f834c1d20dd0956e1254489e78a5c545bd3b799761f55d6",
       "bytes": 3079,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FDamon_the_Mower",
-      "sourceTitle": "Damon the Mower",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "Damon the Mower",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FDamon_the_Mower",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "8486c30b4e9e52530f834c1d20dd0956e1254489e78a5c545bd3b799761f55d6",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FDamon_the_Mower"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-daphnis-and-chloe",
       "title": "Daphnis and Chloe",
       "year": 1681,
       "lines": 108,
       "words": 605,
-      "sha256": "d9938979ea904c734de0b672d23ee8f36ea60a6873c4f8db52981fb3dd365aa9",
       "bytes": 3221,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FDaphnis_and_Chloe",
-      "sourceTitle": "Daphnis and Chloe",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "Daphnis and Chloe",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FDaphnis_and_Chloe",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "d9938979ea904c734de0b672d23ee8f36ea60a6873c4f8db52981fb3dd365aa9",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FDaphnis_and_Chloe"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-dignissimo-suo-amico-doctori-wittie",
       "title": "Dignissimo suo Amico Doctori Wittie",
-      "year": 1681,
+      "year": 1651,
       "lines": 18,
       "words": 115,
-      "sha256": "8abedd80e8674cd6d5d62a834ff234a1ef804584e2a6d2d27c22ac3cf70c9c14",
       "bytes": 755,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FDignissimo_suo_Amico_Doctori_Wittie",
-      "sourceTitle": "Dignissimo suo Amico Doctori Wittie",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "Dignissimo suo Amico Doctori Wittie (Miscellaneous Poems, 1681)",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FDignissimo_suo_Amico_Doctori_Wittie",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "First published in 1651 as a prefatory Latin poem in Robert Witty's translation of Primerosius, Popular Errours; this text is from the 1681 Miscellaneous Poems.",
+      "sha256": "8abedd80e8674cd6d5d62a834ff234a1ef804584e2a6d2d27c22ac3cf70c9c14",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FDignissimo_suo_Amico_Doctori_Wittie",
+        "https://archive.org/details/poemsandrewmarv00marvgoog"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-edmundi-trottii-epitaphium",
       "title": "Edmundi Trotii Epitaphium",
       "year": 1681,
       "lines": 39,
       "words": 170,
-      "sha256": "3836bf18d53786a68b4c7908dc850d9ebd5d8f13d8a926bde623665c80b135fb",
       "bytes": 1254,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FEdmundi_Trotii_Epitaphium",
-      "sourceTitle": "Edmundi Trotii Epitaphium",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "Edmundi Trotii Epitaphium",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FEdmundi_Trotii_Epitaphium",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "3836bf18d53786a68b4c7908dc850d9ebd5d8f13d8a926bde623665c80b135fb",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FEdmundi_Trotii_Epitaphium"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-epigramma-in-duos-montes-amosclivum-et-bilboreum",
       "title": "Epigramma in Duos Montes Amosclivum et Bilboreum",
       "year": 1681,
       "lines": 24,
       "words": 141,
-      "sha256": "62d75dfc347a2b80f03c03d2cde557af7f5b14d7ec30df32c5d366377eb60deb",
       "bytes": 986,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FEpigramma_in_Duos_montes_Amosclivum_Et_Bilboreum",
-      "sourceTitle": "Epigramma in Duos montes Amosclivum Et Bilboreum",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "Epigramma in Duos montes Amosclivum Et Bilboreum",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FEpigramma_in_Duos_montes_Amosclivum_Et_Bilboreum",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "62d75dfc347a2b80f03c03d2cde557af7f5b14d7ec30df32c5d366377eb60deb",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FEpigramma_in_Duos_montes_Amosclivum_Et_Bilboreum"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-eyes-and-tears",
       "title": "Eyes and Tears",
       "year": 1681,
       "lines": 61,
       "words": 393,
-      "sha256": "4764bb6479aa112b23dcf389fc4468bfdc7e2f6ee0556786787af85d55a448cb",
       "bytes": 2237,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FEyes_and_Tears",
-      "sourceTitle": "Eyes and Tears",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "Eyes and Tears",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FEyes_and_Tears",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "4764bb6479aa112b23dcf389fc4468bfdc7e2f6ee0556786787af85d55a448cb",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FEyes_and_Tears"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-fleckno-an-english-priest-at-rome",
       "title": "Fleckno, an English Priest at Rome",
       "year": 1681,
       "lines": 170,
       "words": 1305,
-      "sha256": "2b2697af2f0a3aa5216b38301b96588ce7d7c36a465660220d956dfcc9a7a60c",
       "bytes": 7011,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FFleckno",
-      "sourceTitle": "Fleckno",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "Fleckno",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FFleckno",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "2b2697af2f0a3aa5216b38301b96588ce7d7c36a465660220d956dfcc9a7a60c",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FFleckno"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-hortus",
       "title": "Hortus",
       "year": 1681,
       "lines": 59,
       "words": 374,
-      "sha256": "49c992edeefcc41054d116837c701d8095ce4db0bbe4b769aa47d4c65737a043",
       "bytes": 2610,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FHortus",
-      "sourceTitle": "Hortus",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "Hortus",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FHortus",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "49c992edeefcc41054d116837c701d8095ce4db0bbe4b769aa47d4c65737a043",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FHortus"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-in-effigiem-oliveri-cromwell",
       "title": "In Effigiem Oliveri Cromwell",
       "year": 1681,
       "lines": 12,
       "words": 68,
-      "sha256": "392e182278d58470f1314a2a84e6cc86a04df662d8c84b5b416b403fb5bc507f",
       "bytes": 462,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FIn_Effigiem_Oliveri_Cromwell",
-      "sourceTitle": "In Effigiem Oliveri Cromwell",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "In Effigiem Oliveri Cromwell",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FIn_Effigiem_Oliveri_Cromwell",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "392e182278d58470f1314a2a84e6cc86a04df662d8c84b5b416b403fb5bc507f",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FIn_Effigiem_Oliveri_Cromwell"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-in-legationem-domini-oliveri-st-john-ad-provincias-foederatas",
       "title": "In Legationem Domini Oliveri St. John ad Provincias Foederatas",
       "year": 1681,
       "lines": 16,
       "words": 101,
-      "sha256": "0965c3fae62dc744e2f961f680506940c3455cf8d7644f2623d8337eb0195660",
       "bytes": 666,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FIn_Legationem_Domini_Oliveri_St._John_ad_Provincias_Foederatas",
-      "sourceTitle": "In Legationem Domini Oliveri St. John ad Provincias Foederatas",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "In Legationem Domini Oliveri St. John ad Provincias Foederatas",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FIn_Legationem_Domini_Oliveri_St._John_ad_Provincias_Foederatas",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "0965c3fae62dc744e2f961f680506940c3455cf8d7644f2623d8337eb0195660",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FIn_Legationem_Domini_Oliveri_St._John_ad_Provincias_Foederatas"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-in-the-french-translation-of-lucan-by-monsieur-de-brebeuf",
       "title": "In the French Translation of Lucan, by Monsieur de Brebeuf",
       "year": 1681,
       "lines": 8,
       "words": 52,
-      "sha256": "f6b4cb63ad0266e41b4e98a65e9a20a66f16e33c1fca6d377083b6404b1ada37",
       "bytes": 323,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FIn_the_French_translation_of_Lucan%2C_by_Monsieur_De_Brebeuf_are_these_Verses",
-      "sourceTitle": "In the French translation of Lucan, by Monsieur De Brebeuf are these Verses",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "In the French translation of Lucan, by Monsieur De Brebeuf are these Verses",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FIn_the_French_translation_of_Lucan%2C_by_Monsieur_De_Brebeuf_are_these_Verses",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "f6b4cb63ad0266e41b4e98a65e9a20a66f16e33c1fca6d377083b6404b1ada37",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FIn_the_French_translation_of_Lucan%2C_by_Monsieur_De_Brebeuf_are_these_Verses"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-inscribenda-luparae",
       "title": "Inscribenda Luparae",
       "year": 1681,
       "lines": 17,
       "words": 76,
-      "sha256": "1f93f8f1de11858ad1f13579e849dffb1128c399a97d104c9b1820879b931083",
       "bytes": 536,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FInscribenda_Luparae",
-      "sourceTitle": "Inscribenda Luparae",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "Inscribenda Luparae",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FInscribenda_Luparae",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "1f93f8f1de11858ad1f13579e849dffb1128c399a97d104c9b1820879b931083",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FInscribenda_Luparae"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-johannis-trottii-epitaphium",
       "title": "Johannis Trottii Epitaphium",
       "year": 1681,
       "lines": 30,
       "words": 147,
-      "sha256": "8b9e9e8ce3e3ad309494a6ebb95b9a83a47b55516c16193a80d196953cab81a7",
       "bytes": 1081,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FJohannis_Trottii_Epitaphium",
-      "sourceTitle": "Johannis Trottii Epitaphium",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "Johannis Trottii Epitaphium",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FJohannis_Trottii_Epitaphium",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "8b9e9e8ce3e3ad309494a6ebb95b9a83a47b55516c16193a80d196953cab81a7",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FJohannis_Trottii_Epitaphium"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-mourning",
       "title": "Mourning",
       "year": 1681,
       "lines": 36,
       "words": 226,
-      "sha256": "5aa8cebc7ef2100ebcf98f64df3029e9685278d4426d2d8b545eb4d24a784b04",
       "bytes": 1272,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FMourning",
-      "sourceTitle": "Mourning",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "Mourning",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FMourning",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "5aa8cebc7ef2100ebcf98f64df3029e9685278d4426d2d8b545eb4d24a784b04",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FMourning"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-musics-empire",
       "title": "Music's Empire",
       "year": 1681,
       "lines": 24,
       "words": 173,
-      "sha256": "b99d1ed108c42628a05821e2ffd1a58e0fee6768188a709dad28b48645f3fd81",
       "bytes": 1000,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FMusicks_Empire",
-      "sourceTitle": "Musicks Empire",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "Musicks Empire",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FMusicks_Empire",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "b99d1ed108c42628a05821e2ffd1a58e0fee6768188a709dad28b48645f3fd81",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FMusicks_Empire"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-on-a-drop-of-dew",
       "title": "On a Drop of Dew",
       "year": 1681,
       "lines": 40,
       "words": 244,
-      "sha256": "0b56e4539ec2608993f4548529ea32a4047e8fd9321a035782177e8c35f47d2d",
       "bytes": 1357,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FOn_a_Drop_of_Dew",
-      "sourceTitle": "On a Drop of Dew",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "On a Drop of Dew",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FOn_a_Drop_of_Dew",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "0b56e4539ec2608993f4548529ea32a4047e8fd9321a035782177e8c35f47d2d",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FOn_a_Drop_of_Dew"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-on-the-victory-obtained-by-blake",
       "title": "On the Victory Obtained by Blake",
-      "year": 1681,
+      "year": 1674,
       "lines": 168,
       "words": 1397,
-      "sha256": "8d92dba4a872796cf368d01c1152cf211497b969e627da2a08f1a72d7f43843f",
       "bytes": 7666,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FOn_a_Victory_obtained_by_Blake",
-      "sourceTitle": "On a Victory obtained by Blake",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "On a Victory obtained by Blake",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FOn_a_Victory_obtained_by_Blake",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "First published, in an abridged form, in John Bulteel's A New Collection of Poems and Songs (1674); this is the complete text from the 1681 Miscellaneous Poems.",
+      "sha256": "8d92dba4a872796cf368d01c1152cf211497b969e627da2a08f1a72d7f43843f",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FOn_a_Victory_obtained_by_Blake",
+        "https://archive.org/details/poemsandrewmarv00marvgoog",
+        "https://archive.org/details/bim_early-english-books-1641-1700_a-new-collection-of-poem_bulteel-john-younger_1674_0"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-on-mr-miltons-paradise-lost",
       "title": "On Mr. Milton's Paradise Lost",
-      "year": 1681,
+      "year": 1674,
       "lines": 54,
       "words": 414,
-      "sha256": "d86c19c94b3571ec08717996bc7b6189ccd5dd3f399ffd84ea82d6cede651a7e",
       "bytes": 2327,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FOn_Mr._Milton's_Paradise_Lost",
-      "sourceTitle": "On Mr. Milton's Paradise Lost",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "On Mr. Milton's Paradise Lost",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FOn_Mr._Milton's_Paradise_Lost",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "First published in the 1674 edition of Paradise Lost; this text is from the 1681 Miscellaneous Poems.",
+      "sha256": "d86c19c94b3571ec08717996bc7b6189ccd5dd3f399ffd84ea82d6cede651a7e",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FOn_Mr._Milton's_Paradise_Lost",
+        "https://archive.org/details/poemsandrewmarv00marvgoog"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-ros",
       "title": "Ros",
       "year": 1681,
       "lines": 46,
       "words": 272,
-      "sha256": "3e595122e03fc9468a286b6e80a50cafade0853adf0fdb3977e2fb0b5ee05006",
       "bytes": 1898,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FRos",
-      "sourceTitle": "Ros",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "Ros",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FRos",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "3e595122e03fc9468a286b6e80a50cafade0853adf0fdb3977e2fb0b5ee05006",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FRos"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-senecas-tragedy-of-thyestes-chorus-2",
       "title": "Seneca's Tragedy of Thyestes, Chorus 2",
       "year": 1681,
       "lines": 17,
       "words": 88,
-      "sha256": "23783a74c25d5830fc63ea192feb0a23070154ea8ac85ca7a9ca9dc2b74b1626",
       "bytes": 478,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FSenec._Traged._ex_Thyeste_Chor._2",
-      "sourceTitle": "Senec. Traged. ex Thyeste Chor. 2",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "Senec. Traged. ex Thyeste Chor. 2",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FSenec._Traged._ex_Thyeste_Chor._2",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "23783a74c25d5830fc63ea192feb0a23070154ea8ac85ca7a9ca9dc2b74b1626",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FSenec._Traged._ex_Thyeste_Chor._2"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-the-character-of-holland",
       "title": "The Character of Holland",
       "year": 1681,
       "lines": 152,
       "words": 1140,
-      "sha256": "c61becbc73c446362d095939dcf2f89cb400c29c37e65f9df275bfca0b12581c",
       "bytes": 6555,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Character_of_Holland",
-      "sourceTitle": "The Character of Holland",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "The Character of Holland",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Character_of_Holland",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "An anonymous abridged version of lines 1-100 appeared in 1665; this is the complete text from the 1681 Miscellaneous Poems.",
+      "sha256": "c61becbc73c446362d095939dcf2f89cb400c29c37e65f9df275bfca0b12581c",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Character_of_Holland"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-the-coronet",
       "title": "The Coronet",
       "year": 1681,
       "lines": 26,
       "words": 187,
-      "sha256": "af579e04a1486820a396776d5723ff74322142c1db1f591612037addc628d084",
       "bytes": 1041,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Coronet",
-      "sourceTitle": "The Coronet",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "The Coronet",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Coronet",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "af579e04a1486820a396776d5723ff74322142c1db1f591612037addc628d084",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Coronet"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-the-definition-of-love",
       "title": "The Definition of Love",
       "year": 1681,
       "lines": 32,
       "words": 190,
-      "sha256": "fe74fe6eac9f2b216891327c3591cca818763a276f5294b7cd8cb177ab450d02",
       "bytes": 1067,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Definition_of_Love",
-      "sourceTitle": "The Definition of Love",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "The Definition of Love",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Definition_of_Love",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "fe74fe6eac9f2b216891327c3591cca818763a276f5294b7cd8cb177ab450d02",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Definition_of_Love"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-the-fair-singer",
       "title": "The Fair Singer",
       "year": 1681,
       "lines": 18,
       "words": 139,
-      "sha256": "d2bbdd9fa129a22f1cde454193409cd2ad900c2d6cc4ceec1135f929de135626",
       "bytes": 739,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Fair_Singer",
-      "sourceTitle": "The Fair Singer",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "The Fair Singer",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Fair_Singer",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "d2bbdd9fa129a22f1cde454193409cd2ad900c2d6cc4ceec1135f929de135626",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Fair_Singer"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-the-first-anniversary-of-the-government-under-his-highness-the-lord-protector",
       "title": "The First Anniversary of the Government under His Highness the Lord Protector",
-      "year": 1681,
+      "year": 1655,
       "lines": 402,
       "words": 3122,
-      "sha256": "cf4a80825fa304d42bd7dd65fd79642baf5608269389193deda36fd421e32a0c",
       "bytes": 17605,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_First_Anniversary_of_the_Government_under_O._C.",
-      "sourceTitle": "The First Anniversary of the Government under O. C.",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "The First Anniversary of the Government under O. C.",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_First_Anniversary_of_the_Government_under_O._C.",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "First published as a quarto in 1655; this text is from the 1681 Miscellaneous Poems.",
+      "sha256": "cf4a80825fa304d42bd7dd65fd79642baf5608269389193deda36fd421e32a0c",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_First_Anniversary_of_the_Government_under_O._C.",
+        "https://archive.org/details/poemsandrewmarv00marvgoog"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-the-gallery",
       "title": "The Gallery",
       "year": 1681,
       "lines": 56,
       "words": 338,
-      "sha256": "58af2621d38582fce77e0e80b79fb37098705a9584199693bc4a1ebc991f98f5",
       "bytes": 1917,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Gallery",
-      "sourceTitle": "The Gallery",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "The Gallery",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Gallery",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "58af2621d38582fce77e0e80b79fb37098705a9584199693bc4a1ebc991f98f5",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Gallery"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-the-garden",
       "title": "The Garden",
       "year": 1681,
       "lines": 72,
       "words": 447,
-      "sha256": "3cef892402fc9d023da99c2c9d3b95a2d08ea1a636c20b1e53afe9158fefd264",
       "bytes": 2499,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Garden",
-      "sourceTitle": "The Garden",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "The Garden",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Garden",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "3cef892402fc9d023da99c2c9d3b95a2d08ea1a636c20b1e53afe9158fefd264",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Garden"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-the-match",
       "title": "The Match",
       "year": 1681,
       "lines": 40,
       "words": 214,
-      "sha256": "91d6591c716e79bcedb24a9ddd430dc4e59bfc9d06d009582740e9b4b85889c7",
       "bytes": 1200,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Match",
-      "sourceTitle": "The Match",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "The Match",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Match",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "91d6591c716e79bcedb24a9ddd430dc4e59bfc9d06d009582740e9b4b85889c7",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Match"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-the-mowers-song",
       "title": "The Mower's Song",
       "year": 1681,
       "lines": 30,
       "words": 216,
-      "sha256": "e9bc707e4bf0b75883a91c738503bedc51fbdc096b92b8cbefd186be1bd224fb",
       "bytes": 1085,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Mower's_Song",
-      "sourceTitle": "The Mower's Song",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "The Mower's Song",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Mower's_Song",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "e9bc707e4bf0b75883a91c738503bedc51fbdc096b92b8cbefd186be1bd224fb",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Mower's_Song"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-the-mower-against-gardens",
       "title": "The Mower against Gardens",
       "year": 1681,
       "lines": 40,
       "words": 282,
-      "sha256": "da04636c60b89641a4f79bb3c2f5b065f087b01feb2b28c7ba1b68a9d7c761fd",
       "bytes": 1556,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Mower_against_Gardens",
-      "sourceTitle": "The Mower against Gardens",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "The Mower against Gardens",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Mower_against_Gardens",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "da04636c60b89641a4f79bb3c2f5b065f087b01feb2b28c7ba1b68a9d7c761fd",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Mower_against_Gardens"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-the-mower-to-the-glow-worms",
       "title": "The Mower to the Glow-Worms",
       "year": 1681,
       "lines": 16,
       "words": 95,
-      "sha256": "4b84222a9002be6fa246ff5d763db37df05d607ef299340697b01806caa2be34",
       "bytes": 543,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Mower_to_the_Glo-Worms",
-      "sourceTitle": "The Mower to the Glo-Worms",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "The Mower to the Glo-Worms",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Mower_to_the_Glo-Worms",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "4b84222a9002be6fa246ff5d763db37df05d607ef299340697b01806caa2be34",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Mower_to_the_Glo-Worms"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-the-nymph-complaining-for-the-death-of-her-faun",
       "title": "The Nymph Complaining for the Death of Her Faun",
       "year": 1681,
       "lines": 122,
       "words": 819,
-      "sha256": "dab6d8c33df5cd8ee7d922fee4d053068466ab0283e779f22a243ace3bf2a5d3",
       "bytes": 4118,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Nymph_complaining_for_the_death_of_her_Faun",
-      "sourceTitle": "The Nymph complaining for the death of her Faun",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "The Nymph complaining for the death of her Faun",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Nymph_complaining_for_the_death_of_her_Faun",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "dab6d8c33df5cd8ee7d922fee4d053068466ab0283e779f22a243ace3bf2a5d3",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Nymph_complaining_for_the_death_of_her_Faun"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-the-picture-of-little-tc-in-a-prospect-of-flowers",
       "title": "The Picture of Little T.C. in a Prospect of Flowers",
       "year": 1681,
       "lines": 40,
       "words": 254,
-      "sha256": "05331ace8aca51745036de20bd5f7809fef36c39024f477da0db109fe8df21da",
       "bytes": 1376,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Picture_of_Little_T.C._in_a_Prospect_of_Flowers",
-      "sourceTitle": "The Picture of Little T.C. in a Prospect of Flowers",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "The Picture of Little T.C. in a Prospect of Flowers",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Picture_of_Little_T.C._in_a_Prospect_of_Flowers",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "05331ace8aca51745036de20bd5f7809fef36c39024f477da0db109fe8df21da",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Picture_of_Little_T.C._in_a_Prospect_of_Flowers"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-the-unfortunate-lover",
       "title": "The Unfortunate Lover",
       "year": 1681,
       "lines": 64,
       "words": 403,
-      "sha256": "738ae8678c6530c448008b9bc1672d7974d1f47a03f238117ac9451710c6a346",
       "bytes": 2240,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Unfortunate_Lover",
-      "sourceTitle": "The Unfortunate Lover",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "The Unfortunate Lover",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Unfortunate_Lover",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "738ae8678c6530c448008b9bc1672d7974d1f47a03f238117ac9451710c6a346",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FThe_Unfortunate_Lover"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-to-a-gentleman",
       "title": "To a Gentleman",
       "year": 1681,
       "lines": 46,
       "words": 276,
-      "sha256": "7694c07a991c0eed41000223056f0f2bcae34714f8cb40d5817a46202407d459",
       "bytes": 1925,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FTo_a_Gentleman",
-      "sourceTitle": "To a Gentleman",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "To a Gentleman",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FTo_a_Gentleman",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "7694c07a991c0eed41000223056f0f2bcae34714f8cb40d5817a46202407d459",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FTo_a_Gentleman"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "existing",
+      "slug": "to-his-coy-mistress",
+      "title": "To His Coy Mistress",
+      "year": 1681,
+      "lines": 46,
+      "words": 301,
+      "bytes": 1617,
+      "sourceType": "poets-org-modernized",
+      "sourceTitle": "To His Coy Mistress",
+      "sourceUrl": "https://poets.org/poem/his-coy-mistress",
+      "edition": "Modernised class-anthology text matching poets.org (retrieved 2026-12-28); first published 1681",
+      "rights": "Underlying poem public domain (1681); the existing modernised Jollimo text is recorded with rights 'unknown'",
+      "notes": "Existing Jollimo text, left unchanged. It uses modernised spelling and punctuation, unlike the original-spelling texts elsewhere in this Marvell catalogue.",
+      "sha256": "9e208977ef0be2064b260f8ceb50ae68d372d2050a145994f6c5120ab48116a8",
+      "dateConfidence": "probable",
+      "dateSources": [
+        "https://poets.org/poem/his-coy-mistress",
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FTo_his_Coy_Mistress"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
+    },
+    {
+      "kind": "new",
       "slug": "poem-andrew-marvell-to-his-worthy-friend-doctor-witty-upon-his-translation-of-the-popular-errors",
       "title": "To His Worthy Friend Doctor Witty upon His Translation of the Popular Errors",
-      "year": 1681,
+      "year": 1651,
       "lines": 40,
       "words": 308,
-      "sha256": "f39ed281ba5b698db9107dcff835075ab98167e9de197ec80b288030c8b0aca8",
       "bytes": 1722,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FTo_his_worthy_Friend_Doctor_Witty_upon_his_Translation_of_the_Popular_Errors",
-      "sourceTitle": "To his worthy Friend Doctor Witty upon his Translation of the Popular Errors",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "To his worthy Friend Doctor Witty upon his Translation of the Popular Errors (Miscellaneous Poems, 1681)",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FTo_his_worthy_Friend_Doctor_Witty_upon_his_Translation_of_the_Popular_Errors",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "First published in 1651 in Robert Witty's translation of Primerosius, Popular Errours; this text is from the 1681 Miscellaneous Poems.",
+      "sha256": "f39ed281ba5b698db9107dcff835075ab98167e9de197ec80b288030c8b0aca8",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FTo_his_worthy_Friend_Doctor_Witty_upon_his_Translation_of_the_Popular_Errors",
+        "https://archive.org/details/poemsandrewmarv00marvgoog"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-tom-mays-death",
       "title": "Tom May's Death",
       "year": 1681,
       "lines": 100,
       "words": 744,
-      "sha256": "b3382208a97a4702291cda60fbc51a4c1d9fe7a7acee0777e897db11d3d2963c",
       "bytes": 4206,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FTom_May's_Death",
-      "sourceTitle": "Tom May's Death",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "Tom May's Death",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FTom_May's_Death",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "b3382208a97a4702291cda60fbc51a4c1d9fe7a7acee0777e897db11d3d2963c",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FTom_May's_Death"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-two-songs-at-the-marriage-of-the-lord-fauconberg-and-the-lady-mary-cromwell",
       "title": "Two Songs at the Marriage of the Lord Fauconberg and the Lady Mary Cromwell",
       "year": 1681,
       "lines": 136,
       "words": 676,
-      "sha256": "3ed2d22feb976ccaaa82a1b0c6f079b22f6d1ff135f16f86705f721b2a23c429",
       "bytes": 3836,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FTwo_Songs_at_the_Marriage_of_the_Lord_Fauconberg_and_the_Lady_Mary_Cromwell",
-      "sourceTitle": "Two Songs at the Marriage of the Lord Fauconberg and the Lady Mary Cromwell",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "Two Songs at the Marriage of the Lord Fauconberg and the Lady Mary Cromwell",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FTwo_Songs_at_the_Marriage_of_the_Lord_Fauconberg_and_the_Lady_Mary_Cromwell",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "3ed2d22feb976ccaaa82a1b0c6f079b22f6d1ff135f16f86705f721b2a23c429",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FTwo_Songs_at_the_Marriage_of_the_Lord_Fauconberg_and_the_Lady_Mary_Cromwell"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-upon-an-eunuch-a-poet-fragment",
       "title": "Upon an Eunuch; A Poet. Fragment",
       "year": 1681,
       "lines": 5,
       "words": 31,
-      "sha256": "57922eb29b3a038f82ece704199a4c103987469cc701e33bf08ff1a8208f2a77",
       "bytes": 217,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FUpon_an_Eunuch",
-      "sourceTitle": "Upon an Eunuch",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "Upon an Eunuch",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FUpon_an_Eunuch",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "57922eb29b3a038f82ece704199a4c103987469cc701e33bf08ff1a8208f2a77",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FUpon_an_Eunuch"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-upon-appleton-house-to-my-lord-fairfax",
       "title": "Upon Appleton House, to My Lord Fairfax",
       "year": 1681,
       "lines": 776,
       "words": 4840,
-      "sha256": "0402a2f9123d8b7264335370ff673fb4a98a18f97279042b1b4eabdc536bbdf0",
       "bytes": 27288,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FUpon_Appleton_House",
-      "sourceTitle": "Upon Appleton House",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "Upon Appleton House",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FUpon_Appleton_House",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "0402a2f9123d8b7264335370ff673fb4a98a18f97279042b1b4eabdc536bbdf0",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FUpon_Appleton_House"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-upon-the-hill-and-grove-at-bill-borow",
       "title": "Upon the Hill and Grove at Bill-borow",
       "year": 1681,
       "lines": 80,
       "words": 499,
-      "sha256": "57c19a3e3c89fd27815cccae0d808e9b436fabc84aff33cb9f8e6fbf28bce6a2",
       "bytes": 2783,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FUpon_the_Hill_and_Grove_at_Bill-borow",
-      "sourceTitle": "Upon the Hill and Grove at Bill-borow",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "Upon the Hill and Grove at Bill-borow",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FUpon_the_Hill_and_Grove_at_Bill-borow",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "57c19a3e3c89fd27815cccae0d808e9b436fabc84aff33cb9f8e6fbf28bce6a2",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FUpon_the_Hill_and_Grove_at_Bill-borow"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-young-love",
       "title": "Young Love",
       "year": 1681,
       "lines": 32,
       "words": 182,
-      "sha256": "4f7cffcc5791e5ce7eeb2bde5a87680da30b530e2b5885e1c9e782b6b61d3af3",
       "bytes": 983,
-      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FYoung_Love",
-      "sourceTitle": "Young Love",
       "sourceType": "wikisource-1681",
+      "sourceTitle": "Young Love",
+      "sourceUrl": "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FYoung_Love",
       "edition": "Miscellaneous Poems (1681); Wikisource proofread transcription of the 1681 printed edition (Index:Miscellaneous Poems - Marvell (1681).djvu)",
-      "notes": ""
+      "rights": "Public domain worldwide (Andrew Marvell, 1621-1678)",
+      "notes": "",
+      "sha256": "4f7cffcc5791e5ce7eeb2bde5a87680da30b530e2b5885e1c9e782b6b61d3af3",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://en.wikisource.org/wiki/Miscellaneous_Poems_(Marvell)%2FYoung_Love"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-last-instructions-to-a-painter",
       "title": "Last Instructions to a Painter",
       "year": 1689,
-      "lines": 988,
-      "words": 7667,
-      "sha256": "858961d39ae6e25586b7c9d0b3122f6c9e8919573a30569b4485765e0d8ae99d",
-      "bytes": 44657,
-      "sourceUrl": "https://allpoetry.com/Last-Instructions-to-a-Painter",
-      "sourceTitle": "Last Instructions to a Painter",
-      "sourceType": "allpoetry",
-      "edition": "First published in The Third Part of the Collection of Poems on Affairs of State (1689); modern-spelling text from the AllPoetry transcription",
-      "notes": "Political satire; not in the 1681 Miscellaneous Poems."
+      "lines": 948,
+      "words": 7339,
+      "bytes": 41695,
+      "sourceType": "eebo-tcp-1689",
+      "sourceTitle": "The Last Instructions to a Painter (The Third Part of the Collection of Poems on Affairs of State, 1689)",
+      "sourceUrl": "https://quod.lib.umich.edu/e/eebo/A64512.0001.001",
+      "edition": "The Third Part of the Collection of Poems on Affairs of State (London, 1689), 'The Last Instructions to a Painter'; EEBO-TCP transcription A64512 (CC0 1.0), original spelling and stanza breaks",
+      "rights": "Public domain (1689 text); EEBO-TCP transcription A64512 released CC0 1.0",
+      "notes": "Political satire on the naval failures of 1667, first published in 1689. This text includes the 48-line Douglas episode as printed in 1689; the same Douglas episode appears in the separately catalogued The Loyal Scot after a 14-line introduction. The separate poem To the King, which follows in the 1689 volume, is not part of this work and is not included. Original spelling and the printed dashes for personal names are retained.",
+      "sha256": "6af3525d33c90ddb13d04e9c2767e02ac77f12f0baf6de9a81d5282c280d6089",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://quod.lib.umich.edu/e/eebo/A64512.0001.001",
+        "https://github.com/textcreationpartnership/A64512"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-nostradamus-prophecy",
       "title": "Nostradamus's Prophecy",
       "year": 1689,
-      "lines": 46,
-      "words": 367,
-      "sha256": "33529f09ffde635d48a63775c454254fe4cb023c3e544e0a591f4e00860d8582",
-      "bytes": 2060,
-      "sourceUrl": "https://allpoetry.com/Nostradamus%27s-Prophecy",
-      "sourceTitle": "Nostradamus's Prophecy",
-      "sourceType": "allpoetry",
-      "edition": "First published in A Collection of Poems on Affairs of State (1689); modern-spelling text from the AllPoetry transcription",
-      "notes": "Attributed to Marvell in the tradition; first published 1689 and treated as of doubtful authorship by Margoliouth."
+      "lines": 50,
+      "words": 397,
+      "bytes": 2211,
+      "sourceType": "eebo-tcp-1689",
+      "sourceTitle": "Nostradamus's Prophecy (A Collection of Poems on Affairs of State, 1689)",
+      "sourceUrl": "https://quod.lib.umich.edu/e/eebo/A80112.0001.001",
+      "edition": "A Collection of Poems on Affairs of State (London, 1689), 'Nostradamus's Prophecy'; EEBO-TCP transcription A80112 (CC0 1.0), original spelling and stanza breaks",
+      "rights": "Public domain (1689 text); EEBO-TCP transcription A80112 released CC0 1.0",
+      "notes": "Attributed to Marvell in the tradition; first published in 1689 and treated as of doubtful authorship by Margoliouth. The 1689 printing has 50 lines; the poem is included because AllPoetry lists it under Marvell.",
+      "sha256": "0fc3be93f1e699faef2f2e8abaa8fdfb50bef871b747f09b513c8248c232a42e",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://quod.lib.umich.edu/e/eebo/A80112.0001.001",
+        "https://github.com/textcreationpartnership/A80112"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-to-his-noble-friend-mr-richard-lovelace-upon-his-poems",
       "title": "To His Noble Friend, Mr. Richard Lovelace, Upon His Poems",
       "year": 1649,
-      "lines": 50,
-      "words": 368,
-      "sha256": "c0eac346e30d9b7f11be95c1b101e87e17a4e8511bcc4b4d424f3f63fe5b4125",
+      "lines": 51,
+      "words": 376,
       "bytes": 2146,
-      "sourceUrl": "https://allpoetry.com/To-His-Noble-Friend,-Mr.-Richard-Lovelace,-Upon-His-Poems",
-      "sourceTitle": "To His Noble Friend, Mr. Richard Lovelace, Upon His Poems",
-      "sourceType": "allpoetry",
-      "edition": "First published with Richard Lovelace's Lucasta (1649); modern-spelling text from the AllPoetry transcription",
-      "notes": "Commendatory poem on Lovelace's poems."
+      "sourceType": "gutenberg-lucasta-1864",
+      "sourceTitle": "To his Noble Friend, Mr. Richard Lovelace, upon his Poems (Lucasta, 1649)",
+      "sourceUrl": "https://www.gutenberg.org/ebooks/703",
+      "edition": "Richard Lovelace, Lucasta (1649), commendatory verses; text from W. Carew Hazlitt's edition of Lucasta (London: J. R. Smith, 1864), Project Gutenberg eBook #703, original spelling with initial display capitals and 'V' for 'U' normalised",
+      "rights": "Public domain (1649 poem; 1864 edition); Project Gutenberg text",
+      "notes": "Commendatory poem printed with Richard Lovelace's Lucasta (1649), signed 'Andr. Marvell.' The 1864 Hazlitt edition regularises some accidentals. The salutation 'Sir,' is printed as the first line, followed by the 50 verse lines.",
+      "sha256": "24ff50e728eff91905601c7b9c3adb06ec1d12b18d6c514109478f36f6c9450c",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://www.gutenberg.org/ebooks/703",
+        "https://archive.org/details/poemsandrewmarv00marvgoog"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     },
     {
+      "kind": "new",
       "slug": "poem-andrew-marvell-to-christina-queen-of-sweden",
       "title": "To Christina, Queen of Sweden",
-      "year": 1699,
+      "year": 1694,
       "lines": 8,
       "words": 62,
-      "sha256": "3508658ef7d7362108eb4efa8a2af16f3139d6cb7d2d4f4ba342a7b960169200",
-      "bytes": 385,
-      "sourceUrl": "https://allpoetry.com/To-Christina,-Queen-of-Sweden",
-      "sourceTitle": "To Christina, Queen of Sweden",
-      "sourceType": "allpoetry",
-      "edition": "English verse translation of the Latin epigram 'In eandem Reginae Sueciae transmissam'; attributed to Marvell in some editions (also ascribed to Milton); text from the AllPoetry transcription",
-      "notes": "The Latin epigram was printed posthumously. The English translation is included because AllPoetry carries it under Marvell; attribution is uncertain and it is also ascribed to Milton."
+      "bytes": 372,
+      "sourceType": "eebo-tcp-1694",
+      "sourceTitle": "To Christina, Queen of Sweden (Chorus Poetarum, 1694)",
+      "sourceUrl": "https://quod.lib.umich.edu/e/eebo/A29976.0001.001",
+      "edition": "Chorus Poetarum (London, 1694), 'To Christina, Queen of Sweden. By Mr. Marvel. English'd by Sir F. S.'; EEBO-TCP transcription A29976 (CC0 1.0), original spelling",
+      "rights": "Public domain (1694 translation; Marvell's Latin epigram, 1681); EEBO-TCP transcription A29976 released CC0 1.0",
+      "notes": "English verse translation by Sir Fleetwood Shepheard (signed 'English'd by Sir F. S.') of Marvell's Latin epigram In eandem Reginae Sueciae transmissam, which is catalogued separately. Printed under Marvell's name in Chorus Poetarum (1694); Toland's Life of Milton (1699) later printed it among Milton's poems and called the authorship uncertain. AllPoetry dates this Englishing to 1699; it appeared in 1694.",
+      "sha256": "e5a7ab82887215d80bd1871475478fa1e6207814e9d8ec99f175fd59a83477bb",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://quod.lib.umich.edu/e/eebo/A29976.0001.001",
+        "https://github.com/textcreationpartnership/A29976"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
+    },
+    {
+      "kind": "new",
+      "slug": "poem-andrew-marvell-upon-the-death-of-the-lord-hastings",
+      "title": "Upon the Death of the Lord Hastings",
+      "year": 1649,
+      "lines": 60,
+      "words": 455,
+      "bytes": 2601,
+      "sourceType": "eebo-tcp-1649",
+      "sourceTitle": "Upon the death of the Lord Hastings (Lachrymae Musarum, 1649)",
+      "sourceUrl": "https://quod.lib.umich.edu/e/eebo/A29640.0001.001",
+      "edition": "Lachrymae Musarum (London, 1649), 'Upon the death of the Lord Hastings'; EEBO-TCP transcription A29640 (CC0 1.0), original spelling",
+      "rights": "Public domain (1649 text); EEBO-TCP transcription A29640 released CC0 1.0",
+      "notes": "Elegy signed 'ANDREW MARVEL' in Lachrymae Musarum (1649). Not on the AllPoetry list; included to complete the Aitken 1898 poetical canon.",
+      "sha256": "412fb63794e9cc396f0a6cca80f11deb5585a7c53dbdfa462400af62c4b488d4",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://quod.lib.umich.edu/e/eebo/A29640.0001.001",
+        "https://github.com/textcreationpartnership/A29640",
+        "https://archive.org/details/poemsandrewmarv00marvgoog"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
+    },
+    {
+      "kind": "new",
+      "slug": "poem-andrew-marvell-the-loyal-scot",
+      "title": "The Loyal Scot",
+      "year": 1694,
+      "lines": 144,
+      "words": 1106,
+      "bytes": 6278,
+      "sourceType": "eebo-tcp-1694",
+      "sourceTitle": "The Loyal Scot, by Cleveland's Ghost (Chorus Poetarum, 1694)",
+      "sourceUrl": "https://quod.lib.umich.edu/e/eebo/A29976.0001.001",
+      "edition": "Chorus Poetarum (London, 1694), 'The Loyal Scot, by Cleveland's Ghost'; EEBO-TCP transcription A29976 (CC0 1.0), original spelling and stanza breaks",
+      "rights": "Public domain (1694 text); EEBO-TCP transcription A29976 released CC0 1.0",
+      "notes": "Attributed to Marvell and printed under 'Cleveland's Ghost' in Chorus Poetarum (1694). This 1694 text is shorter than the expanded version in the 1703 State Poems. Its Douglas episode also appears inside the 1689 text of Last Instructions to a Painter; the two catalogue works therefore overlap. Not on the AllPoetry list; included to complete the Aitken 1898 poetical canon.",
+      "sha256": "faf20112cd44856302e40c5cf278815ef786e6fbc1ac418ca81b05a252427502",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://quod.lib.umich.edu/e/eebo/A29976.0001.001",
+        "https://github.com/textcreationpartnership/A29976",
+        "https://archive.org/details/poemsandrewmarv00marvgoog"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
+    },
+    {
+      "kind": "new",
+      "slug": "poem-andrew-marvell-in-eandem-reginae-sueciae-transmissam",
+      "title": "In eandem Reginae Sueciae transmissam",
+      "year": 1681,
+      "lines": 8,
+      "words": 48,
+      "bytes": 318,
+      "sourceType": "eebo-tcp-1681",
+      "sourceTitle": "In eandem Reginae Sueciae transmissam (Miscellaneous Poems, 1681)",
+      "sourceUrl": "https://quod.lib.umich.edu/e/eebo/A52133.0001.001",
+      "edition": "Miscellaneous Poems (London, 1681), 'In eandem Reginae Sueciae transmissam'; EEBO-TCP transcription A52133 (CC0 1.0), original spelling",
+      "rights": "Public domain (1681 text); EEBO-TCP transcription A52133 released CC0 1.0",
+      "notes": "Latin epigram addressed to Queen Christina of Sweden and sent with Cromwell's portrait; first printed in Miscellaneous Poems (1681). The English translation by Sir Fleetwood Shepheard, 'To Christina, Queen of Sweden', is catalogued separately. Not on the AllPoetry list; included because the Englishing is listed there and the original belongs to the 1681 collection.",
+      "sha256": "9fe3f95c74d54b89b4f8d13f21c6caa7c1e8ddde9d37e2925ee8faf695fcea99",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://quod.lib.umich.edu/e/eebo/A52133.0001.001",
+        "https://github.com/textcreationpartnership/A52133",
+        "https://archive.org/details/poemsandrewmarv00marvgoog"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
+    },
+    {
+      "kind": "new",
+      "slug": "poem-andrew-marvell-ad-regem-carolum-parodia",
+      "title": "Ad Regem Carolum, Parodia",
+      "year": 1637,
+      "lines": 52,
+      "words": 211,
+      "bytes": 1492,
+      "sourceType": "aitken-1898",
+      "sourceTitle": "Ad Regem Carolum, Parodia (Aitken 1898; first published 1637)",
+      "sourceUrl": "https://archive.org/details/poemsandrewmarv00marvgoog",
+      "edition": "The Poems of Andrew Marvell, ed. G. A. Aitken (London: Lawrence & Bullen, 1898), pp. 186-188; first published in Synodia, sive Musarum Cantabrigiensium concentus et congratulatio (Cambridge, 1637)",
+      "rights": "Public domain worldwide (1898 edition; Marvell, 1621-1678)",
+      "notes": "Latin parody of Horace, Odes I.2, written for the birth of Charles I's fifth child; first published in the Cambridge congratulatory volume Synodia (1637). Not on the AllPoetry list; included to complete the Aitken 1898 poetical canon.",
+      "sha256": "a29f16b269ab410f64552d6af11db0ae3872fcfbdd0e34427509c013a42cc954",
+      "dateConfidence": "probable",
+      "dateSources": [
+        "https://archive.org/details/poemsandrewmarv00marvgoog",
+        "https://archive.org/details/poeticalworksofa00marv"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
+    },
+    {
+      "kind": "new",
+      "slug": "poem-andrew-marvell-to-king-charles-i-greek-epigram",
+      "title": "To King Charles I (Greek epigram)",
+      "year": 1637,
+      "lines": 10,
+      "words": 58,
+      "bytes": 776,
+      "sourceType": "lowell-1857",
+      "sourceTitle": "Πρὸς Κάρολον τὸν Βασιλέα (The Poetical Works of Andrew Marvell, 1857)",
+      "sourceUrl": "https://archive.org/details/poeticalworksofa00marv",
+      "edition": "The Poetical Works of Andrew Marvell, ed. James Russell Lowell (Boston: Little, Brown, 1857), p. 335; first published in Synodia, sive Musarum Cantabrigiensium concentus et congratulatio (Cambridge, 1637); Greek text checked against the page image",
+      "rights": "Public domain worldwide (1857 edition; Marvell, 1621-1678)",
+      "notes": "Greek epigram addressed to Charles I on the birth of his fifth child; the only Greek poem attributed to Marvell. First published in the Cambridge congratulatory volume Synodia (1637). Not on the AllPoetry list; included to complete the Aitken 1898 poetical canon.",
+      "sha256": "1069d0d0fe1a990e1433b9c81238f52385b9bd60521054dc199404494edd366a",
+      "dateConfidence": "probable",
+      "dateSources": [
+        "https://archive.org/details/poeticalworksofa00marv",
+        "https://archive.org/details/poemsandrewmarv00marvgoog"
+      ],
+      "dateCheckedAt": "2026-12-28T00:00:00.000Z"
     }
   ],
   "existingWorks": [
     {
       "slug": "to-his-coy-mistress",
       "title": "To His Coy Mistress",
-      "note": "already in the catalogue; left untouched"
+      "note": "pre-existing modernised text; recorded from the installed book and left unchanged"
     }
   ],
   "allpoetryChecklist": [
     {
       "allpoetry": "A Dialogue Between The Resolved Soul, And Created Pleasure",
+      "href": "/A-Dialogue-Between-The-Resolved-Soul,-And-Created-Pleasure",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-a-dialogue-between-the-resolved-soul-and-created-pleasure",
       "title": "A Dialogue Between the Resolved Soul, and Created Pleasure"
     },
     {
       "allpoetry": "A Dialogue Between The Soul And Body",
+      "href": "/A-Dialogue-Between-The-Soul-And-Body",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-a-dialogue-between-the-soul-and-body",
       "title": "A Dialogue Between the Soul and Body"
     },
     {
       "allpoetry": "A Dialogue Between Thyrsis And Dorinda",
+      "href": "/A-Dialogue-Between-Thyrsis-And-Dorinda",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-a-dialogue-between-thyrsis-and-dorinda",
       "title": "A Dialogue Between Thyrsis and Dorinda"
     },
     {
       "allpoetry": "A Garden, Written after the Civil Wars",
+      "href": "/A-Garden,-Written-after-the-Civil-Wars",
       "outcome": "excluded",
       "reason": "an excerpt from Upon Appleton House (lines 'See how the flowers, as at parade...')"
     },
     {
       "allpoetry": "A Letter To Doctor Ingelo, then With My Lord Whitlock, Amba",
+      "href": "/A-Letter-To-Doctor-Ingelo,-then-With-My-Lord-Whitlock,-Amba",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-a-letter-to-doctor-ingelo",
       "title": "A Letter to Doctor Ingelo"
     },
     {
       "allpoetry": "Aliter",
+      "href": "/Aliter",
       "outcome": "excluded",
       "reason": "a two-line variant inside Inscribenda Luparae"
     },
     {
       "allpoetry": "Ametas And Thestylis Making Hay-Ropes",
+      "href": "/Ametas-And-Thestylis-Making-Hay-Ropes",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-ametas-and-thestylis-making-hay-ropes",
       "title": "Ametas and Thestylis Making Hay-Ropes"
     },
     {
       "allpoetry": "An Epitaph",
+      "href": "/An-Epitaph",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-an-epitaph-upon",
       "title": "An Epitaph upon —"
     },
     {
       "allpoetry": "An Horation Ode Upon Cromwell's Return From Ireland",
+      "href": "/An-Horation-Ode-Upon-Cromwell's-Return-From-Ireland",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-an-horatian-ode-upon-cromwells-return-from-ireland",
       "title": "An Horatian Ode upon Cromwell's Return from Ireland"
     },
     {
       "allpoetry": "Bermudas",
+      "href": "/Bermudas",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-bermudas",
       "title": "Bermudas"
     },
     {
       "allpoetry": "Blake's Victory",
+      "href": "/Blake's-Victory",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-on-the-victory-obtained-by-blake",
       "title": "On the Victory Obtained by Blake"
     },
     {
       "allpoetry": "Clorinda And Damon",
+      "href": "/Clorinda-And-Damon",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-clorinda-and-damon",
       "title": "Clorinda and Damon"
     },
     {
       "allpoetry": "Cromwell's Return",
+      "href": "/Cromwell's-Return",
       "outcome": "excluded",
       "reason": "an alternative title for An Horatian Ode upon Cromwell's Return from Ireland"
     },
     {
       "allpoetry": "Damon The Mower",
+      "href": "/Damon-The-Mower",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-damon-the-mower",
       "title": "Damon the Mower"
     },
     {
       "allpoetry": "Daphnis And Chloe",
+      "href": "/Daphnis-And-Chloe",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-daphnis-and-chloe",
       "title": "Daphnis and Chloe"
     },
     {
       "allpoetry": "Dignissimo Suo Amico Doctori Wittie. De Translatione Vulgi",
+      "href": "/Dignissimo-Suo-Amico-Doctori-Wittie.-De-Translatione-Vulgi",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-dignissimo-suo-amico-doctori-wittie",
       "title": "Dignissimo suo Amico Doctori Wittie"
     },
     {
       "allpoetry": "Edmundi Trotii Epitaphium",
+      "href": "/Edmundi-Trotii-Epitaphium",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-edmundi-trottii-epitaphium",
       "title": "Edmundi Trotii Epitaphium"
     },
     {
       "allpoetry": "Epigramma in Duos montes Amosclivum Et Bilboreum",
+      "href": "/Epigramma-in-Duos-montes-Amosclivum-Et-Bilboreum",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-epigramma-in-duos-montes-amosclivum-et-bilboreum",
       "title": "Epigramma in Duos Montes Amosclivum et Bilboreum"
     },
     {
       "allpoetry": "Eyes And Tears",
+      "href": "/Eyes-And-Tears",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-eyes-and-tears",
       "title": "Eyes and Tears"
     },
     {
       "allpoetry": "First Anniversary",
+      "href": "/First-Anniversary",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-the-first-anniversary-of-the-government-under-his-highness-the-lord-protector",
       "title": "The First Anniversary of the Government under His Highness the Lord Protector"
     },
     {
       "allpoetry": "Fleckno, an English Priest at Rome",
+      "href": "/Fleckno,-an-English-Priest-at-Rome",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-fleckno-an-english-priest-at-rome",
       "title": "Fleckno, an English Priest at Rome"
     },
     {
       "allpoetry": "Hortus",
+      "href": "/Hortus",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-hortus",
       "title": "Hortus"
     },
     {
       "allpoetry": "In Effigiem Oliveri Cromwell",
+      "href": "/In-Effigiem-Oliveri-Cromwell",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-in-effigiem-oliveri-cromwell",
       "title": "In Effigiem Oliveri Cromwell"
     },
     {
       "allpoetry": "In Legationem Domini Oliveri St. John Ad Provincias Foedera",
+      "href": "/In-Legationem-Domini-Oliveri-St.-John-Ad-Provincias-Foedera",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-in-legationem-domini-oliveri-st-john-ad-provincias-foederatas",
       "title": "In Legationem Domini Oliveri St. John ad Provincias Foederatas"
     },
     {
       "allpoetry": "In The French Translation Of Lucan, By Monsieur De Brebeuf",
+      "href": "/In-The-French-Translation-Of-Lucan,-By-Monsieur-De-Brebeuf",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-in-the-french-translation-of-lucan-by-monsieur-de-brebeuf",
       "title": "In the French Translation of Lucan, by Monsieur de Brebeuf"
     },
     {
       "allpoetry": "Inscribenda Luparae",
+      "href": "/Inscribenda-Luparae",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-inscribenda-luparae",
       "title": "Inscribenda Luparae"
     },
     {
       "allpoetry": "Johannis Trottii Epitaphium",
+      "href": "/Johannis-Trottii-Epitaphium",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-johannis-trottii-epitaphium",
       "title": "Johannis Trottii Epitaphium"
     },
     {
       "allpoetry": "Last Instructions to a Painter",
+      "href": "/Last-Instructions-to-a-Painter",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-last-instructions-to-a-painter",
       "title": "Last Instructions to a Painter"
     },
     {
       "allpoetry": "Mourning",
+      "href": "/Mourning",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-mourning",
       "title": "Mourning"
     },
     {
       "allpoetry": "Music's Empire",
+      "href": "/Music's-Empire",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-musics-empire",
       "title": "Music's Empire"
     },
     {
       "allpoetry": "Nostradamus's Prophecy",
+      "href": "/Nostradamus's-Prophecy",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-nostradamus-prophecy",
       "title": "Nostradamus's Prophecy"
     },
     {
       "allpoetry": "On A Drop Of Dew",
+      "href": "/On-A-Drop-Of-Dew",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-on-a-drop-of-dew",
       "title": "On a Drop of Dew"
     },
     {
       "allpoetry": "On Mr. Milton's Paradise Lost",
+      "href": "/On-Mr.-Milton's-Paradise-Lost",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-on-mr-miltons-paradise-lost",
       "title": "On Mr. Milton's Paradise Lost"
     },
     {
-      "allpoetry": "Blake's Victory",
+      "allpoetry": "On The Victory Obtained By Blake Over the Spaniards, In The",
+      "href": "/On-The-Victory-Obtained-By-Blake-Over-the-Spaniards,-In-The",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-on-the-victory-obtained-by-blake",
       "title": "On the Victory Obtained by Blake"
     },
     {
       "allpoetry": "Ros",
+      "href": "/poem/8447853-Ros-by-Andrew-Marvell",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-ros",
       "title": "Ros"
     },
     {
       "allpoetry": "Senec. Traged. Ex Thyeste Chor.2",
+      "href": "/Senec.-Traged.-Ex-Thyeste-Chor.2",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-senecas-tragedy-of-thyestes-chorus-2",
       "title": "Seneca's Tragedy of Thyestes, Chorus 2"
     },
     {
       "allpoetry": "The Character Of Holland",
+      "href": "/The-Character-Of-Holland",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-the-character-of-holland",
       "title": "The Character of Holland"
     },
     {
       "allpoetry": "The Coronet",
+      "href": "/The-Coronet",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-the-coronet",
       "title": "The Coronet"
     },
     {
       "allpoetry": "The Death of Cromwell",
+      "href": "/The-Death-of-Cromwell",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-a-poem-upon-the-death-of-his-late-highness-the-lord-protector",
       "title": "A Poem upon the Death of His Late Highness the Lord Protector",
@@ -1043,137 +1935,160 @@
     },
     {
       "allpoetry": "The Definition Of Love",
+      "href": "/The-Definition-Of-Love",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-the-definition-of-love",
       "title": "The Definition of Love"
     },
     {
       "allpoetry": "The Fair Singer",
+      "href": "/The-Fair-Singer",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-the-fair-singer",
       "title": "The Fair Singer"
     },
     {
       "allpoetry": "The Gallery",
+      "href": "/The-Gallery",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-the-gallery",
       "title": "The Gallery"
     },
     {
       "allpoetry": "The Garden",
+      "href": "/poem/8447953-The-Garden-by-Andrew-Marvell",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-the-garden",
       "title": "The Garden"
     },
     {
       "allpoetry": "The Match",
+      "href": "/The-Match",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-the-match",
       "title": "The Match"
     },
     {
       "allpoetry": "The Mower Against Gardens",
+      "href": "/The-Mower-Against-Gardens",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-the-mower-against-gardens",
       "title": "The Mower against Gardens"
     },
     {
       "allpoetry": "The Mower To The Glow-Worms",
+      "href": "/The-Mower-To-The-Glow-Worms",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-the-mower-to-the-glow-worms",
       "title": "The Mower to the Glow-Worms"
     },
     {
       "allpoetry": "The Mower's Song",
+      "href": "/The-Mower's-Song",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-the-mowers-song",
       "title": "The Mower's Song"
     },
     {
       "allpoetry": "The Nymph Complaining For The Death Of Her Faun",
+      "href": "/The-Nymph-Complaining-For-The-Death-Of-Her-Faun",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-the-nymph-complaining-for-the-death-of-her-faun",
       "title": "The Nymph Complaining for the Death of Her Faun"
     },
     {
       "allpoetry": "The Picture Of Little T.C. In A Prospect Of Flowers",
+      "href": "/The-Picture-Of-Little-T.C.-In-A-Prospect-Of-Flowers",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-the-picture-of-little-tc-in-a-prospect-of-flowers",
       "title": "The Picture of Little T.C. in a Prospect of Flowers"
     },
     {
       "allpoetry": "The Unfortunate Lover",
+      "href": "/The-Unfortunate-Lover",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-the-unfortunate-lover",
       "title": "The Unfortunate Lover"
     },
     {
       "allpoetry": "To A Gentleman That Only Upon The Sight Of The Author's Wri",
+      "href": "/To-A-Gentleman-That-Only-Upon-The-Sight-Of-The-Author's-Wri",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-to-a-gentleman",
       "title": "To a Gentleman"
     },
     {
       "allpoetry": "To Christina, Queen of Sweden",
+      "href": "/To-Christina,-Queen-of-Sweden",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-to-christina-queen-of-sweden",
       "title": "To Christina, Queen of Sweden"
     },
     {
       "allpoetry": "To His Coy Mistress",
+      "href": "/To-His-Coy-Mistress",
       "outcome": "catalogue",
       "slug": "to-his-coy-mistress",
       "title": "To His Coy Mistress"
     },
     {
       "allpoetry": "To His Noble Friend, Mr. Richard Lovelace, Upon His Poems",
+      "href": "/To-His-Noble-Friend,-Mr.-Richard-Lovelace,-Upon-His-Poems",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-to-his-noble-friend-mr-richard-lovelace-upon-his-poems",
       "title": "To His Noble Friend, Mr. Richard Lovelace, Upon His Poems"
     },
     {
       "allpoetry": "To His Worthy Friend Doctor Witty Upon His Translation Of T",
+      "href": "/To-His-Worthy-Friend-Doctor-Witty-Upon-His-Translation-Of-T",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-to-his-worthy-friend-doctor-witty-upon-his-translation-of-the-popular-errors",
       "title": "To His Worthy Friend Doctor Witty upon His Translation of the Popular Errors"
     },
     {
       "allpoetry": "To Songs At the Marriage Of The Lord Fauconberg And The Lad",
+      "href": "/To-Songs-At-the-Marriage-Of-The-Lord-Fauconberg-And-The-Lad",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-two-songs-at-the-marriage-of-the-lord-fauconberg-and-the-lady-mary-cromwell",
       "title": "Two Songs at the Marriage of the Lord Fauconberg and the Lady Mary Cromwell"
     },
     {
       "allpoetry": "Tom May's Death",
+      "href": "/Tom-May's-Death",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-tom-mays-death",
       "title": "Tom May's Death"
     },
     {
       "allpoetry": "Translator",
+      "href": "/Translated",
       "outcome": "excluded",
       "reason": "the English rendering of the Latin lines in In the French Translation of Lucan"
     },
     {
       "allpoetry": "Upon An Eunuch; A Poet. Fragment",
+      "href": "/Upon-An-Eunuch;-A-Poet.-Fragment",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-upon-an-eunuch-a-poet-fragment",
       "title": "Upon an Eunuch; A Poet. Fragment"
     },
     {
       "allpoetry": "Upon Appleton House, to My Lord Fairfax",
+      "href": "/Upon-Appleton-House,-to-My-Lord-Fairfax",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-upon-appleton-house-to-my-lord-fairfax",
       "title": "Upon Appleton House, to My Lord Fairfax"
     },
     {
       "allpoetry": "Upon The Hill And Grove At Bill-borow",
+      "href": "/Upon-The-Hill-And-Grove-At-Bill-borow",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-upon-the-hill-and-grove-at-bill-borow",
       "title": "Upon the Hill and Grove at Bill-borow"
     },
     {
       "allpoetry": "Young Love",
+      "href": "/Young-Love",
       "outcome": "catalogue",
       "slug": "poem-andrew-marvell-young-love",
       "title": "Young Love"

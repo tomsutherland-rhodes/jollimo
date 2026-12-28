@@ -1,6 +1,7 @@
 ---
 import Base from "../../../layouts/Base.astro";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
+import TextProvenance from "../../../components/TextProvenance.astro";
 import { books } from "../../../lib/content";
 import { groupForBook } from "../../../lib/shelf";
 export function getStaticPaths() {
@@ -25,6 +26,7 @@ const crumbs = [
         <p>{book.units.length} {kind}{book.units.length === 1 ? "" : "s"} · reading text</p>
       </div>
     </header>
+    <TextProvenance book={book} />
     <ol class="toc">
       {book.units.map((unit) => (
         <li>

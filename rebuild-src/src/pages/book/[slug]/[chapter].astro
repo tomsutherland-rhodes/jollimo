@@ -1,6 +1,7 @@
 ---
 import Base from "../../../layouts/Base.astro";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
+import TextProvenance from "../../../components/TextProvenance.astro";
 import { books, notesFor, people } from "../../../lib/content";
 import { bookHref, groupForBook } from "../../../lib/shelf";
 import { definitions } from "../../../data/definitions";
@@ -96,6 +97,7 @@ const plainHtml = ({ start, tokens }) => tokens.map((word, k) => noted.has(start
         <p class="reader-kicker">{book.author}{book.year ? ` · ${book.year}` : ""}</p>
         <h1>{unit.title}</h1>
         <p class="reader-meta">{unit.words} words · {book.genre === "poetry" ? `${unit.lines || "—"} lines` : book.genre === "play" ? "scene" : "prose"} · {appRoot ? "jollimo reading room" : "read-only local snapshot"}</p>
+        <TextProvenance book={book} />
         <div class="find-bar" role="search" data-find>
           <label class="sr-only" for="find-text">Find in this text</label>
           <input id="find-text" type="search" placeholder="Find in this text…" autocomplete="off" data-find-input />

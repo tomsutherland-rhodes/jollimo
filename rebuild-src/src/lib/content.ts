@@ -9,6 +9,8 @@ export type Unit = { index: number; title: string; text: string; blocks: Block[]
 export type Book = {
   slug: string; title: string; author: string; year: number | string | null;
   genre: string; section: string; source: string; units: Unit[];
+  edition?: string; sourceUrl?: string; sourceTitle?: string; sourceType?: string;
+  notes?: string; rights?: string;
 };
 export type Note = {
   id: string; account_id: string; unit: string; from_word: number; to_word: number;

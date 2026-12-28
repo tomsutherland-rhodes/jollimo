@@ -1,0 +1,72 @@
+---
+import type { Book } from "../lib/content";
+interface Props { book: Book; }
+const { book } = Astro.props;
+const edition = (book.edition || "").trim();
+const notes = (book.notes || "").trim();
+const rights = (book.rights || "").trim();
+const sourceTitle = (book.sourceTitle || "").trim();
+// Only works carrying explicit provenance metadata get the block. Older shelf
+// entries (source only) keep their existing generated pages byte-for-byte.
+const hasDetails = Boolean(edition || book.sourceUrl || notes || sourceTitle);
+---
+{hasDetails && (
+  <>
+    <style is:inline>
+      .text-provenance {
+        margin: 0 0 30px;
+        padding: 13px 16px 13px 15px;
+        border: 1px solid var(--rule);
+        border-left: 2px solid var(--brass);
+        background: color-mix(in srgb, var(--paper-card) 58%, transparent);
+        color: var(--ink-soft);
+        font-family: var(--sans);
+        font-size: 12px;
+        line-height: 1.55;
+      }
+      .text-provenance p { margin: 0; }
+      .text-provenance p + p, .text-provenance p + details { margin-top: 7px; }
+      .text-provenance .provenance-note { color: var(--ink); }
+      .text-provenance .provenance-label {
+        margin-right: 7px;
+        color: var(--brass);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .13em;
+        text-transform: uppercase;
+      }
+      .text-provenance .provenance-sep { color: var(--faint); }
+      .text-provenance a { color: var(--brass); text-underline-offset: 2px; }
+      .text-provenance .provenance-more summary { cursor: pointer; color: var(--brass); font-size: 11px; font-weight: 600; }
+      .text-provenance .provenance-more dl {
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr);
+        gap: 4px 12px;
+        margin: 8px 0 0;
+      }
+      .text-provenance .provenance-more dt { color: var(--brass); font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+      .text-provenance .provenance-more dd { margin: 0; overflow-wrap: anywhere; }
+    </style>
+  <aside class="text-provenance" aria-label="About this text" data-text-provenance>
+    {notes && <p class="provenance-note"><span class="provenance-label">Note</span>{notes}</p>}
+    {edition && (
+      <p class="provenance-edition">
+        <span class="provenance-label">Edition</span>{edition}
+        {book.sourceUrl && <> <span class="provenance-sep" aria-hidden="true">·</span> <a href={book.sourceUrl} rel="noopener noreferrer">Source</a></>}
+      </p>
+    )}
+    {!edition && book.sourceUrl && (
+      <p class="provenance-edition"><a href={book.sourceUrl} rel="noopener noreferrer">Source</a></p>
+    )}
+    {(sourceTitle || rights) && (
+      <details class="provenance-more">
+        <summary>Source details</summary>
+        <dl>
+          {sourceTitle && <><dt>Title</dt><dd>{sourceTitle}</dd></>}
+          {rights && <><dt>Rights</dt><dd>{rights}</dd></>}
+        </dl>
+      </details>
+    )}
+  </aside>
+  </>
+)}
