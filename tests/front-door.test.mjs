@@ -29,7 +29,7 @@ const { requestPasswordReset, findResetToken, consumeReset } = await import("../
 const { frontView, profileView, privacyView } = await import("../lib/views.mjs");
 const { checkInboxPage, verifyLandingPage, verifiedPage, joinClubPage } = await import("../lib/auth-views.mjs");
 const { identifierFor, checkPassword, hashPassword } = await import("../lib/auth.mjs");
-const { createSeat } = await import("../lib/stewards.mjs");
+const { createSeat, claimSeat } = await import("../lib/stewards.mjs");
 const store = await import("../lib/store.mjs");
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -182,24 +182,24 @@ test("signUpReader creates an unverified reader with an email, hashed password, 
   }
 });
 
-test("signUpReader will not create a second account for an existing verified address; it emails sign-in help instead", async () => {
-  const existing = { id: "acct-old", role: "teacher", active: true, password_hash: "$argon2id$x", email: "lead@example.com", email_verified_at: future };
+test("signUpReader will not create a second account for an existing verified reader; it emails sign-in help instead", async () => {
+  const existing = { id: "acct-old", role: "pupil", provenance: "open", active: true, password_hash: "$argon2id$x", email: "reader@example.com", email_verified_at: future };
   const captured = [];
   const restore = useFetch(async (url, opts = {}) => {
     const u = String(url);
-    if (u.includes("api.resend.com")) {
-      captured.push({ u, method: "POST", body: parse(opts) });
-      return json(200, { id: "email-2" });
-    }
+    const method = opts.method || "GET";
+    captured.push({ u, method, body: parse(opts) });
+    if (u.includes("api.resend.com")) return json(200, { id: "email-2" });
     if (u.includes("/bans?")) return json(200, []);
     if (u.includes("/accounts?identifier=")) return json(200, [existing]);
     throw new Error("unexpected " + (opts.method || "GET") + " " + u);
   });
   try {
-    const result = await signUpReader({ email: "lead@example.com", password: "a-new-password", baseUrl: "https://jollimo.com" });
+    const result = await signUpReader({ email: "reader@example.com", password: "a-new-password", baseUrl: "https://jollimo.com" });
     assert.equal(result.ok, true);
     assert.equal(result.kind, "existing");
     assert.equal(captured.some((call) => call.u.includes("/accounts") && call.method === "POST"), false);
+    assert.equal(captured.some((call) => call.u.includes("/accounts?id=") && call.method === "PATCH"), false);
     assert.equal(captured.some((call) => call.u.includes("/seat_tokens")), false);
     const mail = captured.find((call) => call.u.includes("api.resend.com")).body;
     assert.match(mail.subject, /already have/i);
@@ -210,9 +210,9 @@ test("signUpReader will not create a second account for an existing verified add
   }
 });
 
-test("signUpReader updates the pending password for an existing unverified account and carries it on the link", async () => {
+test("signUpReader does not PATCH an existing unverified account; it carries the new password on the new link", async () => {
   const oldHash = await hashPassword("the-old-password");
-  const existing = { id: "acct-half", role: "pupil", active: true, password_hash: oldHash, email: "half@example.com", email_verified_at: null };
+  const existing = { id: "acct-half", role: "pupil", provenance: "open", active: true, password_hash: oldHash, email: "half@example.com", email_verified_at: null };
   const captured = [];
   const restore = useFetch(async (url, opts = {}) => {
     const u = String(url);
@@ -221,7 +221,6 @@ test("signUpReader updates the pending password for an existing unverified accou
     if (u.includes("api.resend.com")) return json(200, { id: "email-3" });
     if (u.includes("/bans?")) return json(200, []);
     if (u.includes("/accounts?identifier=")) return json(200, [existing]);
-    if (u.includes("/accounts?id=") && method === "PATCH") return json(200, {});
     if (u.includes("/seat_tokens") && method === "POST") return json(201, {});
     throw new Error("unexpected " + method + " " + u);
   });
@@ -231,12 +230,11 @@ test("signUpReader updates the pending password for an existing unverified accou
     assert.equal(result.kind, "unverified");
     assert.equal(result.emailed, true);
     assert.equal(captured.some((call) => call.u.endsWith("/rest/v1/accounts") && call.method === "POST"), false);
-    const passwordPatch = captured.find((call) => call.u.includes("/accounts?id=") && call.method === "PATCH");
-    assert.ok(passwordPatch.body.password_hash);
-    assert.equal(await checkPassword("a-brand-new-password", passwordPatch.body.password_hash), true);
-    assert.equal(await checkPassword("the-old-password", passwordPatch.body.password_hash), false);
+    assert.equal(captured.some((call) => call.u.includes("/accounts?id=") && call.method === "PATCH"), false);
     const tokenWrite = captured.find((call) => call.u.includes("/seat_tokens") && call.method === "POST");
-    assert.equal(tokenWrite.body.pending_password_hash, passwordPatch.body.password_hash);
+    assert.ok(tokenWrite.body.pending_password_hash);
+    assert.equal(await checkPassword("a-brand-new-password", tokenWrite.body.pending_password_hash), true);
+    assert.equal(await checkPassword("the-old-password", tokenWrite.body.pending_password_hash), false);
     const mail = captured.find((call) => call.u.includes("api.resend.com")).body;
     assert.match(mail.subject, /Confirm your email/);
   } finally {
@@ -245,7 +243,7 @@ test("signUpReader updates the pending password for an existing unverified accou
 });
 
 test("a raced signup is treated as an existing account and still sends the right email", async () => {
-  const existing = { id: "acct-raced", role: "pupil", active: true, password_hash: "hash", email: "raced@example.com", email_verified_at: future };
+  const existing = { id: "acct-raced", role: "pupil", provenance: "open", active: true, password_hash: "hash", email: "raced@example.com", email_verified_at: future };
   let lookups = 0;
   const sent = [];
   const restore = useFetch(async (url, opts = {}) => {
@@ -329,7 +327,7 @@ function tokenFetch({ row, account, extra = () => {} }) {
 }
 
 const verifyRow = { id: "tok-verify", account_id: "acct-reader", kind: "email-verify", token_hash: "h", expires_at: future, used_at: null };
-const readerAccount = { id: "acct-reader", role: "pupil", active: true, email: "reader@example.com", email_verified_at: null, password_hash: "$argon2id$x" };
+const readerAccount = { id: "acct-reader", role: "pupil", provenance: "open", active: true, email: "reader@example.com", email_verified_at: null, password_hash: "$argon2id$x" };
 
 test("verifyEmailToken verifies the address and burns the token", async () => {
   const calls = [];
@@ -366,12 +364,17 @@ test("verifyEmailToken sets the password chosen on the signup that owns the clic
   }
 });
 
-test("verifyEmailToken refuses a reset token, an expired token, and an inactive account", async () => {
+test("verifyEmailToken refuses foreign kinds, expiry, inactive, non-reader and already-verified accounts", async () => {
+  const pending = await hashPassword("attacker-password");
   const cases = [
     { row: { ...verifyRow, kind: "password-reset" }, account: readerAccount },
     { row: { ...verifyRow, kind: "email-verify", expires_at: past }, account: readerAccount },
     { row: verifyRow, account: { ...readerAccount, active: false } },
     { row: verifyRow, account: { ...readerAccount, email: null } },
+    // A promoted/unconfirmed club-lead seat is not an open reader account.
+    { row: { ...verifyRow, pending_password_hash: pending }, account: { ...readerAccount, role: "teacher", provenance: "steward" } },
+    // A pending password must never be applied to an account that is already verified.
+    { row: { ...verifyRow, pending_password_hash: pending }, account: { ...readerAccount, email_verified_at: future } },
   ];
   for (const { row, account } of cases) {
     let writes = 0;
@@ -392,14 +395,15 @@ test("verifyEmailToken refuses a reset token, an expired token, and an inactive 
 });
 
 test("resendVerification is uniform, and only sends for an unverified active email account", async () => {
+  const latestPending = await hashPassword("password-from-the-latest-link");
   const calls = [];
   const restore = useFetch(async (url, opts = {}) => {
     const u = String(url);
     const method = opts.method || "GET";
-    calls.push({ u, method });
+    calls.push({ u, method, body: parse(opts) });
     if (u.includes("api.resend.com")) return json(200, { id: "email-4" });
     if (u.includes("/accounts?identifier=")) return json(200, [readerAccount]);
-    if (u.includes("/seat_tokens?") && method === "DELETE") return json(200, []);
+    if (u.includes("/seat_tokens?account_id=") && method === "GET") return json(200, [{ id: "latest", pending_password_hash: latestPending, created_at: future }]);
     if (u.includes("/seat_tokens") && method === "POST") return json(201, {});
     throw new Error("unexpected " + method + " " + u);
   });
@@ -407,7 +411,9 @@ test("resendVerification is uniform, and only sends for an unverified active ema
     const sent = await resendVerification({ email: "reader@example.com", baseUrl: "https://jollimo.com" });
     assert.equal(sent.accountFound, true);
     assert.equal(sent.emailed, true);
-    assert.ok(calls.some((call) => call.u.includes("/seat_tokens") && call.method === "POST"));
+    const tokenWrite = calls.find((call) => call.u.includes("/seat_tokens") && call.method === "POST");
+    assert.ok(tokenWrite);
+    assert.equal(tokenWrite.body.pending_password_hash, latestPending);
     calls.length = 0;
     const restoreVerified = useFetch(async (url, opts = {}) => {
       const u = String(url);
@@ -417,7 +423,6 @@ test("resendVerification is uniform, and only sends for an unverified active ema
     const quiet = await resendVerification({ email: "reader@example.com", baseUrl: "https://jollimo.com" });
     restoreVerified();
     assert.equal(quiet.ok, true);
-    assert.equal(quiet.emailed, false);
     assert.equal(quiet.emailed, false);
   } finally {
     restore();
@@ -749,6 +754,100 @@ test("promoting an existing unverified reader locks the account and sends a fres
   }
 });
 
+test("reader signup cannot touch a promoted unconfirmed club-lead seat or kill its claim link", async () => {
+  let account = { id: "reader-promo", role: "pupil", provenance: "open", active: true, email: "teacher@example.com", email_verified_at: null, pen_name: "Quiet Heron", password_hash: await hashPassword("reader-password") };
+  const tokenWrites = [];
+  const patchCalls = [];
+  const mailCalls = [];
+  const restore = useFetch(async (url, opts = {}) => {
+    const u = String(url);
+    const method = opts.method || "GET";
+    if (u.includes("/bans?")) return json(200, []);
+    if (u.includes("/accounts?identifier=")) return json(200, [account]);
+    if (u.includes("/accounts?select=pen_name")) return json(200, []);
+    if (u.includes("/accounts?id=") && method === "PATCH") {
+      const body = parse(opts);
+      patchCalls.push(body);
+      account = { ...account, ...body };
+      return json(200, {});
+    }
+    if (u.includes("/seat_tokens?") && method === "DELETE") return json(200, []);
+    if (u.includes("/seat_tokens") && method === "POST") { tokenWrites.push(parse(opts)); return json(201, {}); }
+    if (u.includes("api.resend.com")) { mailCalls.push(JSON.parse(opts.body)); return json(200, { id: "mail-promo" }); }
+    throw new Error("unexpected " + method + " " + u);
+  });
+  try {
+    const promoted = await createSeat({ email: "teacher@example.com", name: "Teacher Name" });
+    assert.equal(promoted.ok, true);
+    assert.ok(promoted.claimUrl);
+    assert.equal(account.role, "teacher");
+    assert.equal(account.provenance, "steward");
+    assert.equal(account.password_hash, store.LOCKED);
+    assert.equal(tokenWrites.length, 1);
+    assert.equal(tokenWrites[0].kind, "seat-claim");
+    const patchesAfterPromotion = patchCalls.length;
+    const mailsAfterPromotion = mailCalls.length;
+
+    const attempt = await signUpReader({ email: "teacher@example.com", password: "attacker-password", baseUrl: "https://jollimo.com" });
+    assert.equal(attempt.ok, false);
+    assert.match(attempt.error, /account|club-lead/i);
+    assert.equal(account.role, "teacher");
+    assert.equal(account.password_hash, store.LOCKED);
+    assert.equal(patchCalls.length, patchesAfterPromotion, "reader signup must not PATCH the seat");
+    assert.equal(tokenWrites.length, 1, "reader signup must not issue an email-verify token");
+    assert.equal(mailCalls.length, mailsAfterPromotion, "reader signup must not send mail for a seat");
+    assert.equal(store.isClaimed(account), false);
+  } finally {
+    restore();
+  }
+});
+
+test("reader signup never mutates an existing teacher account", async () => {
+  const teacher = { id: "acct-teacher", role: "teacher", provenance: "steward", active: true, email: "teacher2@example.com", email_verified_at: future, pen_name: "Teacher", password_hash: "$argon2id$keep" };
+  const calls = [];
+  const restore = useFetch(async (url, opts = {}) => {
+    const u = String(url);
+    const method = opts.method || "GET";
+    calls.push({ u, method });
+    if (u.includes("/bans?")) return json(200, []);
+    if (u.includes("/accounts?identifier=")) return json(200, [teacher]);
+    throw new Error("unexpected " + method + " " + u);
+  });
+  try {
+    const attempt = await signUpReader({ email: "teacher2@example.com", password: "attacker-password", baseUrl: "https://jollimo.com" });
+    assert.equal(attempt.ok, false);
+    assert.equal(calls.some((call) => !["GET"].includes(call.method) || call.u.includes("api.resend.com")), false);
+    assert.equal(calls.some((call) => call.u.includes("/seat_tokens")), false);
+  } finally {
+    restore();
+  }
+});
+
+test("claiming a seat burns any outstanding email-verify tokens and verifies a stored email", async () => {
+  const lead = { id: "acct-lead", role: "teacher", provenance: "steward", active: true, email: "teacher3@example.com", email_verified_at: null, password_hash: store.LOCKED };
+  const calls = [];
+  const restore = useFetch(async (url, opts = {}) => {
+    const u = String(url);
+    const method = opts.method || "GET";
+    calls.push({ u, method, body: parse(opts) });
+    if (u.includes("/seat_tokens?token_hash=")) return json(200, [{ id: "seat-1", account_id: "acct-lead", kind: "seat-claim", expires_at: future, used_at: null }]);
+    if (u.includes("/accounts?id=") && method === "GET") return json(200, [lead]);
+    if (u.includes("/accounts?id=") && method === "PATCH") return json(200, {});
+    if (u.includes("/seat_tokens?id=") && method === "PATCH") return json(200, {});
+    if (u.includes("/seat_tokens?") && method === "DELETE") return json(200, []);
+    throw new Error("unexpected " + method + " " + u);
+  });
+  try {
+    const result = await claimSeat("claim-token", "a-good-lead-password");
+    assert.equal(result.ok, true);
+    assert.ok(calls.some((call) => call.u.includes("/seat_tokens?account_id=") && call.method === "DELETE" && /kind=eq\.email-verify/.test(call.u)));
+    assert.ok(calls.some((call) => call.u.includes("/accounts?id=") && call.method === "PATCH" && call.body?.email_verified_at));
+    assert.ok(calls.some((call) => call.u.includes("/seat_tokens?id=") && call.method === "PATCH" && call.body?.used_at));
+  } finally {
+    restore();
+  }
+});
+
 // ---------------------------------------------------------------- wiring (source checks)
 test("the front-door routes are present and rewritten exactly once", () => {
   const gateway = readFileSync(join(root, "lib", "gateway.mjs"), "utf8");
@@ -828,4 +927,6 @@ test("claim, reset and verify tokens carry distinct kinds, so one kind cannot op
   assert.match(reset, /row\.kind && row\.kind !== "password-reset"/);
   assert.match(emailAccounts, /kind: "email-verify"/);
   assert.match(emailAccounts, /row\.kind !== "email-verify"/);
+  assert.match(emailAccounts, /prefer: "return=minimal"/);
+  assert.doesNotMatch(emailAccounts, /prefer: "return:minimal"/);
 });
