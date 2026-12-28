@@ -8,10 +8,11 @@ import { fileURLToPath } from "node:url";
 process.env.DOOR_SECRET = "ci-test-secret";
 process.env.DOOR_SEAL_SECRET = "ci-test-seal-secret";
 process.env.DOOR_ENV_FILE = join(dirname(fileURLToPath(import.meta.url)), "no-such-env-file.env");
+process.env.DOOR_LOCAL_ENV_FILE = join(dirname(fileURLToPath(import.meta.url)), "no-such-local-env-file.env");
 process.env.SUPABASE_URL = "https://test.supabase.co";
 process.env.SUPABASE_SERVICE_ROLE_KEY = "ci-test-service-key";
 process.env.RESEND_API_KEY = "ci-test-resend-key";
-process.env.RESEND_FROM = "Jollimo <hello@send.jollimo.com>";
+process.env.RESEND_FROM = "Jollimo <hello@jollimo.com>";
 
 const { sendMail, claimEmail, resetEmail, mailerConfigured, mailFrom } = await import("../lib/mailer.mjs");
 const { requestPasswordReset, findResetToken, consumeReset, RESET_TOKEN_MINUTES } = await import("../lib/password-reset.mjs");
@@ -67,7 +68,7 @@ test("sendMail posts to Resend with the bearer key and the from address", async 
   assert.equal(seen.url, "https://api.resend.com/emails");
   assert.equal(seen.opts.headers.Authorization, "Bearer ci-test-resend-key");
   const body = JSON.parse(seen.opts.body);
-  assert.equal(body.from, "Jollimo <hello@send.jollimo.com>");
+  assert.equal(body.from, "Jollimo <hello@jollimo.com>");
   assert.deepEqual(body.to, ["lead@example.com"]);
 });
 
@@ -253,7 +254,7 @@ test("forgot-password degrades honestly when email is not configured", () => {
 test("reset tokens are short-lived and the mailer is configured from the environment", () => {
   assert.equal(RESET_TOKEN_MINUTES, 60);
   assert.equal(mailerConfigured(), true);
-  assert.equal(mailFrom(), "Jollimo <hello@send.jollimo.com>");
+  assert.equal(mailFrom(), "Jollimo <hello@jollimo.com>");
   assert.equal(typeof identifierFor("lead@example.com"), "string");
   assert.ok(hashPassword);
   assert.ok(store.setPassword);
