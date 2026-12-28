@@ -789,8 +789,9 @@ test("reader signup cannot touch a promoted unconfirmed club-lead seat or kill i
     const mailsAfterPromotion = mailCalls.length;
 
     const attempt = await signUpReader({ email: "teacher@example.com", password: "attacker-password", baseUrl: "https://jollimo.com" });
-    assert.equal(attempt.ok, false);
-    assert.match(attempt.error, /account|club-lead/i);
+    assert.equal(attempt.ok, true);
+    assert.equal(attempt.kind, "blocked");
+    assert.equal(attempt.emailed, false);
     assert.equal(account.role, "teacher");
     assert.equal(account.password_hash, store.LOCKED);
     assert.equal(patchCalls.length, patchesAfterPromotion, "reader signup must not PATCH the seat");
@@ -802,22 +803,29 @@ test("reader signup cannot touch a promoted unconfirmed club-lead seat or kill i
   }
 });
 
-test("reader signup never mutates an existing teacher account", async () => {
+test("reader signup never mutates an existing teacher account; a claimed owner gets the uniform inbox page and sign-in help", async () => {
   const teacher = { id: "acct-teacher", role: "teacher", provenance: "steward", active: true, email: "teacher2@example.com", email_verified_at: future, pen_name: "Teacher", password_hash: "$argon2id$keep" };
   const calls = [];
+  const mails = [];
   const restore = useFetch(async (url, opts = {}) => {
     const u = String(url);
     const method = opts.method || "GET";
-    calls.push({ u, method });
+    calls.push({ u, method, body: parse(opts) });
     if (u.includes("/bans?")) return json(200, []);
     if (u.includes("/accounts?identifier=")) return json(200, [teacher]);
+    if (u.includes("api.resend.com")) { mails.push(JSON.parse(opts.body)); return json(200, { id: "teacher-help-mail" }); }
     throw new Error("unexpected " + method + " " + u);
   });
   try {
     const attempt = await signUpReader({ email: "teacher2@example.com", password: "attacker-password", baseUrl: "https://jollimo.com" });
-    assert.equal(attempt.ok, false);
-    assert.equal(calls.some((call) => !["GET"].includes(call.method) || call.u.includes("api.resend.com")), false);
+    assert.equal(attempt.ok, true);
+    assert.equal(attempt.kind, "existing");
+    assert.equal(attempt.emailed, true);
+    assert.equal(mails.length, 1);
+    assert.match(mails[0].subject, /already have/i);
     assert.equal(calls.some((call) => call.u.includes("/seat_tokens")), false);
+    assert.equal(calls.some((call) => call.u.includes("/accounts?id=") && call.method === "PATCH"), false);
+    assert.equal(calls.some((call) => call.u.endsWith("/rest/v1/accounts") && call.method === "POST"), false);
   } finally {
     restore();
   }
