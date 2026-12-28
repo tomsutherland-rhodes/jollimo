@@ -1243,6 +1243,14 @@
       "destination": "/api/password"
     },
     {
+      "source": "/forgot",
+      "destination": "/api/forgot"
+    },
+    {
+      "source": "/reset",
+      "destination": "/api/reset"
+    },
+    {
       "source": "/handouts",
       "destination": "/api/handouts"
     },
