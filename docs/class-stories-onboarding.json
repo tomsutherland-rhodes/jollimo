@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T01:04:53.621Z",
+  "generatedAt": "2026-12-29T01:15:13.871Z",
   "action": "onboard HS3 English class-copy short stories",
   "sourcePack": "docs/class-stories-source.json",
   "sourceFolder": "RDFZ Teaching/HS3 English/05 Lessons/Q2",
@@ -7,12 +7,12 @@
   "backups": {
     "directory": "Passage Reading/.backups (machine-local)",
     "files": [
-      "catalogue.mjs.before-class-stories-2026-12-29T01-04-52-363Z.mjs",
-      "catalogue-meta.mjs.before-class-stories-2026-12-29T01-04-52-363Z.mjs",
-      "books.json.before-class-stories-2026-12-29T01-04-52-363Z.json",
-      "the-story-of-an-hour.units.before-class-stories-2026-12-29T01-04-52-363Z.json",
-      "the-open-window.units.before-class-stories-2026-12-29T01-04-52-363Z.json",
-      "a-haunted-house.units.before-class-stories-2026-12-29T01-04-52-363Z.json"
+      "catalogue.mjs.before-class-stories-2026-12-29T01-15-11-399Z.mjs",
+      "catalogue-meta.mjs.before-class-stories-2026-12-29T01-15-11-399Z.mjs",
+      "books.json.before-class-stories-2026-12-29T01-15-11-399Z.json",
+      "the-story-of-an-hour.units.before-class-stories-2026-12-29T01-15-11-399Z.json",
+      "the-open-window.units.before-class-stories-2026-12-29T01-15-11-399Z.json",
+      "a-haunted-house.units.before-class-stories-2026-12-29T01-15-11-399Z.json"
     ]
   },
   "counts": {
@@ -55,12 +55,11 @@
     },
     "books": {
       "add": [],
-      "update": [
-        "the-story-of-an-hour",
-        "a-haunted-house"
-      ],
+      "update": [],
       "unchanged": [
-        "the-open-window"
+        "the-story-of-an-hour",
+        "the-open-window",
+        "a-haunted-house"
       ]
     }
   },
@@ -108,7 +107,7 @@
       "edition": "RDFZ HS3 English class copy, Q2 Week 13. The class copy states: “First published in Beasts and Super-Beasts, 1914.”",
       "publication": "First published in Beasts and Super-Beasts (John Lane, The Bodley Head, London; John Lane Company, New York; Bell & Cockburn, Toronto), 1914.",
       "sourceUrl": "https://www.gutenberg.org/ebooks/269",
-      "referenceNotes": "Story word count agrees exactly (1,208). The class copy modernises five hyphenated spellings (to-day → today, wide-spread → widespread, hall-door → hall door, gravel-drive → gravel drive, dimly-noted → dimly noted) and omits two function words from the reference (“at last” and “an”); no other wording changes. It preserves the British “speciality”.",
+      "referenceNotes": "Story word count agrees exactly (1,208). The class copy varies from the reference in five hyphenations: to-day → today, hall-door → hall door, gravel-drive → gravel drive and dimly-noted → dimly noted are modernised, while wide-spread retains the hyphen where the reference has widespread. It also omits two function words from the reference (“at last” and “an”); no other wording changes. It preserves the British “speciality”.",
       "rights": "Public domain in the US and China",
       "notes": "Story text only; the class copy’s question sheet is not part of the reader text. The supplied 1,607-word count appears to include that question sheet: the story itself is 1,208 words and the full document is about 1,617 whitespace words.",
       "sha256": "55fa10e1b2ad01e0028b60b643984c74950c758bca844a66ea3d35f5834c9286",

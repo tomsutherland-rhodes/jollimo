@@ -32,7 +32,7 @@ All three texts are public domain in the United States and China. The canonical 
 - Edition: RDFZ HS3 English class copy, Q2 Week 13. The class copy states: “First published in Beasts and Super-Beasts, 1914.”
 - Publication: First published in Beasts and Super-Beasts (John Lane, The Bodley Head, London; John Lane Company, New York; Bell & Cockburn, Toronto), 1914.
 - Public reference: Project Gutenberg #269 — Beasts and Super-Beasts, transcribed from the 1914 John Lane edition — https://www.gutenberg.org/ebooks/269
-- Reference comparison: Story word count agrees exactly (1,208). The class copy modernises five hyphenated spellings (to-day → today, wide-spread → widespread, hall-door → hall door, gravel-drive → gravel drive, dimly-noted → dimly noted) and omits two function words from the reference (“at last” and “an”); no other wording changes. It preserves the British “speciality”.
+- Reference comparison: Story word count agrees exactly (1,208). The class copy varies from the reference in five hyphenations: to-day → today, hall-door → hall door, gravel-drive → gravel drive and dimly-noted → dimly noted are modernised, while wide-spread retains the hyphen where the reference has widespread. It also omits two function words from the reference (“at last” and “an”); no other wording changes. It preserves the British “speciality”.
 - Rights: Public domain in the US and China
 - Notes: Story text only; the class copy’s question sheet is not part of the reader text. The supplied 1,607-word count appears to include that question sheet: the story itself is 1,208 words and the full document is about 1,617 whitespace words.
 
