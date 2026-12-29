@@ -158,6 +158,8 @@ test("the console CSS carries the paper-warm system, responsive table cards and 
   assert.match(CONSOLE_DESK_CSS, /@media \(max-width: 480px\) \{[\s\S]*?body:has\(#console-desk\) \.doorfoot \{ padding: 0 14px 30px; \}/);
   assert.match(CONSOLE_DESK_CSS, /#console-desk \{[\s\S]*?overflow-wrap: anywhere;/);
   assert.match(CONSOLE_DESK_CSS, /\.console-masthead-tools \.notif-bell \{/);
+  assert.match(CONSOLE_DESK_CSS, /#console-desk \.console-masthead-tools \.notif-bell \{ min-height: 44px; \}/);
+  assert.match(CONSOLE_DESK_CSS, /@media \(max-width: 640px\) \{\s*#console-desk \.notif-panel \{ left: auto; right: 12px; \}/);
   assert.match(CONSOLE_DESK_CSS, /#console-desk input::placeholder \{ color: var\(--faint\); opacity: 1; \}/);
   assert.match(CONSOLE_DESK_CSS, /\.console-hero > \* \{[^}]*min-width: 0;/);
   assert.match(CONSOLE_DESK_CSS, /\.console-welcome > \*,\s*#console-desk \.console-ready > \* \{[^}]*min-width: 0;/);
