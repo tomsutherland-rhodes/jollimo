@@ -71,7 +71,7 @@ test("the today console keeps the club tabs, view links, code ticket, reading ca
   assert.match(html, /class="club-tab is-active" href="\/console\?section=sec-1" aria-current="page">Year 12 · Section A<\/a>/);
   assert.match(html, /class="club-tab " href="\/console\?section=sec-2" ?>Year 10 · Wednesday<\/a>/);
   for (const view of ["reading", "people"]) assert.match(html, new RegExp(`href="/console\\?section=sec-1&amp;view=${view}"|href="/console\\?section=sec-1&view=${view}"`));
-  assert.match(html, /href="\/discourse\?section=sec-1"/);
+  assert.match(html, /href="\/class-room\?section=sec-1"/);
   assert.match(html, /href="\/console\/reports\?section=sec-1"/);
   assert.match(html, /href="\/operator"/);
   assert.match(html, /class="console-tabs console-desk-nav"/);

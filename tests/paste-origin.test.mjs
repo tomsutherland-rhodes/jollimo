@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { parsePasteOrigin, pasteCue, pasteCueHtml } from "../lib/paste-origin.mjs";
 import { boardThreadPage } from "../lib/board-view.mjs";
 import { threadView } from "../lib/thread-view.mjs";
+import { messagesPage, operatorMessagesPage } from "../lib/messages-view.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const ago = (minutes) => new Date(Date.now() - minutes * 60000).toISOString();
@@ -115,4 +116,30 @@ test("the thread room renders its back link and the paste cue", () => {
   const html = threadView({ root, votes: [], heat: { level: 0 }, unit: "the-story-of-an-hour::1::The Story of an Hour", selected: root, canReply: true });
   assert.match(html, /href="\/the-story-of-an-hour\/"/);
   assert.match(html, /Paste signal/);
+});
+
+test("private messages carry paste metadata and show the cue only to the teacher/operator", () => {
+  const pasteMeta = parsePasteOrigin({
+    paste_count: "1",
+    paste_chars: "42",
+    typed_after_paste_chars: "7",
+    first_paste_at: ago(2),
+    last_paste_at: ago(2),
+  });
+  const person = { accountId: "pupil-1", sectionId: "section-1", name: "A Reader", sectionName: "HS English" };
+  const message = { id: "msg-1", sender_id: "pupil-1", body: "A private message", created_at: ago(1), paste_meta: pasteMeta, held: false };
+  const selected = { person, readerId: "pupil-1", stewardId: "teacher-1", sectionId: "section-1", latestByPerson: new Map(), unreadByPerson: new Map() };
+  const teacher = messagesPage({ account: { id: "teacher-1", role: "teacher" }, people: [person], selected, messages: [message] });
+  const pupil = messagesPage({ account: { id: "pupil-1", role: "pupil" }, people: [person], selected: { ...selected, readerId: "pupil-1" }, messages: [message] });
+  assert.match(teacher, /data-paste-origin/);
+  assert.match(teacher, /42 chars pasted in 1 paste/);
+  assert.match(teacher, /7 typed after/);
+  assert.doesNotMatch(pupil, /Paste signal/);
+  assert.match(pupil, /data-paste-origin/, "the pupil's own composer still captures paste metadata");
+  const operator = operatorMessagesPage({ threads: [{ ...selected, readerName: "A Reader", stewardName: "Teacher", messages: [message] }], selected: { ...selected, readerName: "A Reader", stewardName: "Teacher", messages: [message] } });
+  assert.match(operator, /42 chars pasted in 1 paste/);
+  const migration = readFileSync(join(ROOT, "scripts", "migrations", "2026-12-30-message-paste-meta.sql"), "utf8");
+  assert.match(migration, /messages add column if not exists paste_meta jsonb/i);
+  assert.match(readFileSync(join(ROOT, "lib", "messages.mjs"), "utf8"), /paste_meta: pasteMeta/);
+  assert.match(readFileSync(join(ROOT, "lib", "gateway.mjs"), "utf8"), /pasteMeta: parsePasteOrigin\(form\)/);
 });

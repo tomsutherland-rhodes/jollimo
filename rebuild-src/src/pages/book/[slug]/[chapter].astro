@@ -85,6 +85,7 @@ const plainHtml = ({ start, tokens }) => tokens.map((word, k) => noted.has(start
       <span>{book.title === unit.title ? book.title : `${book.title} · ${unit.title}`}</span>
       <span class="reader-top-nav">
         {boostPilot ? <a class="reader-boost-launch" href={`/book/${book.slug}/${unit.index}/?boost=1`} data-reader-boost-launch aria-expanded="false">Boost this text →</a> : ""}
+        <a class="reader-claim-link reader-room-link" href="/class-room">Class room</a>
         <a class="reader-claim-link" href={`/claims?book=${book.slug}&chapter=${unit.index}&unit=${encodeURIComponent(claimUnit)}`}>Claims</a>
         <button type="button" class="esl-toggle" data-esl-toggle aria-pressed="true" aria-label="Hide ESL support">ESL on</button>
         {prev ? <a href={`/book/${book.slug}/${prev.index}`}>← {prev.title}</a> : ""}

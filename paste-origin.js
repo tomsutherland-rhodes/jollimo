@@ -15,7 +15,11 @@
   const states = new WeakMap();
 
   function bodyField(form) {
-    return form.querySelector('textarea[name="body"], input[name="body"]');
+    return form.querySelector('textarea[name="body"], input[name="body"], [data-paste-body]');
+  }
+
+  function textOf(input) {
+    return "value" in input ? input.value || "" : input.textContent || "";
   }
 
   function sync(form, state) {
@@ -53,7 +57,7 @@
     state.firstPasteAt = null;
     state.lastPasteAt = null;
     state.pendingPaste = false;
-    state.lastValue = state.input.value || "";
+    state.lastValue = textOf(state.input);
     sync(form, state);
   }
 
@@ -72,7 +76,7 @@
       firstPasteAt: null,
       lastPasteAt: null,
       pendingPaste: false,
-      lastValue: input.value || "",
+      lastValue: textOf(input),
     };
     states.set(form, state);
     input.addEventListener("paste", (event) => {
@@ -88,7 +92,7 @@
       sync(form, state);
     });
     input.addEventListener("input", (event) => {
-      const next = input.value || "";
+      const next = textOf(input);
       const delta = next.length - state.lastValue.length;
       const pasteInput = state.pendingPaste || event.inputType === "insertFromPaste";
       if (pasteInput) {

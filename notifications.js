@@ -13,6 +13,7 @@
       || document.querySelector(".console-hero .console-nav")
       || document.querySelector(".console-hero-side")
       || document.querySelector(".op-hero-side")
+      || document.querySelector(".room-head-state")
       || document.querySelector("header.top")
       || document.querySelector("header");
   }

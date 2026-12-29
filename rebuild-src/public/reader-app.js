@@ -2543,3 +2543,24 @@
       }).catch(() => {});
       outbox.start();
     })();
+
+    // A class-room quote chip opens /book/<slug>/<chapter>/?quote=start-end.
+    // Word indices are the reader's fixed anchor contract, so decorate that
+    // exact range and bring its first word into view after the page mounts.
+    (() => {
+      const raw = new URLSearchParams(location.search).get("quote");
+      if (!raw || !/^\d+-\d+$/.test(raw)) return;
+      const registry = window.__jollimoWords;
+      if (!registry || !registry.total) return;
+      const [rawStart, rawEnd] = raw.split("-").map(Number);
+      if (!Number.isInteger(rawStart) || !Number.isInteger(rawEnd)) return;
+      const from = Math.max(0, Math.min(registry.total - 1, rawStart));
+      const to = Math.max(from, Math.min(registry.total - 1, rawEnd));
+      for (let index = from; index <= to; index += 1) {
+        registry.decorate(index, ["quote-target"], { title: "Quoted in the class room" });
+      }
+      window.requestAnimationFrame(() => {
+        const first = registry.ensure(from);
+        if (first) first.scrollIntoView({ block: "center", behavior: "instant" });
+      });
+    })();

@@ -9,7 +9,7 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8");
 const cssSources = [
   "lib/door.css", "theme.css", "rebuild-src/src/styles/global.css", "rebuild-src/src/styles/paper.css",
   "site-glow.css", "site-global-nav.css", "reader-boost-pilot.css", "atlas.css", "reader/reading.css",
-  "continue-reading.css", "paper.css",
+  "continue-reading.css", "paper.css", "class-room.css",
 ];
 const inlineSources = [
   "lib/views.mjs", "lib/home-desk.mjs", "lib/console-desk.mjs", "lib/print-view.mjs",

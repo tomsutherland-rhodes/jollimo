@@ -918,6 +918,15 @@ button, input, textarea { font: inherit; }
 .word.noted {
   background: linear-gradient(to top, color-mix(in srgb, var(--brass-light) 13%, transparent) 18%, transparent 18%);
 }
+.word.quote-target {
+  background: color-mix(in srgb, var(--brass-light) 34%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--brass) 60%, transparent);
+  border-radius: 2px;
+}
+html[data-theme="dark"] .word.quote-target {
+  background: color-mix(in srgb, var(--brass-light) 30%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--brass-light) 65%, transparent);
+}
 
 /* — margin — */
 

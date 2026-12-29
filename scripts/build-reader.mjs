@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { READER_CLIENT_ASSETS } from "./reader-client-assets.mjs";
 import { CATALOGUE } from "../lib/catalogue.mjs";
@@ -13,6 +13,26 @@ const check = process.argv.includes("--check");
 function run(command, args, cwd) {
   const result = spawnSync(command, args, { cwd, stdio: "inherit", shell: true, env: { ...process.env, PUBLIC_APP_ROOT: "true", PUBLIC_PREVIEW: "false" } });
   if (result.status !== 0) process.exit(result.status || 1);
+}
+
+// Windows indexing and antivirus can briefly hold a just-replaced file. Retrying
+// a replace is safer than aborting a 6,000-page stage halfway through.
+const STAGE_RETRY_CODES = new Set(["EPIPE", "EBUSY", "EPERM", "EACCES"]);
+function stageWithRetry(work) {
+  let lastError = null;
+  for (let attempt = 0; attempt < 7; attempt += 1) {
+    try {
+      return work();
+    } catch (error) {
+      lastError = error;
+      if (!STAGE_RETRY_CODES.has(error?.code)) throw error;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 40 * (attempt + 1));
+    }
+  }
+  throw lastError;
+}
+function stageCopyFile(source, destination) {
+  stageWithRetry(() => copyFileSync(source, destination));
 }
 
 function htmlFiles(directory) {
@@ -106,7 +126,7 @@ function stageBookPages() {
     const source = join(dist, relativePage);
     const destination = join(root, relativePage);
     mkdirSync(dirname(destination), { recursive: true });
-    cpSync(source, destination);
+    stageCopyFile(source, destination);
     copied += 1;
   }
   const removed = rootBookIndexes().filter((relativePage) => !expected.has(relativePage));
@@ -114,12 +134,12 @@ function stageBookPages() {
   for (const name of READER_CLIENT_ASSETS) {
     const source = join(dist, name);
     if (!existsSync(source)) throw new Error(`missing built script ${name}`);
-    cpSync(source, join(root, name));
+    stageCopyFile(source, join(root, name));
   }
   const astroSource = join(dist, "_astro");
   if (existsSync(astroSource)) {
     mkdirSync(join(root, "_astro"), { recursive: true });
-    cpSync(astroSource, join(root, "_astro"), { recursive: true, force: true });
+    stageWithRetry(() => cpSync(astroSource, join(root, "_astro"), { recursive: true, force: true }));
   }
   console.log(`staged ${copied} catalogue book pages and reader scripts${removed.length ? `; removed ${removed.length} out-of-catalogue page(s)` : ""}`);
 }
@@ -128,16 +148,16 @@ function stageShelfPages() {
   const shelfPage = join(dist, "index.html");
   if (!existsSync(shelfPage)) throw new Error("no dist/index.html output");
   mkdirSync(join(root, "shelf"), { recursive: true });
-  cpSync(shelfPage, join(root, "shelf", "index.html"), { force: true });
+  stageCopyFile(shelfPage, join(root, "shelf", "index.html"));
   const searchPage = join(dist, "search", "index.html");
   if (!existsSync(searchPage)) throw new Error("no dist/search/index.html output");
   mkdirSync(join(root, "search"), { recursive: true });
-  cpSync(searchPage, join(root, "search", "index.html"), { force: true });
+  stageCopyFile(searchPage, join(root, "search", "index.html"));
   for (const name of ["poets", "writers"]) {
     const source = join(dist, name);
     if (!existsSync(source)) throw new Error(`no dist/${name} output`);
     rmSync(join(root, name), { recursive: true, force: true });
-    cpSync(source, join(root, name), { recursive: true, force: true });
+    stageWithRetry(() => cpSync(source, join(root, name), { recursive: true, force: true }));
   }
   console.log("staged shelf/index.html, search/index.html, poets/ and writers/");
 }

@@ -1339,6 +1339,54 @@
       "destination": "/api/discourse"
     },
     {
+      "source": "/class-room",
+      "destination": "/api/class-room"
+    },
+    {
+      "source": "/class-room/",
+      "destination": "/api/class-room"
+    },
+    {
+      "source": "/room-data",
+      "destination": "/api/room-data"
+    },
+    {
+      "source": "/room-events",
+      "destination": "/api/room-events"
+    },
+    {
+      "source": "/room-message",
+      "destination": "/api/room-message"
+    },
+    {
+      "source": "/room-poll",
+      "destination": "/api/room-poll"
+    },
+    {
+      "source": "/room-poll-vote",
+      "destination": "/api/room-poll-vote"
+    },
+    {
+      "source": "/room-endorse",
+      "destination": "/api/room-endorse"
+    },
+    {
+      "source": "/room-pin",
+      "destination": "/api/room-pin"
+    },
+    {
+      "source": "/room-lock",
+      "destination": "/api/room-lock"
+    },
+    {
+      "source": "/room-delete",
+      "destination": "/api/room-delete"
+    },
+    {
+      "source": "/quote-search",
+      "destination": "/api/quote-search"
+    },
+    {
       "source": "/discourse/open",
       "destination": "/api/discourse-open"
     },
