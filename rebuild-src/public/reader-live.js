@@ -36,6 +36,8 @@
     .note-card .note-comment strong{color:var(--ink);font-family:var(--sans,ui-sans-serif);font-size:11px;font-weight:650}
     .note-card .note-author-link{color:inherit;text-decoration:none;border-bottom:1px solid var(--rule)}
     .note-card .note-author-link:hover{color:var(--plum);border-color:var(--plum)}
+    .note-card .paste-cue{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;margin:8px 0 0;padding:5px 8px;border:1px solid var(--rule,rgba(35,32,25,.16));border-radius:6px;background:var(--paper-2,#f5efe2);color:var(--muted,#6b6256);font-family:var(--sans,ui-sans-serif,system-ui,sans-serif);font-size:11px;line-height:1.45;letter-spacing:.01em}
+    .note-card .paste-cue strong{color:var(--ink,#232019);font-size:11px;font-weight:650;letter-spacing:.1em;text-transform:uppercase}
   `;
   panel.prepend(style);
 
