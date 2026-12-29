@@ -11,6 +11,7 @@ export const READER_CLIENT_ASSETS = [
   "paste-origin.js",
   "homework-broadcast.js",
   "mentions.js",
+  "site-global-nav.js",
   "class-room-client.js",
   "class-room.css",
 ];

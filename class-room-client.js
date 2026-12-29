@@ -873,6 +873,7 @@
 
     let current = null;
     let submitting = false;
+    let lastAttempt = { key: "", clientId: "" };
     let openEntry = null;
     const pickerState = { kind: "quote", range: null, results: [], members: [], selected: 0, abort: null, timer: null, query: "" };
 
@@ -1286,7 +1287,9 @@
       }
       let pasteFields = {};
       try { pasteFields = window.__jollimoPasteOrigin?.read(form) || {}; } catch { pasteFields = {}; }
-      const clientId = newClientId();
+      const attemptKey = JSON.stringify(segments);
+      const clientId = lastAttempt.key === attemptKey ? lastAttempt.clientId : newClientId();
+      lastAttempt = { key: attemptKey, clientId };
       const fields = { section: state.sectionId, segments: JSON.stringify(segments), client_id: clientId };
       if (rootId) fields.parent = rootId;
       for (const [name, value] of Object.entries(pasteFields)) fields[name] = String(value ?? "");
@@ -1299,6 +1302,7 @@
           state.replyDrafts.delete(rootId);
         }
         editor.replaceChildren();
+        lastAttempt = { key: "", clientId: "" };
         try { window.__jollimoPasteOrigin?.reset(form); } catch {}
         closePicker();
         setBusy(false);

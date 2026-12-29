@@ -19,6 +19,7 @@
   const active = /^\/games(?:\/|$)/.test(path) ? "games"
     : /^\/(?:atlas)(?:\/|$)/.test(path) ? "atlas"
     : /^\/(?:search)(?:\/|$)/.test(path) ? "search"
+    : /^\/class-room(?:\/|$)/.test(path) ? "room"
     : /^\/(?:shelf|book|poets|writers)(?:\/|$)/.test(path) ? "library"
     : "reading";
   const esc = (value) => String(value == null ? "" : value).replace(/[<>&"]/g, (char) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[char]));
@@ -27,9 +28,10 @@
   function paint() {
     const { signedIn, account } = state;
     const links = signedIn
-      ? [["Reading", "/home", "reading"], ["Reading Boost", "/games/", "games"], ["Library", "/shelf", "library"], ["Atlas", "/atlas", "atlas"], ["Search", "/search", "search"]]
+      ? [["Reading", "/home", "reading"], ["Class room", "/class-room", "room"], ["Reading Boost", "/games/", "games"], ["Library", "/shelf", "library"], ["Atlas", "/atlas", "atlas"], ["Search", "/search", "search"]]
       : [["Reading Boost", "/games/", "games"], ["Library", "/shelf", "library"], ["Atlas", "/atlas", "atlas"], ["Search", "/search", "search"]];
-    // Atlas is a full-screen canvas with no footer. Its replaced header carries the source/licence link instead.
+    // Atlas is a full-screen canvas with no footer. Its replaced header carries
+    // the source/licence link instead.
     if (path === "/atlas" || path.startsWith("/atlas-")) links.push(["Source · AGPL-3.0-or-later", "https://github.com/tomsutherland-rhodes/jollimo", "source"]);
     const accountHtml = signedIn
       ? `<a class="site-global-account-name" href="/profile">${esc(account.penName || "My reading")}</a><a href="/logout">Sign out</a>`

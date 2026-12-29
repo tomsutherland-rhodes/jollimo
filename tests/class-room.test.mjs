@@ -19,6 +19,7 @@ import {
   validatePollInput,
 } from "../lib/class-room.mjs";
 import { classRoomPage, classRoomUnavailable } from "../lib/class-room-view.mjs";
+import { homeView } from "../lib/home-view.mjs";
 
 const root = join(import.meta.dirname, "..");
 const read = (path) => readFileSync(join(root, path), "utf8");
@@ -141,4 +142,10 @@ test("room migration, reader target, and navigation are wired", () => {
   assert.match(read("rebuild-src/src/styles/global.css"), /\.word\.quote-target/);
   assert.match(read("vercel.json"), /"source": "\/class-room"/);
   assert.match(read("lib/notifications.mjs"), /room-endorse/);
+  const navSource = read("rebuild-src/public/site-global-nav.js");
+  assert.equal(read("site-global-nav.js"), navSource, "the served shared nav must match its rebuild source");
+  assert.match(read("site-global-nav.js"), /\["Class room", "\/class-room", "room"\]/);
+  assert.match(read("scripts/reader-client-assets.mjs"), /"site-global-nav\.js"/);
+  assert.match(read("lib/home-view.mjs"), /href="\/class-room">Class room<\/a>/, "the reader home navigation must link to the class room");
+  assert.match(homeView({}), /href="\/class-room">Class room<\/a>/);
 });
