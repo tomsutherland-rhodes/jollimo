@@ -29,6 +29,11 @@ test("paste-origin metadata is counts and timestamps only, clamped, with no clip
   assert.equal(parsePasteOrigin({ paste_count: 999, paste_chars: 999999 }).pasteChars, 50000);
   assert.equal(parsePasteOrigin({ paste_count: 1, paste_chars: 5, last_paste_at: "not a date" }).lastPasteAt, null);
   assert.equal(parsePasteOrigin({ paste_count: 1, paste_chars: 5, first_paste_at: new Date(Date.now() + 3 * 86400000).toISOString() }).firstPasteAt, null);
+  const legacy = parsePasteOrigin({ pasted: "15" });
+  assert.equal(legacy.legacy, true);
+  assert.equal(legacy.pasteChars, 15);
+  assert.equal(pasteCue(legacy).text, "15 chars reported as pasted");
+  assert.equal(parsePasteOrigin({ pasted: "0" }), null);
 });
 
 test("the teacher paste cue is neutral and explains what was recorded", () => {
