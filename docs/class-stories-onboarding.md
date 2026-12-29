@@ -18,10 +18,10 @@ All three texts are public domain in the United States and China. The canonical 
 
 - Source docx: `RDFZ Teaching/HS3 English/05 Lessons/Q2/Wk 12/The Story of an Hour — class copy.docx` (39,786 bytes, SHA-256 `719c9727619f5b1ae11343981883f66fb80008ddc7e79de65f79e4e4b7fd0109`)
 - Extraction: Paragraphs 5–27 of the docx (23 paragraphs). The school header, title, byline, publication note and the class-copy footnote are excluded.
-- Edition: RDFZ HS3 English class copy, Q2 Week 12. The class copy states: “Text as printed in 1894; nothing abridged.”
+- Edition: RDFZ HS3 English class copy, Q2 Week 12. The class copy describes its text as “as printed in 1894; nothing abridged”; compared with the Vogue transcription, spelling and punctuation are modernised in places.
 - Publication: Published in Vogue on 6 December 1894, as “The Dream of an Hour”, and reprinted the following year under this title.
 - Public reference: UVA Literature in Context — Vogue transcription (TEI) — https://anthologydev.lib.virginia.edu/work/Chopin/chopin-hour.tei
-- Reference comparison: The class copy modernises some 1894 spellings and punctuation (for example armchair, peddler, latchkey, and “in the face of this”), and keeps the Vogue transcription’s “keyhold”. Wording otherwise agrees apart from those copy-edits; no episodes are omitted.
+- Reference comparison: Compared with the UVA Vogue TEI: the class copy modernises spelling and punctuation (armchair for arm-chair, peddler for pedler, latchkey for latch key) and has these wording/punctuation differences: “under the breath” for “under her breath”; “live for during” for “live for her during”; “in the face of” for “in face of”; “the scene of the accident” for “the scene of accident”; “Richards'” for “Richard's”; and “of the joy that kills” for “of joy that kills”. It keeps the TEI’s “keyhold”. No episodes or sentences are omitted.
 - Rights: Public domain in the US and China
 - Notes: Full story text from the class copy. The class copy itself retains the 1894 Vogue spelling “keyhold”; it is not corrected here.
 
@@ -32,7 +32,7 @@ All three texts are public domain in the United States and China. The canonical 
 - Edition: RDFZ HS3 English class copy, Q2 Week 13. The class copy states: “First published in Beasts and Super-Beasts, 1914.”
 - Publication: First published in Beasts and Super-Beasts (John Lane, The Bodley Head, London; John Lane Company, New York; Bell & Cockburn, Toronto), 1914.
 - Public reference: Project Gutenberg #269 — Beasts and Super-Beasts, transcribed from the 1914 John Lane edition — https://www.gutenberg.org/ebooks/269
-- Reference comparison: Story word count agrees exactly (1,208). The class copy modernises several hyphenated spellings (today, widespread, hall door, gravel drive) and omits two function words from the reference (“at last” and “an”); no other wording changes. It preserves the British “speciality”.
+- Reference comparison: Story word count agrees exactly (1,208). The class copy modernises five hyphenated spellings (to-day → today, wide-spread → widespread, hall-door → hall door, gravel-drive → gravel drive, dimly-noted → dimly noted) and omits two function words from the reference (“at last” and “an”); no other wording changes. It preserves the British “speciality”.
 - Rights: Public domain in the US and China
 - Notes: Story text only; the class copy’s question sheet is not part of the reader text. The supplied 1,607-word count appears to include that question sheet: the story itself is 1,208 words and the full document is about 1,617 whitespace words.
 
@@ -50,7 +50,11 @@ All three texts are public domain in the United States and China. The canonical 
 ## Word counts
 
 Jollimo stores the whitespace-delimited word count of the canonical story text: **1,013** (Chopin), **1,208** (Saki) and **679** (Woolf).
-The supplied class-schedule counts were 1,022, 1,607 and approximately 700. The Open Window figure matches the whole class document including its question sheet (about 1,617 whitespace words), not the story; the reader deliberately excludes that question sheet. The first two differences are ordinary word-count-method differences/approximations. All three reader texts were measured directly from the extracted story text.
+Reconciliation with the supplied class-schedule counts:
+
+- **The Story of an Hour — 1,022:** 1,013 story words + 5 title words + 4 whitespace tokens in the byline (“Kate Chopin · 1894”); the story alone is 1,013.
+- **The Open Window — 1,607:** the whole-document scale. The docx paragraphs, including the question sheet, total 1,617 whitespace tokens; the story alone is 1,208, and the reader excludes the question sheet.
+- **A Haunted House — approximately 700:** matches the 679-word story after the 18 reading-support glosses and all question/answer material are removed.
 
 ## Search
 
@@ -67,5 +71,6 @@ node scripts/onboard-class-stories.mjs --verify
 
 - `--apply` writes/upserts the three Book folders in the machine-local Passage Reading corpus, updates `rebuild-src/src/data/books.json`, `lib/catalogue.mjs` and `lib/catalogue-meta.mjs`, and writes this report. Existing files are backed up to `Passage Reading/.backups` first.
 - `--verify` is read-only. It checks the source-pack hashes and word counts, catalogue entries, dates, author metadata, corpus files, `books.json`, generated book pages, author pages, shelf cards and search entries.
+- Prerequisite: `--apply` needs the machine-local `rebuild-src/src/data/books.json` (gitignored) and the Passage Reading corpus present; a clean Git clone does not include them. The tracked source pack, this report and the generated pages are the durable record for these three works.
 - The reader pages, shelf, search page and author pages are generated output; do not hand-edit them. Rebuild and stage them with the commands above.
-- The source pack is the tracked canonical text for these works; `rebuild-src/src/data/books.json` is gitignored generated data and the corporate corpus directory is machine-local.
+- The source pack is the tracked canonical text for these works; `rebuild-src/src/data/books.json` is gitignored generated data and the Passage Reading corpus directory is machine-local.

@@ -1,17 +1,18 @@
 {
-  "generatedAt": "2026-12-29T00:42:38.292Z",
+  "generatedAt": "2026-12-29T01:04:53.621Z",
   "action": "onboard HS3 English class-copy short stories",
   "sourcePack": "docs/class-stories-source.json",
   "sourceFolder": "RDFZ Teaching/HS3 English/05 Lessons/Q2",
-  "corpus": "C:\\Users\\south\\Documents\\40 Tooling\\4 Websites\\Passage Reading\\books",
+  "corpus": "Passage Reading/books (machine-local via JOLLIMO_BOOKS)",
   "backups": {
-    "catalogue": "C:\\Users\\south\\Documents\\40 Tooling\\4 Websites\\Passage Reading\\.backups\\catalogue.mjs.before-class-stories-2026-12-29T00-42-37-268Z.mjs",
-    "metadata": "C:\\Users\\south\\Documents\\40 Tooling\\4 Websites\\Passage Reading\\.backups\\catalogue-meta.mjs.before-class-stories-2026-12-29T00-42-37-268Z.mjs",
-    "booksJson": "C:\\Users\\south\\Documents\\40 Tooling\\4 Websites\\Passage Reading\\.backups\\books.json.before-class-stories-2026-12-29T00-42-37-268Z.json",
-    "corpus": [
-      "C:\\Users\\south\\Documents\\40 Tooling\\4 Websites\\Passage Reading\\.backups\\the-story-of-an-hour.units.before-class-stories-2026-12-29T00-42-37-268Z.json",
-      "C:\\Users\\south\\Documents\\40 Tooling\\4 Websites\\Passage Reading\\.backups\\the-open-window.units.before-class-stories-2026-12-29T00-42-37-268Z.json",
-      "C:\\Users\\south\\Documents\\40 Tooling\\4 Websites\\Passage Reading\\.backups\\a-haunted-house.units.before-class-stories-2026-12-29T00-42-37-268Z.json"
+    "directory": "Passage Reading/.backups (machine-local)",
+    "files": [
+      "catalogue.mjs.before-class-stories-2026-12-29T01-04-52-363Z.mjs",
+      "catalogue-meta.mjs.before-class-stories-2026-12-29T01-04-52-363Z.mjs",
+      "books.json.before-class-stories-2026-12-29T01-04-52-363Z.json",
+      "the-story-of-an-hour.units.before-class-stories-2026-12-29T01-04-52-363Z.json",
+      "the-open-window.units.before-class-stories-2026-12-29T01-04-52-363Z.json",
+      "a-haunted-house.units.before-class-stories-2026-12-29T01-04-52-363Z.json"
     ]
   },
   "counts": {
@@ -24,7 +25,7 @@
     "authorsAdded": [],
     "authorsUpdated": []
   },
-  "changes": {
+  "thisApply": {
     "catalogue": {
       "add": [],
       "update": [],
@@ -54,14 +55,16 @@
     },
     "books": {
       "add": [],
-      "update": [],
-      "unchanged": [
+      "update": [
         "the-story-of-an-hour",
-        "the-open-window",
         "a-haunted-house"
+      ],
+      "unchanged": [
+        "the-open-window"
       ]
     }
   },
+  "thisApplyNote": "thisApply lists what this invocation changed; a re-run against an up-to-date tree reports no catalogue changes.",
   "works": [
     {
       "slug": "the-story-of-an-hour",
@@ -74,10 +77,10 @@
       "sourceDocxSha256": "719c9727619f5b1ae11343981883f66fb80008ddc7e79de65f79e4e4b7fd0109",
       "sourceDocxBytes": 39786,
       "sourceExtraction": "Paragraphs 5–27 of the docx (23 paragraphs). The school header, title, byline, publication note and the class-copy footnote are excluded.",
-      "edition": "RDFZ HS3 English class copy, Q2 Week 12. The class copy states: “Text as printed in 1894; nothing abridged.”",
+      "edition": "RDFZ HS3 English class copy, Q2 Week 12. The class copy describes its text as “as printed in 1894; nothing abridged”; compared with the Vogue transcription, spelling and punctuation are modernised in places.",
       "publication": "Published in Vogue on 6 December 1894, as “The Dream of an Hour”, and reprinted the following year under this title.",
       "sourceUrl": "https://anthologydev.lib.virginia.edu/work/Chopin/chopin-hour.tei",
-      "referenceNotes": "The class copy modernises some 1894 spellings and punctuation (for example armchair, peddler, latchkey, and “in the face of this”), and keeps the Vogue transcription’s “keyhold”. Wording otherwise agrees apart from those copy-edits; no episodes are omitted.",
+      "referenceNotes": "Compared with the UVA Vogue TEI: the class copy modernises spelling and punctuation (armchair for arm-chair, peddler for pedler, latchkey for latch key) and has these wording/punctuation differences: “under the breath” for “under her breath”; “live for during” for “live for her during”; “in the face of” for “in face of”; “the scene of the accident” for “the scene of accident”; “Richards'” for “Richard's”; and “of the joy that kills” for “of joy that kills”. It keeps the TEI’s “keyhold”. No episodes or sentences are omitted.",
       "rights": "Public domain in the US and China",
       "notes": "Full story text from the class copy. The class copy itself retains the 1894 Vogue spelling “keyhold”; it is not corrected here.",
       "sha256": "690b866e9d311db2c0d15d9cacb80a04f24bf00088a7b960adc184360881d143",
@@ -105,7 +108,7 @@
       "edition": "RDFZ HS3 English class copy, Q2 Week 13. The class copy states: “First published in Beasts and Super-Beasts, 1914.”",
       "publication": "First published in Beasts and Super-Beasts (John Lane, The Bodley Head, London; John Lane Company, New York; Bell & Cockburn, Toronto), 1914.",
       "sourceUrl": "https://www.gutenberg.org/ebooks/269",
-      "referenceNotes": "Story word count agrees exactly (1,208). The class copy modernises several hyphenated spellings (today, widespread, hall door, gravel drive) and omits two function words from the reference (“at last” and “an”); no other wording changes. It preserves the British “speciality”.",
+      "referenceNotes": "Story word count agrees exactly (1,208). The class copy modernises five hyphenated spellings (to-day → today, wide-spread → widespread, hall-door → hall door, gravel-drive → gravel drive, dimly-noted → dimly noted) and omits two function words from the reference (“at last” and “an”); no other wording changes. It preserves the British “speciality”.",
       "rights": "Public domain in the US and China",
       "notes": "Story text only; the class copy’s question sheet is not part of the reader text. The supplied 1,607-word count appears to include that question sheet: the story itself is 1,208 words and the full document is about 1,617 whitespace words.",
       "sha256": "55fa10e1b2ad01e0028b60b643984c74950c758bca844a66ea3d35f5834c9286",

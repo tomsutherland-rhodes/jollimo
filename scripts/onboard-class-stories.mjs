@@ -284,13 +284,14 @@ function backupFile(file, label, stamp) {
 
 function writeReports(plan, backups) {
   const works = source.works;
+  const backupFiles = [backups.catalogue, backups.metadata, backups.booksJson, ...(backups.corpus || [])].filter(Boolean).map((file) => path.basename(file));
   const report = {
     generatedAt: new Date().toISOString(),
     action: "onboard HS3 English class-copy short stories",
     sourcePack: "docs/class-stories-source.json",
     sourceFolder: source.sourceFolder,
-    corpus: BOOKS_DIR,
-    backups,
+    corpus: "Passage Reading/books (machine-local via JOLLIMO_BOOKS)",
+    backups: { directory: "Passage Reading/.backups (machine-local)", files: backupFiles },
     counts: {
       works: works.length,
       units: works.length,
@@ -301,7 +302,8 @@ function writeReports(plan, backups) {
       authorsAdded: plan.authorChanges.add,
       authorsUpdated: plan.authorChanges.update,
     },
-    changes: { catalogue: plan.catChanges, dates: plan.dateChanges, authors: plan.authorChanges, books: plan.bookChanges },
+    thisApply: { catalogue: plan.catChanges, dates: plan.dateChanges, authors: plan.authorChanges, books: plan.bookChanges },
+    thisApplyNote: "thisApply lists what this invocation changed; a re-run against an up-to-date tree reports no catalogue changes.",
     works: works.map((work) => ({
       slug: work.slug, title: work.title, author: work.author, year: work.year, words: work.words, paragraphs: work.paragraphs,
       sourceFile: work.sourceFile, sourceDocxSha256: work.sourceDocxSha256, sourceDocxBytes: work.sourceDocxBytes,
@@ -333,15 +335,19 @@ function writeReports(plan, backups) {
   }
   md.push("## Word counts", "");
   md.push("Jollimo stores the whitespace-delimited word count of the canonical story text: **1,013** (Chopin), **1,208** (Saki) and **679** (Woolf).");
-  md.push("The supplied class-schedule counts were 1,022, 1,607 and approximately 700. The Open Window figure matches the whole class document including its question sheet (about 1,617 whitespace words), not the story; the reader deliberately excludes that question sheet. The first two differences are ordinary word-count-method differences/approximations. All three reader texts were measured directly from the extracted story text.", "");
+  md.push("Reconciliation with the supplied class-schedule counts:", "");
+  md.push("- **The Story of an Hour — 1,022:** 1,013 story words + 5 title words + 4 whitespace tokens in the byline (“Kate Chopin · 1894”); the story alone is 1,013.");
+  md.push("- **The Open Window — 1,607:** the whole-document scale. The docx paragraphs, including the question sheet, total 1,617 whitespace tokens; the story alone is 1,208, and the reader excludes the question sheet.");
+  md.push("- **A Haunted House — approximately 700:** matches the 679-word story after the 18 reading-support glosses and all question/answer material are removed.", "");
   md.push("## Search", "");
   md.push("`scripts/build-search-index.mjs` indexes short units (up to 8,000 characters) in full so short stories remain searchable to their final line; longer units keep the first 4,000 characters. All three stories are fully indexed, and the full-text search index remains a lazily loaded file (about 13 MB after this onboarding).", "");
   md.push("## Reproduce", "");
   md.push("```powershell", "node scripts/onboard-class-stories.mjs --apply", "node scripts/build-reader.mjs --stage", "node scripts/build-search-index.mjs", "node scripts/onboard-class-stories.mjs --verify", "```", "");
   md.push("- `--apply` writes/upserts the three Book folders in the machine-local Passage Reading corpus, updates `rebuild-src/src/data/books.json`, `lib/catalogue.mjs` and `lib/catalogue-meta.mjs`, and writes this report. Existing files are backed up to `Passage Reading/.backups` first.");
   md.push("- `--verify` is read-only. It checks the source-pack hashes and word counts, catalogue entries, dates, author metadata, corpus files, `books.json`, generated book pages, author pages, shelf cards and search entries.");
+  md.push("- Prerequisite: `--apply` needs the machine-local `rebuild-src/src/data/books.json` (gitignored) and the Passage Reading corpus present; a clean Git clone does not include them. The tracked source pack, this report and the generated pages are the durable record for these three works.");
   md.push("- The reader pages, shelf, search page and author pages are generated output; do not hand-edit them. Rebuild and stage them with the commands above.");
-  md.push("- The source pack is the tracked canonical text for these works; `rebuild-src/src/data/books.json` is gitignored generated data and the corporate corpus directory is machine-local.", "");
+  md.push("- The source pack is the tracked canonical text for these works; `rebuild-src/src/data/books.json` is gitignored generated data and the Passage Reading corpus directory is machine-local.", "");
   fs.writeFileSync(REPORT_MD, md.join("\n"), "utf8");
 }
 
@@ -384,6 +390,19 @@ function verifyContent() {
   return { errors, books };
 }
 
+function decodeHtml(text) {
+  return text.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16))).replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(Number(dec)));
+}
+
+function readingWordSpans(html) {
+  const start = html.indexOf('class="reading-body"');
+  if (start < 0) return null;
+  const end = html.indexOf("</article>", start);
+  if (end < 0) return null;
+  const body = html.slice(start, end);
+  return [...body.matchAll(/<span class="(?:word|word noted)"[^>]*>([^<]*)<\/span>/g)].map((match) => decodeHtml(match[1]));
+}
+
 function verifyGenerated() {
   const errors = [];
   const shelfHtml = fs.existsSync(path.join(ROOT, "shelf", "index.html")) ? fs.readFileSync(path.join(ROOT, "shelf", "index.html"), "utf8") : "";
@@ -400,6 +419,14 @@ function verifyGenerated() {
       if (!html.includes(`data-book="${work.slug}"`)) errors.push(`generated unit page lacks data-book: /book/${work.slug}/1/`);
       if (!html.includes("reading-body")) errors.push(`generated unit page lacks the reading body: /book/${work.slug}/1/`);
       if (!html.includes(work.title)) errors.push(`generated unit page lacks the title: /book/${work.slug}/1/`);
+      const expectedWords = work.text.split(/\s+/).filter(Boolean);
+      const pageWords = readingWordSpans(html);
+      if (!pageWords) errors.push(`generated unit page has no readable word spans: /book/${work.slug}/1/`);
+      else if (pageWords.length !== expectedWords.length) errors.push(`generated story word count differs for ${work.slug}: ${pageWords.length} on page, ${expectedWords.length} in the source pack`);
+      else {
+        const at = pageWords.findIndex((word, index) => word !== expectedWords[index]);
+        if (at >= 0) errors.push(`generated story text differs for ${work.slug} at word ${at + 1}: "${pageWords[at]}" on page, "${expectedWords[at]}" in the source pack`);
+      }
     }
     if (!shelfHtml.includes(work.slug) || !shelfHtml.includes(work.title)) errors.push(`shelf/index.html lacks a card for ${work.slug}`);
     const rows = search.filter((row) => row.href === `/book/${work.slug}/1/`);
