@@ -98,6 +98,15 @@
     attachWeekBadge(meta, note);
     if (note.quote) card.append(quote);
     card.append(body, meta);
+    if (note.pasteCue) {
+      const cue = document.createElement("p");
+      cue.className = "paste-cue";
+      cue.title = note.pasteCue.detail || "";
+      const label = document.createElement("strong");
+      label.textContent = note.pasteCue.label || "Paste signal";
+      cue.append(label, document.createTextNode(" " + (note.pasteCue.text || "")));
+      card.append(cue);
+    }
     if (mine && note.comments?.length) {
       const comments = document.createElement("div");
       comments.className = "note-comments";

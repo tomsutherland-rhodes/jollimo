@@ -5,6 +5,7 @@
       (whole, before, name) => before + '<span class="reader-mention">@' + name + "</span>",
     );
     window.__jollimoMentionHtml = mentionHtml;
+    const pasteFields = (form) => (window.__jollimoPasteOrigin && typeof window.__jollimoPasteOrigin.read === "function" ? window.__jollimoPasteOrigin.read(form) : {});
 
     // One boot request per reader page; the field, own notes, ESL data, links,
     // assignments, score and signed-in role all travel with it.
@@ -861,11 +862,12 @@
             tag: lens || "observation",
             subtype,
             shared: "yes",
-            pasted: "0",
+            ...pasteFields(popForm),
           });
-          if (window.__JollimoOutbox) {
-            await window.__JollimoOutbox.enqueueNote(payload);
-            popStatus.textContent = "Saved on this device · waiting to sync";
+            if (window.__JollimoOutbox) {
+              await window.__JollimoOutbox.enqueueNote(payload);
+              window.__jollimoPasteOrigin?.reset(popForm);
+              popStatus.textContent = "Saved on this device · waiting to sync";
             button.disabled = false;
             pop.close();
             return;
@@ -1339,7 +1341,7 @@
               tag: lens || "observation",
               subtype,
               shared: "yes",
-              pasted: "0",
+              ...pasteFields(form),
             });
             if (window.__JollimoOutbox) {
               await window.__JollimoOutbox.enqueueNote(payload);
@@ -2414,7 +2416,7 @@
       threadStatus.textContent = "posting…";
       try {
         if (previewOnly) {
-          const form = new URLSearchParams({ parent: activeRoot.id, body });
+          const form = new URLSearchParams({ parent: activeRoot.id, body, ...pasteFields(replyForm) });
           const response = await fetch("/reply", { method: "POST", body: form, credentials: "same-origin" });
           const data = await response.json().catch(() => ({}));
           if (!response.ok) throw new Error(data.error || "reply failed");
@@ -2422,6 +2424,7 @@
           repliesBox.append(noteNode({ body, penName: "you", role: "pupil", tag: "reply" }));
           replyCount.textContent = String(Number(replyCount.textContent) + 1);
           textarea.value = "";
+          window.__jollimoPasteOrigin?.reset(replyForm);
           threadStatus.textContent = "reply saved inside the anchor";
           return;
         }
@@ -2437,6 +2440,7 @@
         repliesBox.append(noteNode(data.note));
         replyCount.textContent = String(Number(replyCount.textContent) + 1);
         textarea.value = "";
+        window.__jollimoPasteOrigin?.reset(replyForm);
         threadStatus.textContent = "reply saved inside the anchor";
       } catch (error) {
         threadStatus.textContent = /read this text/i.test(error.message)
