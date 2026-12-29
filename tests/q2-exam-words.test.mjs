@@ -1,18 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Q2_EXAM_WORDS } from "../lib/q2-exam-words.mjs";
-import { q2ExamWordsView } from "../lib/q2-exam-words-view.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const source = JSON.parse(readFileSync(join(ROOT, "docs", "q2-exam-words-source.json"), "utf8"));
 const classStories = JSON.parse(readFileSync(join(ROOT, "docs", "class-stories-source.json"), "utf8"));
 const storiesBySlug = new Map(classStories.works.map((work) => [work.slug, work]));
 const norm = (value) => String(value || "").replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim().toLowerCase();
-const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character]));
 
 test("the Q2 exam sheet has four sections and the teacher's thirty-five entries", () => {
   assert.equal(source.count, 35);
@@ -27,7 +24,6 @@ test("the Q2 exam sheet has four sections and the teacher's thirty-five entries"
   assert.match(source.title, /^Q2 EXAM/);
   assert.match(source.footer, /thirty-five of thirty-five/);
   assert.match(source.footer, /Nothing on this page is taken from the marking\.$/);
-  assert.deepEqual(Q2_EXAM_WORDS, source, "the runtime data module must match the tracked source pack");
 });
 
 test("all 26 story entries are anchored to one story and quote the canonical text", () => {
@@ -60,29 +56,13 @@ test("all 26 story entries are anchored to one story and quote the canonical tex
   assert.equal(seen.size, 35);
 });
 
-test("the public vocabulary page renders all thirty-five entries with teacher attribution and story links", () => {
-  const html = q2ExamWordsView();
-  assert.match(html, /<div class="q2-words-topline">\s*<p class="k">From Tom, teacher<\/p>\s*<span class="profile-tools q2-words-tools"><\/span>\s*<\/div>/, "the site Alerts control must mount in its own header slot, not under the teacher introduction");
-  assert.ok(html.includes(esc(source.title)));
-  assert.ok(html.includes(esc(source.intro)));
-  assert.ok(html.includes(esc(source.footer)));
-  assert.equal((html.match(/class="q2-word-row"/g) || []).length, 35);
-  for (const [index, section] of source.sections.entries()) {
-    assert.ok(html.includes(`id="${section.id}"`), `${section.id}: section missing`);
-    assert.ok(html.includes(`q2-section-${index}`));
-    assert.ok(html.includes(esc(section.title)));
-    assert.ok(html.includes(esc(section.context)));
-    if (section.book) {
-      assert.ok(html.includes(`href="/book/${section.book}/${section.chapter}/"`), `${section.id}: story link`);
-    }
-    for (const entry of section.entries) {
-      assert.ok(html.includes(esc(entry.headword)), `${entry.headword}: headword missing`);
-      assert.ok(html.includes(esc(entry.meaning)), `${entry.headword}: meaning missing`);
-      assert.ok(html.includes(esc(entry.quote)), `${entry.headword}: quote missing`);
-    }
-  }
-  const bookLinks = [...html.matchAll(/href="(\/book\/[^"]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(bookLinks, source.sections.filter((section) => section.book).map((section) => `/book/${section.book}/${section.chapter}/`), "only the three story sections link to stories; the question-paper-only section must not");
+test("the standalone Q2 vocabulary page is retired", () => {
+  const gateway = readFileSync(join(ROOT, "lib", "gateway.mjs"), "utf8");
+  const vercel = JSON.parse(readFileSync(join(ROOT, "vercel.json"), "utf8"));
+  assert.doesNotMatch(gateway, /q2ExamWordsView|\/q2-exam-words/);
+  assert.equal((vercel.rewrites || []).some((rewrite) => String(rewrite.source || "").startsWith("/q2-exam-words")), false);
+  assert.equal(existsSync(join(ROOT, "lib", "q2-exam-words-view.mjs")), false);
+  assert.equal(existsSync(join(ROOT, "lib", "q2-exam-words.mjs")), false);
 });
 
 test("the glossary importer validates the sheet and balances story glosses against question-paper-only terms", () => {

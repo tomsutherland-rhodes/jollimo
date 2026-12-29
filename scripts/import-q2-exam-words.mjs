@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Import the teacher's Q2 exam story glosses into Jollimo's public ESL
-// glossary. The nine question-paper-only entries are not inserted: the public
-// resource page (/q2-exam-words) renders the whole sheet, including those.
+// glossary. The nine question-paper-only entries have no Jollimo story to
+// attach to and are deliberately not published anywhere.
 //
 // Modes:
 //   node scripts/import-q2-exam-words.mjs            validate + show counts (no database)
@@ -153,7 +153,7 @@ async function main() {
       teacher: source.teacher,
       books: [...new Set(rows.map((row) => row.book))],
       visibility: "public (section_id null)",
-      note: "Run with --apply and SUPABASE_DB_URL to write the 26 story glosses; the 9 question-paper-only entries are rendered by /q2-exam-words.",
+      note: "Run with --apply and SUPABASE_DB_URL to write the 26 story glosses; the 9 question-paper-only entries remain in the source pack only and are not published.",
     }, null, 2));
     process.exit(0);
   }
@@ -212,7 +212,7 @@ async function main() {
       definitionsBeforeForTheseBooks: beforeForBooks.rows,
       rows: actions.map(({ row, action }) => ({ id: row.id, book: row.book, chapter: row.chapter, word: row.word, action })),
       questionPaperOnly,
-      note: "The nine question-paper-only entries are not glossary rows: they have no Jollimo book/story to attach to and are rendered by the public /q2-exam-words page.",
+      note: "The nine question-paper-only entries are not glossary rows and are not published: they have no Jollimo book/story to attach to.",
       verified: mismatches.length === 0,
     };
     fs.writeFileSync(REPORT_PATH, JSON.stringify(report, null, 2) + "\n", "utf8");
