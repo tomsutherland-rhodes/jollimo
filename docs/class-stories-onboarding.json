@@ -1,0 +1,151 @@
+{
+  "generatedAt": "2026-12-29T00:42:38.292Z",
+  "action": "onboard HS3 English class-copy short stories",
+  "sourcePack": "docs/class-stories-source.json",
+  "sourceFolder": "RDFZ Teaching/HS3 English/05 Lessons/Q2",
+  "corpus": "C:\\Users\\south\\Documents\\40 Tooling\\4 Websites\\Passage Reading\\books",
+  "backups": {
+    "catalogue": "C:\\Users\\south\\Documents\\40 Tooling\\4 Websites\\Passage Reading\\.backups\\catalogue.mjs.before-class-stories-2026-12-29T00-42-37-268Z.mjs",
+    "metadata": "C:\\Users\\south\\Documents\\40 Tooling\\4 Websites\\Passage Reading\\.backups\\catalogue-meta.mjs.before-class-stories-2026-12-29T00-42-37-268Z.mjs",
+    "booksJson": "C:\\Users\\south\\Documents\\40 Tooling\\4 Websites\\Passage Reading\\.backups\\books.json.before-class-stories-2026-12-29T00-42-37-268Z.json",
+    "corpus": [
+      "C:\\Users\\south\\Documents\\40 Tooling\\4 Websites\\Passage Reading\\.backups\\the-story-of-an-hour.units.before-class-stories-2026-12-29T00-42-37-268Z.json",
+      "C:\\Users\\south\\Documents\\40 Tooling\\4 Websites\\Passage Reading\\.backups\\the-open-window.units.before-class-stories-2026-12-29T00-42-37-268Z.json",
+      "C:\\Users\\south\\Documents\\40 Tooling\\4 Websites\\Passage Reading\\.backups\\a-haunted-house.units.before-class-stories-2026-12-29T00-42-37-268Z.json"
+    ]
+  },
+  "counts": {
+    "works": 3,
+    "units": 3,
+    "words": 2900,
+    "paragraphs": 62,
+    "catalogueBefore": 830,
+    "catalogueAfter": 830,
+    "authorsAdded": [],
+    "authorsUpdated": []
+  },
+  "changes": {
+    "catalogue": {
+      "add": [],
+      "update": [],
+      "unchanged": [
+        "the-story-of-an-hour",
+        "the-open-window",
+        "a-haunted-house"
+      ]
+    },
+    "dates": {
+      "add": [],
+      "update": [],
+      "unchanged": [
+        "the-story-of-an-hour",
+        "the-open-window",
+        "a-haunted-house"
+      ]
+    },
+    "authors": {
+      "add": [],
+      "update": [],
+      "unchanged": [
+        "Kate Chopin",
+        "Saki (H. H. Munro)",
+        "Virginia Woolf"
+      ]
+    },
+    "books": {
+      "add": [],
+      "update": [],
+      "unchanged": [
+        "the-story-of-an-hour",
+        "the-open-window",
+        "a-haunted-house"
+      ]
+    }
+  },
+  "works": [
+    {
+      "slug": "the-story-of-an-hour",
+      "title": "The Story of an Hour",
+      "author": "Kate Chopin",
+      "year": 1894,
+      "words": 1013,
+      "paragraphs": 23,
+      "sourceFile": "RDFZ Teaching/HS3 English/05 Lessons/Q2/Wk 12/The Story of an Hour — class copy.docx",
+      "sourceDocxSha256": "719c9727619f5b1ae11343981883f66fb80008ddc7e79de65f79e4e4b7fd0109",
+      "sourceDocxBytes": 39786,
+      "sourceExtraction": "Paragraphs 5–27 of the docx (23 paragraphs). The school header, title, byline, publication note and the class-copy footnote are excluded.",
+      "edition": "RDFZ HS3 English class copy, Q2 Week 12. The class copy states: “Text as printed in 1894; nothing abridged.”",
+      "publication": "Published in Vogue on 6 December 1894, as “The Dream of an Hour”, and reprinted the following year under this title.",
+      "sourceUrl": "https://anthologydev.lib.virginia.edu/work/Chopin/chopin-hour.tei",
+      "referenceNotes": "The class copy modernises some 1894 spellings and punctuation (for example armchair, peddler, latchkey, and “in the face of this”), and keeps the Vogue transcription’s “keyhold”. Wording otherwise agrees apart from those copy-edits; no episodes are omitted.",
+      "rights": "Public domain in the US and China",
+      "notes": "Full story text from the class copy. The class copy itself retains the 1894 Vogue spelling “keyhold”; it is not corrected here.",
+      "sha256": "690b866e9d311db2c0d15d9cacb80a04f24bf00088a7b960adc184360881d143",
+      "bytes": 5589,
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://anthologydev.lib.virginia.edu/work/Chopin/chopin-hour.tei",
+        "https://archive.vcu.edu/english/engweb/webtexts/hour/"
+      ],
+      "dateCheckedAt": "2026-12-29T00:00:00.000Z",
+      "classCopyClaim": "1,022 words (class schedule)",
+      "fullDocumentWordCount": 1086
+    },
+    {
+      "slug": "the-open-window",
+      "title": "The Open Window",
+      "author": "Saki (H. H. Munro)",
+      "year": 1914,
+      "words": 1208,
+      "paragraphs": 29,
+      "sourceFile": "RDFZ Teaching/HS3 English/05 Lessons/Q2/Wk 13/The Open Window — class copy.docx",
+      "sourceDocxSha256": "1fde46589c1842e4e38cb0a5271287eb5ed0984e6b97bd316b5ee15d6b3eb7f4",
+      "sourceDocxBytes": 41543,
+      "sourceExtraction": "Paragraphs 5–33 of the docx (29 paragraphs). The school header, title, byline, class-copy note, the question sheet (paragraphs 35–54) and the six answer tables are excluded.",
+      "edition": "RDFZ HS3 English class copy, Q2 Week 13. The class copy states: “First published in Beasts and Super-Beasts, 1914.”",
+      "publication": "First published in Beasts and Super-Beasts (John Lane, The Bodley Head, London; John Lane Company, New York; Bell & Cockburn, Toronto), 1914.",
+      "sourceUrl": "https://www.gutenberg.org/ebooks/269",
+      "referenceNotes": "Story word count agrees exactly (1,208). The class copy modernises several hyphenated spellings (today, widespread, hall door, gravel drive) and omits two function words from the reference (“at last” and “an”); no other wording changes. It preserves the British “speciality”.",
+      "rights": "Public domain in the US and China",
+      "notes": "Story text only; the class copy’s question sheet is not part of the reader text. The supplied 1,607-word count appears to include that question sheet: the story itself is 1,208 words and the full document is about 1,617 whitespace words.",
+      "sha256": "55fa10e1b2ad01e0028b60b643984c74950c758bca844a66ea3d35f5834c9286",
+      "bytes": 6987,
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://www.gutenberg.org/ebooks/269",
+        "https://www.gutenberg.org/cache/epub/269/pg269.txt"
+      ],
+      "dateCheckedAt": "2026-12-29T00:00:00.000Z",
+      "classCopyClaim": "1,607 words (class schedule; likely the whole document, including questions)",
+      "fullDocumentWordCount": 1617
+    },
+    {
+      "slug": "a-haunted-house",
+      "title": "A Haunted House",
+      "author": "Virginia Woolf",
+      "year": 1921,
+      "words": 679,
+      "paragraphs": 10,
+      "sourceFile": "RDFZ Teaching/HS3 English/05 Lessons/Q2/Wk 14/ELA 12 — A Haunted House — class copy and questions (branded).docx",
+      "sourceDocxSha256": "e721ab68e667e7aeb70526895dd8fb2783c657337ee4245d2ddfb6d80c6caaf8",
+      "sourceDocxBytes": 79782,
+      "sourceExtraction": "Paragraphs 4–13 of the docx (10 paragraphs). All 18 italic grey gloss runs (Chinese reading-support glosses, including their full-width brackets) were removed from those paragraphs. The school header, title/byline/reading-support note, “FIRST READ”, “QUESTIONS” and the answer tables are excluded. No reader-support or question text is included.",
+      "edition": "RDFZ HS3 English class copy, Q2 Week 14. The class copy states: “Virginia Woolf · 1921, from Monday or Tuesday.”",
+      "publication": "First published in Monday or Tuesday (Harcourt, Brace and Company, 1921).",
+      "sourceUrl": "https://www.gutenberg.org/ebooks/29220",
+      "referenceNotes": "Story word count agrees exactly (679) and paragraphs agree one-for-one (10). The class copy prints single hyphens for the reference’s dashes, and has “she said: And he added” where the reference has “she said. And he added”; the reference italicises “your” in the final paragraph. No substantive wording is different.",
+      "rights": "Public domain in the US and China",
+      "notes": "Story text only. The supplied class copy adds reading-support glosses and questions; none of that added material is part of the Jollimo text. The approximate 700-word count matches the 679-word story.",
+      "sha256": "7b792ac2ec45f2ac6cd91047d45a43d5d6dee491e2429e5e555aa5f7eef49557",
+      "bytes": 3836,
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://www.gutenberg.org/ebooks/29220",
+        "https://www.gutenberg.org/cache/epub/29220/pg29220.txt"
+      ],
+      "dateCheckedAt": "2026-12-29T00:00:00.000Z",
+      "classCopyClaim": "approx. 700 words",
+      "fullDocumentWordCount": 1072
+    }
+  ]
+}

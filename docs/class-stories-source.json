@@ -1,0 +1,532 @@
+{
+  "generated": "2026-12-29T00:30:00.000Z",
+  "collection": "HS3 English class stories",
+  "sourceFolder": "RDFZ Teaching/HS3 English/05 Lessons/Q2",
+  "sourceSchool": "RDFZ Xishan School — English Department",
+  "rights": "Public domain in the US and China",
+  "scopeNote": "Three public-domain short stories from HS3 English class copies (Q2 Weeks 12–14). Each work is stored as a single-unit prose Book in the Jollimo reader catalogue. The canonical text is the story text from the class copy, with reader-support glosses, questions, branding and headers excluded. The class copies themselves remain outside the repository; the source pack records their SHA-256 hashes and paragraph ranges.",
+  "authors": [
+    {
+      "name": "Kate Chopin",
+      "box": "north-america",
+      "born": 1850,
+      "died": 1904,
+      "firstPublic": 1894,
+      "source": "World Anglophone corpus — class-copy onboarding, 29 Dec 2026",
+      "confidence": "verified"
+    },
+    {
+      "name": "Saki (H. H. Munro)",
+      "box": "england",
+      "born": 1870,
+      "died": 1916,
+      "firstPublic": 1914,
+      "source": "World Anglophone corpus — class-copy onboarding, 29 Dec 2026",
+      "confidence": "verified"
+    },
+    {
+      "name": "Virginia Woolf",
+      "box": "world",
+      "firstPublic": 1921,
+      "existing": true,
+      "source": "existing AUTHOR_META; update firstPublic only to 1921"
+    }
+  ],
+  "works": [
+    {
+      "kind": "new",
+      "slug": "the-story-of-an-hour",
+      "title": "The Story of an Hour",
+      "author": "Kate Chopin",
+      "genre": "prose",
+      "section": "Prose",
+      "year": 1894,
+      "sourceType": "class-copy-docx",
+      "sourceTitle": "The Story of an Hour — class copy",
+      "sourceFile": "RDFZ Teaching/HS3 English/05 Lessons/Q2/Wk 12/The Story of an Hour — class copy.docx",
+      "sourceDocxSha256": "719c9727619f5b1ae11343981883f66fb80008ddc7e79de65f79e4e4b7fd0109",
+      "sourceDocxBytes": 39786,
+      "sourceExtraction": "Paragraphs 5–27 of the docx (23 paragraphs). The school header, title, byline, publication note and the class-copy footnote are excluded.",
+      "edition": "RDFZ HS3 English class copy, Q2 Week 12. The class copy states: “Text as printed in 1894; nothing abridged.”",
+      "publication": "Published in Vogue on 6 December 1894, as “The Dream of an Hour”, and reprinted the following year under this title.",
+      "referenceUrl": "https://anthologydev.lib.virginia.edu/work/Chopin/chopin-hour.tei",
+      "sourceUrl": "https://anthologydev.lib.virginia.edu/work/Chopin/chopin-hour.tei",
+      "referenceLabel": "UVA Literature in Context — Vogue transcription (TEI)",
+      "referenceNotes": "The class copy modernises some 1894 spellings and punctuation (for example armchair, peddler, latchkey, and “in the face of this”), and keeps the Vogue transcription’s “keyhold”. Wording otherwise agrees apart from those copy-edits; no episodes are omitted.",
+      "retrieved": "2026-12-29",
+      "rights": "Public domain in the US and China",
+      "notes": "Full story text from the class copy. The class copy itself retains the 1894 Vogue spelling “keyhold”; it is not corrected here.",
+      "sourceLine": "RDFZ HS3 English class copy (Q2 Week 12) · Vogue, 6 December 1894 · public domain",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://anthologydev.lib.virginia.edu/work/Chopin/chopin-hour.tei",
+        "https://archive.vcu.edu/english/engweb/webtexts/hour/"
+      ],
+      "dateCheckedAt": "2026-12-29T00:00:00.000Z",
+      "text": "Knowing that Mrs. Mallard was afflicted with a heart trouble, great care was taken to break to her as gently as possible the news of her husband's death.\n\nIt was her sister Josephine who told her, in broken sentences; veiled hints that revealed in half concealing. Her husband's friend Richards was there, too, near her. It was he who had been in the newspaper office when intelligence of the railroad disaster was received, with Brently Mallard's name leading the list of “killed.”\n\nHe had only taken the time to assure himself of its truth by a second telegram, and had hastened to forestall any less careful, less tender friend in bearing the sad message.\n\nShe did not hear the story as many women have heard the same, with a paralyzed inability to accept its significance. She wept at once, with sudden, wild abandonment, in her sister's arms. When the storm of grief had spent itself she went away to her room alone. She would have no one follow her.\n\nThere stood, facing the open window, a comfortable, roomy armchair. Into this she sank, pressed down by a physical exhaustion that haunted her body and seemed to reach into her soul.\n\nShe could see in the open square before her house the tops of trees that were all aquiver with the new spring life. The delicious breath of rain was in the air. In the street below a peddler was crying his wares. The notes of a distant song which some one was singing reached her faintly, and countless sparrows were twittering in the eaves.\n\nThere were patches of blue sky showing here and there through the clouds that had met and piled one above the other in the west facing her window.\n\nShe sat with her head thrown back upon the cushion of the chair, quite motionless, except when a sob came up into her throat and shook her, as a child who has cried itself to sleep continues to sob in its dreams.\n\nShe was young, with a fair, calm face, whose lines bespoke repression and even a certain strength. But now there was a dull stare in her eyes, whose gaze was fixed away off yonder on one of those patches of blue sky. It was not a glance of reflection, but rather indicated a suspension of intelligent thought.\n\nThere was something coming to her and she was waiting for it, fearfully. What was it? She did not know; it was too subtle and elusive to name. But she felt it, creeping out of the sky, reaching toward her through the sounds, the scents, the color that filled the air.\n\nNow her bosom rose and fell tumultuously. She was beginning to recognize this thing that was approaching to possess her, and she was striving to beat it back with her will — as powerless as her two white slender hands would have been. When she abandoned herself a little whispered word escaped her slightly parted lips.\n\nShe said it over and over under the breath: “free, free, free!” The vacant stare and the look of terror that had followed it went from her eyes. They stayed keen and bright. Her pulses beat fast, and the coursing blood warmed and relaxed every inch of her body.\n\nShe did not stop to ask if it were or were not a monstrous joy that held her. A clear and exalted perception enabled her to dismiss the suggestion as trivial.\n\nShe knew that she would weep again when she saw the kind, tender hands folded in death; the face that had never looked save with love upon her, fixed and gray and dead. But she saw beyond that bitter moment a long procession of years to come that would belong to her absolutely. And she opened and spread her arms out to them in welcome.\n\nThere would be no one to live for during those coming years; she would live for herself. There would be no powerful will bending hers in that blind persistence with which men and women believe they have a right to impose a private will upon a fellow-creature. A kind intention or a cruel intention made the act seem no less a crime as she looked upon it in that brief moment of illumination.\n\nAnd yet she had loved him — sometimes. Often she had not. What did it matter! What could love, the unsolved mystery, count for in the face of this possession of self-assertion which she suddenly recognized as the strongest impulse of her being!\n\n“Free! Body and soul free!” she kept whispering.\n\nJosephine was kneeling before the closed door with her lips to the keyhold, imploring for admission. “Louise, open the door! I beg; open the door — you will make yourself ill. What are you doing, Louise? For heaven's sake open the door.”\n\n“Go away. I am not making myself ill.” No; she was drinking in a very elixir of life through that open window.\n\nHer fancy was running riot along those days ahead of her. Spring days, and summer days, and all sorts of days that would be her own. She breathed a quick prayer that life might be long. It was only yesterday she had thought with a shudder that life might be long.\n\nShe arose at length and opened the door to her sister's importunities. There was a feverish triumph in her eyes, and she carried herself unwittingly like a goddess of Victory. She clasped her sister's waist, and together they descended the stairs. Richards stood waiting for them at the bottom.\n\nSome one was opening the front door with a latchkey. It was Brently Mallard who entered, a little travel-stained, composedly carrying his grip-sack and umbrella. He had been far from the scene of the accident, and did not even know there had been one. He stood amazed at Josephine's piercing cry; at Richards' quick motion to screen him from the view of his wife.\n\nWhen the doctors came they said she had died of heart disease — of the joy that kills.",
+      "words": 1013,
+      "paragraphs": 23,
+      "lines": 23,
+      "bytes": 5589,
+      "sha256": "690b866e9d311db2c0d15d9cacb80a04f24bf00088a7b960adc184360881d143",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "lines": [
+            "Knowing that Mrs. Mallard was afflicted with a heart trouble, great care was taken to break to her as gently as possible the news of her husband's death."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "It was her sister Josephine who told her, in broken sentences; veiled hints that revealed in half concealing. Her husband's friend Richards was there, too, near her. It was he who had been in the newspaper office when intelligence of the railroad disaster was received, with Brently Mallard's name leading the list of “killed.”"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "He had only taken the time to assure himself of its truth by a second telegram, and had hastened to forestall any less careful, less tender friend in bearing the sad message."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "She did not hear the story as many women have heard the same, with a paralyzed inability to accept its significance. She wept at once, with sudden, wild abandonment, in her sister's arms. When the storm of grief had spent itself she went away to her room alone. She would have no one follow her."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "There stood, facing the open window, a comfortable, roomy armchair. Into this she sank, pressed down by a physical exhaustion that haunted her body and seemed to reach into her soul."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "She could see in the open square before her house the tops of trees that were all aquiver with the new spring life. The delicious breath of rain was in the air. In the street below a peddler was crying his wares. The notes of a distant song which some one was singing reached her faintly, and countless sparrows were twittering in the eaves."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "There were patches of blue sky showing here and there through the clouds that had met and piled one above the other in the west facing her window."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "She sat with her head thrown back upon the cushion of the chair, quite motionless, except when a sob came up into her throat and shook her, as a child who has cried itself to sleep continues to sob in its dreams."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "She was young, with a fair, calm face, whose lines bespoke repression and even a certain strength. But now there was a dull stare in her eyes, whose gaze was fixed away off yonder on one of those patches of blue sky. It was not a glance of reflection, but rather indicated a suspension of intelligent thought."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "There was something coming to her and she was waiting for it, fearfully. What was it? She did not know; it was too subtle and elusive to name. But she felt it, creeping out of the sky, reaching toward her through the sounds, the scents, the color that filled the air."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "Now her bosom rose and fell tumultuously. She was beginning to recognize this thing that was approaching to possess her, and she was striving to beat it back with her will — as powerless as her two white slender hands would have been. When she abandoned herself a little whispered word escaped her slightly parted lips."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "She said it over and over under the breath: “free, free, free!” The vacant stare and the look of terror that had followed it went from her eyes. They stayed keen and bright. Her pulses beat fast, and the coursing blood warmed and relaxed every inch of her body."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "She did not stop to ask if it were or were not a monstrous joy that held her. A clear and exalted perception enabled her to dismiss the suggestion as trivial."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "She knew that she would weep again when she saw the kind, tender hands folded in death; the face that had never looked save with love upon her, fixed and gray and dead. But she saw beyond that bitter moment a long procession of years to come that would belong to her absolutely. And she opened and spread her arms out to them in welcome."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "There would be no one to live for during those coming years; she would live for herself. There would be no powerful will bending hers in that blind persistence with which men and women believe they have a right to impose a private will upon a fellow-creature. A kind intention or a cruel intention made the act seem no less a crime as she looked upon it in that brief moment of illumination."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "And yet she had loved him — sometimes. Often she had not. What did it matter! What could love, the unsolved mystery, count for in the face of this possession of self-assertion which she suddenly recognized as the strongest impulse of her being!"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "“Free! Body and soul free!” she kept whispering."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "Josephine was kneeling before the closed door with her lips to the keyhold, imploring for admission. “Louise, open the door! I beg; open the door — you will make yourself ill. What are you doing, Louise? For heaven's sake open the door.”"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "“Go away. I am not making myself ill.” No; she was drinking in a very elixir of life through that open window."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "Her fancy was running riot along those days ahead of her. Spring days, and summer days, and all sorts of days that would be her own. She breathed a quick prayer that life might be long. It was only yesterday she had thought with a shudder that life might be long."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "She arose at length and opened the door to her sister's importunities. There was a feverish triumph in her eyes, and she carried herself unwittingly like a goddess of Victory. She clasped her sister's waist, and together they descended the stairs. Richards stood waiting for them at the bottom."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "Some one was opening the front door with a latchkey. It was Brently Mallard who entered, a little travel-stained, composedly carrying his grip-sack and umbrella. He had been far from the scene of the accident, and did not even know there had been one. He stood amazed at Josephine's piercing cry; at Richards' quick motion to screen him from the view of his wife."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "When the doctors came they said she had died of heart disease — of the joy that kills."
+          ]
+        }
+      ],
+      "classCopyClaim": "1,022 words (class schedule)",
+      "fullDocumentWordCount": 1086
+    },
+    {
+      "kind": "new",
+      "slug": "the-open-window",
+      "title": "The Open Window",
+      "author": "Saki (H. H. Munro)",
+      "genre": "prose",
+      "section": "Prose",
+      "year": 1914,
+      "sourceType": "class-copy-docx",
+      "sourceTitle": "The Open Window — class copy",
+      "sourceFile": "RDFZ Teaching/HS3 English/05 Lessons/Q2/Wk 13/The Open Window — class copy.docx",
+      "sourceDocxSha256": "1fde46589c1842e4e38cb0a5271287eb5ed0984e6b97bd316b5ee15d6b3eb7f4",
+      "sourceDocxBytes": 41543,
+      "sourceExtraction": "Paragraphs 5–33 of the docx (29 paragraphs). The school header, title, byline, class-copy note, the question sheet (paragraphs 35–54) and the six answer tables are excluded.",
+      "edition": "RDFZ HS3 English class copy, Q2 Week 13. The class copy states: “First published in Beasts and Super-Beasts, 1914.”",
+      "publication": "First published in Beasts and Super-Beasts (John Lane, The Bodley Head, London; John Lane Company, New York; Bell & Cockburn, Toronto), 1914.",
+      "referenceUrl": "https://www.gutenberg.org/ebooks/269",
+      "sourceUrl": "https://www.gutenberg.org/ebooks/269",
+      "referenceLabel": "Project Gutenberg #269 — Beasts and Super-Beasts, transcribed from the 1914 John Lane edition",
+      "referenceNotes": "Story word count agrees exactly (1,208). The class copy modernises several hyphenated spellings (today, widespread, hall door, gravel drive) and omits two function words from the reference (“at last” and “an”); no other wording changes. It preserves the British “speciality”.",
+      "retrieved": "2026-12-29",
+      "rights": "Public domain in the US and China",
+      "notes": "Story text only; the class copy’s question sheet is not part of the reader text. The supplied 1,607-word count appears to include that question sheet: the story itself is 1,208 words and the full document is about 1,617 whitespace words.",
+      "sourceLine": "RDFZ HS3 English class copy (Q2 Week 13) · Beasts and Super-Beasts, 1914 · public domain",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://www.gutenberg.org/ebooks/269",
+        "https://www.gutenberg.org/cache/epub/269/pg269.txt"
+      ],
+      "dateCheckedAt": "2026-12-29T00:00:00.000Z",
+      "text": "“My aunt will be down presently, Mr. Nuttel,” said a very self-possessed young lady of fifteen; “in the meantime you must try and put up with me.”\n\nFramton Nuttel endeavoured to say the correct something which should duly flatter the niece of the moment without unduly discounting the aunt that was to come. Privately he doubted more than ever whether these formal visits on a succession of total strangers would do much towards helping the nerve cure which he was supposed to be undergoing.\n\n“I know how it will be,” his sister had said when he was preparing to migrate to this rural retreat; “you will bury yourself down there and not speak to a living soul, and your nerves will be worse than ever from moping. I shall just give you letters of introduction to all the people I know there. Some of them, as far as I can remember, were quite nice.”\n\nFramton wondered whether Mrs. Sappleton, the lady to whom he was presenting one of the letters of introduction, came into the nice division.\n\n“Do you know many of the people round here?” asked the niece, when she judged that they had had sufficient silent communion.\n\n“Hardly a soul,” said Framton. “My sister was staying here, at the rectory, you know, some four years ago, and she gave me letters of introduction to some of the people here.”\n\nHe made the last statement in a tone of distinct regret.\n\n“Then you know practically nothing about my aunt?” pursued the self-possessed young lady.\n\n“Only her name and address,” admitted the caller. He was wondering whether Mrs. Sappleton was in the married or widowed state. An undefinable something about the room seemed to suggest masculine habitation.\n\n“Her great tragedy happened just three years ago,” said the child; “that would be since your sister’s time.”\n\n“Her tragedy?” asked Framton; somehow in this restful country spot tragedies seemed out of place.\n\n“You may wonder why we keep that window wide open on an October afternoon,” said the niece, indicating a large French window that opened on to a lawn.\n\n“It is quite warm for the time of the year,” said Framton; “but has that window got anything to do with the tragedy?”\n\n“Out through that window, three years ago to a day, her husband and her two young brothers went off for their day’s shooting. They never came back. In crossing the moor to their favourite snipe-shooting ground they were all three engulfed in a treacherous piece of bog. It had been that dreadful wet summer, you know, and places that were safe in other years gave way suddenly without warning. Their bodies were never recovered. That was the dreadful part of it.” Here the child’s voice lost its self-possessed note and became falteringly human. “Poor aunt always thinks that they will come back some day, they and the little brown spaniel that was lost with them, and walk in at that window just as they used to do. That is why the window is kept open every evening till it is quite dusk. Poor dear aunt, she has often told me how they went out, her husband with his white waterproof coat over his arm, and Ronnie, her youngest brother, singing ‘Bertie, why do you bound?’ as he always did to tease her, because she said it got on her nerves. Do you know, sometimes on still, quiet evenings like this, I almost get a creepy feeling that they will all walk in through that window—”\n\nShe broke off with a little shudder. It was a relief to Framton when the aunt bustled into the room with a whirl of apologies for being late in making her appearance.\n\n“I hope Vera has been amusing you?” she said.\n\n“She has been very interesting,” said Framton.\n\n“I hope you don’t mind the open window,” said Mrs. Sappleton briskly; “my husband and brothers will be home directly from shooting, and they always come in this way. They’ve been out for snipe in the marshes today, so they’ll make a fine mess over my poor carpets. So like you men-folk, isn’t it?”\n\nShe rattled on cheerfully about the shooting and the scarcity of birds, and the prospects for duck in the winter. To Framton it was all purely horrible. He made a desperate but only partially successful effort to turn the talk on to a less ghastly topic; he was conscious that his hostess was giving him only a fragment of her attention, and her eyes were constantly straying past him to the open window and the lawn beyond. It was certainly an unfortunate coincidence that he should have paid his visit on this tragic anniversary.\n\n“The doctors agree in ordering me complete rest, an absence of mental excitement, and avoidance of anything in the nature of violent physical exercise,” announced Framton, who laboured under the tolerably wide-spread delusion that total strangers and chance acquaintances are hungry for the least detail of one’s ailments and infirmities, their cause and cure. “On the matter of diet they are not so much in agreement,” he continued.\n\n“No?” said Mrs. Sappleton, in a voice which only replaced a yawn at the last moment. Then she suddenly brightened into alert attention—but not to what Framton was saying.\n\n“Here they are!” she cried. “Just in time for tea, and don’t they look as if they were muddy up to the eyes!”\n\nFramton shivered slightly and turned towards the niece with a look intended to convey sympathetic comprehension. The child was staring out through the open window with dazed horror in her eyes. In a chill shock of nameless fear Framton swung round in his seat and looked in the same direction.\n\nIn the deepening twilight three figures were walking across the lawn towards the window; they all carried guns under their arms, and one of them was additionally burdened with a white coat hung over his shoulders. A tired brown spaniel kept close at their heels. Noiselessly they neared the house, and then a hoarse young voice chanted out of the dusk: “I said, Bertie, why do you bound?”\n\nFramton grabbed wildly at his stick and hat; the hall door, the gravel drive, and the front gate were dimly noted stages in his headlong retreat. A cyclist coming along the road had to run into the hedge to avoid imminent collision.\n\n“Here we are, my dear,” said the bearer of the white mackintosh, coming in through the window; “fairly muddy, but most of it’s dry. Who was that who bolted out as we came up?”\n\n“A most extraordinary man, a Mr. Nuttel,” said Mrs. Sappleton; “could only talk about his illnesses, and dashed off without a word of good-bye or apology when you arrived. One would think he had seen a ghost.”\n\n“I expect it was the spaniel,” said the niece calmly; “he told me he had a horror of dogs. He was once hunted into a cemetery somewhere on the banks of the Ganges by a pack of pariah dogs, and had to spend the night in a newly dug grave with the creatures snarling and grinning and foaming just above him. Enough to make anyone lose their nerve.”\n\nRomance at short notice was her speciality.",
+      "words": 1208,
+      "paragraphs": 29,
+      "lines": 29,
+      "bytes": 6987,
+      "sha256": "55fa10e1b2ad01e0028b60b643984c74950c758bca844a66ea3d35f5834c9286",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "lines": [
+            "“My aunt will be down presently, Mr. Nuttel,” said a very self-possessed young lady of fifteen; “in the meantime you must try and put up with me.”"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "Framton Nuttel endeavoured to say the correct something which should duly flatter the niece of the moment without unduly discounting the aunt that was to come. Privately he doubted more than ever whether these formal visits on a succession of total strangers would do much towards helping the nerve cure which he was supposed to be undergoing."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "“I know how it will be,” his sister had said when he was preparing to migrate to this rural retreat; “you will bury yourself down there and not speak to a living soul, and your nerves will be worse than ever from moping. I shall just give you letters of introduction to all the people I know there. Some of them, as far as I can remember, were quite nice.”"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "Framton wondered whether Mrs. Sappleton, the lady to whom he was presenting one of the letters of introduction, came into the nice division."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "“Do you know many of the people round here?” asked the niece, when she judged that they had had sufficient silent communion."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "“Hardly a soul,” said Framton. “My sister was staying here, at the rectory, you know, some four years ago, and she gave me letters of introduction to some of the people here.”"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "He made the last statement in a tone of distinct regret."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "“Then you know practically nothing about my aunt?” pursued the self-possessed young lady."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "“Only her name and address,” admitted the caller. He was wondering whether Mrs. Sappleton was in the married or widowed state. An undefinable something about the room seemed to suggest masculine habitation."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "“Her great tragedy happened just three years ago,” said the child; “that would be since your sister’s time.”"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "“Her tragedy?” asked Framton; somehow in this restful country spot tragedies seemed out of place."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "“You may wonder why we keep that window wide open on an October afternoon,” said the niece, indicating a large French window that opened on to a lawn."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "“It is quite warm for the time of the year,” said Framton; “but has that window got anything to do with the tragedy?”"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "“Out through that window, three years ago to a day, her husband and her two young brothers went off for their day’s shooting. They never came back. In crossing the moor to their favourite snipe-shooting ground they were all three engulfed in a treacherous piece of bog. It had been that dreadful wet summer, you know, and places that were safe in other years gave way suddenly without warning. Their bodies were never recovered. That was the dreadful part of it.” Here the child’s voice lost its self-possessed note and became falteringly human. “Poor aunt always thinks that they will come back some day, they and the little brown spaniel that was lost with them, and walk in at that window just as they used to do. That is why the window is kept open every evening till it is quite dusk. Poor dear aunt, she has often told me how they went out, her husband with his white waterproof coat over his arm, and Ronnie, her youngest brother, singing ‘Bertie, why do you bound?’ as he always did to tease her, because she said it got on her nerves. Do you know, sometimes on still, quiet evenings like this, I almost get a creepy feeling that they will all walk in through that window—”"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "She broke off with a little shudder. It was a relief to Framton when the aunt bustled into the room with a whirl of apologies for being late in making her appearance."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "“I hope Vera has been amusing you?” she said."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "“She has been very interesting,” said Framton."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "“I hope you don’t mind the open window,” said Mrs. Sappleton briskly; “my husband and brothers will be home directly from shooting, and they always come in this way. They’ve been out for snipe in the marshes today, so they’ll make a fine mess over my poor carpets. So like you men-folk, isn’t it?”"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "She rattled on cheerfully about the shooting and the scarcity of birds, and the prospects for duck in the winter. To Framton it was all purely horrible. He made a desperate but only partially successful effort to turn the talk on to a less ghastly topic; he was conscious that his hostess was giving him only a fragment of her attention, and her eyes were constantly straying past him to the open window and the lawn beyond. It was certainly an unfortunate coincidence that he should have paid his visit on this tragic anniversary."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "“The doctors agree in ordering me complete rest, an absence of mental excitement, and avoidance of anything in the nature of violent physical exercise,” announced Framton, who laboured under the tolerably wide-spread delusion that total strangers and chance acquaintances are hungry for the least detail of one’s ailments and infirmities, their cause and cure. “On the matter of diet they are not so much in agreement,” he continued."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "“No?” said Mrs. Sappleton, in a voice which only replaced a yawn at the last moment. Then she suddenly brightened into alert attention—but not to what Framton was saying."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "“Here they are!” she cried. “Just in time for tea, and don’t they look as if they were muddy up to the eyes!”"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "Framton shivered slightly and turned towards the niece with a look intended to convey sympathetic comprehension. The child was staring out through the open window with dazed horror in her eyes. In a chill shock of nameless fear Framton swung round in his seat and looked in the same direction."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "In the deepening twilight three figures were walking across the lawn towards the window; they all carried guns under their arms, and one of them was additionally burdened with a white coat hung over his shoulders. A tired brown spaniel kept close at their heels. Noiselessly they neared the house, and then a hoarse young voice chanted out of the dusk: “I said, Bertie, why do you bound?”"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "Framton grabbed wildly at his stick and hat; the hall door, the gravel drive, and the front gate were dimly noted stages in his headlong retreat. A cyclist coming along the road had to run into the hedge to avoid imminent collision."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "“Here we are, my dear,” said the bearer of the white mackintosh, coming in through the window; “fairly muddy, but most of it’s dry. Who was that who bolted out as we came up?”"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "“A most extraordinary man, a Mr. Nuttel,” said Mrs. Sappleton; “could only talk about his illnesses, and dashed off without a word of good-bye or apology when you arrived. One would think he had seen a ghost.”"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "“I expect it was the spaniel,” said the niece calmly; “he told me he had a horror of dogs. He was once hunted into a cemetery somewhere on the banks of the Ganges by a pack of pariah dogs, and had to spend the night in a newly dug grave with the creatures snarling and grinning and foaming just above him. Enough to make anyone lose their nerve.”"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "Romance at short notice was her speciality."
+          ]
+        }
+      ],
+      "classCopyClaim": "1,607 words (class schedule; likely the whole document, including questions)",
+      "fullDocumentWordCount": 1617
+    },
+    {
+      "kind": "new",
+      "slug": "a-haunted-house",
+      "title": "A Haunted House",
+      "author": "Virginia Woolf",
+      "genre": "prose",
+      "section": "Prose",
+      "year": 1921,
+      "sourceType": "class-copy-docx",
+      "sourceTitle": "A Haunted House — class copy with glosses and questions (branded)",
+      "sourceFile": "RDFZ Teaching/HS3 English/05 Lessons/Q2/Wk 14/ELA 12 — A Haunted House — class copy and questions (branded).docx",
+      "sourceDocxSha256": "e721ab68e667e7aeb70526895dd8fb2783c657337ee4245d2ddfb6d80c6caaf8",
+      "sourceDocxBytes": 79782,
+      "sourceExtraction": "Paragraphs 4–13 of the docx (10 paragraphs). All 18 italic grey gloss runs (Chinese reading-support glosses, including their full-width brackets) were removed from those paragraphs. The school header, title/byline/reading-support note, “FIRST READ”, “QUESTIONS” and the answer tables are excluded. No reader-support or question text is included.",
+      "edition": "RDFZ HS3 English class copy, Q2 Week 14. The class copy states: “Virginia Woolf · 1921, from Monday or Tuesday.”",
+      "publication": "First published in Monday or Tuesday (Harcourt, Brace and Company, 1921).",
+      "referenceUrl": "https://www.gutenberg.org/ebooks/29220",
+      "sourceUrl": "https://www.gutenberg.org/ebooks/29220",
+      "referenceLabel": "Project Gutenberg #29220 — Monday or Tuesday (Harcourt, Brace and Company, 1921)",
+      "referenceNotes": "Story word count agrees exactly (679) and paragraphs agree one-for-one (10). The class copy prints single hyphens for the reference’s dashes, and has “she said: And he added” where the reference has “she said. And he added”; the reference italicises “your” in the final paragraph. No substantive wording is different.",
+      "retrieved": "2026-12-29",
+      "rights": "Public domain in the US and China",
+      "notes": "Story text only. The supplied class copy adds reading-support glosses and questions; none of that added material is part of the Jollimo text. The approximate 700-word count matches the 679-word story.",
+      "sourceLine": "RDFZ HS3 English class copy (Q2 Week 14), story text only · Monday or Tuesday, 1921 · public domain",
+      "dateConfidence": "verified",
+      "dateSources": [
+        "https://www.gutenberg.org/ebooks/29220",
+        "https://www.gutenberg.org/cache/epub/29220/pg29220.txt"
+      ],
+      "dateCheckedAt": "2026-12-29T00:00:00.000Z",
+      "text": "Whatever hour you woke there was a door shutting. From room to room they went, hand in hand, lifting here, opening there, making sure-a ghostly couple.\n\n\"Here we left it,\" she said: And he added, \"Oh, but here too!\" \"It's upstairs,\" she murmured. \"And in the garden,\" he whispered. \"Quietly,\" they said, \"or we shall wake them.\"\n\nBut it wasn't that you woke us. Oh, no. \"They're looking for it; they're drawing the curtain,\" one might say, and so read on a page or two. \"Now they've found it,\" one would be certain, stopping the pencil on the margin. And then, tired of reading, one might rise and see for oneself, the house all empty, the doors standing open, only the wood pigeons bubbling with content and the hum of the threshing machine sounding from the farm. \"What did I come in here for? What did I want to find?\" My hands were empty. \"Perhaps it's upstairs then?\" The apples were in the loft. And so down again, the garden still as ever, only the book had slipped into the grass.\n\nBut they had found it in the drawing room. Not that one could ever see them. The window panes reflected apples, reflected roses; all the leaves were green in the glass. If they moved in the drawing room, the apple only turned its yellow side. Yet, the moment after, if the door was opened, spread about the floor, hung upon the walls, pendant from the ceiling-what? My hands were empty. The shadow of a thrush crossed the carpet; from the deepest wells of silence the wood pigeon drew its bubble of sound. \"Safe, safe, safe,\" the pulse of the house beat softly. \"The treasure buried; the room ...\" the pulse stopped short. Oh, was that the buried treasure?\n\nA moment later the light had faded. Out in the garden then? But the trees spun darkness for a wandering beam of sun. So fine, so rare, coolly sunk beneath the surface the beam I sought always burnt behind the glass. Death was the glass; death was between us; coming to the woman first, hundreds of years ago, leaving the house, sealing all the windows; the rooms were darkened. He left it, left her, went North, went East, saw the stars turned in the Southern sky; sought the house, found it dropped beneath the Downs. \"Safe, safe, safe,\" the pulse of the house beat gladly. \"The Treasure yours.\"\n\nThe wind roars up the avenue. Trees stoop and bend this way and that. Moonbeams splash and spill wildly in the rain. But the beam of the lamp falls straight from the window. The candle burns stiff and still. Wandering through the house, opening the windows, whispering not to wake us, the ghostly couple seek their joy.\n\n\"Here we slept,\" she says. And he adds, \"Kisses without number.\" \"Waking in the morning-\" \"Silver between the trees-\" \"Upstairs-\" \"In the garden-\" \"When summer came-\" \"In winter snowtime-\" The doors go shutting far in the distance, gently knocking like the pulse of a heart.\n\nNearer they come; cease at the doorway. The wind falls, the rain slides silver down the glass. Our eyes darken; we hear no steps beside us; we see no lady spread her ghostly cloak. His hands shield the lantern. \"Look,\" he breathes. \"Sound asleep. Love upon their lips.\"\n\nStooping, holding their silver lamp above us, long they look and deeply. Long they pause. The wind drives straightly; the flame stoops slightly. Wild beams of moonlight cross both floor and wall, and, meeting, stain the faces bent; the faces pondering; the faces that search the sleepers and seek their hidden joy.\n\n\"Safe, safe, safe,\" the heart of the house beats proudly. \"Long years-\" he sighs. \"Again you found me.\" \"Here,\" she murmurs, \"sleeping; in the garden reading; laughing, rolling apples in the loft. Here we left our treasure-\" Stooping, their light lifts the lids upon my eyes. \"Safe! safe! safe!\" the pulse of the house beats wildly. Waking, I cry \"Oh, is this your buried treasure? The light in the heart.\"",
+      "words": 679,
+      "paragraphs": 10,
+      "lines": 10,
+      "bytes": 3836,
+      "sha256": "7b792ac2ec45f2ac6cd91047d45a43d5d6dee491e2429e5e555aa5f7eef49557",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "lines": [
+            "Whatever hour you woke there was a door shutting. From room to room they went, hand in hand, lifting here, opening there, making sure-a ghostly couple."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "\"Here we left it,\" she said: And he added, \"Oh, but here too!\" \"It's upstairs,\" she murmured. \"And in the garden,\" he whispered. \"Quietly,\" they said, \"or we shall wake them.\""
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "But it wasn't that you woke us. Oh, no. \"They're looking for it; they're drawing the curtain,\" one might say, and so read on a page or two. \"Now they've found it,\" one would be certain, stopping the pencil on the margin. And then, tired of reading, one might rise and see for oneself, the house all empty, the doors standing open, only the wood pigeons bubbling with content and the hum of the threshing machine sounding from the farm. \"What did I come in here for? What did I want to find?\" My hands were empty. \"Perhaps it's upstairs then?\" The apples were in the loft. And so down again, the garden still as ever, only the book had slipped into the grass."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "But they had found it in the drawing room. Not that one could ever see them. The window panes reflected apples, reflected roses; all the leaves were green in the glass. If they moved in the drawing room, the apple only turned its yellow side. Yet, the moment after, if the door was opened, spread about the floor, hung upon the walls, pendant from the ceiling-what? My hands were empty. The shadow of a thrush crossed the carpet; from the deepest wells of silence the wood pigeon drew its bubble of sound. \"Safe, safe, safe,\" the pulse of the house beat softly. \"The treasure buried; the room ...\" the pulse stopped short. Oh, was that the buried treasure?"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "A moment later the light had faded. Out in the garden then? But the trees spun darkness for a wandering beam of sun. So fine, so rare, coolly sunk beneath the surface the beam I sought always burnt behind the glass. Death was the glass; death was between us; coming to the woman first, hundreds of years ago, leaving the house, sealing all the windows; the rooms were darkened. He left it, left her, went North, went East, saw the stars turned in the Southern sky; sought the house, found it dropped beneath the Downs. \"Safe, safe, safe,\" the pulse of the house beat gladly. \"The Treasure yours.\""
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "The wind roars up the avenue. Trees stoop and bend this way and that. Moonbeams splash and spill wildly in the rain. But the beam of the lamp falls straight from the window. The candle burns stiff and still. Wandering through the house, opening the windows, whispering not to wake us, the ghostly couple seek their joy."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "\"Here we slept,\" she says. And he adds, \"Kisses without number.\" \"Waking in the morning-\" \"Silver between the trees-\" \"Upstairs-\" \"In the garden-\" \"When summer came-\" \"In winter snowtime-\" The doors go shutting far in the distance, gently knocking like the pulse of a heart."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "Nearer they come; cease at the doorway. The wind falls, the rain slides silver down the glass. Our eyes darken; we hear no steps beside us; we see no lady spread her ghostly cloak. His hands shield the lantern. \"Look,\" he breathes. \"Sound asleep. Love upon their lips.\""
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "Stooping, holding their silver lamp above us, long they look and deeply. Long they pause. The wind drives straightly; the flame stoops slightly. Wild beams of moonlight cross both floor and wall, and, meeting, stain the faces bent; the faces pondering; the faces that search the sleepers and seek their hidden joy."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "lines": [
+            "\"Safe, safe, safe,\" the heart of the house beats proudly. \"Long years-\" he sighs. \"Again you found me.\" \"Here,\" she murmurs, \"sleeping; in the garden reading; laughing, rolling apples in the loft. Here we left our treasure-\" Stooping, their light lifts the lids upon my eyes. \"Safe! safe! safe!\" the pulse of the house beats wildly. Waking, I cry \"Oh, is this your buried treasure? The light in the heart.\""
+          ]
+        }
+      ],
+      "classCopyClaim": "approx. 700 words",
+      "fullDocumentWordCount": 1072
+    }
+  ]
+}
