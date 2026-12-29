@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { consoleView } from "../lib/views.mjs";
 import { CONSOLE_DESK_CSS } from "../lib/console-desk.mjs";
 
@@ -43,6 +44,7 @@ test("the first-Club console is a branded, illustrated welcome card with the cre
   const html = consoleView([], 0, { ...base, sections: [], chosen: null, assignments: [], habitGroup: null, reviews: {}, claimActivity: { claims: [], challenges: [] }, classCode: "" });
   assert.match(html, /<div id="console-desk">/);
   assert.match(html, /class="console-masthead"/);
+  assert.match(html, /class="console-masthead-side"><span class="console-masthead-tag">Club lead desk<\/span><div class="console-masthead-tools"><\/div><\/div>/);
   assert.match(html, /class="brand-bar" href="\/" aria-label="Jollimo home"/);
   assert.match(html, /class="console-empty console-welcome"/);
   assert.match(html, /class="console-welcome-art"/);
@@ -51,6 +53,17 @@ test("the first-Club console is a branded, illustrated welcome card with the cre
   assert.match(html, /action="\/sections" class="console-first-form"/);
   assert.match(html, /name="name" placeholder="Year 12 · Section A" maxlength="60" required/);
   assert.match(html, /<button type="submit">Create Club<\/button>/);
+});
+
+test("the real notifications script mounts Alerts in the console masthead slot on every view", () => {
+  const js = readFileSync(new URL("../notifications.js", import.meta.url), "utf8");
+  const host = js.slice(js.indexOf("function host()"), js.indexOf("function style()"));
+  assert.match(host, /\.console-masthead-tools/);
+  assert.ok(host.indexOf(".console-masthead-tools") < host.indexOf(".console-hero-side"), "the masthead slot must win over the old hero-side fallback");
+  assert.ok(host.indexOf(".console-masthead-tools") < host.indexOf('querySelector("header")'), "the dedicated slot must win over the first-header fallback");
+  const welcome = consoleView([], 0, { ...base, sections: [], chosen: null, assignments: [], habitGroup: null, reviews: {}, claimActivity: { claims: [], challenges: [] }, classCode: "" });
+  const today = consoleView(rows, 1, base);
+  for (const html of [welcome, today]) assert.match(html, /<div class="console-masthead-tools"><\/div>/);
 });
 
 test("the today console keeps the club tabs, view links, code ticket, reading card and queues", () => {
@@ -139,6 +152,17 @@ test("the console CSS carries the paper-warm system, responsive table cards and 
   assert.match(CONSOLE_DESK_CSS, /\.console-welcome \{[\s\S]*grid-template-columns: minmax\(0, 1\.08fr\) minmax\(260px, \.72fr\)/);
   assert.match(CONSOLE_DESK_CSS, /\.console-manage-menu \.new-group-form \{[\s\S]*position: static/);
   assert.match(CONSOLE_DESK_CSS, /\.console-tabs \{[^}]*overflow: visible !important/);
+  assert.match(CONSOLE_DESK_CSS, /body:has\(#console-desk\) \.doorfoot \{[\s\S]*?padding: 0 32px 34px;/);
+  assert.match(CONSOLE_DESK_CSS, /\.doorfoot-legal \{[^}]*color: var\(--muted\) !important/);
+  assert.match(CONSOLE_DESK_CSS, /@media \(max-width: 900px\) \{[\s\S]*?body:has\(#console-desk\) \.doorfoot \{ padding: 0 20px 34px; \}/);
+  assert.match(CONSOLE_DESK_CSS, /@media \(max-width: 480px\) \{[\s\S]*?body:has\(#console-desk\) \.doorfoot \{ padding: 0 14px 30px; \}/);
+  assert.match(CONSOLE_DESK_CSS, /#console-desk \{[\s\S]*?overflow-wrap: anywhere;/);
+  assert.match(CONSOLE_DESK_CSS, /\.console-masthead-tools \.notif-bell \{/);
+  assert.match(CONSOLE_DESK_CSS, /#console-desk input::placeholder \{ color: var\(--faint\); opacity: 1; \}/);
+  assert.match(CONSOLE_DESK_CSS, /\.console-hero > \* \{[^}]*min-width: 0;/);
+  assert.match(CONSOLE_DESK_CSS, /\.console-welcome > \*,\s*#console-desk \.console-ready > \* \{[^}]*min-width: 0;/);
+  assert.match(CONSOLE_DESK_CSS, /\.reader-link \{[^}]*flex-wrap: wrap;[^}]*max-width: 100%/);
+  assert.match(CONSOLE_DESK_CSS, /\.msg-jump \{[^}]*opacity: 1;/);
   assert.match(CONSOLE_DESK_CSS, /\.reader-avatar \{/);
   assert.match(CONSOLE_DESK_CSS, /table\.grid td::before \{ content: attr\(data-label\)/);
   assert.match(CONSOLE_DESK_CSS, /@media \(max-width: 760px\)/);
