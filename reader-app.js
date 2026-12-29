@@ -1633,10 +1633,35 @@
       });
     };
 
+    // An inline gloss is centered over its word, which can push a long gloss past the edge of a narrow screen. Shift it
+    // back inside the viewport without changing its word. Re-run on resize, and whenever WordRegistry re-attaches it.
+    const positionGloss = (gloss, node) => {
+      gloss.style.left = "";
+      gloss.style.transform = "";
+      const rect = gloss.getBoundingClientRect();
+      const margin = 8;
+      const shift = rect.left < margin
+        ? margin - rect.left
+        : rect.right > window.innerWidth - margin ? window.innerWidth - margin - rect.right : 0;
+      if (!shift) return;
+      const left = parseFloat(window.getComputedStyle(gloss).left) || 0;
+      gloss.style.left = `${left + shift - rect.width / 2}px`;
+      gloss.style.transform = "none";
+    };
+    let glossLayoutFrame = 0;
+    window.addEventListener("resize", () => {
+      cancelAnimationFrame(glossLayoutFrame);
+      glossLayoutFrame = requestAnimationFrame(() => {
+        for (const gloss of document.querySelectorAll(".reading-body .interlinear-gloss")) {
+          if (gloss.parentElement) positionGloss(gloss, gloss.parentElement);
+        }
+      });
+    });
+
     const renderGlosses = () => {
       const reading = document.querySelector(".reading-body");
-      // A gloss lives on one word, the first time it appears in the text, and is remembered by word index. It is
-      // put back whenever that word's paragraph is spanned again.
+      // A gloss lives on one word, or on a whole phrase starting at its first word, the first time it appears in the
+      // text, and is remembered by word index. It is put back whenever that paragraph is spanned again.
       if (WordRegistry) WordRegistry.undecorate("has-gloss");
       for (const node of document.querySelectorAll(".interlinear-gloss")) node.remove();
       for (const node of document.querySelectorAll(".reading-body .word.has-gloss")) node.classList.remove("has-gloss");
@@ -1649,26 +1674,60 @@
         if (key && !best.has(key)) best.set(key, definition);
       }
       const keyOf = (candidate) => candidate.trim().toLowerCase().replace(/[^a-z'-]/g, "");
-      const targets = WordRegistry && best.size ? WordRegistry.firstIndexByKeys([...best.keys()], keyOf) : null;
+      const singleKeys = [...best.keys()].filter((key) => !/\s/.test(key));
+      const phraseKeys = [...best.keys()].filter((key) => /\s/.test(key));
+      const targets = WordRegistry && singleKeys.length ? WordRegistry.firstIndexByKeys(singleKeys, keyOf) : null;
+      const phraseTargets = new Map();
+      if (WordRegistry && phraseKeys.length) {
+        const wanted = new Map(phraseKeys.map((key) => [key, key.split(/\s+/).map(keyOf).filter(Boolean)]));
+        for (const unit of WordRegistry.units) {
+          if (!unit.count) continue;
+          const keys = unit.text.split(/\s+/).filter(Boolean).map(keyOf);
+          for (const [key, parts] of wanted) {
+            if (phraseTargets.has(key) || !parts.length) continue;
+            for (let at = 0; at + parts.length <= keys.length; at += 1) {
+              if (parts.every((part, offset) => keys[at + offset] === part)) {
+                phraseTargets.set(key, { start: unit.start + at, count: parts.length });
+                break;
+              }
+            }
+          }
+        }
+      }
       let placed = 0;
+      const attachGloss = (definition, node) => {
+        // WordRegistry replays attach callbacks whenever a word is re-decorated or its paragraph is spanned again.
+        // Replace any gloss already attached to this word so one word never collects duplicates.
+        for (const existing of node.querySelectorAll(":scope > .interlinear-gloss")) existing.remove();
+        const gloss = document.createElement("span");
+        gloss.className = "interlinear-gloss";
+        gloss.textContent = definition.body;
+        gloss.addEventListener("click", (event) => { event.stopPropagation(); showGloss(definition, node); });
+        node.append(gloss);
+        positionGloss(gloss, node);
+      };
       for (const [word, definition] of best) {
-        const attachGloss = (node) => {
-          const gloss = document.createElement("span");
-          gloss.className = "interlinear-gloss";
-          gloss.textContent = definition.body;
-          gloss.addEventListener("click", (event) => { event.stopPropagation(); showGloss(definition, node); });
-          node.append(gloss);
-        };
+        if (/\s/.test(word)) {
+          const target = phraseTargets.get(word);
+          if (!target) continue;
+          for (let offset = 0; offset < target.count; offset += 1) {
+            const attach = offset === 0 ? (node) => attachGloss(definition, node) : null;
+            WordRegistry.decorate(target.start + offset, ["has-gloss"], attach ? { attach } : {});
+          }
+          placed += 1;
+          continue;
+        }
+        const attach = (node) => attachGloss(definition, node);
         if (targets) {
           if (!targets.has(word)) continue;
-          WordRegistry.decorate(targets.get(word), ["has-gloss"], { attach: attachGloss });
+          WordRegistry.decorate(targets.get(word), ["has-gloss"], { attach });
           placed += 1;
           continue;
         }
         const node = [...document.querySelectorAll(".reading-body .word")].find((candidate) => keyOf(candidate.textContent) === word);
         if (!node) continue;
         node.classList.add("has-gloss");
-        attachGloss(node);
+        attach(node);
         placed += 1;
       }
       reading?.classList.toggle("with-glosses", placed > 0);

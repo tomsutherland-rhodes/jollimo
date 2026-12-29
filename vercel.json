@@ -863,6 +863,14 @@
       "destination": "/api/health"
     },
     {
+      "source": "/q2-exam-words",
+      "destination": "/api/q2-exam-words"
+    },
+    {
+      "source": "/q2-exam-words/",
+      "destination": "/api/q2-exam-words"
+    },
+    {
       "source": "/print-edition",
       "destination": "/api/print-edition"
     },

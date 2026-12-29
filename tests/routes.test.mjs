@@ -9,7 +9,7 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const rewrites = JSON.parse(readFileSync(join(root, "vercel.json"), "utf8")).rewrites || [];
 
 test("every claim route has a route door", () => {
-  const required = ["/claims", "/claim-element", "/claim-vote", "/claim-challenge", "/claim-settle", "/checkpoint-save", "/checkpoint-judgment", "/console/checkpoints", "/console/reports", "/board-answer", "/board-comment", "/board-vote", "/board-report", "/board-remove", "/board-lock", "/listen", "/listen-word", "/wrapped", "/note-review"];
+  const required = ["/claims", "/claim-element", "/claim-vote", "/claim-challenge", "/claim-settle", "/checkpoint-save", "/checkpoint-judgment", "/console/checkpoints", "/console/reports", "/board-answer", "/board-comment", "/board-vote", "/board-report", "/board-remove", "/board-lock", "/listen", "/listen-word", "/wrapped", "/note-review", "/q2-exam-words", "/q2-exam-words/"];
   assert.ok(existsSync(join(root, "api", "[...path].js")), "missing the single catch-all function");
   for (const source of required) {
     const rewrite = rewrites.find((row) => row.source === source);

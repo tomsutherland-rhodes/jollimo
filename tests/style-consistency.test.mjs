@@ -12,7 +12,7 @@ const cssSources = [
   "continue-reading.css", "paper.css",
 ];
 const inlineSources = [
-  "lib/views.mjs", "lib/home-desk.mjs", "lib/console-desk.mjs", "lib/print-view.mjs",
+  "lib/views.mjs", "lib/home-desk.mjs", "lib/console-desk.mjs", "lib/print-view.mjs", "lib/q2-exam-words-view.mjs",
   "welcome/index.html", "scripts/build-reading-boost-games.mjs", "reader-live.js", "notifications.js",
 ];
 
