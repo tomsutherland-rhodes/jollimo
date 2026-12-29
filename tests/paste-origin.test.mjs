@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parsePasteOrigin, pasteCue, pasteCueHtml } from "../lib/paste-origin.mjs";
 import { boardThreadPage } from "../lib/board-view.mjs";
+import { threadView } from "../lib/thread-view.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const ago = (minutes) => new Date(Date.now() - minutes * 60000).toISOString();
@@ -99,4 +100,19 @@ test("the class board paste cue is rendered for teachers and withheld from pupil
   const pupil = boardThreadPage({ ...base, account: { id: "pupil-1", role: "pupil" } });
   assert.match(teacher, /Paste signal/);
   assert.doesNotMatch(pupil, /Paste signal/);
+});
+
+test("the thread room renders its back link and the paste cue", () => {
+  const cue = { label: "Paste signal", text: "184 chars pasted in 1 paste", detail: "Client-reported" };
+  const root = {
+    id: "root-1", rootId: "root-1", depth: 0, accountId: "pupil-1", role: "pupil", penName: "A Reader",
+    body: "A root annotation", quote: "The quoted words", created: new Date().toISOString(), descendants: 1, pasteCue: cue,
+    children: [{
+      id: "reply-1", rootId: "root-1", parentId: "root-1", depth: 1, accountId: "pupil-2", role: "pupil", penName: "Another Reader",
+      body: "A reply", created: new Date().toISOString(), children: [],
+    }],
+  };
+  const html = threadView({ root, votes: [], heat: { level: 0 }, unit: "the-story-of-an-hour::1::The Story of an Hour", selected: root, canReply: true });
+  assert.match(html, /href="\/the-story-of-an-hour\/"/);
+  assert.match(html, /Paste signal/);
 });
