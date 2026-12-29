@@ -62,7 +62,7 @@ test("all 26 story entries are anchored to one story and quote the canonical tex
 
 test("the public vocabulary page renders all thirty-five entries with teacher attribution and story links", () => {
   const html = q2ExamWordsView();
-  assert.match(html, /<p class="k">From Tom, teacher<\/p>/);
+  assert.match(html, /<div class="q2-words-topline">\s*<p class="k">From Tom, teacher<\/p>\s*<span class="profile-tools q2-words-tools"><\/span>\s*<\/div>/, "the site Alerts control must mount in its own header slot, not under the teacher introduction");
   assert.ok(html.includes(esc(source.title)));
   assert.ok(html.includes(esc(source.intro)));
   assert.ok(html.includes(esc(source.footer)));

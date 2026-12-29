@@ -1,0 +1,254 @@
+{
+  "generatedAt": "2026-12-29T01:56:54.603Z",
+  "sourcePack": "docs/q2-exam-words-source.json",
+  "action": "import the teacher's Q2 exam story glosses into the public ESL glossary",
+  "teacher": {
+    "penName": "Tom",
+    "role": "teacher"
+  },
+  "visibility": "public for all readers (section_id null)",
+  "counts": {
+    "totalEntries": 35,
+    "storyGlosses": 26,
+    "questionPaperOnly": 9
+  },
+  "actions": {
+    "insert": 26,
+    "update": 0,
+    "unchanged": 0
+  },
+  "definitionsBeforeForTheseBooks": [],
+  "rows": [
+    {
+      "id": "6d83e081-20e0-54ac-8fb2-de6020bba58d",
+      "book": "the-story-of-an-hour",
+      "chapter": "1",
+      "word": "afflicted",
+      "action": "insert"
+    },
+    {
+      "id": "e35aa38c-f4a6-53b1-abab-cf0e98df2e72",
+      "book": "the-story-of-an-hour",
+      "chapter": "1",
+      "word": "veiled hints",
+      "action": "insert"
+    },
+    {
+      "id": "16a3312d-f127-52f3-84d4-68f7735d4d0f",
+      "book": "the-story-of-an-hour",
+      "chapter": "1",
+      "word": "storm of grief",
+      "action": "insert"
+    },
+    {
+      "id": "dd141c95-2c72-53e2-9ffd-24a0de4e8749",
+      "book": "the-story-of-an-hour",
+      "chapter": "1",
+      "word": "aquiver",
+      "action": "insert"
+    },
+    {
+      "id": "d55b61a5-4f6f-55f1-b7ae-4902a0f78242",
+      "book": "the-story-of-an-hour",
+      "chapter": "1",
+      "word": "eaves",
+      "action": "insert"
+    },
+    {
+      "id": "0b6ca39c-df23-55d7-b0d5-708d184469fd",
+      "book": "the-story-of-an-hour",
+      "chapter": "1",
+      "word": "latchkey",
+      "action": "insert"
+    },
+    {
+      "id": "2ec39909-f3cd-508b-9a37-6a9d7852faf3",
+      "book": "the-story-of-an-hour",
+      "chapter": "1",
+      "word": "travel-stained",
+      "action": "insert"
+    },
+    {
+      "id": "8dc1dfa5-320f-5376-9f43-32286d2d2aa6",
+      "book": "the-story-of-an-hour",
+      "chapter": "1",
+      "word": "composedly",
+      "action": "insert"
+    },
+    {
+      "id": "f249f188-109e-5e44-9218-10332351e82d",
+      "book": "the-story-of-an-hour",
+      "chapter": "1",
+      "word": "grip-sack",
+      "action": "insert"
+    },
+    {
+      "id": "0400f309-5037-5bc5-8f5d-4b138dc1093c",
+      "book": "the-open-window",
+      "chapter": "1",
+      "word": "self-possessed",
+      "action": "insert"
+    },
+    {
+      "id": "4de88215-c062-505f-b780-ea1bd29fdc32",
+      "book": "the-open-window",
+      "chapter": "1",
+      "word": "falteringly",
+      "action": "insert"
+    },
+    {
+      "id": "6875cbe1-1c80-536c-92c5-cd457d1421ab",
+      "book": "the-open-window",
+      "chapter": "1",
+      "word": "moor",
+      "action": "insert"
+    },
+    {
+      "id": "55d68f4f-d14d-5ebe-b3cb-22291e4c9c5b",
+      "book": "the-open-window",
+      "chapter": "1",
+      "word": "snipe",
+      "action": "insert"
+    },
+    {
+      "id": "d375c9fb-3f22-5849-94d7-1ef158514c52",
+      "book": "the-open-window",
+      "chapter": "1",
+      "word": "engulfed",
+      "action": "insert"
+    },
+    {
+      "id": "aec906b5-9e50-5759-99d6-adec4fdeb1e4",
+      "book": "the-open-window",
+      "chapter": "1",
+      "word": "bog",
+      "action": "insert"
+    },
+    {
+      "id": "b80b1ffc-6088-59c8-a44a-11c075a8a9d3",
+      "book": "the-open-window",
+      "chapter": "1",
+      "word": "spaniel",
+      "action": "insert"
+    },
+    {
+      "id": "dcf221a0-7cce-56af-8085-d00175785563",
+      "book": "the-open-window",
+      "chapter": "1",
+      "word": "mackintosh",
+      "action": "insert"
+    },
+    {
+      "id": "7eda56b2-326f-5e6e-af22-79389978153e",
+      "book": "the-open-window",
+      "chapter": "1",
+      "word": "pariah dogs",
+      "action": "insert"
+    },
+    {
+      "id": "684e44d3-bdcb-5825-b4e5-cd637239d1c1",
+      "book": "a-haunted-house",
+      "chapter": "1",
+      "word": "ghostly",
+      "action": "insert"
+    },
+    {
+      "id": "8e3fe614-8eec-5044-9b28-3cdf08a416f4",
+      "book": "a-haunted-house",
+      "chapter": "1",
+      "word": "murmured",
+      "action": "insert"
+    },
+    {
+      "id": "ce37bb69-ec85-5850-8343-741a30e7d21a",
+      "book": "a-haunted-house",
+      "chapter": "1",
+      "word": "margin",
+      "action": "insert"
+    },
+    {
+      "id": "bfc3d161-74d0-5710-8dcc-fb1c19ae89ef",
+      "book": "a-haunted-house",
+      "chapter": "1",
+      "word": "loft",
+      "action": "insert"
+    },
+    {
+      "id": "e45a2f3b-8b4d-503c-a6ca-d1d1a9360d5a",
+      "book": "a-haunted-house",
+      "chapter": "1",
+      "word": "drawing room",
+      "action": "insert"
+    },
+    {
+      "id": "d8bcf7b4-905b-5c17-9b4e-fb6e4689a5b6",
+      "book": "a-haunted-house",
+      "chapter": "1",
+      "word": "pulse",
+      "action": "insert"
+    },
+    {
+      "id": "34678c8c-e661-5ade-876a-2e5f3734517d",
+      "book": "a-haunted-house",
+      "chapter": "1",
+      "word": "treasure",
+      "action": "insert"
+    },
+    {
+      "id": "7000da0a-9a6e-5322-8bfc-1df4dc3bd2f9",
+      "book": "a-haunted-house",
+      "chapter": "1",
+      "word": "threshing machine",
+      "action": "insert"
+    }
+  ],
+  "questionPaperOnly": [
+    {
+      "headword": "extract",
+      "meaning": "a short piece taken from a text",
+      "quote": "Extract A"
+    },
+    {
+      "headword": "point of view",
+      "meaning": "the angle from which a story is told",
+      "quote": "What point of view is used?"
+    },
+    {
+      "headword": "storytelling structure",
+      "meaning": "the way a story is put together",
+      "quote": "What storytelling structure does Vera use"
+    },
+    {
+      "headword": "contrast",
+      "meaning": "a difference between two things",
+      "quote": "show the contrast between death and life"
+    },
+    {
+      "headword": "repeating",
+      "meaning": "saying or writing the same words again",
+      "quote": "What is the effect of repeating"
+    },
+    {
+      "headword": "figure of speech",
+      "meaning": "a word or phrase used in a non-literal way",
+      "quote": "Which figure of speech is used"
+    },
+    {
+      "headword": "ironic",
+      "meaning": "opposite to what is expected",
+      "quote": "Framton’s flight from the house is ironic"
+    },
+    {
+      "headword": "reversal",
+      "meaning": "a change to the opposite direction",
+      "quote": "completes the story’s reversal"
+    },
+    {
+      "headword": "shape",
+      "meaning": "to influence how something develops",
+      "quote": "shape the story"
+    }
+  ],
+  "note": "The nine question-paper-only entries are not glossary rows: they have no Jollimo book/story to attach to and are rendered by the public /q2-exam-words page.",
+  "verified": true
+}
