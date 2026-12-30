@@ -610,6 +610,8 @@
     if (before) params.set("before", before);
     const thread = new URLSearchParams(location.search).get("thread");
     if (thread && !before) params.set("thread", thread);
+    const root = new URLSearchParams(location.search).get("root");
+    if (root && !before) params.set("root", root);
     const response = await fetch(`/room-data?${params.toString()}`, { credentials: "same-origin", cache: "no-store" });
     let data = {};
     try { data = await response.json(); } catch {}
@@ -692,6 +694,14 @@
     const previousSection = state.sectionId;
     const previousData = state.data;
     const previousSeq = state.lastSeq;
+    const previousOpenThreads = new Set(state.openThreads);
+    const previousDrafts = new Map(state.replyDrafts);
+    const previousDeleteArmed = new Map(state.deleteArmed);
+    const previousUrl = location.pathname + location.search + location.hash;
+    const previousLoading = state.loading;
+    const previousReloadQueued = state.reloadQueued;
+    const switchToken = (state.switchToken || 0) + 1;
+    state.switchToken = switchToken;
     state.pollToken += 1;
     if (state.pollAbort) state.pollAbort.abort();
     resetMainComposer();
@@ -725,9 +735,16 @@
     } catch (error) {
       // Keep the previous room usable instead of stranding the reader on an
       // empty screen with no polling loop.
+      if (state.switchToken !== switchToken) return;
       state.sectionId = previousSection;
       state.data = previousData;
       state.lastSeq = previousSeq;
+      state.openThreads = previousOpenThreads;
+      state.replyDrafts = previousDrafts;
+      state.deleteArmed = previousDeleteArmed;
+      state.loading = previousLoading;
+      state.reloadQueued = previousReloadQueued;
+      if (push) history.replaceState({}, "", previousUrl);
       renderAll();
       startEventLoop();
       showBanner(error?.message || "That class room could not be opened.", "error");

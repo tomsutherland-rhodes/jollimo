@@ -184,3 +184,61 @@ test("period minutes come from beat events rather than cumulative unit totals", 
   assert.match(habits, /person\.secondsNow \+= Number\(event\.seconds \|\| 0\)/);
   assert.doesNotMatch(habits, /reading\?account_id=in/);
 });
+
+test("reader-live fallback renders note text, and the legacy upload ignores local reports and env files", () => {
+  const live = read("rebuild-src/public/reader-live.js");
+  assert.equal(live, read("reader-live.js"));
+  assert.match(live, /window\.__jollimoMentionHtml \|\| escapeHtml/);
+  const ignore = read(".vercelignore");
+  assert.match(ignore, /^reports\/$/m);
+  assert.match(ignore, /^\.env$/m);
+  assert.match(ignore, /^\.env\.\*$/m);
+});
+
+test("frontend accessibility and account-scoping fixes are shipped", () => {
+  assert.match(read("rebuild-src/public/reader-app.js"), /event\.target === card/);
+  assert.match(gateway, /id: who\.account\.id, role: who\.account\.role/);
+  const support = read("rebuild-src/public/reader-support.js");
+  assert.match(support, /jollimo\.checkpoint\.\$\{scope\}/);
+  assert.match(support, /if \(!panel\.hidden\) panel\.querySelector\("\[data-setting\]"\)\?\.focus\(\)/);
+  assert.equal(support, read("reader-support.js"));
+  assert.equal(read("rebuild-src/public/reader-app.js"), read("reader-app.js"));
+  const preflight = read("print-preflight.js");
+  assert.match(preflight, /onPanelKey/);
+  assert.match(preflight, /event\.key === "Escape"/);
+});
+
+test("work-read completion is evaluated before the reading upsert and inserts idempotently", () => {
+  const beatStart = gateway.indexOf('if (url.pathname === "/beat" && req.method === "POST")');
+  const beatEnd = gateway.indexOf('if (url.pathname === "/beat-offline"', beatStart);
+  const beat = gateway.slice(beatStart, beatEnd);
+  assert.ok(beat.indexOf("readBookFor(work, nextRows") < beat.indexOf("await store.upsertReading"), "completion must be computed before the upsert");
+  assert.match(beat, /kind: "work-read"/);
+  assert.match(beat, /store\.restCall\("\/events"/);
+  assert.match(read("scripts/backfill-work-reads.mjs"), /on conflict do nothing/);
+  const migration = read("scripts/migrations/2026-12-30-work-read-unique.sql");
+  assert.match(migration, /events_one_work_read/);
+});
+
+test("failed class-room switches restore drafts, threads and URL with a stale-switch guard", () => {
+  const client = read("class-room-client.js");
+  assert.match(client, /previousDrafts/);
+  assert.match(client, /state\.switchToken !== switchToken/);
+  assert.match(client, /history\.replaceState\(\{\}, "", previousUrl\)/);
+  const room = read("lib/class-room.mjs");
+  assert.match(room, /root = ""/);
+  assert.match(room, /UUID_RE\.test\(String\(root/);
+  assert.match(class_room_notification_source(), /root=\$\{enc\(row\.id/);
+});
+
+function class_room_notification_source() {
+  return read("lib/class-room.mjs");
+}
+
+test("reader word lookups use the raw token list, not stripped display text", () => {
+  const reader = read("rebuild-src/public/reader-app.js");
+  assert.match(reader, /const tokenList = \(unit\) => unit\.tokenText\.split/);
+  assert.match(reader, /tokenText, tokenList, firstIndexWhere/);
+  assert.match(reader, /WordRegistry\.tokenList\(unit\)/);
+  assert.match(reader, /for \(const unit of lookup\) if \(!unit\.hydrated\) unit\.el\.textContent = unit\.text/);
+});

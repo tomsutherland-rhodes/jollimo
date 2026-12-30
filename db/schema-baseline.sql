@@ -734,6 +734,7 @@ create index if not exists door_reading_account ON door.reading USING btree (acc
 create index if not exists door_sessions_expiry ON door.sessions USING btree (expires_at);
 create unique index if not exists enrolment_tokens_pkey ON door.enrolment_tokens USING btree (id);
 create unique index if not exists events_one_game_session_per_week ON door.events USING btree (account_id, unit, date_trunc('week'::text, at, 'Asia/Shanghai'::text)) WHERE (kind = 'game-session'::text);
+create unique index if not exists events_one_work_read ON door.events USING btree (account_id, unit) WHERE (kind = 'work-read'::text);
 create unique index if not exists events_pkey ON door.events USING btree (id);
 create index if not exists flags_note ON door.flags USING btree (note_id);
 create unique index if not exists flags_note_id_source_key ON door.flags USING btree (note_id, source);

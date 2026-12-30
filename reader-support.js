@@ -136,11 +136,17 @@
   panel.querySelector("[data-settings-reset]")?.addEventListener("click", () => {
     settings = { ...defaults }; savePaint();
   });
-  const closeSettings = () => { panel.hidden = true; settingsButton.setAttribute("aria-expanded", "false"); };
+  const closeSettings = () => {
+    const hadFocus = panel.contains(document.activeElement);
+    panel.hidden = true;
+    settingsButton.setAttribute("aria-expanded", "false");
+    if (hadFocus) settingsButton.focus();
+  };
   settingsButton.addEventListener("click", (event) => {
     event.stopPropagation();
     panel.hidden = !panel.hidden;
     settingsButton.setAttribute("aria-expanded", panel.hidden ? "false" : "true");
+    if (!panel.hidden) panel.querySelector("[data-setting]")?.focus();
   });
   panel.addEventListener("click", (event) => event.stopPropagation());
   document.addEventListener("click", () => { if (!panel.hidden) closeSettings(); });
@@ -422,9 +428,15 @@
   const blocks = [...reading.querySelectorAll(":scope > p.paragraph, :scope > p.stanza")];
   // One checkpoint at the end of the unit. It is collapsed, so it never
   // interrupts the reading flow; the reader chooses when to open it.
-  if (blocks.length) {
+  const mountCheckpoint = async () => {
+    let scope = "";
+    try {
+      const me = typeof window.__jollimoMe === "function" ? await window.__jollimoMe() : null;
+      scope = String(me?.id || me?.code || "");
+    } catch {}
+    if (!scope) scope = "anon";
     const last = blocks[blocks.length - 1];
-    const key = `jollimo.checkpoint.${data.book}.${data.chapter}.${blocks.length - 1}`;
+    const key = `jollimo.checkpoint.${scope}.${data.book}.${data.chapter}.${blocks.length - 1}`;
     const prompt = prompts[Number(data.chapter) % prompts.length] || prompts[0];
     const section = document.createElement("section");
     section.className = "reading-checkpoint";
@@ -467,7 +479,8 @@
       }
     });
     last.after(section);
-  }
+  };
+  if (blocks.length) mountCheckpoint().catch(() => {});
 
   paint();
 })();

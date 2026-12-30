@@ -197,6 +197,10 @@
         }
       }
 
+      // The raw token stream stays on the unit for numbering; only the visible
+      // text drops underscore markers while a paragraph is still unhydrated.
+      if (windowed) for (const unit of lookup) if (!unit.hydrated) unit.el.textContent = unit.text;
+
       // What has been said about a word: classes, a title, and a child element (a gloss). It is kept by word index,
       // so it is put back on the word whenever its line or paragraph is spanned again.
       const decorated = new Map();
@@ -335,16 +339,16 @@
       const neighbour = (unit, step) => lookup[lookup.indexOf(unit) + step] || null;
 
       // A word's text, taken from the unit's own text, so it reads the same whether or not it is spanned.
+      const tokenList = (unit) => unit.tokenText.split(/\s+/).filter(Boolean);
       const tokenText = (index) => {
         const unit = unitAt(index);
         if (!unit) return "";
-        const { starts, ends } = bounds(unit);
-        return unit.text.slice(starts[index - unit.start], ends[index - unit.start]);
+        return stripEmphasisMarks(tokenList(unit)[index - unit.start] || "");
       };
       // The first word in the unit at which `test` holds, or -1.
       const firstIndexWhere = (test) => {
         for (const unit of lookup) {
-          const tokens = unit.text.split(/\s+/).filter(Boolean);
+          const tokens = tokenList(unit);
           for (let k = 0; k < tokens.length; k += 1) if (test(tokens[k])) return unit.start + k;
         }
         return -1;
@@ -354,7 +358,7 @@
         const wanted = new Set(keys);
         const found = new Map();
         for (const unit of lookup) {
-          const tokens = unit.text.split(/\s+/).filter(Boolean);
+          const tokens = tokenList(unit);
           for (let k = 0; k < tokens.length; k += 1) {
             const key = keyOf(tokens[k]);
             if (!wanted.has(key) || found.has(key)) continue;
@@ -625,7 +629,7 @@
 
       return {
         body, windowed, total, units, unitAt, spanAt, ensure, hydrateElement, dehydrateElement, unitOfElement, rangeFor, pointToIndex, wordFromEvent,
-        tokenText, firstIndexWhere, firstIndexByKeys, decorate, undecorate,
+      tokenText, tokenList, firstIndexWhere, firstIndexByKeys, decorate, undecorate,
         setBaseClass: (name) => {
           if (baseClass === name) return;
           baseClass = name;
@@ -1688,7 +1692,7 @@
         const wanted = new Map(phraseKeys.map((key) => [key, key.split(/\s+/).map(keyOf).filter(Boolean)]));
         for (const unit of WordRegistry.units) {
           if (!unit.count) continue;
-          const keys = unit.text.split(/\s+/).filter(Boolean).map(keyOf);
+          const keys = WordRegistry.tokenList(unit).map(keyOf);
           for (const [key, parts] of wanted) {
             if (phraseTargets.has(key) || !parts.length) continue;
             for (let at = 0; at + parts.length <= keys.length; at += 1) {
@@ -2387,7 +2391,7 @@
         return;
       }
       const card = event.target.closest?.("[data-thread]");
-      if (card && (event.key === "Enter" || event.key === " ")) {
+      if (card && event.target === card && (event.key === "Enter" || event.key === " ")) {
         event.preventDefault();
         card.click();
       }

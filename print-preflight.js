@@ -6,7 +6,29 @@
   var bypass = false;
   var panel = null;
 
+  function onPanelKey(event) {
+    if (!panel) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closePanel();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    var focusable = Array.prototype.slice.call(panel.querySelectorAll("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])"));
+    if (!focusable.length) return;
+    var first = focusable[0];
+    var last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
   function closePanel() {
+    document.removeEventListener("keydown", onPanelKey, true);
     if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
     panel = null;
   }
@@ -23,6 +45,7 @@
     }).join("");
     panel.innerHTML = '<div class="print-check-box"><p class="k">pdf preflight</p><h2 id="print-check-title">This sheet is not complete.</h2><p>The print was stopped so nothing is silently missing.</p><ul>' + list + '</ul><div class="print-check-actions"><button type="button" class="act" data-print-anyway>Print anyway</button><button type="button" class="ghost" data-print-cancel>Cancel</button></div></div>';
     document.body.appendChild(panel);
+    document.addEventListener("keydown", onPanelKey, true);
     panel.querySelector("[data-print-cancel]").addEventListener("click", closePanel);
     panel.querySelector("[data-print-anyway]").addEventListener("click", function () {
       bypass = true;

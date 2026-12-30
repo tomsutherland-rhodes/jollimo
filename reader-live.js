@@ -12,6 +12,9 @@
     fetch(url, { credentials: "same-origin" })
       .then((response) => (response.ok ? response.json() : null))
       .catch(() => null);
+  // If the mention renderer is unavailable, render the note body as text,
+  // never as raw HTML. An absent script must not turn into an XSS sink.
+  const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character]));
 
   const style = document.createElement("style");
   style.textContent = `
@@ -79,7 +82,7 @@
     if (note.quote) quote.textContent = "“" + note.quote + "”";
     const body = document.createElement("p");
     body.className = "note-body";
-    body.innerHTML = (window.__jollimoMentionHtml || ((value) => value))(note.body || "");
+    body.innerHTML = (window.__jollimoMentionHtml || escapeHtml)(note.body || "");
     const meta = document.createElement("p");
     meta.className = "note-meta";
     if (mine) {
