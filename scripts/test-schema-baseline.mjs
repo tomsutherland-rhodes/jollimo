@@ -22,8 +22,6 @@ await withProductionClient(async (client) => {
     }
     const publicExecute = await client.query("select count(*)::int as n from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='door_selftest' and has_function_privilege('public', p.oid, 'execute')");
     if (publicExecute.rows[0].n !== 0) throw new Error("baseline left a door function executable by PUBLIC");
-    const totpPrivilege = await client.query("select has_function_privilege('service_role', 'door_selftest.consume_operator_totp(uuid,bigint)', 'execute') as ok");
-    if (totpPrivilege.rows[0].ok !== true) throw new Error("service_role cannot execute consume_operator_totp after baseline restore");
     console.log(JSON.stringify({ ok: true, schema: "door_selftest", tables: tables.rows[0].n, functions: functions.rows[0].n, indexes: indexes.rows[0].n, schemaMigrationsTable: migrations.rows[0].n === 0 }, null, 2));
   } finally {
     await client.query("rollback");

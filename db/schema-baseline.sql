@@ -340,12 +340,6 @@ create table if not exists "door"."notifications" (
   "dismissed_at" timestamp with time zone
 );
 
-create table if not exists "door"."operator_totp_uses" (
-  "account_id" uuid not null,
-  "last_step" bigint not null,
-  "updated_at" timestamp with time zone default now() not null
-);
-
 create table if not exists "door"."push_subscriptions" (
   "endpoint" text not null,
   "account_id" uuid not null,
@@ -577,7 +571,6 @@ alter table "door"."lifts" add constraint "lifts_pkey" PRIMARY KEY (id);
 alter table "door"."messages" add constraint "messages_pkey" PRIMARY KEY (id);
 alter table "door"."notes" add constraint "notes_pkey" PRIMARY KEY (id);
 alter table "door"."notifications" add constraint "notifications_pkey" PRIMARY KEY (id);
-alter table "door"."operator_totp_uses" add constraint "operator_totp_uses_pkey" PRIMARY KEY (account_id);
 alter table "door"."push_subscriptions" add constraint "push_subscriptions_pkey" PRIMARY KEY (endpoint);
 alter table "door"."quote_corpus" add constraint "quote_corpus_pkey" PRIMARY KEY (chunk_key);
 alter table "door"."rate_limits" add constraint "rate_limits_pkey" PRIMARY KEY (key);
@@ -681,7 +674,6 @@ alter table "door"."notes" add constraint "notes_parent_id_fkey" FOREIGN KEY (pa
 alter table "door"."notifications" add constraint "notifications_account_id_fkey" FOREIGN KEY (account_id) REFERENCES door.accounts(id) ON DELETE CASCADE;
 alter table "door"."notifications" add constraint "notifications_actor_id_fkey" FOREIGN KEY (actor_id) REFERENCES door.accounts(id) ON DELETE SET NULL;
 alter table "door"."notifications" add constraint "notifications_section_id_fkey" FOREIGN KEY (section_id) REFERENCES door.sections(id) ON DELETE SET NULL;
-alter table "door"."operator_totp_uses" add constraint "operator_totp_uses_account_id_fkey" FOREIGN KEY (account_id) REFERENCES door.accounts(id) ON DELETE CASCADE;
 alter table "door"."push_subscriptions" add constraint "push_subscriptions_account_id_fkey" FOREIGN KEY (account_id) REFERENCES door.accounts(id) ON DELETE CASCADE;
 alter table "door"."reading" add constraint "reading_account_id_fkey" FOREIGN KEY (account_id) REFERENCES door.accounts(id) ON DELETE CASCADE;
 alter table "door"."reviews" add constraint "reviews_reviewed_by_fkey" FOREIGN KEY (reviewed_by) REFERENCES door.accounts(id) ON DELETE SET NULL;
@@ -779,7 +771,6 @@ create unique index if not exists notes_pkey ON door.notes USING btree (id);
 create index if not exists notes_thread ON door.notes USING btree (thread_id);
 create unique index if not exists notifications_pkey ON door.notifications USING btree (id);
 create index if not exists notifications_unread_idx ON door.notifications USING btree (account_id, created_at DESC) WHERE (read_at IS NULL);
-create unique index if not exists operator_totp_uses_pkey ON door.operator_totp_uses USING btree (account_id);
 create index if not exists push_subscriptions_account ON door.push_subscriptions USING btree (account_id);
 create unique index if not exists push_subscriptions_pkey ON door.push_subscriptions USING btree (endpoint);
 create unique index if not exists quote_corpus_pkey ON door.quote_corpus USING btree (chunk_key);
@@ -822,29 +813,6 @@ create index if not exists votes_note ON door.votes USING btree (note_id);
 create unique index if not exists votes_note_id_voter_id_key ON door.votes USING btree (note_id, voter_id);
 create unique index if not exists votes_pkey ON door.votes USING btree (id);
 create index if not exists votes_voter ON door.votes USING btree (voter_id);
-
--- function: consume_operator_totp
-CREATE OR REPLACE FUNCTION door.consume_operator_totp(p_account uuid, p_step bigint)
- RETURNS boolean
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'door', 'pg_catalog'
-AS $function$
-declare
-  changed integer;
-begin
-  insert into door.operator_totp_uses (account_id, last_step)
-  values (p_account, p_step)
-  on conflict (account_id) do update
-    set last_step = excluded.last_step,
-        updated_at = now()
-    where door.operator_totp_uses.last_step < excluded.last_step;
-  get diagnostics changed = row_count;
-  return changed > 0;
-end
-$function$;
-revoke all on function "door"."consume_operator_totp"(p_account uuid, p_step bigint) from public;
-grant execute on function "door"."consume_operator_totp"(p_account uuid, p_step bigint) to service_role;
 
 -- function: erase_account
 CREATE OR REPLACE FUNCTION door.erase_account(p_account uuid)

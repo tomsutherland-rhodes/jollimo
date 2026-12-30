@@ -919,10 +919,6 @@
       "destination": "/api/login"
     },
     {
-      "source": "/operator-2fa",
-      "destination": "/api/operator-2fa"
-    },
-    {
       "source": "/signup",
       "destination": "/api/signup"
     },

@@ -84,16 +84,12 @@ test("email links never trust an arbitrary Host header", () => {
   assert.match(fn, /return "https:\/\/jollimo\.com"/);
 });
 
-test("operator sign-in cannot bypass a missing TOTP secret: it requires enrollment first", () => {
-  assert.doesNotMatch(gateway, /account\.is_operator && operatorTotpEnabled\(\)/);
-  assert.match(gateway, /if \(!operatorSecret\)[\s\S]*?createOperatorTotpPending/);
-  assert.match(gateway, /url\.pathname === "\/operator-2fa" && req\.method === "POST"/);
-  assert.match(gateway, /saveOperatorTotpSecret\(pending\.secret\)/);
-  const twoFactor = read("lib/two-factor.mjs");
-  assert.match(twoFactor, /operator_totp_secret/);
-  assert.match(twoFactor, /generateTotpSecret/);
+test("operator sign-in is password-only: no TOTP requirement, route or enrollment page", () => {
+  assert.doesNotMatch(gateway, /two-factor|operator-2fa|operatorTotp|consume_operator_totp|form\.totp/);
+  assert.doesNotMatch(read("lib/views.mjs"), /operator2fa|Authenticator code/);
+  assert.doesNotMatch(read("lib/auth-views.mjs"), /operatorTotpEnrollPage/);
   const rewrites = JSON.parse(read("vercel.json")).rewrites || [];
-  assert.ok(rewrites.some((row) => row.source === "/operator-2fa"));
+  assert.ok(!rewrites.some((row) => row.source === "/operator-2fa"));
 });
 
 test("deploy waits for production to report the audited commit", () => {
@@ -143,7 +139,6 @@ test("safety anchors are unique valid notes and deletion cannot target a teacher
   assert.match(read("lib/class-room.mjs"), /tag: "moderation-anchor"/);
   assert.match(read("lib/class-room.mjs"), /safety\/\$\{meta\.kind \|\| "message"\}::\$\{noteId\}/);
   assert.match(gateway, /Only a reader account can be erased/);
-  assert.match(gateway, /Sign in is temporarily unavailable/);
   const tagTest = read("tests/tag-allowlist.test.mjs");
   assert.match(tagTest, /readdirSync/);
 });
@@ -241,12 +236,10 @@ test("duplicate-title assignments stay distinct and legacy rows are only matched
   assert.match(read("lib/store.mjs"), /invalidateSectionMembers\(sectionId\)/);
 });
 
-test("operator TOTP codes are consumed once and the baseline applies to a fresh schema", () => {
-  assert.match(read("lib/two-factor.mjs"), /export function verifyTotpStep/);
-  assert.match(gateway, /consume_operator_totp/);
-  const sql = read("scripts/migrations/2026-12-30-totp-replay.sql");
-  assert.match(sql, /operator_totp_uses/);
-  assert.match(sql, /last_step < excluded\.last_step/);
+test("operator 2FA schema objects are removed and the baseline applies to a fresh schema", () => {
+  const baseline = read("db/schema-baseline.sql");
+  assert.doesNotMatch(baseline, /operator_totp_uses|consume_operator_totp/);
+  assert.doesNotMatch(read("scripts/test-schema-baseline.mjs"), /consume_operator_totp/);
   assert.match(read("scripts/test-schema-baseline.mjs"), /rollback/);
 });
 
