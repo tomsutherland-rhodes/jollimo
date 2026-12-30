@@ -270,6 +270,11 @@ test("dynamic HTML responses are private and never cached", () => {
   assert.match(gateway, /"Cache-Control": "private, no-store"/);
 });
 
+test("structure marks require a Club and only their author or an operator may delete them", () => {
+  assert.match(gateway, /ownedSections\.length && !isOperator\(who\.account\)/);
+  assert.match(gateway, /owned\[0\]\.account_id !== who\.account\.id && !isOperator\(who\.account\)/);
+});
+
 test("failed class-room switches restore drafts, threads and URL with a stale-switch guard", () => {
   const client = read("class-room-client.js");
   assert.match(client, /previousDrafts/);
