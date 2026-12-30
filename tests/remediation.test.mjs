@@ -259,6 +259,13 @@ test("club score snapshots fail closed and paginate every input read", () => {
   assert.match(snapshot, /store\.restAll\(`\/lifts\?/);
 });
 
+test("reputation standing reads propagate errors instead of caching partial results", () => {
+  const reputation = read("lib/reputation.mjs");
+  assert.match(reputation, /const restAll = \(path\) => store\.restAll\(path\)/);
+  assert.doesNotMatch(reputation.slice(0, reputation.indexOf("export function startOfWeek")), /restCall\([^)]*\)\.catch\(\(\) => \[\]\)/);
+  assert.match(reputation, /order=created_at\.asc,id\.asc/);
+});
+
 test("failed class-room switches restore drafts, threads and URL with a stale-switch guard", () => {
   const client = read("class-room-client.js");
   assert.match(client, /previousDrafts/);
