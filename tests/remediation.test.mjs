@@ -123,3 +123,14 @@ test("quote search keeps stop-word gaps and has a literal fallback for all-stop-
   const tests = read("tests/class-room.test.mjs");
   assert.match(tests, /storm:\* <2> grief:\*/);
 });
+
+test("held messages stay out of previews and unread counts; annotations fail closed without the model", () => {
+  const messages = read("lib/messages.mjs");
+  const lastStart = messages.indexOf("export async function lastMessages");
+  const last = messages.slice(lastStart, messages.indexOf("export async function unreadCount", lastStart));
+  assert.match(last, /held=eq\.false/);
+  const unreadStart = messages.indexOf("export async function unreadCount");
+  const unread = messages.slice(unreadStart, messages.indexOf("export async function sendMessage", unreadStart));
+  assert.match(unread, /held=eq\.false/);
+  assert.match(gateway, /isPupil && audit\.source !== "rules\+qwen"/);
+});
