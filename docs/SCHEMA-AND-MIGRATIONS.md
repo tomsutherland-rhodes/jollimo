@@ -15,6 +15,10 @@ had been applied. Two scripts close that gap.
   and refuses to re-run a file that changed after it was applied.
 - `node scripts/migrate.mjs --status` lists applied and pending migrations and
   detects checksum drift. `--mark-all` records every current file as applied.
+- `node scripts/test-schema-baseline.mjs` applies the baseline inside a
+  transaction to a temporary `door_selftest` schema and rolls it back. It
+  verifies that the baseline creates all tables, functions and indexes from
+  nothing without changing production.
 
 ## Fresh environment
 

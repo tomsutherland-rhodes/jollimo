@@ -241,6 +241,24 @@ test("duplicate-title assignments stay distinct and legacy rows are only matched
   assert.match(read("lib/store.mjs"), /invalidateSectionMembers\(sectionId\)/);
 });
 
+test("operator TOTP codes are consumed once and the baseline applies to a fresh schema", () => {
+  assert.match(read("lib/two-factor.mjs"), /export function verifyTotpStep/);
+  assert.match(gateway, /consume_operator_totp/);
+  const sql = read("scripts/migrations/2026-12-30-totp-replay.sql");
+  assert.match(sql, /operator_totp_uses/);
+  assert.match(sql, /last_step < excluded\.last_step/);
+  assert.match(read("scripts/test-schema-baseline.mjs"), /rollback/);
+});
+
+test("club score snapshots fail closed and paginate every input read", () => {
+  const scores = read("lib/club-scores.mjs");
+  const start = scores.indexOf("export async function computeSnapshot");
+  const snapshot = scores.slice(start, scores.indexOf("export async function latestBoard", start));
+  assert.doesNotMatch(snapshot, /\.catch\(\(\) => \[\]\)/);
+  assert.match(snapshot, /store\.restAll\(`\/notes\?/);
+  assert.match(snapshot, /store\.restAll\(`\/lifts\?/);
+});
+
 test("failed class-room switches restore drafts, threads and URL with a stale-switch guard", () => {
   const client = read("class-room-client.js");
   assert.match(client, /previousDrafts/);
