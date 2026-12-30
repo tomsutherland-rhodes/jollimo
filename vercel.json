@@ -1016,7 +1016,7 @@
     },
     {
       "source": "/console/release",
-      "destination": "/api/console/release"
+      "destination": "/api/console-release"
     },
     {
       "source": "/telemetry",
@@ -1236,7 +1236,7 @@
     },
     {
       "source": "/clubs/board",
-      "destination": "/api/clubs/board"
+      "destination": "/api/club-board"
     },
     {
       "source": "/club-board",
@@ -1480,7 +1480,7 @@
     },
     {
       "source": "/safeguard/status",
-      "destination": "/api/safeguard/status"
+      "destination": "/api/safeguard-status"
     },
     {
       "source": "/safeguard-status",

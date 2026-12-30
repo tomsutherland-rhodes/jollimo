@@ -42,6 +42,7 @@ test("assignment progress matches current and legacy reading unit keys", () => {
 test("release and club board aliases reach a real handler", () => {
   const gateway = readFileSync(join(root, "lib", "gateway.mjs"), "utf8");
   assert.match(gateway, /url\.pathname === "\/club-board" \|\| url\.pathname === "\/clubs\/board"/);
-  assert.match(gateway, /url\.pathname === "\/console\/release" && req\.method === "GET"/);
-  assert.match(gateway, /url\.pathname === "\/console\/release" && req\.method === "POST"/);
+  assert.match(gateway, /url\.pathname === "\/console\/release" \|\| url\.pathname === "\/console-release"\) && req\.method === "GET"/);
+  assert.match(gateway, /url\.pathname === "\/console\/release" \|\| url\.pathname === "\/console-release"\) && req\.method === "POST"/);
+  for (const row of rewrites) assert.doesNotMatch(row.destination, /^\/api\/[^/]+\/.+/, `nested API destination bypasses the single catch-all function: ${row.source}`);
 });
