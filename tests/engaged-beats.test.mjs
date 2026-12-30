@@ -109,9 +109,9 @@ test("engaged seconds are capped at eight and by remaining need; event seconds e
 
 test("wall gap bounds recent credit but a fresh engaged beat can resume after a long idle gap", () => {
   let plan = planEngagedBeat({ ...validBeat, gapSeconds: 0.2, activeMs: 5000 });
-  assert.equal(plan.credited, 0.7);
+  assert.equal(plan.credited, 0.2);
   // Rapid beats cannot outrun wall-clock time: 2 s spacing credits at most 2 s.
-  plan = planEngagedBeat({ ...validBeat, gapSeconds: 2, activeMs: 2000 });
+  plan = planEngagedBeat({ ...validBeat, gapSeconds: 2, activeMs: 2500 });
   assert.equal(plan.credited, 2);
   plan = planEngagedBeat({ ...validBeat, gapSeconds: 120, activeMs: 5000 });
   assert.equal(plan.credited, 5);

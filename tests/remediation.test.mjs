@@ -230,6 +230,17 @@ test("assignment creation stores a stable unit key and link/legacy key resolutio
   assert.match(read("scripts/migrations/2026-12-30-assignment-unit-key.sql"), /coalesce\(unit_key, unit\)/);
 });
 
+test("duplicate-title assignments stay distinct and legacy rows are only matched when unique", () => {
+  assert.match(gateway, /\$\{row\.book\}\|\$\{row\.unit_key \|\| row\.unit\}/);
+  assert.match(gateway, /\$\{item\.section\}\|\$\{item\.book\}\|\$\{item\.unit_key \|\| item\.unit\}/);
+  assert.match(gateway, /const titleCount = work\.units\.filter/);
+  assert.match(gateway, /titleCount === 1/);
+  const views = read("lib/views.mjs");
+  assert.match(views, /function catalogueReaderHref\(catalogue, book, unit, unitKey = ""\)/);
+  assert.match(views, /catalogueReaderHref\(context\.catalogue \|\| \[\], row\.book, row\.unit, row\.unit_key\)/);
+  assert.match(read("lib/store.mjs"), /invalidateSectionMembers\(sectionId\)/);
+});
+
 test("failed class-room switches restore drafts, threads and URL with a stale-switch guard", () => {
   const client = read("class-room-client.js");
   assert.match(client, /previousDrafts/);
