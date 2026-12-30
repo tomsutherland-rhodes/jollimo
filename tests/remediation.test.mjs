@@ -279,8 +279,14 @@ test("claim awards are reversed when status drops and can be re-earned in a late
   const claims = read("lib/claims.mjs");
   assert.match(claims, /const revokeAward = async/);
   assert.match(claims, /reversal:\$\{role\}/);
-  assert.match(claims, /allowed\.has\(slot\.role\)/);
+  assert.match(claims, /allowed\.set\("claim"/);
+  assert.match(claims, /meta->>claim=eq/);
   assert.match(claims, /roleNet\(rows, claimId, role\) > 0/);
+  assert.match(claims, /order=at\.asc,id\.asc/);
+  assert.doesNotMatch(claims, /awardRowsFor =[\s\S]{0,300}\.catch\(\(\) => \[\]\)/);
+  const reputation = read("lib/reputation.mjs");
+  assert.match(reputation, /netAwards/);
+  assert.match(reputation, /entry\.points > 0/);
 });
 
 test("failed class-room switches restore drafts, threads and URL with a stale-switch guard", () => {
