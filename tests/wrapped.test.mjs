@@ -46,3 +46,10 @@ test("month navigation is monthly, not yearly", () => {
   assert.equal(shiftMonth("2026-12", 1), "2027-01");
   assert.equal(monthParts("2026-13"), null);
 });
+
+test("month bounds are explicit Asia/Shanghai instants, independent of server timezone", () => {
+  assert.equal(monthParts("2026-02").end, "2026-02-28T16:00:00.000Z");
+  assert.equal(monthParts("2026-12").end, "2026-12-31T16:00:00.000Z");
+  assert.equal(monthParts("2026-02").daysInMonth, 28);
+  assert.equal(monthParts("2028-02").daysInMonth, 29);
+});

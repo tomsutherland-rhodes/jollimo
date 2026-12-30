@@ -19,19 +19,30 @@ import {
   segmentsToPlain,
   trimSegments,
   validatePollInput,
+  accountName,
 } from "../lib/class-room.mjs";
 import { classRoomPage, classRoomUnavailable } from "../lib/class-room-view.mjs";
 import { homeView } from "../lib/home-view.mjs";
 
+test("a reader without a pen name is never displayed by their sign-in code", () => {
+  assert.equal(accountName({ id: "p1", pen_name: "", code_sealed: "sealed-six-digits" }), "A reader");
+  assert.equal(accountName({ id: "p2", pen_name: "Quiet Heron" }), "Quiet Heron");
+  const source = ["../lib/clubs.mjs", "../lib/field-game.mjs"].map((path) => readFileSync(new URL(path, import.meta.url), "utf8"));
+  for (const file of source) assert.doesNotMatch(file, /pen_name \|\| openCode|openCode\([^)]*code_sealed[^)]*\) \|\| "a reader"/);
+});
+
 const root = join(import.meta.dirname, "..");
 const read = (path) => readFileSync(join(root, path), "utf8");
 
-test("quote queries strip stop words for AND search but keep them as phrase gaps", () => {
+test("quote queries strip stop words for AND search but keep their distance in phrases", () => {
   assert.equal(quoteTsQuery("The storm of grief had spent itself"), "storm:* & grief:* & spent:* & itself:*");
   assert.equal(quoteTsQuery("the of and"), "");
-  assert.equal(queryUsable("the"), false);
-  assert.match(quotePhraseTsQuery("storm of grief"), /storm:\* <-> of:\* <-> grief:\*/);
+  assert.equal(queryUsable("the"), true);
+  assert.equal(quotePhraseTsQuery("storm of grief"), "storm:* <2> grief:*");
   assert.equal(quotePhraseTsQuery("grief"), "");
+  assert.equal(quotePhraseTsQuery("to be or not to be"), "");
+  assert.equal(quoteTsQuery("to be or not to be"), "");
+  assert.equal(queryUsable("to be or not to be"), true);
 });
 
 test("quote search keeps the server's canonical passage and global word range", () => {

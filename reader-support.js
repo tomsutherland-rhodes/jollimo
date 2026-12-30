@@ -255,6 +255,7 @@
   listenBar.append(audioPlayer);
 
   let listen = { state: "idle", segments: [], index: 0, current: null, mode: "none", audio: null, retry: null };
+  let listenAbort = null;
   const listenState = listenBar.querySelector(".reader-listen-state");
   const clearRetry = () => { if (listen.retry) clearTimeout(listen.retry); listen.retry = null; };
 
@@ -266,6 +267,7 @@
 
   const stopListen = (message = "Read-aloud stopped.") => {
     clearRetry();
+    if (listenAbort) { listenAbort.abort(); listenAbort = null; }
     if (synth) synth.cancel();
     if (listen.audio) { listen.audio.pause(); listen.audio.removeAttribute("src"); listen.audio.load(); }
     listen.current?.classList.remove("reader-listening");
@@ -326,6 +328,7 @@
   const startAudio = async () => {
     if (listen.state !== "preparing") return;
     const controller = new AbortController();
+    listenAbort = controller;
     const timer = setTimeout(() => controller.abort(), 4500);
     try {
       const response = await fetch(`/listen?book=${encodeURIComponent(data.book)}&chapter=${encodeURIComponent(data.chapter)}`, {
@@ -333,6 +336,9 @@
       });
       if (!response.ok && response.status !== 202) throw new Error("listen unavailable");
       const payload = await response.json();
+      // Cancel may have been pressed while the request was in flight; never
+      // resurrect playback or overwrite the stopped state.
+      if (listen.state !== "preparing" || controller.signal.aborted) return;
       // The worker queues on first request. Do not hold the reader in a
       // "preparing" loop: browser speech works now; cached audio can be used
       // on the next Listen press.
@@ -363,9 +369,11 @@
       listenBar.hidden = false;
       playNextAudio();
     } catch {
-      startSpeech("bm_lewis is unavailable. Using the browser voice.");
+      // Cancelling aborts the fetch; only a still-preparing request falls back.
+      if (listen.state === "preparing") startSpeech("bm_lewis is unavailable. Using the browser voice.");
     } finally {
       clearTimeout(timer);
+      if (listenAbort === controller) listenAbort = null;
     }
   };
 

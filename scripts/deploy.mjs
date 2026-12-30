@@ -36,3 +36,27 @@ const path = new URL(hook).pathname;
 const response = await fetch(`https://vercel.com/api${path}`, { method: "POST" });
 if (!response.ok) throw new Error(`deploy hook returned ${response.status}`);
 console.log(`release audit passed; deploy hook returned ${response.status}`);
+
+// A 201 from the hook only means the build was queued. Verify the production
+// deployment is actually serving the commit that was audited and pushed.
+const head = git(["rev-parse", "HEAD"]);
+const base = (process.env.JOLLIMO_BASE || "https://jollimo.com").replace(/\/+$/, "");
+const deadline = Date.now() + 6 * 60 * 1000;
+let seen = "";
+while (Date.now() < deadline) {
+  try {
+    const health = await fetch(`${base}/health`, { headers: { "cache-control": "no-cache" } });
+    if (health.ok) {
+      const data = await health.json();
+      seen = String(data?.sha || "");
+      if (seen && (seen === head || seen.startsWith(head))) {
+        console.log(`deployed SHA verified: ${seen}`);
+        process.exit(0);
+      }
+    }
+  } catch {
+    // Deployment may still be propagating; poll again.
+  }
+  await new Promise((resolve) => setTimeout(resolve, 5000));
+}
+throw new Error(`deploy hook accepted but production did not report ${head} (last seen: ${seen || "none"}).`);

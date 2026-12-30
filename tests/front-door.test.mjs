@@ -76,7 +76,7 @@ test("front door shows email sign-in and links to signup, reset and the legacy c
 test("signup view posts to /signup, collects consent and explains the confirmation email", () => {
   const html = frontView(undefined, { insecure: false, mode: "signup" });
   assert.match(html, /action="\/signup"/);
-  assert.match(html, /name="password2"/);
+  assert.doesNotMatch(html, /name="password"/);
   assert.match(html, /name="consent"/);
   assert.doesNotMatch(html, /Continue with Google/);
   assert.match(html, /confirm your address/i);
@@ -106,7 +106,7 @@ test("privacy note discloses the reader email and no longer claims no email is s
   const html = privacyView();
   assert.match(html, /Your email address/);
   assert.match(html, /reset a forgotten password/);
-  assert.match(html, /Accounts made with an email address would show that address/);
+  assert.match(html, /Accounts made with an email carry that address/);
   assert.doesNotMatch(html, /No name, no email, no number from school/);
   assert.doesNotMatch(html, /Google/);
 });
@@ -159,7 +159,7 @@ test("signUpReader creates an unverified reader with an email, hashed password, 
     const tokenWrite = captured.find((call) => call.u.includes("/seat_tokens") && call.method === "POST").body;
     assert.equal(tokenWrite.kind, "email-verify");
     assert.equal(tokenWrite.token_hash.length, 64);
-    assert.equal(tokenWrite.pending_password_hash, created.password_hash);
+    assert.equal(tokenWrite.pending_password_hash, undefined);
     assert.ok(!tokenWrite.token_hash.includes("verify-email"));
     const mail = captured.find((call) => call.u.includes("api.resend.com")).body;
     assert.deepEqual(mail.to, ["reader@example.com"]);
@@ -198,7 +198,7 @@ test("signUpReader will not create a second account for an existing verified rea
   }
 });
 
-test("signUpReader does not PATCH an existing unverified account; it carries the new password on the new link", async () => {
+test("signUpReader does not PATCH an existing unverified account and never carries a requester-chosen password", async () => {
   const oldHash = await hashPassword("the-old-password");
   const existing = { id: "acct-half", role: "pupil", provenance: "open", active: true, password_hash: oldHash, email: "half@example.com", email_verified_at: null };
   const captured = [];
@@ -220,9 +220,9 @@ test("signUpReader does not PATCH an existing unverified account; it carries the
     assert.equal(captured.some((call) => call.u.endsWith("/rest/v1/accounts") && call.method === "POST"), false);
     assert.equal(captured.some((call) => call.u.includes("/accounts?id=") && call.method === "PATCH"), false);
     const tokenWrite = captured.find((call) => call.u.includes("/seat_tokens") && call.method === "POST");
-    assert.ok(tokenWrite.body.pending_password_hash);
-    assert.equal(await checkPassword("a-brand-new-password", tokenWrite.body.pending_password_hash), true);
-    assert.equal(await checkPassword("the-old-password", tokenWrite.body.pending_password_hash), false);
+    assert.equal(tokenWrite.body.pending_password_hash, undefined);
+    assert.equal(await checkPassword("a-brand-new-password", tokenWrite.body.pending_password_hash || ""), false);
+    assert.equal(await checkPassword("the-old-password", existing.password_hash), true);
     const mail = captured.find((call) => call.u.includes("api.resend.com")).body;
     assert.match(mail.subject, /Confirm your email/);
   } finally {
@@ -273,13 +273,24 @@ test("signUpReader refuses a banned address without creating an account or sendi
   }
 });
 
-test("signUpReader validates locally without touching the database", async () => {
+test("signUpReader validates the email locally without touching the database and ignores any supplied password", async () => {
   let calls = 0;
-  const restore = useFetch(async () => { calls += 1; return json(200, []); });
+  let created = null;
+  const restore = useFetch(async (u, opts = {}) => {
+    calls += 1;
+    if (u.endsWith("/rest/v1/accounts") && (opts.method || "GET") === "POST") {
+      created = JSON.parse(opts.body);
+      return json(201, [{ id: "new-reader", role: "pupil", active: true, email: created.email }]);
+    }
+    return json(200, []);
+  });
   try {
     assert.equal((await signUpReader({ email: "nope", password: "a-good-password" })).ok, false);
-    assert.equal((await signUpReader({ email: "a@b.co", password: "short" })).ok, false);
     assert.equal(calls, 0);
+    // A supplied password must be ignored: the stored hash can never be the requester's chosen one.
+    await signUpReader({ email: "a@b.co", password: "attacker-password", baseUrl: "https://jollimo.com" });
+    assert.ok(created);
+    assert.equal(Object.hasOwn(created, "pending_password_hash"), false);
   } finally {
     restore();
   }
@@ -310,6 +321,7 @@ function tokenFetch({ row, account, extra = () => {} }) {
     if (u.includes("/accounts?id=") && method === "PATCH") return json(200, {});
     if (u.includes("/seat_tokens?id=") && method === "PATCH") return json(200, {});
     if (u.includes("/seat_tokens?") && method === "DELETE") return json(200, []);
+    if (u.endsWith("/seat_tokens") && method === "POST") return json(201, {});
     return extra(url, opts);
   };
 }
@@ -335,8 +347,8 @@ test("verifyEmailToken verifies the address and burns the token", async () => {
   }
 });
 
-test("verifyEmailToken sets the password chosen on the signup that owns the clicked link", async () => {
-  const pending = await hashPassword("password-from-this-signup");
+test("verifyEmailToken never activates an attacker-chosen signup password; it issues a set-password link", async () => {
+  const pending = await hashPassword("attacker-chosen-password");
   const calls = [];
   const base = tokenFetch({ row: { ...verifyRow, pending_password_hash: pending }, account: readerAccount });
   const restore = useFetch(async (url, opts = {}) => { calls.push({ u: String(url), m: opts.method || "GET", body: parse(opts) }); return base(url, opts); });
@@ -344,9 +356,12 @@ test("verifyEmailToken sets the password chosen on the signup that owns the clic
     const result = await verifyEmailToken("plain-token");
     assert.equal(result.ok, true);
     const accountPatch = calls.find((call) => call.u.includes("/accounts?id=") && call.m === "PATCH");
-    assert.equal(accountPatch.body.password_hash, pending);
-    assert.equal(result.account.password_hash, pending);
-    assert.equal(await checkPassword("password-from-this-signup", result.account.password_hash), true);
+    assert.ok(accountPatch.body.password_hash);
+    assert.notEqual(accountPatch.body.password_hash, pending);
+    assert.equal(await checkPassword("attacker-chosen-password", accountPatch.body.password_hash), false);
+    assert.ok(result.resetToken);
+    const resetWrite = calls.find((call) => call.u.endsWith("/seat_tokens") && call.m === "POST");
+    assert.equal(resetWrite.body.kind, "password-reset");
   } finally {
     restore();
   }
@@ -401,7 +416,7 @@ test("resendVerification is uniform, and only sends for an unverified active ema
     assert.equal(sent.emailed, true);
     const tokenWrite = calls.find((call) => call.u.includes("/seat_tokens") && call.method === "POST");
     assert.ok(tokenWrite);
-    assert.equal(tokenWrite.body.pending_password_hash, latestPending);
+    assert.equal(tokenWrite.body.pending_password_hash, undefined);
     calls.length = 0;
     const restoreVerified = useFetch(async (url, opts = {}) => {
       const u = String(url);

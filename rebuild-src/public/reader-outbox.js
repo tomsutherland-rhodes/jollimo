@@ -42,7 +42,10 @@
       return new Promise(function (resolve, reject) {
         var request = db.transaction(STORE, "readonly").objectStore(STORE).getAll();
         request.onsuccess = function () {
-          resolve((request.result || []).slice().sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); }));
+          // Drafts belong to the account that wrote them. Never show another
+          // account's draft after a switch, and never attach an ownerless
+          // legacy draft to whoever happens to be signed in now.
+          resolve((request.result || []).filter(function (item) { return item && item.owner === owner; }).slice().sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); }));
         };
         request.onerror = function () { reject(request.error || new Error("Could not read the local outbox.")); };
       });
@@ -154,11 +157,12 @@
   }
 
   async function drainNotes() {
+    if (!owner || ownerRole !== "pupil") return false;
     var items = (await records()).filter(function (item) { return item && item.kind === "note" && item.status === "pending"; });
     for (var index = 0; index < items.length; index += 1) {
       var item = items[index];
-      if (item.owner && item.owner !== owner) {
-        item.lastError = owner ? "Sign in as the reader who wrote this to sync" : "Sign in to sync";
+      if (!item.owner || item.owner !== owner) {
+        item.lastError = "This draft belongs to a different account";
         await putRecord(item);
         announce("pending", item);
         continue;

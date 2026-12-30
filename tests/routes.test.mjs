@@ -9,7 +9,7 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const rewrites = JSON.parse(readFileSync(join(root, "vercel.json"), "utf8")).rewrites || [];
 
 test("every claim route has a route door", () => {
-  const required = ["/claims", "/claim-element", "/claim-vote", "/claim-challenge", "/claim-settle", "/checkpoint-save", "/checkpoint-judgment", "/console/checkpoints", "/console/reports", "/board-answer", "/board-comment", "/board-vote", "/board-report", "/board-remove", "/board-lock", "/listen", "/listen-word", "/wrapped", "/note-review"];
+  const required = ["/claims", "/claim-element", "/claim-vote", "/claim-challenge", "/claim-settle", "/checkpoint-save", "/checkpoint-judgment", "/checkpoint-draft", "/console/checkpoints", "/console/reports", "/console/release", "/clubs/board", "/operator-2fa", "/board-answer", "/board-comment", "/board-vote", "/board-report", "/board-remove", "/board-lock", "/listen", "/listen-word", "/wrapped", "/note-review"];
   assert.ok(existsSync(join(root, "api", "[...path].js")), "missing the single catch-all function");
   for (const source of required) {
     const rewrite = rewrites.find((row) => row.source === source);
@@ -37,4 +37,11 @@ test("assignment progress matches current and legacy reading unit keys", () => {
   assert.equal(unitMatchesAssignment("poem-william-carlos-williams-the-red-wheelbarrow::The Red Wheelbarrow", "poem-william-carlos-williams-the-red-wheelbarrow", "The Red Wheelbarrow"), true);
   assert.equal(unitMatchesAssignment("poem-william-carlos-williams-the-red-wheelbarrow::1::Paterson", "poem-william-carlos-williams-the-red-wheelbarrow", "The Red Wheelbarrow"), false);
   assert.equal(unitMatchesAssignment("another-book::1::The Red Wheelbarrow", "poem-william-carlos-williams-the-red-wheelbarrow", "The Red Wheelbarrow"), false);
+});
+
+test("release and club board aliases reach a real handler", () => {
+  const gateway = readFileSync(join(root, "lib", "gateway.mjs"), "utf8");
+  assert.match(gateway, /url\.pathname === "\/club-board" \|\| url\.pathname === "\/clubs\/board"/);
+  assert.match(gateway, /url\.pathname === "\/console\/release" && req\.method === "GET"/);
+  assert.match(gateway, /url\.pathname === "\/console\/release" && req\.method === "POST"/);
 });

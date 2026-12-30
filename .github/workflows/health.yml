@@ -21,6 +21,8 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Run unit tests
         run: pnpm test
+      - name: Release audit (tracked generated pages, author pages and shared reader assets)
+        run: pnpm run audit:release
       - name: Syntax-check server JavaScript
         run: |
           find lib api -type f \( -name '*.mjs' -o -name '*.js' \) -print0 | xargs -0 -n1 node --check
@@ -40,6 +42,5 @@ jobs:
         run: pnpm --dir rebuild-src build
       - name: Accessibility smoke test
         run: pnpm test:a11y
-
 
 

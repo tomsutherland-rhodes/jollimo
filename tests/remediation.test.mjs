@@ -1,0 +1,125 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+const gateway = read("lib/gateway.mjs");
+const store = read("lib/store.mjs");
+const views = read("lib/views.mjs");
+
+test("account erasure covers every table that survives a plain account delete", () => {
+  const sql = read("scripts/migrations/2026-12-30-erase-account.sql");
+  for (const table of ["events", "room_events", "notifications", "definitions", "enrolment_tokens", "notes", "reading", "messages", "room_messages", "votes", "sessions", "devices", "push_subscriptions", "data_requests", "accounts"]) {
+    assert.ok(sql.includes(`door.${table}`), `erase function must touch ${table}`);
+  }
+  assert.match(sql, /revoke all on function door\.erase_account\(uuid\) from public/);
+  assert.match(sql, /grant execute on function door\.erase_account\(uuid\) to service_role/);
+  assert.match(store, /restCall\("\/rpc\/erase_account"/);
+  assert.doesNotMatch(store, /deleteAllFor/);
+});
+
+test("both deletion flows call the transactional erasure and stop reporting a partial delete", () => {
+  assert.match(gateway, /await store\.eraseAccount\(target\.id\)/);
+  assert.match(gateway, /The deletion did not complete/);
+  const operator = read("lib/operator.mjs");
+  assert.match(operator, /store\.eraseAccount\(accountId\)/);
+  assert.match(operator, /The account could not be erased/);
+});
+
+test("checkpoint draft events carry the pupil's account id so erasure can find them", () => {
+  const checkpoints = read("lib/checkpoints.mjs");
+  assert.match(checkpoints, /saveDraft\(checkpointId, draft, accountId = null\)/);
+  assert.match(checkpoints, /account_id: accountId, meta: \{ checkpoint: checkpointId/);
+  assert.match(gateway, /saveDraft\(checkpoint\.id, draft, checkpoint\.account_id\)/);
+  const sql = read("scripts/migrations/2026-12-30-erase-account.sql");
+  assert.match(sql, /update door\.events e[\s\S]*?e\.meta->>'checkpoint' = n\.id::text/);
+});
+
+test("privacy notice matches the implemented AI, visibility, retention and deletion behaviour", () => {
+  const start = views.indexOf("export function privacyView()");
+  const privacy = views.slice(start, views.indexOf("/** WHAT WAS DELETED", start));
+  assert.match(privacy, /external AI safety provider/);
+  assert.match(privacy, /only when the teacher clicks/);
+  assert.match(privacy, /does not currently run an automatic one-school-year purge/);
+  assert.match(privacy, /removes the account itself/);
+  assert.match(privacy, /not hidden/);
+  assert.doesNotMatch(privacy, /Annotations are shared with your Club by default/);
+  assert.doesNotMatch(privacy, /keep your records for one school year/);
+});
+
+test("every class-visible free-text writer passes through the shared moderation door", () => {
+  for (const file of ["lib/claims.mjs", "lib/gloss-debate.mjs", "lib/field-game.mjs"]) {
+    assert.match(read(file), /screenVisibleText/, `${file} must screen visible text`);
+  }
+  for (const marker of ["/intertext-create", "/handout-note", "/definitions"]) {
+    const start = gateway.indexOf(`if (url.pathname === "${marker}" && req.method === "POST")`);
+    assert.ok(start > 0, `missing ${marker}`);
+    const end = gateway.indexOf('if (url.pathname ===', start + 10);
+    assert.match(gateway.slice(start, end), /screenVisibleText/, `${marker} must screen visible text`);
+  }
+  const review = read("lib/review.mjs");
+  assert.match(review, /export async function screenVisibleText/);
+  assert.match(review, /The one moderation door/);
+});
+
+test("enrolment tokens are filtered by expiry and spent conditionally", () => {
+  assert.match(store, /findEnrolmentToken[\s\S]*?expires_at=gt\./);
+  assert.match(store, /useEnrolmentToken[\s\S]*?used_at=is\.null[\s\S]*?return=representation/);
+  assert.match(gateway, /token has expired/);
+  assert.match(gateway, /if \(!\(await store\.useEnrolmentToken/);
+});
+
+test("returning-reader password checks are database-throttled and prefixed pen names cannot skip the rules", () => {
+  assert.match(gateway, /join-returning:/);
+  assert.match(gateway, /const validName = penName\.length >= 2/);
+  assert.match(gateway, /reserved\.has\(penName\.toLowerCase\(\)\)/);
+});
+
+test("email links never trust an arbitrary Host header", () => {
+  const start = gateway.indexOf("function baseUrlFor(req)");
+  const fn = gateway.slice(start, start + 900);
+  assert.match(fn, /jollimo\.com/);
+  assert.match(fn, /www\.jollimo\.com/);
+  assert.match(fn, /JOLLIMO_PUBLIC_URL/);
+  assert.match(fn, /return "https:\/\/jollimo\.com"/);
+});
+
+test("operator sign-in cannot bypass a missing TOTP secret: it requires enrollment first", () => {
+  assert.doesNotMatch(gateway, /account\.is_operator && operatorTotpEnabled\(\)/);
+  assert.match(gateway, /if \(!operatorSecret\)[\s\S]*?createOperatorTotpPending/);
+  assert.match(gateway, /url\.pathname === "\/operator-2fa" && req\.method === "POST"/);
+  assert.match(gateway, /saveOperatorTotpSecret\(pending\.secret\)/);
+  const twoFactor = read("lib/two-factor.mjs");
+  assert.match(twoFactor, /operator_totp_secret/);
+  assert.match(twoFactor, /generateTotpSecret/);
+  const rewrites = JSON.parse(read("vercel.json")).rewrites || [];
+  assert.ok(rewrites.some((row) => row.source === "/operator-2fa"));
+});
+
+test("deploy waits for production to report the audited commit", () => {
+  const deploy = read("scripts/deploy.mjs");
+  assert.match(deploy, /deployed SHA verified/);
+  assert.match(deploy, /data\?\.sha/);
+  assert.match(gateway, /VERCEL_GIT_COMMIT_SHA/);
+  const health = read(".github/workflows/health.yml");
+  assert.match(health, /audit:release/);
+});
+
+test("client access fixes are mirrored to the served copies", () => {
+  const support = read("rebuild-src/public/reader-support.js");
+  assert.match(support, /listenAbort\.abort\(\)/);
+  assert.match(support, /if \(listen\.state !== "preparing" \|\| controller\.signal\.aborted\) return/);
+  assert.equal(support, read("reader-support.js"));
+  const outbox = read("rebuild-src/public/reader-outbox.js");
+  assert.match(outbox, /item\.owner === owner/);
+  assert.match(outbox, /if \(!owner \|\| ownerRole !== "pupil"\) return false/);
+  assert.equal(outbox, read("reader-outbox.js"));
+});
+
+test("quote search keeps stop-word gaps and has a literal fallback for all-stop-word phrases", () => {
+  const search = read("lib/quote-search.mjs");
+  assert.match(search, /gap === 1 \? " <-> " : ` <\$\{gap\}> `/);
+  assert.match(search, /quote_corpus\?text=ilike/);
+  const tests = read("tests/class-room.test.mjs");
+  assert.match(tests, /storm:\* <2> grief:\*/);
+});

@@ -4,8 +4,9 @@
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "engines": {
-    "node": ">=22.23.4"
+    "node": ">=24.0.0"
   },
+  "packageManager": "pnpm@11.0.0",
   "dependencies": {
     "@node-rs/argon2": "^2.0.2",
     "three": "0.180.0",
@@ -16,7 +17,7 @@
     "verify:generated": "node scripts/build-reader.mjs --check",
     "build:search": "node scripts/build-search-index.mjs",
     "verify:marvell": "node scripts/onboard-marvell-catalogue.mjs --verify",
-    "test": "node --test tests/auth.test.mjs tests/moderation.test.mjs tests/model-provider.test.mjs tests/paste-origin.test.mjs tests/claims.test.mjs tests/routes.test.mjs tests/vocabulary.test.mjs tests/wrapped.test.mjs tests/board-view.test.mjs tests/catalogue.test.mjs tests/syntax.test.mjs tests/tag-allowlist.test.mjs tests/annotation-taxonomy.test.mjs tests/home-view.test.mjs tests/print-view.test.mjs tests/atlas.test.mjs tests/reputation.test.mjs tests/page-weight.test.mjs tests/release.test.mjs tests/reader-public-view.test.mjs tests/operator-leads-view.test.mjs tests/registry.test.mjs tests/selector.test.mjs tests/learning.test.mjs tests/boost-leaderboard.test.mjs tests/second-reader-notes.test.mjs tests/offline-beats.test.mjs tests/style-consistency.test.mjs tests/engaged-beats.test.mjs tests/signing-email.test.mjs tests/front-door.test.mjs tests/marvell-catalogue.test.mjs tests/class-stories-catalogue.test.mjs tests/console-view.test.mjs tests/q2-exam-words.test.mjs tests/class-room.test.mjs",
+    "test": "node --test tests/auth.test.mjs tests/moderation.test.mjs tests/model-provider.test.mjs tests/paste-origin.test.mjs tests/claims.test.mjs tests/routes.test.mjs tests/vocabulary.test.mjs tests/wrapped.test.mjs tests/board-view.test.mjs tests/catalogue.test.mjs tests/syntax.test.mjs tests/tag-allowlist.test.mjs tests/annotation-taxonomy.test.mjs tests/home-view.test.mjs tests/print-view.test.mjs tests/atlas.test.mjs tests/reputation.test.mjs tests/page-weight.test.mjs tests/release.test.mjs tests/reader-public-view.test.mjs tests/operator-leads-view.test.mjs tests/registry.test.mjs tests/selector.test.mjs tests/learning.test.mjs tests/boost-leaderboard.test.mjs tests/second-reader-notes.test.mjs tests/offline-beats.test.mjs tests/style-consistency.test.mjs tests/engaged-beats.test.mjs tests/signing-email.test.mjs tests/front-door.test.mjs tests/marvell-catalogue.test.mjs tests/class-stories-catalogue.test.mjs tests/console-view.test.mjs tests/q2-exam-words.test.mjs tests/class-room.test.mjs tests/reading-integrity.test.mjs tests/pagination.test.mjs tests/remediation.test.mjs",
     "verify:claims-live": "node scripts/db-verify-claims.mjs",
     "test:a11y": "node --test tests/accessibility.test.mjs",
     "audit:release": "node scripts/audit-release.mjs",

@@ -919,6 +919,10 @@
       "destination": "/api/login"
     },
     {
+      "source": "/operator-2fa",
+      "destination": "/api/operator-2fa"
+    },
+    {
       "source": "/signup",
       "destination": "/api/signup"
     },
@@ -999,12 +1003,20 @@
       "destination": "/api/checkpoint-judgment"
     },
     {
+      "source": "/checkpoint-draft",
+      "destination": "/api/checkpoint-draft"
+    },
+    {
       "source": "/console/checkpoints",
       "destination": "/api/console-checkpoints"
     },
     {
       "source": "/console/reports",
       "destination": "/api/console-reports"
+    },
+    {
+      "source": "/console/release",
+      "destination": "/api/console/release"
     },
     {
       "source": "/telemetry",

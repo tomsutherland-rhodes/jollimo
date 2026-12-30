@@ -118,6 +118,23 @@ test("the thread room renders its back link and the paste cue", () => {
   assert.match(html, /Paste signal/);
 });
 
+test("the thread back link rejects reflected HTML and off-site or protocol-relative targets", () => {
+  const root = {
+    id: "root-1", rootId: "root-1", depth: 0, accountId: "pupil-1", role: "pupil", penName: "A Reader",
+    body: "Root", quote: "Quote", created: new Date().toISOString(), descendants: 0, children: [],
+  };
+  // Quotes in a local path are safely percent-encoded by URL parsing; no raw HTML survives.
+  const quoted = threadView({ root, votes: [], heat: { level: 0 }, unit: "the-story-of-an-hour::1::The Story of an Hour", selected: root, canReply: true, back: '/x"><img src=x onerror=alert(1)>' });
+  assert.doesNotMatch(quoted, /<img src=x/);
+  for (const back of ["//evil.example/path", "/\\evil.example", "javascript:alert(1)", "/thread?id=1"]) {
+    const html = threadView({ root, votes: [], heat: { level: 0 }, unit: "the-story-of-an-hour::1::The Story of an Hour", selected: root, canReply: true, back });
+    assert.doesNotMatch(html, /href="(?:javascript:|\/\/|\\\\)/i, `unsafe scheme for ${back}`);
+    assert.match(html, /href="\/the-story-of-an-hour\/"/);
+  }
+  const safe = threadView({ root, votes: [], heat: { level: 0 }, unit: "the-story-of-an-hour::1::The Story of an Hour", selected: root, canReply: true, back: "/library?filter=read" });
+  assert.match(safe, /href="\/library\?filter=read"/);
+});
+
 test("private messages carry paste metadata and show the cue only to the teacher/operator", () => {
   const pasteMeta = parsePasteOrigin({
     paste_count: "1",
