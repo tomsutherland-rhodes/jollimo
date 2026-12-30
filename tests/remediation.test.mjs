@@ -289,6 +289,23 @@ test("claim awards are reversed when status drops and can be re-earned in a late
   assert.match(reputation, /entry\.points > 0/);
 });
 
+test("every account receives a pen name and admin identity is code-first", () => {
+  assert.match(gateway, /penName: await generatePenName\(\)/);
+  const script = read("scripts/issue-pen-names.mjs");
+  assert.match(script, /missingPenNames/);
+  assert.match(script, /update door\.accounts set pen_name/);
+  assert.match(read("scripts/migrations/2026-12-30-pen-name-required.sql"), /accounts_pen_name_required/);
+  const operator = read("lib/operator.mjs");
+  assert.match(operator, /code: openCode\(account\.code_sealed\) \|\| ""/);
+  assert.match(operator, /const expected = code \|\| name/);
+  const view = read("lib/operator-view.mjs");
+  assert.match(view, /codeOrName/);
+  assert.match(view, /placeholder="type code"/);
+  assert.match(gateway, /const expected = String\(openCode\(target\.code_sealed\) \|\| target\.pen_name/);
+  assert.match(read("lib/reader-view.mjs"), /Type the reader's user code to confirm/);
+  assert.match(read("lib/data-requests.mjs"), /code: codes\.get/);
+});
+
 test("failed class-room switches restore drafts, threads and URL with a stale-switch guard", () => {
   const client = read("class-room-client.js");
   assert.match(client, /previousDrafts/);

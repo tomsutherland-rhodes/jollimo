@@ -606,6 +606,7 @@ alter table "door"."lifts" add constraint "lifts_account_id_note_id_key" UNIQUE 
 alter table "door"."reviews" add constraint "reviews_vote_id_key" UNIQUE (vote_id);
 alter table "door"."seat_tokens" add constraint "seat_tokens_token_hash_key" UNIQUE (token_hash);
 alter table "door"."votes" add constraint "votes_note_id_voter_id_key" UNIQUE (note_id, voter_id);
+alter table "door"."accounts" add constraint "accounts_pen_name_required" CHECK (((pen_name IS NOT NULL) AND (btrim(pen_name) <> ''::text)));
 alter table "door"."accounts" add constraint "accounts_role_check" CHECK ((role = ANY (ARRAY['pupil'::text, 'teacher'::text])));
 alter table "door"."atlas_attention" add constraint "atlas_attention_seconds_check" CHECK ((seconds >= (0)::double precision));
 alter table "door"."atlas_clearances" add constraint "atlas_clearances_attention_seconds_check" CHECK ((attention_seconds >= (0)::double precision));

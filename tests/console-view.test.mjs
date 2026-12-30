@@ -125,8 +125,8 @@ test("the people view marks readers with avatars, normalised status flags and mo
   const html = consoleView(rows, 1, { ...base, view: "people" });
   assert.match(html, /class="console-roster"/);
   assert.match(html, /<p class="k">the roster<\/p><h2>Readers<\/h2>/);
-  assert.match(html, /class="reader-avatar" aria-hidden="true">A<\/span><span class="name">ambrose<\/span>/);
-  assert.match(html, /class="reader-avatar" aria-hidden="true">J<\/span><span class="name">juniper<\/span>/);
+  assert.match(html, /class="reader-avatar" aria-hidden="true">4<\/span><span class="code">402 117<\/span><span class="name">ambrose<\/span>/);
+  assert.match(html, /class="reader-avatar" aria-hidden="true">7<\/span><span class="code">774 216<\/span><span class="name">juniper<\/span>/);
   assert.match(html, /class="flag reading-now">reading now<\/span>/);
   assert.match(html, /class="flag read-no-note">read, no note<\/span>/);
   assert.match(html, /class="flag has-read">has read<\/span>/);
