@@ -45,6 +45,10 @@
     pendingActions: new Set(),
     deleteArmed: new Map(),
     bannerTimer: null,
+    composing: false,
+    pendingFeedRender: null,
+    forceNextFeedRender: false,
+    lastPollAttempt: null,
   };
 
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -488,6 +492,16 @@
 
   function renderFeed({ keepFocus = false, target = "" } = {}) {
     if (!feed) return;
+    if (!state.forceNextFeedRender) {
+      const activeNow = document.activeElement;
+      if (state.composing || activeNow?.closest?.("[data-room-editor]")) {
+        // Do not destroy a composer while someone is typing (or an IME is
+        // composing). Keep the latest request and replay it when they leave.
+        state.pendingFeedRender = { keepFocus, target };
+        return;
+      }
+    }
+    state.forceNextFeedRender = false;
     for (const entry of [...state.openPickers]) {
       if (!entry.shell.isConnected) {
         state.openPickers.delete(entry);
@@ -562,6 +576,14 @@
     ensureMainComposer();
   }
 
+  function flushPendingFeedRender() {
+    const activeNow = document.activeElement;
+    if (!state.pendingFeedRender || state.composing || activeNow?.closest?.("[data-room-editor]")) return;
+    const pending = state.pendingFeedRender;
+    state.pendingFeedRender = null;
+    renderFeed(pending);
+  }
+
   function applySnapshot(data, { mergeOlder = false } = {}) {
     if (!data || !data.room) return;
     if (mergeOlder) {
@@ -586,6 +608,8 @@
   async function fetchRoomData(sectionId, before = "") {
     const params = new URLSearchParams({ section: sectionId });
     if (before) params.set("before", before);
+    const thread = new URLSearchParams(location.search).get("thread");
+    if (thread && !before) params.set("thread", thread);
     const response = await fetch(`/room-data?${params.toString()}`, { credentials: "same-origin", cache: "no-store" });
     let data = {};
     try { data = await response.json(); } catch {}
@@ -665,6 +689,9 @@
 
   async function switchSection(sectionId, { push = true } = {}) {
     if (!sectionId || sectionId === state.sectionId) return;
+    const previousSection = state.sectionId;
+    const previousData = state.data;
+    const previousSeq = state.lastSeq;
     state.pollToken += 1;
     if (state.pollAbort) state.pollAbort.abort();
     resetMainComposer();
@@ -689,13 +716,20 @@
     if (loadMoreBtn) loadMoreBtn.hidden = true;
     try {
       const data = await fetchRoomData(sectionId);
-      if (!data.room) { showBanner(data.error || "That class room is no longer available.", "error"); return; }
+      if (!data.room) throw new Error(data.error || "That class room is no longer available.");
       if (data.room.section.id !== state.sectionId) return;
       applySnapshot(data);
       renderAll();
       startEventLoop();
       document.title = `${data.room.section.name} · Class room`;
     } catch (error) {
+      // Keep the previous room usable instead of stranding the reader on an
+      // empty screen with no polling loop.
+      state.sectionId = previousSection;
+      state.data = previousData;
+      state.lastSeq = previousSeq;
+      renderAll();
+      startEventLoop();
       showBanner(error?.message || "That class room could not be opened.", "error");
     }
   }
@@ -1296,7 +1330,7 @@
       setError("");
       setBusy(true);
       try {
-        await postForm("/room-message", fields);
+      await postForm("/room-message", fields);
         if (rootId) {
           state.openThreads.add(rootId);
           state.replyDrafts.delete(rootId);
@@ -1417,13 +1451,19 @@
     submit.disabled = true;
     submit.textContent = "Posting…";
     try {
+      const pollKey = JSON.stringify({ question, options });
+      if (!state.lastPollAttempt || state.lastPollAttempt.key !== pollKey) {
+        state.lastPollAttempt = { key: pollKey, clientId: newClientId() };
+      }
       await postForm("/room-poll", {
         section: state.sectionId,
         question,
         options: JSON.stringify(options),
-        client_id: newClientId(),
+        client_id: state.lastPollAttempt.clientId,
       });
+      state.lastPollAttempt = null;
       closePollDialog();
+      state.forceNextFeedRender = true;
       await refreshRoom();
       announce("Poll posted.");
     } catch (error) {
@@ -1470,6 +1510,12 @@
       if (current) setConnection("live");
     }
   });
+  document.addEventListener("compositionstart", () => { state.composing = true; });
+  document.addEventListener("compositionend", () => {
+    state.composing = false;
+    setTimeout(flushPendingFeedRender, 0);
+  });
+  document.addEventListener("focusout", () => setTimeout(flushPendingFeedRender, 0));
 
   function openDeepLink() {
     const params = new URLSearchParams(location.search);

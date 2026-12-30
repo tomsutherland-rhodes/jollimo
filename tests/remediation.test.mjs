@@ -147,3 +147,40 @@ test("safety anchors are unique valid notes and deletion cannot target a teacher
   const tagTest = read("tests/tag-allowlist.test.mjs");
   assert.match(tagTest, /readdirSync/);
 });
+
+test("class-room snapshot reads its cursor first, includes deep-link roots and throttles reads", () => {
+  const room = read("lib/class-room.mjs");
+  const load = room.slice(room.indexOf("export async function loadRoom"), room.indexOf("const present =", room.indexOf("export async function loadRoom")));
+  assert.ok(load.indexOf("await latestRoomSeq") < load.indexOf("const baseRoots"), "seq must be read before the snapshot queries");
+  assert.match(load, /threadId/);
+  assert.match(load, /extraRoot/);
+  assert.match(gateway, /authRateExceeded\(`room-data:/);
+  assert.match(gateway, /authRateExceeded\(`room-events:/);
+  assert.match(gateway, /thread: url\.searchParams\.get\("thread"\)/);
+});
+
+test("class-room client preserves composers during live updates, retries polls with one client id, and restores a failed section switch", () => {
+  const client = read("rebuild-src/public/class-room-client.js");
+  assert.equal(client, read("class-room-client.js"));
+  assert.match(client, /pendingFeedRender/);
+  assert.match(client, /compositionstart/);
+  assert.match(client, /state\.lastPollAttempt/);
+  assert.match(client, /const previousSection = state\.sectionId/);
+  assert.match(client, /state\.sectionId = previousSection/);
+});
+
+test("reader word numbering keeps underscore-only tokens while displayed text strips them", () => {
+  const reader = read("rebuild-src/public/reader-app.js");
+  assert.equal(reader, read("reader-app.js"));
+  assert.match(reader, /data-lazy-words\], \[data-word-mode="window"/);
+  assert.match(reader, /tokenText: String\(element\.textContent\)/);
+  assert.match(reader, /unit\.tokenText\.split/);
+});
+
+test("period minutes come from beat events rather than cumulative unit totals", () => {
+  assert.match(gateway, /weekBeatEvents/);
+  assert.match(gateway, /weekSecondsByAccount/);
+  const habits = read("lib/habits.mjs");
+  assert.match(habits, /person\.secondsNow \+= Number\(event\.seconds \|\| 0\)/);
+  assert.doesNotMatch(habits, /reading\?account_id=in/);
+});

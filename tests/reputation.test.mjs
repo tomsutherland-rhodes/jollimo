@@ -46,6 +46,7 @@ test("reading alone reaches 6.0, not 10", () => {
     beats: [{ account_id: account, seconds: 120 * 60 }],
     reading: fiveBooks.map((entry) => entry.row),
     requirements: fiveBooks.map((entry) => ({ unit: entry.unit, leaf: 0, need: entry.need })),
+    workReads: fiveBooks.map((entry) => ({ account_id: account, unit: entry.unit.replace(/::.*$/, "::1"), at: now })),
   }));
   assert.equal(row.readingScore, 6);
   assert.equal(row.annotationScore, 0);
@@ -82,6 +83,7 @@ test("all three components add to 10.0", () => {
     beats: [{ account_id: account, seconds: 120 * 60 }],
     reading: fiveBooks.map((entry) => entry.row),
     requirements: fiveBooks.map((entry) => ({ unit: entry.unit, leaf: 0, need: entry.need })),
+    workReads: fiveBooks.map((entry) => ({ account_id: account, unit: entry.unit.replace(/::.*$/, "::1"), at: now })),
     notes,
     links: [
       { account_id: account, created_at: now },
@@ -113,23 +115,13 @@ test("the GPA is bounded at 0–10", () => {
   assert.equal(rating(-2), 0);
 });
 
-test("the GPA counts a work at 80% completion, not at first contact", () => {
+test("the GPA counts a work when its first-completion event falls in the week, not when it is re-opened", () => {
   const target = CATALOGUE.find((entry) => entry.slug === "dolls-house");
   assert.ok(target);
-  const unitAt = (index) => {
-    const unit = target.units[index];
-    return `${target.slug}::${unit.index || index + 1}::${unit.title}`;
-  };
-  const requirements = target.units.map((_, index) => ({ unit: unitAt(index), leaf: 0, need: 100 }));
-  const rowsAt = (lastSeconds) => target.units.map((_, index) => ({
-    account_id: account,
-    unit: unitAt(index),
-    leaf: 0,
-    seconds: index < target.units.length - 1 ? 100 : lastSeconds,
-    last_beat: now,
-  }));
-  assert.equal(rows(data({ reading: rowsAt(20), requirements })).completedWorks, 1);
-  assert.equal(rows(data({ reading: rowsAt(19), requirements })).completedWorks, 0);
+  const unit = `${target.slug}::${target.units[0].index || 1}`;
+  assert.equal(rows(data({ workReads: [{ account_id: account, unit, at: now }] })).completedWorks, 1);
+  // A recent heartbeat on an already-finished work is not a completion event.
+  assert.equal(rows(data({ reading: [{ account_id: account, unit, leaf: 0, seconds: 9999, last_beat: now }] })).completedWorks, 0);
 });
 
 test("the week starts on Monday in Shanghai", () => {

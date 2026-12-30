@@ -135,6 +135,10 @@
         const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
         while (walker.nextNode()) {
           const node = walker.currentNode;
+          // Windowed and lazy units must keep their raw underscores until the
+          // tokenizer has numbered every whitespace token. Stripping first made
+          // underscore-only tokens vanish and shifted all later word indices.
+          if (node.parentElement?.closest?.('[data-lazy-words], [data-word-mode="window"]')) continue;
           if (node.nodeValue && node.nodeValue.includes("_")) node.nodeValue = stripEmphasisMarks(node.nodeValue);
         }
       }
@@ -181,7 +185,7 @@
       const lookup = [];
       let total = 0;
       for (const element of body.querySelectorAll("[data-w-start]")) {
-        const unit = { el: element, start: Number(element.dataset.wStart) || 0, count: Number(element.dataset.wCount) || 0, text: stripEmphasisMarks(element.textContent), spans: null, hydrated: !windowed, bounds: null };
+        const unit = { el: element, start: Number(element.dataset.wStart) || 0, count: Number(element.dataset.wCount) || 0, text: stripEmphasisMarks(element.textContent), tokenText: String(element.textContent), spans: null, hydrated: !windowed, bounds: null };
         units.push(unit);
         byElement.set(element, unit);
         total = Math.max(total, unit.start + unit.count);
@@ -254,7 +258,7 @@
         const fragment = document.createDocumentFragment();
         const spans = new Array(unit.count);
         let index = unit.start;
-        for (const part of unit.text.split(/(\s+)/)) {
+        for (const part of unit.tokenText.split(/(\s+)/)) {
           if (!part) continue;
           if (/^\s+$/.test(part)) { fragment.append(document.createTextNode(part)); continue; }
           const span = document.createElement("span");

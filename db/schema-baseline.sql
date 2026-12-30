@@ -701,6 +701,7 @@ create unique index if not exists accounts_email_unique ON door.accounts USING b
 create unique index if not exists accounts_identifier_key ON door.accounts USING btree (identifier);
 create index if not exists accounts_operator ON door.accounts USING btree (is_operator) WHERE (is_operator = true);
 create unique index if not exists accounts_pkey ON door.accounts USING btree (id);
+create unique index if not exists assignments_active_unique ON door.assignments USING btree (section_id, book, unit) WHERE (archived = false);
 create unique index if not exists assignments_pkey ON door.assignments USING btree (id);
 create index if not exists assignments_section ON door.assignments USING btree (section_id, archived, created_at DESC);
 create index if not exists atlas_attention_account ON door.atlas_attention USING btree (account_id, book);
@@ -732,6 +733,7 @@ create index if not exists door_notes_account ON door.notes USING btree (account
 create index if not exists door_reading_account ON door.reading USING btree (account_id);
 create index if not exists door_sessions_expiry ON door.sessions USING btree (expires_at);
 create unique index if not exists enrolment_tokens_pkey ON door.enrolment_tokens USING btree (id);
+create unique index if not exists events_one_game_session_per_week ON door.events USING btree (account_id, unit, date_trunc('week'::text, at, 'Asia/Shanghai'::text)) WHERE (kind = 'game-session'::text);
 create unique index if not exists events_pkey ON door.events USING btree (id);
 create index if not exists flags_note ON door.flags USING btree (note_id);
 create unique index if not exists flags_note_id_source_key ON door.flags USING btree (note_id, source);
