@@ -275,6 +275,14 @@ test("structure marks require a Club and only their author or an operator may de
   assert.match(gateway, /owned\[0\]\.account_id !== who\.account\.id && !isOperator\(who\.account\)/);
 });
 
+test("claim awards are reversed when status drops and can be re-earned in a later cycle", () => {
+  const claims = read("lib/claims.mjs");
+  assert.match(claims, /const revokeAward = async/);
+  assert.match(claims, /reversal:\$\{role\}/);
+  assert.match(claims, /allowed\.has\(slot\.role\)/);
+  assert.match(claims, /roleNet\(rows, claimId, role\) > 0/);
+});
+
 test("failed class-room switches restore drafts, threads and URL with a stale-switch guard", () => {
   const client = read("class-room-client.js");
   assert.match(client, /previousDrafts/);
