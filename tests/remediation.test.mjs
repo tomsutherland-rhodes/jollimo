@@ -48,7 +48,7 @@ test("privacy notice matches the implemented AI, visibility, retention and delet
 });
 
 test("every class-visible free-text writer passes through the shared moderation door", () => {
-  for (const file of ["lib/claims.mjs", "lib/gloss-debate.mjs", "lib/field-game.mjs"]) {
+  for (const file of ["lib/claims.mjs", "lib/gloss-debate.mjs", "lib/field-game.mjs", "lib/board.mjs"]) {
     assert.match(read(file), /screenVisibleText/, `${file} must screen visible text`);
   }
   for (const marker of ["/intertext-create", "/handout-note", "/definitions"]) {
@@ -112,8 +112,9 @@ test("client access fixes are mirrored to the served copies", () => {
   assert.equal(support, read("reader-support.js"));
   const outbox = read("rebuild-src/public/reader-outbox.js");
   assert.match(outbox, /item\.owner === owner/);
-  assert.match(outbox, /if \(!owner \|\| ownerRole !== "pupil"\) return false/);
+  assert.match(outbox, /if \(!owner\) return false/);
   assert.equal(outbox, read("reader-outbox.js"));
+  assert.equal(read("rebuild-src/public/reader-app.js"), read("reader-app.js"));
 });
 
 test("quote search keeps stop-word gaps and has a literal fallback for all-stop-word phrases", () => {
@@ -133,4 +134,16 @@ test("held messages stay out of previews and unread counts; annotations fail clo
   const unread = messages.slice(unreadStart, messages.indexOf("export async function sendMessage", unreadStart));
   assert.match(unread, /held=eq\.false/);
   assert.match(gateway, /isPupil && audit\.source !== "rules\+qwen"/);
+});
+
+test("safety anchors are unique valid notes and deletion cannot target a teacher", () => {
+  const review = read("lib/review.mjs");
+  assert.match(review, /tag: "moderation-anchor"/);
+  assert.match(review, /::anchor::\$\{anchorId\}/);
+  assert.match(read("lib/class-room.mjs"), /tag: "moderation-anchor"/);
+  assert.match(read("lib/class-room.mjs"), /safety\/\$\{meta\.kind \|\| "message"\}::\$\{noteId\}/);
+  assert.match(gateway, /Only a reader account can be erased/);
+  assert.match(gateway, /Sign in is temporarily unavailable/);
+  const tagTest = read("tests/tag-allowlist.test.mjs");
+  assert.match(tagTest, /readdirSync/);
 });

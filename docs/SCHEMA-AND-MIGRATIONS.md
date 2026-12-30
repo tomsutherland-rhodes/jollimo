@@ -26,9 +26,14 @@ had been applied. Two scripts close that gap.
 
 ## Existing environment
 
-The production ledger was initialised with `--mark-all` after applying the three
-2026-12-30 remediation migrations. New migrations from now on should be added as
-a new file and applied with `node scripts/migrate.mjs` (without `--mark-all`).
+The production ledger was initialised with `--mark-all` after applying the
+2026-12-30 remediation migrations, the catalogue requirement import
+(`node scripts/import-leaf-requirements.mjs --apply`, 10,386 rows) and the
+legacy reading-key merge (`node scripts/normalize-reading-keys.mjs --apply`).
+Those two data steps are prerequisites for this release: without them the Atlas
+denominator is sparse and old composite reading keys can double-count. New
+migrations from now on should be added as a new file and applied with
+`node scripts/migrate.mjs` (without `--mark-all`).
 
 ## Limits
 

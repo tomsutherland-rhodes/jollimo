@@ -21,7 +21,7 @@ test("restAll pages past the 1,000-row PostgREST cap without duplicates or gaps"
     return new Response(JSON.stringify(dataset.slice(offset, offset + limit)), { status: 200 });
   };
   try {
-    const rows = await restAll("/notes?deleted_at=is.null&select=id&limit=5000&order=id.asc");
+    const rows = await restAll("/notes?deleted_at=is.null&select=id&limit=5000&order=account_id.asc&order=unit.asc");
     assert.equal(rows.length, 2500);
     assert.deepEqual(rows.map((row) => row.id), dataset.map((row) => row.id));
     assert.equal(urls.length, 3);
@@ -29,6 +29,8 @@ test("restAll pages past the 1,000-row PostgREST cap without duplicates or gaps"
     assert.ok(urls[0].includes("limit=1000"));
     assert.ok(urls[0].includes("offset=0"));
     assert.ok(urls[2].includes("offset=2000"));
+    const first = new URL(urls[0]);
+    assert.deepEqual(first.searchParams.getAll("order"), ["account_id.asc,unit.asc"]);
   } finally {
     globalThis.fetch = original;
   }

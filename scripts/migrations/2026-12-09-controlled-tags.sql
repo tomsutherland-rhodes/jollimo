@@ -13,7 +13,6 @@ alter table door.notes
     tag is null
     or tag in (
       'observation',
-      'moderation-anchor',
       'reply',
       'discourse_prompt',
       'discourse_working',

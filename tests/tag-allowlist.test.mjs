@@ -1,11 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { NOTE_TAGS, NOTE_TAG_PREFIXES, isKnownNoteTag } from "../lib/tags.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
-const migration = readFileSync(path.join(root, "scripts/migrations/2026-12-09-controlled-tags.sql"), "utf8");
+// Tags added after the first controlled-tags migration live in follow-up files.
+// An already-applied migration file must never be edited in place.
+const migration = readdirSync(path.join(root, "scripts/migrations"))
+  .filter((name) => name.endsWith(".sql"))
+  .sort()
+  .map((name) => readFileSync(path.join(root, "scripts/migrations", name), "utf8"))
+  .join("\n");
 const chapter = readFileSync(path.join(root, "rebuild-src/src/pages/book/[slug]/[chapter].astro"), "utf8");
 const notes = readFileSync(path.join(root, "lib/notes.js"), "utf8");
 

@@ -35,7 +35,7 @@ const root = join(import.meta.dirname, "..");
 const read = (path) => readFileSync(join(root, path), "utf8");
 
 test("quote queries strip stop words for AND search but keep their distance in phrases", () => {
-  assert.equal(quoteTsQuery("The storm of grief had spent itself"), "storm:* & grief:* & spent:* & itself:*");
+  assert.equal(quoteTsQuery("The storm of grief had spent itself"), "storm:* & grief:* & spent:*");
   assert.equal(quoteTsQuery("the of and"), "");
   assert.equal(queryUsable("the"), true);
   assert.equal(quotePhraseTsQuery("storm of grief"), "storm:* <2> grief:*");

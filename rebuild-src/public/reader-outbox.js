@@ -157,7 +157,8 @@
   }
 
   async function drainNotes() {
-    if (!owner || ownerRole !== "pupil") return false;
+    // Notes are allowed for signed-in teachers too; only beats are pupil-only.
+    if (!owner) return false;
     var items = (await records()).filter(function (item) { return item && item.kind === "note" && item.status === "pending"; });
     for (var index = 0; index < items.length; index += 1) {
       var item = items[index];

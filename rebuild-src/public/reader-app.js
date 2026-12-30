@@ -2536,11 +2536,16 @@
         }
         redraw();
       });
-      redraw();
-      if (window.__jollimoMe) window.__jollimoMe().then((me) => {
-        if (me && me.code && me.role) outbox.setOwner(me.code, me.role);
-        else if (navigator.onLine && outbox.clearOwner) outbox.clearOwner();
-      }).catch(() => {});
+      // Resolve the owner before the first redraw so another account's drafts
+      // on a shared browser are never shown under the new session.
+      if (window.__jollimoMe) {
+        window.__jollimoMe().then((me) => {
+          if (me && me.code && me.role) outbox.setOwner(me.code, me.role);
+          else if (navigator.onLine && outbox.clearOwner) outbox.clearOwner();
+        }).catch(() => {}).then(redraw);
+      } else {
+        redraw();
+      }
       outbox.start();
     })();
 

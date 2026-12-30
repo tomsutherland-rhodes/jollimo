@@ -370,7 +370,7 @@
       playNextAudio();
     } catch {
       // Cancelling aborts the fetch; only a still-preparing request falls back.
-      if (listen.state === "preparing") startSpeech("bm_lewis is unavailable. Using the browser voice.");
+      if (!controller.signal.aborted && listenAbort === controller && listen.state === "preparing") startSpeech("bm_lewis is unavailable. Using the browser voice.");
     } finally {
       clearTimeout(timer);
       if (listenAbort === controller) listenAbort = null;
