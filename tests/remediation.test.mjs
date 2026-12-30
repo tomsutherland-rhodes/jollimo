@@ -220,6 +220,16 @@ test("work-read completion is evaluated before the reading upsert and inserts id
   assert.match(migration, /events_one_work_read/);
 });
 
+test("assignment creation stores a stable unit key and link/legacy key resolution stays canonical", () => {
+  assert.match(gateway, /const unitKey = `\$\{work\.slug\}::\$\{chosenOrdinal\}`/);
+  assert.match(gateway, /unit_key: unitKey/);
+  assert.match(gateway, /assignmentReaderHref\(book, unit, unitKey\)/);
+  assert.match(gateway, /results\.push\(\{ value: `\$\{book\.slug\}::\$\{unit\.index \|\| unitIndex \+ 1\}::\$\{unit\.title\}`/);
+  assert.match(gateway, /function unitLocation\(unitKey\)/);
+  assert.match(gateway, /const \{ book, chapter, unitTitle \} = unitLocation\(note\.unit\)/);
+  assert.match(read("scripts/migrations/2026-12-30-assignment-unit-key.sql"), /coalesce\(unit_key, unit\)/);
+});
+
 test("failed class-room switches restore drafts, threads and URL with a stale-switch guard", () => {
   const client = read("class-room-client.js");
   assert.match(client, /previousDrafts/);

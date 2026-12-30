@@ -39,6 +39,13 @@ test("assignment progress matches current and legacy reading unit keys", () => {
   assert.equal(unitMatchesAssignment("another-book::1::The Red Wheelbarrow", "poem-william-carlos-williams-the-red-wheelbarrow", "The Red Wheelbarrow"), false);
 });
 
+test("assignment matching uses the stored unit key to distinguish duplicate titles", () => {
+  assert.equal(unitMatchesAssignment("goblin-market::2", "goblin-market", "SONG", "goblin-market::2"), true);
+  assert.equal(unitMatchesAssignment("goblin-market::1::SONG", "goblin-market", "SONG", "goblin-market::2"), false);
+  assert.equal(unitMatchesAssignment("goblin-market::2::SONG", "goblin-market", "SONG", "goblin-market::2"), true);
+  assert.equal(unitMatchesAssignment("goblin-market::SONG", "goblin-market", "SONG", "goblin-market::2"), true);
+});
+
 test("release and club board aliases reach a real handler", () => {
   const gateway = readFileSync(join(root, "lib", "gateway.mjs"), "utf8");
   assert.match(gateway, /url\.pathname === "\/club-board" \|\| url\.pathname === "\/clubs\/board"/);

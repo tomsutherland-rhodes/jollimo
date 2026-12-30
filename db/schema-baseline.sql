@@ -35,7 +35,8 @@ create table if not exists "door"."assignments" (
   "note" text default ''::text not null,
   "created_by" uuid,
   "created_at" timestamp with time zone default now() not null,
-  "archived" boolean default false not null
+  "archived" boolean default false not null,
+  "unit_key" text
 );
 
 create table if not exists "door"."atlas_attention" (
@@ -701,7 +702,7 @@ create unique index if not exists accounts_email_unique ON door.accounts USING b
 create unique index if not exists accounts_identifier_key ON door.accounts USING btree (identifier);
 create index if not exists accounts_operator ON door.accounts USING btree (is_operator) WHERE (is_operator = true);
 create unique index if not exists accounts_pkey ON door.accounts USING btree (id);
-create unique index if not exists assignments_active_unique ON door.assignments USING btree (section_id, book, unit) WHERE (archived = false);
+create unique index if not exists assignments_active_unique ON door.assignments USING btree (section_id, book, COALESCE(unit_key, unit)) WHERE (archived = false);
 create unique index if not exists assignments_pkey ON door.assignments USING btree (id);
 create index if not exists assignments_section ON door.assignments USING btree (section_id, archived, created_at DESC);
 create index if not exists atlas_attention_account ON door.atlas_attention USING btree (account_id, book);
