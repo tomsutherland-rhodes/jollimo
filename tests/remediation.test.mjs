@@ -266,6 +266,10 @@ test("reputation standing reads propagate errors instead of caching partial resu
   assert.match(reputation, /order=created_at\.asc,id\.asc/);
 });
 
+test("dynamic HTML responses are private and never cached", () => {
+  assert.match(gateway, /"Cache-Control": "private, no-store"/);
+});
+
 test("failed class-room switches restore drafts, threads and URL with a stale-switch guard", () => {
   const client = read("class-room-client.js");
   assert.match(client, /previousDrafts/);
