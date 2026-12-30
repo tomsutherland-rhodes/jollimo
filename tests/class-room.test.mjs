@@ -13,7 +13,9 @@ import {
 } from "../lib/quote-search.mjs";
 import {
   cleanText,
+  mergeRoomSections,
   normalizeSegments,
+  parseColleagueTeacherIds,
   segmentsToPlain,
   trimSegments,
   validatePollInput,
@@ -148,4 +150,21 @@ test("room migration, reader target, and navigation are wired", () => {
   assert.match(read("scripts/reader-client-assets.mjs"), /"site-global-nav\.js"/);
   assert.match(read("lib/home-view.mjs"), /href="\/class-room">Class room<\/a>/, "the reader home navigation must link to the class room");
   assert.match(homeView({}), /href="\/class-room">Class room<\/a>/);
+});
+
+test("operator room visibility is own classes plus configured colleague teachers, never every Club", () => {
+  const tom = { id: "tom", name: "AP Lit and Comp" };
+  const hs = { id: "hs", name: "HS English" };
+  const grade9 = { id: "g9", name: "Grade 9 Literature" };
+  const grade10 = { id: "g10", name: "Grade 10 Literature" };
+  const testClub = { id: "probe", name: "Board Probe Class" };
+  const merged = mergeRoomSections([tom, hs], [grade9, grade10, tom]);
+  assert.deepEqual(merged.map((section) => section.name), ["AP Lit and Comp", "HS English", "Grade 9 Literature", "Grade 10 Literature"]);
+  assert.ok(!merged.includes(testClub));
+  const ids = parseColleagueTeacherIds(" 60573bcc-895c-4e1b-ab10-9590fc8a33db, 60573BCC-895C-4E1B-AB10-9590FC8A33DB; not-an-id ");
+  assert.deepEqual(ids, ["60573bcc-895c-4e1b-ab10-9590fc8a33db"]);
+  const source = readFileSync(new URL("../lib/class-room.mjs", import.meta.url), "utf8");
+  assert.match(source, /ROOM_COLLEAGUE_SETTING = "room_colleague_teacher_ids"/);
+  assert.doesNotMatch(source, /allActiveSections/, "operators must not list every Club in the class room");
+  assert.match(source, /return mergeRoomSections\(own, shared\)/);
 });
