@@ -842,6 +842,8 @@ begin
   return changed > 0;
 end
 $function$;
+revoke all on function "door"."consume_operator_totp"(p_account uuid, p_step bigint) from public;
+grant execute on function "door"."consume_operator_totp"(p_account uuid, p_step bigint) to service_role;
 
 -- function: erase_account
 CREATE OR REPLACE FUNCTION door.erase_account(p_account uuid)
@@ -971,6 +973,8 @@ begin
   return c || jsonb_build_object('ok', true);
 end
 $function$;
+revoke all on function "door"."erase_account"(p_account uuid) from public;
+grant execute on function "door"."erase_account"(p_account uuid) to service_role;
 
 -- function: game_content_touch
 CREATE OR REPLACE FUNCTION door.game_content_touch()
@@ -982,6 +986,8 @@ begin
   return new;
 end;
 $function$;
+revoke all on function "door"."game_content_touch"() from public;
+grant execute on function "door"."game_content_touch"() to service_role;
 
 -- function: rate_hit
 CREATE OR REPLACE FUNCTION door.rate_hit(p_key text, p_max integer, p_window_seconds integer)
@@ -1013,6 +1019,8 @@ begin
   return v_count > p_max;
 end;
 $function$;
+revoke all on function "door"."rate_hit"(p_key text, p_max integer, p_window_seconds integer) from public;
+grant execute on function "door"."rate_hit"(p_key text, p_max integer, p_window_seconds integer) to service_role;
 
 -- function: search_quote_units
 CREATE OR REPLACE FUNCTION door.search_quote_units(p_tsquery text, p_limit integer DEFAULT 6)
@@ -1063,6 +1071,8 @@ AS $function$
     t.book_title asc,
     t.chapter asc;
 $function$;
+revoke all on function "door"."search_quote_units"(p_tsquery text, p_limit integer) from public;
+grant execute on function "door"."search_quote_units"(p_tsquery text, p_limit integer) to service_role;
 
 create table if not exists door.schema_migrations (
   version text primary key,

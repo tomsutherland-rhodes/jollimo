@@ -42,7 +42,7 @@ await withProductionClient(async (client) => {
     where n.nspname = 'door'
     order by c.relname`);
   const functions = await client.query(`
-    select p.proname, pg_get_functiondef(p.oid) as definition
+    select p.proname, pg_get_function_identity_arguments(p.oid) as args, pg_get_functiondef(p.oid) as definition
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'door' and p.prokind = 'f'
     order by p.proname`);
@@ -91,7 +91,11 @@ await withProductionClient(async (client) => {
 
   for (const row of functions.rows) {
     lines.push(`-- function: ${row.proname}`);
-    lines.push(`${row.definition.trim().replace(/;?$/, ";")}`, "");
+    lines.push(`${row.definition.trim().replace(/;?$/, ";")}`);
+    // Preserve per-function privileges: SECURITY DEFINER routines must not be
+    // executable by PUBLIC just because the baseline recreated them.
+    lines.push(`revoke all on function ${qualified(row.proname)}(${row.args}) from public;`);
+    lines.push(`grant execute on function ${qualified(row.proname)}(${row.args}) to service_role;`, "");
   }
 
   lines.push(

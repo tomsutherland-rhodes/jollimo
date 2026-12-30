@@ -14,7 +14,16 @@ await withProductionClient(async (client) => {
     const functions = await client.query("select count(*)::int as n from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='door_selftest' and p.prokind='f'");
     const indexes = await client.query("select count(*)::int as n from pg_indexes where schemaname='door_selftest'");
     const migrations = await client.query("select count(*)::int as n from door_selftest.schema_migrations");
-    if (tables.rows[0].n < 40 || functions.rows[0].n < 4) throw new Error("baseline produced an incomplete schema");
+    const liveTables = await client.query("select count(*)::int as n from information_schema.tables where table_schema='door' and table_type='BASE TABLE'");
+    const liveFunctions = await client.query("select count(*)::int as n from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='door' and p.prokind='f'");
+    const liveIndexes = await client.query("select count(*)::int as n from pg_indexes where schemaname='door'");
+    if (tables.rows[0].n !== liveTables.rows[0].n || functions.rows[0].n !== liveFunctions.rows[0].n || indexes.rows[0].n !== liveIndexes.rows[0].n) {
+      throw new Error(`baseline object counts differ from live door schema: tables ${tables.rows[0].n}/${liveTables.rows[0].n}, functions ${functions.rows[0].n}/${liveFunctions.rows[0].n}, indexes ${indexes.rows[0].n}/${liveIndexes.rows[0].n}`);
+    }
+    const publicExecute = await client.query("select count(*)::int as n from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='door_selftest' and has_function_privilege('public', p.oid, 'execute')");
+    if (publicExecute.rows[0].n !== 0) throw new Error("baseline left a door function executable by PUBLIC");
+    const totpPrivilege = await client.query("select has_function_privilege('service_role', 'door_selftest.consume_operator_totp(uuid,bigint)', 'execute') as ok");
+    if (totpPrivilege.rows[0].ok !== true) throw new Error("service_role cannot execute consume_operator_totp after baseline restore");
     console.log(JSON.stringify({ ok: true, schema: "door_selftest", tables: tables.rows[0].n, functions: functions.rows[0].n, indexes: indexes.rows[0].n, schemaMigrationsTable: migrations.rows[0].n === 0 }, null, 2));
   } finally {
     await client.query("rollback");
