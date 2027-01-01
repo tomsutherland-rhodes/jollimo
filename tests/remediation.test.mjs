@@ -268,6 +268,18 @@ test("structure marks require a Club and only their author or an operator may de
   assert.match(gateway, /owned\[0\]\.account_id !== who\.account\.id && !isOperator\(who\.account\)/);
 });
 
+test("resolving a safeguarding flag dismisses its alert once no urgent flags remain for that pupil", () => {
+  const review = read("lib/review.mjs");
+  assert.match(review, /async function dismissResolvedSafeguardAlerts\(accountId\)/);
+  assert.match(review, /kind=eq\.safeguard&actor_id=eq\.\$\{enc\(accountId\)\}&dismissed_at=is\.null/);
+  assert.match(review, /dismissResolvedSafeguardAlerts\(notes\[0\]\.account_id\)/);
+  const action = review.slice(review.indexOf("export async function flagAction"), review.indexOf("/** Raise a flag"));
+  assert.ok(action.indexOf("dismissResolvedSafeguardAlerts") > action.indexOf("method: \"PATCH\""));
+  const helper = review.slice(review.indexOf("async function dismissResolvedSafeguardAlerts"), review.indexOf("async function teacherMemberIds"));
+  assert.match(helper, /body: \{ dismissed_at: new Date\(\)\.toISOString\(\) \}/);
+  assert.match(helper, /flag\.urgent \|\| \(Array\.isArray\(flag\.categories\) && flag\.categories\.includes\("self_harm"\)\)/);
+});
+
 test("claim awards are reversed when status drops and can be re-earned in a later cycle", () => {
   const claims = read("lib/claims.mjs");
   assert.match(claims, /const revokeAward = async/);
