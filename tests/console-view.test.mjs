@@ -66,6 +66,21 @@ test("the real notifications script mounts Alerts in the console masthead slot o
   for (const html of [welcome, today]) assert.match(html, /<div class="console-masthead-tools"><\/div>/);
 });
 
+test("the review page gives Alerts its own top-right slot and the panel stays inside the viewport", () => {
+  const js = readFileSync(new URL("../notifications.js", import.meta.url), "utf8");
+  const host = js.slice(js.indexOf("function host()"), js.indexOf("function style()"));
+  assert.match(host, /\.review-top-tools/);
+  assert.ok(host.indexOf(".review-top-tools") < host.indexOf('querySelector("header")'), "the review slot must win over the first-header fallback");
+  assert.match(js, /function placePanel\(\)/);
+  assert.match(js, /wrapRect\.right - width < margin/);
+  assert.match(js, /window\.addEventListener\("resize", placePanel\)/);
+  const review = readFileSync(new URL("../lib/review-page.mjs", import.meta.url), "utf8");
+  assert.match(review, /<header class="review-top">/);
+  assert.match(review, /<div class="review-top-tools"><\/div>/);
+  const css = readFileSync(new URL("../lib/door.css", import.meta.url), "utf8");
+  assert.match(css, /\.review-top \{ display:grid; grid-template-columns:minmax\(0,1fr\) auto;/);
+});
+
 test("the today console keeps the club tabs, view links, code ticket, reading card and queues", () => {
   const html = consoleView(rows, 1, base);
   assert.match(html, /class="club-tab is-active" href="\/console\?section=sec-1" aria-current="page">Year 12 · Section A<\/a>/);

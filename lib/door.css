@@ -1785,3 +1785,12 @@ html[data-theme="dark"] .wrapped-quote { background: rgba(138,98,38,.1); }
 .wrapped-page, .checkpoint-review-page, .console-report-page,
 .board-page, .claims-page, .gloss-debate-page, .msg-shell,
 .intertext-picker, .intertext-detail { max-width:none; width:100%; }
+
+/* Steward review: keep the Alerts bell at the top right of the review header. */
+.review-top { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0 18px; align-items:start; }
+.review-top > :not(.review-top-tools) { grid-column:1; }
+.review-top-tools { grid-column:2; grid-row:1 / span 3; display:flex; align-items:center; justify-content:flex-end; min-height:32px; }
+@media (max-width:640px) {
+  .review-top { grid-template-columns:1fr; }
+  .review-top-tools { grid-column:1; grid-row:auto; justify-content:flex-start; margin-top:6px; }
+}

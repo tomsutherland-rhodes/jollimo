@@ -11,9 +11,10 @@
       || document.querySelector(".home-account")
       || document.querySelector(".console-masthead-tools")
       || document.querySelector(".console-hero .console-nav")
-      || document.querySelector(".console-hero-side")
-      || document.querySelector(".op-hero-side")
-      || document.querySelector(".room-head-state")
+  || document.querySelector(".console-hero-side")
+  || document.querySelector(".op-hero-side")
+  || document.querySelector(".review-top-tools")
+  || document.querySelector(".room-head-state")
       || document.querySelector("header.top")
       || document.querySelector("header");
   }
@@ -164,6 +165,7 @@
       empty.className = "notif-empty";
       empty.textContent = "Nothing new. Reading, notes and replies will appear here.";
       panel.appendChild(empty);
+      placePanel();
       return;
     }
 
@@ -220,6 +222,29 @@
     foot.className = "notif-foot";
     foot.textContent = "Alerts are about reading, replies and the class glossary. No streaks.";
     panel.appendChild(foot);
+    placePanel();
+  }
+
+  // Keep the dropdown inside the viewport even when its host sits at the left
+  // edge of a page (for example a plain content header rather than a toolbar).
+  function placePanel() {
+    if (!panel || panel.hidden) return;
+    panel.style.left = "";
+    panel.style.right = "";
+    if (window.innerWidth <= 640) return;
+    var wrapRect = wrapEl && wrapEl.getBoundingClientRect ? wrapEl.getBoundingClientRect() : null;
+    if (!wrapRect) return;
+    var width = panel.offsetWidth || 360;
+    var margin = 12;
+    var overflowLeft = wrapRect.right - width < margin;
+    var overflowRight = wrapRect.left + width > window.innerWidth - margin;
+    if (overflowLeft && !overflowRight) {
+      panel.style.right = "auto";
+      panel.style.left = "0";
+    } else if (overflowRight && !overflowLeft) {
+      panel.style.left = "auto";
+      panel.style.right = "0";
+    }
   }
 
   function markRead(ids) {
@@ -438,6 +463,7 @@
       }
     });
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {});
+    window.addEventListener("resize", placePanel);
     load();
     setInterval(function () { if (!document.hidden) load(); }, 30000);
   }
