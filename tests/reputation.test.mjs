@@ -33,6 +33,7 @@ function data(overrides = {}) {
     reviews: [],
     links: [],
     beats: [],
+    offlineBeats: [],
     reading: [],
     requirements: [{ unit, leaf: 0, need: 16.3 }],
     ...overrides,
@@ -113,6 +114,24 @@ test("peer votes do not change the GPA", () => {
 test("the GPA is bounded at 0–10", () => {
   assert.equal(rating(11), 10);
   assert.equal(rating(-2), 0);
+});
+
+test("offline-synced reading counts in the weekly Reading score", () => {
+  const row = rows(data({
+    offlineBeats: [{ account_id: account, seconds: 60 * 60 }],
+  }));
+  assert.equal(row.readingMinutes, 60);
+  assert.equal(row.readingScore, 2);
+  assert.equal(row.rating, 2);
+});
+
+test("live and offline-synced reading minutes combine", () => {
+  const row = rows(data({
+    beats: [{ account_id: account, seconds: 60 * 60 }],
+    offlineBeats: [{ account_id: account, seconds: 60 * 60 }],
+  }));
+  assert.equal(row.readingMinutes, 120);
+  assert.equal(row.readingScore, 4);
 });
 
 test("the GPA counts a work when its first-completion event falls in the week, not when it is re-opened", () => {
