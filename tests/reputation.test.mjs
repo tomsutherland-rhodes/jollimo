@@ -1,8 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { CATALOGUE } from "../lib/catalogue.mjs";
 import { scoresFor, rating, startOfWeek } from "../lib/reputation.mjs";
 
+const gatewaySource = readFileSync(new URL("../lib/gateway.mjs", import.meta.url), "utf8");
+const reputationSource = readFileSync(new URL("../lib/reputation.mjs", import.meta.url), "utf8");
 const account = "reader-1";
 const book = "ozymandias";
 const unit = "ozymandias::1::Ozymandias";
@@ -132,6 +135,34 @@ test("live and offline-synced reading minutes combine", () => {
   }));
   assert.equal(row.readingMinutes, 120);
   assert.equal(row.readingScore, 4);
+});
+
+test("weekly standing fetches offline-synced beats for the same account and week", () => {
+  const start = reputationSource.indexOf("async function load(");
+  const end = reputationSource.indexOf("const bookOfUnit");
+  assert.ok(start >= 0 && end > start, "could not locate the weekly standing loader");
+  const block = reputationSource.slice(start, end);
+  assert.match(block, /\/events\?kind=eq\.beat-offline&account_id=in\.\(\$\{ids\}\)&at=gte\.\$\{encodeURIComponent\(since\)\}/);
+});
+
+test("the score badge's daily activity includes offline-synced reading", () => {
+  const start = gatewaySource.indexOf("async function readingScorePayload(");
+  const end = gatewaySource.indexOf("// In-memory per-instance limiter");
+  assert.ok(start >= 0 && end > start, "could not locate the score badge payload");
+  const block = gatewaySource.slice(start, end);
+  assert.match(block, /\/events\?kind=in\.\(beat,beat-offline\)&account_id=eq\.\$\{encodeURIComponent\(account\.id\)\}/);
+});
+
+test("live retries check offline beats and offline sync clears the standing cache", () => {
+  const liveStart = gatewaySource.indexOf('if (url.pathname === "/beat" && req.method === "POST")');
+  const liveEnd = gatewaySource.indexOf('if (url.pathname === "/beat-offline"');
+  assert.ok(liveStart >= 0 && liveEnd > liveStart, "could not locate the live beat route");
+  assert.match(gatewaySource.slice(liveStart, liveEnd), /kind=in\.\(beat,beat-offline\)&meta->>beatId/);
+
+  const offlineStart = gatewaySource.indexOf('if (url.pathname === "/beat-offline"');
+  const offlineEnd = gatewaySource.indexOf("// ---------------------------------------------------------------- social");
+  assert.ok(offlineStart >= 0 && offlineEnd > offlineStart, "could not locate the offline sync route");
+  assert.match(gatewaySource.slice(offlineStart, offlineEnd), /store\.restCall\("\/events"[\s\S]*?invalidateStandingCache\(\)/);
 });
 
 test("the GPA counts a work when its first-completion event falls in the week, not when it is re-opened", () => {
